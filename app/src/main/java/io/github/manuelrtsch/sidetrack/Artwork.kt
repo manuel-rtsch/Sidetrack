@@ -118,17 +118,17 @@ fun Cover(
 }
 
 @Composable
-fun LibraryTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QueueTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
     SidekitTile(
         modifier,
         color = SidekitTheme.colors.successA1,
         onClick = onClick,
-        onClickLabel = "Library"
+        onClickLabel = "Open queue"
     ) {
         SidekitIconImage(
-            SidekitIcon.Album,
+            SidekitIcon.QueueMusic,
             size = SidekitTheme.spacing.tileIconSize,
-            contentDescription = "Library"
+            contentDescription = "Queue"
         )
     }
 }

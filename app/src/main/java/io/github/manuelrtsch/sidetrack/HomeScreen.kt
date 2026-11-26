@@ -45,9 +45,13 @@ fun SidetrackHomeScreen(
     val hasMoreHistory = playback.recent.size > RECENT_PREVIEW_SIZE
     val recentGutters = rememberRowGutterState()
     val rowActions = rememberRowActionBarState()
+    // The bar holds the two places a listener starts from, so home is where the collection is
+    // entered: Library leads, and it is the one destination with no keypad key of its own (Sidekit
+    // gives Home, Search and Now Playing one, and nothing else). The queue keeps its established
+    // glyph in the tile beside Now Playing, where the landing page shows state rather than places.
     val baseActions = remember {
         listOf(
-            SideAction("queue", "Queue", SidekitIcon.QueueMusic, contentDescription = "Open queue", onClick = onOpenQueue),
+            SideAction("library", "Library", SidekitIcon.Album, motion = ActionMotion.Forward, onClick = onLibrary),
             SideAction("search", "Search", SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch)
         )
     }
@@ -68,7 +72,7 @@ fun SidetrackHomeScreen(
             item(key = "tiles") {
                 SidekitItemRow(Modifier.listFade(listState, 0)) {
                     NowPlayingTile(playback.current, playback.transport, sleepTimer, onNowPlaying, Modifier.weight(1f))
-                    LibraryTile(onLibrary, Modifier.width(SidekitTheme.spacing.itemHeight))
+                    QueueTile(onOpenQueue, Modifier.width(SidekitTheme.spacing.itemHeight))
                 }
             }
             item(key = "recentLabel") { SectionLabel("Recently played") }
