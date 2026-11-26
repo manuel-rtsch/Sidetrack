@@ -175,12 +175,18 @@ fun SearchScreen(
         clearedHistory = null
     }
     PromptBack(live = clearedHistory != null, onDismiss = dismissUndo)
-    val clear = if (typed.isNotEmpty() && !keyboardVisible && !notice) {
-        SideAction.square(
-            "clear",
-            SidekitIcon.Close,
-            "Clear search",
-            tone = ActionTone.Muted,
+    // Clearing the field is an edit, not a way out, so it belongs with the other edits in Options
+    // rather than as a close square the bar uses for "take this away". It is also the only bar
+    // entry that would have shared a slot with a square of the same glyph: Sidekit appends a
+    // screen's trailing zone to whichever bar is showing, so under Options the two ✕ sat side by
+    // side. The keyboard's Backspace still clears without leaving the field.
+    val clearQuery = if (typed.isNotEmpty() && !notice) {
+        SideAction(
+            key = "clearQuery",
+            label = "Clear query",
+            icon = SidekitIcon.Backspace,
+            tone = ActionTone.Destructive,
+            contentDescription = "Clear the search field",
             onClick = {
                 field.setTextAndPlaceCursorAtEnd("")
                 onClear()
@@ -220,8 +226,8 @@ fun SearchScreen(
     SidekitScaffold(
         title = null,
         actions = actions,
-        trailingActions = listOfNotNull(clear),
-        options = if (keyboardVisible) emptyList() else sidetrackOptions(onNowPlaying = onNowPlaying),
+        // Destructive sorts last, so the clear sits after Now playing rather than beside it.
+        options = if (keyboardVisible) emptyList() else sidetrackOptions(clearQuery, onNowPlaying = onNowPlaying),
         header = {
             Box(
                 Modifier.fillMaxWidth().height(SidekitTheme.spacing.headerHeight)
