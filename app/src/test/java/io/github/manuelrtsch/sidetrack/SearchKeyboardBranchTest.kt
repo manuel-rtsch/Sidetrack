@@ -1,9 +1,12 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
@@ -26,11 +29,12 @@ class SearchKeyboardBranchTest {
     private fun show(
         query: String = "",
         history: List<String> = emptyList(),
-        keyboardVisible: Boolean
+        keyboardVisible: Boolean,
+        chrome: ChromeState = ChromeState()
     ) {
         compose.setContent {
             SidekitTheme(spacing = SidekitSpacing.Compact) {
-                SidekitCanvas {
+                SidekitCanvas(chrome = chrome) {
                     SearchScreen(
                         SearchUiState(query = query, searchHistory = history),
                         ChromeUiState(),
@@ -67,17 +71,50 @@ class SearchKeyboardBranchTest {
 
     @Test
     fun theBarIsEmptyUnderTheKeyboard() {
-        show(query = "night", history = listOf("night"), keyboardVisible = true)
+        val chrome = ChromeState()
+        show(query = "night", history = listOf("night"), keyboardVisible = true, chrome = chrome)
 
         compose.onNodeWithContentDescription("Back").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Clear search").assertDoesNotExist()
+        // The keyboard owns the screen, so it takes Options with it: nothing to clear by button.
+        compose.runOnIdle { chrome.toggleOptions() }
+        compose.waitForIdle()
+        compose.onNodeWithText("No options here").assertExists()
     }
 
     @Test
-    fun theBarAndClearReturnWhenTheKeyboardIsDown() {
+    fun theBarReturnsWithTheKeyboardDown() {
         show(query = "night", history = listOf("night"), keyboardVisible = false)
 
         compose.onNodeWithContentDescription("Back").assertExists()
-        compose.onNodeWithContentDescription("Clear search").assertExists()
+    }
+
+    @Test
+    fun theClearIsAnOptionRatherThanACloseSquare() {
+        val chrome = ChromeState()
+        show(query = "night", history = listOf("night"), keyboardVisible = false, chrome = chrome)
+
+        // A close square in the bar's trailing slot, which is where it used to sit, sharing a glyph
+        // and a tone with the one PromptBars uses for "this changes nothing".
+        compose.onNodeWithContentDescription("Clear search").assertDoesNotExist()
+
+        compose.runOnIdle { chrome.toggleOptions() }
+        compose.waitForIdle()
+
+        compose.onNodeWithContentDescription("Clear the search field").assertExists()
+    }
+
+    @Test
+    fun theOptionsBarHoldsOneCloseSquare() {
+        val chrome = ChromeState()
+        show(query = "night", history = listOf("night"), keyboardVisible = false, chrome = chrome)
+
+        compose.runOnIdle { chrome.toggleOptions() }
+        compose.waitForIdle()
+
+        // Sidekit appends the screen's trailing zone to the options bar, so a screen that publishes
+        // one puts two identical squares on the bar. The clear lives in Options now, and the only
+        // close left is Sidekit's.
+        compose.onAllNodesWithContentDescription("Close options").assertCountEquals(1)
+        compose.onNodeWithContentDescription("Clear the search field").assertExists()
     }
 }

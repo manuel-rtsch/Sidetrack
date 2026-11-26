@@ -17,6 +17,13 @@ there. Rename and Delete are squares on a playlist page for the same reason: Add
 one label, and three labels plus the close square would truncate all of them. Their content
 descriptions still name the playlist, and Delete stays red and last.
 
+**No screen publishes `trailingActions`.** Sidekit appends that zone to whichever bar is showing, so
+a screen's square reappears beside the Options close square and the bar shows two of them. The
+search field's clear is the case that taught this: it was a grey `Close` square that discarded the
+draft, sitting in a bar where that glyph and tone mean "this changes nothing". An edit that would
+be a square in the bar is a labelled entry in Options instead — `Clear query`, red and last, next to
+Now playing — and the keyboard's Backspace clears without leaving the field at all.
+
 **Tone.** Accent for every live option — "an option is live wherever it leads", so tone says what
 it does, never how far it travels. Green (`Secondary`) for a toggle that is on, red
 (`Destructive`) for destroy. Grey is left to the close square, notices, undo and Cancel.
