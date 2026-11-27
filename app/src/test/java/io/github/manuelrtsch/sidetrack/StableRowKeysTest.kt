@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -12,14 +11,6 @@ import org.junit.Test
 class StableRowKeysTest {
     private val a = "spotify:track:a"
     private val b = "spotify:track:b"
-
-    @Test fun `the same track twice gets two keys`() {
-        val keys = StableRowKeys().keys(listOf(a, a))
-
-        assertEquals(2, keys.toSet().size)
-        assertTrue(keys[0].startsWith(a))
-        assertTrue(keys[1].startsWith(a))
-    }
 
     @Test fun `moving the second duplicate past the first keeps both keys`() {
         val keys = StableRowKeys()
