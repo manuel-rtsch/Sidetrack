@@ -54,4 +54,58 @@ class StableRowKeysTest {
         assertNotEquals(after[2], after[0])
         assertNotEquals(after[2], after[1])
     }
+
+    @Test fun `a row removed from the middle does not rename the rows below it`() {
+        val keys = StableRowKeys()
+        val before = keys.keys(listOf(a, b, b))
+
+        val after = keys.keys(listOf(a, b))
+
+        assertEquals(listOf(before[0], before[1]), after)
+    }
+
+    @Test fun `the queue advancing renames nothing that is left`() {
+        val keys = StableRowKeys()
+        val before = keys.keys(listOf(a, b, b))
+
+        // Playback consumed the head: the list is the same rows, one track shorter.
+        val after = keys.keys(listOf(b, b))
+
+        assertEquals(listOf(before[1], before[2]), after)
+    }
+
+    @Test fun `a row removed after a move keeps the keys of the rows that stay`() {
+        val keys = StableRowKeys()
+        keys.keys(listOf(a, b, b))
+        // The second `b` moves to the head, as the queue reorders the data.
+        keys.move(from = 2, to = 0)
+        val before = keys.keys(listOf(b, a, b))
+
+        val after = keys.keys(listOf(b, b))
+
+        assertEquals(listOf(before[0], before[2]), after)
+    }
+
+    @Test fun `a taken identity comes back with the row it belongs to`() {
+        val keys = StableRowKeys()
+        val before = keys.keys(listOf(a, b, b))
+
+        val taken = keys.take(1)
+        assertEquals(listOf(before[0], before[2]), keys.keys(listOf(a, b)))
+
+        keys.give(index = 1, id = taken, item = b)
+        assertEquals(before, keys.keys(listOf(a, b, b)))
+    }
+
+    @Test fun `a row inserted in the middle only gets a new identity itself`() {
+        val keys = StableRowKeys()
+        val before = keys.keys(listOf(a, b))
+
+        val after = keys.keys(listOf(a, a, b))
+
+        assertEquals(before[0], after[0])
+        assertNotEquals(before[0], after[1])
+        assertNotEquals(before[1], after[1])
+        assertEquals(before[1], after[2])
+    }
 }

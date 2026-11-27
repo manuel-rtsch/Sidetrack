@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -25,7 +24,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.contentDescription
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
@@ -66,9 +64,16 @@ fun QueueScreen(
     var pendingEdit by remember { mutableStateOf<QueueEdit?>(null) }
     // The row the cursor goes back to once the offer closes: the restored row, or its neighbour.
     var returnKey by remember { mutableStateOf<String?>(null) }
+    // An offer that ends without being taken changes nothing, so the cursor goes to the row that
+    // took the removed one's place. Refusing it and letting its window run out are the same
+    // ending, and both go through here: the window used to expire into no focus at all.
+    val returnToNeighbour: () -> Unit = {
+        (pendingEdit as? QueueEdit.Removed)?.let { returnKey = it.neighbourKey }
+        pendingEdit = null
+    }
     // Removing from the queue offers the same five visible seconds as every other Undo in the app.
-    val undoWindow = rememberUndoWindow { pendingEdit = null }
-    UndoWindowLifecycle(undoWindow) { pendingEdit = null }
+    val undoWindow = rememberUndoWindow(returnToNeighbour)
+    UndoWindowLifecycle(undoWindow, returnToNeighbour)
     var reorderMode by remember { mutableStateOf(false) }
     // The current item and tail size when the lift started. If either changes, the lift no longer
     // describes its row, so the mode abandons instead of moving a stranger.
@@ -121,13 +126,11 @@ fun QueueScreen(
     // The focused row owns the gutter, but only once focus has settled: holding Up/Down through
     // the queue must not flash a button on every row it passes.
     LaunchedEffect(focusedKey, reorderMode, rowActions.selection) {
-        if (reorderMode || focusedKey == null || rowActions.selection != null) {
-            gutterKey = null
-        } else {
-            gutterKey = null
-            delay(GUTTER_DELAY_MS)
-            gutterKey = focusedKey
-        }
+        // Close the previous row's gutter as soon as the focus border moves.
+        gutterKey = null
+        if (reorderMode || focusedKey == null || rowActions.selection != null) return@LaunchedEffect
+        delay(GUTTER_DELAY_MS)
+        gutterKey = focusedKey
     }
     LaunchedEffect(Unit) {
         if (playback.current != null) {
@@ -163,17 +166,48 @@ fun QueueScreen(
         val open = swipes.openKey
         if (open != null && upcomingKeys.none { it == open }) swipes.closeAll()
     }
-    // A reorder must not survive the queue changing underneath it. Commit what was already picked
-    // (if anything) and leave the mode; moving back to a stale index could target another track.
+    // Leaving the mode takes the cursor off the lifted row: a mode that ends leaves nothing
+    // focused, and the list must not pick a neighbour for the user. Nothing about the order changes
+    // here; each way out decides that for itself.
+    val leaveReorderMode: () -> Unit = {
+        reorder.end()
+        reorderMode = false
+        focusedKey = null
+        clearFocusPending = true
+    }
+    val finishReorder: () -> Unit = {
+        if (reorderMode) {
+            // Only a real move makes the hand-picked order authoritative. Pressing Done without
+            // moving must not silently turn shuffle off.
+            val moved = reorder.hasMoved
+            leaveReorderMode()
+            if (moved) onCommitReorder()
+        }
+    }
+    val cancelReorder: () -> Unit = {
+        if (reorderMode) {
+            val moved = reorder.hasMoved
+            val origin = reorder.origin
+            val current = reorder.from
+            val sameQueue = playback.current?.id == reorderCurrentId && visibleUpcoming.size == reorderSize
+            leaveReorderMode()
+            if (moved) {
+                if (sameQueue && current != null && origin >= 0 && current != origin) {
+                    moveUpcoming(current, origin)
+                } else {
+                    // The queue changed underneath the lift; the old origin no longer exists.
+                    onCommitReorder()
+                }
+            }
+        }
+    }
+    // A reorder must not survive the queue changing underneath it. Keep whatever was already
+    // picked (if anything) and leave the mode; moving back to a stale index could target another
+    // track, and cancelling the lift would discard an order the user did choose.
     LaunchedEffect(playback.current?.id, visibleUpcoming.size) {
         if (!reorderMode) return@LaunchedEffect
         if (playback.current?.id == reorderCurrentId && visibleUpcoming.size == reorderSize) return@LaunchedEffect
-        val moved = reorder.hasMoved
-        reorder.end()
-        reorderMode = false
-        if (moved) onCommitReorder()
-        focusedKey = null
-        clearFocusPending = true
+        finishReorder()
     }
     val back = remember { sidetrackBack("Back", onBack).first() }
     // Removing offers Undo in the bar but drops the focus: the list must not choose a neighbour for
@@ -185,7 +219,10 @@ fun QueueScreen(
         val neighbour = upcomingKeys.getOrNull(index + 1) ?: upcomingKeys.getOrNull(index - 1)
         val removed = onRemove(index)
         if (removed >= 0) {
-            pendingEdit = QueueEdit.Removed(removed, item, key, neighbour)
+            // The identity travels with the offer, so a restore brings the row back as itself and
+            // the cursor can still find it by [key].
+            val id = entryKeys.take(removed)
+            pendingEdit = QueueEdit.Removed(removed, item, id, key, neighbour)
             undoWindow.start()
             focusedKey = null
             clearFocusPending = true
@@ -197,38 +234,6 @@ fun QueueScreen(
         undoWindow.start()
         focusedKey = null
         clearFocusPending = true
-    }
-    val finishReorder: () -> Unit = {
-        if (reorderMode) {
-            val moved = reorder.hasMoved
-            reorder.end()
-            reorderMode = false
-            // Only a real move makes the hand-picked order authoritative. Pressing Done without
-            // moving must not silently turn shuffle off.
-            if (moved) onCommitReorder()
-            focusedKey = null
-            clearFocusPending = true
-        }
-    }
-    val cancelReorder: () -> Unit = {
-        if (reorderMode) {
-            val moved = reorder.hasMoved
-            val origin = reorder.origin
-            val current = reorder.from
-            val sameQueue = playback.current?.id == reorderCurrentId && visibleUpcoming.size == reorderSize
-            reorder.cancel()
-            if (moved) {
-                if (sameQueue && current != null && origin >= 0 && current != origin) {
-                    moveUpcoming(current, origin)
-                } else {
-                    // The queue changed underneath the lift; the old origin no longer exists.
-                    onCommitReorder()
-                }
-            }
-            reorderMode = false
-            focusedKey = null
-            clearFocusPending = true
-        }
     }
     val startReorderAt: (Int) -> Unit = { requested ->
         if (canReorder && !reorderMode) {
@@ -306,6 +311,8 @@ fun QueueScreen(
             "Restore ${pending.item.title} to the queue"
         ) {
             undoWindow.cancel()
+            // The row comes back under the identity it left with, so [key] still names it.
+            entryKeys.give(pending.index, pending.id, pending.item)
             onRestoreRemoved(pending.index, pending.item)
             returnKey = pending.key
             pendingEdit = null
@@ -315,10 +322,9 @@ fun QueueScreen(
     }
     // Refusing the offer ends its window; the edit it offered to take back stays, so the cursor
     // goes to the row that took the removed one's place.
-    val dismissUndo = {
-        (pendingEdit as? QueueEdit.Removed)?.let { returnKey = it.neighbourKey }
+    val dismissUndo: () -> Unit = {
         undoWindow.cancel()
-        pendingEdit = null
+        returnToNeighbour()
     }
     PromptBack(
         live = pendingEdit != null,
@@ -489,7 +495,7 @@ fun QueueScreen(
                 itemsIndexed(
                     visibleUpcoming,
                     key = { index, _ -> upcomingKeys[index] },
-                    contentType = { _, item -> if (item is Track) "track" else "episode" }
+                    contentType = { _, item -> mediaContentType(item) }
                 ) { index, item ->
                     QueueUpcomingRow(
                         index = index,
