@@ -60,7 +60,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.manuelrtsch.sidetrack"
-        minSdk = 31
+        minSdk = 28
         targetSdk = 36
         versionCode = gitVersionCode
         versionName = gitVersionName

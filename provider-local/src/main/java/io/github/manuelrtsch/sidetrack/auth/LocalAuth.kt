@@ -19,13 +19,18 @@ val LocalServiceId: ServiceId = ServiceId.Device
  * The runtime permission the device library needs.
  *
  * Android 13 split the broad storage permission into per-type ones; the audio one is all this
- * provider reads. Below 33 the legacy storage permission still covers it.
+ * provider reads. Between Android 10 and 12 the legacy storage permission still covers it, and
+ * below Android 10 the playlist files sit in the music folder, so the write grant is asked for.
  */
 val LocalAudioPermission: String
-    get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        Manifest.permission.READ_MEDIA_AUDIO
-    } else {
-        Manifest.permission.READ_EXTERNAL_STORAGE
+    get() = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> Manifest.permission.READ_MEDIA_AUDIO
+
+        // Below Android 10 the playlist files live in the music folder, which only a write grant
+        // reaches. Write and read are one permission group there, so the grant covers both.
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q -> Manifest.permission.WRITE_EXTERNAL_STORAGE
+
+        else -> Manifest.permission.READ_EXTERNAL_STORAGE
     }
 
 /**

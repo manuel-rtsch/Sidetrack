@@ -57,6 +57,20 @@ internal object LocalPlaylistFormat {
         }
     }
 
+    /** A file name the storage layer accepts: no path separators, no reserved characters. */
+    fun fileNameFor(name: String): String {
+        val cleaned = name.trim()
+            .replace(Regex("[/\\\\:*?\"<>|\\u0000-\\u001F]"), "-")
+            .trim('.', ' ')
+            .ifEmpty { "Playlist" }
+        return if (cleaned.endsWith(EXTENSION, ignoreCase = true)) cleaned else "$cleaned$EXTENSION"
+    }
+
+    /** The name a person reads, given the file name it was written under. */
+    fun nameFor(displayName: String): String = displayName.removeSuffix(EXTENSION).ifEmpty { displayName }
+
+    private const val EXTENSION = ".m3u8"
+
     /** Parses [text]; [fallbackId] identifies a file that carries no Sidetrack token. */
     fun decode(text: String, fallbackId: String): Pair<String, List<String>> {
         var id = fallbackId
@@ -89,7 +103,7 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
     override fun create(name: String, entries: List<String>): LocalPlaylistFile {
         val id = UUID.randomUUID().toString()
         val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, fileNameFor(name))
+            put(MediaStore.MediaColumns.DISPLAY_NAME, LocalPlaylistFormat.fileNameFor(name))
             put(MediaStore.MediaColumns.MIME_TYPE, MIME_TYPE)
             put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
@@ -111,7 +125,7 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
     override fun rename(id: String, name: String) {
         val row = rows().firstOrNull { read(it)?.id == id }
             ?: throw ServiceException(ServiceFailure.TrackUnavailable, "This playlist file is gone")
-        val values = ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, fileNameFor(name)) }
+        val values = ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, LocalPlaylistFormat.fileNameFor(name)) }
         context.contentResolver.update(row.uri, values, null, null)
     }
 
@@ -147,7 +161,7 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
     private fun read(row: Row): LocalPlaylistFile? = runCatching {
         val text = context.contentResolver.openInputStream(row.uri)?.use { it.readBytes().decodeToString() } ?: return null
         val (id, entries) = LocalPlaylistFormat.decode(text, fallbackId = "name:${row.displayName}")
-        LocalPlaylistFile(id = id, name = nameFor(row.displayName), entries = entries)
+        LocalPlaylistFile(id = id, name = LocalPlaylistFormat.nameFor(row.displayName), entries = entries)
     }.onFailure {
         SidetrackDebug.log("local-playlists read failed for ${row.displayName}: ${it.message}")
     }.getOrNull()
@@ -161,19 +175,7 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
     private companion object {
         const val MIME_TYPE = "audio/x-mpegurl"
         const val FOLDER = "Music/Sidetrack/"
-        const val EXTENSION = ".m3u8"
 
         fun collection(): Uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-
-        /** A file name the storage layer accepts: no path separators, no reserved characters. */
-        fun fileNameFor(name: String): String {
-            val cleaned = name.trim()
-                .replace(Regex("[/\\\\:*?\"<>|\\u0000-\\u001F]"), "-")
-                .trim('.', ' ')
-                .ifEmpty { "Playlist" }
-            return if (cleaned.endsWith(EXTENSION, ignoreCase = true)) cleaned else "$cleaned$EXTENSION"
-        }
-
-        fun nameFor(displayName: String): String = displayName.removeSuffix(EXTENSION).ifEmpty { displayName }
     }
 }

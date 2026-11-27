@@ -244,7 +244,8 @@ session, notification, audio focus, queue, history and resume point are the shar
 Implemented:
 
 - **Sign-in**: `SignInKind.Device` — no account, no server, no stored secret. The screen asks for
-  `READ_MEDIA_AUDIO` (Android 13+) or `READ_EXTERNAL_STORAGE` (12), and `LocalAuth` re-checks the
+  `READ_MEDIA_AUDIO` (Android 13+), `READ_EXTERNAL_STORAGE` (10–12) or `WRITE_EXTERNAL_STORAGE`
+  (9, which the playlist files in the music folder need), and `LocalAuth` re-checks the
   grant, so a refused dialog reports the same way a refused password does. Signed out for the
   process only; the platform keeps the grant.
 - **Library**: albums and artists are groupings of the same track rows (an album is its

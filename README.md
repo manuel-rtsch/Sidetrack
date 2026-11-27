@@ -9,11 +9,11 @@
 <p align="center">
   <a href="https://github.com/manuel-rtsch/Sidetrack/releases/latest"><img src="https://img.shields.io/github/v/release/manuel-rtsch/Sidetrack?label=release&color=1db954" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/manuel-rtsch/Sidetrack?color=1db954" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/platform-Android%2012%2B-3ddc84" alt="Platform: Android 12+">
+  <img src="https://img.shields.io/badge/platform-Android%209%2B-3ddc84" alt="Platform: Android 9+">
   <a href="https://www.sidephone.com/"><img src="https://img.shields.io/badge/made%20for-Sidephone%20SP--01-1db954" alt="Made for Sidephone SP-01"></a>
 </p>
 
-Sidetrack is a music player for Android 12 and later, built around the keypad of the [Sidephone SP-01](https://www.sidephone.com/).
+Sidetrack is a music player for Android 9 and later, built around the keypad of the [Sidephone SP-01](https://www.sidephone.com/).
 
 It plays from Spotify, Plex, Jellyfin, any Subsonic-compatible server such as Navidrome, or the music already on the phone. Every action works from the keypad, and touch works equally well. If [Sidekit](https://github.com/HarlenPostill/Sidekit), a launcher for the SP-01, is installed, Sidetrack follows its theme, accent, input mode and key mappings.
 
@@ -46,7 +46,7 @@ All three routes give you the same signed app.
 
 Open `Library → Settings → App Packs → +` and scan the code, or enter `https://manuel-rtsch.github.io/sidetrack-pack/fdroid/repo` by hand. The phone shows a signing fingerprint. It should read `07E18BC4…FAE17488`, and the full value is on the [pack's install page](https://manuel-rtsch.github.io/sidetrack-pack/).
 
-**2. Obtainium.** [Obtainium](https://github.com/ImranR98/Obtainium/releases/latest) watches GitHub releases. Point it at this repository to get update notifications on any Android 12+ phone.
+**2. Obtainium.** [Obtainium](https://github.com/ImranR98/Obtainium/releases/latest) watches GitHub releases. Point it at this repository to get update notifications on any Android 9+ phone.
 
 **3. APK.** Download the signed APK from the [latest release](https://github.com/manuel-rtsch/Sidetrack/releases/latest).
 

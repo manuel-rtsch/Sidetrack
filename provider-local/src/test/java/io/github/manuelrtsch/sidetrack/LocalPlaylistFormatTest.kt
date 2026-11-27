@@ -11,6 +11,18 @@ import org.junit.Test
  */
 class LocalPlaylistFormatTest {
 
+    @Test fun `a name becomes a file name the storage layer accepts`() {
+        assertEquals("Road Trip.m3u8", LocalPlaylistFormat.fileNameFor("Road Trip"))
+        assertEquals("A-B-C.m3u8", LocalPlaylistFormat.fileNameFor("A/B:C"))
+        assertEquals("Playlist.m3u8", LocalPlaylistFormat.fileNameFor("   "))
+        assertEquals("Mix.m3u8", LocalPlaylistFormat.fileNameFor("Mix.m3u8"))
+    }
+
+    @Test fun `a file name becomes the name a person reads`() {
+        assertEquals("Road Trip", LocalPlaylistFormat.nameFor("Road Trip.m3u8"))
+        assertEquals("odd", LocalPlaylistFormat.nameFor("odd"))
+    }
+
     @Test fun `a written playlist reads back with the same token and entries`() {
         val text = LocalPlaylistFormat.encode("token-1", listOf("/music/a.mp3", "/music/b.mp3"))
 
