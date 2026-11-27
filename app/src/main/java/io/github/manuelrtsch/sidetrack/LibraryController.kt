@@ -147,47 +147,57 @@ internal class LibraryController(
         }
     }
 
-    fun loadMoreArtistAlbums(artist: Artist) {
-        val id = artist.id
-        val snapshot = store.value
-        if (snapshot.artistAlbumHasMore[id] != true) return
-        tasks.start(TaskKey.ArtistMore(id)) {
-            try {
-                val page = catalog.albums(artist.key, snapshot.artistAlbums[id].orEmpty().size, ARTIST_PAGE_SIZE)
-                store.update {
-                    it.copy(
-                        artistAlbums = it.artistAlbums + (id to (it.artistAlbums[id].orEmpty() + page.items).distinctBy { album -> album.id }),
-                        artistAlbumHasMore = it.artistAlbumHasMore + (id to page.hasMore)
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                val message = catalogNotice(e)
-                tasks.fail(TaskKey.ArtistMore(id), message)
-                store.update { it.say(message) }
-            }
+    fun loadMoreArtistAlbums(artist: Artist) = loadMoreArtistPage<Album>(
+        taskKey = TaskKey.ArtistMore(artist.id),
+        hasMore = store.value.artistAlbumHasMore[artist.id] == true,
+        offset = store.value.artistAlbums[artist.id].orEmpty().size,
+        pageSize = ARTIST_PAGE_SIZE,
+        fetch = { offset, limit -> catalog.albums(artist.key, offset, limit) },
+        merge = { current, items, more ->
+            current.copy(
+                artistAlbums = current.artistAlbums + (artist.id to (current.artistAlbums[artist.id].orEmpty() + items).distinctBy { mediaRowKey(it) }),
+                artistAlbumHasMore = current.artistAlbumHasMore + (artist.id to more)
+            )
         }
-    }
+    )
 
-    fun loadMoreArtistTracks(artist: Artist) {
-        val id = artist.id
-        val snapshot = store.value
-        if (snapshot.artistTrackHasMore[id] != true) return
-        tasks.start(TaskKey.ArtistMore(id)) {
+    fun loadMoreArtistTracks(artist: Artist) = loadMoreArtistPage<Track>(
+        taskKey = TaskKey.ArtistMore(artist.id),
+        hasMore = store.value.artistTrackHasMore[artist.id] == true,
+        offset = store.value.artistTracks[artist.id].orEmpty().size,
+        pageSize = ARTIST_PAGE_SIZE,
+        fetch = { offset, limit -> catalog.topTracks(artist.key, offset, limit) },
+        merge = { current, items, more ->
+            current.copy(
+                artistTracks = current.artistTracks + (artist.id to (current.artistTracks[artist.id].orEmpty() + items).distinctBy { mediaRowKey(it) }),
+                artistTrackHasMore = current.artistTrackHasMore + (artist.id to more)
+            )
+        }
+    )
+
+    /**
+     * One page of an artist's list, appended and recorded under the artist. The footer's own key is
+     * the task key: a failed page keeps the rows it had and turns that footer into the retry, so a
+     * dropped request cannot hide the rest of the list.
+     */
+    private fun <T> loadMoreArtistPage(
+        taskKey: TaskKey,
+        hasMore: Boolean,
+        offset: Int,
+        pageSize: Int,
+        fetch: suspend (offset: Int, limit: Int) -> Page<T>,
+        merge: (SidetrackUiState, List<T>, Boolean) -> SidetrackUiState
+    ) {
+        if (!hasMore) return
+        tasks.start(taskKey) {
             try {
-                val page = catalog.topTracks(artist.key, snapshot.artistTracks[id].orEmpty().size, ARTIST_PAGE_SIZE)
-                store.update {
-                    it.copy(
-                        artistTracks = it.artistTracks + (id to (it.artistTracks[id].orEmpty() + page.items).distinctBy { track -> track.id }),
-                        artistTrackHasMore = it.artistTrackHasMore + (id to page.hasMore)
-                    )
-                }
+                val page = fetch(offset, pageSize)
+                store.update { merge(it, page.items, page.hasMore) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 val message = catalogNotice(e)
-                tasks.fail(TaskKey.ArtistMore(id), message)
+                tasks.fail(taskKey, message)
                 store.update { it.say(message) }
             }
         }
@@ -245,28 +255,19 @@ internal class LibraryController(
         ensureArtistSongs(artist)
     }
 
-    fun loadMoreArtistSongs(artist: Artist) {
-        val id = artist.id
-        val snapshot = store.value
-        if (snapshot.artistSongHasMore[id] != true) return
-        tasks.start(TaskKey.ArtistSongsMore(id)) {
-            try {
-                val page = catalog.artistSongs(artist.key, snapshot.artistSongs[id].orEmpty().size, CATALOG_PAGE_SIZE)
-                store.update {
-                    it.copy(
-                        artistSongs = it.artistSongs + (id to (it.artistSongs[id].orEmpty() + page.items).distinctBy { track -> track.id }),
-                        artistSongHasMore = it.artistSongHasMore + (id to page.hasMore)
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                val message = catalogNotice(e)
-                tasks.fail(TaskKey.ArtistSongsMore(id), message)
-                store.update { it.say(message) }
-            }
+    fun loadMoreArtistSongs(artist: Artist) = loadMoreArtistPage<Track>(
+        taskKey = TaskKey.ArtistSongsMore(artist.id),
+        hasMore = store.value.artistSongHasMore[artist.id] == true,
+        offset = store.value.artistSongs[artist.id].orEmpty().size,
+        pageSize = CATALOG_PAGE_SIZE,
+        fetch = { offset, limit -> catalog.artistSongs(artist.key, offset, limit) },
+        merge = { current, items, more ->
+            current.copy(
+                artistSongs = current.artistSongs + (artist.id to (current.artistSongs[artist.id].orEmpty() + items).distinctBy { mediaRowKey(it) }),
+                artistSongHasMore = current.artistSongHasMore + (artist.id to more)
+            )
         }
-    }
+    )
 
     suspend fun loadAll(collection: Collection): Collection {
         var current = collection
@@ -441,43 +442,54 @@ internal class LibraryController(
         }
     }
 
-    suspend fun loadAllArtistSongs(artist: Artist): List<Track> {
-        val id = artist.id
-        var songs = artistSongs(artist)
-        var more = store.value.artistSongHasMore[id] == true
-        while (more) {
-            val page = catalog.artistSongs(artist.key, songs.size, CATALOG_PAGE_SIZE)
-            songs = (songs + page.items).distinctBy { track -> track.id }
-            more = page.hasMore
-            val updated = songs
-            store.update {
-                it.copy(
-                    artistSongs = it.artistSongs + (id to updated),
-                    artistSongHasMore = it.artistSongHasMore + (id to more)
-                )
-            }
+    suspend fun loadAllArtistSongs(artist: Artist): List<Track> = drainArtistPages<Track>(
+        items = artistSongs(artist),
+        hasMore = store.value.artistSongHasMore[artist.id] == true,
+        pageSize = CATALOG_PAGE_SIZE,
+        fetch = { offset, limit -> catalog.artistSongs(artist.key, offset, limit) }
+    ) { items, more ->
+        store.update {
+            it.copy(
+                artistSongs = it.artistSongs + (artist.id to items),
+                artistSongHasMore = it.artistSongHasMore + (artist.id to more)
+            )
         }
-        return songs
     }
 
-    suspend fun loadAllArtistTracks(artist: Artist): List<Track> {
-        val id = artist.id
-        var tracks = topTracks(artist)
-        var hasMore = store.value.artistTrackHasMore[id] == true
-        while (hasMore) {
-            val page = catalog.topTracks(artist.key, tracks.size, ARTIST_PAGE_SIZE)
-            tracks = (tracks + page.items).distinctBy { track -> track.id }
-            hasMore = page.hasMore
-            val updated = tracks
-            val more = hasMore
-            store.update {
-                it.copy(
-                    artistTracks = it.artistTracks + (id to updated),
-                    artistTrackHasMore = it.artistTrackHasMore + (id to more)
-                )
-            }
+    suspend fun loadAllArtistTracks(artist: Artist): List<Track> = drainArtistPages<Track>(
+        items = topTracks(artist),
+        hasMore = store.value.artistTrackHasMore[artist.id] == true,
+        pageSize = ARTIST_PAGE_SIZE,
+        fetch = { offset, limit -> catalog.topTracks(artist.key, offset, limit) }
+    ) { items, more ->
+        store.update {
+            it.copy(
+                artistTracks = it.artistTracks + (artist.id to items),
+                artistTrackHasMore = it.artistTrackHasMore + (artist.id to more)
+            )
         }
-        return tracks
+    }
+
+    /**
+     * Every page still behind the artist's footer, folded in as they arrive so a queue that is
+     * growing in the background also grows the list the screen is drawing.
+     */
+    private suspend fun <T : Any> drainArtistPages(
+        items: List<T>,
+        hasMore: Boolean,
+        pageSize: Int,
+        fetch: suspend (offset: Int, limit: Int) -> Page<T>,
+        save: (List<T>, Boolean) -> Unit
+    ): List<T> {
+        var all = items
+        var more = hasMore
+        while (more) {
+            val page = fetch(all.size, pageSize)
+            all = (all + page.items).distinctBy { mediaRowKey(it) }
+            more = page.hasMore
+            save(all, more)
+        }
+        return all
     }
 
     /**

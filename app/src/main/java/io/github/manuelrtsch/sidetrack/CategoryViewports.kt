@@ -4,8 +4,10 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -48,14 +50,14 @@ internal fun List<Any>.indexOfRowKey(key: String?): Int = if (key == null) -1 el
  * top, and that top is the temporary place the user climbed through, not a reading position.
  */
 internal fun <T> recordCategorySwitch(
-    viewports: MutableMap<T, LibraryViewport>,
+    viewports: MutableMap<T, CategoryViewport>,
     from: T,
     to: T,
     listState: LazyListState,
     focusedKey: String?,
     focusedIndex: Int,
     lastFocusedRowKey: String?
-): LibraryViewport? {
+): CategoryViewport? {
     // [focusedIndex] is the live focus; [focusedKey] may be the remembered row instead, and the
     // two must not be conflated: only a row the user can see counts as "switched from the list".
     val focusedVisible = focusedIndex >= 0 &&
@@ -78,7 +80,7 @@ internal fun SettledViewportEffect(
     branch: String,
     items: List<Any>,
     listState: LazyListState,
-    record: (LibraryViewport) -> Unit
+    record: (CategoryViewport) -> Unit
 ) {
     LaunchedEffect(settledKey, category, branch) {
         val settled = settledKey ?: return@LaunchedEffect
@@ -92,7 +94,7 @@ internal fun SettledViewportEffect(
  * Scrolls to a recorded viewport and answers which body row should take the cursor: the row that
  * had it, or the first row of the saved page when that row is gone.
  */
-internal suspend fun LazyListState.restoreViewport(viewport: LibraryViewport, items: List<Any>): Int {
+internal suspend fun LazyListState.restoreViewport(viewport: CategoryViewport, items: List<Any>): Int {
     scrollToItem(
         viewport.index.coerceIn(0, items.size),
         viewport.offset.coerceAtLeast(0)
@@ -161,4 +163,158 @@ internal fun Modifier.returnToCategoryRow(onUp: () -> Unit): Modifier = onPrevie
     } else {
         false
     }
+}
+
+/**
+ * Branch names the viewport has to know about. A screen names the branch it is drawing, and the
+ * viewport answers with the one rule it has for each: restore a reading position, or hand the
+ * cursor back to the category row.
+ */
+internal const val CATEGORY_BRANCH_LIST = "list"
+
+/** Nothing to show in this category: the rows exist but the page has none. */
+internal const val CATEGORY_BRANCH_EMPTY = "empty"
+
+/**
+ * The page is not showing its list at all — typing, still searching, or looking at a failure. It
+ * owns its own entry focus, so the viewport leaves the cursor alone.
+ */
+internal const val CATEGORY_BRANCH_TOP = "top"
+
+/**
+ * What a category screen attaches while composing: the pieces its list needs for a restored row,
+ * and the two modifiers that keep a switch from falling through to the action bar.
+ */
+internal class CategoryViewportState<T>(
+    val restoreFocusIndex: Int?,
+    val restoreFocus: FocusRequester,
+    /** Selecting a category from its row: the cursor stays on the row. */
+    val switch: (T) -> Unit,
+    val holdSwitch: Modifier,
+    val firstRowModifier: Modifier,
+    private val rowFocusRequest: MutableState<Boolean>
+) {
+    /** Asks for the cursor on the category row; the viewport scrolls it in and settles it. */
+    fun requestRowFocus() {
+        rowFocusRequest.value = true
+    }
+}
+
+/**
+ * Remembers one reading position per category and runs the choreography both category screens
+ * share: record the category being left, restore the one being entered, and put the cursor back on
+ * the row it was chosen from.
+ *
+ * The screen supplies the policy: its [viewports] map (saved or thrown away when the query
+ * changes), the [CATEGORY_BRANCH_LIST]-style name of what it is drawing, and the one thing only it
+ * knows how to do — move to another category.
+ */
+@Composable
+internal fun <T> rememberCategoryViewport(
+    category: T,
+    branch: String,
+    items: List<Any>,
+    entries: List<T>,
+    supported: Set<T>,
+    viewports: MutableMap<T, CategoryViewport>,
+    listState: LazyListState,
+    rows: TrackRows,
+    gutters: RowGutterState,
+    moreFocus: LoadMoreFocusState,
+    gate: CategoryHoldGate,
+    enabled: Boolean,
+    focusRequesterFor: (T) -> FocusRequester,
+    onSwitch: (T) -> Unit
+): CategoryViewportState<T> {
+    val lastFocusedRowKey = rememberLastFocusedRowKey(rows, gutters)
+    var pendingViewport by remember { mutableStateOf<CategoryViewport?>(null) }
+    // A switch from the category row is browsing, not entering a list: the cursor stays on the row
+    // so Left/Right can keep stepping. A switch from a row body (a held arrow) came from the list,
+    // so that one may put the cursor back into the category's settled row.
+    var restoreListFocus by remember { mutableStateOf(true) }
+    var restoreFocusIndex by remember { mutableStateOf<Int?>(null) }
+    val rowFocusRequest = remember { mutableStateOf(false) }
+    val restoreFocus = remember { FocusRequester() }
+
+    SettledViewportEffect(
+        settledKey = (rows.focus.openKey ?: gutters.openKey)?.toString(),
+        category = category,
+        branch = branch,
+        items = items,
+        listState = listState,
+        record = { viewports[category] = it }
+    )
+
+    val switch: (T, Boolean) -> Unit = { next, fromRow ->
+        if (next != category) {
+            // The live focus decides whether this was a switch from the list; the remembered row
+            // is only a fallback for the position that gets recorded.
+            val liveKey = (rows.focus.focusedKey ?: gutters.focusedKey)?.toString()
+            pendingViewport = recordCategorySwitch(
+                viewports = viewports,
+                from = category,
+                to = next,
+                listState = listState,
+                focusedKey = liveKey ?: lastFocusedRowKey.value,
+                focusedIndex = items.indexOfRowKey(liveKey),
+                lastFocusedRowKey = lastFocusedRowKey.value
+            )
+            restoreListFocus = !fromRow
+            restoreFocusIndex = null
+            lastFocusedRowKey.value = null
+            onSwitch(next)
+        }
+    }
+
+    val holdSwitch = Modifier.categoryHoldSwitch(
+        current = category,
+        entries = entries,
+        supported = supported,
+        enabled = enabled,
+        gate = gate,
+        onSwitch = { switch(it, false) }
+    )
+
+    // Entering another category resets the footer, then either restores the reading position the
+    // switch carried over or returns the cursor to the category row.
+    LaunchedEffect(category, branch) {
+        moreFocus.reset()
+        if (branch != CATEGORY_BRANCH_LIST) {
+            // A branch with no rows of its own (empty, loading, failed) has nothing to restore. A
+            // page that is not drawing its list owns its own entry focus and asks for nothing.
+            if (branch != CATEGORY_BRANCH_TOP) rowFocusRequest.value = true
+            return@LaunchedEffect
+        }
+        val viewport = pendingViewport
+        pendingViewport = null
+        if (viewport == null || !restoreListFocus) {
+            // The category row is the first list item, so it can only keep the cursor while the
+            // list sits at the top. Browsing the row must not scroll it away and drop the cursor
+            // into the restored content; a held arrow from a row body is the only switch allowed
+            // to restore that category's row.
+            rowFocusRequest.value = true
+            return@LaunchedEffect
+        }
+        restoreFocusIndex = listState.restoreViewport(viewport, items)
+    }
+
+    RestoreRowFocusEffect(restoreFocusIndex, restoreFocus) { restoreFocusIndex = null }
+
+    // Up from the first row returns to the category row rather than letting focus search pick the
+    // geometrically nearest button.
+    CategoryRowFocusEffect(
+        pending = rowFocusRequest.value,
+        listState = listState,
+        requester = { focusRequesterFor(category) },
+        onSettled = { rowFocusRequest.value = false }
+    )
+
+    return CategoryViewportState(
+        restoreFocusIndex = restoreFocusIndex,
+        restoreFocus = restoreFocus,
+        switch = { switch(it, true) },
+        holdSwitch = holdSwitch,
+        firstRowModifier = Modifier.returnToCategoryRow { rowFocusRequest.value = true },
+        rowFocusRequest = rowFocusRequest
+    )
 }

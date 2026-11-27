@@ -3,20 +3,34 @@ package io.github.manuelrtsch.sidetrack
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.key
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 
+/**
+ * One row of a media list, whatever the item is: the tile, its gutter and the verbs that belong to
+ * a list rather than to a page.
+ *
+ * Library and Search draw the same item types in the same lists, so they draw them through this
+ * one dispatcher. Only what is genuinely per screen stays a parameter: the key (a category can
+ * repeat a row, search ranks duplicates), the duration (search is about finding a result, not how
+ * long it is) and which verbs the service offers.
+ *
+ * The [key] comes from the screen's `mediaRowKeys` pass rather than being derived here: the lazy
+ * list's key, the gutter's identity and the viewport's remembered row must be the same string, and
+ * formatting it twice per row would also let a duplicated row disagree with itself.
+ */
 @Composable
-internal fun LibraryRow(
+internal fun MediaListRow(
+    key: String,
     item: Any,
     modifier: Modifier,
     bodyModifier: Modifier,
     rows: TrackRows,
-    libraryGutters: RowGutterState,
+    gutters: RowGutterState,
     /** What the list says about playback; each row asks it for the marker it should show. */
     playback: PlaybackUiState,
     focusRequester: FocusRequester? = null,
+    /** False on screens where the duration is not part of the decision, such as search. */
+    showDuration: Boolean = true,
     canRadio: Boolean,
     onArtistRadio: (Artist) -> Unit,
     onQueueAlbum: (Album) -> Unit,
@@ -28,28 +42,25 @@ internal fun LibraryRow(
     onArtist: (Artist) -> Unit,
     onShow: (Show) -> Unit
 ) {
-    // Every library row now wraps its focusable tile in a gutter, so each takes the load-more
-    // focus requester directly instead of receiving it through an already-modified tile.
     when (item) {
-        // Library rows carry no list index: a track can appear once per category, so its id is
-        // already unique here.
         is Track -> TrackRow(
-            mediaRowKey(item),
+            key,
             item,
             rows,
             modifier,
             bodyModifier,
+            showDuration = showDuration,
             audio = playback.audioFor(item),
             focusRequester = focusRequester
         ) { onTrack(item) }
 
         is Playlist -> PlaylistGutterRow(
-            mediaRowKey(item),
-            item,
-            libraryGutters,
-            rows.bar,
-            modifier,
-            bodyModifier,
+            key = key,
+            playlist = item,
+            focus = gutters,
+            bar = rows.bar,
+            modifier = modifier,
+            bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
             onAddToQueue = { onQueuePlaylist(item) },
@@ -57,12 +68,12 @@ internal fun LibraryRow(
         )
 
         is Album -> AlbumGutterRow(
-            mediaRowKey(item),
-            item,
-            libraryGutters,
-            rows.bar,
-            modifier,
-            bodyModifier,
+            key = key,
+            album = item,
+            focus = gutters,
+            bar = rows.bar,
+            modifier = modifier,
+            bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
             onAddToQueue = { onQueueAlbum(item) },
@@ -70,12 +81,12 @@ internal fun LibraryRow(
         )
 
         is Artist -> ArtistGutterRow(
-            mediaRowKey(item),
-            item,
-            libraryGutters,
-            rows.bar,
-            modifier,
-            bodyModifier,
+            key = key,
+            artist = item,
+            focus = gutters,
+            bar = rows.bar,
+            modifier = modifier,
+            bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
             canRadio = canRadio,
@@ -84,18 +95,16 @@ internal fun LibraryRow(
         )
 
         is Show -> ShowGutterRow(
-            mediaRowKey(item),
-            item,
-            libraryGutters,
-            rows.bar,
-            modifier,
-            bodyModifier,
+            key = key,
+            show = item,
+            focus = gutters,
+            bar = rows.bar,
+            modifier = modifier,
+            bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
             onAddLatestToQueue = { onAddLatestShowToQueue(item) },
             onClick = { onShow(item) }
         )
-
-        else -> Unit
     }
 }

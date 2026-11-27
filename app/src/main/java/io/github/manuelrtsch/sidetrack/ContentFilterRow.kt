@@ -44,6 +44,15 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 internal fun categoryCell(width: Dp, columns: Int, gap: Dp): Dp = if (columns <= 0) 0.dp else (width - gap * (columns - 1)) / columns
 
 /**
+ * The lazy-list slot of the category row. Library and Search both put it first, so it fades as
+ * slot zero and the content below it is numbered from [FIRST_CONTENT_ROW_INDEX].
+ */
+internal const val CATEGORY_ROW_LIST_INDEX = 0
+
+/** The lazy-list slot of the first content row: one past the category row above it. */
+internal const val FIRST_CONTENT_ROW_INDEX = CATEGORY_ROW_LIST_INDEX + 1
+
+/**
  * Five square category buttons. Focus selects a category; clicking does too. A category the
  * connected service cannot fill keeps its slot but is muted and skipped, so the row never reflows
  * and no button leads to an empty page.

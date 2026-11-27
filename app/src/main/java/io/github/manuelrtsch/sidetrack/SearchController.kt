@@ -3,14 +3,13 @@ package io.github.manuelrtsch.sidetrack
 import hrln.interactive.sidekit.design.action.NoticeKind
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * The search screen's state machine: the debounce, the per-category paging and the empty-query
- * reset.
+ * The search screen's state machine: the query's lifecycle, the per-category paging and the
+ * empty-query reset.
  *
  * Search is the one feature that pages five result lists at once, so its rules (a stale response
  * must not land in a newer query, a scroll position only extends its own category) are worth
@@ -34,7 +33,12 @@ internal class SearchController(
 
     private fun catalogNotice(error: Exception): String = catalogMessage(error, online())
 
-    fun search(debounceMs: Long) {
+    /**
+     * Runs the search for the state's current query. Nothing types into it: the landing screen
+     * submits a term once, and a scope toggle re-runs it, so a request never follows a keystroke
+     * and there is no debounce to wait out.
+     */
+    fun search() {
         // A new attempt replaces the category pages it is about to refetch; a page still arriving
         // for the old set must not merge into the new one.
         tasks.cancelWhere { it is TaskKey.SearchMore }
@@ -48,7 +52,6 @@ internal class SearchController(
         }
         store.update { it.copy(searchError = null) }
         tasks.restart(TaskKey.Search(query)) {
-            delay(debounceMs)
             val scopes = store.value.searchScopes
             var failure: String? = null
             val results = try {
@@ -89,7 +92,7 @@ internal class SearchController(
 
     /** Retries the current query after a failed search. */
     fun retrySearch() {
-        search(debounceMs = 0L)
+        search()
     }
 
     /**
@@ -128,7 +131,14 @@ internal class SearchController(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                store.update { it.say(catalogNotice(e)) }
+                // The rows stay and so does the footer: the page did not arrive, which is not the
+                // same as the list ending. The footer owns the next attempt, as it does in the
+                // library, so the failure is recorded rather than only announced. A page that
+                // belongs to a query the user has left has nothing to report.
+                if (store.value.query != query) return@start
+                val message = catalogNotice(e)
+                tasks.fail(TaskKey.SearchMore(scope), message)
+                store.update { it.say(message) }
             }
         }
     }
@@ -176,7 +186,7 @@ internal class SearchController(
             )
         }
         saveSearchHistory(history)
-        search(debounceMs = 0L)
+        search()
     }
 
     /** Forgets every remembered term. */
@@ -221,6 +231,6 @@ internal class SearchController(
         val next = toggledSearchScopes(current, scope)
         if (next == current) return
         store.update { it.copy(searchScopes = next) }
-        search(debounceMs = 0L)
+        search()
     }
 }

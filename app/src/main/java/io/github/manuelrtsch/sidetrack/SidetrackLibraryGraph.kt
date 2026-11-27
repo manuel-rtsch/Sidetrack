@@ -94,11 +94,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onAddToPlaylist = if (vm.capabilities.supportsPlaylistEdit) {
-                { track -> nav.openAddToPlaylist(track) }
-            } else {
-                null
-            }
+            onAddToPlaylist = nav.addToPlaylistAction(vm.capabilities.supportsPlaylistEdit)
         )
     }
     composable(CREATE_PLAYLIST) { entry ->
@@ -268,11 +264,11 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onDismissNotice = vm::dismissNotice,
                 onUndoQueueReplace = vm::undoQueueReplace,
                 onDismissNowPlaying = vm::dismissNowPlayingNotice,
-                onAddToPlaylist = if (vm.capabilities.supportsPlaylistEdit && collection.type != CollectionType.Playlist) {
-                    { track -> nav.openAddToPlaylist(track) }
-                } else {
-                    null
-                },
+                // A playlist page offers removal instead: adding its own tracks back to it is
+                // not an action worth a square.
+                onAddToPlaylist = nav.addToPlaylistAction(
+                    vm.capabilities.supportsPlaylistEdit && collection.type != CollectionType.Playlist
+                ),
                 onRemoveFromPlaylist = if (vm.playlistActions(collection).canRemoveItems) {
                     { item, index -> vm.removeFromPlaylist(collection, item, index) }
                 } else {
@@ -344,11 +340,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onDismissNotice = vm::dismissNotice,
                 onUndoQueueReplace = vm::undoQueueReplace,
                 onDismissNowPlaying = vm::dismissNowPlayingNotice,
-                onAddToPlaylist = if (vm.capabilities.supportsPlaylistEdit) {
-                    { track -> nav.openAddToPlaylist(track) }
-                } else {
-                    null
-                }
+                onAddToPlaylist = nav.addToPlaylistAction(vm.capabilities.supportsPlaylistEdit)
             )
         }
     }
@@ -400,11 +392,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                     onDismissNotice = vm::dismissNotice,
                     onUndoQueueReplace = vm::undoQueueReplace,
                     onDismissNowPlaying = vm::dismissNowPlayingNotice,
-                    onAddToPlaylist = if (vm.capabilities.supportsPlaylistEdit) {
-                        { track -> nav.openAddToPlaylist(track) }
-                    } else {
-                        null
-                    }
+                    onAddToPlaylist = nav.addToPlaylistAction(vm.capabilities.supportsPlaylistEdit)
                 )
             }
         }
@@ -468,11 +456,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onAddToPlaylist = if (vm.capabilities.supportsPlaylistEdit) {
-                { track -> nav.openAddToPlaylist(track) }
-            } else {
-                null
-            },
+            onAddToPlaylist = nav.addToPlaylistAction(vm.capabilities.supportsPlaylistEdit),
             canRadio = vm.capabilities.supportsRadio,
             onArtistRadio = { nav.navigate(artistRadioRoute(it.key)) },
             onQueueAlbum = { vm.queueAlbum(it) },

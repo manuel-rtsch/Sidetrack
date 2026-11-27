@@ -165,7 +165,7 @@ fun LibraryScreen(
                 listState,
                 items.size,
                 library.libraryMorePending,
-                firstItemListIndex = 1
+                firstItemListIndex = FIRST_CONTENT_ROW_INDEX
             )
             val rowKeys = remember(items) { mediaRowKeys(items) }
             SidekitList(padding, state = listState) {
@@ -174,31 +174,31 @@ fun LibraryScreen(
                         filter,
                         switchFilter,
                         filterFocus,
-                        Modifier.listFade(listState, 0)
+                        Modifier.listFade(listState, CATEGORY_ROW_LIST_INDEX)
                             .padding(bottom = SidekitTheme.spacing.pageGap),
                         supportedFilters,
                         acceptsFocus = rows.bar.selection == null
                     )
                 }
-                var rowIndex = 1
-                // Snapshot the offset before registering the items: the lazy DSL runs each item's
-                // content later, after rowIndex has moved past the page, so reading it inside the
-                // lambda would fade every row by the wrong index.
-                val base = rowIndex
+                // The footer sits one slot past the last row, which is the category row plus the
+                // page. Both offsets are computed here rather than carried in a counter: the lazy
+                // DSL runs an item's content later, so a mutated index would fade by the wrong one.
+                val moreIndex = FIRST_CONTENT_ROW_INDEX + items.size
                 itemsIndexed(
                     items,
                     key = { index, _ -> rowKeys[index] },
                     contentType = { _, item -> mediaContentType(item) }
                 ) { index, item ->
-                    var modifier: Modifier = Modifier.listFade(listState, base + index)
+                    var modifier: Modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
                     if (index == 0) modifier = modifier.then(firstRowModifier)
-                    LibraryRow(
-                        item,
-                        modifier,
-                        holdSwitch,
-                        rows,
-                        libraryGutters,
-                        playback,
+                    MediaListRow(
+                        key = rowKeys[index],
+                        item = item,
+                        modifier = modifier,
+                        bodyModifier = holdSwitch,
+                        rows = rows,
+                        gutters = libraryGutters,
+                        playback = playback,
                         focusRequester = if (index == restoreFocusIndex) {
                             restoreFocus
                         } else {
@@ -216,9 +216,7 @@ fun LibraryScreen(
                         onShow = onShow
                     )
                 }
-                rowIndex += items.size
                 if (library.libraryHasMore) {
-                    val moreIndex = rowIndex
                     item(key = "more") {
                         LoadMoreRow(
                             "Load more ${filter.label.lowercase()}",

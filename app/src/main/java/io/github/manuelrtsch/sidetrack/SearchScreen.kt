@@ -132,17 +132,10 @@ fun SearchScreen(
     // The bar is not what is drawn while the IME owns the screen, so the window must pause rather
     // than run out unseen behind it.
     PauseUndoWhileHidden(undoWindow, shown = !keyboardVisible, pending = clearedHistory != null)
-    // The summary names what the next search reads: all answerable categories in is "Everything",
-    // and a single omission is named rather than listed, because the right side holds one line.
-    val pickedScopes = SearchScope.entries.filter { it in supportedScopes && it in search.searchScopes }
-    val leftOutScopes = SearchScope.entries.filter { it in supportedScopes && it !in search.searchScopes }
-    val scopeSummary = when {
-        supportedScopes.isEmpty() -> "Nothing"
-        pickedScopes.size == supportedScopes.size -> "Everything"
-        pickedScopes.isEmpty() -> "Nothing"
-        pickedScopes.size == 1 -> pickedScopes.single().label
-        leftOutScopes.size == 1 -> "All but " + leftOutScopes.single().label
-        else -> pickedScopes.joinToString(", ") { it.label }
+    // One line, rebuilt only when the answer changes: typing into the field recomposes this whole
+    // body on every character, and the categories it reads are not what the keystroke changed.
+    val scopeSummary = remember(supportedScopes, search.searchScopes) {
+        searchScopeSummary(supportedScopes, search.searchScopes)
     }
     // Clear belongs to the screen's own bar, and steps aside with it when a notice owns the bar.
     val notice = chrome.notice != null || chrome.nowPlayingNotice != null || chrome.queueReplaced
@@ -331,6 +324,30 @@ internal fun searchHint(typed: String, keyboardVisible: Boolean): String? = when
 }
 
 /**
+ * The categories a search reads: the ones the service can answer and the user has left switched on,
+ * in the row's own order.
+ */
+internal fun includedSearchScopes(supported: Set<SearchScope>, chosen: Set<SearchScope>): List<SearchScope> = SearchScope.entries.filter { it in supported && it in chosen }
+
+/**
+ * The line under "Search in", naming what the next search reads: every answerable category in is
+ * "Everything", and a single omission is named rather than listed, because the right side holds one
+ * line.
+ */
+internal fun searchScopeSummary(supported: Set<SearchScope>, chosen: Set<SearchScope>): String {
+    val picked = includedSearchScopes(supported, chosen)
+    val leftOut = SearchScope.entries.filter { it in supported && it !in chosen }
+    return when {
+        supported.isEmpty() -> "Nothing"
+        picked.size == supported.size -> "Everything"
+        picked.isEmpty() -> "Nothing"
+        picked.size == 1 -> picked.single().label
+        leftOut.size == 1 -> "All but " + leftOut.single().label
+        else -> picked.joinToString(", ") { it.label }
+    }
+}
+
+/**
  * What the field says about a term that is not searchable yet, or null when it is. The rule lives on
  * the field because the drawn hint is not read with the text, and is absent behind the keyboard.
  * Only while violated: an empty field keeps the placeholder's plain "Search".
@@ -425,7 +442,12 @@ fun SearchResultsScreen(
         onAddToQueue,
         onAddToPlaylist = onAddToPlaylist
     )
-    var scope by rememberSaveable { mutableStateOf(SearchScope.Tracks) }
+    // The category the page opens on is one it can actually show: starting on a scope the user has
+    // switched off made the first frame an empty list the viewport corrected a frame later.
+    val includedScopes = remember(supportedScopes, search.searchScopes) {
+        includedSearchScopes(supportedScopes, search.searchScopes).toSet()
+    }
+    var scope by rememberSaveable { mutableStateOf(SearchScope.entries.firstOrNull { it in includedScopes } ?: SearchScope.Tracks) }
     val query = search.query.trim()
     val hasQuery = query.length >= 2
     val loading = hasQuery && search.searchPending && results.isEmpty
@@ -446,8 +468,6 @@ fun SearchResultsScreen(
     // The screen root uses it to swallow the repeats and the release.
     val holdGate = remember { CategoryHoldGate() }
     val showFilters = hasQuery && !loading && !failed
-    // Moving the row and the selection only walks the categories that are both queried and answerable.
-    val includedScopes = SearchScope.entries.filter { it in supportedScopes && it in search.searchScopes }.toSet()
     // A failure replaces the list, so drop an in-flight page: a retry must not read its result set
     // as a page that just arrived.
     LaunchedEffect(failed) { if (failed) moreFocus.reset() }
@@ -509,7 +529,7 @@ fun SearchResultsScreen(
         val items = results.itemsFor(scope)
         val hasMore = scope in search.searchHasMore
         val morePending = scope in search.searchMorePending
-        LoadMoreFocus(moreFocus, listState, items.size, morePending, firstItemListIndex = 1)
+        LoadMoreFocus(moreFocus, listState, items.size, morePending, firstItemListIndex = FIRST_CONTENT_ROW_INDEX)
         val rowKeys = remember(items) { mediaRowKeys(items) }
         SidekitList(padding, state = listState) {
             // Like the library, the category row is the first list item, so it scrolls away with
@@ -529,7 +549,7 @@ fun SearchResultsScreen(
                     // focus: it would only ever show an empty list.
                     enabled = { it in supportedScopes && it in search.searchScopes },
                     disabledLabel = { if (it in supportedScopes) "off" else "not available" },
-                    modifier = Modifier.listFade(listState, 0)
+                    modifier = Modifier.listFade(listState, CATEGORY_ROW_LIST_INDEX)
                         .padding(bottom = SidekitTheme.spacing.pageGap)
                 )
             }
@@ -537,7 +557,7 @@ fun SearchResultsScreen(
                 item(key = "empty") {
                     EmptyMessage(
                         "No ${scope.label.lowercase()} for \"$query\"",
-                        Modifier.listFade(listState, 1),
+                        Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX),
                         hint = "Try another spelling or keyword"
                     )
                 }
@@ -555,75 +575,31 @@ fun SearchResultsScreen(
                     } else {
                         moreFocus.requesterFor(index)
                     }
-                    val modifier = Modifier.listFade(listState, index + 1)
+                    val modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
                         .then(if (index == 0) viewport.firstRowModifier else Modifier)
-                    when (item) {
-                        is Track -> TrackRow(
-                            rowKeys[index],
-                            item,
-                            rows,
-                            modifier,
-                            bodyModifier = holdSwitch,
-                            // Search is about finding a result; the duration is not part of that
-                            // decision and costs the title a large part of the row.
-                            showDuration = false,
-                            audio = playback.audioFor(item),
-                            focusRequester = focusRequester
-                        ) { onTrack(item) }
-
-                        is Artist -> ArtistGutterRow(
-                            rowKeys[index],
-                            item,
-                            searchGutters,
-                            rows.bar,
-                            modifier,
-                            bodyModifier = holdSwitch,
-                            focusRequester = focusRequester,
-                            audio = playback.audioFor(item),
-                            canRadio = canRadio,
-                            onRadio = { onArtistRadio(item) },
-                            onClick = { onArtist(item) }
-                        )
-
-                        is Album -> AlbumGutterRow(
-                            rowKeys[index],
-                            item,
-                            searchGutters,
-                            rows.bar,
-                            modifier,
-                            bodyModifier = holdSwitch,
-                            focusRequester = focusRequester,
-                            audio = playback.audioFor(item),
-                            onAddToQueue = { onQueueAlbum(item) },
-                            onClick = { onAlbum(item) }
-                        )
-
-                        is Playlist -> PlaylistGutterRow(
-                            rowKeys[index],
-                            item,
-                            searchGutters,
-                            rows.bar,
-                            modifier,
-                            bodyModifier = holdSwitch,
-                            focusRequester = focusRequester,
-                            audio = playback.audioFor(item),
-                            onAddToQueue = { onQueuePlaylist(item) },
-                            onClick = { onPlaylist(item) }
-                        )
-
-                        is Show -> ShowGutterRow(
-                            rowKeys[index],
-                            item,
-                            searchGutters,
-                            rows.bar,
-                            modifier,
-                            bodyModifier = holdSwitch,
-                            focusRequester = focusRequester,
-                            audio = playback.audioFor(item),
-                            onAddLatestToQueue = { onAddLatestShowToQueue(item) },
-                            onClick = { onShow(item) }
-                        )
-                    }
+                    MediaListRow(
+                        key = rowKeys[index],
+                        item = item,
+                        modifier = modifier,
+                        bodyModifier = holdSwitch,
+                        rows = rows,
+                        gutters = searchGutters,
+                        playback = playback,
+                        focusRequester = focusRequester,
+                        // Search is about finding a result; the duration is not part of that
+                        // decision and costs the title a large part of the row.
+                        showDuration = false,
+                        canRadio = canRadio,
+                        onArtistRadio = onArtistRadio,
+                        onQueueAlbum = onQueueAlbum,
+                        onQueuePlaylist = onQueuePlaylist,
+                        onAddLatestShowToQueue = onAddLatestShowToQueue,
+                        onTrack = onTrack,
+                        onPlaylist = onPlaylist,
+                        onAlbum = onAlbum,
+                        onArtist = onArtist,
+                        onShow = onShow
+                    )
                 }
                 if (hasMore) {
                     item(key = "more") {
@@ -634,8 +610,9 @@ fun SearchResultsScreen(
                                 moreFocus.onLoadMore(items.size)
                                 onLoadMore(scope)
                             },
-                            modifier = Modifier.listFade(listState, items.size + 1),
-                            focusState = moreFocus
+                            modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + items.size),
+                            focusState = moreFocus,
+                            failed = search.searchMoreError(scope) != null
                         )
                     }
                 }
