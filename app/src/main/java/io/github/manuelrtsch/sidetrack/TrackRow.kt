@@ -69,7 +69,11 @@ fun rememberTrackRows(
     val focus = remember { TrackRowFocusState() }
     val bar = rememberRowActionBarState()
     focus.Settle()
-    return TrackRows(
+    // The holder's identity is what lets a row skip: a fresh one on every recomposition hands every
+    // visible row a new `rows`, and Compose's stability rules then have nothing to compare. The
+    // callbacks are stable instances (the Compose compiler memoizes a lambda's instance, see strong
+    // skipping), so keying the holder on them is enough to keep it for as long as nothing changed.
+    return remember(
         focus,
         bar,
         saved.savedTrackIds,
@@ -80,7 +84,20 @@ fun rememberTrackRows(
         onAddToPlaylist,
         onRemoveFromPlaylist,
         neighbourKey
-    )
+    ) {
+        TrackRows(
+            focus,
+            bar,
+            saved.savedTrackIds,
+            onSave,
+            onEnsureSaved,
+            onAddToQueue,
+            onPlayFirst,
+            onAddToPlaylist,
+            onRemoveFromPlaylist,
+            neighbourKey
+        )
+    }
 }
 
 /**

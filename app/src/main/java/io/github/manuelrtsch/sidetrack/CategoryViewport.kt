@@ -13,20 +13,20 @@ import androidx.compose.runtime.saveable.Saver
  * row is stored by its row key rather than its index, so an item inserted above it does not move
  * the cursor to a stranger.
  */
-internal data class LibraryViewport(
+internal data class CategoryViewport(
     val index: Int,
     val offset: Int,
     val focusedRowKey: String?
 )
 
-internal fun LazyListState.captureViewport(focusedRowKey: String?): LibraryViewport = LibraryViewport(
+internal fun LazyListState.captureViewport(focusedRowKey: String?): CategoryViewport = CategoryViewport(
     index = firstVisibleItemIndex,
     offset = firstVisibleItemScrollOffset,
     focusedRowKey = focusedRowKey
 )
 
 /** Saves the five viewports as a flat list of strings, so a process restart keeps the cache. */
-internal val LibraryViewportsSaver: Saver<MutableMap<LibraryFilter, LibraryViewport>, List<String>> = Saver(
+internal val CategoryViewportsSaver: Saver<MutableMap<LibraryFilter, CategoryViewport>, List<String>> = Saver(
     save = { viewports ->
         viewports.entries.flatMap { (filter, viewport) ->
             listOf(
@@ -38,13 +38,13 @@ internal val LibraryViewportsSaver: Saver<MutableMap<LibraryFilter, LibraryViewp
         }
     },
     restore = { saved ->
-        mutableStateMapOf<LibraryFilter, LibraryViewport>().apply {
+        mutableStateMapOf<LibraryFilter, CategoryViewport>().apply {
             saved.chunked(4).forEach { parts ->
                 if (parts.size != 4) return@forEach
                 runCatching {
                     put(
                         LibraryFilter.valueOf(parts[0]),
-                        LibraryViewport(parts[1].toInt(), parts[2].toInt(), parts[3].ifEmpty { null })
+                        CategoryViewport(parts[1].toInt(), parts[2].toInt(), parts[3].ifEmpty { null })
                     )
                 }
             }

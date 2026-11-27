@@ -116,10 +116,14 @@ data class SearchUiState(
     val searchError: String? = null,
     val searchHasMore: Set<SearchScope> = emptySet(),
     val searchMorePending: Set<SearchScope> = emptySet(),
+    /** Failed "load more" requests: the category kept its rows, so the footer offers the retry. */
+    val searchMoreErrors: Map<SearchScope, String> = emptyMap(),
     val searchScopes: Set<SearchScope> = SearchScope.entries.toSet(),
     val searchHistory: List<String> = emptyList(),
     val query: String = ""
-)
+) {
+    fun searchMoreError(scope: SearchScope): String? = searchMoreErrors[scope]
+}
 
 data class AccountUiState(
     val signedIn: Boolean = false,
@@ -278,6 +282,7 @@ val SidetrackUiState.search: SearchUiState
         searchHasMore = searchHasMore,
         searchMorePending = runningTasks.filterIsInstance<TaskKey.SearchMore>()
             .mapTo(mutableSetOf()) { it.scope },
+        searchMoreErrors = taskFailures.byKey<TaskKey.SearchMore>().mapKeys { (task, _) -> task.scope },
         searchScopes = searchScopes,
         searchHistory = searchHistory,
         query = query

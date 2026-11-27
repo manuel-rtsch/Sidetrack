@@ -137,6 +137,12 @@ internal fun NavHostController.openAddToPlaylist(track: Track) {
     navigate(addToPlaylistRoute(SidetrackPlaylistAdd.remember(track)))
 }
 
+/**
+ * The row action as a screen should receive it: the picker where the account may change a
+ * playlist, and nothing at all where it may not.
+ */
+internal fun NavHostController.addToPlaylistAction(capable: Boolean): ((Track) -> Unit)? = if (capable) { track -> openAddToPlaylist(track) } else null
+
 internal fun NavHostController.openNowPlaying(vm: SidetrackViewModel) {
     vm.dismissNowPlayingNotice()
     if (!popBackStack(NOW_PLAYING, inclusive = false)) {

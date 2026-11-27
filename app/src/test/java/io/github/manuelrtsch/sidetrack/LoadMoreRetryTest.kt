@@ -97,6 +97,33 @@ class LoadMoreRetryTest {
         assertTrue(vm.state.value.library.collectionMoreErrors.isEmpty())
     }
 
+    @Test fun `a failed search page keeps its rows and its footer`() = runTest(dispatcher) {
+        val catalog = PagingCatalog()
+        val vm = viewModel(catalog)
+        val scope = SearchScope.Tracks
+
+        vm.submitSearch(PagingCatalog.QUERY)
+        advanceUntilIdle()
+        assertEquals(SEARCH_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+
+        catalog.failPages = true
+        vm.loadMoreSearch(scope)
+        advanceUntilIdle()
+
+        assertEquals(SEARCH_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        assertTrue("a page that failed is not the last page", scope in vm.state.value.searchHasMore)
+        assertEquals("Couldn't reach the service", vm.state.value.search.searchMoreError(scope))
+
+        // The retry is the same press, and it clears both the failure and the footer's state.
+        catalog.failPages = false
+        vm.loadMoreSearch(scope)
+        advanceUntilIdle()
+
+        assertEquals(SEARCH_PAGE_SIZE * 2, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        assertNull(vm.state.value.search.searchMoreError(scope))
+        assertTrue(scope in vm.state.value.searchHasMore)
+    }
+
     @Test fun `a collection the catalog ends on still drops its footer`() = runTest(dispatcher) {
         val catalog = PagingCatalog().apply { endCollections = true }
         val vm = viewModel(catalog)
