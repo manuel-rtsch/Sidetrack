@@ -9,4 +9,11 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+    <!--
+        Below Android 10 the playlist files are written into the music folder by path, which needs
+        this grant; from Android 10 on MediaStore can put a file in a shared collection without it.
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 </manifest>

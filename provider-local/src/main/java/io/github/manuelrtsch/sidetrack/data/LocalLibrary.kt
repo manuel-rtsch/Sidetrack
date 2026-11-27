@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.data
 import android.content.ContentUris
 import android.content.Context
 import android.database.Cursor
+import android.os.Build
 import android.provider.MediaStore
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 
@@ -59,7 +60,7 @@ class MediaStoreLibrarySource(private val context: Context) : LocalLibrarySource
     override fun tracks(): List<LocalTrack> = query(
         uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
         columns = TRACK_COLUMNS,
-        selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.IS_PENDING} = 0",
+        selection = musicSelection(),
         sortOrder = "${MediaStore.Audio.Media.ALBUM}, ${MediaStore.Audio.Media.TRACK}, ${MediaStore.Audio.Media.TITLE}"
     ) { cursor ->
         val id = cursor.string(MediaStore.Audio.Media._ID)
@@ -76,6 +77,18 @@ class MediaStoreLibrarySource(private val context: Context) : LocalLibrarySource
             path = path
         )
     }.filter { it.id.isNotEmpty() && it.durationMs > 0L }
+
+    /**
+     * Music rows only, and on Android 10+ only the ones a writer has finished with: `IS_PENDING`
+     * marks a file another app is still copying. That column does not exist below Android 10, and a
+     * selection naming it makes the provider refuse the whole query — which reads as an empty
+     * library rather than as an error — so the clause is version dependent.
+     */
+    private fun musicSelection(): String = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.IS_PENDING} = 0"
+    } else {
+        "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+    }
 
     override fun playlists(): List<LocalSystemPlaylist> = query(
         uri = MediaStore.Audio.Playlists.EXTERNAL_CONTENT_URI,

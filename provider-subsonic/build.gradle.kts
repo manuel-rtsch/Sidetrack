@@ -19,7 +19,7 @@ android {
         }
     }
     defaultConfig {
-        minSdk = 31
+        minSdk = 28
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

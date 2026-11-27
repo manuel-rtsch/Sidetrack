@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
+import android.os.Build
 import android.os.IBinder
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.SidetrackActivity
@@ -41,6 +42,22 @@ class PlaybackService : Service() {
         }
     }
 
+    /**
+     * Promotes the service to the foreground, naming its type where the platform has one.
+     *
+     * Foreground-service types arrived with Android 10, and so did the three-argument
+     * `startForeground`; below that the platform has no type to declare and the two-argument form
+     * is the whole contract. Both paths have to be here rather than in the callers, because a
+     * media-playback service is exactly what the type exists for on the versions that know it.
+     */
+    private fun promoteToForeground(id: Int, notification: Notification) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+        } else {
+            startForeground(id, notification)
+        }
+    }
+
     /** True while the service holds a foreground notification; guarded so a warm start is quiet. */
     private var foreground = false
 
@@ -52,11 +69,7 @@ class PlaybackService : Service() {
         // from the notification starts the service again, so only do this when it is not already
         // foreground: otherwise the real notification is replaced by the placeholder on each press.
         if (!foreground) {
-            startForeground(
-                PlaybackNotificationHooks.NOTIFICATION_ID,
-                placeholderNotification(),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-            )
+            promoteToForeground(PlaybackNotificationHooks.NOTIFICATION_ID, placeholderNotification())
             foreground = true
         }
         val session = AppSessions.get(this)
@@ -106,11 +119,7 @@ class PlaybackService : Service() {
             }
 
             playback.isActive -> {
-                startForeground(
-                    playback.notificationId,
-                    notification(playback, playing = true),
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-                )
+                promoteToForeground(playback.notificationId, notification(playback, playing = true))
                 foreground = true
             }
 

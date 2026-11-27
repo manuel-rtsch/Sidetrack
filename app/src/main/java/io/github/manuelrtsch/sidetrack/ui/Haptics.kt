@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.ui
 
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
 
@@ -26,9 +27,18 @@ fun View.armedHaptic() {
     performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
 }
 
-/** An action square was pressed. A destructive action warns; everything else acknowledges. */
+/**
+ * An action square was pressed. A destructive action warns; everything else acknowledges.
+ *
+ * The warning tick is `REJECT`, which is an Android 11 constant: below that the platform knows no
+ * such id and `performHapticFeedback` would answer with silence, so a hold ticks instead.
+ */
 fun View.actionHaptic(destructive: Boolean) {
-    performHapticFeedback(
-        if (destructive) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.CONTEXT_CLICK
-    )
+    performHapticFeedback(if (destructive) destructiveHaptic() else HapticFeedbackConstants.CONTEXT_CLICK)
+}
+
+private fun destructiveHaptic(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+    HapticFeedbackConstants.REJECT
+} else {
+    HapticFeedbackConstants.LONG_PRESS
 }

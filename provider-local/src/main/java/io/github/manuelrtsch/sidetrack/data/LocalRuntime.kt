@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.data
 
 import android.content.Context
+import android.os.Build
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.auth.LocalAuth
@@ -19,7 +20,7 @@ import java.io.File
 class LocalRuntime(
     context: Context,
     val auth: LocalAuth = LocalAuth(context.applicationContext),
-    files: LocalPlaylistFiles = MediaStorePlaylistFiles(context.applicationContext),
+    files: LocalPlaylistFiles = defaultPlaylistFiles(context.applicationContext),
     source: () -> LocalLibrarySource = { MediaStoreLibrarySource(context.applicationContext) }
 ) : Media3ServiceRuntime(
     context = context,
@@ -40,6 +41,18 @@ class LocalRuntime(
     private companion object {
         const val LIKED_FILE = "sidetrack-device-liked.txt"
     }
+}
+
+/**
+ * Playlist files, where this platform lets an app keep them.
+ *
+ * Android 10 made MediaStore the only way into the shared music folder; below that the folder is
+ * addressed by path and the write needs the storage grant the device library already asks for.
+ */
+internal fun defaultPlaylistFiles(context: Context): LocalPlaylistFiles = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+    MediaStorePlaylistFiles(context)
+} else {
+    FilePlaylistFiles()
 }
 
 /**

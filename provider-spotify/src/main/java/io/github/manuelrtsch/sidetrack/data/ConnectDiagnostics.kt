@@ -5,6 +5,7 @@ import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
@@ -39,11 +40,17 @@ class ConnectDiagnostics(context: Context) {
     fun record(reason: String) {
         val line = "${stamp()} ${reason.replace('\n', ' ').take(MAX_REASON)}\n"
         scope.launch {
-            runCatching { appendToDownloads(line) }
-                .onFailure { error ->
-                    SidetrackDebug.log("diagnostics: Downloads unavailable", error)
-                    runCatching { fallback.appendText(line) }
-                }
+            // MediaStore.Downloads is Android 10+, and so is writing there without a storage
+            // grant. Below that the app's own folder is the only place a log can go.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                runCatching { appendToDownloads(line) }
+                    .onFailure { error ->
+                        SidetrackDebug.log("diagnostics: Downloads unavailable", error)
+                        runCatching { fallback.appendText(line) }
+                    }
+            } else {
+                runCatching { fallback.appendText(line) }
+            }
         }
     }
 

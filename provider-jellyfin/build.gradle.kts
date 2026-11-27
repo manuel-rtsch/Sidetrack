@@ -21,7 +21,7 @@ android {
         }
     }
     defaultConfig {
-        minSdk = 31
+        minSdk = 28
         // JellyfinAuth reports the client version to the server through BuildConfig.VERSION_NAME.
         // The library plugin does not drive versionName, so the value is mirrored from the app's
         // git-derived version to keep the two reporting the same client version.

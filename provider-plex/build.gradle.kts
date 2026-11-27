@@ -21,7 +21,7 @@ android {
         }
     }
     defaultConfig {
-        minSdk = 31
+        minSdk = 28
         // PlexAuth reports the client version to plex.tv through BuildConfig.VERSION_NAME. The
         // library plugin does not drive versionName, so mirror the app's git-derived version.
         buildConfigField("String", "VERSION_NAME", "\"${clientVersionName}\"")
