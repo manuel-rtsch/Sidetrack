@@ -30,15 +30,12 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
-import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
-import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
-import io.github.manuelrtsch.sidetrack.ui.GUTTER_DELAY_MS
 import io.github.manuelrtsch.sidetrack.ui.QueueReorderAutoScroll
 import io.github.manuelrtsch.sidetrack.ui.longPressHaptic
 import io.github.manuelrtsch.sidetrack.ui.queueReorderGestures
 import io.github.manuelrtsch.sidetrack.ui.rememberQueueReorderState
+import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
-import kotlinx.coroutines.delay
 
 @Composable
 fun QueueScreen(
@@ -61,20 +58,10 @@ fun QueueScreen(
     onKeypadBackOverride: ((() -> Boolean)?) -> Unit = {},
     onUndoQueueReplace: () -> Unit = {}
 ) {
-    var pendingEdit by remember { mutableStateOf<QueueEdit?>(null) }
-    // The row the cursor goes back to once the offer closes: the restored row, or its neighbour.
-    var returnKey by remember { mutableStateOf<String?>(null) }
-    // An offer that ends without being taken changes nothing, so the cursor goes to the row that
-    // took the removed one's place. Refusing it and letting its window run out are the same
-    // ending, and both go through here: the window used to expire into no focus at all.
-    val returnToNeighbour: () -> Unit = {
-        (pendingEdit as? QueueEdit.Removed)?.let { returnKey = it.neighbourKey }
-        pendingEdit = null
-    }
-    // Removing from the queue offers the same five visible seconds as every other Undo in the app.
-    val undoWindow = rememberUndoWindow(returnToNeighbour)
-    UndoWindowLifecycle(undoWindow, returnToNeighbour)
     var reorderMode by remember { mutableStateOf(false) }
+    // "Restore upcoming" brings back rows that did not exist a moment ago, so their keys are only
+    // known once they are composed. Park the cursor on the first of them then.
+    var focusRestoredTail by remember { mutableStateOf(false) }
     // The current item and tail size when the lift started. If either changes, the lift no longer
     // describes its row, so the mode abandons instead of moving a stranger.
     var reorderCurrentId by remember { mutableStateOf<String?>(null) }
@@ -111,26 +98,22 @@ fun QueueScreen(
         onMoveUpcoming(from, to)
     }
     // Keyed, not indexed: a shuffle or a move changes every index while the row under the focus ring
-    // stays the same.
-    var focusedKey by remember { mutableStateOf<String?>(null) }
-    var gutterKey by remember { mutableStateOf<String?>(null) }
-    var focusPending by remember { mutableStateOf(false) }
+    // stays the same. The list's gutter state owns it, so the settle, the swipe and the square's own
+    // focus behave exactly as they do on every other row list.
+    val gutters = rememberRowGutterState()
     // Remove, clear and reorder leave nothing focused. The list must not pick a neighbour on its
     // own: a keypad user should have to choose the next row explicitly.
     var clearFocusPending by remember { mutableStateOf(false) }
-    val rowFocus = remember { FocusRequester() }
     val currentFocus = remember { FocusRequester() }
     val firstUpcomingFocus = remember { FocusRequester() }
     val moreFocus = rememberLoadMoreFocus()
     val focusManager = LocalFocusManager.current
-    // The focused row owns the gutter, but only once focus has settled: holding Up/Down through
-    // the queue must not flash a button on every row it passes.
-    LaunchedEffect(focusedKey, reorderMode, rowActions.selection) {
-        // Close the previous row's gutter as soon as the focus border moves.
-        gutterKey = null
-        if (reorderMode || focusedKey == null || rowActions.selection != null) return@LaunchedEffect
-        delay(GUTTER_DELAY_MS)
-        gutterKey = focusedKey
+    // The rows publish their keys into the bar's registry, so a closed offer can put the cursor back
+    // on the row it was about without the screen naming a requester.
+    LaunchedEffect(focusRestoredTail, upcomingKeys) {
+        if (!focusRestoredTail || upcomingKeys.isEmpty()) return@LaunchedEffect
+        focusRestoredTail = false
+        rowActions.rows.request(upcomingKeys.first())
     }
     LaunchedEffect(Unit) {
         if (playback.current != null) {
@@ -138,15 +121,6 @@ fun QueueScreen(
         } else if (upcomingKeys.isNotEmpty()) {
             runCatching { firstUpcomingFocus.requestFocus() }
         }
-    }
-    // Put focus back on the row (or the current item) after a remove, a drop or a cancel. A row
-    // whose list key changed has to recompose once before it can take focus.
-    LaunchedEffect(focusPending) {
-        if (!focusPending) return@LaunchedEffect
-        withFrameNanos { }
-        focusPending = false
-        val target = if (focusedKey != null) rowFocus else currentFocus
-        runCatching { target.requestFocus() }
     }
     LaunchedEffect(clearFocusPending) {
         if (!clearFocusPending) return@LaunchedEffect
@@ -156,9 +130,9 @@ fun QueueScreen(
     }
     // A keypad move away from the swiped row dismisses the touch action. If the move lands on the
     // swiped row itself the swipe stays, because it is still the row the user is on.
-    LaunchedEffect(focusedKey) {
+    LaunchedEffect(gutters.focusedKey) {
         val open = swipes.openKey
-        if (open != null && open != focusedKey) swipes.closeAll()
+        if (open != null && open != gutters.focusedKey) swipes.closeAll()
     }
     // A row can disappear while its swipe is open (playback moves on, another surface clears the
     // queue). Drop the stale key so it cannot keep every gutter suppressed.
@@ -172,7 +146,7 @@ fun QueueScreen(
     val leaveReorderMode: () -> Unit = {
         reorder.end()
         reorderMode = false
-        focusedKey = null
+        gutters.focusedKey = null
         clearFocusPending = true
     }
     val finishReorder: () -> Unit = {
@@ -222,17 +196,38 @@ fun QueueScreen(
             // The identity travels with the offer, so a restore brings the row back as itself and
             // the cursor can still find it by [key].
             val id = entryKeys.take(removed)
-            pendingEdit = QueueEdit.Removed(removed, item, id, key, neighbour)
-            undoWindow.start()
-            focusedKey = null
+            rowActions.showRestore(
+                PendingRestore(
+                    label = "Restore track",
+                    description = "Restore ${item.title} to the queue",
+                    returnKey = key,
+                    neighbourKey = neighbour,
+                    onClick = {
+                        entryKeys.give(removed, id, item)
+                        onRestoreRemoved(removed, item)
+                    }
+                )
+            )
+            gutters.focusedKey = null
             clearFocusPending = true
         }
     }
     val clearUpcoming: () -> Unit = {
         rowActions.close()
-        pendingEdit = QueueEdit.Cleared(onClearUpcoming())
-        undoWindow.start()
-        focusedKey = null
+        val cleared = onClearUpcoming()
+        rowActions.showRestore(
+            PendingRestore(
+                label = "Restore upcoming",
+                description = "Restore the upcoming tracks",
+                onClick = {
+                    // The rows come back without keys yet, so the effect above picks the first one
+                    // up once they are composed.
+                    focusRestoredTail = cleared.isNotEmpty()
+                    onRestoreUpcoming(cleared)
+                }
+            )
+        )
+        gutters.focusedKey = null
         clearFocusPending = true
     }
     val startReorderAt: (Int) -> Unit = { requested ->
@@ -241,7 +236,6 @@ fun QueueScreen(
             rowActions.close()
             val target = requested.coerceIn(0, visibleUpcoming.lastIndex)
             val targetKey = upcomingKeys[target]
-            focusedKey = targetKey
             val offset = listState.layoutInfo.visibleItemsInfo
                 .firstOrNull { it.key == targetKey }
                 ?.offset ?: 0
@@ -255,17 +249,16 @@ fun QueueScreen(
                 key = targetKey
             )
             reorderMode = true
-            focusPending = true
         }
     }
-    val openRowActions: (Int, MediaItem) -> Unit = { index, item ->
-        val key = upcomingKeys[index]
-        focusedKey = key
+    val openRowActions: (Int, MediaItem) -> Unit = openRowActions@{ index, item ->
+        // A stale slot opens nothing: the index belongs to the composition that drew the row.
+        val key = upcomingKeys.getOrNull(index) ?: return@openRowActions
+        gutters.focusedKey = key
         rowActions.show(
             RowActionSelection(
                 key = key,
                 title = item.title,
-                focusRequester = rowFocus,
                 actions = rowActions(
                     if (canReorder) moveRowAction(item.title) { startReorderAt(index) } else null,
                     removeFromQueueRowAction(item.title) { removeFromQueue(index, item) }
@@ -298,46 +291,10 @@ fun QueueScreen(
         onUndoQueueReplace,
         showNowPlayingNotice = false
     )
-    val undo = when (val pending = pendingEdit) {
-        is QueueEdit.Cleared -> restoreAction("restoreUpcoming", "Restore upcoming", "Restore the upcoming tracks") {
-            undoWindow.cancel()
-            onRestoreUpcoming(pending.items)
-            pendingEdit = null
-        }
-
-        is QueueEdit.Removed -> restoreAction(
-            "addBackToQueue",
-            "Restore track",
-            "Restore ${pending.item.title} to the queue"
-        ) {
-            undoWindow.cancel()
-            // The row comes back under the identity it left with, so [key] still names it.
-            entryKeys.give(pending.index, pending.id, pending.item)
-            onRestoreRemoved(pending.index, pending.item)
-            returnKey = pending.key
-            pendingEdit = null
-        }
-
-        null -> null
-    }
-    // Refusing the offer ends its window; the edit it offered to take back stays, so the cursor
-    // goes to the row that took the removed one's place.
-    val dismissUndo: () -> Unit = {
-        undoWindow.cancel()
-        returnToNeighbour()
-    }
-    PromptBack(
-        live = pendingEdit != null,
-        onDismiss = dismissUndo,
-        returnTo = {
-            focusedKey = returnKey
-            returnKey = null
-            focusPending = true
-            true
-        }
-    )
-    val actions = when {
-        reorderMode -> listOf(
+    // The bar owns the offer, its window and the cursor's way back on every screen that takes an
+    // edit back, so the queue only says what came off and how it returns.
+    val actions = if (reorderMode) {
+        listOf(
             SideAction.cancel("cancelReorder", "Cancel", onClick = cancelReorder),
             SideAction(
                 "doneReorder",
@@ -346,12 +303,8 @@ fun QueueScreen(
                 onClick = finishReorder
             )
         )
-
-        rowActions.selection != null -> rowActionBarActions(rowActions, normal)
-
-        undo != null -> restoreBar(undo, dismissUndo)
-
-        else -> normal
+    } else {
+        rowActionBarActions(rowActions, normal)
     }
     // Reordering is a list mode, not a row menu: Options holds the destinations and the clear action,
     // while the toggle it would otherwise hold sits in the bar itself.
@@ -442,16 +395,13 @@ fun QueueScreen(
             reorder = reorder,
             swipes = swipes,
             rowActions = rowActions,
-            rowFocus = rowFocus,
+            gutters = gutters,
             firstUpcomingFocus = firstUpcomingFocus,
             moreFocus = moreFocus,
             firstQueueItem = firstQueueItem,
             reorderMode = reorderMode,
-            focusedKey = focusedKey,
-            gutterKey = gutterKey,
             current = current,
             lastIndex = visibleUpcoming.lastIndex,
-            onFocusedKey = { focusedKey = it },
             keepRowInBand = keepRowInBand,
             openRowActions = openRowActions,
             onJump = onJump
@@ -478,7 +428,7 @@ fun QueueScreen(
                         Modifier
                             .listFade(listState, 0)
                             .focusRequester(currentFocus)
-                            .onFocusChanged { if (it.isFocused) focusedKey = null },
+                            .onFocusChanged { if (it.isFocused) gutters.focusedKey = null },
                         secondary = "Now playing",
                         audio = playback.audioFor(current),
                         onClick = onNowPlaying
