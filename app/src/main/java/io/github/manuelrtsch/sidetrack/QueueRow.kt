@@ -7,7 +7,6 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import io.github.manuelrtsch.sidetrack.ui.GUTTER_SLIDE
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.QueueIndication
 import io.github.manuelrtsch.sidetrack.ui.QueueReorderState
+import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
 import io.github.manuelrtsch.sidetrack.ui.SwipeAction
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
@@ -202,7 +202,7 @@ internal fun QueueUpcomingRow(
                             if (index < host.lastIndex) ReorderArrow(up = false, size = LiftedIconSize)
                         }
 
-                        GutterMode.Actions -> GutterSquare(
+                        GutterMode.Actions -> RowActionSquare(
                             color = SidekitTheme.colors.surfaceA4,
                             label = "Actions for ${item.title}",
                             content = { MeatballIcon() },
