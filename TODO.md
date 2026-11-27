@@ -250,6 +250,41 @@ Two more slices have landed: the paged domains moved onto the registry, and the 
 that migration made possible. Land the rest in this order, each shippable on its own: writes and
 `transport`, then semantics and tests.
 
+## Queue screen
+
+**Where:** `QueueScreen.kt`, `QueueRow.kt`, `ui/QueueReorder.kt`
+
+The gutter, the undo offer, its five-second window and the cursor's way back now go through
+`RowGutterState` and `RowActionBarState.restore`, like every other row list, so the screen no longer
+has a second copy of any of them. Two things were left on purpose:
+
+- [ ] **`QueueRowHost` is rebuilt on every recomposition.** One instance is handed to every row, so a
+  new one invalidates all of them: no row can skip, and a focus move or a notice recomposes the whole
+  visible tail. It is one object because a row needs the gesture, the swipes and the viewport band
+  together. The fix is to remember the host and let the changing fields be snapshot state that the
+  row reads (`focusedKey` is the one that changes per keypress today), or to split it into the
+  per-row parameters the other rows take. Deferred: it changes every row's signature and needs a
+  keypad pass on a device, and the current cost is a handful of rows per transport or focus change.
+- [ ] **"Load more" abandons a lift.** The mode is left when `playback.current` or the tail's *size*
+  changes, because a stale index could name another track. Appending a page changes the size but not
+  the indices under the lift, so the append should be transparent: compare the data the lift
+  describes, not the count. Rare enough that it is not worth the guard's complexity yet.
+
+No Compose focus harness for this screen: the identity rules live in `StableRowKeys` and are
+unit-tested there, and the rest is focus behaviour a `createComposeRule` fixture would only
+re-assert. The pruning worth doing is in *Finish the test-suite rebalance*.
+
+## Release the Sidekit that supports Android 9
+
+**Where:** `gradle/libs.versions.toml`, `app/build.gradle.kts`
+
+`sidekit-sdk:1.13.1` declares `minSdkVersion 31`, so the app's own `minSdk 28` fails manifest merge
+and the default build cannot assemble at all: `uses-sdk:minSdkVersion 28 cannot be smaller than
+version 31 declared in library hrln.interactive.sidekit:sidekit-sdk:1.13.1`. The minSdk-28 commit
+exists in the Sidekit checkout but was cut after 1.13.1, so until a release carries it, the only
+build is `-PsidetrackLocalSidekit=true` against the sibling checkout. Cut and publish the release
+before this branch is expected to pass CI.
+
 ## Code duplication
 
 **Where:** the whole repo, measured by `./gradlew cpdCheck`
@@ -257,7 +292,7 @@ that migration made possible. Land the rest in this order, each shippable on its
 PMD CPD runs over the Kotlin and Rust sources at 80 tokens with `--ignore-identifiers
 --ignore-literals`, so every hit below is a structural clone rather than two functions that happen
 to share a shape. `./gradlew cpd` writes the full blocks to `build/reports/cpd/`; `cpdCheck` fails
-when the total passes `sidetrack.cpd.maxDuplicateLines` in `gradle.properties` (96 today, from 824
+when the total passes `sidetrack.cpd.maxDuplicateLines` in `gradle.properties` (52 today, from 824
 when the budget was introduced). Lower that number in the same commit that lands one of these, or
 the budget will not stop the next one.
 
@@ -370,7 +405,10 @@ waiting to happen, duplicated test setup is mostly a patience tax.
   clock they move. `PlaybackReporterTest` and `JellyfinPlaybackReporterTest` were the same five
   fields twice, so `PlaybackReporterFixture` in `:core`'s testFixtures holds them. Budget lowered
   from 149 to 74.
-- [ ] **What the 74 lines are** — four of the five remaining groups are the packs ↔
-  `MockSpotifyDataSource` overlap above, which needs the source-set move. The fifth is
-  `SubsonicApiTest`'s rename and add cases (17 lines): the second copy of the same fake transport
-  plus assertions, to be merged into one case when the file is next touched.
+- [ ] **What the 52 lines are** — three of the four remaining groups are the packs ↔
+  `MockSpotifyDataSource` overlap above (43 lines), which needs the source-set move. The fourth is
+  the `SidetrackUiState` ↔ `UiSlices` artist-song clone (9 lines), listed above.
+
+Budget lowered from 96 to 52 with the queue consolidation, which touched none of the four blocks:
+`SubsonicApiTest`'s 17 lines went with an earlier change and the number had drifted below the
+budget since it was last raised.
