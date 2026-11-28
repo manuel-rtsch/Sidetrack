@@ -111,4 +111,4 @@ gates a change has to pass are in [CONTRIBUTING.md](CONTRIBUTING.md). Participat
 
 MIT. Sidetrack also links librespot. Its licence and notice ship with the native build.
 
-Exception: `provider-spotify/src/main/java/io/github/manuelrtsch/sidetrack/auth/` was written with the GPLv3 Sidespot auth path as a reference and is therefore a derivative of it. That package is pending a clean-room rewrite or a GPLv3 notice.
+`provider-spotify/.../auth/` — the Spotify sign-in package — is a clean-room work written from [docs/spotify-auth.md](docs/spotify-auth.md), which states the flow, the API and the tests from RFC 6749, RFC 7636, RFC 8252 and Spotify's public endpoints. That document is the package's provenance record: a change to the package that is not describable by it needs the document updated first.
