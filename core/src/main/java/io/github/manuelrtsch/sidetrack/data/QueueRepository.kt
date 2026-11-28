@@ -242,19 +242,29 @@ class QueueRepository(
     }
 
     /**
-     * Jumps to one upcoming occurrence. The index, not the track id, identifies the row so that
-     * duplicates stay apart.
+     * Skips to one upcoming occurrence without losing the queue: the picked track starts now and
+     * everything the jump passed stays queued, in order, right behind it. Nothing the user lined up
+     * is dropped — only the track that was playing becomes history, because it did play. The index,
+     * not the track id, identifies the row so that duplicates stay apart.
      */
     fun jumpTo(index: Int): Snapshot {
         val current = snapshot.current ?: return snapshot
         if (index !in snapshot.upcoming.indices) return snapshot
         val skipped = snapshot.upcoming.take(index)
         val target = snapshot.upcoming[index]
+        val rest = snapshot.upcoming.drop(index + 1)
+        // The pre-shuffle order drops the pick as well, or switching shuffle off afterwards would
+        // queue the track that is playing right now.
+        val backup = snapshot.shuffleBackup?.let { pre ->
+            val at = pre.indexOfFirst { it.key == target.key }
+            if (at < 0) pre else pre.filterIndexed { position, _ -> position != at }
+        }
         return commit(
             snapshot.copy(
                 current = target,
-                upcoming = snapshot.upcoming.drop(index + 1),
-                history = (listOf(current) + skipped + snapshot.history).take(HISTORY_LIMIT)
+                upcoming = skipped + rest,
+                history = (listOf(current) + snapshot.history).take(HISTORY_LIMIT),
+                shuffleBackup = backup
             )
         )
     }

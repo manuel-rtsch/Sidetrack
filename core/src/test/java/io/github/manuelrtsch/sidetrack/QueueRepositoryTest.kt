@@ -301,15 +301,29 @@ class QueueRepositoryTest {
         assertEquals(listOf("b", "c", "d"), queue.snapshot.upcoming.map { it.id })
     }
 
-    @Test fun `jump to an upcoming item moves the skipped items into history`() {
+    @Test fun `jump to an upcoming item keeps the skipped items queued behind it`() {
         val queue = QueueRepository(Random(1))
         queue.play(tracks, 0)
 
         queue.jumpTo(1)
 
         assertEquals("c", queue.snapshot.current?.id)
-        assertEquals(listOf("a", "b"), queue.snapshot.history.map { it.id })
-        assertEquals(listOf("d"), queue.snapshot.upcoming.map { it.id })
+        assertEquals(listOf("a"), queue.snapshot.history.map { it.id })
+        assertEquals(listOf("b", "d"), queue.snapshot.upcoming.map { it.id })
+    }
+
+    @Test fun `jump under shuffle leaves the picked track out of the backup`() {
+        val queue = QueueRepository(Random(1))
+        queue.play(tracks, 0)
+        queue.setShuffle(true)
+        val picked = queue.snapshot.upcoming.first()
+
+        queue.jumpTo(0)
+        queue.setShuffle(false)
+
+        assertEquals(picked.id, queue.snapshot.current?.id)
+        assertEquals(listOf("a"), queue.snapshot.history.map { it.id })
+        assertTrue(queue.snapshot.upcoming.none { it.id == picked.id })
     }
 
     @Test fun `removing history only drops the chosen item`() {
@@ -404,10 +418,11 @@ class QueueRepositoryTest {
         val queue = QueueRepository(Random(1))
         queue.play(listOf(track("a"), track("b"), track("b"), track("c")), 0)
 
-        queue.jumpTo(2)
+        queue.jumpTo(1)
 
-        assertEquals("c", queue.snapshot.current?.id)
-        assertTrue(queue.snapshot.upcoming.isEmpty())
+        assertEquals("b", queue.snapshot.current?.id)
+        // The copy that was not picked is still queued, and so is the track after the pick.
+        assertEquals(listOf("b", "c"), queue.snapshot.upcoming.map { it.id })
     }
 
     @Test fun `stop clears the current item, upcoming, history and context`() {

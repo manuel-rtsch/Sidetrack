@@ -171,8 +171,11 @@ internal fun QueueUpcomingRow(
                     secondary = item.creator,
                     // The side control gets the right edge while it is visible.
                     trailing = if (gutter > 0.dp) null else formatListDuration(item.durationMs),
-                    // Enter has one meaning on every row: play it now. Reorder
-                    // lives in Options, so the row body never turns into a menu.
+                    // Enter has one meaning on every row: play it now. The jump
+                    // keeps what it passed queued behind the pick (see
+                    // QueueRepository.jumpTo), so fast-forwarding never costs the
+                    // user the tail they lined up. Reorder lives in Options, so
+                    // the row body never turns into a menu.
                     onClick = { host.onJump(index) }
                 )
             }

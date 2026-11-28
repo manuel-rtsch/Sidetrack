@@ -70,6 +70,11 @@ carry `Play` (`playRowAction`), which plays the row now and puts the previous it
 of the tail: the queue resumes where it was once the picked track ends. Its label stays one word
 because the square drops it; the content description says "Play <title> now".
 
+**A queue row tap fast-forwards without losing the queue.** The picked track starts now and the
+tracks the jump passed stay in Up next, in order, right behind it; only the track that was playing
+becomes history, because it did play. Skipping is a way through a list the user built, not an edit
+to it, so no third square is needed and the row action bar keeps its two.
+
 **Every prompt is one bar: a decision on the left, a close square on the right.** There are three
 kinds, told apart by tone, all built in `PromptBars.kt`:
 
