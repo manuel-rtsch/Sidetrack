@@ -85,7 +85,8 @@ val cpdPmdSha256 = "d27177c185b837fa57f097e482d1253468aa035379c5eb2671fa0a279109
 val cpdMinimumTokens = 80
 
 // `native/vendor` holds the vendored librespot crates and is never scanned; only the bridge that
-// this repo actually maintains is.
+// this repo actually maintains is. `provider-youtubemusic` is left out for the same reason it has
+// no kover floor: it is a spike of one class and two methods, not a provider (docs/dev/youtubemusic-spike.md).
 val cpdKotlinSources = listOf(
     "app",
     "core",

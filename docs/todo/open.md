@@ -79,6 +79,24 @@ the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only
 - [ ] **Test what can be tested.** The ramp arithmetic and the cancel/restore transitions are unit
   tests in `:core`; whether the fade actually reaches silence before the player pauses is a device
   check on the SP-01, for the Media3 and librespot paths separately.
+## YouTube Music adapter
+
+**Where:** `provider-youtubemusic/`, [`dev/youtubemusic-spike.md`](../dev/youtubemusic-spike.md)
+
+The spike searches YouTube Music anonymously and resolves one video id to a `PlaybackSource`
+against InnerTubeX, on a branch that is not merged. Nothing is wired into `:core` or `:app` yet,
+and the licence question is parked rather than settled.
+
+- [ ] Split `YouTubeMusicSpike` into the provider contracts: an API interface a fake implements, a
+  `Track`/`Album`/`Artist`/`Playlist` mapping layer, then a `MediaCatalog`.
+- [ ] Add `ServiceId.YouTubeMusic` to `:core` and the `SignInKind` the session needs; there is no
+  OAuth PKCE flow to reuse, so it is either a TV device-code flow or WebView cookie capture.
+- [ ] Walk the browse renderers for library, albums, artists and playlists. Largest unknown; cheap
+  per renderer, many renderers.
+- [ ] Detect a SABR-only extraction and choose between a local proxy, a custom `DataSource` over
+  `SabrAudioStream`, and refusing the item.
+- [ ] Register in `:app` with a capability row that is mostly ❌ (no scrobbling, no progress
+  reporting, no loudness normalization, no gapless).
 
 ## Finish the test-suite rebalance
 

@@ -37,6 +37,17 @@ dependencyResolutionManagement {
                 includeGroup("hrln.interactive.sidekit")
             }
         }
+        // Spike only: InnerTubeX and its cipher backend are published through JitPack and nowhere
+        // else. Both are GPL-3.0-only, so this repository must not outlive the spike branch; see
+        // docs/dev/youtubemusic-spike.md for the licence decision it is waiting on.
+        maven {
+            name = "JitPackInnerTubeX"
+            url = uri("https://jitpack.io")
+            content {
+                includeGroup("com.github.MetrolistGroup.innertubex")
+                includeGroup("com.github.MetrolistGroup.quackjs")
+            }
+        }
     }
 }
 
@@ -48,6 +59,7 @@ include(":provider-subsonic")
 include(":provider-jellyfin")
 include(":provider-plex")
 include(":provider-spotify")
+include(":provider-youtubemusic")
 
 // Release builds use the published SDK from GitHub Pages. A sibling Sidekit checkout is only a
 // development shortcut and must be requested explicitly with -PsidetrackLocalSidekit=true, so a
