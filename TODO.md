@@ -67,18 +67,26 @@ cannot do; `docs/provider-capabilities.md` already states both gaps under "Not s
 
 ## Apply audio settings without rebuilding the player
 
-**Where:** `SpotifyPlayback.reconfigure()`, `native/sidetrack-spotify/src/engine.rs`
+**Decided: the rebuild stays, and the deferral is the design.** Recorded in
+`docs/provider-capabilities.md`; this section keeps the reasoning and the route not taken.
+
+**Where:** `SpotifyPlayback.reconfigure()`, `LibrespotPlaybackEngine.rebuildWhileSilent`,
+`native/sidetrack-spotify/src/engine.rs`
 
 Toggling Normalize volume or Gapless playback needs a new librespot `Player`: `PlayerConfig` is
 consumed by `Player::new` and stored in `PlayerInternal`, and the only runtime config mutation the
 0.8.0 API exposes is `set_auto_normalise_as_album`. Sidetrack therefore rebuilds the player, which
 releases the AudioTrack and fetches the current item again.
 
-That rebuild is now deferred to a silent moment (the next start that resets the sink, or the next
-pause), so it no longer cuts into a playing track. What remains is that a toggle does not take
-effect on the current track until then.
+That rebuild waits for a silent moment — the next pause or stop, or the next item load, which hands
+the new player its source — so it never cuts into a playing track. The remaining difference is that
+a toggle does not reach the current track, and on inspection that is the behaviour the product
+wants: gapless is a property of the handover, so the next track boundary is the only moment it can
+mean anything, and a normalization change mid-track would step the gain under a held note. The cost
+of the alternative is a second vendored crate tracked against librespot upgrades, in exchange for
+that one mid-track step.
 
-**Option B:** vendor `librespot-playback` (the repo already vendors `librespot-core` through
+**Option B, not taken:** vendor `librespot-playback` (the repo already vendors `librespot-core` through
 `[patch.crates-io]`) and add runtime setters:
 
 - `PlayerCommand::SetNormalisation(bool)` and `SetGapless(bool)` that assign `self.config.*` in the

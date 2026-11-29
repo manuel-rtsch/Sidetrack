@@ -134,6 +134,16 @@ its original position. That is why remove confirms instead of offering Undo.
 - Progress and scrobbling.
 - Playlist creation is off: the native bridge has no create endpoint.
 
+**Normalization and gapless rebuild the engine.** Both are `PlayerConfig` fields that librespot
+reads once in `Player::new`, and the 0.8.0 API exposes no runtime setter for either, so flipping
+either toggle builds a new player. `LibrespotPlaybackEngine` waits until the sink is silent — the
+next pause or stop, or the next item load, which hands the new player its source — so a playing
+track is never cut; the toggle takes effect from that moment. For gapless that is exactly the right
+boundary, because the flag only matters when one track hands over to the next. For normalization it
+also means the current track keeps the gain it started with, which is what a listener wants
+mid-song: a gain step under a held note is a defect, not a feature. Vendor-side runtime setters
+exist as an option and are not taken (`TODO.md`).
+
 Spotify library and search need the native bridge; without it the Web API transport is read-only
 and rate-limited. Only a transport that cannot reach the access point moves reads there: an answer
 the service itself refuses (a 5xx gateway error, say) is reported as that request's failure instead,
