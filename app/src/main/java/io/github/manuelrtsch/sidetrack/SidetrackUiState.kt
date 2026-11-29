@@ -85,7 +85,7 @@ data class SidetrackUiState(
     /** Which artist seeded [artistRadio], so revisiting the same artist does not refetch it. */
     val artistRadioArtistId: String? = null,
     val artistRadioError: String? = null,
-    /** The playlists the Add-to-playlist picker may offer: only ones this account may add to. */
+    /** The playlists the Add-to picker may offer: only ones this account may add to. */
     val playlistChoices: List<Playlist> = emptyList(),
     val playlistChoicesLoaded: Boolean = false,
     val playlistChoicesHasMore: Boolean = false,

@@ -78,7 +78,7 @@ fun CollectionScreen(
      * offer a third way to the same screen.
      */
     showNowPlayingOption: Boolean = true,
-    onAddToPlaylist: ((Track) -> Unit)? = null,
+    onAddTo: ((Track) -> Unit)? = null,
     onRemoveFromPlaylist: ((Track, Int) -> Unit)? = null,
     /** Renames this collection. Null when the service or this playlist does not allow it. */
     onRename: (suspend (String) -> Boolean)? = null,
@@ -136,7 +136,7 @@ fun CollectionScreen(
             onDeleteInBackground?.invoke()
         }
     }
-    // A playlist page replaces Add to playlist with Remove from playlist: the page is already
+    // A playlist page replaces Add to with Remove from playlist: the page is already
     // the target, and the two-action row bar stays labelled instead of becoming icon-only.
     val isPlaylist = collection.type == CollectionType.Playlist
     val canRemoveItems = isPlaylist && collection.playlistActions?.canRemoveItems == true
@@ -148,7 +148,7 @@ fun CollectionScreen(
         onEnsureSavedTrack,
         onAddItemToQueue,
         onPlayFirst = onPlayItem?.let { play -> { track -> play(track) } },
-        onAddToPlaylist = if (isPlaylist) null else onAddToPlaylist,
+        onAddTo = if (isPlaylist) null else onAddTo,
         onRemoveFromPlaylist = if (canRemoveItems) onRemoveFromPlaylist else null,
         neighbourKey = { index -> entryKeys.getOrNull(index + 1) ?: entryKeys.getOrNull(index - 1) }
     )

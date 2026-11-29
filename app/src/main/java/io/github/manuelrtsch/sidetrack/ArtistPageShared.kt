@@ -21,7 +21,7 @@ internal fun artistPageChrome(
     onSaveTrack: (Track) -> Unit,
     onEnsureSavedTrack: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
-    onAddToPlaylist: ((Track) -> Unit)?,
+    onAddTo: ((Track) -> Unit)?,
     chrome: ChromeUiState,
     onDismissNotice: () -> Unit,
     onNowPlaying: () -> Unit,
@@ -33,7 +33,7 @@ internal fun artistPageChrome(
         onSaveTrack,
         onEnsureSavedTrack,
         onAddToQueue,
-        onAddToPlaylist = onAddToPlaylist
+        onAddTo = onAddTo
     )
     val back = remember { sidetrackBack("Back", onBack).first() }
     val actions = rowActionBarActions(

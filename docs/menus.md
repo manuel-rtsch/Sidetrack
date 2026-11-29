@@ -59,8 +59,8 @@ and tone cannot drift per screen:
 
 **Glyph.** No two entries in the same bar share an icon. Three squares drop their label, so the
 symbol is the only thing left to tell them apart: `Add to queue` carries the queue glyph
-(`QueueMusic`) and `Add to playlist` the list-with-plus one (`PlaylistAdd`), because the two sit
-next to each other on album and radio rows.
+(`QueueMusic`) and `Add to` the list-with-plus one (`PlaylistAdd`), because the two sit next to
+each other on album and radio rows.
 
 **Row action shape follows the count**: three or more actions are icon-only squares, one or two
 keep their label, because a contextual bar earns its space from the gesture that opened it. This
@@ -94,7 +94,7 @@ kinds, told apart by tone, all built in `PromptBars.kt`:
 - **Confirm** — the edit can never be taken back, so it is asked *before*: `Clear cache?`,
   `Sign out?`. Red (`ActionTone.Destructive`), the action keeps its own glyph, and the question
   mark is where "are you sure" lives now that Cancel has lost its word.
-- **Notice** — nothing to decide, only to read: `Added track to Road Trip`, `Removed "night"`, or a
+- **Notice** — nothing to decide, only to read: `Added track to playlist`, `Removed "night"`, or a
   failure. Never after a confirmation (see below). Grey wherever the kind is neutral, and the message is the slot.
 
 Tone follows what the press does, never how loud the bar is: accent for the restore, red for the
@@ -122,7 +122,7 @@ changes in front of the user, so nothing follows a confirmed red press: no `Cach
 speaks, because that is the one outcome the question could not promise.
 
 **Restore is for destructive edits only.** Removing, clearing or deleting something the user can see
-is offered back; creation is not. Adding a track to a playlist reports "Added track to X" as a
+is offered back; creation is not. Adding a track to a playlist reports "Added track to playlist" as a
 notice, because the way back would itself be a destructive action wearing a safety label.
 
 The bar shows one prompt at a time. A restore window is five *visible* seconds (`UndoWindow`, paused
@@ -155,10 +155,10 @@ timer runs out, so a stale snapshot can never undo a newer choice. A tap whose q
 
 - Some screens still publish no options and show the grey "No options here" button for a moment:
   Settings, Audio quality, Appearance, Sleep timer, About, Keypad settings, Sign in, the service picker,
-  New playlist, Add to playlist, Notes, Artwork. Empty options are only defensible for transient
+  New playlist, Add to, Notes, Artwork. Empty options are only defensible for transient
   states (nothing playing, queue reordering).
 - "Now playing" is deliberately absent from Home (its tile is one tap) and from every Settings-like
   screen. A deep settings page — Audio quality, Appearance, Keypad, Keypad module, About — is
-  therefore three or more touch taps from Now Playing, as are New playlist, Add to playlist, Notes
+  therefore three or more touch taps from Now Playing, as are New playlist, Add to, Notes
   opened from a show, and Artwork. That is a known cost of keeping a music destination out of a
   form, and the keypad's Y key still covers it.

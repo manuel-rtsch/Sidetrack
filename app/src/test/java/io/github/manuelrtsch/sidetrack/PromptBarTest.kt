@@ -70,9 +70,9 @@ class PromptBarTest {
         val normal = listOf(offering())
 
         assertEquals(normal, noticeBar(null, {}, normal))
-        val actions = noticeBar("Added track to Road Trip", {}, normal, NoticeKind.Success)
+        val actions = noticeBar("Added track to playlist", {}, normal, NoticeKind.Success)
         assertEquals(listOf("notice", PROMPT_CLOSE_KEY), actions.map { it.key })
-        assertEquals("Added track to Road Trip", actions.first().label)
+        assertEquals("Added track to playlist", actions.first().label)
         assertEquals(ActionTone.Muted, actions.first().tone)
         assertEquals("Dismiss the notice", actions.last().contentDescription)
     }

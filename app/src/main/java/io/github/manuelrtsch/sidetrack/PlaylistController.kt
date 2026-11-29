@@ -187,7 +187,7 @@ internal class PlaylistController(
                         .withPlaylistTrackCount(playlist.key, count)
                 }
                 // Keep the confirmation a fixed width: a long track title would stretch the bar.
-                store.update { it.say("Added track to ${playlist.name}", NoticeKind.Success) }
+                store.update { it.say("Added track to playlist", NoticeKind.Success) }
             }
             index
         } catch (e: CancellationException) {
@@ -195,6 +195,50 @@ internal class PlaylistController(
         } catch (e: Exception) {
             store.update { it.say(catalogNotice(e)) }
             null
+        }
+    }
+
+    /**
+     * Removes the occurrence an add placed at [index]. The Add-to picker presses the same playlist
+     * a second time to undo its add. Returns false when the write did not happen, so the picker
+     * keeps its "Added" marker rather than claiming a change the service refused.
+     */
+    suspend fun undoAdd(playlist: Playlist, item: MediaItem, index: Int): Boolean = tasks.submit(
+        action(TaskKey.Action.Kind.RemoveFromPlaylist, playlist.key.encode())
+    ) { undoAddNow(playlist, item, index) } ?: false
+
+    private suspend fun undoAddNow(playlist: Playlist, item: MediaItem, index: Int): Boolean {
+        if (!capabilities().playlistActions(playlist).canRemoveItems) {
+            store.update { it.say("This playlist is read-only") }
+            return false
+        }
+        val writer = writer ?: run {
+            store.update { it.say("This service cannot edit playlists") }
+            return false
+        }
+        return try {
+            writer.removeFromPlaylist(playlist.key, item, index)
+            store.update { state ->
+                val cacheKey = playlist.key.encode()
+                val current = state.collections[cacheKey]
+                val items = current?.items.orEmpty().toMutableList()
+                val at = index.takeIf { items.getOrNull(it)?.id == item.id }
+                    ?: items.indexOfFirst { it.id == item.id }.takeIf { it >= 0 }
+                if (at != null) items.removeAt(at)
+                val next = current?.copy(
+                    items = items,
+                    totalItems = (current.totalItems - if (at != null) 1 else 0).coerceAtLeast(items.size)
+                )
+                val count = (state.playlistTrackCount(playlist.key, playlist.trackCount) - 1).coerceAtLeast(0)
+                state.copy(collections = if (next != null) state.collections + (cacheKey to next) else state.collections)
+                    .withPlaylistTrackCount(playlist.key, count)
+            }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            store.update { it.say(catalogNotice(e)) }
+            false
         }
     }
 

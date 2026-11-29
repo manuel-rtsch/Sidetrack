@@ -241,8 +241,8 @@ private fun RadioCollectionScreen(
         onDismissNowPlaying = vm::dismissNowPlayingNotice,
         showSave = radio.saveable,
         showNowPlayingOption = showNowPlayingOption,
-        onAddToPlaylist = if (vm.capabilities.supportsPlaylistEdit) {
-            { track -> nav.openAddToPlaylist(track) }
+        onAddTo = if (vm.capabilities.supportsPlaylistEdit) {
+            { track -> nav.openAddTo(track) }
         } else {
             null
         }

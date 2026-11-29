@@ -101,7 +101,7 @@ internal fun SidetrackUiState.withLibraryItemRemoved(
 
 /**
  * Patches the row count on every cached copy of a playlist: the open category page, the preload
- * preview, a search result and the Add-to-playlist picker all render `Playlist.trackCount`.
+ * preview, a search result and the Add-to picker all render `Playlist.trackCount`.
  */
 internal fun SidetrackUiState.withPlaylistTrackCount(key: MediaKey, count: Int): SidetrackUiState {
     val encoded = key.encode()
@@ -123,7 +123,7 @@ internal fun SidetrackUiState.withPlaylistTrackCount(key: MediaKey, count: Int):
 
 /**
  * Patches a renamed playlist in every cached copy: the open page, the library section, a search
- * result and the Add-to-playlist picker. The name is the only field a rename changes.
+ * result and the Add-to picker. The name is the only field a rename changes.
  */
 internal fun SidetrackUiState.withPlaylistRenamed(key: MediaKey, name: String): SidetrackUiState {
     val encoded = key.encode()

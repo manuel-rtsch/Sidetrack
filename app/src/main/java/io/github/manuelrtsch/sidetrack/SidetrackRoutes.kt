@@ -21,7 +21,7 @@ internal val COLLECTION = "$ROOT/collection/{key}"
 internal val ARTIST = "$ROOT/artist/{key}"
 internal val ARTIST_SONGS = "$ROOT/artist-songs/{key}"
 internal val CREATE_PLAYLIST = "$ROOT/playlist/create"
-internal val ADD_TO_PLAYLIST = "$ROOT/playlist/add/{key}"
+internal val ADD_TO = "$ROOT/add/{key}"
 internal val SEARCH = SIDE_PLAY_SEARCH
 internal val SEARCH_RESULTS = "$ROOT/search/results"
 internal val SEARCH_SCOPES = "$ROOT/search/scopes"
@@ -46,7 +46,7 @@ internal val NOTES = "$ROOT/notes/{key}"
 
 internal fun collectionRoute(key: MediaKey) = "$ROOT/collection/${Uri.encode(key.encode())}"
 internal fun artistRoute(key: MediaKey) = "$ROOT/artist/${Uri.encode(key.encode())}"
-internal fun addToPlaylistRoute(key: String) = "$ROOT/playlist/add/${Uri.encode(key)}"
+internal fun addToRoute(key: String) = "$ROOT/add/${Uri.encode(key)}"
 internal fun artistRadioRoute(key: MediaKey) = "$ROOT/artist-radio/${Uri.encode(key.encode())}"
 internal fun artistSongsRoute(key: MediaKey) = "$ROOT/artist-songs/${Uri.encode(key.encode())}"
 internal fun MediaKey.with(type: MediaType, id: String) = MediaKey(service, type, id)
@@ -69,7 +69,7 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     LIBRARY,
     COLLECTION,
     CREATE_PLAYLIST,
-    ADD_TO_PLAYLIST,
+    ADD_TO,
     ARTIST,
     ARTIST_SONGS,
     SEARCH,
@@ -110,7 +110,7 @@ internal fun NavHostController.keypadBack(): Boolean {
 
 internal val collectionArgs = listOf(navArgument("key") { type = NavType.StringType })
 internal val artistArgs = listOf(navArgument("key") { type = NavType.StringType })
-internal val addToPlaylistArgs = listOf(navArgument("key") { type = NavType.StringType })
+internal val addToArgs = listOf(navArgument("key") { type = NavType.StringType })
 
 internal fun MediaType.toCollectionType(): CollectionType? = when (this) {
     MediaType.Album -> CollectionType.Album
@@ -141,15 +141,15 @@ internal val artworkArgs = listOf(
     }
 )
 
-internal fun NavHostController.openAddToPlaylist(track: Track) {
-    navigate(addToPlaylistRoute(SidetrackPlaylistAdd.remember(track)))
+internal fun NavHostController.openAddTo(track: Track) {
+    navigate(addToRoute(SidetrackAddTarget.remember(track)))
 }
 
 /**
- * The row action as a screen should receive it: the picker where the account may change a
+ * The row action as a screen should receive it: the Add-to picker where the account may change a
  * playlist, and nothing at all where it may not.
  */
-internal fun NavHostController.addToPlaylistAction(capable: Boolean): ((Track) -> Unit)? = if (capable) { track -> openAddToPlaylist(track) } else null
+internal fun NavHostController.addToAction(capable: Boolean): ((Track) -> Unit)? = if (capable) { track -> openAddTo(track) } else null
 
 internal fun NavHostController.openNowPlaying(vm: SidetrackViewModel) {
     vm.dismissNowPlayingNotice()

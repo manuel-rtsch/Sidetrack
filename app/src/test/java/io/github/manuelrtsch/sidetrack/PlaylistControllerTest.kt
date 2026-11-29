@@ -111,8 +111,32 @@ class PlaylistControllerTest {
         assertEquals(second, writer.addedItem)
         assertTrue(cacheKey !in store.value.collections)
         assertEquals(2, store.value.playlistRow("target").trackCount)
-        assertEquals("Added track to ${target.name}", store.value.notice)
+        assertEquals("Added track to playlist", store.value.notice)
         assertEquals(NoticeKind.Success, store.value.noticeKind)
+    }
+
+    @Test
+    fun `undoAdd removes the added index and returns the count`() = runTest {
+        val target = playlist("target", PlaylistActions.All)
+        val cacheKey = target.key.encode()
+        val cached = collection("target", listOf(first, second), PlaylistActions.All)
+        val row = target.copy(trackCount = 2)
+        val writer = FakeWriter()
+        val store = store(
+            collections = mapOf(cacheKey to cached),
+            libraryPages = mapOf(LibraryFilter.Playlists to LibraryPage(listOf(row)))
+        )
+        val controller = controller(FakeCatalog(), store, this, writer = writer)
+
+        assertTrue(controller.undoAdd(target, second, 1))
+
+        val updated = store.value.collections.getValue(cacheKey)
+        assertEquals(listOf(first), updated.items)
+        assertEquals(1, updated.totalItems)
+        assertEquals(1, store.value.playlistRow("target").trackCount)
+        assertEquals(target.key, writer.removedPlaylist)
+        assertEquals(second, writer.removedItem)
+        assertEquals(1, writer.removedIndex)
     }
 
     @Test

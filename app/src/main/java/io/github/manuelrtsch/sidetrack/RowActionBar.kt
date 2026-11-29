@@ -82,11 +82,11 @@ fun addToQueueRowAction(
     onClick = onClick
 )
 
-/** Adding to a playlist is an action like any other, not a quiet alternative. */
-fun addToPlaylistRowAction(title: String, onClick: () -> Unit) = RowAction(
-    key = "addToPlaylist",
-    label = "Add to playlist",
-    contentDescription = "Add $title to a playlist",
+/** Adding to a destination is an action like any other, not a quiet alternative. */
+fun addToRowAction(title: String, onClick: () -> Unit) = RowAction(
+    key = "addTo",
+    label = "Add to",
+    contentDescription = "Add $title to Liked Songs or a playlist",
     icon = SidekitIcon.PlaylistAdd,
     onClick = onClick
 )

@@ -82,11 +82,15 @@ shared option budget: two labelled actions, never a third square.
   new playlist opens, empty or seeded in the order shown. A refused or failed create stays on the
   form and reports the service message; it never fails silently. Gated by
   `supportsPlaylistCreate`.
-- **Add** — a track row outside a playlist offers `Play | Add to queue | Add to playlist`. The picker
-  lists only playlists whose `canAddItems` is true. Adding appends and the writer reports the index
-  the service placed the row at; the bar says "Added track to X" and offers no Undo, because the
-  add is a creation and Undo is reserved for destructive edits. Episodes are excluded because
-  playlists are track-only.
+- **Add** — a track row outside a playlist offers `Play | Add to queue | Add to`. The picker
+  has a two-tile header (the track's cover and a Liked Songs toggle) above only the playlists
+  whose `canAddItems` is true. The Liked Songs tile toggles both ways, so a saved track can be
+  unliked here, then reports that it is liked with a filled green tile. Adding appends and the
+  writer reports the index the service placed the row at; the bar says "Added track to playlist"
+  and offers no Undo, because the add is a creation and Undo is reserved for destructive edits.
+  The row shows a check for the rest of the visit, and pressing it again removes the occurrence
+  the add placed there. Membership outside this visit would need a request per playlist, so it is
+  not claimed. Episodes are excluded because playlists are track-only.
 - **Remove** — a track row inside a playlist offers `Play | Add to queue | Remove from playlist` when
   `canRemoveItems` is true. Removal cannot restore the original slot, so it uses a two-step
   `Cancel | Remove` confirmation rather than Undo. The row page drops the confirmed occurrence

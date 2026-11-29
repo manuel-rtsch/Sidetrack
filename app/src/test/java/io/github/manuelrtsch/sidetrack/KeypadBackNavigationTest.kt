@@ -23,9 +23,9 @@ class KeypadBackNavigationTest {
 
     @Test
     fun `the playlist routes take Back to the page that opened them`() {
-        assertTrue(ADD_TO_PLAYLIST in KEYPAD_BACK_ROUTES)
+        assertTrue(ADD_TO in KEYPAD_BACK_ROUTES)
         assertTrue(CREATE_PLAYLIST in KEYPAD_BACK_ROUTES)
-        assertTrue(keypadBackIsLeftAction(ADD_TO_PLAYLIST, canPop = true))
+        assertTrue(keypadBackIsLeftAction(ADD_TO, canPop = true))
         assertTrue(keypadBackIsLeftAction(CREATE_PLAYLIST, canPop = true))
     }
 

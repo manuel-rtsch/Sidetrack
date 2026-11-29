@@ -45,6 +45,7 @@ sealed interface TaskKey {
         enum class Kind {
             CreatePlaylist,
             AddToPlaylist,
+            RemoveFromPlaylist,
             RenamePlaylist,
             DeletePlaylist,
             ClearCache,

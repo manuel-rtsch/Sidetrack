@@ -94,7 +94,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onAddToPlaylist = nav.addToPlaylistAction(vm.capabilities.supportsPlaylistEdit)
+            onAddTo = nav.addToAction(vm.capabilities.supportsPlaylistEdit)
         )
     }
     composable(CREATE_PLAYLIST) { entry ->
@@ -124,22 +124,28 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onDismissNowPlaying = vm::dismissNowPlayingNotice
         )
     }
-    composable(ADD_TO_PLAYLIST, arguments = addToPlaylistArgs) { entry ->
+    composable(ADD_TO, arguments = addToArgs) { entry ->
         val vm = entry.sidetrackViewModel(nav)
         val playlists by vm.playlistState.collectAsStateWithLifecycle()
+        val saved by vm.savedState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
         val writes by vm.writesState.collectAsStateWithLifecycle()
-        val track = SidetrackPlaylistAdd.get(entry.arguments?.getString("key"))
+        val track = SidetrackAddTarget.get(entry.arguments?.getString("key"))
         LaunchedEffect(Unit) { vm.openPlaylistChoices() }
-        AddToPlaylistScreen(
+        LaunchedEffect(track) { track?.let { vm.ensureTrackSaved(it.id) } }
+        AddToScreen(
             track,
             playlists,
+            saved = track?.key?.encode() in saved.savedTrackIds,
             chrome,
             adding = writes.targets(TaskKey.Action.Kind.AddToPlaylist),
+            removing = writes.targets(TaskKey.Action.Kind.RemoveFromPlaylist),
             onBack = { nav.popBackStack() },
             onLoadMore = vm::loadMorePlaylistChoices,
             onRetry = vm::retryPlaylistChoices,
+            onLike = { track?.let(vm::toggleSaved) },
             onAdd = { playlist -> track?.let { vm.addToPlaylist(playlist, it) } },
+            onRemove = { playlist, index -> track?.let { vm.undoAddToPlaylist(playlist, it, index) } ?: false },
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice
@@ -266,7 +272,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onDismissNowPlaying = vm::dismissNowPlayingNotice,
                 // A playlist page offers removal instead: adding its own tracks back to it is
                 // not an action worth a square.
-                onAddToPlaylist = nav.addToPlaylistAction(
+                onAddTo = nav.addToAction(
                     vm.capabilities.supportsPlaylistEdit && collection.type != CollectionType.Playlist
                 ),
                 onRemoveFromPlaylist = if (vm.playlistActions(collection).canRemoveItems) {
@@ -340,7 +346,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onDismissNotice = vm::dismissNotice,
                 onUndoQueueReplace = vm::undoQueueReplace,
                 onDismissNowPlaying = vm::dismissNowPlayingNotice,
-                onAddToPlaylist = nav.addToPlaylistAction(vm.capabilities.supportsPlaylistEdit)
+                onAddTo = nav.addToAction(vm.capabilities.supportsPlaylistEdit)
             )
         }
     }
@@ -392,7 +398,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                     onDismissNotice = vm::dismissNotice,
                     onUndoQueueReplace = vm::undoQueueReplace,
                     onDismissNowPlaying = vm::dismissNowPlayingNotice,
-                    onAddToPlaylist = nav.addToPlaylistAction(vm.capabilities.supportsPlaylistEdit)
+                    onAddTo = nav.addToAction(vm.capabilities.supportsPlaylistEdit)
                 )
             }
         }
@@ -456,7 +462,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onAddToPlaylist = nav.addToPlaylistAction(vm.capabilities.supportsPlaylistEdit),
+            onAddTo = nav.addToAction(vm.capabilities.supportsPlaylistEdit),
             canRadio = vm.capabilities.supportsRadio,
             onArtistRadio = { nav.navigate(artistRadioRoute(it.key)) },
             onQueueAlbum = { vm.queueAlbum(it) },

@@ -161,25 +161,26 @@ class RowActionBarTest {
         val actions = rowActions(
             playRowAction("A") {},
             addToQueueRowAction("A") {},
-            addToPlaylistRowAction("A") {}
+            addToRowAction("A") {}
         )
 
-        assertEquals(listOf("play", "addToQueue", "addToPlaylist"), actions.map { it.key })
+        assertEquals(listOf("play", "addToQueue", "addTo"), actions.map { it.key })
         // Three actions drop the label, so it has to read on its own and the description carries
         // the sentence a sighted user would otherwise get from the bar.
         assertEquals("Play", playRowAction("A") {}.label)
+        assertEquals("Add to", addToRowAction("A") {}.label)
         assertEquals("Play A now", playRowAction("A") {}.contentDescription)
         assertEquals(ActionTone.Primary, playRowAction("A") {}.tone)
     }
 
     @Test
     fun theCollectionRowSquaresDoNotRepeatAGlyph() {
-        // Play, Add to queue and Add to playlist sit side by side, and three squares are icon-only:
+        // Play, Add to queue and Add to sit side by side, and three squares are icon-only:
         // two of them sharing a glyph makes the bar read as the same action offered twice.
         val actions = rowActions(
             playRowAction("A") {},
             addToQueueRowAction("A") {},
-            addToPlaylistRowAction("A") {}
+            addToRowAction("A") {}
         )
 
         assertEquals(actions.size, actions.map { it.icon }.distinct().size)
@@ -189,10 +190,10 @@ class RowActionBarTest {
     fun aRowActionIsLiveByDefaultAndTheConfirmationIsRed() {
         val menu = rowActions(
             removeFromPlaylistRowAction("A") {},
-            addToPlaylistRowAction("A") {}
+            addToRowAction("A") {}
         )
 
-        assertEquals(ActionTone.Primary, menu.first { it.key == "addToPlaylist" }.tone)
+        assertEquals(ActionTone.Primary, menu.first { it.key == "addTo" }.tone)
         assertEquals(ActionTone.Destructive, confirmRemoveFromPlaylistRowAction("A") {}.tone)
         // The question is not a menu: the unsafe entry is the only one, and the bar's own close
         // square is the way out of it.

@@ -61,7 +61,7 @@ fun LibraryScreen(
     onAddLatestShowToQueue: (Show) -> Unit = {},
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
-    onAddToPlaylist: ((Track) -> Unit)? = null,
+    onAddTo: ((Track) -> Unit)? = null,
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val rows = rememberTrackRows(
@@ -69,7 +69,7 @@ fun LibraryScreen(
         onSaveTrack,
         onEnsureSavedTrack,
         onAddToQueue,
-        onAddToPlaylist = onAddToPlaylist
+        onAddTo = onAddTo
     )
     // Artist and album rows own a gutter of their own: follow/radio and save/queue are list
     // verbs here, not destinations. Track rows keep their contextual bar, so the states never mix.

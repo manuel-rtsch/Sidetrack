@@ -221,6 +221,8 @@ fun LibraryRow(
      * playlist it came from — so it gets the chip and never the progress line.
      */
     audio: RowAudio? = null,
+    /** Replaces the trailing arrow; used by lists that mark a row's state instead of opening it. */
+    trailingContent: (@Composable () -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val colors = SidekitTheme.colors
@@ -243,7 +245,11 @@ fun LibraryRow(
                 SidekitText(title, style = metrics.titleStyle, maxLines = 1)
                 SidekitText(secondary, style = metrics.secondaryStyle, color = colors.surfaceA6, maxLines = 1)
             }
-            if (showArrow) LinkArrow()
+            if (trailingContent != null) {
+                trailingContent()
+            } else if (showArrow) {
+                LinkArrow()
+            }
         }
     }
 }

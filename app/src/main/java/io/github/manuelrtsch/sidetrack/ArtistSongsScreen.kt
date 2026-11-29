@@ -45,7 +45,7 @@ fun ArtistSongsScreen(
     onArtwork: () -> Unit,
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
-    onAddToPlaylist: ((Track) -> Unit)? = null,
+    onAddTo: ((Track) -> Unit)? = null,
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val (rows, actions) = artistPageChrome(
@@ -54,7 +54,7 @@ fun ArtistSongsScreen(
         onSaveTrack,
         onEnsureSavedTrack,
         onAddToQueue,
-        onAddToPlaylist,
+        onAddTo,
         chrome,
         onDismissNotice,
         onNowPlaying,

@@ -41,8 +41,8 @@ class TrackRows(
      * this track now and hands the tail back to what was playing. Null hides the row action.
      */
     val onPlayFirst: ((Track) -> Unit)? = null,
-    /** Offered where the account may append to some playlist; null hides the row action. */
-    val onAddToPlaylist: ((Track) -> Unit)? = null,
+    /** Offered where the account may add to Liked Songs or a playlist; null hides the row action. */
+    val onAddTo: ((Track) -> Unit)? = null,
     /** Offered on a playlist page; the index is the entry the user acted on. */
     val onRemoveFromPlaylist: ((Track, Int) -> Unit)? = null,
     /**
@@ -62,7 +62,7 @@ fun rememberTrackRows(
     onEnsureSaved: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
     onPlayFirst: ((Track) -> Unit)? = null,
-    onAddToPlaylist: ((Track) -> Unit)? = null,
+    onAddTo: ((Track) -> Unit)? = null,
     onRemoveFromPlaylist: ((Track, Int) -> Unit)? = null,
     neighbourKey: ((Int) -> Any?)? = null
 ): TrackRows {
@@ -81,7 +81,7 @@ fun rememberTrackRows(
         onEnsureSaved,
         onAddToQueue,
         onPlayFirst,
-        onAddToPlaylist,
+        onAddTo,
         onRemoveFromPlaylist,
         neighbourKey
     ) {
@@ -93,7 +93,7 @@ fun rememberTrackRows(
             onEnsureSaved,
             onAddToQueue,
             onPlayFirst,
-            onAddToPlaylist,
+            onAddTo,
             onRemoveFromPlaylist,
             neighbourKey
         )
@@ -155,12 +155,12 @@ fun TrackRow(
             modifier = squareFocus,
             onClick = {
                 rows.focus.touchDismissed(key)
-                val addToPlaylist = rows.onAddToPlaylist
+                val addTo = rows.onAddTo
                 val removeFromPlaylist = rows.onRemoveFromPlaylist
                 val actions = rowActions(
                     rows.onPlayFirst?.let { play -> playRowAction(track.title) { play(track) } },
                     addToQueueRowAction(track.title) { rows.onAddToQueue(track) },
-                    addToPlaylist?.let { add -> addToPlaylistRowAction(track.title) { add(track) } },
+                    addTo?.let { add -> addToRowAction(track.title) { add(track) } },
                     if (removeFromPlaylist != null && entryIndex != null) {
                         removeFromPlaylistRowAction(track.title) {
                             // Removal is destructive and cannot be undone at its old position, so

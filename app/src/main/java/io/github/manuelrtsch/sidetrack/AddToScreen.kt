@@ -1,0 +1,240 @@
+package io.github.manuelrtsch.sidetrack
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import hrln.interactive.sidekit.design.components.SidekitIconImage
+import hrln.interactive.sidekit.design.components.SidekitItemRow
+import hrln.interactive.sidekit.design.components.SidekitList
+import hrln.interactive.sidekit.design.components.SidekitScaffold
+import hrln.interactive.sidekit.design.components.listFade
+import hrln.interactive.sidekit.design.icons.SidekitIcon
+import hrln.interactive.sidekit.design.theme.SidekitTheme
+import kotlinx.coroutines.launch
+
+/** The list index of the "Add to playlist" heading, after the header tiles. */
+private const val PLAYLISTS_HEADER_INDEX = 1
+
+/** The first playlist in the list, after the header tiles and the heading. */
+private const val FIRST_PLAYLIST_INDEX = 2
+
+/**
+ * Picks where a track should go: Liked Songs, or one of the playlists that accept items.
+ *
+ * The two-tile header shows what is being added (its cover) and the one destination that is not a
+ * playlist (the Liked Songs toggle). The playlist choices follow under their own heading.
+ *
+ * Only playlists that report [PlaylistActions.canAddItems] are listed. A target that the account
+ * may not edit would otherwise be a button whose only outcome is a server refusal. The add is a
+ * creation, so it is reported by the screen's notice ("Added track to playlist") and never offered
+ * as Undo: Undo is reserved for destructive edits.
+ */
+@Composable
+fun AddToScreen(
+    track: Track?,
+    playlists: PlaylistUiState,
+    saved: Boolean,
+    chrome: ChromeUiState,
+    /** The playlists an add is currently being written to; their rows say so. */
+    adding: Set<String> = emptySet(),
+    /** The playlists an add is currently being undone; their rows say so. */
+    removing: Set<String> = emptySet(),
+    onBack: () -> Unit,
+    onLoadMore: () -> Unit,
+    onRetry: () -> Unit,
+    onLike: () -> Unit,
+    onAdd: suspend (Playlist) -> Int?,
+    onRemove: suspend (Playlist, Int) -> Boolean,
+    onDismissNotice: () -> Unit,
+    onDismissNowPlaying: () -> Unit,
+    onUndoQueueReplace: () -> Unit = {}
+) {
+    val scope = rememberCoroutineScope()
+    // Membership is not in the playlist model and asking every provider playlist would be a
+    // request per row. Mark what this visit added instead: the index the writer returned is what
+    // a second press removes, and the count updates from both writes.
+    var added by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    val choices = playlists.choices
+    val loadFailed = playlists.error != null && choices.isEmpty()
+    val baseActions = remember(loadFailed, onRetry) {
+        sidetrackBack("Back", onBack) + if (loadFailed) listOf(retryAction(onRetry)) else emptyList()
+    }
+    val actions = sidetrackActions(
+        chrome,
+        onDismissNotice,
+        onOpenNowPlaying = {},
+        onDismissNowPlaying = onDismissNowPlaying,
+        onUndoQueueReplace = onUndoQueueReplace,
+        // The picker has nowhere to open Now Playing, so the confirmation's leading button would
+        // do nothing while hiding Back. The Queue screen drops it for the same reason.
+        showNowPlayingNotice = false,
+        actions = baseActions
+    )
+    SidekitScaffold(title = "Add track to…", actions = actions) { padding ->
+        if (track == null) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                StatusScreen(
+                    "This track is no longer available",
+                    hint = "Go back and open it again"
+                )
+            }
+            return@SidekitScaffold
+        }
+        val listState = rememberLazyListState()
+        val loading = playlists.loading && choices.isEmpty()
+        val nothingToShow = choices.isEmpty() && playlists.loaded && !playlists.hasMore
+        // A page can hold only read-only playlists; if the service says there is another page,
+        // show the Load more row instead of declaring the account has no targets.
+        val moreFocus = rememberLoadMoreFocus()
+        LoadMoreFocus(
+            moreFocus,
+            listState,
+            choices.size,
+            playlists.loading,
+            firstItemListIndex = FIRST_PLAYLIST_INDEX
+        )
+        SidekitList(padding, state = listState) {
+            item(key = "tiles") {
+                AddToTiles(
+                    track,
+                    saved,
+                    Modifier.listFade(listState, 0),
+                    onClick = onLike
+                )
+            }
+            item(key = "playlistsHeader") {
+                SectionLabel(
+                    "Add to playlist",
+                    Modifier.listFade(listState, PLAYLISTS_HEADER_INDEX)
+                )
+            }
+            when {
+                loading -> item(key = "loading") {
+                    TerminalRow(
+                        "Loading playlists…",
+                        Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
+                        loading = true
+                    )
+                }
+
+                loadFailed -> item(key = "error") {
+                    TerminalRow(
+                        "Couldn't load playlists · Try again",
+                        Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
+                        linkArrow = true,
+                        onClick = onRetry
+                    )
+                }
+
+                nothingToShow -> item(key = "empty") {
+                    TerminalRow(
+                        "No playlists you can add to",
+                        Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
+                        secondary = "Create one in Library"
+                    )
+                }
+            }
+            itemsIndexed(
+                choices,
+                key = { _, playlist -> playlist.key.encode() },
+                contentType = { _, _ -> "playlist" }
+            ) { index, playlist ->
+                val key = playlist.key.encode()
+                val pending = key in adding
+                val undoing = key in removing
+                val addedAt = added[key]
+                LibraryRow(
+                    playlist.artRes,
+                    playlist.name,
+                    when {
+                        pending -> "Adding…"
+                        undoing -> "Removing…"
+                        addedAt != null -> "Added"
+                        else -> playlistSubtitle(playlist)
+                    },
+                    Modifier.listFade(listState, index + FIRST_PLAYLIST_INDEX)
+                        .rowFocusTarget(moreFocus, index),
+                    artUrl = playlist.artUrl,
+                    trailingContent = if (addedAt != null) {
+                        {
+                            SidekitIconImage(
+                                SidekitIcon.Check,
+                                tint = SidekitTheme.colors.successA1,
+                                contentDescription = null
+                            )
+                        }
+                    } else {
+                        null
+                    }
+                ) {
+                    // The registry refuses a second write for the same target; the row says
+                    // "Adding…" or "Removing…" meanwhile so the tap does not look lost.
+                    if (pending || undoing) return@LibraryRow
+                    scope.launch {
+                        if (addedAt != null) {
+                            if (onRemove(playlist, addedAt)) added = added - key
+                        } else {
+                            onAdd(playlist)?.let { index -> added = added + (key to index) }
+                        }
+                    }
+                }
+            }
+            if (playlists.hasMore) {
+                val moreIndex = choices.size + FIRST_PLAYLIST_INDEX
+                item(key = "more") {
+                    LoadMoreRow(
+                        "Load more playlists",
+                        playlists.loading,
+                        onLoadMore = {
+                            moreFocus.onLoadMore(choices.size)
+                            onLoadMore()
+                        },
+                        Modifier.listFade(listState, moreIndex),
+                        focusState = moreFocus
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The two-tile header: the track's cover on the left, the Liked Songs toggle on the right. It
+ * mirrors an artist page's artwork/follow pair, so the page reads as "this track, these
+ * destinations" instead of a list of equal rows.
+ *
+ * The heart is a toggle in both directions, like Follow: the filled green tile means the track is
+ * already liked, and pressing it again removes it.
+ */
+@Composable
+private fun AddToTiles(
+    track: Track,
+    saved: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    SidekitItemRow(modifier) {
+        ArtworkTile(
+            track.artRes,
+            "${track.title} artwork",
+            Modifier.weight(1f),
+            track.artUrl
+        )
+        IconTile(
+            SidekitIcon.Favorite,
+            if (saved) "Liked" else "Add to liked songs",
+            onClick,
+            tone = if (saved) TileTone.Library else TileTone.Neutral
+        )
+    }
+}

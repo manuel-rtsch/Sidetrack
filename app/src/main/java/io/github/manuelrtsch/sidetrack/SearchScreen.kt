@@ -423,7 +423,7 @@ fun SearchResultsScreen(
     onNowPlaying: () -> Unit,
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
-    onAddToPlaylist: ((Track) -> Unit)? = null,
+    onAddTo: ((Track) -> Unit)? = null,
     /** Offered where the service can build a station from an artist; null hides the row gutter. */
     canRadio: Boolean = true,
     onArtistRadio: (Artist) -> Unit = {},
@@ -440,7 +440,7 @@ fun SearchResultsScreen(
         onSaveTrack,
         onEnsureSavedTrack,
         onAddToQueue,
-        onAddToPlaylist = onAddToPlaylist
+        onAddTo = onAddTo
     )
     // The category the page opens on is one it can actually show: starting on a scope the user has
     // switched off made the first frame an empty list the viewport corrected a frame later.

@@ -74,6 +74,23 @@ class SidetrackScreenshotTest {
         LibraryShot(state)
     }
 
+    @Test fun addTo() = shoot("sidetrack_add_to") {
+        AddToScreen(
+            MockSpotifyDataSource.albums.first().tracks.first(),
+            PlaylistUiState(choices = MockSpotifyDataSource.playlists.take(4), loaded = true),
+            saved = false,
+            state.chrome,
+            onBack = {},
+            onLoadMore = {},
+            onRetry = {},
+            onLike = {},
+            onAdd = { null },
+            onRemove = { _, _ -> false },
+            onDismissNotice = {},
+            onDismissNowPlaying = {}
+        )
+    }
+
     @Test fun album() = shoot("sidetrack_album") {
         CollectionScreen(
             runBlocking { MockSpotifyDataSource.collection(CollectionType.Album, "night_signals") }!!,
