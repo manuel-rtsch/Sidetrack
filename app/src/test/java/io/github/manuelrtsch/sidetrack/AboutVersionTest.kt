@@ -15,6 +15,7 @@ import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,7 +46,7 @@ class AboutVersionTest {
         compose.setContent {
             SidekitTheme(spacing = SidekitSpacing.Compact) {
                 SidekitCanvas {
-                    SidetrackAboutScreen(onBack = {})
+                    SidetrackAboutScreen(onBack = {}, onChangelog = {}, onLicences = {})
                 }
             }
         }
@@ -72,7 +73,7 @@ class AboutVersionTest {
         compose.setContent {
             SidekitTheme(spacing = SidekitSpacing.Compact) {
                 SidekitCanvas {
-                    SidetrackAboutScreen(onBack = {})
+                    SidetrackAboutScreen(onBack = {}, onChangelog = {}, onLicences = {})
                 }
             }
         }
@@ -81,6 +82,9 @@ class AboutVersionTest {
         // Entry focus lands on the first row rather than nowhere, as on every other list screen.
         compose.onNodeWithText("Version").assertIsFocused()
         compose.onNodeWithText("Version").performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Changelog").assertIsFocused()
+        compose.onNodeWithText("Changelog").performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
         compose.onNodeWithText("Source code").assertIsFocused()
         compose.onNodeWithText("Source code").performKeyInput { pressKey(Key.DirectionDown) }
@@ -91,12 +95,27 @@ class AboutVersionTest {
         compose.onNodeWithText("Built with Sidekit").assertIsFocused()
         compose.onNodeWithText("Built with Sidekit").performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
-        // The licence card is a reading stop: focusable so the list can scroll it into view. Its
-        // text sits under the focus target, so match the focused ancestor.
-        compose.onNode(isFocused() and hasAnyDescendant(hasText("Licenses"))).assertExists()
-        // No toggle: reaching the card is enough for the table to be on the page.
-        compose.onNodeWithText("Jellyfin SDK for Kotlin").assertExists()
-        compose.onNodeWithText("LGPL-3.0").assertExists()
+        // The licence table has a page of its own now, so the row is the last focus stop and the
+        // table is no longer part of this list.
+        compose.onNodeWithText("Licenses").assertIsFocused()
+    }
+
+    @Test
+    fun theChangelogRowOpensTheChangelog() {
+        var opened = false
+        compose.setContent {
+            SidekitTheme(spacing = SidekitSpacing.Compact) {
+                SidekitCanvas {
+                    SidetrackAboutScreen(onBack = {}, onChangelog = { opened = true }, onLicences = {})
+                }
+            }
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Changelog").performClick()
+        compose.waitForIdle()
+
+        assertTrue(opened)
     }
 
     @Test

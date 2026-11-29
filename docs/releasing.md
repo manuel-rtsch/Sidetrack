@@ -31,7 +31,9 @@ a guess.
 1. Merge to `main` and wait for CI. The `Native Spotify bridge` job builds the bridge and packages
    a release APK, so a broken `native/` or a packaging regression fails there.
 2. Write the notes to `docs/releases/<version>.md`. This file becomes the release body verbatim;
-   the workflow refuses to publish without it.
+   the workflow refuses to publish without it. Add the same release to the app's own changelog,
+   `app/src/main/res/raw/changelog.txt`: the About page's Changelog reads only that file, so a
+   release missing from it is one the app never mentions.
 3. Tag and push:
 
    ```sh

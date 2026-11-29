@@ -62,8 +62,6 @@ internal fun openPage(context: Context, url: String) {
 
 internal fun openSourceCode(context: Context) = openPage(context, SOURCE_CODE_URL)
 
-private data class Licence(val software: String, val licence: String)
-
 /** The git-describe tail Gradle puts behind the tag, plus the build-type suffixes. */
 private val buildSuffix = Regex("""-\d+-g[0-9a-f]+(?:-dirty)?$""")
 
@@ -92,21 +90,17 @@ internal val spotifyEngineLabel: String
         "Spotify Web API, no native bridge"
     }
 
-private val licences = listOf(
-    Licence("Sidetrack", "MIT"),
-    Licence("Sidekit fork (Harlen Postill)", "MIT"),
-    Licence("librespot", "MIT"),
-    Licence("Jellyfin SDK for Kotlin", "LGPL-3.0"),
-    Licence("AndroidX / Jetpack Compose", "Apache 2.0"),
-    Licence("Kotlin", "Apache 2.0")
-)
-
 /**
- * Version, author, the Sidekit SDK Sidetrack is built on, and the licences of everything it
- * ships. Reached from Settings rather than crowding the settings list itself.
+ * Version, what changed, author, the Sidekit SDK Sidetrack is built on, and the licences of
+ * everything it ships. Reached from Settings rather than crowding the settings list itself.
  */
 @Composable
-fun SidetrackAboutScreen(onBack: () -> Unit, backLabel: String = "Settings") {
+fun SidetrackAboutScreen(
+    onBack: () -> Unit,
+    backLabel: String = "Settings",
+    onChangelog: () -> Unit,
+    onLicences: () -> Unit
+) {
     val context = LocalContext.current
     val packageInfo = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0) }
     val versionName = packageInfo.versionName.orEmpty()
@@ -151,6 +145,16 @@ fun SidetrackAboutScreen(onBack: () -> Unit, backLabel: String = "Settings") {
                         maxLines = Int.MAX_VALUE
                     )
                 }
+            }
+            row("changelog") { modifier ->
+                // What changed, from 0.4.0 on: the version row says which build this is, and this
+                // row says what that build brought.
+                SidetrackItem(
+                    "Changelog",
+                    modifier,
+                    showLinkArrow = true,
+                    onClick = onChangelog
+                )
             }
             row("source") { modifier ->
                 SidetrackItem(
@@ -205,16 +209,15 @@ fun SidetrackAboutScreen(onBack: () -> Unit, backLabel: String = "Settings") {
                 }
             }
             row("licenses") { modifier ->
-                // The table is a reading stop, not an action: it takes D-pad focus so the list
-                // scrolls the whole card under the title, but there is nothing for OK to open.
-                SidekitCard(modifier.fillMaxWidth().focusable()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SidekitText("Licenses", style = SidekitTheme.typography.headline)
-                        licences.forEach { entry ->
-                            LicenceRow(entry)
-                        }
-                    }
-                }
+                // The table grew past the page: a six-entry table at the bottom of About was the
+                // one item the list fade could not dim. Each licence now has its own box on its
+                // own page, where it fades like a row.
+                SidetrackItem(
+                    "Licenses",
+                    modifier,
+                    showLinkArrow = true,
+                    onClick = onLicences
+                )
             }
         }
     }
@@ -244,32 +247,5 @@ private fun AboutCard(
             }
             body()
         }
-    }
-}
-
-/**
- * One table row: the software name on the left, its licence right-aligned. Both sit on the
- * baseline at the top of the row, so a wrapped name does not push its licence down the table.
- */
-@Composable
-private fun LicenceRow(entry: Licence) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        SidekitText(
-            entry.software,
-            Modifier.weight(1f),
-            style = SidekitTheme.typography.label,
-            maxLines = Int.MAX_VALUE
-        )
-        SidekitText(
-            entry.licence,
-            style = SidekitTheme.typography.label,
-            color = SidekitTheme.colors.surfaceA6,
-            textAlign = TextAlign.End,
-            maxLines = Int.MAX_VALUE
-        )
     }
 }

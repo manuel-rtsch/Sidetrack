@@ -164,12 +164,32 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun notes() = shoot("sidetrack_notes") {
-        NotesScreen(
+        ReadingScreen(
             title = "The Last Bus",
             body = "The last bus leaves before the town wakes up. This is what it sounds like from the back seat: " +
                 "the driver counting change, the heater clicking on, and a town that has not decided whether " +
                 "it is still yesterday. Recorded over three nights, with the permission of everyone aboard.",
             label = "Episode notes",
+            missingHint = "These notes are no longer available. Open the show again to read them.",
+            onBack = {}
+        )
+    }
+
+    @Test fun changelog() = shoot("sidetrack_changelog") {
+        ChangelogScreen(
+            entries = changelogEntries(RuntimeEnvironment.getApplication()),
+            onBack = {},
+            onOpen = {}
+        )
+    }
+
+    @Test fun licences() = shoot("sidetrack_licences") {
+        LicencesScreen(onBack = {})
+    }
+
+    @Test fun changelogEntry() = shoot("sidetrack_changelog_entry") {
+        ChangelogEntryScreen(
+            entry = changelogEntries(RuntimeEnvironment.getApplication()).first(),
             onBack = {}
         )
     }
@@ -366,7 +386,7 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun about() = shoot("sidetrack_about") {
-        SidetrackAboutScreen(onBack = {})
+        SidetrackAboutScreen(onBack = {}, onChangelog = {}, onLicences = {})
     }
 
     @Test fun loading() = shoot("sidetrack_loading") {

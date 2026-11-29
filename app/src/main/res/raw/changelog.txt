@@ -1,0 +1,101 @@
+0.4.5 | 26 Nov 2026
+Every keypad now reaches Search and Playing Now, and a list says which row is playing and how far it
+has got. The queue no longer loses a dragged row to its own data changes, and first run draws the
+keypad the way the hardware prints it.
+- Held Left opens Search and held Right opens Now Playing, on the list rows and on the Library's
+  category row alike. A short tap still moves one step.
+- A held Enter always lands focus in a bar: the screen's options when it has any, the main bar
+  otherwise.
+- The game controller's Y key opens Now Playing; the X hold still opens Options.
+- A list names the row that is playing, with the badge's chip and Playing or Paused spoken to a
+  screen reader.
+- The playing row runs a progress line along its lower edge, accent while it plays and muted when
+  paused.
+- The keypad guide draws the module in your hand: what the caps print, Y X B A on the controller's
+  face, a dash on the blank caps.
+- A queue drag keeps the lifted row under the finger, and the list holds still while a row is held.
+- Now playing stays in Options only where it is the fastest way in.
+
+0.4.4 | 24 Nov 2026
+Setup, About and the artist page are rebuilt around the keypad rather than adapted to it, and every
+prompt in the app takes one shape. Under that, the player stops claiming things it cannot know.
+- First run is three pages: Keypad, Keypad guide and Make it yours. An app killed mid-setup resumes
+  where it stopped, and Help reuses the same body.
+- A Keypad layout page applies a module to the attached keypad, or fixes the custom mapping when one
+  is active.
+- About is settings rows instead of cards. Every card is a focus stop and performs something, and
+  the first one is focused on entry.
+- A Spotify artist gets All songs: the page walks the artist's albums in the service's own order and
+  drops the repeats by track id.
+- Every prompt is one bar: the decision on the left, a close square on the right, and tone telling a
+  restore, an undo and a notice apart.
+- The player tells starting apart from paused: STARTING while a source resolves, COULDN'T PLAY when
+  a start ended without audio.
+- Durations are formatted for a list, and a three-digit index no longer widens the track-number
+  column.
+- This is the first release that ships a single arm64-v8a APK, the SP-01's ABI.
+
+0.4.3 | 23 Nov 2026
+A fifth source joins the app: the music already on the phone. Around it, the player and the screens
+stop guessing: a lost connection no longer silences buffered audio, a failed page says what failed,
+and it retries once the network is back.
+- Local library reads what MediaStore already indexes. Sign-in is one permission dialog, not an
+  account.
+- Sidetrack's own playlists are .m3u8 files in Music/Sidetrack, so any other player reads them as a
+  plain playlist.
+- Media3 sources report real position, buffering and the end of a track instead of estimating them
+  from a one-second stopwatch.
+- Spotify losing its access point waits for the network instead of dialling a dead connection, and a
+  rebuilt session no longer silences what is playing.
+- Only a network Android has validated counts as online, and a failed page now says what failed.
+- Try again is a button in the action bar, and a page that failed for want of a connection retries
+  itself when the network comes back.
+- Opening a list shows its first page again instead of replaying every page once scrolled through.
+- The native bridge links one TLS stack again, vendored against the version librespot already uses.
+
+0.4.2 | 22 Nov 2026
+Plex arrives as a fourth service and Navidrome widens into the whole Subsonic family. Playlists can
+be renamed and deleted, and a replaced queue can be restored for 8 seconds.
+- Plex signs in with a PIN on plex.tv, so Sidetrack never sees your Plex password.
+- Navidrome, Nextcloud Music and Subsonic are three picker entries sharing one adapter, each with its
+  own credentials, queue, history and resume point. Existing Navidrome installs stay signed in.
+- Album, playlist and radio rows gain Play: play that track now and return to the queue afterwards.
+  Tapping a row still plays from that row onwards.
+- When a tap replaces the queue, Queue replaced | Undo appears for 8 seconds and restores the old
+  queue and the interrupted track.
+- Rename and delete appear only on the playlists that allow them.
+- Search opens on its own page, keeps the last 20 terms and keeps the query and scope on return.
+- A track the service refuses is skipped, as after a finished track, instead of reloading three
+  times.
+- A rolling playback log records what the player did, so stalls and skips can be diagnosed.
+
+0.4.1 | 20 Nov 2026
+The first follow-up to 0.4.0 focuses on browsing, search and the keypad, and adds playlists. It
+updates in place, so nothing needs reinstalling.
+- Playlists can be created, added to and edited, and track counts update after a write.
+- Compact rows are a new option in Appearance: a fifth row on screen, 82 dp rows with 64 dp artwork.
+- Artist, album, playlist and show rows get their own actions, such as Follow, Artist radio, Save
+  and Add to queue. Search results other than tracks get them too.
+- Each category remembers the pages you loaded and the position you left, and a stale list refreshes
+  in the background without a spinner.
+- Hold Left or Right to switch category in the library or scope in search, with each one restoring
+  its own row and scroll position.
+- Search keeps results per query and category, so switching scope no longer replaces all five lists.
+- The Welcome screen teaches the keypad that is actually attached, and pressing a key lights up the
+  matching row.
+- Every Options bar and row action menu comes from one shared definition, and colour follows what an
+  entry does.
+
+0.4.0 | 19 Nov 2026
+Navidrome and Jellyfin join Spotify, and the app splits into provider modules: each service brings
+its own sign-in, catalogue and playback behind one neutral interface.
+- Navidrome and other Subsonic-compatible servers are a second source beside Spotify.
+- Jellyfin signs in with its own username and password and plays through the shared player.
+- Every service declares which library sections, search scopes and actions it offers. What it cannot
+  answer stays in place, muted, instead of failing or leading to an empty page.
+- The service picker and the sign-in form work from the keypad, focus ring included.
+- Spotify's names leave the shared UI: the domain model, storage and playback move into a core
+  module that every provider depends on.
+- Jellyfin servers older than 12.0 are refused at sign-in, because they accept the login and then
+  fail every read.
+- Playlists can be created end to end on Navidrome.

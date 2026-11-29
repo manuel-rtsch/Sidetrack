@@ -146,7 +146,36 @@ internal fun NavGraphBuilder.settingsGraph(
             ONBOARDING, HELP -> "Welcome"
             else -> "Settings"
         }
-        SidetrackAboutScreen(onBack = { nav.popBackStack() }, backLabel = backLabel)
+        SidetrackAboutScreen(
+            onBack = { nav.popBackStack() },
+            backLabel = backLabel,
+            onChangelog = { nav.navigate(CHANGELOG) },
+            onLicences = { nav.navigate(LICENCES) }
+        )
+    }
+    composable(LICENCES) {
+        // Only About opens it, so Back names About whichever page opened About itself.
+        LicencesScreen(onBack = { nav.popBackStack() })
+    }
+    composable(CHANGELOG) {
+        // The changelog is only reachable from About, so Back always returns there, whichever page
+        // opened About itself (a service screen or Welcome keeps that step below).
+        ChangelogScreen(
+            entries = rememberChangelogEntries(),
+            onBack = { nav.popBackStack() },
+            onOpen = { version -> nav.navigate(changelogEntryRoute(version)) }
+        )
+    }
+    composable(CHANGELOG_ENTRY, arguments = changelogArgs) { entry ->
+        val version = entry.arguments?.getString("version").orEmpty()
+        // The version travels in the route, but the text is read from the bundled file each time:
+        // a restored stack resolves the same release, and a release removed from the file says so
+        // instead of showing the wrong one.
+        val entries = rememberChangelogEntries()
+        ChangelogEntryScreen(
+            entry = entries.firstOrNull { it.version == version },
+            onBack = { nav.popBackStack() }
+        )
     }
     composable(ONBOARDING) {
         onboardingPages(

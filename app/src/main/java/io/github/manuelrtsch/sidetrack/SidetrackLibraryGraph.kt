@@ -495,10 +495,11 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
         // The body travels through the registry instead of the route: the back stack is part
         // of the saved instance state, and show notes are unbounded text.
         val note = SidetrackNotes.get(entry.arguments?.getString("key"))
-        NotesScreen(
+        ReadingScreen(
             title = note?.title.orEmpty(),
             body = note?.body.orEmpty(),
             label = note?.label.orEmpty().ifBlank { "Notes" },
+            missingHint = "These notes are no longer available. Open the show again to read them.",
             onBack = { nav.popBackStack() }
         )
     }
