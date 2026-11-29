@@ -11,8 +11,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Playlists and shows use the same meatball gutter as tracks, albums and artists: Membership first
- * (Save/Unsave), then the list's Local verb (the playlist, or the show's latest episode).
+ * Playlists and shows use the same meatball gutter as tracks, albums and artists: the list's verb
+ * first (Queue, or the show's latest episode), then membership (Save/Unsave), which turns red with
+ * a Restore offer once the item is in the library.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -40,15 +41,15 @@ class PlaylistShowGutterTest : GutterTestBase() {
     }
 
     @Test
-    fun playlistOffersSaveThenQueue() {
+    fun playlistOffersQueueThenSave() {
         showPlaylist()
         openGutter()
         compose.onNodeWithContentDescription("Actions for ${playlist.name}").performClick()
         compose.runOnIdle {
             assertEquals(
                 listOf(
-                    "Save ${playlist.name} to your library",
-                    "Add ${playlist.name} to queue"
+                    "Add ${playlist.name} to queue",
+                    "Save ${playlist.name} to your library"
                 ),
                 barState().selection?.actions?.map { it.contentDescription }
             )
@@ -56,7 +57,7 @@ class PlaylistShowGutterTest : GutterTestBase() {
     }
 
     @Test
-    fun showOffersSaveThenLatestEpisode() {
+    fun showOffersQueueThenSave() {
         key = show.key.encode()
         showShow()
         openGutter()
@@ -64,11 +65,32 @@ class PlaylistShowGutterTest : GutterTestBase() {
         compose.runOnIdle {
             assertEquals(
                 listOf(
-                    "Save ${show.name} to your library",
-                    "Add latest episode of ${show.name} to queue"
+                    "Add latest episode of ${show.name} to queue",
+                    "Save ${show.name} to your library"
                 ),
                 barState().selection?.actions?.map { it.contentDescription }
             )
+        }
+    }
+
+    @Test
+    fun unsavingAPlaylistOffersItBack() {
+        var saves = 0
+        showPlaylist(saved = true, onSave = { saves++ })
+        openGutter()
+        compose.onNodeWithContentDescription("Actions for ${playlist.name}").performClick()
+        val action = compose.runOnIdle {
+            requireNotNull(barState().selection?.actions?.lastOrNull { it.key == "save" })
+        }
+        assertEquals("Unsave", action.label)
+        assertEquals(ActionTone.Destructive, action.tone)
+
+        compose.runOnIdle { action.onClick() }
+        compose.runOnIdle {
+            val restore = requireNotNull(barState().restore)
+            assertEquals("Restore playlist", restore.label)
+            assertEquals("Restore ${playlist.name} to your library", restore.description)
+            assertEquals(1, saves)
         }
     }
 

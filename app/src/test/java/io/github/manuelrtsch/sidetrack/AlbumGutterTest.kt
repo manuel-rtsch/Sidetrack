@@ -11,8 +11,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Album rows share the grey meatball gutter. The bar offers Membership first (Save/Unsave) and the
- * list's Local verb second (Add to queue), both labelled.
+ * Album rows share the grey meatball gutter. The bar offers the list's verb first (Queue) and
+ * membership second (Save/Unsave), both labelled. Unsave is the removal, so it is red and the bar
+ * offers the album back.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -39,8 +40,8 @@ class AlbumGutterTest : GutterTestBase() {
         compose.runOnIdle {
             assertEquals(
                 listOf(
-                    "Save ${album.title} to your library",
-                    "Add ${album.title} to queue"
+                    "Add ${album.title} to queue",
+                    "Save ${album.title} to your library"
                 ),
                 barState().selection?.actions?.map { it.contentDescription }
             )
@@ -60,14 +61,23 @@ class AlbumGutterTest : GutterTestBase() {
     }
 
     @Test
-    fun aSavedAlbumOffersUnsaveInGreen() {
-        showRow(saved = true)
+    fun aSavedAlbumOffersUnsaveInRedAndBack() {
+        var saves = 0
+        showRow(saved = true, onSave = { saves++ })
         openGutter()
         compose.onNodeWithContentDescription(actions).performClick()
+        val action = compose.runOnIdle {
+            requireNotNull(barState().selection?.actions?.lastOrNull { it.key == "save" })
+        }
+        assertEquals("Unsave", action.label)
+        assertEquals(ActionTone.Destructive, action.tone)
+
+        compose.runOnIdle { action.onClick() }
         compose.runOnIdle {
-            val action = barState().selection?.actions?.first()
-            assertEquals("Unsave", action?.label)
-            assertEquals(ActionTone.Secondary, action?.tone)
+            val restore = requireNotNull(barState().restore)
+            assertEquals("Restore album", restore.label)
+            assertEquals("Restore ${album.title} to your library", restore.description)
+            assertEquals(1, saves)
         }
     }
 

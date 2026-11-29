@@ -171,8 +171,8 @@ class TrackRowGutterTest {
         compose.runOnIdle {
             assertEquals(
                 listOf(
-                    "Save ${track.title} to Liked Songs or a playlist",
-                    "Add ${track.title} to queue"
+                    "Add ${track.title} to queue",
+                    "Save ${track.title} to Liked Songs or a playlist"
                 ),
                 rows().bar.selection?.actions?.map { it.contentDescription }
             )
@@ -188,8 +188,8 @@ class TrackRowGutterTest {
         compose.runOnIdle {
             assertEquals(
                 listOf(
-                    "Remove ${track.title} from Liked Songs",
-                    "Add ${track.title} to queue"
+                    "Add ${track.title} to queue",
+                    "Remove ${track.title} from Liked Songs"
                 ),
                 rows().bar.selection?.actions?.map { it.contentDescription }
             )

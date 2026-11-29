@@ -22,10 +22,14 @@ Every action belongs to exactly one category, decided by what it writes:
    proves the rule: the playlist *is* the membership target already, so the only verb left is the
    collection's own, and `rowActions` sorts it last rather than first.
 
-A row bar holds **at most two actions, both labelled**: Membership first, Local second.
-Destructive entries still sort last (`rowActions`). There is no nested, paged or "More" menu: an
-action that does not fit moves to the page or the list's Options; it never gets a sub-level or a
-third slot. `RowActionBarTest` pins the cap and the order.
+A row bar holds **at most two actions, both labelled**, in a fixed order: the **list's own verb
+first** (Queue, Move, Notes) and the item's **Membership verb second** (Save, Save to, Follow).
+Everyday use comes before management, so the keypad reaches the common action in one step and the
+verb that changes a service collection is one step further. **A destructive action is always
+last** (`rowActions` refuses a destructive-first bar), because it takes something away and the
+focus ring must not land on it first. There is no nested, paged or "More" menu: an action that
+does not fit moves to the page or the list's Options; it never gets a sub-level or a third slot.
+`RowActionBarTest` pins the cap and the order.
 
 ## Rules
 
@@ -46,7 +50,10 @@ Now playing — and the keyboard's Backspace clears without leaving the field at
 
 **Tone.** Accent for every live option — "an option is live wherever it leads", so tone says what
 it does, never how far it travels. Green (`Secondary`) for a toggle that is on, red
-(`Destructive`) for destroy. Grey is left to the close square, notices, undo and Cancel.
+(`Destructive`) for destroy. Grey is left to the close square, notices, undo and Cancel. A row's
+membership **removal** is red even though the page tile it mirrors stays green: the press takes the
+item out of the library and the row leaves the list, and the bar's undo window is what says it can
+come back. Saving again is the accent button; only the direction that removes is red.
 
 **Order.** Destinations first, the list-wide control last, Now playing at the end. Destructive
 entries sort last in both menus.
@@ -112,15 +119,20 @@ true. Liked is a toggle in both directions: picking it on an already-liked track
 the bar offers that removal back as `Restore track`, like a History row.
 
 The **Liked Songs list** is the one track list whose rows are all members already, so its rows read
-`Unsave | Queue` instead of `Save to | Queue`: Save to would only offer the collection the row is
-already in. Unsave raises the same `Restore track` offer, which re-saves the track through the same
+`Queue | Unsave` instead of `Queue | Save to`: Save to would only offer the collection the row is
+already in, and Unsave is the removal, so it is red and last. Unsave raises the same `Restore track` offer, which re-saves the track through the same
 ensure-saved path, and the row returns to the list if it is taken. Adding to a playlist is a
 creation and reports a notice instead. The page replaces both the old Like entry and the old Add to
 playlist action; a track row therefore has exactly one Membership entry, not two.
 
 **Album, playlist and show rows carry Save, artist rows carry Follow.** The same optimistic toggles
-the page tiles use, so the state (green tone, `Unsave`/`Unfollow` label) cannot disagree with the
-page. Artist radio moved to the artist page and its Options; the row has no Local action at all.
+the page tiles use, so the label cannot disagree with the page: `Queue | Save` when the album or
+playlist is not saved, `Queue | Unsave` when it is. Unsave is red and the bar offers the item back
+— `Restore album`, `Restore playlist`, `Restore show` — which runs the same toggle and puts it back
+in the library. The page tile stays a green `Saved` toggle, because it changes in place; only the
+row, which disappears, carries the undo. Artist radio moved to the artist page and its Options; the
+artist row carries Follow alone, and Unfollow keeps the same green-`Follow` shape its page tile
+uses rather than borrowing the collection rows' red.
 
 **A queue row tap fast-forwards without losing the queue.** The picked track starts now and the
 tracks the jump passed stay in Up next, in order, right behind it; only the track that was playing

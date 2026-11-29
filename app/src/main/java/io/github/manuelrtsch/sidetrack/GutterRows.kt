@@ -82,8 +82,33 @@ fun ArtistGutterRow(
 }
 
 /**
- * An album row in a library list. Membership first (Save/Unsave), then this list's Local verb
- * (Queue). The album page keeps its Save tile: a row and a page are different shelves.
+ * Save/Unsave for a collection row. Saving writes membership; unsaving removes the row from the
+ * list, so that press is red and the bar offers the item back through the usual undo window. The
+ * restore runs the same toggle again, which is a save once the row is gone.
+ */
+private fun RowActionBarState.membershipAction(
+    key: Any,
+    title: String,
+    noun: String,
+    saved: Boolean,
+    onSave: () -> Unit
+): RowAction = saveRowAction(title, saved) {
+    onSave()
+    if (saved) {
+        showRestore(
+            PendingRestore(
+                label = "Restore $noun",
+                description = "Restore $title to your library",
+                onClick = onSave,
+                returnKey = key
+            )
+        )
+    }
+}
+
+/**
+ * An album row in a library list. This list's everyday verb first (Queue), then membership
+ * (Save/Unsave). The album page keeps its Save tile: a row and a page are different shelves.
  */
 @Composable
 fun AlbumGutterRow(
@@ -111,8 +136,8 @@ fun AlbumGutterRow(
         focus,
         bar,
         rowActions(
-            saveRowAction(album.title, saved, onSave),
-            addToQueueRowAction(album.title, onClick = onAddToQueue)
+            addToQueueRowAction(album.title, onClick = onAddToQueue),
+            bar.membershipAction(key, album.title, "album", saved, onSave)
         ),
         modifier,
         bodyModifier,
@@ -123,8 +148,8 @@ fun AlbumGutterRow(
 }
 
 /**
- * A playlist row in the library. Membership first (Save/Unsave), then Queue; editing the
- * playlist itself stays on its page, where Rename and Delete live.
+ * A playlist row in the library. Queue first, then membership (Save/Unsave); editing the playlist
+ * itself stays on its page, where Rename and Delete live.
  */
 @Composable
 fun PlaylistGutterRow(
@@ -151,8 +176,8 @@ fun PlaylistGutterRow(
         focus,
         bar,
         rowActions(
-            saveRowAction(playlist.name, saved, onSave),
-            addToQueueRowAction(playlist.name, onClick = onAddToQueue)
+            addToQueueRowAction(playlist.name, onClick = onAddToQueue),
+            bar.membershipAction(key, playlist.name, "playlist", saved, onSave)
         ),
         modifier,
         bodyModifier,
@@ -163,8 +188,9 @@ fun PlaylistGutterRow(
 }
 
 /**
- * A podcast show row. Membership first (Save/Unsave), then the list's Local verb, which for a show
- * is its latest episode. Show notes stay on the page where the notes row already reads them.
+ * A podcast show row. The list's everyday verb first — Queue, which for a show means its latest
+ * episode — then membership (Save/Unsave). Show notes stay on the page where the notes row already
+ * reads them.
  */
 @Composable
 fun ShowGutterRow(
@@ -191,8 +217,8 @@ fun ShowGutterRow(
         focus,
         bar,
         rowActions(
-            saveRowAction(show.name, saved, onSave),
-            addToQueueRowAction("latest episode of ${show.name}", label = "Queue latest", onClick = onAddLatestToQueue)
+            addToQueueRowAction("latest episode of ${show.name}", label = "Queue latest", onClick = onAddLatestToQueue),
+            bar.membershipAction(key, show.name, "show", saved, onSave)
         ),
         modifier,
         bodyModifier,

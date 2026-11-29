@@ -69,8 +69,8 @@ class RowActionBarTest {
         assertEquals("Unsave", action.label)
         assertEquals("Remove Sultans of Swing from Liked Songs", action.contentDescription)
         assertEquals(SidekitIcon.Favorite, action.icon)
-        // Not destructive: the bar offers the track back, so no red is warranted.
-        assertEquals(ActionTone.Primary, action.tone)
+        // Removing the track is a removal; the bar offers it back through the undo window.
+        assertEquals(ActionTone.Destructive, action.tone)
     }
 
     @Test
@@ -154,14 +154,18 @@ class RowActionBarTest {
     @Test
     fun rowActionsPutTheDestructiveButtonLastAndDropWhatTheRowCannotOffer() {
         val actions = rowActions(
-            removeFromQueueRowAction("A") {},
+            addToQueueRowAction("A") {},
             if (false) moveRowAction("A") {} else null,
-            addToQueueRowAction("A") {}
+            removeFromQueueRowAction("A") {}
         )
 
         assertEquals(listOf("addToQueue", "remove"), actions.map { it.key })
         assertEquals(ActionTone.Primary, actions.first().tone)
         assertEquals(ActionTone.Destructive, actions.last().tone)
+        // A removal may not lead: the focus ring would land on it before anything else.
+        val error = runCatching { rowActions(removeFromQueueRowAction("A") {}, addToQueueRowAction("A") {}) }
+            .exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
     }
 
     @Test
@@ -242,7 +246,8 @@ class RowActionBarTest {
         val unfollowed = followRowAction("A", followed = false) {}
 
         assertEquals(listOf("Unsave", "Save"), listOf(saved.label, unsaved.label))
-        assertEquals(ActionTone.Secondary, saved.tone)
+        // Unsave removes the item from the library, so it is the removal, not the on-state.
+        assertEquals(ActionTone.Destructive, saved.tone)
         assertEquals(ActionTone.Primary, unsaved.tone)
         assertEquals(listOf("Unfollow", "Follow"), listOf(followed.label, unfollowed.label))
         assertEquals(ActionTone.Secondary, followed.tone)
@@ -252,8 +257,8 @@ class RowActionBarTest {
     @Test
     fun aRowActionIsLiveByDefaultAndTheConfirmationIsRed() {
         val menu = rowActions(
-            removeFromPlaylistRowAction("A") {},
-            saveToRowAction("A") {}
+            saveToRowAction("A") {},
+            removeFromPlaylistRowAction("A") {}
         )
 
         assertEquals(ActionTone.Primary, menu.first { it.key == "saveTo" }.tone)

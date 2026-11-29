@@ -97,8 +97,8 @@ fun rememberTrackRows(
 
 /**
  * A track row with one gutter trigger. The trigger opens the contextual bar with the row's two
- * verbs: Membership first (Save to, which opens the page that holds Liked Songs and the playlists),
- * then the list's own Local action (Queue, or Remove from this playlist).
+ * verbs: the list's own action first (Queue, or Remove from this playlist), then membership (Save
+ * to, which opens the page that holds Liked Songs and the playlists).
  *
  * The tap is the Direct action and needs no bar entry: on an album, playlist or artist page it
  * plays that one track now and keeps the queue behind it. The page's own Play tile is the anchor
@@ -159,30 +159,31 @@ fun TrackRow(
                 val owned = rows.onRemoveFromPlaylist != null && entryIndex != null
                 val removeFromPlaylist = rows.onRemoveFromPlaylist
                 val unsave = rows.onUnsave
-                val actions = rowActions(
-                    when {
-                        // Liked Songs is the membership target already, so its rows can only write
-                        // membership one way: out. Save to would list the same target one page on.
-                        unsave != null -> unsaveFromLikedRowAction(track.title) {
-                            unsave(track)
-                            // The row leaves the list, so the bar has to hold the record; it puts
-                            // the track back through the same ensure-saved path Save to uses.
-                            rows.bar.showRestore(
-                                PendingRestore(
-                                    label = "Restore track",
-                                    description = "Restore ${track.title} to Liked Songs",
-                                    onClick = { rows.onEnsureSaved(track) },
-                                    returnKey = key
-                                )
+                val membership = when {
+                    // Liked Songs is the membership target already, so its rows can only write
+                    // membership one way: out. Save to would list the same target one page on.
+                    unsave != null -> unsaveFromLikedRowAction(track.title) {
+                        unsave(track)
+                        // The row leaves the list, so the bar has to hold the record; it puts the
+                        // track back through the same ensure-saved path Save to uses.
+                        rows.bar.showRestore(
+                            PendingRestore(
+                                label = "Restore track",
+                                description = "Restore ${track.title} to Liked Songs",
+                                onClick = { rows.onEnsureSaved(track) },
+                                returnKey = key
                             )
-                        }
+                        )
+                    }
 
-                        // The playlist is the target already, so there is no Membership slot: the
-                        // list's own two verbs are the queue and the page's removal.
-                        owned -> addToQueueRowAction(track.title) { rows.onAddToQueue(track) }
+                    // The playlist is the target already, so there is no Membership action: the
+                    // list's own two verbs are the queue and the page's removal.
+                    owned -> null
 
-                        else -> rows.onSaveTo?.let { save -> saveToRowAction(track.title, saved = rows.saved(track)) { save(track) } }
-                    },
+                    else -> rows.onSaveTo?.let { save -> saveToRowAction(track.title, saved = rows.saved(track)) { save(track) } }
+                }
+                val actions = rowActions(
+                    addToQueueRowAction(track.title) { rows.onAddToQueue(track) },
                     if (owned) {
                         removeFromPlaylistRowAction(track.title) {
                             // Removal is destructive and cannot be undone at its old position, so
@@ -203,7 +204,7 @@ fun TrackRow(
                             )
                         }
                     } else {
-                        addToQueueRowAction(track.title) { rows.onAddToQueue(track) }
+                        membership
                     }
                 )
                 rows.bar.show(
@@ -221,8 +222,8 @@ fun TrackRow(
 
 /**
  * A non-track media row (an episode inside a playlist). Its one gutter trigger follows the same
- * `•••` pattern as every other row: Notes first - the one Direct action the vocabulary allows
- * beside the tap - then Queue. Episodes have no saved-track endpoint, so Save stays
+ * `•••` pattern as every other row: the list's Queue first, then Notes - the one Direct action
+ * the vocabulary allows beside the tap. Episodes have no saved-track endpoint, so Save stays
  * track-only, and their show is reached from Now Playing.
  */
 @Composable
@@ -272,8 +273,8 @@ fun GutterMediaRow(
             bar,
             rowFocus,
             rowActions(
-                onNotes?.let { notes -> episodeNotesRowAction(item.title, notes) },
-                addToQueueRowAction(item.title) { onAddToQueue(item) }
+                addToQueueRowAction(item.title) { onAddToQueue(item) },
+                onNotes?.let { notes -> episodeNotesRowAction(item.title, notes) }
             )
         )
     }

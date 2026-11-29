@@ -27,8 +27,9 @@ import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
 
 /**
  * One action offered by the contextual row bar. A row action is live, so it wears the theme accent
- * like every option (see `docs/menus.md`); [ActionTone.Destructive] marks a removal, and
- * [ActionTone.Muted] is left to Cancel. Build the list with [rowActions], never by hand.
+ * like every option (see `docs/menus.md`); [ActionTone.Destructive] marks a removal — the action
+ * takes something away and the bar has to offer it back — and [ActionTone.Muted] is left to
+ * Cancel. Build the list with [rowActions], never by hand.
  */
 data class RowAction(
     val key: String,
@@ -49,12 +50,15 @@ const val MAX_ROW_ACTIONS = 2
  * offer overlapping actions, and assembling them here keeps wording, glyph, colour and order from
  * drifting apart.
  *
- * - Order: the caller lists Membership first, then Local; destructive actions come last whatever
- *   order the caller used, so the focus ring never lands on one first.
+ * - Order: the list's own everyday verb comes first (Queue, Move, Notes), then the item's
+ *   Membership verb (Save, Save to, Follow), so the keypad reaches the common action first and
+ *   management sits one step further. A destructive action is always last: it takes something away,
+ *   so the focus ring must not land on it first.
  * - Count: at most [MAX_ROW_ACTIONS], all labelled. If an action does not fit, it moves to the page
  *   or the list's Options menu; it never earns a sub-level or a third slot.
- * - Colour: accent for every action, [ActionTone.Secondary] for a membership toggle that is on,
- *   [ActionTone.Destructive] for a removal, grey only for Cancel.
+ * - Colour: accent for every action, [ActionTone.Destructive] for a removal. A membership toggle
+ *   that is on is not green any more: the press removes the item, and the bar's undo window is what
+ *   says it can come back.
  * - Pass `null` for an action the row cannot offer and it leaves no gap.
  */
 fun rowActions(vararg entries: RowAction?): List<RowAction> {
@@ -62,7 +66,10 @@ fun rowActions(vararg entries: RowAction?): List<RowAction> {
     require(kept.size <= MAX_ROW_ACTIONS) {
         "A row bar holds at most $MAX_ROW_ACTIONS actions, got ${kept.size}: ${kept.map { it.key }}"
     }
-    return kept.sortedBy { if (it.tone == ActionTone.Destructive) 1 else 0 }
+    require(kept.none { it.tone == ActionTone.Destructive } || kept.last().tone == ActionTone.Destructive) {
+        "A destructive action belongs last, got ${kept.map { it.key }}"
+    }
+    return kept
 }
 
 fun addToQueueRowAction(
@@ -108,6 +115,9 @@ fun unsaveFromLikedRowAction(title: String, onClick: () -> Unit) = RowAction(
     label = "Unsave",
     contentDescription = "Remove $title from Liked Songs",
     icon = SidekitIcon.Favorite,
+    // Removing the track is the removal, not the accent state: the row leaves the list, so the
+    // press is red and the bar offers the track back.
+    tone = ActionTone.Destructive,
     onClick = onClick
 )
 
@@ -117,9 +127,9 @@ fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowActio
     label = if (saved) "Unsave" else "Save",
     contentDescription = if (saved) "Remove $title from your library" else "Save $title to your library",
     icon = if (saved) SidekitIcon.Bookmark else SidekitIcon.BookmarkBorder,
-    // Green says the toggle is on; the label says what the next press does. Never red: Unsave is a
-    // membership change the library list can offer back, not a destroy.
-    tone = if (saved) ActionTone.Secondary else ActionTone.Primary,
+    // The press removes the item from the user's library and the row disappears from the list, so
+    // it reads as the removal it is. The caller offers it back through the bar's undo window.
+    tone = if (saved) ActionTone.Destructive else ActionTone.Primary,
     onClick = onClick
 )
 

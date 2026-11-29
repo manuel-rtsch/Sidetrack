@@ -83,11 +83,11 @@ never a third entry. An action that does not fit moves to the page or the list's
   new playlist opens, empty or seeded in the order shown. A refused or failed create stays on the
   form and reports the service message; it never fails silently. Gated by
   `supportsPlaylistCreate`.
-- **Save to** — a track row outside a playlist offers `Save to | Queue`. `Save to` opens
+- **Save to** — a track row outside a playlist offers `Queue | Save to`. `Save to` opens
   the Save-to page: a two-tile header (the track's cover and a Liked Songs toggle) above only the
   playlists whose `canAddItems` is true. The Liked Songs tile toggles both ways, so a saved track
   can be unliked here, then reports that it is liked with a filled green tile; the bar offers the
-  unliked track back as `Restore track`. The Liked Songs list itself offers `Unsave | Queue` per
+  unliked track back as `Restore track`. The Liked Songs list itself offers `Queue | Unsave` per
   row instead of `Save to`, with the same restore offer. Liked is a real target on every shipped provider because
   every `MediaLibraryWriter` implements `setSaved`; a provider without a like write would have to
   drop the tile rather than fake it. Adding appends and the writer reports the index the service
@@ -99,7 +99,8 @@ never a third entry. An action that does not fit moves to the page or the list's
 - **Remove** — a track row inside a playlist offers `Queue | Remove from playlist` when
   `canRemoveItems` is true: the playlist is already the membership target, so there is no
   Membership slot, and Remove is the collection's own Local verb, sorted last as the destructive
-  entry. Removal cannot restore the
+  entry. A saved album, playlist or show row reads `Queue | Unsave`; Unsave is red and the bar
+  offers `Restore album`/`Restore playlist`/`Restore show` back. Removal cannot restore the
   original slot, so it uses a two-step `Cancel | Remove` confirmation rather than Undo. The row
   page drops the confirmed occurrence and keeps the paging offset aligned.
 - **Rename** — a playlist page's Options menu offers *Rename* when `canRename` is true. The page

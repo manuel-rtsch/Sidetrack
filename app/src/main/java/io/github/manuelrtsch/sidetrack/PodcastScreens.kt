@@ -369,10 +369,10 @@ private fun EpisodeRow(
             bar,
             rowFocus,
             rowActions(
-                // Notes is the one Direct action the row bar may carry beside the tap; it leads,
-                // because the queue is the list's verb and comes second.
-                if (notes.isNotBlank()) episodeNotesRowAction(episode.title, onNotes) else null,
-                addToQueueRowAction(episode.title) { onAddToQueue(episode) }
+                // The list's Queue leads; Notes is the one Direct action the bar may carry
+                // beside the tap, so it sits second.
+                addToQueueRowAction(episode.title) { onAddToQueue(episode) },
+                if (notes.isNotBlank()) episodeNotesRowAction(episode.title, onNotes) else null
             )
         )
     }
