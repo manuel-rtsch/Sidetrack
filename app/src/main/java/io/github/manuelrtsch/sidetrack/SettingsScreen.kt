@@ -45,7 +45,12 @@ fun SettingsScreen(
     onAppearance: () -> Unit,
     onKeyboard: (() -> Unit)? = null,
     onTutorial: () -> Unit = {},
-    onAbout: () -> Unit = {}
+    onAbout: () -> Unit = {},
+    /**
+     * Debug builds only: the YouTube Music spike. Null on every build a screenshot test renders,
+     * so the row exists on a phone and nowhere else.
+     */
+    onYouTubeSpike: (() -> Unit)? = null
 ) {
     var confirmation by remember { mutableStateOf<SettingsConfirmation?>(null) }
     // Clearing a list is immediate and reversible, so it offers Undo instead of a second press.
@@ -240,6 +245,19 @@ fun SettingsScreen(
                         showLinkArrow = true,
                         showLinkArrowWithSecondary = true,
                         onClick = onKeyboard
+                    )
+                }
+            }
+            if (onYouTubeSpike != null) {
+                row("youtube") { modifier ->
+                    SidetrackItem(
+                        "YouTube Music",
+                        modifier,
+                        secondary = "Spike",
+                        secondaryToEnd = true,
+                        showLinkArrow = true,
+                        showLinkArrowWithSecondary = true,
+                        onClick = onYouTubeSpike
                     )
                 }
             }

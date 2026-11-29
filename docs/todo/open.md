@@ -84,8 +84,9 @@ the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only
 **Where:** `provider-youtubemusic/`, [`dev/youtubemusic-spike.md`](../dev/youtubemusic-spike.md)
 
 The spike searches YouTube Music anonymously and resolves one video id to a `PlaybackSource`
-against InnerTubeX, on a branch that is not merged. Nothing is wired into `:core` or `:app` yet,
-and the licence question is parked rather than settled.
+against InnerTubeX, on a branch that is not merged. `:app` reaches it only through a debug-build
+screen (Settings → YouTube Music), and nothing is wired into `:core`; the licence question is
+parked rather than settled.
 
 - [ ] Split `YouTubeMusicSpike` into the provider contracts: an API interface a fake implements, a
   `Track`/`Album`/`Artist`/`Playlist` mapping layer, then a `MediaCatalog`.

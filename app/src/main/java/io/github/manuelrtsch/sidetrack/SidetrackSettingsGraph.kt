@@ -70,8 +70,20 @@ internal fun NavGraphBuilder.settingsGraph(
             // The Help route is the same Welcome body: it keeps its Back action and returns here
             // instead of clearing the onboarding flag on the way out.
             onTutorial = { nav.navigate(HELP) },
-            onAbout = { nav.navigate(ABOUT) }
+            onAbout = { nav.navigate(ABOUT) },
+            // The YouTube Music spike is a measurement, not a feature: its own module is wired into
+            // no provider slot, so a debug build is the only place it can be run by hand.
+            onYouTubeSpike = if (BuildConfig.DEBUG) {
+                { nav.navigate(YOUTUBE_SPIKE) }
+            } else {
+                null
+            }
         )
+    }
+    if (BuildConfig.DEBUG) {
+        composable(YOUTUBE_SPIKE) {
+            YouTubeSpikeScreen(onBack = { nav.popBackStack() })
+        }
     }
     composable(SERVICE_PICKER) {
         val context = LocalContext.current

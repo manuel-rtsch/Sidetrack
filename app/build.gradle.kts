@@ -440,6 +440,9 @@ dependencies {
     implementation(project(":provider-jellyfin"))
     implementation(project(":provider-plex"))
     implementation(project(":provider-spotify"))
+    // Debug only in practice: nothing but the spike screen in `src/main` references it, and that
+    // screen is behind a `BuildConfig.DEBUG` row in Settings. See docs/dev/youtubemusic-spike.md.
+    implementation(project(":provider-youtubemusic"))
     implementation(libs.sidekit.design)
     implementation(libs.sidekit.sdk)
     implementation(libs.androidx.core.ktx)

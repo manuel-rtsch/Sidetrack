@@ -45,6 +45,9 @@ internal val LICENCES = "$ROOT/licenses"
 internal val ARTWORK = "$ROOT/artwork/{artRes}?url={url}&label={label}&ratio={ratio}"
 internal val NOTES = "$ROOT/notes/{key}"
 
+/** Debug builds only: the YouTube Music spike's own screen, opened from Settings. */
+internal val YOUTUBE_SPIKE = "$ROOT/youtube-spike"
+
 internal fun collectionRoute(key: MediaKey) = "$ROOT/collection/${Uri.encode(key.encode())}"
 internal fun playlistEditRoute(key: MediaKey) = "$ROOT/playlist/edit/${Uri.encode(key.encode())}"
 internal fun artistRoute(key: MediaKey) = "$ROOT/artist/${Uri.encode(key.encode())}"
@@ -98,7 +101,8 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     CHANGELOG_ENTRY,
     LICENCES,
     ARTWORK,
-    NOTES
+    NOTES,
+    YOUTUBE_SPIKE
 )
 
 internal fun keypadBackIsLeftAction(route: String?, canPop: Boolean): Boolean = canPop && route in KEYPAD_BACK_ROUTES

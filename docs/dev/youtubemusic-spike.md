@@ -64,7 +64,9 @@ neither can be treated as text.
 - **SABR.** Never forced. `InnerTubeExtractor` chose direct both times.
 - **Media3.** The URL was fetched with `HttpURLConnection`, not started through
   `Media3PlaybackEngine`/`ExoPlayerMedia3Player`.
-- **Anything about the keypad.** No UI, so no capability row, no sign-in screen, no screenshots.
+- **The keypad as a music surface.** There is a screen now (below), but it only presses rows:
+  no capability row, no sign-in screen, no now-playing state, no screenshots, no tolerance for
+  what a real player owes the list it is reading from.
 
 ## Shape of the module
 
@@ -74,6 +76,24 @@ neither can be treated as text.
 | `youtube/YouTubeMusicSpike.kt` | the client, `search`, `resolve`, and the `PlaybackSource` mapping |
 | `test/.../MusicSearchTreeTest.kt` | hermetic: pins the walk against hand-cut fixtures |
 | `test/.../YouTubeMusicSpikeIntegrationTest.kt` | opt-in live check, `-PsidetrackIntegration` |
+| `app/.../YouTubeSpikeScreen.kt` | the same two calls on the phone, in debug builds only |
+
+## Run it on the phone
+
+`:app` depends on the module, but only debug builds offer the way in: Settings carries a
+“YouTube Music · Spike” row behind `BuildConfig.DEBUG`, and the route is registered under the same
+condition, so a `dev`, `profile`, `demo` or release build has neither.
+
+```bash
+./gradlew :app:installDebug
+```
+
+Settings → YouTube Music gives four terms the integration test measured. A term searches
+`SearchFilter.Songs`, a row resolves that video id, and the third page reports transport, client,
+MIME, codecs, bitrate, URL lifetime, headers and the media URL itself. Back steps up one page
+before it leaves the screen. There is deliberately no text field: the keypad is what has to prove
+the walk and the extraction, and a field would add a keyboard, focus handling and a T9 path to a
+page that only has to say whether InnerTubeX answers on this network.
 
 It is a spike, so it is deliberately not shaped like a provider yet: `YouTubeMusicSpike` is a class
 with two methods, `SpikeTrack` is not `Track`, and there is no `MediaCatalog`, no
