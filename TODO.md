@@ -259,12 +259,18 @@ no-visual-change reviews.
 - [x] **Buffering is exposed** — the seek bar's `stateDescription` is "Buffering" while it waits,
   matching the visible label, instead of claiming a position nobody can vouch for. Covered by
   `AccessibilitySemanticsTest`.
-- [ ] **Tests** — `AccessibilitySemanticsTest` now covers one announcement per status block, the
+- [x] **Tests** — `AccessibilitySemanticsTest` covers one announcement per status block, the
   live-region split and the buffering state, and `PlaylistControllerTest` covers the refused second
-  Create/Add. Still missing: `ArtworkScreenTest` for the retry action (it needs a failing remote
-  fetch), a controller test for sign-in pending, and confirming `PaginationFooterTest` has a failed
-  load-more case distinct from `LoadMoreRetryTest`. `LibraryPageCacheTest` and `SearchPageCacheTest`
-  still pass through the state move — they are the safety net for the collapse.
+  Create/Add. `PaginationFooterTest` does hold the failed load-more case on its own
+  (`aFailedPageOffersTheRetryWhereTheLabelWas`, `aRetryingFooterShowsTheSpinnerAgain`), distinct from
+  the three list-level cases in `LoadMoreRetryTest`. The artwork retry is covered by the extracted
+  `ArtworkLoadState` rather than through `ArtworkScreenTest`: `ArtworkImages` is an object with no
+  seam a failing fetch could reach, so `ArtworkLoadStateTest` drives the retry and the key it bumps.
+  Sign-in pending is covered by `AccountSignInPendingTest`, which presses through the view model
+  because the key it registers is what the screen reads;
+  `SidetrackSessionWiring` clears the account on the runtime's first `signedIn` emission, so the
+  test drains that before pressing. `LibraryPageCacheTest` and `SearchPageCacheTest` still pass
+  through the state move — they are the safety net for the collapse.
 - [x] **Screenshots** — the sign-in pending baseline already exists from the sign-in commit
   (`SidetrackScreenshotTest.signInPending`, `app/screenshots/sidetrack_sign_in_pending.png`). The
   semantics move changes no pixels, so no baseline moved.
