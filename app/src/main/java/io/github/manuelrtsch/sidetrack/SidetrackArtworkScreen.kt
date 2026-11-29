@@ -70,22 +70,14 @@ fun SidetrackArtworkScreen(
     // RemoteArtwork to fetch a fallback: a failed or invalid fetch is what used to reach the
     // SDK's cache trim and take the process down.
     val knownNoArtwork = remoteUrl == null && painter == null
-    var loadFailed by remember(remoteUrl, artRes) { mutableStateOf(false) }
-    // A retry keeps the same URL, so the fetch effect needs a key of its own to run again.
-    var reloadKey by remember { mutableIntStateOf(0) }
-    val unavailable = knownNoArtwork || loadFailed
-    val actions = remember(loadFailed, onBack) {
+    // A new address is a new question, so the outcome starts over with it.
+    val load = remember(remoteUrl, artRes) { ArtworkLoadState() }
+    val unavailable = knownNoArtwork || load.failed
+    val actions = remember(load.failed, onBack) {
         buildList {
             addAll(sidetrackBack("Back", onBack))
             // A missing cover is a settled fact, not a failed fetch: only a fetch can be retried.
-            if (loadFailed) {
-                add(
-                    retryAction {
-                        loadFailed = false
-                        reloadKey++
-                    }
-                )
-            }
+            if (load.failed) add(retryAction { load.retry() })
         }
     }
 
@@ -116,8 +108,8 @@ fun SidetrackArtworkScreen(
                                 remoteUrl,
                                 label,
                                 Modifier.fillMaxSize(),
-                                reloadKey = reloadKey,
-                                onUnavailable = { loadFailed = true }
+                                reloadKey = load.reloadKey,
+                                onUnavailable = { load.failedToLoad() }
                             )
 
                             painter != null -> Image(
@@ -185,5 +177,33 @@ private fun RemoteArtworkContent(
         } else {
             SidekitIconImage(SidekitIcon.Album, Modifier.align(Alignment.Center), contentDescription = label)
         }
+    }
+}
+
+/**
+ * The artwork screen's fetch outcome: whether the last attempt came back empty, and the key that
+ * makes the fetch effect run again.
+ *
+ * It lives beside the screen rather than inside it because the retry is the only way back from a
+ * failed cover fetch and nothing could test it: [ArtworkImages] is an object with no seam a test
+ * could fail through.
+ */
+internal class ArtworkLoadState {
+    var failed by mutableStateOf(false)
+        private set
+
+    /** Read as a key by the fetch effect; a retry keeps the URL, so only this can restart it. */
+    var reloadKey by mutableIntStateOf(0)
+        private set
+
+    /** The fetch reported nothing, so the page replaces itself with the status block. */
+    fun failedToLoad() {
+        failed = true
+    }
+
+    /** Puts the page back in its loading shape and restarts the fetch at the same address. */
+    fun retry() {
+        failed = false
+        reloadKey++
     }
 }
