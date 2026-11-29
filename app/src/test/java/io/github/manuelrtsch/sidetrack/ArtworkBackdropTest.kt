@@ -72,7 +72,7 @@ class ArtworkBackdropTest {
     }
 
     @Test
-    fun theNormalOptionsBarKeepsThreeButtons() {
+    fun theNormalOptionsBarHoldsTwoLabelledEntries() {
         settings.nowPlayingBackdrop = false
         val chrome = ChromeState()
         showNowPlaying(chrome)
@@ -80,12 +80,12 @@ class ArtworkBackdropTest {
         compose.runOnIdle { chrome.toggleOptions() }
         compose.waitForIdle()
 
-        compose.onNodeWithContentDescription("Open queue").assertExists()
-        compose.onNodeWithContentDescription("Song radio").assertExists()
-        compose.onNodeWithContentDescription("Sleep timer").assertExists()
-        // The backdrop toggle lives in Settings; a third square would crowd the bar.
-        compose.onNodeWithContentDescription("Backdrop off").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Open album").assertDoesNotExist()
+        compose.onNodeWithText("Open queue").assertExists()
+        compose.onNodeWithText("Song radio").assertExists()
+        // The timer is the screen's own row, not a third square.
+        compose.onNodeWithContentDescription("Sleep timer, not set").assertExists()
+        // The backdrop toggle lives in Settings.
+        compose.onNodeWithText("Backdrop off").assertDoesNotExist()
     }
 
     @Test
@@ -97,13 +97,12 @@ class ArtworkBackdropTest {
         compose.runOnIdle { chrome.toggleOptions() }
         compose.waitForIdle()
 
-        // The artwork itself opens the album, so the middle square stays Song radio in both
-        // layouts and the bar keeps its three squares, sleep timer included.
-        compose.onNodeWithContentDescription("Open queue").assertExists()
-        compose.onNodeWithContentDescription("Song radio").assertExists()
-        compose.onNodeWithContentDescription("Sleep timer").assertExists()
-        compose.onNodeWithContentDescription("Open album").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Backdrop on").assertDoesNotExist()
+        // The artwork itself opens the album, so Song radio stays the item's shortcut in both
+        // layouts, and the album row is the keypad's way to it here.
+        compose.onNodeWithText("Open queue").assertExists()
+        compose.onNodeWithText("Song radio").assertExists()
+        compose.onNodeWithText("Album").assertExists()
+        compose.onNodeWithText("Backdrop on").assertDoesNotExist()
     }
 
     @Test

@@ -13,7 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 internal fun NowPlayingUnderTest(
     state: SidetrackUiState,
     timer: SleepTimerState = SleepTimerState.Off,
-    onAlbum: () -> Unit = {}
+    onAlbum: () -> Unit = {},
+    onSleepTimer: () -> Unit = {}
 ) {
     val position = remember { MutableStateFlow(68_000L) }
     val sleepTimer = remember(timer) { MutableStateFlow(timer) }
@@ -38,7 +39,7 @@ internal fun NowPlayingUnderTest(
         onAlbum = onAlbum,
         onShow = {},
         onArtist = {},
-        onSleepTimer = {},
+        onSleepTimer = onSleepTimer,
         onEpisodeNotes = {},
         onDismissNotice = {}
     )

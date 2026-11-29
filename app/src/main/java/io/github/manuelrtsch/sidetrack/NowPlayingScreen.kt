@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -18,11 +19,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -34,8 +36,8 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
+import io.github.manuelrtsch.sidetrack.playback.rowText
 import io.github.manuelrtsch.sidetrack.playback.statusDescription
-import io.github.manuelrtsch.sidetrack.playback.statusText
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -87,7 +89,8 @@ fun NowPlayingScreen(
     val savedCurrent = current?.let { it.key.encode() in saved.savedTrackIds } ?: false
     val backdrop = rememberNowPlayingBackdropSetting()
     val backdropped = current is Track && backdrop.enabled
-    val timer by sleepTimer.collectAsStateWithLifecycle()
+    // The timer's state is not read here any more: the bar no longer has an entry for it, so only the
+    // row itself collects the flow and a running countdown stops recomposing the whole screen.
     // Episodes have no saved-track endpoint, so Save is a track-only action.
     val save = remember(current?.id, savedCurrent) {
         (current as? Track)?.let {
@@ -113,21 +116,18 @@ fun NowPlayingScreen(
         extra = listOfNotNull(save),
         showNowPlayingNotice = false
     )
+    // Two entries, both labelled: the queue names its verb, and the item's own shortcut names what it
+    // makes. The sleep timer is not here any more — it is the row above the seek bar, which is where
+    // its state already was, so one control says both what it is and whether it is armed.
     val options = if (current == null) {
         emptyList()
     } else {
         sidetrackOptions(
-            // Open queue and the episode notes are the two shortcuts, icon-only because this bar sits
-            // beside the five transport tiles and reads as transport. Song radio stays in the middle,
-            // and the backdrop layout opens the album by tapping the artwork.
             openQueueOption(onOpenQueue),
             when (current) {
                 is Track -> songRadioOption(onRadio)
                 is Episode -> episodeNotesOption(onEpisodeNotes)
-            },
-            // A square like the two shortcuts above it: three squares and the close square leave no
-            // room for a label, so the glyph's colour and the screen's countdown row carry the state.
-            sleepTimerShortcutOption(timer.active, onSleepTimer)
+            }
         )
     }
     Box(Modifier.fillMaxSize()) {
@@ -187,7 +187,8 @@ fun NowPlayingScreen(
                             onShuffle = onShuffle,
                             onRepeat = onRepeat,
                             onAlbum = onAlbum,
-                            onArtist = onArtist
+                            onArtist = onArtist,
+                            onSleepTimer = onSleepTimer
                         )
                     } else {
                         SongNowPlayingBody(
@@ -203,7 +204,8 @@ fun NowPlayingScreen(
                             onShuffle = onShuffle,
                             onRepeat = onRepeat,
                             onAlbum = onAlbum,
-                            onArtist = onArtist
+                            onArtist = onArtist,
+                            onSleepTimer = onSleepTimer
                         )
                     }
 
@@ -220,7 +222,8 @@ fun NowPlayingScreen(
                         onSkipBack = onSkipBack,
                         onSkipForward = onSkipForward,
                         onOpenShow = onShow,
-                        onOpenEpisodeNotes = onEpisodeNotes
+                        onOpenEpisodeNotes = onEpisodeNotes,
+                        onSleepTimer = onSleepTimer
                     )
                 }
             }
@@ -247,7 +250,8 @@ private fun SongNowPlayingBody(
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
     onAlbum: () -> Unit,
-    onArtist: () -> Unit
+    onArtist: () -> Unit,
+    onSleepTimer: () -> Unit
 ) {
     Column(
         modifier,
@@ -292,7 +296,7 @@ private fun SongNowPlayingBody(
                 )
             }
         }
-        NowPlayingSleepTimer(sleepTimer)
+        NowPlayingSleepTimer(sleepTimer, onSleepTimer)
         // Only the seek bar reads the position flow, so its ticks recompose this small composable
         // rather than the screen. The block owns its own height, so the labels sit near the artist
         // line while the bar keeps some air above the transport row.
@@ -349,28 +353,33 @@ internal fun SongTransportRow(
 }
 
 /**
- * A slim, deliberately non-interactive status record between the artist and the seek row. It is
- * not a 48 dp target because it is not a control: changes go through Options.
+ * The sleep timer's one control on Now Playing: the destination and its state in a 48 dp row. It is
+ * always there, because a timer that is not armed has no state to show and would otherwise have no
+ * way in from the player; the words say what the press opens, and the colour and the words together
+ * say whether it is armed. Options has no entry for it, so the screen has one timer, not two.
  */
 @Composable
-internal fun NowPlayingSleepTimer(sleepTimer: StateFlow<SleepTimerState>) {
+internal fun NowPlayingSleepTimer(sleepTimer: StateFlow<SleepTimerState>, onOpenSleepTimer: () -> Unit) {
     val timer by sleepTimer.collectAsStateWithLifecycle()
-    val label = timer.statusText() ?: return
-    val description = timer.statusDescription() ?: return
+    val armed = timer.active
+    val tint = if (armed) SidekitTheme.colors.successA1 else SidekitTheme.colors.surfaceA6
     Row(
-        Modifier.clearAndSetSemantics { contentDescription = description },
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(SidekitTheme.shapes.control)
+            .clickable(
+                onClickLabel = "Open sleep timer",
+                role = Role.Button,
+                onClick = onOpenSleepTimer
+            )
+            // The description spells the state out for someone who cannot see the colour; it sits
+            // inside the clickable's node, which merges it with the press and the row's text.
+            .semantics { contentDescription = timer.statusDescription() }
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        SidekitIconImage(
-            SidekitIcon.Bedtime,
-            size = 24.dp,
-            tint = SidekitTheme.colors.surfaceA6
-        )
-        SidekitText(
-            label,
-            style = SidekitTheme.typography.small,
-            color = SidekitTheme.colors.surfaceA6
-        )
+        SidekitIconImage(SidekitIcon.Bedtime, size = 24.dp, tint = tint)
+        SidekitText(timer.rowText(), style = SidekitTheme.typography.small, color = tint)
     }
 }

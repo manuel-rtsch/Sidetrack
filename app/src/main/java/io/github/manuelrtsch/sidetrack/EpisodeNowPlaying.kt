@@ -55,7 +55,8 @@ internal fun EpisodeNowPlayingBody(
     onSkipBack: () -> Unit,
     onSkipForward: () -> Unit,
     onOpenShow: () -> Unit,
-    onOpenEpisodeNotes: () -> Unit
+    onOpenEpisodeNotes: () -> Unit,
+    onSleepTimer: () -> Unit
 ) {
     Column(
         modifier,
@@ -68,7 +69,7 @@ internal fun EpisodeNowPlayingBody(
             EpisodeNotes(notes, onOpenEpisodeNotes = onOpenEpisodeNotes)
         }
         Spacer(Modifier.weight(1f))
-        NowPlayingSleepTimer(sleepTimer)
+        NowPlayingSleepTimer(sleepTimer, onSleepTimer)
         // Only the seek bar subscribes to the playback position flow, so the 10x/s position ticks
         // recompose just this small composable, not the whole screen.
         NowPlayingSeek(

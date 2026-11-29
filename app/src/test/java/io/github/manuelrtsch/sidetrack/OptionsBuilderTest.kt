@@ -95,20 +95,18 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun nowPlayingSleepTimerIsASquareBecauseTheWordsAreOnTheScreen() {
-        // Three playback squares plus Sidekit's close square already claim 430 of the bar's
-        // 460 dp, so a labelled sleep timer there truncated to "Sle…". It is a square like the
-        // shortcuts beside it; the countdown row in the body carries the words.
-        val idle = sleepTimerShortcutOption(active = false, onClick = {})
-        val armed = sleepTimerShortcutOption(active = true, onClick = {})
-        val nowPlaying = sidetrackOptions(openQueueOption({}), songRadioOption({}), armed)
+    fun nowPlayingKeepsTwoEntriesAndTheSleepTimerIsOnTheScreen() {
+        // The timer used to be a third square here, because three squares and the close square left
+        // no width for a label. It is the row above the seek bar now, so the bar holds the queue and
+        // the item's own shortcut — both labelled, like every other screen's Options.
+        val song = sidetrackOptions(openQueueOption({}), songRadioOption({}))
+        val episode = sidetrackOptions(openQueueOption({}), episodeNotesOption({}))
 
-        assertTrue("Now Playing has no room for a label", nowPlaying.all { it.square })
-        assertEquals("Sleep timer", idle.contentDescription)
-        assertEquals("Sleep timer on", armed.contentDescription)
-        assertEquals(ActionTone.Primary, idle.tone)
-        assertEquals(ActionTone.Secondary, armed.tone)
-        assertEquals("sleepTimer", armed.key)
+        assertEquals(listOf("queue", "songRadio"), song.map { it.key })
+        assertEquals(listOf("queue", "notes"), episode.map { it.key })
+        assertEquals(listOf("Open queue", "Song radio"), song.map { it.label })
+        assertEquals(listOf("Open queue", "Episode notes"), episode.map { it.label })
+        assertEquals("No option is a square any more", listOf(false, false), song.map { it.square })
     }
 
     @Test
@@ -171,16 +169,15 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun onlyPlaybackShortcutsAndTogglesAreSquares() {
-        val nowPlaying = sidetrackOptions(
-            openQueueOption({}),
-            songRadioOption({}),
-            sleepTimerShortcutOption(active = false, onClick = {})
-        )
+    fun aToggleIsTheOnlySquareTheBarShowsAndNeverAnOption() {
+        // Squares are toggles beside Back (Save, Shuffle); an option is a word. Now Playing was the
+        // last screen that needed the exception and no longer does.
+        val nowPlaying = sidetrackOptions(openQueueOption({}), songRadioOption({}))
         val contentScreen = sidetrackOptions(artistRadioOption({}), onNowPlaying = {})
 
-        assertEquals(listOf(true, true, true), nowPlaying.map { it.square })
+        assertEquals(listOf(false, false), nowPlaying.map { it.square })
         assertEquals(listOf(false, false), contentScreen.map { it.square })
+        assertTrue(toggleAction("save", SidekitIcon.BookmarkBorder, "Save", "Saved", false, {}).square)
     }
 
     @Test
@@ -198,8 +195,7 @@ class OptionsBuilderTest {
             openQueueOption {},
             songRadioOption {},
             episodeNotesOption {},
-            sleepTimerOption(active = false) {},
-            sleepTimerShortcutOption(active = false) {}
+            sleepTimerOption(active = false) {}
         )
 
         live.forEach { assertEquals("${it.key} is a live option", ActionTone.Primary, it.tone) }

@@ -232,7 +232,8 @@ internal fun BackdroppedNowPlayingBody(
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
     onAlbum: () -> Unit,
-    onArtist: () -> Unit
+    onArtist: () -> Unit,
+    onSleepTimer: () -> Unit
 ) {
     val colors = SidekitTheme.colors
     val typography = SidekitTheme.typography
@@ -272,7 +273,7 @@ internal fun BackdroppedNowPlayingBody(
         Spacer(Modifier.height(10.dp))
         AlbumRow(current.albumId, onAlbum)
         Spacer(Modifier.weight(0.7f))
-        NowPlayingSleepTimer(sleepTimer)
+        NowPlayingSleepTimer(sleepTimer, onSleepTimer)
         Spacer(Modifier.height(6.dp))
         NowPlayingSeek(
             playbackPositionMs,

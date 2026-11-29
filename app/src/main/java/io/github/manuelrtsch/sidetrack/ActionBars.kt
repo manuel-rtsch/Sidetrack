@@ -75,8 +75,9 @@ fun sidetrackBar(
  * shape or colour from one screen to the next. The rules live in `docs/menus.md`.
  *
  * - Shape: a destination is a wide labelled button, so pressing Options never asks the user to read
- *   a row of icons. Only Now Playing's playback shortcuts are icon-only, where the bar already reads
- *   as transport. A stateful control is not an option: [toggleAction] puts it beside Back.
+ *   a row of icons. No option in the app is a square: the sleep timer, the last one, is the row it
+ *   already had on Now Playing. A stateful control is not an option: [toggleAction] puts it beside
+ *   Back.
  * - Colour: [ActionTone.Primary] for every option, wherever it leads; [ActionTone.Secondary] marks a
  *   toggle that is on; [ActionTone.Destructive] destroys something. Grey is left to the close
  *   square and to notices, which are not choices.
@@ -144,27 +145,15 @@ fun deletePlaylistOption(title: String, onClick: () -> Unit) = SideAction(
 )
 
 /**
- * Now Playing's options are the bar's one icon-only set: the screen has no room for labels, and the
- * bar reads as transport beside the tiles below it. Their content description carries the name.
+ * Now Playing's two entries, and the reason the app has no icon-only option left. The queue is the
+ * same destination every content screen labels "Queue", but here it opens the queue instead of
+ * appending to it, so it says which verb it is.
  */
-fun openQueueOption(onClick: () -> Unit) = SideAction.square("queue", SidekitIcon.QueueMusic, "Open queue", onClick)
+fun openQueueOption(onClick: () -> Unit) = SideAction("queue", "Open queue", SidekitIcon.QueueMusic, onClick = onClick)
 
-fun songRadioOption(onClick: () -> Unit) = SideAction.square("songRadio", SidekitIcon.Explore, "Song radio", onClick)
+fun songRadioOption(onClick: () -> Unit) = SideAction("songRadio", "Song radio", SidekitIcon.Explore, onClick = onClick)
 
-fun episodeNotesOption(onClick: () -> Unit) = SideAction.square("notes", SidekitIcon.Docs, "Episode notes", onClick)
-
-/**
- * [sleepTimerOption] as an icon-only square, like the shortcuts beside it: three playback squares and
- * Sidekit's close square already claim 430 of the bar's 460 dp, so a label would truncate to "Sle…".
- * The screen's own "Sleep timer · 23:00" row spells the state out.
- */
-fun sleepTimerShortcutOption(active: Boolean, onClick: () -> Unit) = SideAction.square(
-    key = "sleepTimer",
-    icon = SidekitIcon.Bedtime,
-    contentDescription = if (active) "Sleep timer on" else "Sleep timer",
-    onClick = onClick,
-    tone = if (active) ActionTone.Secondary else ActionTone.Primary
-)
+fun episodeNotesOption(onClick: () -> Unit) = SideAction("notes", "Episode notes", SidekitIcon.Docs, onClick = onClick)
 
 /**
  * The sleep timer is a destination with a state, so it keeps its label where there is room: the armed

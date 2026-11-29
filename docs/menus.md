@@ -32,12 +32,14 @@ does not fit moves to the page or the list's Options; it never gets a sub-level 
 
 ## Rules
 
-**Shape.** A destination is a wide button with its label and glyph. An icon-only square is either
-a list-wide toggle or one of Now Playing's shortcuts. Sleep timer is a labelled destination on
-Queue and a square shortcut on Now Playing, because three squares and the close square leave no
-width for a label there. No other bar needs a square: the entries that once did — a playlist
-page's Rename and Delete — moved to the playlist editor, where Delete is the bar's only entry and
-keeps its label.
+**Shape.** A destination is a wide button with its label and glyph, and **no Options entry is a
+square**: pressing Options never asks the user to read a row of icons. A wide button is given two
+lines, so a longer label wraps instead of truncating — "Open queue" and "Episode notes" both read
+in full beside the close square. A square belongs to a *control*, not a choice: the stateful toggle
+beside Back (Save, Shuffle) and the close square are the only two in the app. The entries that once
+needed a square are gone: the playlist page's Rename and Delete moved to the playlist editor (whose
+Delete keeps its label as the bar's only entry), and Now Playing's sleep timer became the row it
+already had on the screen.
 
 That label is not negotiable, because it is the only non-destructive way to append a whole page:
 the Play tile replaces the queue, a row tap plays that row now, and a row's `Queue` appends one item.
@@ -72,7 +74,18 @@ at all; they are not music surfaces.
 `keepsNowPlayingOption` holds that decision, `OptionsBuilderTest` pins it.
 
 **Toggle state** is expressed twice: tone change *and* label/content description. A colour-only
-state is invisible in a square button.
+state is invisible, and the sleep timer's row spells it out in words as well as in green:
+"Sleep timer · 23 min left".
+
+**Now Playing is two entries and a row.** The bar holds the queue and the item's own shortcut,
+both labelled. The queue says **Open queue**, not `Queue`, because on every other screen that word
+appends the page to the queue and here it opens the queue screen. The shortcut names what it makes
+— `Song radio` for a track, `Episode notes` for an episode. The **sleep timer is the row above the
+seek bar**: always present, because an unarmed timer has no state and would otherwise have no way in
+from the player, and it carries the state in the same words the bar would have truncated. The album
+is the cover tile, and in the backdrop layout — where the cover is the background — the album row
+under the artist, which is also what keeps the album in the keypad's reach. The artist is the
+creator line under the title in both.
 
 **Shared entries.** One builder per menu kind, one factory per shared entry, so label, icon, shape
 and tone cannot drift per screen:
@@ -80,7 +93,7 @@ and tone cannot drift per screen:
 - Options: `ActionBars.kt` — `sidetrackOptions(...)` plus one factory per entry
   (`nowPlayingOption`, `settingsOption`, `aboutOption`, `newPlaylistOption`, `addToQueueOption`,
   `artistRadioOption`, `openQueueOption`, `songRadioOption`, `episodeNotesOption`,
-  `sleepTimerOption`, `deletePlaylistOption`, `shuffleOption`, `sleepTimerShortcutOption`).
+  `sleepTimerOption`, `deletePlaylistOption`, `shuffleOption`).
 - Row actions: `RowActionBar.kt` — `rowActions(...)` plus one factory per entry.
 
 `OptionsBuilderTest` pins the rules.

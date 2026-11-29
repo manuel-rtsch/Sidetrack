@@ -47,24 +47,25 @@ fun sleepTimerRemainingMinutes(remainingMs: Long): Int {
 }
 
 /**
- * Slim status line on Now Playing. Every state describes what the timer does rather than naming a
- * bare remainder, and all three share the verb: "Pauses in 23 min", "Pauses after this track",
- * "Paused by sleep timer". The line reads on its own, with or without the bedtime icon, and the
- * wording holds for music and podcasts where "sleep" would be a metaphor too many. Null when no
- * timer is active.
+ * The words on Now Playing's sleep-timer row, which is the timer's one control there. The row has to
+ * work when nothing is armed — an unarmed timer has no state to show, yet the destination still has
+ * to be named — so the name comes first and the state follows it after a middot, the way every
+ * metadata line in the app joins its parts. The state names what the timer does rather than a bare
+ * remainder ("23 min left", "after this track"), and the wording holds for music and podcasts, where
+ * "sleep" would be a metaphor too many.
  */
-fun SleepTimerState.statusText(): String? = when (this) {
-    SleepTimerState.Off -> null
-    SleepTimerState.EndOfTrack -> "Pauses after this track"
-    is SleepTimerState.Countdown -> "Pauses in $remainingMinutes min"
-    SleepTimerState.Finished -> "Paused by sleep timer"
+fun SleepTimerState.rowText(): String = when (this) {
+    SleepTimerState.Off -> "Sleep timer"
+    SleepTimerState.EndOfTrack -> "Sleep timer · after this track"
+    is SleepTimerState.Countdown -> "Sleep timer · $remainingMinutes min left"
+    SleepTimerState.Finished -> "Sleep timer · playback paused"
 }
 
 private fun SleepTimerState.Countdown.minuteWord(): String = if (remainingMinutes == 1) "minute" else "minutes"
 
-/** TalkBack description for the non-interactive status line. */
-fun SleepTimerState.statusDescription(): String? = when (this) {
-    SleepTimerState.Off -> null
+/** TalkBack description for the row, which is the timer's control on Now Playing. */
+fun SleepTimerState.statusDescription(): String = when (this) {
+    SleepTimerState.Off -> "Sleep timer, not set"
     SleepTimerState.EndOfTrack -> "Sleep timer, pauses after this track"
     is SleepTimerState.Countdown -> "Sleep timer, pauses in $remainingMinutes ${minuteWord()}"
     SleepTimerState.Finished -> "Sleep timer finished, playback paused"

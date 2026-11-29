@@ -2,9 +2,9 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.playback.notificationSuffix
+import io.github.manuelrtsch.sidetrack.playback.rowText
 import io.github.manuelrtsch.sidetrack.playback.sleepTimerRemainingMinutes
 import io.github.manuelrtsch.sidetrack.playback.statusDescription
-import io.github.manuelrtsch.sidetrack.playback.statusText
 import io.github.manuelrtsch.sidetrack.playback.tileText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,7 +25,7 @@ class SleepTimerTest {
     @Test fun `status text reports the live remainder`() {
         val timer = SleepTimerState.Countdown(30, 1_800_000L, 23)
 
-        assertEquals("Pauses in 23 min", timer.statusText())
+        assertEquals("Sleep timer · 23 min left", timer.rowText())
         assertEquals("Sleep timer, pauses in 23 minutes", timer.statusDescription())
         assertEquals("23 MIN LEFT", timer.tileText())
         assertEquals("pauses in 23 min", timer.notificationSuffix())
@@ -37,7 +37,7 @@ class SleepTimerTest {
     }
 
     @Test fun `end of track is a mode, not a countdown`() {
-        assertEquals("Pauses after this track", SleepTimerState.EndOfTrack.statusText())
+        assertEquals("Sleep timer · after this track", SleepTimerState.EndOfTrack.rowText())
         assertEquals("Sleep timer, pauses after this track", SleepTimerState.EndOfTrack.statusDescription())
         assertEquals("END OF TRACK", SleepTimerState.EndOfTrack.tileText())
         assertEquals("pauses after this track", SleepTimerState.EndOfTrack.notificationSuffix())
@@ -45,20 +45,22 @@ class SleepTimerTest {
     }
 
     @Test fun `off clears every surface`() {
-        assertNull(SleepTimerState.Off.statusText())
-        assertNull(SleepTimerState.Off.statusDescription())
+        // The row is a control, so it still names its destination with nothing armed; the tile and
+        // the notification have nothing to say and stay away.
+        assertEquals("Sleep timer", SleepTimerState.Off.rowText())
+        assertEquals("Sleep timer, not set", SleepTimerState.Off.statusDescription())
         assertNull(SleepTimerState.Off.tileText())
         assertNull(SleepTimerState.Off.notificationSuffix())
         assertFalse(SleepTimerState.Off.active)
     }
 
     @Test fun `finished explains the pause but is no longer armed`() {
-        assertEquals("Paused by sleep timer", SleepTimerState.Finished.statusText())
+        assertEquals("Sleep timer · playback paused", SleepTimerState.Finished.rowText())
         assertEquals("Sleep timer finished, playback paused", SleepTimerState.Finished.statusDescription())
         // The home overline is one line and ellipsized "PAUSED BY TIMER", so the tile says the
         // outcome in short words; the long sentence stays on Now Playing.
         assertEquals("TIMER DONE", SleepTimerState.Finished.tileText())
-        assertEquals("Paused by sleep timer", SleepTimerState.Finished.statusText())
+        assertEquals("Sleep timer · playback paused", SleepTimerState.Finished.rowText())
         assertNull(SleepTimerState.Finished.notificationSuffix())
         assertFalse(SleepTimerState.Finished.active)
     }
