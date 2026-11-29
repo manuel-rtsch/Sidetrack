@@ -320,9 +320,9 @@ row describes the branch, not a shippable service. The reason each ❌ is off is
 | Capability | YouTube Music |
 | --- | :---: |
 | Library sections | ❌ none until an account exists |
-| Search scopes | Tracks only |
+| Search scopes | Tracks, Artists, Albums, Playlists |
 | Podcasts / shows | ❌ |
-| Song radio | ❌ (reachable later via `RDAMVM`) |
+| Song radio | ✅ the queue around a track, and the one an artist page names |
 | Follow artist | ❌ |
 | Artist "All songs" page | ❌ |
 | Playlist item edits | ❌ |
@@ -337,9 +337,12 @@ row describes the branch, not a shippable service. The reason each ❌ is off is
 
 What is on, and what it means:
 
-- **Search: Tracks.** The other scopes are filter parameters the API already accepts, but their rows
-  point at album, artist and playlist pages that the adapter cannot open. They are turned on with
-  those pages, together, so no scope ever leads to an empty page.
+- **Search: all four scopes, each with its page.** Songs play, album rows open `MPREb…` tracklists,
+  artist rows open `UC…` discographies, playlist rows open `VLPL…` tracklists. Every list pages by
+  continuation token, so "Load more" asks for the next token rather than a row number YouTube does
+  not offer.
+- **Song radio is the queue `next` answers with**, for a track (`RDAMVM<videoId>`) and for an artist
+  (the playlist its own page's radio button names).
 - **Playback** is a real `PlaybackSource` through the shared Media3 path, so the media session,
   notification, audio focus, queue, history and resume point behave as they do for every other
   service. A SABR-only extraction is refused as `TrackUnavailable` rather than offered and failed.

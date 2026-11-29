@@ -100,14 +100,27 @@ same commit that lands a deduplication.
   work signed out, so a `SignInKind` for "no credentials" is smaller and more honest than pretending
   a password form or a browser flow exists. The library sections turn on with the account
   (Slice C), not before.
-- **A search scope is on only when its rows can be opened.** `Tracks` is the one scope whose
-  destination page exists; `Artists`, `Albums` and `Playlists` are filter parameters the API already
-  accepts and stay off until their pages do. This is the "no button leads to an empty page" rule
-  applied to a row that would lead to a dead end instead.
+- **A search scope is on only when its rows can be opened.** `Tracks` shipped alone; `Artists`,
+  `Albums` and `Playlists` are filter parameters the API already accepts, and each turned on in
+  Slice B together with the page its rows open. This is the "no button leads to an empty page" rule
+  applied to a row that would otherwise lead to a dead end.
 - **A SABR-only extraction is refused, not degraded.** `TrackUnavailable` with the reason beats a
   row that plays silence. The `DataSource` over `SabrAudioStream` is Slice D.
 - **The debug screen stays.** `YouTubeSpikeScreen` is the measurement harness: transport, client,
   MIME, bitrate, URL lifetime and headers for one resolve. Those numbers are how the adapter is
   judged, and they are not visible anywhere the product would show them.
-- **Paging waits for continuations.** Every list answers with the first page and `hasMore = false`
-  rather than claiming more rows than the walk can reach.
+- **Paging is a token chain, and the cursor remembers it.** YouTube Music has no offset: a shelf
+  answers rows plus a token. The catalog keeps the rows fetched so far per (query, scope) and per
+  collection, serves an offset inside that window from memory, walks the chain forward when it must,
+  and caps the walk per call. `hasMore` is "there is a token left", not a guess from a row count.
+- **A repeated row is dropped, because a continuation is ranked.** The live suite showed page two
+  repeating rows from page one. A list that shows a row twice reads as a paging bug, so the cursor
+  de-duplicates by the row's own id.
+- **Only `http`/`https` becomes a `PlaybackSource`.** The extractor answers a SABR request with a
+  `sabr:` pseudo URL rather than an empty one, and passing that through as "direct" asked Media3 to
+  fetch something it can never open — caught by the live suite, not by review. The mapper is a pure
+  function with its own tests now, and SABR is a refusal with a reason.
+- **Artist radio comes from the artist page, never from a formula.** An artist station is a playlist
+  id only that page prints (`startRadioButton`), together with the seed video and a `params`. No
+  transform of a `UC…` channel id produces one, so an artist page without the button has no radio
+  rather than a guess.

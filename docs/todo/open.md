@@ -83,14 +83,14 @@ the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only
 
 **Where:** `provider-youtubemusic/`, [`dev/providers/youtubemusic.md`](../dev/providers/youtubemusic.md)
 
-The adapter is a provider now — `ServiceId.YouTubeMusic`, an anonymous session, search over one
-scope and playback through the shared Media3 runtime — but it is branch-only: InnerTubeX is
-GPL-3.0-only and Sidetrack is MIT, so the licence answer gates anything reaching `main`. The
-remaining work is sliced in the provider note, which is the page to keep current; this entry only
-tracks that the slices are open.
+The adapter is a provider now — `ServiceId.YouTubeMusic`, an anonymous session, four search scopes,
+album/artist/playlist pages, both stations and playback through the shared Media3 runtime — but it
+is branch-only: InnerTubeX is GPL-3.0-only and Sidetrack is MIT, so the licence answer gates
+anything reaching `main`. The remaining work is sliced in the provider note, which is the page to
+keep current; this entry only tracks that the slices are open.
 
-- [ ] Slice B: continuations (paging) and the renderers behind the album, artist and playlist pages;
-      then turn those search scopes and radio on.
+- [ ] Slice B's leftovers: the library browse ids belong to Slice C, and artist "All songs" needs the
+      artist's own `VLOLAK5uy…` playlist before `supportsArtistSongs` can turn on.
 - [ ] Slice C: a sign-in for YouTube Music (cookie capture or device code), then library sections
       and the playlist writes.
 - [ ] Slice D: SABR, PoToken, bounded range and HLS, each live-checked before the transport is
