@@ -21,6 +21,7 @@ internal val COLLECTION = "$ROOT/collection/{key}"
 internal val ARTIST = "$ROOT/artist/{key}"
 internal val ARTIST_SONGS = "$ROOT/artist-songs/{key}"
 internal val CREATE_PLAYLIST = "$ROOT/playlist/create"
+internal val PLAYLIST_EDIT = "$ROOT/playlist/edit/{key}"
 internal val SAVE_TO = "$ROOT/add/{key}"
 internal val SEARCH = SIDE_PLAY_SEARCH
 internal val SEARCH_RESULTS = "$ROOT/search/results"
@@ -45,6 +46,7 @@ internal val ARTWORK = "$ROOT/artwork/{artRes}?url={url}&label={label}&ratio={ra
 internal val NOTES = "$ROOT/notes/{key}"
 
 internal fun collectionRoute(key: MediaKey) = "$ROOT/collection/${Uri.encode(key.encode())}"
+internal fun playlistEditRoute(key: MediaKey) = "$ROOT/playlist/edit/${Uri.encode(key.encode())}"
 internal fun artistRoute(key: MediaKey) = "$ROOT/artist/${Uri.encode(key.encode())}"
 internal fun addToRoute(key: String) = "$ROOT/add/${Uri.encode(key)}"
 internal fun artistRadioRoute(key: MediaKey) = "$ROOT/artist-radio/${Uri.encode(key.encode())}"
@@ -69,6 +71,7 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     LIBRARY,
     COLLECTION,
     CREATE_PLAYLIST,
+    PLAYLIST_EDIT,
     SAVE_TO,
     ARTIST,
     ARTIST_SONGS,
@@ -150,6 +153,21 @@ internal fun NavHostController.openSaveTo(track: Track) {
  * playlist, and nothing at all where it may not.
  */
 internal fun NavHostController.saveToAction(capable: Boolean): ((Track) -> Unit)? = if (capable) { track -> openSaveTo(track) } else null
+
+/**
+ * Closes the playlist editor and the playlist page it belongs to: a deleted playlist has no page
+ * left to return to, so both entries leave the stack and the Library is what is behind them.
+ */
+internal fun NavHostController.closePlaylistEditor(key: MediaKey) {
+    // The filled route names the page the editor was opened from; the pattern covers a stack that
+    // was restored from arguments. When neither is there the editor was deep-linked, so leaving it
+    // is all that is left to do.
+    if (!popBackStack(collectionRoute(key), inclusive = true) &&
+        !popBackStack(COLLECTION, inclusive = true)
+    ) {
+        popBackStack()
+    }
+}
 
 internal fun NavHostController.openNowPlaying(vm: SidetrackViewModel) {
     vm.dismissNowPlayingNotice()

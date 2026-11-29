@@ -284,30 +284,74 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onDismissNotice = vm::dismissNotice,
                 onUndoQueueReplace = vm::undoQueueReplace,
                 onDismissNowPlaying = vm::dismissNowPlayingNotice,
-                // The page drops this itself for a playlist it can remove from; a read-only
-                // playlist keeps Save to, because the track can still be saved elsewhere.
+                // Every row offers Save to now that the playlist's own removal lives on the edit
+                // page: the membership slot no longer competes with the list's verb.
                 onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
-                onRemoveFromPlaylist = if (vm.playlistActions(collection).canRemoveItems) {
-                    { item, index -> vm.removeFromPlaylist(collection, item, index) }
+                // The edit page owns the name, the rows and the deletion, so the page only offers
+                // the way in, and only when there is something it could change.
+                onEdit = if (vm.playlistActions(collection).let { it.canRename || it.canDelete || it.canRemoveItems }) {
+                    { nav.navigate(playlistEditRoute(collection.key)) }
                 } else {
                     null
-                },
-                onRename = if (vm.playlistActions(collection).canRename) {
+                }
+            )
+        }
+    }
+    composable(PLAYLIST_EDIT, arguments = collectionArgs) { entry ->
+        val vm = entry.sidetrackViewModel(nav)
+        val library by vm.libraryState.collectAsStateWithLifecycle()
+        val chrome by vm.chromeState.collectAsStateWithLifecycle()
+        val writes by vm.writesState.collectAsStateWithLifecycle()
+        val mediaKey = MediaKey.decode(entry.arguments?.getString("key").orEmpty())
+        LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it) } }
+        val collection = mediaKey?.takeIf { it.type == MediaType.Playlist }?.let { vm.collection(it) }
+        if (collection == null) {
+            val key = mediaKey?.encode()
+            MissingCollectionScreen(
+                onBack = { nav.popBackStack() },
+                loading = key != null && key in library.pendingCollections,
+                loadingTitle = "Loading playlist",
+                error = key?.let(library.collectionErrors::get),
+                errorTitle = "Couldn't load this playlist",
+                missingTitle = "This playlist isn't available",
+                onRetry = { mediaKey?.let { vm.retryCollection(it) } }
+            )
+        } else {
+            val actions = vm.playlistActions(collection)
+            EditPlaylistScreen(
+                collection,
+                chrome,
+                onBack = { nav.popBackStack() },
+                onRename = if (actions.canRename) {
                     { name -> vm.renamePlaylist(collection, name) }
                 } else {
                     null
                 },
-                onDelete = if (vm.playlistActions(collection).canDelete) {
+                renaming = writes.isRunning(TaskKey.Action.Kind.RenamePlaylist, collection.key.encode()),
+                onDelete = if (actions.canDelete) {
                     { vm.deletePlaylist(collection) }
                 } else {
                     null
                 },
-                onDeleteInBackground = if (vm.playlistActions(collection).canDelete) {
+                onDeleteInBackground = if (actions.canDelete) {
                     { vm.deletePlaylistInBackground(collection) }
                 } else {
                     null
                 },
-                onDeleted = { nav.popBackStack() }
+                // A deleted playlist has no page left behind it: the editor closes the playlist's
+                // own page too, so the Library is what the user lands on.
+                onDeleted = { nav.closePlaylistEditor(collection.key) },
+                onRemoveItem = if (actions.canRemoveItems) {
+                    { item, index -> vm.removeFromPlaylist(collection, item, index) }
+                } else {
+                    null
+                },
+                onLoadMore = { vm.loadMoreCollection(collection.key) },
+                loadingMore = collection.key.encode() in library.collectionMorePending,
+                moreFailed = collection.key.encode() in library.collectionMoreErrors,
+                onDismissNotice = vm::dismissNotice,
+                onUndoQueueReplace = vm::undoQueueReplace,
+                onDismissNowPlaying = vm::dismissNowPlayingNotice
             )
         }
     }

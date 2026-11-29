@@ -115,6 +115,46 @@ class SidetrackScreenshotTest {
         )
     }
 
+    @Test fun playlist() = shoot("sidetrack_playlist") {
+        // A playlist the account owns: its third tile is Edit rather than Save, because the editor
+        // now owns the name, the rows and the deletion.
+        CollectionScreen(
+            editablePlaylist(),
+            state.saved,
+            state.playback,
+            state.chrome,
+            onBack = {},
+            onPlay = {},
+            onPlayPause = {},
+            onItem = {},
+            onSave = {},
+            onArtist = {},
+            onAddToQueue = {},
+            onAddItemToQueue = {},
+            onEnsureSavedTrack = {},
+            onNowPlaying = {},
+            onArtwork = {},
+            onLoadMore = {},
+            loadingMore = false,
+            onDismissNotice = {},
+            onDismissNowPlaying = {},
+            onEdit = {}
+        )
+    }
+
+    @Test fun playlistEdit() = shoot("sidetrack_playlist_edit") {
+        EditPlaylistScreen(
+            editablePlaylist(),
+            state.chrome,
+            onBack = {},
+            onRename = { true },
+            onDelete = { true },
+            onRemoveItem = { _, _ -> },
+            onDismissNotice = {},
+            onDismissNowPlaying = {}
+        )
+    }
+
     @Test fun show() = shoot("sidetrack_show") {
         val show = runBlocking { MockSpotifyDataSource.collection(CollectionType.Show, "long_way_home") }!!
         // The latest episode is the one playing, so the shot carries both markers a podcast row has:
@@ -498,4 +538,8 @@ class SidetrackScreenshotTest {
             )
         )
     }
+
+/** The demo playlist as its owner sees it, so the page offers its editor. */
+    internal fun editablePlaylist(): Collection = runBlocking { MockSpotifyDataSource.collection(CollectionType.Playlist, "late_night") }!!
+        .copy(playlistActions = PlaylistActions.All)
 }

@@ -120,7 +120,7 @@ class RowActionBarTest {
                 title = "Remove Night Signals?",
                 confirm = true,
                 neighbourKey = "aurora",
-                actions = rowActions(confirmRemoveFromPlaylistRowAction("Night Signals") {})
+                actions = rowActions(removeQuestion("Night Signals"))
             )
         )
 
@@ -189,23 +189,18 @@ class RowActionBarTest {
     }
 
     @Test
-    fun membershipComesBeforeTheListsOwnVerb() {
-        // Album, playlist and show rows: Save/Unsave first, then the queue. The row bar sorts a
-        // destructive action last, which is why an owned playlist's Remove follows Add to queue.
-        val album = rowActions(
-            saveRowAction("A", saved = false) {},
-            addToQueueRowAction("A") {}
+    fun theListsOwnVerbComesFirstThenMembership() {
+        // Album, playlist and show rows: the queue first, then Save to. An editable playlist is not
+        // the exception it used to be: its removal lives in the playlist editor, so its rows carry
+        // the same two verbs as every other list.
+        val playlist = rowActions(
+            addToQueueRowAction("A") {},
+            saveToRowAction("A") {}
         )
-        assertEquals(listOf("save", "addToQueue"), album.map { it.key })
+        assertEquals(listOf("addToQueue", "saveTo"), playlist.map { it.key })
 
         val artist = rowActions(followRowAction("A", followed = false) {})
         assertEquals(listOf("follow"), artist.map { it.key })
-
-        val ownedPlaylist = rowActions(
-            addToQueueRowAction("A") {},
-            removeFromPlaylistRowAction("A") {}
-        )
-        assertEquals(listOf("addToQueue", "removeFromPlaylist"), ownedPlaylist.map { it.key })
     }
 
     @Test
@@ -255,17 +250,17 @@ class RowActionBarTest {
     }
 
     @Test
-    fun aRowActionIsLiveByDefaultAndTheConfirmationIsRed() {
+    fun aRowActionIsLiveByDefaultAndARemovalIsRed() {
         val menu = rowActions(
             saveToRowAction("A") {},
-            removeFromPlaylistRowAction("A") {}
+            removeFromQueueRowAction("A") {}
         )
 
         assertEquals(ActionTone.Primary, menu.first { it.key == "saveTo" }.tone)
-        assertEquals(ActionTone.Destructive, confirmRemoveFromPlaylistRowAction("A") {}.tone)
-        // The question is not a menu: the unsafe entry is the only one, and the bar's own close
+        assertEquals(ActionTone.Destructive, menu.last().tone)
+        // A question is not a menu: the unsafe entry is the only one, and the bar's own close
         // square is the way out of it.
-        val question = rowActions(confirmRemoveFromPlaylistRowAction("A") {})
+        val question = rowActions(removeQuestion("A"))
         assertEquals(listOf("confirmRemove"), question.map { it.key })
     }
 
@@ -283,7 +278,7 @@ class RowActionBarTest {
                     key = "row",
                     title = "Remove Night Signals?",
                     confirm = true,
-                    actions = listOf(confirmRemoveFromPlaylistRowAction("Night Signals") {})
+                    actions = listOf(removeQuestion("Night Signals"))
                 )
             )
         }
@@ -327,3 +322,12 @@ private fun Host(onState: (RowActionBarState) -> Unit) {
         Box(Modifier.fillMaxSize().padding(padding))
     }
 }
+
+/** The row bar's red question, with the label every removal uses. */
+private fun removeQuestion(title: String) = RowAction(
+    key = "confirmRemove",
+    label = "Remove",
+    contentDescription = "Remove $title from this playlist",
+    icon = SidekitIcon.DeleteForever,
+    tone = ActionTone.Destructive
+) {}

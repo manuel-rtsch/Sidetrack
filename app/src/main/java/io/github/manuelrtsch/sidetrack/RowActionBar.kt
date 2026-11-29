@@ -142,15 +142,6 @@ fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowA
     onClick = onClick
 )
 
-fun removeFromPlaylistRowAction(title: String, onClick: () -> Unit) = RowAction(
-    key = "removeFromPlaylist",
-    label = "Remove",
-    contentDescription = "Remove $title from this playlist",
-    icon = SidekitIcon.DeleteForever,
-    tone = ActionTone.Destructive,
-    onClick = onClick
-)
-
 fun removeFromQueueRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "remove",
     label = "Remove",
@@ -190,15 +181,6 @@ fun episodeNotesRowAction(title: String, onClick: () -> Unit) = RowAction(
     label = "Notes",
     contentDescription = "Read notes for $title",
     icon = SidekitIcon.Docs,
-    onClick = onClick
-)
-
-fun confirmRemoveFromPlaylistRowAction(title: String, onClick: () -> Unit) = RowAction(
-    key = "confirmRemove",
-    label = "Remove",
-    contentDescription = "Remove $title from this playlist",
-    icon = SidekitIcon.DeleteForever,
-    tone = ActionTone.Destructive,
     onClick = onClick
 )
 

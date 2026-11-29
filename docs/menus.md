@@ -18,9 +18,8 @@ Every action belongs to exactly one category, decided by what it writes:
    service: Save/Unsave, Follow/Unfollow, Save to (a track's Liked Songs or a playlist targets).
    Capability-gated by `PlaylistActions` and the service capabilities.
 3. **Local** — changes only this app's state for the item: Queue, Move, Remove from queue,
-   Remove from history, **Remove from this playlist**. Playlist removal is the exception that
-   proves the rule: the playlist *is* the membership target already, so the only verb left is the
-   collection's own, and `rowActions` sorts it last rather than first.
+   Remove from history. A playlist's own removal is not a row action: it belongs to the playlist
+   editor, so an editable playlist's rows carry the same two verbs as every other list.
 
 A row bar holds **at most two actions, both labelled**, in a fixed order: the **list's own verb
 first** (Queue, Move, Notes) and the item's **Membership verb second** (Save, Save to, Follow).
@@ -34,12 +33,11 @@ does not fit moves to the page or the list's Options; it never gets a sub-level 
 ## Rules
 
 **Shape.** A destination is a wide button with its label and glyph. An icon-only square is either
-a list-wide toggle, one of Now Playing's shortcuts, or a playlist-page edit that has run out of
-width beside the queue destination. Sleep timer is a labelled destination on Queue and a square
-shortcut on Now Playing, because three squares and the close square leave no width for a label
-there. Rename and Delete are squares on a playlist page for the same reason: Queue owns the
-one label, and three labels plus the close square would truncate all of them. Their content
-descriptions still name the playlist, and Delete stays red and last.
+a list-wide toggle or one of Now Playing's shortcuts. Sleep timer is a labelled destination on
+Queue and a square shortcut on Now Playing, because three squares and the close square leave no
+width for a label there. No other bar needs a square: the entries that once did — a playlist
+page's Rename and Delete — moved to the playlist editor, where Delete is the bar's only entry and
+keeps its label.
 
 That label is not negotiable, because it is the only non-destructive way to append a whole page:
 the Play tile replaces the queue, a row tap plays that row now, and a row's `Queue` appends one item.
@@ -67,9 +65,9 @@ entries sort last in both menus.
 with Y; a touch user has no such key, so a content screen offers the entry, and Options then the
 entry is two taps without giving up the screen underneath. Keep it wherever that is the fastest
 persistent way in. Drop it where the screen already leads there in one tap — Home's tile, the
-queue's current row, song radio's Back and artwork — or where the bar's own entries need the width
-it would take: a playlist page that offers Rename or Delete. A read-only playlist keeps it, as an
-album does. Settings-like screens do not offer it at all; they are not music surfaces.
+queue's current row, song radio's Back and artwork. No screen drops it for width any more: the
+entries that needed that width live in the playlist editor. Settings-like screens do not offer it
+at all; they are not music surfaces.
 
 `keepsNowPlayingOption` holds that decision, `OptionsBuilderTest` pins it.
 
@@ -82,7 +80,7 @@ and tone cannot drift per screen:
 - Options: `ActionBars.kt` — `sidetrackOptions(...)` plus one factory per entry
   (`nowPlayingOption`, `settingsOption`, `aboutOption`, `newPlaylistOption`, `addToQueueOption`,
   `artistRadioOption`, `openQueueOption`, `songRadioOption`, `episodeNotesOption`,
-  `sleepTimerOption`, `shuffleOption`, `sleepTimerShortcutOption`).
+  `sleepTimerOption`, `deletePlaylistOption`, `shuffleOption`, `sleepTimerShortcutOption`).
 - Row actions: `RowActionBar.kt` — `rowActions(...)` plus one factory per entry.
 
 `OptionsBuilderTest` pins the rules.
@@ -91,6 +89,26 @@ and tone cannot drift per screen:
 (`QueueMusic`), so `PlaylistAdd` only ever means a playlist (`New playlist`); the queue and the
 track's `Save to` never borrow it. `Save to` carries the heart (`Favorite`), because Liked Songs is
 one of its targets, and Save/Unsave uses the bookmark the page tiles already use.
+
+**A playlist the account can edit has one management surface: its editor.** The page plays, the
+editor changes. The page's third header tile is Edit rather than Save, because a playlist the
+account owns is already in the library as an object it owns; a read-only playlist keeps Save, as an
+album does. Options on the page is therefore just `Queue | Now playing`, and everything about the
+playlist as an object lives one screen deeper:
+
+- **Name** — a form field committed by the bar's `Rename`, not by Done: Done leaves the field so the
+  keypad can walk the rows. The old name is offered back — "Restore old name" — because retyping it
+  on a keypad is expensive.
+- **Rows** — a row tap asks, in the red confirm bar, before the entry leaves. Removal cannot be
+  restored into its original slot by any provider, so it confirms rather than offering Undo, and
+  the cursor lands on the row that took the removed one's place. Rows only appear when
+  `canRemoveItems` is true.
+- **Delete** — the editor's one Options entry, red and last. The offer bar holds it open; refusing
+  the offer commits the deletion, and so does leaving the editor. A deleted playlist has no page
+  left, so the editor closes the playlist's page too.
+
+A playlist that can be renamed but not edited item-by-item shows no rows at all: an editor that
+cannot act on them would be a list of inert taps.
 
 **A row bar is always labelled.** Two actions earn their space from the gesture that opened them,
 so the bar never becomes a row of icons; the close square is the only square in it.
@@ -214,7 +232,7 @@ notice and pauses a live restore window rather than letting it burn behind the q
 
 Two restore semantics exist and stay named as such: most edits are applied immediately and the
 restore replays the inverse; the playlist delete is deferred, so "Restore playlist" cancels a write
-that has not happened yet, and the close square commits it. Removing from a playlist cannot be
+that has not happened yet, and the close square commits it. Removing a row from a playlist cannot be
 restored by any provider, so it is a confirmation, not an offer (`provider-capabilities.md`).
 
 Two edits deliberately raise nothing. A **queue reorder** ends with Done, so the mode's own commit

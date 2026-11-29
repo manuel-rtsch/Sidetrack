@@ -33,10 +33,6 @@ class OptionsBuilderTest {
     fun nowPlayingIsKeptOnlyWhereItIsTheFastestWayIn() {
         assertTrue("a browsing screen has no one-tap route", keepsNowPlayingOption())
         assertFalse(
-            "a playlist's rename or delete needs the width beside Queue",
-            keepsNowPlayingOption(playlistEdit = true)
-        )
-        assertFalse(
             "song radio's Back and artwork already open Now Playing",
             keepsNowPlayingOption(oneTapAway = true)
         )
@@ -147,22 +143,19 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun playlistEditsAreSquaresSoTheQueueKeepsItsLabel() {
-        // Add to queue is the page's destination and keeps the bar's one label. Rename and Delete
-        // become squares: three labels alongside Sidekit's close square would truncate.
-        val options = sidetrackOptions(
-            addToQueueOption {},
-            renamePlaylistOption("Road trip") {},
-            deletePlaylistOption("Road trip") {}
-        )
+    fun aPlaylistPageKeepsItsTwoEntriesAndTheEditorOwnsTheRest() {
+        // The page is a playback surface: Queue and Now playing fit, so nothing trades the label
+        // any more. The name, the rows and the deletion moved to the playlist editor, whose bar
+        // holds that one destructive entry.
+        val page = sidetrackOptions(addToQueueOption {}, onNowPlaying = {})
+        assertEquals(listOf("addToQueue", "nowPlaying"), page.map { it.key })
+        assertFalse("Queue keeps its label", page[0].square)
 
-        assertEquals(listOf("addToQueue", "renamePlaylist", "deletePlaylist"), options.map { it.key })
-        assertFalse("Queue keeps its label", options[0].square)
-        assertTrue("Rename is a square", options[1].square)
-        assertTrue("Delete is a square", options[2].square)
-        assertEquals("Rename Road trip", options[1].contentDescription)
-        assertEquals("Delete Road trip", options[2].contentDescription)
-        assertEquals(ActionTone.Destructive, options[2].tone)
+        val editor = sidetrackOptions(deletePlaylistOption("Road trip") {})
+        assertEquals(listOf("deletePlaylist"), editor.map { it.key })
+        assertEquals("Delete playlist", editor.single().label)
+        assertEquals("Delete Road trip", editor.single().contentDescription)
+        assertEquals(ActionTone.Destructive, editor.single().tone)
     }
 
     @Test

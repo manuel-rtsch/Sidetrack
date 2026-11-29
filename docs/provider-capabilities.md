@@ -96,18 +96,16 @@ never a third entry. An action that does not fit moves to the page or the list's
   visit, and pressing it again removes the occurrence the add placed there. Membership outside this
   visit would need a request per playlist, so it is not claimed. Episodes are excluded because
   playlists are track-only.
-- **Remove** — a track row inside a playlist offers `Queue | Remove from playlist` when
-  `canRemoveItems` is true: the playlist is already the membership target, so there is no
-  Membership slot, and Remove is the collection's own Local verb, sorted last as the destructive
-  entry. A saved album, playlist or show row reads `Queue | Unsave`; Unsave is red and the bar
-  offers `Restore album`/`Restore playlist`/`Restore show` back. Removal cannot restore the
-  original slot, so it uses a two-step `Cancel | Remove` confirmation rather than Undo. The row
-  page drops the confirmed occurrence and keeps the paging offset aligned.
-- **Rename** — a playlist page's Options menu offers *Rename* when `canRename` is true. The page
-  title becomes a field; Enter / the keypad's Done key commits.
-- **Delete** — the same menu offers *Delete* in the destructive red when `canDelete` is true.
-  The write is deferred until the Undo window ends, so Undo cancels it. Leaving the page commits
-  the deletion through the view model.
+- **Remove** — the playlist editor's rows ask before an entry leaves when `canRemoveItems` is
+  true. The playlist's page is a playback surface, so its rows carry the same `Queue | Save to`
+  bar as any other list. Removal cannot restore the original slot, so the editor uses a
+  `Cancel | Remove` confirmation rather than Undo; it drops the confirmed occurrence and keeps the
+  paging offset aligned.
+- **Rename** — the editor's name field, committed by the bar's *Rename* when `canRename` is true;
+  Done leaves the field. The old name is offered back afterwards.
+- **Delete** — the editor's Options entry, in the destructive red when `canDelete` is true. The
+  write is deferred until the Undo window ends, so Undo cancels it. Refusing the offer, or leaving
+  the editor, commits the deletion through the view model, which also closes the playlist's page.
 - **Reordering** is not offered: Now Playing already sits at its three-option cap, and no
   provider has a reorder transport.
 

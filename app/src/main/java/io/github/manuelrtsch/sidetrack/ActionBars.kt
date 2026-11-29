@@ -108,10 +108,10 @@ fun nowPlayingOption(onClick: () -> Unit) = SideAction("nowPlaying", "Now playin
  * content screen offers the entry and pays two taps (Options, then the entry) without giving up
  * the screen underneath. It is therefore kept wherever it is the fastest persistent way in, and
  * dropped where the screen already leads there in one tap — the queue's current row, song radio's
- * Back and artwork, Home's tile — or where the bar's own entries need the width it would take, as
- * a playlist page's rename or delete does.
+ * Back and artwork, Home's tile. No screen drops it for width any more: the entries that needed
+ * that width moved to the playlist editor.
  */
-internal fun keepsNowPlayingOption(playlistEdit: Boolean = false, oneTapAway: Boolean = false): Boolean = !playlistEdit && !oneTapAway
+internal fun keepsNowPlayingOption(oneTapAway: Boolean = false): Boolean = !oneTapAway
 
 fun settingsOption(onClick: () -> Unit) = SideAction("settings", "Settings", SidekitIcon.Settings, onClick = onClick)
 
@@ -130,19 +130,13 @@ fun addToQueueOption(onClick: () -> Unit) = SideAction("addToQueue", "Queue", Si
 fun artistRadioOption(onClick: () -> Unit) = SideAction("artistRadio", "Artist radio", SidekitIcon.Explore, tone = ActionTone.Primary, onClick = onClick)
 
 /**
- * A square on the playlist page, where Queue already owns the bar's one label: three labels plus the
- * close square did not fit with the old wording. [title] moves into the content description a label would carry.
+ * The playlist editor's one entry. It needs no square: the editor publishes nothing else, so the
+ * bar holds this label and Sidekit's close square. Delete stays in the destructive red and sorts
+ * last, as every delete in the app does.
  */
-fun renamePlaylistOption(title: String, onClick: () -> Unit) = SideAction.square(
-    key = "renamePlaylist",
-    icon = SidekitIcon.Edit,
-    contentDescription = "Rename $title",
-    onClick = onClick
-)
-
-/** Delete belongs last and in the destructive red, like every other delete in the app. */
-fun deletePlaylistOption(title: String, onClick: () -> Unit) = SideAction.square(
+fun deletePlaylistOption(title: String, onClick: () -> Unit) = SideAction(
     key = "deletePlaylist",
+    label = "Delete playlist",
     icon = SidekitIcon.DeleteForever,
     contentDescription = "Delete $title",
     onClick = onClick,

@@ -149,7 +149,7 @@ fun AlbumGutterRow(
 
 /**
  * A playlist row in the library. Queue first, then membership (Save/Unsave); editing the playlist
- * itself stays on its page, where Rename and Delete live.
+ * itself stays on its editor, one screen behind the page, where the name, the rows and Delete live.
  */
 @Composable
 fun PlaylistGutterRow(

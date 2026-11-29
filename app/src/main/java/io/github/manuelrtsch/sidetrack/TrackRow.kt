@@ -40,14 +40,7 @@ class TrackRows(
      * Unsave, offered by the Liked Songs list: every row there is already liked, so its Membership
      * verb is the way out and the bar offers the track back afterwards. Null elsewhere.
      */
-    val onUnsave: ((Track) -> Unit)? = null,
-    /** Offered on a playlist page; the index is the entry the user acted on. */
-    val onRemoveFromPlaylist: ((Track, Int) -> Unit)? = null,
-    /**
-     * The row that takes a removed entry's place, by entry index. The bar needs it to put the
-     * cursor somewhere sensible when a removal is confirmed and the row itself is gone.
-     */
-    val neighbourKey: ((Int) -> Any?)? = null
+    val onUnsave: ((Track) -> Unit)? = null
 ) {
     fun saved(track: Track): Boolean = track.key.encode() in savedIds
 }
@@ -59,9 +52,7 @@ fun rememberTrackRows(
     onEnsureSaved: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
     onSaveTo: ((Track) -> Unit)? = null,
-    onUnsave: ((Track) -> Unit)? = null,
-    onRemoveFromPlaylist: ((Track, Int) -> Unit)? = null,
-    neighbourKey: ((Int) -> Any?)? = null
+    onUnsave: ((Track) -> Unit)? = null
 ): TrackRows {
     val focus = remember { TrackRowFocusState() }
     val bar = rememberRowActionBarState()
@@ -77,9 +68,7 @@ fun rememberTrackRows(
         onEnsureSaved,
         onAddToQueue,
         onSaveTo,
-        onUnsave,
-        onRemoveFromPlaylist,
-        neighbourKey
+        onUnsave
     ) {
         TrackRows(
             focus,
@@ -88,17 +77,16 @@ fun rememberTrackRows(
             onEnsureSaved,
             onAddToQueue,
             onSaveTo,
-            onUnsave,
-            onRemoveFromPlaylist,
-            neighbourKey
+            onUnsave
         )
     }
 }
 
 /**
  * A track row with one gutter trigger. The trigger opens the contextual bar with the row's two
- * verbs: the list's own action first (Queue, or Remove from this playlist), then membership (Save
- * to, which opens the page that holds Liked Songs and the playlists).
+ * verbs: the list's own action first (Queue), then membership (Save to, which opens the page that
+ * holds Liked Songs and the playlists). A playlist's own removal is not here: it belongs to the
+ * playlist editor, so an editable playlist's rows offer the same two verbs as every other list.
  *
  * The tap is the Direct action and needs no bar entry: on an album, playlist or artist page it
  * plays that one track now and keeps the queue behind it. The page's own Play tile is the anchor
@@ -112,8 +100,6 @@ fun TrackRow(
     modifier: Modifier = Modifier,
     bodyModifier: Modifier = Modifier,
     index: Int? = null,
-    /** The row's entry in a collection, when that index is not the display number. */
-    entryIndex: Int? = null,
     showArt: Boolean = true,
     /** False hides the duration on screens where it is not part of the decision, such as search. */
     showDuration: Boolean = true,
@@ -156,8 +142,6 @@ fun TrackRow(
                 // The Save-to page's Liked target needs the track's current state, and the gutter
                 // opening is the moment the user is about to care about membership.
                 rows.onEnsureSaved(track)
-                val owned = rows.onRemoveFromPlaylist != null && entryIndex != null
-                val removeFromPlaylist = rows.onRemoveFromPlaylist
                 val unsave = rows.onUnsave
                 val membership = when {
                     // Liked Songs is the membership target already, so its rows can only write
@@ -176,36 +160,11 @@ fun TrackRow(
                         )
                     }
 
-                    // The playlist is the target already, so there is no Membership action: the
-                    // list's own two verbs are the queue and the page's removal.
-                    owned -> null
-
                     else -> rows.onSaveTo?.let { save -> saveToRowAction(track.title, saved = rows.saved(track)) { save(track) } }
                 }
                 val actions = rowActions(
                     addToQueueRowAction(track.title) { rows.onAddToQueue(track) },
-                    if (owned) {
-                        removeFromPlaylistRowAction(track.title) {
-                            // Removal is destructive and cannot be undone at its old position, so
-                            // the bar asks once more before writing.
-                            rows.bar.show(
-                                RowActionSelection(
-                                    key = key,
-                                    title = "Remove ${track.title}?",
-                                    focusRequester = rowFocus,
-                                    confirm = true,
-                                    neighbourKey = rows.neighbourKey?.invoke(entryIndex),
-                                    actions = rowActions(
-                                        confirmRemoveFromPlaylistRowAction(track.title) {
-                                            removeFromPlaylist(track, entryIndex)
-                                        }
-                                    )
-                                )
-                            )
-                        }
-                    } else {
-                        membership
-                    }
+                    membership
                 )
                 rows.bar.show(
                     RowActionSelection(
