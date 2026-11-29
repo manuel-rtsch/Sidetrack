@@ -14,33 +14,33 @@ import org.junit.Test
  * prints the report it builds. It never runs in the default gate, because it needs the network and
  * because YouTube's answer to the same query is not stable enough to assert on.
  */
-class YouTubeMusicSpikeIntegrationTest {
-    private val query = System.getenv("YOUTUBE_MUSIC_SPIKE_QUERY") ?: "boards of canada roygbiv"
+class InnerTubeMusicApiIntegrationTest {
+    private val query = System.getenv("YOUTUBE_MUSIC_QUERY") ?: "boards of canada roygbiv"
 
     @Test
     fun `searches and resolves one track`() = runBlocking {
-        YouTubeMusicSpike.create().use { spike ->
-            val tracks = spike.search(query, limit = 5)
-            println("[spike] query: $query")
-            println("[spike] tracks: ${tracks.size}")
+        InnerTubeMusicApi.create().use { api ->
+            val tracks = api.search(query, limit = 5)
+            println("[youtube] query: $query")
+            println("[youtube] tracks: ${tracks.size}")
             tracks.forEach { track ->
-                println("[spike]   ${track.videoId}  ${track.title} — ${track.artist} / ${track.album} ${track.durationText.orEmpty()}")
+                println("[youtube]   ${track.videoId}  ${track.title} — ${track.artist} / ${track.album} ${track.durationText.orEmpty()}")
             }
             assertTrue("search returned no rows for '$query'", tracks.isNotEmpty())
 
-            val stream = spike.resolve(tracks.first().videoId)
-            println("[spike] stream: ${stream.transport} client=${stream.clientName} itag-mime=${stream.mimeType} codecs=${stream.codecs} bitrate=${stream.bitrate} expires=${stream.expiresInSeconds}s")
-            if (stream.note.isNotBlank()) println("[spike] note: ${stream.note}")
+            val stream = api.resolve(tracks.first().videoId)
+            println("[youtube] stream: ${stream.transport} client=${stream.clientName} itag-mime=${stream.mimeType} codecs=${stream.codecs} bitrate=${stream.bitrate} expires=${stream.expiresInSeconds}s")
+            if (stream.note.isNotBlank()) println("[youtube] note: ${stream.note}")
 
             val source = stream.source
             assertNotNull("extraction produced no PlaybackSource: ${stream.note}", source)
             requireNotNull(source)
-            println("[spike] uri host: ${URI(source.uri).host} headers=${source.headers.keys}")
+            println("[youtube] uri host: ${URI(source.uri).host} headers=${source.headers.keys}")
 
             // A URL that Media3 cannot fetch is not a working adapter, so the media request is part
             // of the check rather than an assumption.
             val status = head(source.uri, source.headers)
-            println("[spike] media HEAD: $status")
+            println("[youtube] media HEAD: $status")
             assertTrue("media request answered $status", status in 200..299)
         }
     }

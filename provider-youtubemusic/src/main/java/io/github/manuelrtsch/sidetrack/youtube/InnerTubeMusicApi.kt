@@ -22,6 +22,9 @@ import kotlinx.serialization.json.Json
  * The search filters YouTube Music offers. They travel as an opaque base64 protobuf in `params`;
  * without one the shelf mixes songs, videos and uploads, and whose detail column reads
  * "Video • channel" rather than "artist • album • duration".
+ *
+ * Only [Songs] is used today: the others are the scopes whose destination pages do not exist yet
+ * (docs/dev/providers/youtubemusic.md).
  */
 enum class SearchFilter(private val params: String?) {
     All(null),
@@ -34,49 +37,48 @@ enum class SearchFilter(private val params: String?) {
     internal val requestParams: String? get() = params
 }
 
-/** What one `resolve` found: either a [source] Media3 can start, or the reason it could not. */
-data class SpikeStream(
-    val videoId: String,
-    val source: PlaybackSource?,
-    val transport: String,
-    val mimeType: String?,
-    val codecs: String?,
-    val bitrate: Int?,
-    val clientName: String,
-    val expiresInSeconds: Long?,
-    val note: String = ""
-)
-
 /**
- * The spike in one class: search YouTube Music anonymously and turn one video id into a
- * `PlaybackSource`.
+ * [MusicApi] over InnerTubeX: one `search` request, one player extraction.
  *
- * It is deliberately not a `MusicServiceProvider`. Nothing here is registered in `KnownServices`,
- * no `ServiceId` was added to `:core`, and no sign-in exists: the point of the spike is to measure
- * the two halves that the estimate was least sure about — walking the renderer tree, and getting a
- * URL that `Media3PlaybackEngine` can actually start — before committing to the rest.
+ * InnerTubeX ships no HTTP engine and installs no content negotiation, so the host owns the
+ * `HttpClient`. It carries one connection pool for browse, player and the media request, and the
+ * adapter keeps exactly one open per signed-in session.
  *
- * `PlaybackSource` is a URL plus headers, so direct and HLS answers drop straight in. A SABR-only
- * answer has no URL to hand over: it needs a `DataSource` over `SabrAudioStream`, which is the work
- * the spike exists to size, not to hide.
+ * `PlaybackSource` is a URL plus headers, so direct and HLS answers drop straight into the shared
+ * Media3 path. A SABR-only answer has no URL to hand over: it needs a `DataSource` over
+ * `SabrAudioStream`, which is why [YouTubeStream.source] is nullable and the catalog refuses the
+ * item instead of handing Media3 something it cannot fetch.
  */
-class YouTubeMusicSpike private constructor(
+class InnerTubeMusicApi private constructor(
     private val http: HttpClient,
     private val tube: InnerTube,
     private val extractor: InnerTubeExtractor
-) : AutoCloseable {
-    suspend fun search(query: String, limit: Int = 10, filter: SearchFilter = SearchFilter.Songs): List<SpikeTrack> {
+) : MusicApi {
+
+    override suspend fun search(query: String, limit: Int): List<YouTubeTrack> = search(query, limit, SearchFilter.Songs)
+
+    suspend fun search(query: String, limit: Int, filter: SearchFilter): List<YouTubeTrack> {
         val body = tube.search(YouTubeClient.WEB_REMIX, query = query, params = filter.requestParams).bodyAsText()
         return MusicSearchTree.tracks(json.parseToJsonElement(body), limit)
     }
 
-    suspend fun resolve(videoId: String): SpikeStream {
+    override suspend fun resolve(videoId: String): YouTubeStream {
         val stream = extractor.extract(
             videoId = videoId,
             hints = ContentHints(wantVideo = false),
             audioQuality = AudioQuality.HIGH
-        ) ?: return SpikeStream(videoId, null, "none", null, null, null, "none", null, "no playable stream")
-        return stream.toSpikeStream()
+        ) ?: return YouTubeStream(
+            videoId = videoId,
+            source = null,
+            transport = "none",
+            mimeType = null,
+            codecs = null,
+            bitrate = null,
+            clientName = "none",
+            expiresInSeconds = null,
+            note = "no playable stream"
+        )
+        return stream.toYouTubeStream()
     }
 
     override fun close() {
@@ -100,7 +102,7 @@ class YouTubeMusicSpike private constructor(
             followRedirects = false
         }
 
-        fun create(): YouTubeMusicSpike {
+        fun create(): InnerTubeMusicApi {
             val http = client()
             val tube = InnerTube(http)
             val cipher = YouTubeCipherService(http)
@@ -109,12 +111,12 @@ class YouTubeMusicSpike private constructor(
                 cipherService = cipher,
                 innerTube = tube
             )
-            return YouTubeMusicSpike(http, tube, extractor)
+            return InnerTubeMusicApi(http, tube, extractor)
         }
     }
 }
 
-private fun ExtractedStream.toSpikeStream(): SpikeStream {
+private fun ExtractedStream.toYouTubeStream(): YouTubeStream {
     val sabr = sabrBootstrap != null
     val hls = audioUrl.contains(".m3u8")
     val transport = when {
@@ -127,7 +129,7 @@ private fun ExtractedStream.toSpikeStream(): SpikeStream {
     val source = audioUrl.takeIf(String::isNotBlank)?.let { url ->
         PlaybackSource(id = videoId, uri = url, headers = headers)
     }
-    return SpikeStream(
+    return YouTubeStream(
         videoId = videoId,
         source = source,
         transport = transport,
@@ -135,9 +137,7 @@ private fun ExtractedStream.toSpikeStream(): SpikeStream {
         codecs = codecs,
         bitrate = bitrate,
         clientName = clientName,
-        expiresInSeconds = expiresAt?.let { expires ->
-            (expires - Clock.System.now()).inWholeSeconds
-        },
+        expiresInSeconds = expiresAt?.let { expires -> (expires - Clock.System.now()).inWholeSeconds },
         note = if (audioUrl.isBlank() && sabr) "SABR-only: needs a DataSource over SabrAudioStream" else ""
     )
 }

@@ -7,11 +7,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pins the renderer walk the spike depends on.
+ * Pins the renderer walk the provider depends on.
  *
  * The fixture is a hand-cut copy of the shape a music search answers with, not a recorded
  * response, so it keeps saying what the parser expects rather than what YouTube happened to send
- * on the day it was captured. The live shape is the opt-in `YouTubeMusicSpikeIntegrationTest`.
+ * on the day it was captured. The live shape is the opt-in `InnerTubeMusicApiIntegrationTest`.
  */
 class MusicSearchTreeTest {
     private val json = Json { ignoreUnknownKeys = true }
@@ -33,7 +33,7 @@ class MusicSearchTreeTest {
     fun `drops rows with no video id and keeps the first of a duplicate`() {
         val tracks = MusicSearchTree.tracks(json.parseToJsonElement(TWO_ROWS_ONE_UNPLAYABLE))
 
-        assertEquals(listOf("first"), tracks.map(SpikeTrack::videoId))
+        assertEquals(listOf("first"), tracks.map(YouTubeTrack::videoId))
     }
 
     @Test

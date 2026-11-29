@@ -15,18 +15,22 @@ import androidx.compose.ui.focus.focusRequester
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
+import io.github.manuelrtsch.sidetrack.youtube.InnerTubeMusicApi
 import io.github.manuelrtsch.sidetrack.youtube.SearchFilter
-import io.github.manuelrtsch.sidetrack.youtube.SpikeStream
-import io.github.manuelrtsch.sidetrack.youtube.SpikeTrack
-import io.github.manuelrtsch.sidetrack.youtube.YouTubeMusicSpike
+import io.github.manuelrtsch.sidetrack.youtube.YouTubeStream
+import io.github.manuelrtsch.sidetrack.youtube.YouTubeTrack
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The spike, on the phone. Three states: the terms, the rows a search answered with, and what one
- * resolved video id produced. **Debug builds only** — Settings offers the row behind
- * `BuildConfig.DEBUG`, and nothing else in the app names `:provider-youtubemusic`.
+ * The measurement harness, on the phone. Three states: the terms, the rows a search answered with,
+ * and what one resolved video id produced. **Debug builds only** — Settings offers the row behind
+ * `BuildConfig.DEBUG`.
+ *
+ * The provider is registered now, so this screen no longer exists to prove the service works: it
+ * exists because transport, client, MIME, bitrate, URL lifetime and headers are the numbers the
+ * adapter is judged on, and nothing the product would show carries them.
  *
  * There is no text entry on purpose. The keypad is what has to prove the walk and the extraction,
  * not a field: typing would add a keyboard, focus handling and a T9 path to a screen whose only job
@@ -38,8 +42,8 @@ internal fun YouTubeSpikeScreen(onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     // One client for the page: the spike owns an OkHttp pool, a cipher service and a config parser,
     // and rebuilding them per press would pay for the player bootstrap on every tap.
-    val spike = remember { YouTubeMusicSpike.create() }
-    DisposableEffect(spike) { onDispose { spike.close() } }
+    val api = remember { InnerTubeMusicApi.create() }
+    DisposableEffect(api) { onDispose { api.close() } }
     var state by remember { mutableStateOf<YouTubeSpikeState>(YouTubeSpikeState.Terms) }
 
     fun run(what: String, block: suspend () -> YouTubeSpikeState) {
@@ -58,12 +62,12 @@ internal fun YouTubeSpikeScreen(onBack: () -> Unit) {
 
     val search = { term: String ->
         run("Searching “$term”…") {
-            YouTubeSpikeState.Rows(term, spike.search(term, limit = SPIKE_LIMIT, filter = SearchFilter.Songs))
+            YouTubeSpikeState.Rows(term, api.search(term, limit = SPIKE_LIMIT, filter = SearchFilter.Songs))
         }
     }
-    val resolve = { rows: YouTubeSpikeState.Rows, track: SpikeTrack ->
+    val resolve = { rows: YouTubeSpikeState.Rows, track: YouTubeTrack ->
         run("Resolving “${track.title}”…") {
-            YouTubeSpikeState.Resolved(rows, track, spike.resolve(track.videoId))
+            YouTubeSpikeState.Resolved(rows, track, api.resolve(track.videoId))
         }
     }
     // Up one step, not out of the page: a result goes back to its rows, a row list to the terms,
@@ -179,7 +183,7 @@ internal fun YouTubeSpikeScreen(onBack: () -> Unit) {
  * Everything one resolve measured, as prose the reading page can wrap. Ordered the way the
  * questions come up: did it answer, what did it hand back, and how long is it good for.
  */
-internal fun streamReport(track: SpikeTrack, stream: SpikeStream): String {
+internal fun streamReport(track: YouTubeTrack, stream: YouTubeStream): String {
     val rows = listOfNotNull(
         "Transport: ${stream.transport}",
         "Client: ${stream.clientName}",
@@ -228,13 +232,13 @@ private val SPIKE_TERMS = listOf(
 internal sealed interface YouTubeSpikeState {
     data object Terms : YouTubeSpikeState
     data class Busy(val what: String) : YouTubeSpikeState
-    data class Rows(val term: String, val rows: List<SpikeTrack>) : YouTubeSpikeState
+    data class Rows(val term: String, val rows: List<YouTubeTrack>) : YouTubeSpikeState
 
     data class Resolved(
         /** The rows this was resolved from, so leaving one result returns to its list. */
         val rows: Rows,
-        val track: SpikeTrack,
-        val stream: SpikeStream
+        val track: YouTubeTrack,
+        val stream: YouTubeStream
     ) : YouTubeSpikeState
 
     data class Failed(val kind: String, val reason: String) : YouTubeSpikeState

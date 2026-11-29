@@ -51,6 +51,12 @@ internal class AccountController(
      */
     fun signInDevice() = startSignIn(AuthInput.Device)
 
+    /**
+     * A service with no account behind it: there is nothing to ask for, so the screen only starts
+     * the session. Signing out is the same as for every other service.
+     */
+    fun signInAnonymous() = startSignIn(AuthInput.Anonymous)
+
     /** A self-hosted flow: server URL, username and password instead of a browser. */
     fun signIn(serverUrl: String, username: String, password: String) {
         if (serverUrl.isBlank() || username.isBlank()) {

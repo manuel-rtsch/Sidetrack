@@ -464,6 +464,8 @@ class SidetrackViewModel(
 
     fun signInDevice() = account.signInDevice()
 
+    fun signInAnonymous() = account.signInAnonymous()
+
     fun signIn(serverUrl: String, username: String, password: String) = account.signIn(serverUrl, username, password)
 
     fun signOut() = account.signOut()

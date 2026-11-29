@@ -11,6 +11,9 @@ import io.github.manuelrtsch.sidetrack.auth.LocalServiceId
 import io.github.manuelrtsch.sidetrack.auth.SpotifyAuth
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import io.github.manuelrtsch.sidetrack.storage.GuardedEncryptedStore
+import io.github.manuelrtsch.sidetrack.youtube.YouTubeMusicProvider
+import io.github.manuelrtsch.sidetrack.youtube.YouTubeMusicRuntime
+import io.github.manuelrtsch.sidetrack.youtube.YouTubeMusicServiceId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,6 +29,8 @@ val KnownServices: List<ServiceChoice> = buildList {
     add(ServiceChoice(JellyfinService.id, JellyfinService.DISPLAY_NAME))
     add(ServiceChoice(PlexService.id, PlexService.DISPLAY_NAME))
     add(ServiceChoice(LocalServiceId, LocalAuth.DISPLAY_NAME))
+    // Branch only: the module's dependency is GPL-3.0-only (docs/dev/providers/youtubemusic.md).
+    add(ServiceChoice(YouTubeMusicServiceId, YouTubeMusicProvider.DISPLAY_NAME))
 }.sortedBy { it.displayName.lowercase() }
 
 /** The picker's view of [id], or null when this build does not know the service. */
@@ -206,6 +211,11 @@ object AppSessions {
             .onFailure { Log.w("SidetrackSession", "Could not build the Plex session", it) }
             .getOrNull()
             ?.let { Selection(PlexProvider(it), it) }
+
+        ServiceId.YouTubeMusic -> runCatching { YouTubeMusicRuntime(context) }
+            .onFailure { Log.w("SidetrackSession", "Could not build the YouTube Music session", it) }
+            .getOrNull()
+            ?.let { Selection(YouTubeMusicProvider(it), it) }
 
         ServiceId.Device -> runCatching { LocalRuntime(context) }
             .onFailure { Log.w("SidetrackSession", "Could not build the device library session", it) }

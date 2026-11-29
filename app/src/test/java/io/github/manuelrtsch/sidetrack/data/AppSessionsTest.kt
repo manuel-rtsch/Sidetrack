@@ -49,7 +49,8 @@ class AppSessionsTest {
                 ServiceId.NextcloudMusic,
                 ServiceId.Plex,
                 ServiceId.Spotify,
-                ServiceId.Subsonic
+                ServiceId.Subsonic,
+                ServiceId.YouTubeMusic
             ),
             KnownServices.map { it.id }
         )

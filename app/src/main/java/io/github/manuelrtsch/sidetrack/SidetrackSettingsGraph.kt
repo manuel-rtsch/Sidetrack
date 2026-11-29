@@ -237,6 +237,7 @@ internal fun NavGraphBuilder.settingsGraph(
         val signInKind = appSession.provider?.signInKind
         val passwordAuth = signInKind is SignInKind.Password
         val deviceAuth = signInKind is SignInKind.Device
+        val anonymousAuth = signInKind is SignInKind.Anonymous
         val defaults = (signInKind as? SignInKind.Password)?.defaults?.let {
             PasswordSignInDefaults(it.serverUrl, it.username, it.password)
         }
@@ -259,7 +260,9 @@ internal fun NavGraphBuilder.settingsGraph(
             passwordAuth = passwordAuth,
             defaults = defaults,
             deviceAuth = deviceAuth,
+            anonymousAuth = anonymousAuth,
             onDeviceSignIn = { permission.launch(LocalAudioPermission) },
+            onAnonymousSignIn = vm::signInAnonymous,
             onPasswordSignIn = vm::signIn,
             pending = account.authPending
         )

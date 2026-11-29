@@ -5,22 +5,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** One playable row the spike got out of a music search. */
-data class SpikeTrack(
-    val videoId: String,
-    val title: String,
-    val artist: String,
-    val album: String,
-    val durationText: String?
-)
-
 /**
  * Walks the renderer tree a YouTube Music search answers with.
  *
  * InnerTubeX hands back a typed `SearchResponse`, but its payload is still a `JsonObject`: YouTube
- * Music publishes no schema, so every consumer walks renderers. This is the smallest walk that
- * reaches a playable row, and it is also the honest measure of what the catalog work costs — the
- * provider proper needs the same walk with paging plus the album, playlist and artist renderers.
+ * Music publishes no schema, so every consumer walks renderers. This is the walk that reaches a
+ * playable row; the album, artist and playlist pages need their own renderers, and paging needs
+ * [continuation] to be threaded through the catalog (docs/dev/providers/youtubemusic.md).
  */
 object MusicSearchTree {
     private const val ROW = "musicResponsiveListItemRenderer"
@@ -32,7 +23,7 @@ object MusicSearchTree {
      */
     private val SEPARATOR_RUNS = setOf("•", "·", "&", "|")
 
-    fun tracks(root: JsonElement, limit: Int = 20): List<SpikeTrack> = rows(root, ROW)
+    fun tracks(root: JsonElement, limit: Int = 20): List<YouTubeTrack> = rows(root, ROW)
         .mapNotNull(::toTrack)
         .filter { it.videoId.isNotEmpty() && it.title.isNotEmpty() }
         .distinctBy { it.videoId }
@@ -41,7 +32,7 @@ object MusicSearchTree {
     /** The token that asks for the next page, or null when the shelf ended. */
     fun continuation(root: JsonElement): String? = firstContinuationToken(root)
 
-    private fun toTrack(row: JsonObject): SpikeTrack? {
+    private fun toTrack(row: JsonObject): YouTubeTrack? {
         val columns = (row["flexColumns"] as? JsonArray).orEmpty()
             .mapNotNull { it as? JsonObject }
             .map(::columnRuns)
@@ -52,12 +43,13 @@ object MusicSearchTree {
             .map(String::trim)
             .filter { it.isNotEmpty() && it !in SEPARATOR_RUNS }
         val duration = details.lastOrNull()?.takeIf { it.matches(DURATION) }
-        return SpikeTrack(
+        return YouTubeTrack(
             videoId = videoIdOf(row).orEmpty(),
             title = title,
             artist = details.firstOrNull().orEmpty(),
             album = details.getOrNull(1)?.takeIf { it !== duration }.orEmpty(),
-            durationText = duration
+            durationText = duration,
+            artUrl = artUrlOf(row)
         )
     }
 
@@ -68,6 +60,14 @@ object MusicSearchTree {
         .let { it as? JsonArray }
         .orEmpty()
         .mapNotNull { run -> (run as? JsonObject)?.get("text").asText()?.let(::unescape) }
+
+    /** The largest thumbnail the row offers, which is what a now-playing backdrop wants. */
+    private fun artUrlOf(row: JsonObject): String? = (row.path("thumbnail", "musicThumbnailRenderer", "thumbnail", "thumbnails") as? JsonArray)
+        .orEmpty()
+        .mapNotNull { it as? JsonObject }
+        .maxByOrNull { it["width"].asText()?.toIntOrNull() ?: 0 }
+        ?.path("url")
+        .asText()
 
     private fun videoIdOf(row: JsonObject): String? = row.path("playlistItemData", "videoId").asText()
         ?: row.path(

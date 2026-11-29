@@ -72,7 +72,13 @@ fun SignInScreen(
      * the screen has no fields and the primary action asks the platform instead of a server.
      */
     deviceAuth: Boolean = false,
+    /**
+     * The service needs no account at all: there is nothing to ask for, so the screen only explains
+     * what will be used and the primary action starts the session.
+     */
+    anonymousAuth: Boolean = false,
     onDeviceSignIn: () -> Unit = {},
+    onAnonymousSignIn: () -> Unit = {},
     onPasswordSignIn: (serverUrl: String, username: String, password: String) -> Unit = { _, _, _ -> },
     /**
      * The provider is still working: the browser is waiting for its redirect, the password call is
@@ -104,15 +110,30 @@ fun SignInScreen(
         onSignIn
     }
     val resources = LocalContext.current.resources
-    val primary = if (deviceAuth) onDeviceSignIn else submit
-    val primaryLabel = resources.getString(if (deviceAuth) R.string.signin_allow_access else R.string.signin_title)
+    val primary = when {
+        deviceAuth -> onDeviceSignIn
+        anonymousAuth -> onAnonymousSignIn
+        else -> submit
+    }
+    val primaryLabel = resources.getString(
+        when {
+            deviceAuth -> R.string.signin_allow_access
+            anonymousAuth -> R.string.signin_continue
+            else -> R.string.signin_title
+        }
+    )
     val pendingTitle = when {
         deviceAuth -> resources.getString(R.string.signin_waiting_access)
+        anonymousAuth -> resources.getString(R.string.signin_starting)
         passwordAuth -> resources.getString(R.string.signin_signing_in)
         else -> resources.getString(R.string.signin_waiting_for, serviceName)
     }
-    val pendingHint = if (deviceAuth || passwordAuth) null else resources.getString(R.string.signin_finish_browser)
-    val baseActions = remember(passwordAuth, deviceAuth, onBack, primary) {
+    val pendingHint = if (deviceAuth || passwordAuth || anonymousAuth) {
+        null
+    } else {
+        resources.getString(R.string.signin_finish_browser)
+    }
+    val baseActions = remember(passwordAuth, deviceAuth, anonymousAuth, onBack, primary) {
         listOf(
             // Back, not About: the picker is the step behind this screen, so the left action is the
             // way to a different service and the bar needs no second, overlapping affordance.
@@ -145,10 +166,11 @@ fun SignInScreen(
                 SidekitCard(modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SidekitText(
-                            if (deviceAuth) {
-                                resources.getString(R.string.signin_device_subtitle)
-                            } else {
-                                resources.getString(R.string.signin_connect_account, serviceName)
+                            when {
+                                deviceAuth -> resources.getString(R.string.signin_device_subtitle)
+                                anonymousAuth ->
+                                    resources.getString(R.string.signin_anonymous_subtitle, serviceName)
+                                else -> resources.getString(R.string.signin_connect_account, serviceName)
                             },
                             style = SidekitTheme.typography.bodySmall,
                             maxLines = DESCRIPTION_MAX_LINES
@@ -158,6 +180,7 @@ fun SignInScreen(
                         SidekitText(
                             when {
                                 deviceAuth -> resources.getString(R.string.signin_device_privacy)
+                                anonymousAuth -> resources.getString(R.string.signin_anonymous_privacy)
                                 passwordAuth -> resources.getString(R.string.signin_password_privacy)
                                 else -> resources.getString(R.string.signin_browser_privacy)
                             },

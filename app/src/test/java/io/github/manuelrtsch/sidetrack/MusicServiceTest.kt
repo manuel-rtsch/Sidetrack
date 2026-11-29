@@ -23,7 +23,8 @@ class MusicServiceTest {
                 ServiceId.NextcloudMusic,
                 ServiceId.Plex,
                 ServiceId.Spotify,
-                ServiceId.Subsonic
+                ServiceId.Subsonic,
+                ServiceId.YouTubeMusic
             ),
             KnownServices.map { it.id }
         )
@@ -34,6 +35,7 @@ class MusicServiceTest {
         assertEquals("Subsonic", KnownServices.first { it.id == ServiceId.Subsonic }.displayName)
         assertEquals("Jellyfin", KnownServices.first { it.id == ServiceId.Jellyfin }.displayName)
         assertEquals("Local library", KnownServices.first { it.id == ServiceId.Device }.displayName)
+        assertEquals("YouTube Music", KnownServices.first { it.id == ServiceId.YouTubeMusic }.displayName)
         // The picker sorts by the label it renders, so the welcome list reads A–Z.
         assertEquals(
             KnownServices.map { it.displayName }.sortedBy { it.lowercase() },

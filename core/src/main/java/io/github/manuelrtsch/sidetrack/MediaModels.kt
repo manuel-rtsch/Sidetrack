@@ -11,6 +11,14 @@ value class ServiceId(val value: String) {
         val Plex = ServiceId("plex")
 
         /**
+         * YouTube Music, on the `spike/youtubemusic-innertubex` branch only. It is a real service
+         * id so the adapter meets the same contracts as every other provider; it is not in a
+         * release build, and its dependency's licence is unresolved
+         * (docs/dev/providers/youtubemusic.md).
+         */
+        val YouTubeMusic = ServiceId("youtube-music")
+
+        /**
          * The Subsonic family: one wire protocol, several server products. Each listed product
          * keeps its own id so its credentials, library identity and local queue/history stores
          * stay apart. [Subsonic] is the generic entry for any other Subsonic-compatible server.
@@ -248,6 +256,19 @@ data class ServiceCapabilities(
             supportsPlaylistCreate = true,
             supportsPlaylistRename = true,
             supportsPlaylistDelete = true
+        )
+
+        /**
+         * YouTube Music, search-only for now. The section list is empty because the catalog has no
+         * account: an empty page behind a live button is worse than a muted one. `Artists`,
+         * `Albums` and `Playlists` are filter parameters the API already accepts, but their rows
+         * point at pages the adapter cannot open yet, so only `Tracks` is on — a scope is turned on
+         * with its destination, not before. Playback is real and goes through the shared Media3
+         * path; every other flag needs work the service does not report yet.
+         */
+        val YouTubeMusic = ServiceCapabilities(
+            librarySections = emptySet(),
+            searchScopes = setOf(SearchScope.Tracks)
         )
 
         /**

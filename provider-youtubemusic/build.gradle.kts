@@ -1,5 +1,9 @@
+import kotlinx.kover.gradle.plugin.dsl.AggregationType
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
+
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.kover)
 }
 
 // `*IntegrationTest` classes talk to the live YouTube InnerTube endpoints; opt in with
@@ -46,4 +50,26 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.kotlinx.coroutines.test)
+    // The session marker is written through org.json, which is a stub on a plain JVM.
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.junit)
+}
+
+// Coverage ratchet for this module's own tests. The catalog, the anonymous session and the renderer
+// walk are tested against fakes and fixtures; what stays uncovered is InnerTubeX itself and the live
+// endpoints, which no JVM test can exercise. Measured 57.9% line / 59.4% branch when the provider
+// landed, so the floors start there and only move up (docs/dev/testing.md).
+kover {
+    reports {
+        variant("debug") {
+            verify {
+                rule("line coverage") {
+                    minBound(57)
+                }
+                rule("branch coverage") {
+                    minBound(59, CoverageUnit.BRANCH, AggregationType.COVERED_PERCENTAGE)
+                }
+            }
+        }
+    }
 }

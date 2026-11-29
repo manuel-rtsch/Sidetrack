@@ -63,6 +63,13 @@ sealed interface SignInKind {
      * permission and then signs in; there is no field to type into, and no secret to store.
      */
     data object Device : SignInKind
+
+    /**
+     * No account at all: the service answers without one. The screen has nothing to ask for, so
+     * its primary action only starts the session — no browser, no field, no secret. Signing out
+     * means "stop using this service now".
+     */
+    data object Anonymous : SignInKind
 }
 
 /** The values a public demo prefills on a password sign-in form. */
@@ -91,6 +98,9 @@ sealed interface AuthInput {
      * is held, so the screen can request it first and then hand over without passing a secret.
      */
     data object Device : AuthInput
+
+    /** A service with no account behind it: nothing is asked for and nothing is handed over. */
+    data object Anonymous : AuthInput
 }
 
 /** Provider-owned authentication. The registry never sees tokens or passwords. */
@@ -119,11 +129,21 @@ interface RuntimeAuth : ServiceAuth {
 interface MediaCatalog {
     val capabilities: ServiceCapabilities
 
-    suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry>
-    suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection?
-    suspend fun artist(key: MediaKey): Artist?
-    suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album>
-    suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track>
+    /**
+     * The reads a service may simply not have. Every shipped provider overrides all five; a
+     * catalog with no account behind it (YouTube Music today, the silent fixture in tests) answers
+     * emptily instead of repeating the same five stubs, and the capability set is what keeps the UI
+     * from asking — an empty page here is never a button the user can press.
+     */
+    suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> = Page()
+
+    suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? = null
+
+    suspend fun artist(key: MediaKey): Artist? = null
+
+    suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> = Page()
+
+    suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> = Page()
 
     /**
      * One page of an artist's whole catalogue, ordered by album. The default is empty because most
