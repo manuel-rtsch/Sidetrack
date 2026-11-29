@@ -273,13 +273,14 @@ internal fun BackdroppedNowPlayingBody(
         Spacer(Modifier.height(10.dp))
         AlbumRow(current.albumId, onAlbum)
         Spacer(Modifier.weight(0.7f))
-        NowPlayingSleepTimer(sleepTimer, onSleepTimer)
-        Spacer(Modifier.height(6.dp))
+        // The timer rides in the seek row's band between the two times, so it costs no height that
+        // the backdrop would otherwise give the cover.
         NowPlayingSeek(
             playbackPositionMs,
             current.durationMs,
             onSeek,
-            buffering = playback.transport == Transport.Buffering
+            buffering = playback.transport == Transport.Buffering,
+            middle = { NowPlayingSleepTimer(sleepTimer, onSleepTimer) }
         )
         Spacer(Modifier.height(6.dp))
         SongTransportRow(

@@ -6,9 +6,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -57,7 +55,18 @@ import kotlinx.coroutines.launch
 private const val KEY_SEEK_DEBOUNCE_MS = 300L
 
 /**
+ * How tall the band between the two times has to be when it carries a control: the touch target
+ * Sidekit's buttons use, so a chip there is as easy to hit as any tile.
+ */
+private val MiddleHeight = 48.dp
+
+/**
  * Mirrors Music's seek row so the transport feels the same in both apps.
+ *
+ * [middle] is the band between the elapsed time and the duration, for the one control that belongs
+ * to the row rather than to the item: Now Playing's sleep timer. It costs no screen of its own, and
+ * the row grows by exactly the height a touch target needs. A tap there belongs to the slot, so the
+ * bar's own tap-to-seek gesture covers the strip under the labels and nothing else.
  */
 @Composable
 fun Seek(
@@ -65,7 +74,8 @@ fun Seek(
     durationMs: Long,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    buffering: Boolean = false
+    buffering: Boolean = false,
+    middle: (@Composable () -> Unit)? = null
 ) {
     val seekable = durationMs > 0
     // Seek once, on release: a seek per drag delta floods the native player and makes the bar take
@@ -95,8 +105,13 @@ fun Seek(
     // The knob turns accent-coloured while the bar owns the keypad, so slide mode is visible.
     val knobColor = if (sliding) SidekitTheme.colors.emphasisA1 else progressColor
     // Slide mode's taller strip takes its extra height from the artwork, fine while scrubbing.
-    val blockHeight = if (sliding) 64.dp else 48.dp
     val stripHeight = if (sliding) 40.dp else 24.dp
+    // Without a middle slot the row is the two times over the strip; with one, the strip keeps its
+    // height and the labels give the slot the room a touch target needs.
+    val blockHeight = when {
+        middle == null -> if (sliding) 64.dp else 48.dp
+        else -> MiddleHeight + stripHeight
+    }
     val barInset = if (sliding) 16.dp else 0.dp
     // Times sit outside the bar's row so the track can span the whole body without making the
     // screen taller; tabular digits keep the counting label from jittering.
@@ -144,16 +159,6 @@ fun Seek(
             .fillMaxWidth()
             .height(blockHeight)
             .pointerInput(durationMs) {
-                detectTapGestures { offset ->
-                    focusRequester.requestFocus()
-                    sliding = true
-                    keySeekJob?.cancel()
-                    keyTargetMs = null
-                    keySeekPending = false
-                    seekTo(offset.x / size.width)
-                }
-            }
-            .pointerInput(durationMs) {
                 detectHorizontalDragGestures(
                     onDragStart = { offset ->
                         focusRequester.requestFocus()
@@ -175,20 +180,41 @@ fun Seek(
                 )
             }
     ) {
-        Row(
-            // Labels sit close to the artist line while the bar keeps its distance; the 2 dp lift
-            // stops the times crowding the track without shrinking the artwork.
+        Box(
+            // Labels sit close to the artist line while the bar keeps its distance; the lift stops
+            // the times crowding the track without shrinking the artwork. A band tall enough for a
+            // middle control is not lifted: that control brings its own air.
             Modifier
                 .fillMaxWidth()
-                .offset { IntOffset(0, if (sliding) (-8).dp.roundToPx() else (-4).dp.roundToPx()) }
-                .padding(horizontal = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
+                .then(if (middle == null) Modifier else Modifier.height(MiddleHeight))
+                .then(
+                    if (middle == null) {
+                        Modifier.offset {
+                            IntOffset(0, if (sliding) (-8).dp.roundToPx() else (-4).dp.roundToPx())
+                        }
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(horizontal = 10.dp)
         ) {
+            // Centred with the slot when there is one: the times and the chip read as one line.
+            val timeAlignment = if (middle == null) Alignment.TopStart else Alignment.CenterStart
             SidekitText(
                 if (buffering) "Buffering…" else formatDuration(shownPositionMs),
+                Modifier.align(timeAlignment),
                 style = timeStyle
             )
-            SidekitText(formatDuration(durationMs), style = timeStyle)
+            // Centred by the box, not by spacing a row: the two times are the same width only until
+            // one of them reads "1:02:44", and the slot should not drift when that happens.
+            middle?.let { slot -> Box(Modifier.align(Alignment.Center)) { slot() } }
+            SidekitText(
+                formatDuration(durationMs),
+                Modifier.align(
+                    if (middle == null) Alignment.TopEnd else Alignment.CenterEnd
+                ),
+                style = timeStyle
+            )
         }
         // The focus ring belongs to the bar, not the labels above it. Keeping the focusable node
         // on this shorter bottom strip makes the ring hug the track and knob.
@@ -197,6 +223,18 @@ fun Seek(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(stripHeight)
+                // Tapping the strip jumps there; the label band above it belongs to the middle
+                // slot, so a press on a chip never moves the track under it.
+                .pointerInput(durationMs) {
+                    detectTapGestures { offset ->
+                        focusRequester.requestFocus()
+                        sliding = true
+                        keySeekJob?.cancel()
+                        keyTargetMs = null
+                        keySeekPending = false
+                        seekTo(offset.x / size.width)
+                    }
+                }
                 .onKeyEvent { event ->
                     when (event.key) {
                         Key.DirectionLeft, Key.DirectionRight -> when (event.type) {

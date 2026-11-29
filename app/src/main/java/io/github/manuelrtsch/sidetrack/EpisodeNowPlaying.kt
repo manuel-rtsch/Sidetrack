@@ -69,14 +69,15 @@ internal fun EpisodeNowPlayingBody(
             EpisodeNotes(notes, onOpenEpisodeNotes = onOpenEpisodeNotes)
         }
         Spacer(Modifier.weight(1f))
-        NowPlayingSleepTimer(sleepTimer, onSleepTimer)
         // Only the seek bar subscribes to the playback position flow, so the 10x/s position ticks
-        // recompose just this small composable, not the whole screen.
+        // recompose just this small composable, not the whole screen. The timer sits in the band
+        // between the two times, where it costs the episode header no height.
         NowPlayingSeek(
             playbackPositionMs,
             episode.durationMs,
             onSeek,
-            buffering = playback.transport == Transport.Buffering
+            buffering = playback.transport == Transport.Buffering,
+            middle = { NowPlayingSleepTimer(sleepTimer, onSleepTimer) }
         )
         EpisodeTransportRow(
             transport = playback.transport,

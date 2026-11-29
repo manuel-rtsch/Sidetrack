@@ -19,9 +19,10 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Now Playing's controls: a bar of two labelled entries and the sleep timer as the screen's own row.
- * The row is the whole point of the shape — it says where it leads whether or not a timer is armed,
- * which a square in the bar could not do without a second artifact beside it.
+ * Now Playing's controls: a bar of two labelled entries and the sleep timer as a chip in the seek
+ * row's band. The chip is the whole point of the shape — it says where it leads whether or not a
+ * timer is armed, which a square in the bar could not do without a second artifact beside it — and
+ * it costs no row of its own.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -34,7 +35,8 @@ class NowPlayingControlsTest {
     private fun show(
         current: MediaItem = track,
         timer: SleepTimerState = SleepTimerState.Off,
-        onSleepTimer: () -> Unit = {}
+        onSleepTimer: () -> Unit = {},
+        onSeek: (Long) -> Unit = {}
     ): ChromeState {
         val chrome = ChromeState()
         val state = screenshotState().copy(current = current, transport = Transport.Playing)
@@ -42,7 +44,12 @@ class NowPlayingControlsTest {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 SidekitTheme(spacing = SidekitSpacing.Compact) {
                     SidekitCanvas(chrome = chrome) {
-                        NowPlayingUnderTest(state, timer, onSleepTimer = onSleepTimer)
+                        NowPlayingUnderTest(
+                            state,
+                            timer,
+                            onSleepTimer = onSleepTimer,
+                            onSeek = onSeek
+                        )
                     }
                 }
             }
@@ -86,6 +93,26 @@ class NowPlayingControlsTest {
         // The timer is not in the bar: the screen has one control for it, not two.
         compose.onNodeWithText("Sleep timer on").assertDoesNotExist()
         compose.onNodeWithContentDescription("Sleep timer").assertDoesNotExist()
+    }
+
+    @Test
+    fun `pressing the timer does not seek, and pressing the bar does`() {
+        // The seek row aims at the whole band, so the chip has to take the press first: the two
+        // gestures overlap in one row and a single tap must mean one thing.
+        val seeks = mutableListOf<Long>()
+        var opened = 0
+        show(onSleepTimer = { opened++ }, onSeek = { seeks += it })
+
+        compose.onNodeWithText("Sleep timer").performClick()
+        compose.waitForIdle()
+
+        assertEquals(1, opened)
+        assertEquals(emptyList<Long>(), seeks)
+
+        compose.onNodeWithContentDescription("Seek").performClick()
+        compose.waitForIdle()
+
+        assertEquals("the bar still seeks on a press", 1, seeks.size)
     }
 
     @Test

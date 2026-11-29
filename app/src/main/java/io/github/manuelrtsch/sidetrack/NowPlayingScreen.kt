@@ -51,11 +51,12 @@ internal fun NowPlayingSeek(
     durationMs: Long,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    buffering: Boolean = false
+    buffering: Boolean = false,
+    middle: (@Composable () -> Unit)? = null
 ) {
     // The state object, not its value: the value ticks five times a second and [Seek] reads it in
     // its draw lambda, so collecting it here as a value would recompose this row on every tick.
-    Seek(playbackPositionMs.collectAsStateWithLifecycle(), durationMs, onSeek, modifier, buffering)
+    Seek(playbackPositionMs.collectAsStateWithLifecycle(), durationMs, onSeek, modifier, buffering, middle)
 }
 
 @Composable
@@ -232,9 +233,9 @@ fun NowPlayingScreen(
 }
 
 /**
- * A song on Now Playing: the cover as a tile, then title and artist, then the sleep-timer record,
- * the seek bar and the song transport. This is the screen's base layout; [NowPlayingBackdrop] is
- * the alternative that spends the cover on the background instead.
+ * A song on Now Playing: the cover as a tile, then title and artist, then the seek row — which
+ * carries the sleep timer between its times — and the song transport. This is the screen's base
+ * layout; [NowPlayingBackdrop] is the alternative that spends the cover on the background instead.
  */
 @Composable
 private fun SongNowPlayingBody(
@@ -296,15 +297,15 @@ private fun SongNowPlayingBody(
                 )
             }
         }
-        NowPlayingSleepTimer(sleepTimer, onSleepTimer)
         // Only the seek bar reads the position flow, so its ticks recompose this small composable
-        // rather than the screen. The block owns its own height, so the labels sit near the artist
-        // line while the bar keeps some air above the transport row.
+        // rather than the screen. The timer rides in the row between the two times, which the seek
+        // bar already spends on progress: a control that needs no row of its own.
         NowPlayingSeek(
             playbackPositionMs,
             track.durationMs,
             onSeek,
-            buffering = playback.transport == Transport.Buffering
+            buffering = playback.transport == Transport.Buffering,
+            middle = { NowPlayingSleepTimer(sleepTimer, onSleepTimer) }
         )
         SongTransportRow(
             playback,
@@ -353,10 +354,11 @@ internal fun SongTransportRow(
 }
 
 /**
- * The sleep timer's one control on Now Playing: the destination and its state in a 48 dp row. It is
- * always there, because a timer that is not armed has no state to show and would otherwise have no
- * way in from the player; the words say what the press opens, and the colour and the words together
- * say whether it is armed. Options has no entry for it, so the screen has one timer, not two.
+ * The sleep timer's one control on Now Playing: the destination and its state in a 48 dp chip, sitting
+ * in the seek row's band between the elapsed time and the duration. It is always there, because a
+ * timer that is not armed has no state to show and would otherwise have no way in from the player;
+ * the words say what the press opens, and the colour and the words together say whether it is armed.
+ * Options has no entry for it, so the screen has one timer, not two.
  */
 @Composable
 internal fun NowPlayingSleepTimer(sleepTimer: StateFlow<SleepTimerState>, onOpenSleepTimer: () -> Unit) {

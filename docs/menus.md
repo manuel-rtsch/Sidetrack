@@ -38,8 +38,8 @@ lines, so a longer label wraps instead of truncating — "Open queue" and "Episo
 in full beside the close square. A square belongs to a *control*, not a choice: the stateful toggle
 beside Back (Save, Shuffle) and the close square are the only two in the app. The entries that once
 needed a square are gone: the playlist page's Rename and Delete moved to the playlist editor (whose
-Delete keeps its label as the bar's only entry), and Now Playing's sleep timer became the row it
-already had on the screen.
+Delete keeps its label as the bar's only entry), and Now Playing's sleep timer became a chip in the
+seek row it already had.
 
 That label is not negotiable, because it is the only non-destructive way to append a whole page:
 the Play tile replaces the queue, a row tap plays that row now, and a row's `Queue` appends one item.
@@ -77,15 +77,18 @@ at all; they are not music surfaces.
 state is invisible, and the sleep timer's row spells it out in words as well as in green:
 "Sleep timer · 23 min left".
 
-**Now Playing is two entries and a row.** The bar holds the queue and the item's own shortcut,
+**Now Playing is two entries and a chip.** The bar holds the queue and the item's own shortcut,
 both labelled. The queue says **Open queue**, not `Queue`, because on every other screen that word
 appends the page to the queue and here it opens the queue screen. The shortcut names what it makes
-— `Song radio` for a track, `Episode notes` for an episode. The **sleep timer is the row above the
-seek bar**: always present, because an unarmed timer has no state and would otherwise have no way in
-from the player, and it carries the state in the same words the bar would have truncated. The album
-is the cover tile, and in the backdrop layout — where the cover is the background — the album row
-under the artist, which is also what keeps the album in the keypad's reach. The artist is the
-creator line under the title in both.
+— `Song radio` for a track, `Episode notes` for an episode. The **sleep timer rides between the two
+times of the seek row**, the band the player already spends on progress: it is there whether or not
+a timer is armed, because an unarmed timer has no state and would otherwise have no way in from the
+player, and it says the countdown in words as well as in green. It needs a touch target, so the row
+grows by one band rather than by a row and a gap; the times sit at its ends, centred on the chip's
+axis. That band is the chip's, so the seek bar's press-the-track gesture starts at the strip under
+the labels: one tap in that row means one thing. The album is the cover tile, and in the backdrop
+layout — where the cover is the background — the album row under the artist, which is also what
+keeps the album in the keypad's reach. The artist is the creator line under the title in both.
 
 **Shared entries.** One builder per menu kind, one factory per shared entry, so label, icon, shape
 and tone cannot drift per screen:
