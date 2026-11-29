@@ -31,6 +31,7 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.ui.QueueReorderAutoScroll
+import io.github.manuelrtsch.sidetrack.ui.ReorderLift
 import io.github.manuelrtsch.sidetrack.ui.longPressHaptic
 import io.github.manuelrtsch.sidetrack.ui.queueReorderGestures
 import io.github.manuelrtsch.sidetrack.ui.rememberQueueReorderState
@@ -62,10 +63,9 @@ fun QueueScreen(
     // "Restore upcoming" brings back rows that did not exist a moment ago, so their keys are only
     // known once they are composed. Park the cursor on the first of them then.
     var focusRestoredTail by remember { mutableStateOf(false) }
-    // The current item and tail size when the lift started. If either changes, the lift no longer
-    // describes its row, so the mode abandons instead of moving a stranger.
-    var reorderCurrentId by remember { mutableStateOf<String?>(null) }
-    var reorderSize by remember { mutableStateOf(0) }
+    // What the keypad lift started against. If it no longer holds, the slot it names has another
+    // row in it, so the mode abandons instead of moving a stranger (see [ReorderLift]).
+    var lift by remember { mutableStateOf<ReorderLift?>(null) }
     // Above the scaffold because its key handler needs them, and the rows share the same list state.
     val listState = rememberLazyListState()
     val rowActions = rememberRowActionBarState()
@@ -91,6 +91,9 @@ fun QueueScreen(
     // when one crosses the other.
     val entryKeys = remember { StableRowKeys() }
     val upcomingKeys = remember(visibleUpcoming) { entryKeys.keys(visibleUpcoming) }
+    // An append only adds keys past the slots the lift works in, so "Load more" is transparent to a
+    // reorder in progress; a removal or an insert above them moves a slot and ends the mode.
+    val liftIsIntact: () -> Boolean = { lift?.stillHolds(playback.current?.id, upcomingKeys) == true }
     // The rows' identities move with the rows, so a duplicate crossing its twin does not rename
     // either of them and a drag keeps its node. Every move goes through here for that reason.
     val moveUpcoming: (Int, Int) -> Unit = { from, to ->
@@ -146,6 +149,7 @@ fun QueueScreen(
     val leaveReorderMode: () -> Unit = {
         reorder.end()
         reorderMode = false
+        lift = null
         gutters.focusedKey = null
         clearFocusPending = true
     }
@@ -163,7 +167,7 @@ fun QueueScreen(
             val moved = reorder.hasMoved
             val origin = reorder.origin
             val current = reorder.from
-            val sameQueue = playback.current?.id == reorderCurrentId && visibleUpcoming.size == reorderSize
+            val sameQueue = liftIsIntact()
             leaveReorderMode()
             if (moved) {
                 if (sameQueue && current != null && origin >= 0 && current != origin) {
@@ -180,7 +184,7 @@ fun QueueScreen(
     // track, and cancelling the lift would discard an order the user did choose.
     LaunchedEffect(playback.current?.id, visibleUpcoming.size) {
         if (!reorderMode) return@LaunchedEffect
-        if (playback.current?.id == reorderCurrentId && visibleUpcoming.size == reorderSize) return@LaunchedEffect
+        if (liftIsIntact()) return@LaunchedEffect
         finishReorder()
     }
     val back = remember { sidetrackBack("Back", onBack).first() }
@@ -239,8 +243,7 @@ fun QueueScreen(
             val offset = listState.layoutInfo.visibleItemsInfo
                 .firstOrNull { it.key == targetKey }
                 ?.offset ?: 0
-            reorderCurrentId = playback.current?.id
-            reorderSize = visibleUpcoming.size
+            lift = ReorderLift.of(playback.current?.id, upcomingKeys)
             reorder.begin(
                 target,
                 visibleUpcoming.size,

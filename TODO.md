@@ -301,17 +301,18 @@ The gutter, the undo offer, its five-second window and the cursor's way back now
 `RowGutterState` and `RowActionBarState.restore`, like every other row list, so the screen no longer
 has a second copy of any of them. Two things were left on purpose:
 
-- [ ] **`QueueRowHost` is rebuilt on every recomposition.** One instance is handed to every row, so a
-  new one invalidates all of them: no row can skip, and a focus move or a notice recomposes the whole
-  visible tail. It is one object because a row needs the gesture, the swipes and the viewport band
-  together. The fix is to remember the host and let the changing fields be snapshot state that the
-  row reads (`focusedKey` is the one that changes per keypress today), or to split it into the
-  per-row parameters the other rows take. Deferred: it changes every row's signature and needs a
-  keypad pass on a device, and the current cost is a handful of rows per transport or focus change.
-- [ ] **"Load more" abandons a lift.** The mode is left when `playback.current` or the tail's *size*
-  changes, because a stale index could name another track. Appending a page changes the size but not
-  the indices under the lift, so the append should be transparent: compare the data the lift
-  describes, not the count. Rare enough that it is not worth the guard's complexity yet.
+- [x] **`QueueRowHost` is rebuilt on every recomposition.** The host is remembered on the
+  collaborators alone and `bind` writes what the screen recomputes, as snapshot state the rows read:
+  a transport tick or a focus move now re-reads `current`, `reorderMode`, `firstQueueItem` or
+  `lastIndex` in the rows that show them, and a row that shows none of them skips. The lambdas stay
+  plain fields because only gesture and key handlers read them. Rows keep their signature, so the
+  keypad path is the one the device tests already knew — no device pass was needed for this half.
+- [x] **"Load more" abandons a lift.** The guard now compares rows, not the count: `ReorderLift`
+  captures the playing item and the upcoming occurrence keys the lift started on, and
+  `stillHolds` asks whether that prefix is intact. An append adds keys past it, so "Load more" is
+  transparent to a reorder in progress; a removal, an insert above the lift or a new current item
+  moves a slot and still ends the mode. Covered by `ReorderLiftTest`, including the duplicate-row
+  case where the occurrence key is what keeps two copies of one track apart.
 
 No Compose focus harness for this screen: the identity rules live in `StableRowKeys` and are
 unit-tested there, and the rest is focus behaviour a `createComposeRule` fixture would only
