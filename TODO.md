@@ -35,9 +35,10 @@ given a third slot. One is left, and it is a product decision about collection p
   and `Queue` for what follows — two steps, but nothing can be replaced by accident. The decision
   and the revisit trigger (a row-level surface earning a second reason to exist) are in
   `docs/menus.md`.
-- [ ] **The page Options `Queue` may be redundant now.** Row taps and the Play tile cover playback,
-  so a third gesture on the page is arguably not a need. If it goes, the owned-playlist Options bar
-  has room to label Rename and Delete, which are squares today.
+- [x] **The page Options `Queue` may be redundant now.** It is not: it is the only *non-destructive*
+  whole-page append (the Play tile replaces the queue and offers it back, a row tap plays now, a
+  row's `Queue` adds one item). Dropping it would trade a gesture for two wider labels on edits a
+  user makes once. `docs/menus.md` now says why it stays and why Rename and Delete remain squares.
 
 ## Per-track loudness and gapless handoff for the device library
 

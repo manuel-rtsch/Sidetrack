@@ -41,6 +41,11 @@ there. Rename and Delete are squares on a playlist page for the same reason: Que
 one label, and three labels plus the close square would truncate all of them. Their content
 descriptions still name the playlist, and Delete stays red and last.
 
+That label is not negotiable, because it is the only non-destructive way to append a whole page:
+the Play tile replaces the queue, a row tap plays that row now, and a row's `Queue` appends one item.
+Trading the page's `Queue` for two wider labels would cost the gesture and buy nothing the squares'
+content descriptions do not already say; Rename and Delete are management edits a user makes once.
+
 **No screen publishes `trailingActions`.** Sidekit appends that zone to whichever bar is showing, so
 a screen's square reappears beside the Options close square and the bar shows two of them. The
 search field's clear is the case that taught this: it was a grey `Close` square that discarded the
