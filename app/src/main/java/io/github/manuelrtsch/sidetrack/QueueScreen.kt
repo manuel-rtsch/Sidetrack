@@ -390,14 +390,21 @@ fun QueueScreen(
             firstItemListIndex = firstQueueItem
         )
         val current = playback.current
-        val queueRowHost = QueueRowHost(
-            listState = listState,
-            reorder = reorder,
-            swipes = swipes,
-            rowActions = rowActions,
-            gutters = gutters,
-            firstUpcomingFocus = firstUpcomingFocus,
-            moreFocus = moreFocus,
+        // Remembered on the collaborators alone: the values that change per frame go through bind,
+        // as snapshot state the rows read, so a new current or a focus move no longer rebuilds the
+        // host and invalidates every row handed it.
+        val queueRowHost = remember(listState, reorder, swipes, rowActions, gutters, firstUpcomingFocus, moreFocus) {
+            QueueRowHost(
+                listState = listState,
+                reorder = reorder,
+                swipes = swipes,
+                rowActions = rowActions,
+                gutters = gutters,
+                firstUpcomingFocus = firstUpcomingFocus,
+                moreFocus = moreFocus
+            )
+        }
+        queueRowHost.bind(
             firstQueueItem = firstQueueItem,
             reorderMode = reorderMode,
             current = current,

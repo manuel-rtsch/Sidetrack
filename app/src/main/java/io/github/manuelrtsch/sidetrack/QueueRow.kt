@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,6 +42,16 @@ import io.github.manuelrtsch.sidetrack.ui.SwipeAction
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
 
+/**
+ * What a queue row reads: the collaborators that outlive the screen, and the few values the screen
+ * recomputes every composition.
+ *
+ * The second half is snapshot state so the host itself can be remembered. A new host invalidates
+ * every row that was handed it, so before this the whole visible tail recomposed on any transport
+ * tick or focus move; now a row re-reads only the value it shows, and a row that shows none of them
+ * skips. [bind] takes the screen's section of the frame, and runs before the rows compose, so they
+ * read this frame's values rather than last frame's.
+ */
 internal class QueueRowHost(
     val listState: LazyListState,
     val reorder: QueueReorderState,
@@ -49,15 +60,49 @@ internal class QueueRowHost(
     /** Which row owns the gutter, shared with every other row list. */
     val gutters: RowGutterState,
     val firstUpcomingFocus: FocusRequester,
-    val moreFocus: LoadMoreFocusState,
-    val firstQueueItem: Int,
-    val reorderMode: Boolean,
-    val current: MediaItem?,
-    val lastIndex: Int,
-    val keepRowInBand: (Int, Any) -> Unit,
-    val openRowActions: (Int, MediaItem) -> Unit,
-    val onJump: (Int) -> Unit
-)
+    val moreFocus: LoadMoreFocusState
+) {
+    /** The list index of upcoming slot 0: a row offsets its fade by it. */
+    var firstQueueItem by mutableIntStateOf(0)
+        private set
+
+    /** True while the keypad lift is open: the gutter stays shut and the arrows take its place. */
+    var reorderMode by mutableStateOf(false)
+        private set
+
+    var current by mutableStateOf<MediaItem?>(null)
+        private set
+
+    var lastIndex by mutableIntStateOf(0)
+        private set
+
+    // Read from gesture and key handlers, never from composition: no snapshot needed, and the
+    // lambda a row holds must be the one the last committed pass made.
+    var keepRowInBand: (Int, Any) -> Unit = { _, _ -> }
+        private set
+    var openRowActions: (Int, MediaItem) -> Unit = { _, _ -> }
+        private set
+    var onJump: (Int) -> Unit = {}
+        private set
+
+    fun bind(
+        firstQueueItem: Int,
+        reorderMode: Boolean,
+        current: MediaItem?,
+        lastIndex: Int,
+        keepRowInBand: (Int, Any) -> Unit,
+        openRowActions: (Int, MediaItem) -> Unit,
+        onJump: (Int) -> Unit
+    ) {
+        this.firstQueueItem = firstQueueItem
+        this.reorderMode = reorderMode
+        this.current = current
+        this.lastIndex = lastIndex
+        this.keepRowInBand = keepRowInBand
+        this.openRowActions = openRowActions
+        this.onJump = onJump
+    }
+}
 
 @Composable
 internal fun QueueUpcomingRow(
