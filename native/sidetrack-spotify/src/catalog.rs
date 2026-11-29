@@ -242,18 +242,37 @@ fn artist_name_and_id(artist: Option<&librespot_metadata::Artist>) -> (String, S
     }
 }
 
-/// Any restriction means the track cannot be played, including one that carries nothing but
-/// `type = STREAMING` and an empty `countries_allowed`.
-///
-/// An empty allow-list is not "unconstrained": it means no market is allowed. "Temperature x
-/// Memories" arrives exactly like that, and librespot's own loader agrees with the flag — "Track
-/// should be available, but no alternatives found" — so reading the entry as harmless attempted a
-/// track that cannot start, stalled the drain for 15 s and rebuilt the session for nothing.
-fn is_playable(track: &Track) -> bool {
-    track.restrictions.is_empty()
+/// Where a row's audio comes from, and whether it can start at all.
+#[derive(Debug, PartialEq)]
+struct AudioTarget {
+    playable: bool,
+    uri: String,
 }
 
-/// Logged whenever [is_playable] turns a row dark: the raw entries are the only way to tell which
+/// Pick the URI the transport should load for a catalogue row.
+///
+/// A normal record plays itself. Spotify keeps a metadata record for a catalogue entry it has
+/// replaced with a new gid: that record has no `file` list and a `STREAMING` restriction whose
+/// allow-list is empty, while `canonical_uri` (and usually an `alternative`) names the live release
+/// the official clients play. Such a record plays its canonical replacement; librespot 0.8 never
+/// reads `canonical_uri`, so the redirect has to happen here. A dead record with neither audio nor
+/// a replacement cannot start, and `playable` says so.
+fn audio_target(
+    id: &str,
+    files: usize,
+    alternatives: usize,
+    canonical: Option<&str>,
+) -> AudioTarget {
+    let canonical = canonical.filter(|_| files == 0);
+    AudioTarget {
+        playable: files > 0 || alternatives > 0 || canonical.is_some(),
+        uri: canonical
+            .map(|canonical| uri_of(canonical, "track"))
+            .unwrap_or_else(|| uri_of(id, "track")),
+    }
+}
+
+/// Logged whenever [audio_target] turns a row dark: the raw entries are the only way to tell which
 /// market or catalogue Spotify excluded, and an empty allow-list reads like absence at a glance.
 fn describe_restrictions(restrictions: &Restrictions) -> String {
     restrictions
@@ -264,35 +283,57 @@ fn describe_restrictions(restrictions: &Restrictions) -> String {
             } else {
                 restriction.catalogue_strs.join(",")
             };
-            let countries = match (&restriction.countries_allowed, &restriction.countries_forbidden)
-            {
+            let countries = match (
+                &restriction.countries_allowed,
+                &restriction.countries_forbidden,
+            ) {
                 (Some(allowed), _) if allowed.is_empty() => "allowed=[]".to_string(),
                 (Some(allowed), _) => format!("allowed={}", allowed.join(",")),
                 (_, Some(forbidden)) if forbidden.is_empty() => "forbidden=[]".to_string(),
                 (_, Some(forbidden)) => format!("forbidden={}", forbidden.join(",")),
                 _ => "countries=any".to_string(),
             };
+            // The enum list and the raw allow/forbid vectors are kept beside the tokens above:
+            // an empty allow-list and an absent one both read as "no countries" unless presence
+            // is spelled out, and Spotify may set the catalogue enum without the string list.
             format!(
-                "{{catalogue=[{catalogues}] type={:?} {countries}}}",
-                restriction.restriction_type
+                "{{catalogue=[{catalogues}] enums={:?} strs={:?} type={:?} {countries} \
+                 allowed={:?} forbidden={:?}}}",
+                restriction.catalogues,
+                restriction.catalogue_strs,
+                restriction.restriction_type,
+                restriction.countries_allowed,
+                restriction.countries_forbidden
             )
         })
         .collect::<Vec<_>>()
         .join("; ")
 }
 
-fn track_json(track: &Track) -> TrackJson {
+fn track_json(track: &Track, canonical: Option<&str>) -> TrackJson {
     let (artist, artist_id) = artist_name_and_id(track.artists.first());
-    let playable = is_playable(track);
-    if !playable {
-        log::warn!(
-            "catalog: track {} flagged unplayable, restrictions: {}",
-            id_of(&track.id),
-            describe_restrictions(&track.restrictions)
-        );
+    let id = id_of(&track.id);
+    let target = audio_target(&id, track.files.len(), track.alternatives.len(), canonical);
+    if track.files.is_empty() {
+        if let Some(canonical) = canonical {
+            log::info!(
+                "catalog: dead entry {id} redirected to canonical {canonical} (alternatives={})",
+                track.alternatives.len()
+            );
+        } else if !target.playable {
+            // Nothing names audio, so this really cannot start. Keep the restriction detail: it is
+            // the only record of what Spotify excluded for this catalogue entry.
+            log::warn!(
+                "catalog: track {id} flagged unplayable, files={} alternatives={} duration={}ms restrictions: {}",
+                track.files.len(),
+                track.alternatives.len(),
+                track.duration,
+                describe_restrictions(&track.restrictions)
+            );
+        }
     }
     TrackJson {
-        id: id_of(&track.id),
+        id,
         title: track.name.clone(),
         artist,
         artist_id,
@@ -300,8 +341,8 @@ fn track_json(track: &Track) -> TrackJson {
         art_res: 0,
         duration_ms: track.duration as i64,
         explicit: track.is_explicit,
-        playable,
-        uri: uri_of(&id_of(&track.id), "track"),
+        playable: target.playable,
+        uri: target.uri,
         art_url: image_url(&track.album.covers),
     }
 }
@@ -549,11 +590,24 @@ async fn metadata_bytes(
         .ok_or_else(|| SpClientError::ExpectedEntry("data").to_string())
 }
 
-async fn track_get(session: &Session, token: &str, uri: &SpotifyUri) -> Result<Track, String> {
+async fn track_get(
+    session: &Session,
+    token: &str,
+    uri: &SpotifyUri,
+) -> Result<(Track, Option<String>), String> {
     let bytes = metadata_bytes(session, token, ExtensionKind::TRACK_V4, uri).await?;
     let message =
         librespot_protocol::metadata::Track::parse_from_bytes(&bytes).map_err(|e| e.to_string())?;
-    Track::parse(&message, uri).map_err(|e| e.to_string())
+    // A track whose `file` list is empty is a dead catalogue entry: Spotify keeps the metadata
+    // for playlist items that point at a released-and-replaced gid. `canonical_uri` is the
+    // playable replacement, and librespot 0.8 never reads it, so carry it to [track_json].
+    let canonical = if message.file.is_empty() && !message.canonical_uri().is_empty() {
+        Some(message.canonical_uri().to_string())
+    } else {
+        None
+    };
+    let track = Track::parse(&message, uri).map_err(|e| e.to_string())?;
+    Ok((track, canonical))
 }
 
 async fn album_get(session: &Session, token: &str, uri: &SpotifyUri) -> Result<Album, String> {
@@ -650,7 +704,7 @@ async fn fetch_tracks(
             track_get(&session, &token, &uri)
                 .await
                 .ok()
-                .map(|track| track_json(&track))
+                .map(|(track, canonical)| track_json(&track, canonical.as_deref()))
         }
     });
     join_all(futures).await.into_iter().flatten().collect()
@@ -1410,7 +1464,9 @@ async fn rootlist_playlists(
                                 // first tracks. The rootlist has no tracks, so use the first
                                 // track's album cover as the single-image fallback.
                                 if let Some(track_uri) = playlist.tracks().next().cloned() {
-                                    if let Ok(track) = track_get(session, token, &track_uri).await {
+                                    if let Ok((track, _)) =
+                                        track_get(session, token, &track_uri).await
+                                    {
                                         art_url = image_url(&track.album.covers);
                                     }
                                 }
@@ -2411,14 +2467,15 @@ pub async fn top_tracks(
 #[cfg(test)]
 mod tests {
     use super::{
-        collection_item_bytes, describe_restrictions, library_page, owner_display,
+        audio_target, collection_item_bytes, describe_restrictions, library_page, owner_display,
         parse_collection_page, percent_decode, playlist_add_changes, playlist_id_of,
         playlist_item_indices, playlist_remove_changes, put_string, put_varint, radio_playlist_uri,
-        radio_track_uris, rootlist_folder_name, sort_newest_first, wants_scope, CollectionItem,
+        radio_track_uris, rootlist_folder_name, sort_newest_first, wants_scope, AudioTarget,
+        CollectionItem,
     };
     use librespot_core::SpotifyUri;
     use librespot_metadata::restriction::{
-        Restriction, RestrictionCatalogues, Restrictions, RestrictionType,
+        Restriction, RestrictionCatalogues, RestrictionType, Restrictions,
     };
     use librespot_protocol::playlist4_external::Item as PlaylistItem;
     use protobuf::Message;
@@ -2432,7 +2489,10 @@ mod tests {
         Restriction {
             catalogues: RestrictionCatalogues(Vec::new()),
             restriction_type: RestrictionType::STREAMING,
-            catalogue_strs: catalogue_strs.iter().map(|value| value.to_string()).collect(),
+            catalogue_strs: catalogue_strs
+                .iter()
+                .map(|value| value.to_string())
+                .collect(),
             countries_allowed: countries_allowed
                 .map(|list| list.iter().map(|value| value.to_string()).collect()),
             countries_forbidden: countries_forbidden
@@ -2460,6 +2520,57 @@ mod tests {
 
         let unrestricted = Restrictions(vec![restriction(&[], None, None)]);
         assert!(describe_restrictions(&unrestricted).contains("countries=any"));
+    }
+
+    /// A live record plays itself, whatever its restriction list says: Spotify's restrictions are
+    /// evaluated against the account's catalogue, and a `premium` restriction is not a reason to
+    /// refuse a row that carries audio.
+    #[test]
+    fn a_record_with_audio_plays_itself() {
+        let target = audio_target("abc", 3, 0, None);
+        assert_eq!(
+            target,
+            AudioTarget {
+                playable: true,
+                uri: "spotify:track:abc".to_string()
+            }
+        );
+    }
+
+    /// The shape behind the silent playlist rows: Spotify retired the gid, dropped the audio and
+    /// left an empty-allow-list `STREAMING` restriction, but named the live release in
+    /// `canonical_uri`. Refusing it made the song unreachable although it exists.
+    #[test]
+    fn a_dead_record_plays_its_canonical_replacement() {
+        let target = audio_target("old", 0, 1, Some("spotify:track:new"));
+        assert_eq!(
+            target,
+            AudioTarget {
+                playable: true,
+                uri: "spotify:track:new".to_string()
+            }
+        );
+    }
+
+    /// librespot resolves `alternatives` itself, so a dead record that has one may start even
+    /// without a canonical URI.
+    #[test]
+    fn a_dead_record_with_an_alternative_stays_playable() {
+        let target = audio_target("old", 0, 2, None);
+        assert_eq!(
+            target,
+            AudioTarget {
+                playable: true,
+                uri: "spotify:track:old".to_string()
+            }
+        );
+    }
+
+    #[test]
+    fn a_dead_record_with_nothing_to_play_stays_refused() {
+        let target = audio_target("dead", 0, 0, None);
+        assert!(!target.playable);
+        assert_eq!(target.uri, "spotify:track:dead");
     }
 
     #[test]
