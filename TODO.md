@@ -42,15 +42,28 @@ given a third slot. One is left, and it is a product decision about collection p
 
 ## Per-track loudness and gapless handoff for the device library
 
-**Where:** `LocalCatalog`, `Media3ServiceRuntime`, `:core` playback
+**Where:** `playback/ExoPlayerMedia3Player.kt`, `Media3ServiceRuntime`, `LocalCatalog`, `:core`
+playback
 
-`ServiceCapabilities.Device` leaves normalisation and gapless off because the shared Media3 path
-delivers neither: `Media3ServiceRuntime.setGapless` only persists the preference, and there is no
-ReplayGain stage at all. The device library is the place where both are finally worth doing — the
-files are local, so a ReplayGain tag reader can read the gain before the track starts and an
-`AudioProcessor` can apply it without a reload, and `setPauseAtEndOfMediaItems(false)` plus a
-pre-buffered next item gives the seamless handoff that only librespot has today. Turning the flags
-on before that work lands would put two controls in Settings that do nothing.
+Deferred whole, and deliberately: each half is a player change with an audible verification on the
+phone, not a flag flip. `ServiceCapabilities.Device` keeps both flags off, so Settings keeps hiding
+the two rows (`SettingsScreen` gates them on the capability) and nothing promises what the engine
+cannot do; `docs/provider-capabilities.md` already states both gaps under "Not supported".
+
+- [ ] **Gapless.** `ExoPlayerMedia3Player.prepare` loads one item at a time
+  (`setMediaItem` + `prepare`), so ExoPlayer has no next item to hand over to and
+  `setPauseAtEndOfMediaItems(false)` alone would change nothing. The work is a two-item player
+  queue — the current track plus the upcoming one — and a handoff at the transition that leaves
+  position, queue origin, history and episode progress meaning what they mean today. Then
+  `supportsGapless` turns on for Device, and the seam is checked by ear on the SP-01: whether two
+  files join cleanly is a property of their encoder delay and padding, not of this code.
+- [ ] **ReplayGain.** No tag reader and no `AudioProcessor` in the render chain: `ExoPlayer.Builder`
+  builds the default renderers factory, and `setNormalization` only persists the preference. Needs
+  the gain read from the local file before the item is prepared (ID3 `TXXX` REPLAYGAIN_* frames, and
+  the equivalent comments in FLAC and Ogg) and an `AudioProcessor` that applies it per item without a
+  reload; the reader and the gain arithmetic are unit-testable, the audible result is a device
+  check. Then `supportsNormalization` turns on for Device. The Spotify/librespot path already has
+  its own loudness handling, so nothing here reaches it.
 
 ## Apply audio settings without rebuilding the player
 
