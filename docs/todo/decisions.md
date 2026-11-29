@@ -89,3 +89,25 @@ same commit that lands a deduplication.
   demo (`verifySpotifyNative`, `verifyReleaseApk`, `scripts/verify-apk.sh`).
 - **One APK per phone ABI** (`arm64-v8a`, `armeabi-v7a`), never a published universal APK.
 - **Screenshots verify by default**; recording is opt-in with `-PsidetrackScreenshotsRecord`.
+## YouTube Music is a branch, not a service
+
+- **The adapter is a provider on a branch and not on `main`.** `ServiceId.YouTubeMusic`,
+  `SignInKind.Anonymous` and the runtime exist because a spike that never meets the real contracts
+  cannot answer whether YouTube Music is cheap or expensive. They are not a promise to ship:
+  InnerTubeX and `quackjs` are GPL-3.0-only and Sidetrack is MIT, so this is a licence question
+  before it is a feature question.
+- **Sign-in is anonymous, and the service is the only one without an account.** Search and playback
+  work signed out, so a `SignInKind` for "no credentials" is smaller and more honest than pretending
+  a password form or a browser flow exists. The library sections turn on with the account
+  (Slice C), not before.
+- **A search scope is on only when its rows can be opened.** `Tracks` is the one scope whose
+  destination page exists; `Artists`, `Albums` and `Playlists` are filter parameters the API already
+  accepts and stay off until their pages do. This is the "no button leads to an empty page" rule
+  applied to a row that would lead to a dead end instead.
+- **A SABR-only extraction is refused, not degraded.** `TrackUnavailable` with the reason beats a
+  row that plays silence. The `DataSource` over `SabrAudioStream` is Slice D.
+- **The debug screen stays.** `YouTubeSpikeScreen` is the measurement harness: transport, client,
+  MIME, bitrate, URL lifetime and headers for one resolve. Those numbers are how the adapter is
+  judged, and they are not visible anywhere the product would show them.
+- **Paging waits for continuations.** Every list answers with the first page and `hasMore = false`
+  rather than claiming more rows than the walk can reach.

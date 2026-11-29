@@ -14,6 +14,10 @@ Sources of truth:
 
 Legend: ✅ supported & surfaced · ⚠️ implemented but not surfaced · ❌ not supported.
 
+YouTube Music is on a branch and not in this matrix; its row is
+[below](#youtube-music-branch-only), because a service that reaches the matrix is one a release can
+offer.
+
 A capability that is off keeps its button in place but mutes it: no click, skipped under the
 keypad, announced as "not available". The row never reflows between services, and no button
 leads to an empty page.
@@ -306,3 +310,38 @@ Not supported:
   hands over seamlessly today.
 - **Progress reporting and scrobbling** — there is no server to report to. Resume and history still
   work, because those are the app's own stores.
+
+## YouTube Music (branch only)
+
+`:provider-youtubemusic` is not reachable from `main` and its dependency is GPL-3.0-only, so this
+row describes the branch, not a shippable service. The reason each ❌ is off is in
+[providers/youtubemusic.md](providers/youtubemusic.md#deliberately-absent).
+
+| Capability | YouTube Music |
+| --- | :---: |
+| Library sections | ❌ none until an account exists |
+| Search scopes | Tracks only |
+| Podcasts / shows | ❌ |
+| Song radio | ❌ (reachable later via `RDAMVM`) |
+| Follow artist | ❌ |
+| Artist "All songs" page | ❌ |
+| Playlist item edits | ❌ |
+| Playlist creation | ❌ |
+| Playlist rename / delete | ❌ |
+| Loudness normalization | ❌ |
+| Gapless | ❌ |
+| Quality selection | ❌ (fixed on the extractor's `HIGH`) |
+| Progress reporting (resume) | ❌ |
+| Scrobbling | ❌ |
+| Sign-in | Anonymous — no account, no secret |
+
+What is on, and what it means:
+
+- **Search: Tracks.** The other scopes are filter parameters the API already accepts, but their rows
+  point at album, artist and playlist pages that the adapter cannot open. They are turned on with
+  those pages, together, so no scope ever leads to an empty page.
+- **Playback** is a real `PlaybackSource` through the shared Media3 path, so the media session,
+  notification, audio focus, queue, history and resume point behave as they do for every other
+  service. A SABR-only extraction is refused as `TrackUnavailable` rather than offered and failed.
+- **The Library row keeps all five categories and mutes them.** `librarySections` is empty, so
+  `availableLibraryFilters` is empty, and the row does not reflow between services.

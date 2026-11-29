@@ -81,23 +81,21 @@ the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only
   check on the SP-01, for the Media3 and librespot paths separately.
 ## YouTube Music adapter
 
-**Where:** `provider-youtubemusic/`, [`dev/youtubemusic-spike.md`](../dev/youtubemusic-spike.md)
+**Where:** `provider-youtubemusic/`, [`dev/providers/youtubemusic.md`](../dev/providers/youtubemusic.md)
 
-The spike searches YouTube Music anonymously and resolves one video id to a `PlaybackSource`
-against InnerTubeX, on a branch that is not merged. `:app` reaches it only through a debug-build
-screen (Settings → YouTube Music), and nothing is wired into `:core`; the licence question is
-parked rather than settled.
+The adapter is a provider now — `ServiceId.YouTubeMusic`, an anonymous session, search over one
+scope and playback through the shared Media3 runtime — but it is branch-only: InnerTubeX is
+GPL-3.0-only and Sidetrack is MIT, so the licence answer gates anything reaching `main`. The
+remaining work is sliced in the provider note, which is the page to keep current; this entry only
+tracks that the slices are open.
 
-- [ ] Split `YouTubeMusicSpike` into the provider contracts: an API interface a fake implements, a
-  `Track`/`Album`/`Artist`/`Playlist` mapping layer, then a `MediaCatalog`.
-- [ ] Add `ServiceId.YouTubeMusic` to `:core` and the `SignInKind` the session needs; there is no
-  OAuth PKCE flow to reuse, so it is either a TV device-code flow or WebView cookie capture.
-- [ ] Walk the browse renderers for library, albums, artists and playlists. Largest unknown; cheap
-  per renderer, many renderers.
-- [ ] Detect a SABR-only extraction and choose between a local proxy, a custom `DataSource` over
-  `SabrAudioStream`, and refusing the item.
-- [ ] Register in `:app` with a capability row that is mostly ❌ (no scrobbling, no progress
-  reporting, no loudness normalization, no gapless).
+- [ ] Slice B: continuations (paging) and the renderers behind the album, artist and playlist pages;
+      then turn those search scopes and radio on.
+- [ ] Slice C: a sign-in for YouTube Music (cookie capture or device code), then library sections
+      and the playlist writes.
+- [ ] Slice D: SABR, PoToken, bounded range and HLS, each live-checked before the transport is
+      called done.
+- [ ] The licence answer. Nothing in Slice B–D changes it, and no amount of feature work does.
 
 ## Finish the test-suite rebalance
 

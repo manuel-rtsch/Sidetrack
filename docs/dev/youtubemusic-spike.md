@@ -1,8 +1,9 @@
 # YouTube Music spike
 
-**Branch only, not on `main`.** This records what a YouTube Music adapter would cost, measured
-against InnerTubeX rather than guessed, and is kept rebased on the release branch so the numbers
-stay current. Nothing here ships: no `ServiceId`, no `KnownServices` entry, no sign-in, no UI.
+**Branch only, not on `main`.** This is the measurement record: what a YouTube Music adapter cost,
+observed against InnerTubeX rather than guessed. The adapter has since become a provider on this
+branch — see [`providers/youtubemusic.md`](providers/youtubemusic.md) for its decisions and the
+remaining work — but the numbers below are what the estimate rests on, so they stay.
 
 ## The blocker, first
 
@@ -14,18 +15,18 @@ MIT is one-way compatible with GPLv3, so this links legally — but the combined
 and every existing MIT user loses their licence. `README.md` already carries one pending GPLv3
 exception (the Spotify auth package); this would be a different thing entirely: the whole app.
 
-Nothing in this spike should go into `main` until that is decided. The alternatives are a clean-room
+Nothing here should go into `main` until that is decided. The alternatives are a clean-room
 InnerTube client in the provider (no cipher, no PO tokens, breaks when YouTube asks for either) or a
 relicence to GPLv3.
 
-## What the spike proves
+## What was measured
 
-`provider-youtubemusic` — a module that is not wired into anything — searches YouTube Music
-anonymously and resolves one video id to a `PlaybackSource`:
+`provider-youtubemusic` searches YouTube Music anonymously and resolves one video id to a
+`PlaybackSource`:
 
 ```bash
 ./gradlew :provider-youtubemusic:testDebugUnitTest -PsidetrackIntegration \
-  --tests '*YouTubeMusicSpikeIntegrationTest*' --console=plain -i
+  --tests '*InnerTubeMusicApiIntegrationTest*' --console=plain -i
 ```
 
 Measured on 2026-05, one run:
@@ -38,6 +39,7 @@ Measured on 2026-05, one run:
 | headers on the media URL | none |
 | URL lifetime | ~21 500 s (6 h) |
 | `HEAD` on the media URL | 200 |
+| the same resolve on the SP-01, through the provider | direct, `VISIONOS`, `audio/webm` `opus` 146 kbps, 5 h 58 min, no headers |
 
 Two findings that change the earlier estimate:
 
@@ -53,59 +55,55 @@ Two findings that change the earlier estimate:
 Also learned the hard way: runs carry HTML entities (`&amp;`), and separator runs are `•`/`&`, so
 neither can be treated as text.
 
-## What it does not prove
+## What it did not measure
 
-- **Sign-in.** No auth exists. `SignInKind` has no mode for a YouTube session: there is no OAuth
-  PKCE flow to reuse, so it is either a TV device-code flow or WebView cookie capture, plus a
-  `:core` change and a new sign-in screen mode.
+These were true when the spike was written; the provider note says which are still open.
+
+- **Sign-in.** No auth existed then either. `SignInKind` has no mode for a YouTube session: there is
+  no OAuth PKCE flow to reuse, so it is either a TV device-code flow or WebView cookie capture, plus
+  a `:core` change and a new sign-in screen mode. The provider starts anonymous, which needs neither.
 - **Library, playlists, writes.** `InnerTube.browse` and the playlist bodies are there, but no
   renderer walk for albums, artists or playlists has been written. This is the largest unknown, and
   the spike says the walk itself is cheap per renderer but there are many.
-- **SABR.** Never forced. `InnerTubeExtractor` chose direct both times.
-- **Media3.** The URL was fetched with `HttpURLConnection`, not started through
-  `Media3PlaybackEngine`/`ExoPlayerMedia3Player`.
-- **The keypad as a music surface.** There is a screen now (below), but it only presses rows:
-  no capability row, no sign-in screen, no now-playing state, no screenshots, no tolerance for
-  what a real player owes the list it is reading from.
+- **SABR.** Never forced. `InnerTubeExtractor` chose direct every time.
+- **Paging.** The walk reads the continuation token and the catalog discards it, so every search is
+  one page.
+- **The keypad as a music surface.** The debug screen only presses rows. The provider is reachable
+  from the picker and the search screen, which is the real test of that; see below.
 
 ## Shape of the module
 
 | File | What it is |
 | --- | --- |
-| `youtube/MusicSearchTree.kt` | the renderer walk: rows, flex columns, continuation token |
-| `youtube/YouTubeMusicSpike.kt` | the client, `search`, `resolve`, and the `PlaybackSource` mapping |
+| `youtube/MusicApi.kt` | the seam: `YouTubeTrack`, `YouTubeStream`, `MusicApi` |
+| `youtube/InnerTubeMusicApi.kt` | the only class that touches InnerTubeX; `search`, `resolve`, the `PlaybackSource` mapping |
+| `youtube/MusicSearchTree.kt` | the renderer walk: rows, flex columns, thumbnails, continuation token |
+| `youtube/YouTubeMusicCatalog.kt` | the `MediaCatalog`: search over `Tracks`, playback, and the neutral answers for everything it cannot fill |
+| `youtube/YouTubeMusicAuth.kt` | the anonymous session and its one stored marker |
+| `youtube/YouTubeMusicRuntime.kt` | the runtime over `Media3ServiceRuntime`, and the `MusicServiceProvider` |
 | `test/.../MusicSearchTreeTest.kt` | hermetic: pins the walk against hand-cut fixtures |
-| `test/.../YouTubeMusicSpikeIntegrationTest.kt` | opt-in live check, `-PsidetrackIntegration` |
-| `app/.../YouTubeSpikeScreen.kt` | the same two calls on the phone, in debug builds only |
+| `test/.../YouTubeMusicCatalogTest.kt` | hermetic: the mapping, the refusals, the error categories |
+| `test/.../YouTubeMusicAuthTest.kt` | hermetic: the marker, the refusals, a store that will not write |
+| `test/.../InnerTubeMusicApiIntegrationTest.kt` | opt-in live check, `-PsidetrackIntegration` |
+| `app/.../YouTubeSpikeScreen.kt` | the measurement harness on the phone, debug builds only |
 
 ## Run it on the phone
 
-`:app` depends on the module, but only debug builds offer the way in: Settings carries a
-“YouTube Music · Spike” row behind `BuildConfig.DEBUG`, and the route is registered under the same
-condition, so a `dev`, `profile`, `demo` or release build has neither.
+Two ways in, and they answer different questions:
 
 ```bash
 ./gradlew :app:installDebug
 ```
 
-Settings → YouTube Music gives four terms the integration test measured. A term searches
-`SearchFilter.Songs`, a row resolves that video id, and the third page reports transport, client,
-MIME, codecs, bitrate, URL lifetime, headers and the media URL itself. Back steps up one page
-before it leaves the screen. There is deliberately no text field: the keypad is what has to prove
-the walk and the extraction, and a field would add a keyboard, focus handling and a T9 path to a
-page that only has to say whether InnerTubeX answers on this network.
+**The provider.** Pick *YouTube Music* in the picker, press *Continue*, then search. This is the
+real path: search rows, a queue, Now Playing, the media session and the notification all go through
+the same code every other service uses.
 
-It is a spike, so it is deliberately not shaped like a provider yet: `YouTubeMusicSpike` is a class
-with two methods, `SpikeTrack` is not `Track`, and there is no `MediaCatalog`, no
-`ServiceCapabilities`, no encrypted store and no `ServiceRuntime`.
+**The measurement harness.** Settings → YouTube Music · Spike (behind `BuildConfig.DEBUG`, as is its
+route, so `dev`, `profile`, `demo` and release builds have neither). Four terms the integration test
+measured; a row resolves that video id; the third page reports transport, client, MIME, codecs,
+bitrate, URL lifetime, headers and the media URL itself. Back steps up one page before it leaves the
+screen.
 
-## If this is continued
-
-1. Settle the licence above. Parked for now, not decided; everything else is wasted work if the
-   answer is "stay MIT and link it anyway".
-2. Split `YouTubeMusicSpike` into the provider contracts: `YouTubeMusicApi` (the interface a fake
-   implements), a mapping layer to `Track`/`Album`/`Artist`/`Playlist`, then `MediaCatalog`.
-3. Add `ServiceId.YouTubeMusic` to `:core` and the `SignInKind` the auth needs.
-4. Register in `:app`; the capability row will be mostly ❌ (no scrobbling, no progress reporting,
-   no loudness normalization, no gapless).
-5. Only then the SABR and URL-expiry story, which touches the shared Media3 engine.
+Both exist because they answer different questions: the provider answers "does the app work", the
+harness answers "what exactly did the extractor hand back", and no product screen carries the second.

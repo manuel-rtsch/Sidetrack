@@ -32,3 +32,4 @@ rejected route belongs in the matching section or under "Deliberately absent".
 | [`jellyfin.md`](jellyfin.md) | Jellyfin 12.0+ | username/password against the Jellyfin SDK |
 | [`plex.md`](plex.md) | Plex Media Server | PIN on plex.tv, server token from the account resource |
 | [`local.md`](local.md) | the phone's own library | media-storage permission, no account |
+| [`youtubemusic.md`](youtubemusic.md) | YouTube Music (branch only, unlicensed for distribution) | anonymous, no account yet |
