@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -95,10 +96,10 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun nowPlayingKeepsTwoEntriesAndTheSleepTimerIsOnTheScreen() {
+    fun nowPlayingKeepsTwoLabelledEntriesAndTheTimerInItsOwnBar() {
         // The timer used to be a third square here, because three squares and the close square left
-        // no width for a label. It is the row above the seek bar now, so the bar holds the queue and
-        // the item's own shortcut — both labelled, like every other screen's Options.
+        // no width for a label. It is a control beside Back now, so the bar holds the queue and the
+        // item's own shortcut — both labelled, like every other screen's Options.
         val song = sidetrackOptions(openQueueOption({}), songRadioOption({}))
         val episode = sidetrackOptions(openQueueOption({}), episodeNotesOption({}))
 
@@ -107,6 +108,21 @@ class OptionsBuilderTest {
         assertEquals(listOf("Open queue", "Song radio"), song.map { it.label })
         assertEquals(listOf("Open queue", "Episode notes"), episode.map { it.label })
         assertEquals("No option is a square any more", listOf(false, false), song.map { it.square })
+    }
+
+    @Test
+    fun theSleepTimerIsAControlBesideBackAndSpellsItsStateOut() {
+        val off = sleepTimerButton(SleepTimerState.Off, {})
+        val armed = sleepTimerButton(SleepTimerState.Countdown(30, 1_800_000L, 23), {})
+
+        // A square, because it is a control and not a choice: the words it used to draw on the screen
+        // are too small to read there, and they competed with the seek row's two times for width.
+        assertTrue("A bar control is icon-only", off.square)
+        assertEquals(ActionTone.Primary, off.tone)
+        assertEquals(ActionTone.Secondary, armed.tone)
+        // Colour is never the only signal: the description is the sentence the screen dropped.
+        assertEquals("Sleep timer, not set", off.contentDescription)
+        assertEquals("Sleep timer, pauses in 23 minutes", armed.contentDescription)
     }
 
     @Test

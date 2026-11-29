@@ -19,7 +19,6 @@ import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
-import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import kotlinx.coroutines.flow.StateFlow
 
 /*
@@ -46,7 +45,6 @@ internal fun EpisodeNowPlayingBody(
     playback: PlaybackUiState,
     episode: Episode,
     playbackPositionMs: StateFlow<Long>,
-    sleepTimer: StateFlow<SleepTimerState>,
     modifier: Modifier = Modifier,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
@@ -55,8 +53,7 @@ internal fun EpisodeNowPlayingBody(
     onSkipBack: () -> Unit,
     onSkipForward: () -> Unit,
     onOpenShow: () -> Unit,
-    onOpenEpisodeNotes: () -> Unit,
-    onSleepTimer: () -> Unit
+    onOpenEpisodeNotes: () -> Unit
 ) {
     Column(
         modifier,
@@ -76,8 +73,7 @@ internal fun EpisodeNowPlayingBody(
             playbackPositionMs,
             episode.durationMs,
             onSeek,
-            buffering = playback.transport == Transport.Buffering,
-            middle = { NowPlayingSleepTimer(sleepTimer, onSleepTimer) }
+            buffering = playback.transport == Transport.Buffering
         )
         EpisodeTransportRow(
             transport = playback.transport,

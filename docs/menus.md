@@ -35,11 +35,10 @@ does not fit moves to the page or the list's Options; it never gets a sub-level 
 **Shape.** A destination is a wide button with its label and glyph, and **no Options entry is a
 square**: pressing Options never asks the user to read a row of icons. A wide button is given two
 lines, so a longer label wraps instead of truncating — "Open queue" and "Episode notes" both read
-in full beside the close square. A square belongs to a *control*, not a choice: the stateful toggle
-beside Back (Save, Shuffle) and the close square are the only two in the app. The entries that once
-needed a square are gone: the playlist page's Rename and Delete moved to the playlist editor (whose
-Delete keeps its label as the bar's only entry), and Now Playing's sleep timer became a chip in the
-seek row it already had.
+in full beside the close square. A square belongs to a *control*, not a choice: the stateful toggles
+beside Back (Save, Shuffle, Now Playing's sleep timer) and the close square are the only squares in
+the app. The entries that once needed a square are gone: the playlist page's Rename and Delete moved
+to the playlist editor, whose Delete keeps its label as the bar's only entry.
 
 That label is not negotiable, because it is the only non-destructive way to append a whole page:
 the Play tile replaces the queue, a row tap plays that row now, and a row's `Queue` appends one item.
@@ -74,21 +73,27 @@ at all; they are not music surfaces.
 `keepsNowPlayingOption` holds that decision, `OptionsBuilderTest` pins it.
 
 **Toggle state** is expressed twice: tone change *and* label/content description. A colour-only
-state is invisible, and the sleep timer's row spells it out in words as well as in green:
-"Sleep timer · 23 min left".
+state is invisible — the sleep timer's square turns green *and* renames itself, so a reader who
+cannot see the tint still hears that a countdown is running.
 
-**Now Playing is two entries and a chip.** The bar holds the queue and the item's own shortcut,
-both labelled. The queue says **Open queue**, not `Queue`, because on every other screen that word
-appends the page to the queue and here it opens the queue screen. The shortcut names what it makes
-— `Song radio` for a track, `Episode notes` for an episode. The **sleep timer rides between the two
-times of the seek row**, the band the player already spends on progress: it is there whether or not
-a timer is armed, because an unarmed timer has no state and would otherwise have no way in from the
-player, and it says the countdown in words as well as in green. It needs a touch target, so the row
-grows by one band rather than by a row and a gap; the times sit at its ends, centred on the chip's
-axis. That band is the chip's, so the seek bar's press-the-track gesture starts at the strip under
-the labels: one tap in that row means one thing. The album is the cover tile, and in the backdrop
-layout — where the cover is the background — the album row under the artist, which is also what
-keeps the album in the keypad's reach. The artist is the creator line under the title in both.
+**Now Playing is two entries and three controls.** Options holds the queue and the item's own
+shortcut, both labelled. The queue says **Open queue**, not `Queue`, because on every other screen
+that word appends the page to the queue and here it opens the queue screen. The shortcut names what
+it makes — `Song radio` for a track, `Episode notes` for an episode. The screen's own bar holds
+Back, Save and the **sleep timer**, which is a control and never an entry: it is there whether or
+not a timer is armed, its tint says on or off, and its description carries the sentence the screen
+has no room to print ("Sleep timer, pauses in 23 minutes").
+
+The timer spent a while as words on the body — a status row, then a chip between the two times of
+the seek row, which bought the cover a band of height and lost the words: at that size, in green, a
+paragraph of countdown was decoration nobody read, and it competed with the times for the width a
+long track spends. As a square beside Back it says less and says it reliably, and the countdown
+itself is on the Sleep timer screen and on Home's overline, where the tile already carries "23 MIN
+LEFT".
+
+The album is the cover tile, and in the backdrop layout — where the cover is the background — the
+album row under the artist, which is also what keeps the album in the keypad's reach. The artist is
+the creator line under the title in both.
 
 **Shared entries.** One builder per menu kind, one factory per shared entry, so label, icon, shape
 and tone cannot drift per screen:
@@ -96,7 +101,8 @@ and tone cannot drift per screen:
 - Options: `ActionBars.kt` — `sidetrackOptions(...)` plus one factory per entry
   (`nowPlayingOption`, `settingsOption`, `aboutOption`, `newPlaylistOption`, `addToQueueOption`,
   `artistRadioOption`, `openQueueOption`, `songRadioOption`, `episodeNotesOption`,
-  `sleepTimerOption`, `deletePlaylistOption`, `shuffleOption`).
+  `sleepTimerOption`, `deletePlaylistOption`, `shuffleOption`). The screen bar's controls —
+  `toggleAction`, `sleepTimerButton` — are squares by design and are not options.
 - Row actions: `RowActionBar.kt` — `rowActions(...)` plus one factory per entry.
 
 `OptionsBuilderTest` pins the rules.

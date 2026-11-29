@@ -55,7 +55,6 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.media.RemoteArtwork
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
-import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
@@ -214,7 +213,7 @@ private fun RemoteBackdrop(url: String, side: Dp) {
 
 /**
  * The song screen's body over [ArtworkBackdrop]: a poster block of title and artist in the upper
- * half, then the sleep timer record, the seek bar and the transport pinned above the action bar.
+ * half, then the album row, the seek bar and the transport pinned above the action bar.
  * The weighted spacers keep the title optically centred without hard-coding a height for the
  * 480 x 640 panel.
  */
@@ -223,7 +222,6 @@ internal fun BackdroppedNowPlayingBody(
     playback: PlaybackUiState,
     current: Track,
     playbackPositionMs: StateFlow<Long>,
-    sleepTimer: StateFlow<SleepTimerState>,
     padding: PaddingValues,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
@@ -232,8 +230,7 @@ internal fun BackdroppedNowPlayingBody(
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
     onAlbum: () -> Unit,
-    onArtist: () -> Unit,
-    onSleepTimer: () -> Unit
+    onArtist: () -> Unit
 ) {
     val colors = SidekitTheme.colors
     val typography = SidekitTheme.typography
@@ -273,14 +270,11 @@ internal fun BackdroppedNowPlayingBody(
         Spacer(Modifier.height(10.dp))
         AlbumRow(current.albumId, onAlbum)
         Spacer(Modifier.weight(0.7f))
-        // The timer rides in the seek row's band between the two times, so it costs no height that
-        // the backdrop would otherwise give the cover.
         NowPlayingSeek(
             playbackPositionMs,
             current.durationMs,
             onSeek,
-            buffering = playback.transport == Transport.Buffering,
-            middle = { NowPlayingSleepTimer(sleepTimer, onSleepTimer) }
+            buffering = playback.transport == Transport.Buffering
         )
         Spacer(Modifier.height(6.dp))
         SongTransportRow(

@@ -19,10 +19,9 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Now Playing's controls: a bar of two labelled entries and the sleep timer as a chip in the seek
- * row's band. The chip is the whole point of the shape — it says where it leads whether or not a
- * timer is armed, which a square in the bar could not do without a second artifact beside it — and
- * it costs no row of its own.
+ * Now Playing's controls: a bar of two labelled entries in Options, and a screen bar that holds Back,
+ * Save and the sleep timer. The timer is a control, not a destination, so it lives beside Back where
+ * its tint says on or off and its description says the sentence the screen has no room to print.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -35,8 +34,7 @@ class NowPlayingControlsTest {
     private fun show(
         current: MediaItem = track,
         timer: SleepTimerState = SleepTimerState.Off,
-        onSleepTimer: () -> Unit = {},
-        onSeek: (Long) -> Unit = {}
+        onSleepTimer: () -> Unit = {}
     ): ChromeState {
         val chrome = ChromeState()
         val state = screenshotState().copy(current = current, transport = Transport.Playing)
@@ -44,12 +42,7 @@ class NowPlayingControlsTest {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 SidekitTheme(spacing = SidekitSpacing.Compact) {
                     SidekitCanvas(chrome = chrome) {
-                        NowPlayingUnderTest(
-                            state,
-                            timer,
-                            onSleepTimer = onSleepTimer,
-                            onSeek = onSeek
-                        )
+                        NowPlayingUnderTest(state, timer, onSleepTimer = onSleepTimer)
                     }
                 }
             }
@@ -59,26 +52,28 @@ class NowPlayingControlsTest {
     }
 
     @Test
-    fun `the sleep timer row is there when no timer is armed and opens the timer`() {
+    fun `the sleep timer is a control in the bar and opens the timer`() {
         var opened = 0
         show(onSleepTimer = { opened++ })
 
-        // A timer that is off has no state, so the row names the destination instead.
+        // A timer that is off has no state to show, so the description names the destination instead.
         compose.onNodeWithContentDescription("Sleep timer, not set").assertExists()
-        compose.onNodeWithText("Sleep timer").assertExists()
+        // Nothing on the screen prints the timer: the words were small, tinted, and fought the seek
+        // row's two times for width.
+        compose.onNodeWithText("Sleep timer").assertDoesNotExist()
 
-        compose.onNodeWithText("Sleep timer").performClick()
+        compose.onNodeWithContentDescription("Sleep timer, not set").performClick()
         compose.waitForIdle()
 
         assertEquals(1, opened)
     }
 
     @Test
-    fun `an armed timer says what it will do`() {
+    fun `an armed timer says what it will do and turns green`() {
         show(timer = SleepTimerState.Countdown(30, 1_800_000L, 23))
 
-        compose.onNodeWithText("Sleep timer · 23 min left").assertExists()
         compose.onNodeWithContentDescription("Sleep timer, pauses in 23 minutes").assertExists()
+        compose.onNodeWithText("23 min left").assertDoesNotExist()
     }
 
     @Test
@@ -90,29 +85,9 @@ class NowPlayingControlsTest {
 
         compose.onNodeWithText("Open queue").assertExists()
         compose.onNodeWithText("Song radio").assertExists()
-        // The timer is not in the bar: the screen has one control for it, not two.
-        compose.onNodeWithText("Sleep timer on").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Sleep timer").assertDoesNotExist()
-    }
-
-    @Test
-    fun `pressing the timer does not seek, and pressing the bar does`() {
-        // The seek row aims at the whole band, so the chip has to take the press first: the two
-        // gestures overlap in one row and a single tap must mean one thing.
-        val seeks = mutableListOf<Long>()
-        var opened = 0
-        show(onSleepTimer = { opened++ }, onSeek = { seeks += it })
-
-        compose.onNodeWithText("Sleep timer").performClick()
-        compose.waitForIdle()
-
-        assertEquals(1, opened)
-        assertEquals(emptyList<Long>(), seeks)
-
-        compose.onNodeWithContentDescription("Seek").performClick()
-        compose.waitForIdle()
-
-        assertEquals("the bar still seeks on a press", 1, seeks.size)
+        // The timer is a control in the screen's bar, which Options replaces while it is open: the
+        // screen has one control for it, not two.
+        compose.onNodeWithContentDescription("Sleep timer, not set").assertDoesNotExist()
     }
 
     @Test

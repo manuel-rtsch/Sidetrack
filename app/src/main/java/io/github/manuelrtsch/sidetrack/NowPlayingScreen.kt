@@ -36,8 +36,6 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
-import io.github.manuelrtsch.sidetrack.playback.rowText
-import io.github.manuelrtsch.sidetrack.playback.statusDescription
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -51,12 +49,11 @@ internal fun NowPlayingSeek(
     durationMs: Long,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    buffering: Boolean = false,
-    middle: (@Composable () -> Unit)? = null
+    buffering: Boolean = false
 ) {
     // The state object, not its value: the value ticks five times a second and [Seek] reads it in
     // its draw lambda, so collecting it here as a value would recompose this row on every tick.
-    Seek(playbackPositionMs.collectAsStateWithLifecycle(), durationMs, onSeek, modifier, buffering, middle)
+    Seek(playbackPositionMs.collectAsStateWithLifecycle(), durationMs, onSeek, modifier, buffering)
 }
 
 @Composable
@@ -106,6 +103,11 @@ fun NowPlayingScreen(
             )
         }
     }
+    // The timer is a control, not a destination: it belongs in the bar beside Back with Save, where
+    // its tint says on or off and its description says how long is left. On the screen it had to be
+    // a line of small coloured text, which nobody reads and which fights the two times for width.
+    val timer by sleepTimer.collectAsStateWithLifecycle()
+    val timerButton = remember(timer) { sleepTimerButton(timer, onSleepTimer) }
     val back = remember { sidetrackBack("Back", onBack).first() }
     val actions = sidetrackBar(
         chrome,
@@ -114,7 +116,7 @@ fun NowPlayingScreen(
         onDismissNowPlaying = {},
         onUndoQueueReplace = onUndoQueueReplace,
         continueWith = back,
-        extra = listOfNotNull(save),
+        extra = listOfNotNull(save, timerButton),
         showNowPlayingNotice = false
     )
     // Two entries, both labelled: the queue names its verb, and the item's own shortcut names what it
@@ -179,7 +181,6 @@ fun NowPlayingScreen(
                             playback,
                             item,
                             playbackPositionMs,
-                            sleepTimer,
                             padding,
                             onPlayPause = onPlayPause,
                             onPrevious = onPrevious,
@@ -188,15 +189,13 @@ fun NowPlayingScreen(
                             onShuffle = onShuffle,
                             onRepeat = onRepeat,
                             onAlbum = onAlbum,
-                            onArtist = onArtist,
-                            onSleepTimer = onSleepTimer
+                            onArtist = onArtist
                         )
                     } else {
                         SongNowPlayingBody(
                             playback,
                             item,
                             playbackPositionMs,
-                            sleepTimer,
                             Modifier.fillMaxSize().padding(padding),
                             onPlayPause = onPlayPause,
                             onPrevious = onPrevious,
@@ -205,8 +204,7 @@ fun NowPlayingScreen(
                             onShuffle = onShuffle,
                             onRepeat = onRepeat,
                             onAlbum = onAlbum,
-                            onArtist = onArtist,
-                            onSleepTimer = onSleepTimer
+                            onArtist = onArtist
                         )
                     }
 
@@ -214,7 +212,6 @@ fun NowPlayingScreen(
                         playback,
                         item,
                         playbackPositionMs,
-                        sleepTimer,
                         Modifier.fillMaxSize().padding(padding),
                         onPlayPause = onPlayPause,
                         onPrevious = onPrevious,
@@ -223,8 +220,7 @@ fun NowPlayingScreen(
                         onSkipBack = onSkipBack,
                         onSkipForward = onSkipForward,
                         onOpenShow = onShow,
-                        onOpenEpisodeNotes = onEpisodeNotes,
-                        onSleepTimer = onSleepTimer
+                        onOpenEpisodeNotes = onEpisodeNotes
                     )
                 }
             }
@@ -242,7 +238,6 @@ private fun SongNowPlayingBody(
     playback: PlaybackUiState,
     track: Track,
     playbackPositionMs: StateFlow<Long>,
-    sleepTimer: StateFlow<SleepTimerState>,
     modifier: Modifier = Modifier,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
@@ -251,8 +246,7 @@ private fun SongNowPlayingBody(
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
     onAlbum: () -> Unit,
-    onArtist: () -> Unit,
-    onSleepTimer: () -> Unit
+    onArtist: () -> Unit
 ) {
     Column(
         modifier,
@@ -304,8 +298,7 @@ private fun SongNowPlayingBody(
             playbackPositionMs,
             track.durationMs,
             onSeek,
-            buffering = playback.transport == Transport.Buffering,
-            middle = { NowPlayingSleepTimer(sleepTimer, onSleepTimer) }
+            buffering = playback.transport == Transport.Buffering
         )
         SongTransportRow(
             playback,
@@ -350,38 +343,5 @@ internal fun SongTransportRow(
         }
         IconTile(SidekitIcon.SkipNext, "Next", onNext, weight = 0.85f)
         RepeatTile(playback.repeat, onRepeat)
-    }
-}
-
-/**
- * The sleep timer's one control on Now Playing: the destination and its state in a 48 dp chip, sitting
- * in the seek row's band between the elapsed time and the duration. It is always there, because a
- * timer that is not armed has no state to show and would otherwise have no way in from the player;
- * the words say what the press opens, and the colour and the words together say whether it is armed.
- * Options has no entry for it, so the screen has one timer, not two.
- */
-@Composable
-internal fun NowPlayingSleepTimer(sleepTimer: StateFlow<SleepTimerState>, onOpenSleepTimer: () -> Unit) {
-    val timer by sleepTimer.collectAsStateWithLifecycle()
-    val armed = timer.active
-    val tint = if (armed) SidekitTheme.colors.successA1 else SidekitTheme.colors.surfaceA6
-    Row(
-        Modifier
-            .heightIn(min = 48.dp)
-            .clip(SidekitTheme.shapes.control)
-            .clickable(
-                onClickLabel = "Open sleep timer",
-                role = Role.Button,
-                onClick = onOpenSleepTimer
-            )
-            // The description spells the state out for someone who cannot see the colour; it sits
-            // inside the clickable's node, which merges it with the press and the row's text.
-            .semantics { contentDescription = timer.statusDescription() }
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        SidekitIconImage(SidekitIcon.Bedtime, size = 24.dp, tint = tint)
-        SidekitText(timer.rowText(), style = SidekitTheme.typography.small, color = tint)
     }
 }

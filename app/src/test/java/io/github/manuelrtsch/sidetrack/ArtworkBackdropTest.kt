@@ -77,13 +77,14 @@ class ArtworkBackdropTest {
         val chrome = ChromeState()
         showNowPlaying(chrome)
 
+        // The timer is a control in the screen's bar, beside Back and Save, not an Options entry.
+        compose.onNodeWithContentDescription("Sleep timer, not set").assertExists()
+
         compose.runOnIdle { chrome.toggleOptions() }
         compose.waitForIdle()
 
         compose.onNodeWithText("Open queue").assertExists()
         compose.onNodeWithText("Song radio").assertExists()
-        // The timer is the screen's own row, not a third square.
-        compose.onNodeWithContentDescription("Sleep timer, not set").assertExists()
         // The backdrop toggle lives in Settings.
         compose.onNodeWithText("Backdrop off").assertDoesNotExist()
     }

@@ -3,6 +3,8 @@ package io.github.manuelrtsch.sidetrack
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
+import io.github.manuelrtsch.sidetrack.playback.statusDescription
 
 /**
  * The bar while a replaced queue can still be taken back. It is the offer's usual shape: the
@@ -75,9 +77,8 @@ fun sidetrackBar(
  * shape or colour from one screen to the next. The rules live in `docs/menus.md`.
  *
  * - Shape: a destination is a wide labelled button, so pressing Options never asks the user to read
- *   a row of icons. No option in the app is a square: the sleep timer, the last one, is the row it
- *   already had on Now Playing. A stateful control is not an option: [toggleAction] puts it beside
- *   Back.
+ *   a row of icons. No option in the app is a square. A stateful control is not an option either:
+ *   [toggleAction] and [sleepTimerButton] put those beside Back.
  * - Colour: [ActionTone.Primary] for every option, wherever it leads; [ActionTone.Secondary] marks a
  *   toggle that is on; [ActionTone.Destructive] destroys something. Grey is left to the close
  *   square and to notices, which are not choices.
@@ -165,6 +166,21 @@ fun sleepTimerOption(active: Boolean, onClick: () -> Unit) = SideAction(
     icon = SidekitIcon.Bedtime,
     tone = if (active) ActionTone.Secondary else ActionTone.Primary,
     onClick = onClick
+)
+
+/**
+ * Now Playing's sleep timer: a control beside Back, not an entry in Options. Its words cannot live in
+ * the bar — a square has none — so the description carries the sentence the old row used to print
+ * ("Sleep timer, pauses in 23 minutes") and the tint carries on or off, the same pair Save and Shuffle
+ * use. The countdown itself is on the timer screen and on Home's overline; the player only has to say
+ * that one is running.
+ */
+fun sleepTimerButton(timer: SleepTimerState, onClick: () -> Unit) = SideAction.square(
+    key = "sleepTimer",
+    icon = SidekitIcon.Bedtime,
+    contentDescription = timer.statusDescription(),
+    onClick = onClick,
+    tone = if (timer.active) ActionTone.Secondary else ActionTone.Primary
 )
 
 /**

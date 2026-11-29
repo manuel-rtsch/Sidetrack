@@ -14,8 +14,7 @@ internal fun NowPlayingUnderTest(
     state: SidetrackUiState,
     timer: SleepTimerState = SleepTimerState.Off,
     onAlbum: () -> Unit = {},
-    onSleepTimer: () -> Unit = {},
-    onSeek: (Long) -> Unit = {}
+    onSleepTimer: () -> Unit = {}
 ) {
     val position = remember { MutableStateFlow(68_000L) }
     val sleepTimer = remember(timer) { MutableStateFlow(timer) }
@@ -29,7 +28,7 @@ internal fun NowPlayingUnderTest(
         onPlayPause = {},
         onPrevious = {},
         onNext = {},
-        onSeek = onSeek,
+        onSeek = {},
         onSkipBack = {},
         onSkipForward = {},
         onShuffle = {},
