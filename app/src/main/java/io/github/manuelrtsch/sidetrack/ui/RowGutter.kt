@@ -7,10 +7,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,9 +42,9 @@ private val SWIPE_REVEAL_THRESHOLD = 36.dp
  *
  * Two reveals behave differently on purpose:
  * - Focus waits for the settle, so scrubbing Up/Down does not flash buttons on every row it passes,
- *   and the squares stay while the focus is on the row or inside its own gutter.
+ *   and the square stays while the focus is on the row or inside its own gutter.
  * - A left swipe reveals immediately, since a touch screen has no focus border to wait for, and the
- *   squares stay until dismissed. The queue uses the same swipe, so no second gesture is needed.
+ *   square stays until dismissed. The queue uses the same swipe, so no second gesture is needed.
  */
 @Stable
 open class RowGutterState {
@@ -64,7 +61,7 @@ open class RowGutterState {
         internal set
 
     /**
-     * True while [key]'s squares should be showing. A swipe reveal is exclusive: swiping one row
+     * True while [key]'s square should be showing. A swipe reveal is exclusive: swiping one row
      * while the focus sits on another would otherwise open two gutters.
      */
     fun isOpen(key: Any): Boolean {
@@ -84,7 +81,7 @@ open class RowGutterState {
 
     /**
      * A left swipe on [key]. Deliberately not debounced: crossing the reveal threshold was a
-     * deliberate act, and the squares are the only feedback it gets.
+     * deliberate act, and the square is the only feedback it gets.
      */
     fun reveal(key: Any) {
         // Drop whatever the focus had open: a pending settle would otherwise open the focused row's
@@ -109,20 +106,23 @@ fun rememberRowGutterState(): RowGutterState {
 
 /**
  * The shared row shell for a focus/swipe gutter. It owns the slide animation, the swipe reveal and
- * the tap-to-dismiss overlay; callers provide the row content and the squares.
+ * the tap-to-dismiss overlay; callers provide the row content and its one gutter square.
+ *
+ * A row has exactly one gutter square. The slot is a single composable rather than a list or a
+ * count so a second one cannot be added by accident: the gutter is a shortcut into the row's
+ * actions, and everything past that first press belongs in the contextual bar.
  */
 @Composable
 fun GutterRow(
     key: Any,
     state: RowGutterState,
-    squares: Int,
     modifier: Modifier = Modifier,
     content: @Composable (gutterVisible: Boolean) -> Unit,
-    actions: @Composable () -> Unit
+    square: @Composable () -> Unit
 ) {
-    val square = rememberMediaRowMetrics().height
+    val squareSize = rememberMediaRowMetrics().height
     val open = state.isOpen(key)
-    val targetGutter = if (open) square * squares + GutterGap * (squares - 1) else 0.dp
+    val targetGutter = if (open) squareSize else 0.dp
     val gutter by animateDpAsState(targetGutter, tween(GUTTER_ANIM_MS), label = "rowGutter")
     val gutterAlpha by animateFloatAsState(
         if (targetGutter > 0.dp) 1f else 0f,
@@ -133,7 +133,7 @@ fun GutterRow(
     val gutterPx = with(density) { gutter.toPx() }
     val view = LocalView.current
     var rowHeightPx by remember { mutableStateOf(0) }
-    val rowHeight = if (rowHeightPx > 0) with(density) { rowHeightPx.toDp() } else square
+    val rowHeight = if (rowHeightPx > 0) with(density) { rowHeightPx.toDp() } else squareSize
     Box(modifier) {
         Box(
             Modifier
@@ -170,17 +170,14 @@ fun GutterRow(
                         translationX = (1f - gutterAlpha) * GUTTER_SLIDE.toPx()
                     }
             ) {
-                Row(
-                    Modifier.fillMaxHeight(),
-                    horizontalArrangement = Arrangement.spacedBy(GutterGap)
-                ) { actions() }
+                square()
             }
         }
     }
 }
 
 /**
- * Keeps the gutter open while the keypad is inside one of its squares. The first "not focused"
+ * Keeps the gutter open while the keypad is inside its square. The first "not focused"
  * event a freshly attached square reports must not be mistaken for the row losing focus.
  */
 @Composable

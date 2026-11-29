@@ -57,7 +57,6 @@ fun ArtistGutterRow(
     GutterRow(
         key,
         focus,
-        squares = 1,
         modifier = modifier,
         content = { gutterVisible ->
             LibraryRow(
@@ -209,7 +208,6 @@ private fun LibraryCollectionGutterRow(
     GutterRow(
         key,
         focus,
-        squares = 1,
         modifier = modifier,
         content = { gutterVisible ->
             LibraryRow(
@@ -257,7 +255,7 @@ fun HistoryRow(
     val rowFocus = remember { FocusRequester() }
     RegisterRowFocus(bar.rows, key, rowFocus)
     CloseRowActionsWhenDisposed(selected, bar)
-    GutterRow(key, focus, squares = 1, modifier = modifier, content = { gutterVisible ->
+    GutterRow(key, focus, modifier = modifier, content = { gutterVisible ->
         MediaRow(
             item,
             gutterRowModifier(key, selected, focus, rowFocus, focusRequester),

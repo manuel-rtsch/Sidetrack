@@ -28,10 +28,7 @@ const val GUTTER_DELAY_MS = 250L
 /** How long the gutter takes to open or close. */
 const val GUTTER_ANIM_MS = 160
 
-/** Gap between two gutter squares. */
-val GutterGap = 3.dp
-
-/** How far the gutter squares slide in from the right as they appear. */
+/** How far the gutter square slides in from the right as it appears. */
 val GUTTER_SLIDE = 12.dp
 
 /**

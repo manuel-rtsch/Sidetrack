@@ -283,7 +283,7 @@ private fun EpisodeRow(
     val selected = bar.selection?.key == key
     val rowFocus = remember { FocusRequester() }
     CloseRowActionsWhenDisposed(selected, bar)
-    GutterRow(key, focus, squares = 1, modifier = modifier, content = {
+    GutterRow(key, focus, modifier = modifier, content = {
         // Free-height card rather than SidekitTile: a podcast row needs the title, its identity,
         // full-width notes and a progress line, which cannot fit the fixed single-item height.
         Box(

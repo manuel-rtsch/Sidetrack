@@ -129,7 +129,7 @@ fun TrackRow(
     val rowFocus = remember { FocusRequester() }
     RegisterRowFocus(rows.bar.rows, key, rowFocus)
     CloseRowActionsWhenDisposed(selected, rows.bar)
-    GutterRow(key, rows.focus, squares = 1, modifier = modifier, content = { gutterVisible ->
+    GutterRow(key, rows.focus, modifier = modifier, content = { gutterVisible ->
         MediaRow(
             track,
             gutterRowModifier(key, selected, rows.focus, rowFocus, focusRequester, bodyModifier),
@@ -216,7 +216,7 @@ fun GutterMediaRow(
     onAddToQueue: (MediaItem) -> Unit,
     onClick: () -> Unit
 ) {
-    GutterRow(key, focus, squares = 1, modifier = modifier, content = { gutterVisible ->
+    GutterRow(key, focus, modifier = modifier, content = { gutterVisible ->
         MediaRow(
             item,
             Modifier

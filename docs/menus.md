@@ -5,7 +5,9 @@ through `SidekitScaffold(options = …)`; Sidekit's `ChromeState` swaps the acti
 when the user presses the keypad's Options key (or holds it to focus the bar). There are no
 Material menus, dropdowns or sheets in the app.
 
-Row gutters publish `RowAction`s into the same action bar.
+Row gutters publish `RowAction`s into the same action bar. A row has **one** gutter square and
+never two: the square either is the row's one action or opens the bar, and the bar is where a
+second action belongs.
 
 ## Rules
 
