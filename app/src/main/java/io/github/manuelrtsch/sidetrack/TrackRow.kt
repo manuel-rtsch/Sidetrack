@@ -9,7 +9,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
-import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
@@ -33,16 +32,15 @@ class TrackRows(
     val focus: TrackRowFocusState,
     val bar: RowActionBarState,
     val savedIds: Set<String>,
-    val onSave: (Track) -> Unit,
     val onEnsureSaved: (Track) -> Unit,
     val onAddToQueue: (Track) -> Unit,
+    /** Opens the Save-to page; null hides the Membership slot on rows where it has no target. */
+    val onSaveTo: ((Track) -> Unit)? = null,
     /**
-     * Offered on pages whose row tap plays in collection context (album, playlist, radio): plays
-     * this track now and hands the tail back to what was playing. Null hides the row action.
+     * Unsave, offered by the Liked Songs list: every row there is already liked, so its Membership
+     * verb is the way out and the bar offers the track back afterwards. Null elsewhere.
      */
-    val onPlayFirst: ((Track) -> Unit)? = null,
-    /** Offered where the account may add to Liked Songs or a playlist; null hides the row action. */
-    val onAddTo: ((Track) -> Unit)? = null,
+    val onUnsave: ((Track) -> Unit)? = null,
     /** Offered on a playlist page; the index is the entry the user acted on. */
     val onRemoveFromPlaylist: ((Track, Int) -> Unit)? = null,
     /**
@@ -58,11 +56,10 @@ class TrackRows(
 @Composable
 fun rememberTrackRows(
     saved: SavedUiState,
-    onSave: (Track) -> Unit,
     onEnsureSaved: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
-    onPlayFirst: ((Track) -> Unit)? = null,
-    onAddTo: ((Track) -> Unit)? = null,
+    onSaveTo: ((Track) -> Unit)? = null,
+    onUnsave: ((Track) -> Unit)? = null,
     onRemoveFromPlaylist: ((Track, Int) -> Unit)? = null,
     neighbourKey: ((Int) -> Any?)? = null
 ): TrackRows {
@@ -77,11 +74,10 @@ fun rememberTrackRows(
         focus,
         bar,
         saved.savedTrackIds,
-        onSave,
         onEnsureSaved,
         onAddToQueue,
-        onPlayFirst,
-        onAddTo,
+        onSaveTo,
+        onUnsave,
         onRemoveFromPlaylist,
         neighbourKey
     ) {
@@ -89,11 +85,10 @@ fun rememberTrackRows(
             focus,
             bar,
             saved.savedTrackIds,
-            onSave,
             onEnsureSaved,
             onAddToQueue,
-            onPlayFirst,
-            onAddTo,
+            onSaveTo,
+            onUnsave,
             onRemoveFromPlaylist,
             neighbourKey
         )
@@ -101,10 +96,13 @@ fun rememberTrackRows(
 }
 
 /**
- * A track row with one gutter trigger. The trigger opens the contextual bar with Add to queue.
+ * A track row with one gutter trigger. The trigger opens the contextual bar with the row's two
+ * verbs: Membership first (Save to, which opens the page that holds Liked Songs and the playlists),
+ * then the list's own Local action (Queue, or Remove from this playlist).
  *
- * Save/Unsave is deliberately page-only: it is a membership toggle with a destructive direction,
- * and Now Playing already owns it. Artist and album pages are destinations for the same reason.
+ * The tap is the Direct action and needs no bar entry: on an album, playlist or artist page it
+ * plays that one track now and keeps the queue behind it. The page's own Play tile is the anchor
+ * that starts the collection and replaces the queue, so a row tap never has to be offered back.
  */
 @Composable
 fun TrackRow(
@@ -155,13 +153,37 @@ fun TrackRow(
             modifier = squareFocus,
             onClick = {
                 rows.focus.touchDismissed(key)
-                val addTo = rows.onAddTo
+                // The Save-to page's Liked target needs the track's current state, and the gutter
+                // opening is the moment the user is about to care about membership.
+                rows.onEnsureSaved(track)
+                val owned = rows.onRemoveFromPlaylist != null && entryIndex != null
                 val removeFromPlaylist = rows.onRemoveFromPlaylist
+                val unsave = rows.onUnsave
                 val actions = rowActions(
-                    rows.onPlayFirst?.let { play -> playRowAction(track.title) { play(track) } },
-                    addToQueueRowAction(track.title) { rows.onAddToQueue(track) },
-                    addTo?.let { add -> addToRowAction(track.title) { add(track) } },
-                    if (removeFromPlaylist != null && entryIndex != null) {
+                    when {
+                        // Liked Songs is the membership target already, so its rows can only write
+                        // membership one way: out. Save to would list the same target one page on.
+                        unsave != null -> unsaveFromLikedRowAction(track.title) {
+                            unsave(track)
+                            // The row leaves the list, so the bar has to hold the record; it puts
+                            // the track back through the same ensure-saved path Save to uses.
+                            rows.bar.showRestore(
+                                PendingRestore(
+                                    label = "Restore track",
+                                    description = "Restore ${track.title} to Liked Songs",
+                                    onClick = { rows.onEnsureSaved(track) },
+                                    returnKey = key
+                                )
+                            )
+                        }
+
+                        // The playlist is the target already, so there is no Membership slot: the
+                        // list's own two verbs are the queue and the page's removal.
+                        owned -> addToQueueRowAction(track.title) { rows.onAddToQueue(track) }
+
+                        else -> rows.onSaveTo?.let { save -> saveToRowAction(track.title, saved = rows.saved(track)) { save(track) } }
+                    },
+                    if (owned) {
                         removeFromPlaylistRowAction(track.title) {
                             // Removal is destructive and cannot be undone at its old position, so
                             // the bar asks once more before writing.
@@ -181,7 +203,7 @@ fun TrackRow(
                             )
                         }
                     } else {
-                        null
+                        addToQueueRowAction(track.title) { rows.onAddToQueue(track) }
                     }
                 )
                 rows.bar.show(
@@ -198,14 +220,17 @@ fun TrackRow(
 }
 
 /**
- * A non-track media row with one context action: Add to queue. Episodes have no saved-track
- * endpoint, so Save stays track-only; their show is reached from Now Playing.
+ * A non-track media row (an episode inside a playlist). Its one gutter trigger follows the same
+ * `•••` pattern as every other row: Notes first - the one Direct action the vocabulary allows
+ * beside the tap - then Queue. Episodes have no saved-track endpoint, so Save stays
+ * track-only, and their show is reached from Now Playing.
  */
 @Composable
 fun GutterMediaRow(
     key: Any,
     item: MediaItem,
     focus: RowGutterState,
+    bar: RowActionBarState,
     modifier: Modifier = Modifier,
     index: Int? = null,
     showArt: Boolean = true,
@@ -214,8 +239,13 @@ fun GutterMediaRow(
     audio: RowAudio? = null,
     focusRequester: FocusRequester? = null,
     onAddToQueue: (MediaItem) -> Unit,
+    /** Opens this item's notes; null when the page has no notes route for it. */
+    onNotes: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
+    val selected = bar.selection?.key == key
+    val rowFocus = remember { FocusRequester() }
+    CloseRowActionsWhenDisposed(selected, bar)
     GutterRow(key, focus, modifier = modifier, content = { gutterVisible ->
         MediaRow(
             item,
@@ -235,16 +265,16 @@ fun GutterMediaRow(
             }
         )
     }) {
-        val squareFocus = Modifier.gutterSquareFocus(key, focus)
-        RowActionSquare(
-            color = SidekitTheme.colors.successA1,
-            icon = SidekitIcon.PlaylistAdd,
-            label = "Add ${item.title} to queue",
-            modifier = squareFocus,
-            onClick = {
-                focus.touchDismissed(key)
-                onAddToQueue(item)
-            }
+        GutterMeatball(
+            key,
+            item.title,
+            focus,
+            bar,
+            rowFocus,
+            rowActions(
+                onNotes?.let { notes -> episodeNotesRowAction(item.title, notes) },
+                addToQueueRowAction(item.title) { onAddToQueue(item) }
+            )
         )
     }
 }

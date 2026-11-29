@@ -32,7 +32,6 @@ class SearchLoadingTest {
                     onAlbum = {},
                     onPlaylist = {},
                     onShow = {},
-                    onSaveTrack = {},
                     onEnsureSavedTrack = {},
                     onLoadMore = {},
                     onRetry = {},

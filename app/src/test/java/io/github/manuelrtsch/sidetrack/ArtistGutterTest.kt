@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hrln.interactive.sidekit.design.action.ActionTone
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -11,7 +12,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The library's artist rows carry the same grey meatball gutter as every other row. Pressing it
- * publishes Artist radio only; Follow/Unfollow stays on the artist page.
+ * publishes Follow/Unfollow, the row's one Membership action. Artist radio moved to the artist
+ * page's Options, so the bar never needs a second slot.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -23,11 +25,21 @@ class ArtistGutterTest : GutterTestBase() {
     override var key: String = artist.key.encode()
 
     private fun showRow(
-        canRadio: Boolean = true,
-        onRadio: () -> Unit = {},
+        canFollow: Boolean = true,
+        followed: Boolean = false,
+        onFollow: () -> Unit = {},
         onOpen: () -> Unit = {}
     ) = showGutterRow { gutter, bar ->
-        ArtistGutterRow(key, artist, gutter, bar, canRadio = canRadio, onRadio = onRadio, onClick = onOpen)
+        ArtistGutterRow(
+            key,
+            artist,
+            gutter,
+            bar,
+            canFollow = canFollow,
+            followed = followed,
+            onFollow = onFollow,
+            onClick = onOpen
+        )
     }
 
     @Test
@@ -40,35 +52,48 @@ class ArtistGutterTest : GutterTestBase() {
     }
 
     @Test
-    fun optionsOfferRadioOnly() {
+    fun optionsOfferFollowOnly() {
         showRow()
         openGutter()
         compose.onNodeWithContentDescription(actions).performClick()
         compose.runOnIdle {
             assertEquals(
-                listOf("Artist radio for ${artist.name}"),
+                listOf("Follow ${artist.name}"),
                 barState().selection?.actions?.map { it.contentDescription }
             )
         }
     }
 
     @Test
-    fun radioStartsWithoutOpeningTheArtist() {
-        var radios = 0
+    fun followTogglesWithoutOpeningTheArtist() {
+        var follows = 0
         var opens = 0
-        showRow(onRadio = { radios++ }, onOpen = { opens++ })
+        showRow(onFollow = { follows++ }, onOpen = { opens++ })
         openGutter()
         compose.onNodeWithContentDescription(actions).performClick()
         compose.runOnIdle {
-            barState().selection?.actions?.first { it.key == "artistRadio" }?.onClick?.invoke()
+            barState().selection?.actions?.first { it.key == "follow" }?.onClick?.invoke()
         }
-        assertEquals(1, radios)
+        assertEquals(1, follows)
         assertEquals(0, opens)
     }
 
     @Test
-    fun noGutterWhenTheServiceHasNoRadio() {
-        showRow(canRadio = false)
+    fun aFollowedArtistOffersUnfollowInGreen() {
+        showRow(followed = true)
+        openGutter()
+        compose.onNodeWithContentDescription(actions).performClick()
+        compose.runOnIdle {
+            val action = barState().selection?.actions?.single()
+            assertEquals("Unfollow ${artist.name}", action?.contentDescription)
+            assertEquals("Unfollow", action?.label)
+            assertEquals(ActionTone.Secondary, action?.tone)
+        }
+    }
+
+    @Test
+    fun noGutterWhenTheServiceCannotFollow() {
+        showRow(canFollow = false)
         openGutter()
         compose.onNodeWithContentDescription(actions).assertDoesNotExist()
     }

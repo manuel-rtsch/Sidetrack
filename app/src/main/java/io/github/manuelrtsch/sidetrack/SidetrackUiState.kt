@@ -71,7 +71,7 @@ data class SidetrackUiState(
     /** The item that just started, shown briefly in the action bar as a now-playing confirmation. */
     val nowPlayingNotice: MediaItem? = null,
     /**
-     * A collection tap just replaced the queue, and the bar is offering it back for a few seconds.
+     * A page's Play tile just replaced the queue, and the bar is offering it back for a few seconds.
      * The queue itself lives in the playback driver; this is only the offer's deadline.
      */
     val queueReplaced: Boolean = false,

@@ -75,26 +75,33 @@ unconfirmed; Plex offers them for every non-smart playlist. Spotify's delete is 
 ### Playlist item edits
 
 `PlaylistActions` is computed for every playlist row and page. The row bar stays inside the
-shared option budget: two labelled actions, never a third square.
+shared budget: at most two labelled actions, Membership then Local, never an icon-only square and
+never a third entry. An action that does not fit moves to the page or the list's Options.
 
 - **Create** — *New playlist* in Library → Playlists opens a form with a name and up to ten
   recently played tracks as an optional seed. Nothing is selected until tapped. On success the
   new playlist opens, empty or seeded in the order shown. A refused or failed create stays on the
   form and reports the service message; it never fails silently. Gated by
   `supportsPlaylistCreate`.
-- **Add** — a track row outside a playlist offers `Play | Add to queue | Add to`. The picker
-  has a two-tile header (the track's cover and a Liked Songs toggle) above only the playlists
-  whose `canAddItems` is true. The Liked Songs tile toggles both ways, so a saved track can be
-  unliked here, then reports that it is liked with a filled green tile. Adding appends and the
-  writer reports the index the service placed the row at; the bar says "Added track to playlist"
-  and offers no Undo, because the add is a creation and Undo is reserved for destructive edits.
-  The row shows a check for the rest of the visit, and pressing it again removes the occurrence
-  the add placed there. Membership outside this visit would need a request per playlist, so it is
-  not claimed. Episodes are excluded because playlists are track-only.
-- **Remove** — a track row inside a playlist offers `Play | Add to queue | Remove from playlist` when
-  `canRemoveItems` is true. Removal cannot restore the original slot, so it uses a two-step
-  `Cancel | Remove` confirmation rather than Undo. The row page drops the confirmed occurrence
-  and keeps the paging offset aligned.
+- **Save to** — a track row outside a playlist offers `Save to | Queue`. `Save to` opens
+  the Save-to page: a two-tile header (the track's cover and a Liked Songs toggle) above only the
+  playlists whose `canAddItems` is true. The Liked Songs tile toggles both ways, so a saved track
+  can be unliked here, then reports that it is liked with a filled green tile; the bar offers the
+  unliked track back as `Restore track`. The Liked Songs list itself offers `Unsave | Queue` per
+  row instead of `Save to`, with the same restore offer. Liked is a real target on every shipped provider because
+  every `MediaLibraryWriter` implements `setSaved`; a provider without a like write would have to
+  drop the tile rather than fake it. Adding appends and the writer reports the index the service
+  placed the row at; the bar says "Added track to playlist" and offers no Undo, because the add is
+  a creation and Undo is reserved for destructive edits. The row shows a check for the rest of the
+  visit, and pressing it again removes the occurrence the add placed there. Membership outside this
+  visit would need a request per playlist, so it is not claimed. Episodes are excluded because
+  playlists are track-only.
+- **Remove** — a track row inside a playlist offers `Queue | Remove from playlist` when
+  `canRemoveItems` is true: the playlist is already the membership target, so there is no
+  Membership slot, and Remove is the collection's own Local verb, sorted last as the destructive
+  entry. Removal cannot restore the
+  original slot, so it uses a two-step `Cancel | Remove` confirmation rather than Undo. The row
+  page drops the confirmed occurrence and keeps the paging offset aligned.
 - **Rename** — a playlist page's Options menu offers *Rename* when `canRename` is true. The page
   title becomes a field; Enter / the keypad's Done key commits.
 - **Delete** — the same menu offers *Delete* in the destructive red when `canDelete` is true.

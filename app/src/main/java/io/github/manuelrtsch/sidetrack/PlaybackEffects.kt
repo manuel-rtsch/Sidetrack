@@ -142,7 +142,7 @@ internal class PlaybackEffects(
     }
 
     /**
-     * Offers the queue a collection tap just replaced for a few seconds. The timer lives here
+     * Offers the queue the last page Play replaced for a few seconds. The timer lives here
      * because the bar is not rendered on every screen, so the offer expires even while the user is
      * elsewhere; [onExpire] drops the offered queue so a stale snapshot cannot be restored.
      */

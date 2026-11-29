@@ -101,7 +101,7 @@ fun ShowScreen(
     // Show notes already have their own terminal row below the header. Keeping a second text
     // entry in the options menu made this the only screen with three item options.
     val options = sidetrackOptions(
-        collection.items.firstOrNull()?.let { addToQueueOption("Add latest to queue", onAddLatestToQueue) },
+        collection.items.firstOrNull()?.let { addToQueueOption("Queue latest", onAddLatestToQueue) },
         onNowPlaying = onNowPlaying
     )
     SidekitScaffold(
@@ -369,8 +369,10 @@ private fun EpisodeRow(
             bar,
             rowFocus,
             rowActions(
-                addToQueueRowAction(episode.title) { onAddToQueue(episode) },
-                if (notes.isNotBlank()) episodeNotesRowAction(episode.title, onNotes) else null
+                // Notes is the one Direct action the row bar may carry beside the tap; it leads,
+                // because the queue is the list's verb and comes second.
+                if (notes.isNotBlank()) episodeNotesRowAction(episode.title, onNotes) else null,
+                addToQueueRowAction(episode.title) { onAddToQueue(episode) }
             )
         )
     }

@@ -415,7 +415,6 @@ fun SearchResultsScreen(
     onAlbum: (Album) -> Unit,
     onPlaylist: (Playlist) -> Unit,
     onShow: (Show) -> Unit,
-    onSaveTrack: (Track) -> Unit,
     onEnsureSavedTrack: (Track) -> Unit,
     onLoadMore: (SearchScope) -> Unit,
     onRetry: () -> Unit,
@@ -423,10 +422,11 @@ fun SearchResultsScreen(
     onNowPlaying: () -> Unit,
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
-    onAddTo: ((Track) -> Unit)? = null,
+    onSaveTo: ((Track) -> Unit)? = null,
     /** Offered where the service can build a station from an artist; null hides the row gutter. */
-    canRadio: Boolean = true,
-    onArtistRadio: (Artist) -> Unit = {},
+    canFollow: Boolean = true,
+    onSaveCollection: (LibraryEntry) -> Unit = {},
+    onFollow: (Artist) -> Unit = {},
     onQueueAlbum: (Album) -> Unit = {},
     onQueuePlaylist: (Playlist) -> Unit = {},
     onAddLatestShowToQueue: (Show) -> Unit = {},
@@ -437,10 +437,9 @@ fun SearchResultsScreen(
     val results = search.searchResults
     val rows = rememberTrackRows(
         saved,
-        onSaveTrack,
         onEnsureSavedTrack,
         onAddToQueue,
-        onAddTo = onAddTo
+        onSaveTo = onSaveTo
     )
     // The category the page opens on is one it can actually show: starting on a scope the user has
     // switched off made the first frame an empty list the viewport corrected a frame later.
@@ -589,8 +588,10 @@ fun SearchResultsScreen(
                         // Search is about finding a result; the duration is not part of that
                         // decision and costs the title a large part of the row.
                         showDuration = false,
-                        canRadio = canRadio,
-                        onArtistRadio = onArtistRadio,
+                        saved = saved,
+                        onSaveCollection = onSaveCollection,
+                        canFollow = canFollow,
+                        onFollow = onFollow,
                         onQueueAlbum = onQueueAlbum,
                         onQueuePlaylist = onQueuePlaylist,
                         onAddLatestShowToQueue = onAddLatestShowToQueue,

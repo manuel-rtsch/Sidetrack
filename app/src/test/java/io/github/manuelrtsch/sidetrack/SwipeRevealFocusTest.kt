@@ -43,9 +43,11 @@ class SwipeRevealFocusTest {
                     key = "row",
                     group = group,
                     modifier = Modifier.width(320.dp),
+                    // A synthetic action: this test checks focus movement inside a Sidekit
+                    // component, so it must not borrow the app's labels or glyph vocabulary.
                     action = SwipeAction(
-                        label = "Add to queue",
-                        icon = SidekitIcon.PlaylistAdd,
+                        label = "Action",
+                        icon = SidekitIcon.Favorite,
                         color = SidekitTheme.colors.successA1,
                         onClick = {}
                     )
@@ -67,11 +69,11 @@ class SwipeRevealFocusTest {
         // The action is revealed after the focus-settle delay.
         compose.mainClock.advanceTimeBy(400)
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Add to queue").assertExists()
+        compose.onNodeWithContentDescription("Action").assertExists()
 
         compose.onNodeWithTag("row").performKeyInput { pressKey(Key.DirectionRight) }
         compose.waitForIdle()
 
-        compose.onNodeWithContentDescription("Add to queue").assertIsFocused()
+        compose.onNodeWithContentDescription("Action").assertIsFocused()
     }
 }

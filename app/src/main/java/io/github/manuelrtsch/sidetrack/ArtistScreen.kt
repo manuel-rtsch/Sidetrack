@@ -30,7 +30,6 @@ fun ArtistScreen(
     onTrack: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
     onAlbum: (Album) -> Unit,
-    onSaveTrack: (Track) -> Unit,
     onEnsureSavedTrack: (Track) -> Unit,
     onFollow: () -> Unit,
     onRadio: () -> Unit,
@@ -47,7 +46,7 @@ fun ArtistScreen(
     onDismissNowPlaying: () -> Unit,
     canFollow: Boolean = true,
     canRadio: Boolean = true,
-    onAddTo: ((Track) -> Unit)? = null,
+    onSaveTo: ((Track) -> Unit)? = null,
     /** Opens the artist's "All songs" page; null leaves the link off, on services without one. */
     onAllSongs: (() -> Unit)? = null,
     onUndoQueueReplace: () -> Unit = {}
@@ -56,10 +55,9 @@ fun ArtistScreen(
     val (rows, actions) = artistPageChrome(
         saved,
         onBack,
-        onSaveTrack,
         onEnsureSavedTrack,
         onAddToQueue,
-        onAddTo,
+        onSaveTo,
         chrome,
         onDismissNotice,
         onNowPlaying,

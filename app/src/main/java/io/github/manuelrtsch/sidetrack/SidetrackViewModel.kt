@@ -341,7 +341,7 @@ class SidetrackViewModel(
     /** Dismisses the transient now-playing confirmation and returns the normal action bar. */
     fun dismissNowPlayingNotice() = effects.dismissNowPlayingNotice()
 
-    /** Puts back the queue the last collection tap replaced, and resumes what was playing. */
+    /** Puts back the queue the last page Play replaced, and resumes what was playing. */
     fun undoQueueReplace() = driver.undoQueueReplaced()
 
     /** Withdraws the queue-replaced offer without restoring anything: Back and the close square. */
@@ -417,6 +417,8 @@ class SidetrackViewModel(
     fun toggleSaved(track: Track) = saves.toggleSaved(track)
 
     fun toggleSaved(collection: Collection) = saves.toggleSaved(collection)
+
+    fun toggleSaved(entry: LibraryEntry) = saves.toggleSaved(entry)
 
     fun savedCollection(collection: Collection): Boolean = saves.savedCollection(collection)
 

@@ -119,7 +119,8 @@ internal fun NavGraphBuilder.playbackGraph(
                 playback,
                 chrome,
                 onPlay = { vm.playRadio(0) },
-                onItem = { vm.playRadio(it) },
+                // A station row plays that one track now and keeps the queue, like any list row.
+                onItem = { index -> radio.items.getOrNull(index)?.let(vm::playFirst) },
                 onArtwork = { nav.openNowPlaying(vm) },
                 // Back returns to Now Playing and the artwork opens it: Options does not need a
                 // third way to the same screen.
@@ -160,7 +161,7 @@ internal fun NavGraphBuilder.playbackGraph(
                     route.playback,
                     route.chrome,
                     onPlay = { vm.playArtistRadio(0) },
-                    onItem = { vm.playArtistRadio(it) },
+                    onItem = { index -> radio.items.getOrNull(index)?.let(vm::playFirst) },
                     onArtwork = { nav.navigate(artworkRoute(artist.artRes, artist.artUrl, artist.name)) }
                 )
             }
@@ -229,8 +230,6 @@ private fun RadioCollectionScreen(
         onArtist = {},
         onAddToQueue = { vm.queueCollection(radio) },
         onAddItemToQueue = vm::addToQueue,
-        onPlayItem = vm::playFirst,
-        onSaveTrack = { vm.toggleSaved(it) },
         onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
         onNowPlaying = { nav.openNowPlaying(vm) },
         onArtwork = onArtwork,
@@ -241,8 +240,8 @@ private fun RadioCollectionScreen(
         onDismissNowPlaying = vm::dismissNowPlayingNotice,
         showSave = radio.saveable,
         showNowPlayingOption = showNowPlayingOption,
-        onAddTo = if (vm.capabilities.supportsPlaylistEdit) {
-            { track -> nav.openAddTo(track) }
+        onSaveTo = if (vm.capabilities.supportsPlaylistEdit) {
+            { track -> nav.openSaveTo(track) }
         } else {
             null
         }

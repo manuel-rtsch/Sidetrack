@@ -1,5 +1,35 @@
 # TODO
 
+## Save-to page and the two-slot row bar
+
+**Where:** `RowActionBar.kt`, `TrackRow.kt`, `GutterRows.kt`, `SaveToScreen.kt`, `docs/menus.md`,
+`docs/provider-capabilities.md`
+
+The 2-action bar and the Save-to page landed, and the open questions were answered rather than
+given a third slot. One is left, and it is a product decision about collection pages.
+
+- [x] **"Remove from this playlist" is the playlist's Local verb.** `menus.md` now files it under
+  Local with the reason: the playlist is the membership target already, so the remaining verb is
+  the collection's own and `rowActions` sorts it last.
+- [x] **`TrackRows.onSave` is gone.** The dead callback was removed from `TrackRows`,
+  `rememberTrackRows`, `CollectionScreen`, `ArtistPageShared`, `SearchScreen` and their graph
+  lambdas. The Liked list's new `onUnsave` uses `onToggleSavedTrack`, which is a live path.
+- [x] **The Liked Songs list can unsave directly.** Its rows read `Unsave | Queue` and the bar
+  offers `Restore track`, so removal no longer needs the Save-to page. The page keeps its own
+  restore for the Liked tile.
+- [x] **The row tap keeps the queue; the page Play tile is the anchor.** Tracks, episodes and radio
+  rows all call `playFirst`; the Play tile calls `playCollection`/`play` and raises
+  `Restore queue`.
+- [x] **Identifiers say SaveTo.** `SaveToScreen`, `SaveToTiles`, `onSaveTo`, `openSaveTo`,
+  `saveToAction`, route `SAVE_TO`, test and screenshot names.
+- [x] **`SwipeRevealFocusTest` uses a synthetic action.** "Action" with a generic glyph, so a
+  Sidekit component test no longer tracks the app's label or glyph vocabulary.
+- [ ] **Three play gestures on a collection page.** A row tap plays one item with the queue kept,
+  the Play tile starts the page and replaces the queue, and the page Options `Queue` appends the
+  whole page without playing. Decide whether that third gesture is a real need or already covered
+  by tapping a row and then the Play tile; if it goes, the owned-playlist Options bar has room to
+  label Rename and Delete, which are squares today. Settle this before relabelling that bar.
+
 ## Per-track loudness and gapless handoff for the device library
 
 **Where:** `LocalCatalog`, `Media3ServiceRuntime`, `:core` playback

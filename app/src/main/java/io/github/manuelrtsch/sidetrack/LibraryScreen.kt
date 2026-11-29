@@ -46,7 +46,8 @@ fun LibraryScreen(
     onAlbum: (Album) -> Unit,
     onArtist: (Artist) -> Unit,
     onShow: (Show) -> Unit,
-    onSaveTrack: (Track) -> Unit,
+    /** Toggles the track's Liked Songs membership; the Liked list uses it as Unsave. */
+    onToggleSavedTrack: (Track) -> Unit,
     onEnsureSavedTrack: (Track) -> Unit,
     onLoadMore: () -> Unit,
     onNowPlaying: () -> Unit,
@@ -54,22 +55,25 @@ fun LibraryScreen(
     onCreatePlaylist: () -> Unit,
     canCreatePlaylist: Boolean,
     supportedFilters: Set<LibraryFilter> = LibraryFilter.entries.toSet(),
-    onArtistRadio: (Artist) -> Unit = {},
-    canRadio: Boolean = true,
+    onSaveCollection: (LibraryEntry) -> Unit = {},
+    onFollow: (Artist) -> Unit = {},
+    canFollow: Boolean = true,
     onQueueAlbum: (Album) -> Unit = {},
     onQueuePlaylist: (Playlist) -> Unit = {},
     onAddLatestShowToQueue: (Show) -> Unit = {},
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
-    onAddTo: ((Track) -> Unit)? = null,
+    onSaveTo: ((Track) -> Unit)? = null,
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val rows = rememberTrackRows(
         saved,
-        onSaveTrack,
         onEnsureSavedTrack,
         onAddToQueue,
-        onAddTo = onAddTo
+        onSaveTo = onSaveTo,
+        // The Liked list is the one track list whose rows are all members already, so its
+        // Membership verb is the way out rather than Save to.
+        onUnsave = if (library.filter == LibraryFilter.LikedSongs) onToggleSavedTrack else null
     )
     // Artist and album rows own a gutter of their own: follow/radio and save/queue are list
     // verbs here, not destinations. Track rows keep their contextual bar, so the states never mix.
@@ -204,8 +208,10 @@ fun LibraryScreen(
                         } else {
                             moreFocus.requesterFor(index)
                         },
-                        canRadio = canRadio,
-                        onArtistRadio = onArtistRadio,
+                        saved = saved,
+                        onSaveCollection = onSaveCollection,
+                        canFollow = canFollow,
+                        onFollow = onFollow,
                         onQueueAlbum = onQueueAlbum,
                         onQueuePlaylist = onQueuePlaylist,
                         onAddLatestShowToQueue = onAddLatestShowToQueue,

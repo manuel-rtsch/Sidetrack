@@ -16,7 +16,7 @@ import org.robolectric.annotation.GraphicsMode
 /** The Add-to page puts the Liked Songs toggle beside the cover, above the playlists. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class AddToScreenTest {
+class SaveToScreenTest {
     @get:Rule val compose = createComposeRule()
 
     private val track = MockSpotifyDataSource.albums.first().tracks.first()
@@ -35,7 +35,7 @@ class AddToScreenTest {
         compose.setContent {
             SidekitTheme {
                 SidekitCanvas {
-                    AddToScreen(
+                    SaveToScreen(
                         track,
                         playlists,
                         saved,
@@ -59,7 +59,7 @@ class AddToScreenTest {
     fun `the two-tile header sits above the playlist heading`() {
         show()
 
-        compose.onNodeWithText("Add track to…").assertExists()
+        compose.onNodeWithText("Save track to…").assertExists()
         compose.onNodeWithContentDescription("${track.title} artwork").assertExists()
         compose.onNodeWithContentDescription("Add to liked songs").assertExists()
         compose.onNodeWithText("ADD TO PLAYLIST").assertExists()
@@ -87,6 +87,17 @@ class AddToScreenTest {
         compose.waitForIdle()
 
         assertEquals(1, likes)
+    }
+
+    @Test
+    fun `unliking a saved track offers it back`() {
+        show(saved = true)
+
+        compose.onNodeWithContentDescription("Liked").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Restore track").assertExists()
+        compose.onNodeWithContentDescription("Restore ${track.title} to Liked Songs").assertExists()
     }
 
     @Test

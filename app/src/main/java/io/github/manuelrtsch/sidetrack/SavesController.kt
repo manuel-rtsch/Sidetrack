@@ -85,12 +85,26 @@ internal class SavesController(
 
     fun savedCollection(collection: Collection): Boolean = mediaKeys.collection(collection.type, collection.id) in store.value.savedCollectionKeys
 
-    fun toggleSaved(collection: Collection) = toggleSaved(collection.type, collection.id, collection)
+    fun toggleSaved(collection: Collection) = toggleSaved(collection.type, collection.id, libraryItemFor(collection))
 
-    private fun toggleSaved(type: CollectionType, id: String, collection: Collection) {
+    /** The same write for a library row, which holds the entry itself rather than a page's view. */
+    fun toggleSaved(entry: LibraryEntry) {
+        when (entry) {
+            is Album -> toggleSaved(CollectionType.Album, entry.id, entry)
+
+            is Playlist -> toggleSaved(CollectionType.Playlist, entry.id, entry)
+
+            is Show -> toggleSaved(CollectionType.Show, entry.id, entry)
+
+            // Track, Artist and Episode are membership of their own kinds; only the three
+            // collection-shaped rows call this overload.
+            else -> Unit
+        }
+    }
+
+    private fun toggleSaved(type: CollectionType, id: String, addedItem: Any?) {
         val key = mediaKeys.collection(type, id)
         val desired = key !in store.value.savedCollectionKeys
-        val addedItem = libraryItemFor(collection)
         hints.markCollection(key)
         optimistic(
             key = TaskKey.Action(TaskKey.Action.Kind.Save, key),

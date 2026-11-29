@@ -31,8 +31,13 @@ internal fun MediaListRow(
     focusRequester: FocusRequester? = null,
     /** False on screens where the duration is not part of the decision, such as search. */
     showDuration: Boolean = true,
-    canRadio: Boolean,
-    onArtistRadio: (Artist) -> Unit,
+    /** The saved and followed sets, so a collection row can show its membership toggle's state. */
+    saved: SavedUiState,
+    /** Saving an album, playlist or show from its row: the same optimistic write the page tile uses. */
+    onSaveCollection: (LibraryEntry) -> Unit,
+    /** Follow/Unfollow from an artist row; only offered where the service supports it. */
+    canFollow: Boolean,
+    onFollow: (Artist) -> Unit,
     onQueueAlbum: (Album) -> Unit,
     onQueuePlaylist: (Playlist) -> Unit,
     onAddLatestShowToQueue: (Show) -> Unit,
@@ -63,6 +68,8 @@ internal fun MediaListRow(
             bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
+            saved = item.key.encode() in saved.savedCollectionKeys,
+            onSave = { onSaveCollection(item) },
             onAddToQueue = { onQueuePlaylist(item) },
             onClick = { onPlaylist(item) }
         )
@@ -76,6 +83,8 @@ internal fun MediaListRow(
             bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
+            saved = item.key.encode() in saved.savedCollectionKeys,
+            onSave = { onSaveCollection(item) },
             onAddToQueue = { onQueueAlbum(item) },
             onClick = { onAlbum(item) }
         )
@@ -89,8 +98,9 @@ internal fun MediaListRow(
             bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
-            canRadio = canRadio,
-            onRadio = { onArtistRadio(item) },
+            canFollow = canFollow,
+            followed = item.key.encode() in saved.followedArtistIds,
+            onFollow = { onFollow(item) },
             onClick = { onArtist(item) }
         )
 
@@ -103,6 +113,8 @@ internal fun MediaListRow(
             bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
+            saved = item.key.encode() in saved.savedCollectionKeys,
+            onSave = { onSaveCollection(item) },
             onAddLatestToQueue = { onAddLatestShowToQueue(item) },
             onClick = { onShow(item) }
         )

@@ -21,7 +21,7 @@ internal val COLLECTION = "$ROOT/collection/{key}"
 internal val ARTIST = "$ROOT/artist/{key}"
 internal val ARTIST_SONGS = "$ROOT/artist-songs/{key}"
 internal val CREATE_PLAYLIST = "$ROOT/playlist/create"
-internal val ADD_TO = "$ROOT/add/{key}"
+internal val SAVE_TO = "$ROOT/add/{key}"
 internal val SEARCH = SIDE_PLAY_SEARCH
 internal val SEARCH_RESULTS = "$ROOT/search/results"
 internal val SEARCH_SCOPES = "$ROOT/search/scopes"
@@ -69,7 +69,7 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     LIBRARY,
     COLLECTION,
     CREATE_PLAYLIST,
-    ADD_TO,
+    SAVE_TO,
     ARTIST,
     ARTIST_SONGS,
     SEARCH,
@@ -141,7 +141,7 @@ internal val artworkArgs = listOf(
     }
 )
 
-internal fun NavHostController.openAddTo(track: Track) {
+internal fun NavHostController.openSaveTo(track: Track) {
     navigate(addToRoute(SidetrackAddTarget.remember(track)))
 }
 
@@ -149,7 +149,7 @@ internal fun NavHostController.openAddTo(track: Track) {
  * The row action as a screen should receive it: the Add-to picker where the account may change a
  * playlist, and nothing at all where it may not.
  */
-internal fun NavHostController.addToAction(capable: Boolean): ((Track) -> Unit)? = if (capable) { track -> openAddTo(track) } else null
+internal fun NavHostController.saveToAction(capable: Boolean): ((Track) -> Unit)? = if (capable) { track -> openSaveTo(track) } else null
 
 internal fun NavHostController.openNowPlaying(vm: SidetrackViewModel) {
     vm.dismissNowPlayingNotice()

@@ -121,16 +121,16 @@ fun aboutOption(onClick: () -> Unit) = SideAction("about", "About Sidetrack", Si
 fun newPlaylistOption(onClick: () -> Unit) = SideAction("createPlaylist", "New playlist", SidekitIcon.PlaylistAdd, tone = ActionTone.Primary, onClick = onClick)
 
 /**
- * Queue what this page holds. [label] lets a show say "Add latest to queue" for the one episode it
- * holds, without inventing a second entry.
+ * Queue what this page holds. [label] lets a show say "Queue latest" for the one episode it holds,
+ * without inventing a second entry.
  */
-fun addToQueueOption(label: String = "Add to queue", onClick: () -> Unit) = SideAction("addToQueue", label, SidekitIcon.PlaylistAdd, tone = ActionTone.Primary, onClick = onClick)
+fun addToQueueOption(label: String = "Queue", onClick: () -> Unit) = SideAction("addToQueue", label, SidekitIcon.QueueMusic, tone = ActionTone.Primary, onClick = onClick)
 
 fun artistRadioOption(onClick: () -> Unit) = SideAction("artistRadio", "Artist radio", SidekitIcon.Explore, tone = ActionTone.Primary, onClick = onClick)
 
 /**
- * A square on the playlist page, where Add to queue already owns the bar's one label: three labels
- * plus the close square do not fit. [title] moves into the content description a label would carry.
+ * A square on the playlist page, where Queue already owns the bar's one label: three labels plus the
+ * close square did not fit with the old wording. [title] moves into the content description a label would carry.
  */
 fun renamePlaylistOption(title: String, onClick: () -> Unit) = SideAction.square(
     key = "renamePlaylist",

@@ -40,7 +40,6 @@ class CompactRowsTest {
                 CompositionLocalProvider(LocalCompactRows provides compact) {
                     val rows = rememberTrackRows(
                         SavedUiState(),
-                        onSave = {},
                         onEnsureSaved = {},
                         onAddToQueue = {}
                     )

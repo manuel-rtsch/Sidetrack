@@ -33,7 +33,7 @@ class OptionsBuilderTest {
     fun nowPlayingIsKeptOnlyWhereItIsTheFastestWayIn() {
         assertTrue("a browsing screen has no one-tap route", keepsNowPlayingOption())
         assertFalse(
-            "a playlist's rename or delete needs the width beside Add to queue",
+            "a playlist's rename or delete needs the width beside Queue",
             keepsNowPlayingOption(playlistEdit = true)
         )
         assertFalse(
@@ -72,6 +72,13 @@ class OptionsBuilderTest {
             assertTrue("${option.key} needs a label", option.label != null)
             assertTrue("${option.key} needs a glyph", option.icon != null)
         }
+    }
+
+    @Test
+    fun addToQueueWearsTheQueueGlyph() {
+        // PlaylistAdd is reserved for playlist membership, so the queue entry cannot borrow it:
+        // the two sat next to each other on album and radio rows.
+        assertEquals(SidekitIcon.QueueMusic, addToQueueOption {}.icon)
     }
 
     @Test
@@ -150,7 +157,7 @@ class OptionsBuilderTest {
         )
 
         assertEquals(listOf("addToQueue", "renamePlaylist", "deletePlaylist"), options.map { it.key })
-        assertFalse("Add to queue keeps its label", options[0].square)
+        assertFalse("Queue keeps its label", options[0].square)
         assertTrue("Rename is a square", options[1].square)
         assertTrue("Delete is a square", options[2].square)
         assertEquals("Rename Road trip", options[1].contentDescription)
@@ -208,7 +215,7 @@ class OptionsBuilderTest {
 
     @Test
     fun aShowNamesTheEpisodeItQueues() {
-        assertEquals("Add to queue", addToQueueOption {}.label)
-        assertEquals("Add latest to queue", addToQueueOption("Add latest to queue") {}.label)
+        assertEquals("Queue", addToQueueOption {}.label)
+        assertEquals("Queue latest", addToQueueOption("Queue latest") {}.label)
     }
 }

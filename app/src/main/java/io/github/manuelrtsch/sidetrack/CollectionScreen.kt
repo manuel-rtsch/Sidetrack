@@ -56,12 +56,6 @@ fun CollectionScreen(
     onArtist: () -> Unit,
     onAddToQueue: () -> Unit,
     onAddItemToQueue: (MediaItem) -> Unit,
-    /**
-     * Plays one row now and keeps the queue behind it. The row tap plays the collection from that
-     * row instead, so this is the way to hear a single track without discarding Up next.
-     */
-    onPlayItem: ((MediaItem) -> Unit)? = null,
-    onSaveTrack: (Track) -> Unit,
     onEnsureSavedTrack: (Track) -> Unit,
     onNowPlaying: () -> Unit,
     onArtwork: () -> Unit,
@@ -78,7 +72,7 @@ fun CollectionScreen(
      * offer a third way to the same screen.
      */
     showNowPlayingOption: Boolean = true,
-    onAddTo: ((Track) -> Unit)? = null,
+    onSaveTo: ((Track) -> Unit)? = null,
     onRemoveFromPlaylist: ((Track, Int) -> Unit)? = null,
     /** Renames this collection. Null when the service or this playlist does not allow it. */
     onRename: (suspend (String) -> Boolean)? = null,
@@ -87,6 +81,8 @@ fun CollectionScreen(
     /** Deletes after the Undo window is left, so a backgrounded page still finishes the write. */
     onDeleteInBackground: (() -> Unit)? = null,
     onDeleted: () -> Unit = {},
+    /** Opens the notes of an episode inside a playlist; playlists can hold episodes too. */
+    onEpisodeNotes: (Episode) -> Unit = {},
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val colors = SidekitTheme.colors
@@ -136,19 +132,18 @@ fun CollectionScreen(
             onDeleteInBackground?.invoke()
         }
     }
-    // A playlist page replaces Add to with Remove from playlist: the page is already
-    // the target, and the two-action row bar stays labelled instead of becoming icon-only.
+    // An owned playlist's rows already are the membership target, so their two verbs are the queue
+    // and Remove. A read-only playlist has nothing to remove, so Save to stays: the track can still
+    // be saved elsewhere or queued.
     val isPlaylist = collection.type == CollectionType.Playlist
     val canRemoveItems = isPlaylist && collection.playlistActions?.canRemoveItems == true
     // One key list for the rows and for the neighbour a removed entry hands the cursor to.
     val entryKeys = remember(collection.items) { mediaRowKeys(collection.items) }
     val rows = rememberTrackRows(
         saved,
-        onSaveTrack,
         onEnsureSavedTrack,
         onAddItemToQueue,
-        onPlayFirst = onPlayItem?.let { play -> { track -> play(track) } },
-        onAddTo = if (isPlaylist) null else onAddTo,
+        onSaveTo = if (canRemoveItems) null else onSaveTo,
         onRemoveFromPlaylist = if (canRemoveItems) onRemoveFromPlaylist else null,
         neighbourKey = { index -> entryKeys.getOrNull(index + 1) ?: entryKeys.getOrNull(index - 1) }
     )
@@ -360,6 +355,7 @@ fun CollectionScreen(
                         key,
                         item,
                         rows.focus,
+                        rows.bar,
                         modifier,
                         index = if (showTrackArt) null else index,
                         showArt = showTrackArt,
@@ -367,6 +363,11 @@ fun CollectionScreen(
                         audio = playback.audioFor(item),
                         focusRequester = moreFocus.requesterFor(index),
                         onAddToQueue = onAddItemToQueue,
+                        onNotes = if (item is Episode) {
+                            { onEpisodeNotes(item) }
+                        } else {
+                            null
+                        },
                         onClick = { onItem(index) }
                     )
                 }

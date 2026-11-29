@@ -55,8 +55,8 @@ internal class PlaybackDriver(
     private var autoplayJob: Job? = null
 
     /**
-     * The queue a collection tap replaced, while the bar still offers it back. [playingId] is the
-     * item that tap started, so a stale snapshot can never undo a newer choice.
+     * The queue a page's Play tile replaced, while the bar still offers it back. [playingId] is
+     * the item that play started, so a stale snapshot can never undo a newer choice.
      */
     private data class ReplacedQueue(
         val snapshot: QueueRepository.Snapshot,
@@ -78,8 +78,8 @@ internal class PlaybackDriver(
             store.update { it.copy(notice = null) }
             return
         }
-        // A collection tap is the only gesture that throws away a queue the user lined up, so keep
-        // the outgoing one for a few seconds; an empty tail has nothing to lose.
+        // A page's Play tile is the only gesture that throws away a queue the user lined up, so
+        // keep the outgoing one for a few seconds; an empty tail has nothing to lose.
         clearReplacedQueue()
         val before = queue.snapshot
         val lost = before.upcoming.isNotEmpty()
@@ -100,7 +100,7 @@ internal class PlaybackDriver(
     fun discardQueueReplaceOffer() = clearReplacedQueue()
 
     /**
-     * Puts back the queue the last collection tap replaced and resumes the item that was playing.
+     * Puts back the queue the last page Play replaced and resumes the item that was playing.
      *
      * The album track stays in the history it earned, and the offer is withdrawn once something
      * else started, so a late restore cannot cut off a choice the user made on purpose.
@@ -442,7 +442,7 @@ internal class PlaybackDriver(
 
     /**
      * Plays one track picked from a list row without discarding the queue: hearing it now is not a
-     * request to throw away the tail the user built with Add to queue, so only the current item is
+     * request to throw away the tail the user built with Queue, so only the current item is
      * replaced ([play] is the gesture that takes the collection instead).
      */
     fun playNow(item: MediaItem) {
@@ -457,9 +457,10 @@ internal class PlaybackDriver(
     }
 
     /**
-     * Plays one track from an album or playlist page without dropping the queue behind it: a row tap
-     * there plays in collection context and throws away what was lined up. This is the same request
-     * read the other way round — hear this track now, then pick the queue back up.
+     * Plays one row now and hands the tail back to the item that was playing, so hearing a track
+     * does not drop the queue. Every list row is this gesture — album, playlist, artist, radio,
+     * episode; the page's own Play tile is the anchor that takes the page instead ([play]),
+     * because a tap on a row asks for that item, not for the page's queue.
      */
     fun playFirst(item: MediaItem) {
         if (!readyToPlay(item)) return

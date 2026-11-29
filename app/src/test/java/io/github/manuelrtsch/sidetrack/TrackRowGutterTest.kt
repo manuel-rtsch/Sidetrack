@@ -23,9 +23,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * A row's gutter has to open once and then stay open, whichever hand opened it. It carries Add to
- * queue only; Save/Unsave is page-only. It is invisible to a screenshot test: the row renders
- * correctly whether the gutter is open, opening, or blinking shut again.
+ * A row's gutter has to open once and then stay open, whichever hand opened it. It carries the
+ * row's two labelled verbs: Save to (Membership) then Add to queue (Local). It is invisible to a
+ * screenshot test: the row renders correctly whether the gutter is open, opening, or blinking shut
+ * again.
  *
  * The keypad path drives [TrackRowFocusState] directly rather than through the Compose focus
  * system, because the failure it guards against is an event-ordering one: a control that appears
@@ -46,16 +47,22 @@ class TrackRowGutterTest {
     @Before
     fun resetHaptics() = RecordingHapticShadow.reset()
 
-    private fun showRow(onPlay: () -> Unit = {}): () -> TrackRows {
+    private fun showRow(
+        onPlay: () -> Unit = {},
+        onSaveTo: ((Track) -> Unit)? = { },
+        onUnsave: ((Track) -> Unit)? = null,
+        onEnsureSaved: (Track) -> Unit = {}
+    ): () -> TrackRows {
         compose.mainClock.autoAdvance = false
         var rows: TrackRows? = null
         compose.setContent {
             SidekitPreviewFrame {
                 val state = rememberTrackRows(
                     SavedUiState(),
-                    onSave = {},
-                    onEnsureSaved = {},
-                    onAddToQueue = {}
+                    onEnsureSaved = onEnsureSaved,
+                    onAddToQueue = {},
+                    onSaveTo = onSaveTo,
+                    onUnsave = onUnsave
                 )
                 rows = state
                 LazyColumn {
@@ -163,10 +170,54 @@ class TrackRowGutterTest {
         compose.onNodeWithContentDescription(actions).performClick()
         compose.runOnIdle {
             assertEquals(
-                listOf("Add ${track.title} to queue"),
+                listOf(
+                    "Save ${track.title} to Liked Songs or a playlist",
+                    "Add ${track.title} to queue"
+                ),
                 rows().bar.selection?.actions?.map { it.contentDescription }
             )
         }
+    }
+
+    @Test
+    fun theLikedListOffersUnsaveInsteadOfSaveTo() {
+        val rows = showRow(onUnsave = {})
+        compose.runOnIdle { rows().focus.rowFocused(key) }
+        settle()
+        compose.onNodeWithContentDescription(actions).performClick()
+        compose.runOnIdle {
+            assertEquals(
+                listOf(
+                    "Remove ${track.title} from Liked Songs",
+                    "Add ${track.title} to queue"
+                ),
+                rows().bar.selection?.actions?.map { it.contentDescription }
+            )
+        }
+    }
+
+    @Test
+    fun unsavingFromTheLikedListOffersTheTrackBack() {
+        var unsaved: Track? = null
+        var restored: Track? = null
+        val rows = showRow(onUnsave = { unsaved = it }, onEnsureSaved = { restored = it })
+        compose.runOnIdle { rows().focus.rowFocused(key) }
+        settle()
+        compose.onNodeWithContentDescription(actions).performClick()
+        // The bar's own buttons live in the screen scaffold, which this harness does not mount;
+        // the selection is the same state those buttons read.
+        val unsave = compose.runOnIdle {
+            requireNotNull(rows().bar.selection?.actions?.firstOrNull { it.key == "unsave" })
+        }
+        compose.runOnIdle { unsave.onClick() }
+        compose.runOnIdle {
+            assertEquals(track, unsaved)
+            // The row leaves the list, so the offer has to carry the way back.
+            assertEquals("Restore track", rows().bar.restore?.label)
+            assertEquals("Restore ${track.title} to Liked Songs", rows().bar.restore?.description)
+        }
+        compose.runOnIdle { rows().bar.restore?.onClick?.invoke() }
+        compose.runOnIdle { assertEquals(track, restored) }
     }
 
     @Test

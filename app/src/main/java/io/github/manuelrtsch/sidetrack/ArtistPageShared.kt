@@ -18,10 +18,9 @@ import hrln.interactive.sidekit.design.components.listFade
 internal fun artistPageChrome(
     saved: SavedUiState,
     onBack: () -> Unit,
-    onSaveTrack: (Track) -> Unit,
     onEnsureSavedTrack: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
-    onAddTo: ((Track) -> Unit)?,
+    onSaveTo: ((Track) -> Unit)?,
     chrome: ChromeUiState,
     onDismissNotice: () -> Unit,
     onNowPlaying: () -> Unit,
@@ -30,10 +29,9 @@ internal fun artistPageChrome(
 ): Pair<TrackRows, List<SideAction>> {
     val rows = rememberTrackRows(
         saved,
-        onSaveTrack,
         onEnsureSavedTrack,
         onAddToQueue,
-        onAddTo = onAddTo
+        onSaveTo = onSaveTo
     )
     val back = remember { sidetrackBack("Back", onBack).first() }
     val actions = rowActionBarActions(

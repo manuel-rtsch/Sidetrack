@@ -41,36 +41,35 @@ data class RowAction(
     val onClick: () -> Unit
 )
 
+/** The most actions a row bar may hold: one Membership action, then one Local action. */
+const val MAX_ROW_ACTIONS = 2
+
 /**
  * A row's contextual menu, built in one place for the same reason [sidetrackOptions] is: eight rows
  * offer overlapping actions, and assembling them here keeps wording, glyph, colour and order from
  * drifting apart.
  *
- * - Order: destructive actions come last whatever order the caller used, so the focus ring never
- *   lands on one first.
- * - Colour: accent for every action, [ActionTone.Destructive] for a removal, grey only for Cancel.
- *   Pass `null` for an action the row cannot offer and it leaves no gap.
- *
- * Shape stays with the bar: three or more actions are icon-only squares, one or two keep their
- * label, because a contextual bar earns its space from the gesture that opened it.
+ * - Order: the caller lists Membership first, then Local; destructive actions come last whatever
+ *   order the caller used, so the focus ring never lands on one first.
+ * - Count: at most [MAX_ROW_ACTIONS], all labelled. If an action does not fit, it moves to the page
+ *   or the list's Options menu; it never earns a sub-level or a third slot.
+ * - Colour: accent for every action, [ActionTone.Secondary] for a membership toggle that is on,
+ *   [ActionTone.Destructive] for a removal, grey only for Cancel.
+ * - Pass `null` for an action the row cannot offer and it leaves no gap.
  */
-fun rowActions(vararg entries: RowAction?): List<RowAction> = entries.filterNotNull().sortedBy { if (it.tone == ActionTone.Destructive) 1 else 0 }
-
-/**
- * Plays this row now and leaves the queue behind it, for pages whose row tap plays in collection
- * context. The label is short because the square drops it.
- */
-fun playRowAction(title: String, onClick: () -> Unit) = RowAction(
-    key = "play",
-    label = "Play",
-    contentDescription = "Play $title now",
-    icon = SidekitIcon.PlayArrow,
-    onClick = onClick
-)
+fun rowActions(vararg entries: RowAction?): List<RowAction> {
+    val kept = entries.filterNotNull()
+    require(kept.size <= MAX_ROW_ACTIONS) {
+        "A row bar holds at most $MAX_ROW_ACTIONS actions, got ${kept.size}: ${kept.map { it.key }}"
+    }
+    return kept.sortedBy { if (it.tone == ActionTone.Destructive) 1 else 0 }
+}
 
 fun addToQueueRowAction(
     title: String,
-    label: String = "Add to queue",
+    // "Queue" is the shortest verb that still names the destination; the glyph and the path already
+    // say the item goes behind what is playing, so the label does not have to repeat "add".
+    label: String = "Queue",
     onClick: () -> Unit
 ) = RowAction(
     key = "addToQueue",
@@ -82,12 +81,55 @@ fun addToQueueRowAction(
     onClick = onClick
 )
 
-/** Adding to a destination is an action like any other, not a quiet alternative. */
-fun addToRowAction(title: String, onClick: () -> Unit) = RowAction(
-    key = "addTo",
-    label = "Add to",
-    contentDescription = "Add $title to Liked Songs or a playlist",
-    icon = SidekitIcon.PlaylistAdd,
+/**
+ * The track's one Membership action: opens the Save-to page, where Liked Songs and every playlist
+ * that accepts items are the targets. One entry rather than a Like plus an Add to playlist, so the
+ * bar keeps its second slot for the list's own verb.
+ */
+fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) = RowAction(
+    key = "saveTo",
+    label = "Save to",
+    contentDescription = "Save $title to Liked Songs or a playlist",
+    // The heart, because Liked Songs is a target: PlaylistAdd is reserved for playlist membership
+    // and cannot describe a page that may only save the track.
+    icon = SidekitIcon.Favorite,
+    // Green when the track is already in Liked Songs: the page opens on a target that is on, and
+    // the row says so before the bar closes.
+    tone = if (saved) ActionTone.Secondary else ActionTone.Primary,
+    onClick = onClick
+)
+
+/**
+ * Unsave on the Liked Songs list: every row there is already liked, so the Membership verb can only
+ * point one way. The bar offers the track back afterwards, which is why this is not a removal tone.
+ */
+fun unsaveFromLikedRowAction(title: String, onClick: () -> Unit) = RowAction(
+    key = "unsave",
+    label = "Unsave",
+    contentDescription = "Remove $title from Liked Songs",
+    icon = SidekitIcon.Favorite,
+    onClick = onClick
+)
+
+/** Save/Unsave on a collection row: membership of the user's library, not of this list. */
+fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowAction(
+    key = "save",
+    label = if (saved) "Unsave" else "Save",
+    contentDescription = if (saved) "Remove $title from your library" else "Save $title to your library",
+    icon = if (saved) SidekitIcon.Bookmark else SidekitIcon.BookmarkBorder,
+    // Green says the toggle is on; the label says what the next press does. Never red: Unsave is a
+    // membership change the library list can offer back, not a destroy.
+    tone = if (saved) ActionTone.Secondary else ActionTone.Primary,
+    onClick = onClick
+)
+
+/** Follow/Unfollow on an artist row: membership of the followed-artist set. */
+fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowAction(
+    key = "follow",
+    label = if (followed) "Unfollow" else "Follow",
+    contentDescription = if (followed) "Unfollow $name" else "Follow $name",
+    icon = if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
+    tone = if (followed) ActionTone.Secondary else ActionTone.Primary,
     onClick = onClick
 )
 
@@ -219,8 +261,8 @@ internal data class ReturnFocus(val requester: FocusRequester?, val key: Any?, v
 
 /**
  * Screen-level state for the contextual row action bar: a row publishes a selection when its single
- * gutter square is pressed, and the screen's normal bar is replaced by up to three square actions and
- * a close square. Closing clears the selection and restores the normal bar.
+ * gutter square is pressed, and the screen's normal bar is replaced by up to two labelled actions
+ * and a close square. Closing clears the selection and restores the normal bar.
  */
 @Stable
 class RowActionBarState {
@@ -351,39 +393,23 @@ fun rowActionBarActions(
         return restoreBar(restore) { state.clearRestore() }
     }
     val selection = state.selection ?: return normal
-    // Three actions are icon-only; one or two keep their label so the bar stays readable.
+    // A row bar is always labelled: at most two actions, so there is room for both words.
     val actions = selection.actions.map { action ->
         val icon = action.icon.takeIf { action.art == null }
-        if (selection.actions.size >= 3) {
-            SideAction(
-                key = "rowAction:${action.key}",
-                icon = icon,
-                square = true,
-                contentDescription = action.contentDescription,
-                tone = action.tone,
-                artKey = action.key.takeIf { action.art != null },
-                art = action.art,
-                onClick = {
-                    state.close()
-                    action.onClick()
-                }
-            )
-        } else {
-            SideAction(
-                key = "rowAction:${action.key}",
-                label = action.label,
-                icon = icon,
-                contentDescription = action.contentDescription,
-                tone = action.tone,
-                dense = true,
-                artKey = action.key.takeIf { action.art != null },
-                art = action.art,
-                onClick = {
-                    state.close()
-                    action.onClick()
-                }
-            )
-        }
+        SideAction(
+            key = "rowAction:${action.key}",
+            label = action.label,
+            icon = icon,
+            contentDescription = action.contentDescription,
+            tone = action.tone,
+            dense = true,
+            artKey = action.key.takeIf { action.art != null },
+            art = action.art,
+            onClick = {
+                state.close()
+                action.onClick()
+            }
+        )
     }
     val close = SideAction.square(
         key = PROMPT_CLOSE_KEY,

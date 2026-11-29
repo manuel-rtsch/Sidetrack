@@ -17,8 +17,9 @@ import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 
 /**
- * An artist row in a library list. Its gutter publishes Artist radio only. Follow/Unfollow is
- * page-only: it has a destructive direction and the artist page already owns it.
+ * An artist row in a library list. Its gutter publishes Follow/Unfollow - the row's only
+ * action and a Membership one - and nothing Local. Artist radio keeps its home on the artist
+ * page and that page's Options, so the row does not need a third slot.
  */
 @Composable
 fun ArtistGutterRow(
@@ -31,14 +32,16 @@ fun ArtistGutterRow(
     focusRequester: FocusRequester? = null,
     /** Non-null marks an artist whose tracks are playing; see [RowAudio]. */
     audio: RowAudio? = null,
-    canRadio: Boolean = true,
-    onRadio: () -> Unit,
+    /** False on a service that cannot follow, which leaves the row without a gutter. */
+    canFollow: Boolean = true,
+    followed: Boolean = false,
+    onFollow: () -> Unit = {},
     onClick: () -> Unit
 ) {
     val selected = bar.selection?.key == key
     val rowFocus = remember { FocusRequester() }
     CloseRowActionsWhenDisposed(selected, bar)
-    if (!canRadio) {
+    if (!canFollow) {
         val plainModifier = modifier.then(bodyModifier).let { base ->
             if (focusRequester != null) base.focusRequester(focusRequester) else base
         }
@@ -53,7 +56,7 @@ fun ArtistGutterRow(
         )
         return
     }
-    val actions = rowActions(artistRadioRowAction(artist.name, onRadio))
+    val actions = rowActions(followRowAction(artist.name, followed, onFollow))
     GutterRow(
         key,
         focus,
@@ -79,8 +82,8 @@ fun ArtistGutterRow(
 }
 
 /**
- * An album row in a library list. Its gutter publishes Add to queue only. Save/Unsave is page-only:
- * it has a destructive direction and the album page already owns it.
+ * An album row in a library list. Membership first (Save/Unsave), then this list's Local verb
+ * (Queue). The album page keeps its Save tile: a row and a page are different shelves.
  */
 @Composable
 fun AlbumGutterRow(
@@ -93,6 +96,8 @@ fun AlbumGutterRow(
     focusRequester: FocusRequester? = null,
     /** Non-null marks an album whose tracks are playing; see [RowAudio]. */
     audio: RowAudio? = null,
+    saved: Boolean = false,
+    onSave: () -> Unit = {},
     onAddToQueue: () -> Unit,
     onClick: () -> Unit
 ) {
@@ -105,7 +110,10 @@ fun AlbumGutterRow(
         secondary,
         focus,
         bar,
-        addToQueueRowAction(album.title, onClick = onAddToQueue),
+        rowActions(
+            saveRowAction(album.title, saved, onSave),
+            addToQueueRowAction(album.title, onClick = onAddToQueue)
+        ),
         modifier,
         bodyModifier,
         focusRequester,
@@ -115,8 +123,8 @@ fun AlbumGutterRow(
 }
 
 /**
- * A playlist row in the library. Its gutter publishes Add to queue only; Save/Unsave stays on the
- * playlist page because it has a destructive direction.
+ * A playlist row in the library. Membership first (Save/Unsave), then Queue; editing the
+ * playlist itself stays on its page, where Rename and Delete live.
  */
 @Composable
 fun PlaylistGutterRow(
@@ -129,6 +137,8 @@ fun PlaylistGutterRow(
     focusRequester: FocusRequester? = null,
     /** Non-null marks the playlist the queue was started from; see [RowAudio]. */
     audio: RowAudio? = null,
+    saved: Boolean = false,
+    onSave: () -> Unit = {},
     onAddToQueue: () -> Unit,
     onClick: () -> Unit
 ) {
@@ -140,7 +150,10 @@ fun PlaylistGutterRow(
         playlistSubtitle(playlist),
         focus,
         bar,
-        addToQueueRowAction(playlist.name, onClick = onAddToQueue),
+        rowActions(
+            saveRowAction(playlist.name, saved, onSave),
+            addToQueueRowAction(playlist.name, onClick = onAddToQueue)
+        ),
         modifier,
         bodyModifier,
         focusRequester,
@@ -150,8 +163,8 @@ fun PlaylistGutterRow(
 }
 
 /**
- * A podcast show row. Its gutter publishes Add latest to queue only. Save/Unsave is page-only, and
- * show notes stay on the page where the notes row already reads them.
+ * A podcast show row. Membership first (Save/Unsave), then the list's Local verb, which for a show
+ * is its latest episode. Show notes stay on the page where the notes row already reads them.
  */
 @Composable
 fun ShowGutterRow(
@@ -164,6 +177,8 @@ fun ShowGutterRow(
     focusRequester: FocusRequester? = null,
     /** Non-null marks a show whose episodes are playing; see [RowAudio]. */
     audio: RowAudio? = null,
+    saved: Boolean = false,
+    onSave: () -> Unit = {},
     onAddLatestToQueue: () -> Unit,
     onClick: () -> Unit
 ) {
@@ -175,7 +190,10 @@ fun ShowGutterRow(
         show.publisher,
         focus,
         bar,
-        addToQueueRowAction("latest episode of ${show.name}", label = "Add latest to queue", onClick = onAddLatestToQueue),
+        rowActions(
+            saveRowAction(show.name, saved, onSave),
+            addToQueueRowAction("latest episode of ${show.name}", label = "Queue latest", onClick = onAddLatestToQueue)
+        ),
         modifier,
         bodyModifier,
         focusRequester,
@@ -194,7 +212,7 @@ private fun LibraryCollectionGutterRow(
     secondary: String,
     focus: RowGutterState,
     bar: RowActionBarState,
-    action: RowAction,
+    actions: List<RowAction>,
     modifier: Modifier = Modifier,
     bodyModifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
@@ -204,7 +222,6 @@ private fun LibraryCollectionGutterRow(
     val selected = bar.selection?.key == key
     val rowFocus = remember { FocusRequester() }
     CloseRowActionsWhenDisposed(selected, bar)
-    val actions = listOf(action)
     GutterRow(
         key,
         focus,

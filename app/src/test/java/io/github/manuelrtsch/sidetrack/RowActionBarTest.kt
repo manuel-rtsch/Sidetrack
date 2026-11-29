@@ -44,8 +44,8 @@ class RowActionBarTest {
         actions = listOf(
             RowAction(
                 key = "addToQueue",
-                label = "Add to queue",
-                icon = SidekitIcon.PlaylistAdd,
+                label = "Queue",
+                icon = SidekitIcon.QueueMusic,
                 onClick = {}
             )
         )
@@ -61,6 +61,16 @@ class RowActionBarTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun likedListUnsaveNamesTheCollectionItLeaves() {
+        val action = unsaveFromLikedRowAction("Sultans of Swing") {}
+        assertEquals("Unsave", action.label)
+        assertEquals("Remove Sultans of Swing from Liked Songs", action.contentDescription)
+        assertEquals(SidekitIcon.Favorite, action.icon)
+        // Not destructive: the bar offers the track back, so no red is warranted.
+        assertEquals(ActionTone.Primary, action.tone)
     }
 
     @Test
@@ -155,45 +165,98 @@ class RowActionBarTest {
     }
 
     @Test
-    fun playOpensACollectionRowAndItsLabelStaysShort() {
-        // The order the caller lists them in is the order the bar shows, so Play leads the
-        // collection row's three squares the way `TrackRow` builds it.
-        val actions = rowActions(
-            playRowAction("A") {},
-            addToQueueRowAction("A") {},
-            addToRowAction("A") {}
+    fun aRowBarHoldsAtMostTwoActions() {
+        // One Membership, one Local. A third verb moves to the page or the list's Options; it never
+        // earns a slot, a sub-level or a "More" entry.
+        val two = rowActions(
+            saveToRowAction("A") {},
+            addToQueueRowAction("A") {}
         )
+        assertEquals(MAX_ROW_ACTIONS, two.size)
 
-        assertEquals(listOf("play", "addToQueue", "addTo"), actions.map { it.key })
-        // Three actions drop the label, so it has to read on its own and the description carries
-        // the sentence a sighted user would otherwise get from the bar.
-        assertEquals("Play", playRowAction("A") {}.label)
-        assertEquals("Add to", addToRowAction("A") {}.label)
-        assertEquals("Play A now", playRowAction("A") {}.contentDescription)
-        assertEquals(ActionTone.Primary, playRowAction("A") {}.tone)
+        val error = runCatching {
+            rowActions(
+                saveToRowAction("A") {},
+                addToQueueRowAction("A") {},
+                saveRowAction("A", saved = false) {}
+            )
+        }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
     }
 
     @Test
-    fun theCollectionRowSquaresDoNotRepeatAGlyph() {
-        // Play, Add to queue and Add to sit side by side, and three squares are icon-only:
-        // two of them sharing a glyph makes the bar read as the same action offered twice.
-        val actions = rowActions(
-            playRowAction("A") {},
+    fun membershipComesBeforeTheListsOwnVerb() {
+        // Album, playlist and show rows: Save/Unsave first, then the queue. The row bar sorts a
+        // destructive action last, which is why an owned playlist's Remove follows Add to queue.
+        val album = rowActions(
+            saveRowAction("A", saved = false) {},
+            addToQueueRowAction("A") {}
+        )
+        assertEquals(listOf("save", "addToQueue"), album.map { it.key })
+
+        val artist = rowActions(followRowAction("A", followed = false) {})
+        assertEquals(listOf("follow"), artist.map { it.key })
+
+        val ownedPlaylist = rowActions(
             addToQueueRowAction("A") {},
-            addToRowAction("A") {}
+            removeFromPlaylistRowAction("A") {}
+        )
+        assertEquals(listOf("addToQueue", "removeFromPlaylist"), ownedPlaylist.map { it.key })
+    }
+
+    @Test
+    fun aRowBarIsAlwaysLabelled() {
+        val state = RowActionBarState()
+        state.show(
+            RowActionSelection(
+                key = "a",
+                title = "A",
+                actions = rowActions(
+                    saveToRowAction("A") {},
+                    addToQueueRowAction("A") {}
+                )
+            )
         )
 
-        assertEquals(actions.size, actions.map { it.icon }.distinct().size)
+        val bar = rowActionBarActions(state, emptyList())
+        // Two destinations plus the close square; neither destination may become an icon.
+        assertTrue(bar.dropLast(1).all { !it.square && it.label != null })
+        assertEquals(listOf("Save to", "Queue"), bar.dropLast(1).map { it.label })
+    }
+
+    @Test
+    fun saveToIsTheTracksOneMembershipEntry() {
+        val saveTo = saveToRowAction("Night Signals") {}
+
+        assertEquals("Save to", saveTo.label)
+        assertEquals("Save Night Signals to Liked Songs or a playlist", saveTo.contentDescription)
+        // The heart, not the playlist glyph: the page may only save the track to Liked Songs.
+        assertEquals(SidekitIcon.Favorite, saveTo.icon)
+    }
+
+    @Test
+    fun membershipTogglesSayTheirStateInWordsAndTone() {
+        val saved = saveRowAction("A", saved = true) {}
+        val unsaved = saveRowAction("A", saved = false) {}
+        val followed = followRowAction("A", followed = true) {}
+        val unfollowed = followRowAction("A", followed = false) {}
+
+        assertEquals(listOf("Unsave", "Save"), listOf(saved.label, unsaved.label))
+        assertEquals(ActionTone.Secondary, saved.tone)
+        assertEquals(ActionTone.Primary, unsaved.tone)
+        assertEquals(listOf("Unfollow", "Follow"), listOf(followed.label, unfollowed.label))
+        assertEquals(ActionTone.Secondary, followed.tone)
+        assertEquals(ActionTone.Primary, unfollowed.tone)
     }
 
     @Test
     fun aRowActionIsLiveByDefaultAndTheConfirmationIsRed() {
         val menu = rowActions(
             removeFromPlaylistRowAction("A") {},
-            addToRowAction("A") {}
+            saveToRowAction("A") {}
         )
 
-        assertEquals(ActionTone.Primary, menu.first { it.key == "addTo" }.tone)
+        assertEquals(ActionTone.Primary, menu.first { it.key == "saveTo" }.tone)
         assertEquals(ActionTone.Destructive, confirmRemoveFromPlaylistRowAction("A") {}.tone)
         // The question is not a menu: the unsafe entry is the only one, and the bar's own close
         // square is the way out of it.

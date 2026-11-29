@@ -78,23 +78,24 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onAlbum = { nav.navigate(collectionRoute(it.key)) },
             onArtist = { nav.navigate(artistRoute(it.key)) },
             onShow = { nav.navigate(collectionRoute(it.key)) },
-            onSaveTrack = { vm.toggleSaved(it) },
             onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
+            onToggleSavedTrack = { vm.toggleSaved(it) },
             onLoadMore = vm::loadMoreLibrary,
             onNowPlaying = { nav.openNowPlaying(vm) },
             onRetry = vm::retryLibrary,
             onCreatePlaylist = { nav.navigate(CREATE_PLAYLIST) },
             canCreatePlaylist = vm.capabilities.supportsPlaylistCreate,
             supportedFilters = vm.supportedFilters,
-            onArtistRadio = { nav.navigate(artistRadioRoute(it.key)) },
-            canRadio = vm.capabilities.supportsRadio,
+            onSaveCollection = { vm.toggleSaved(it) },
+            onFollow = { vm.toggleFollow(it) },
+            canFollow = vm.capabilities.supportsFollowArtist,
             onQueueAlbum = { vm.queueAlbum(it) },
             onQueuePlaylist = { vm.queuePlaylist(it) },
             onAddLatestShowToQueue = { vm.queueLatestEpisode(it) },
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onAddTo = nav.addToAction(vm.capabilities.supportsPlaylistEdit)
+            onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit)
         )
     }
     composable(CREATE_PLAYLIST) { entry ->
@@ -124,7 +125,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onDismissNowPlaying = vm::dismissNowPlayingNotice
         )
     }
-    composable(ADD_TO, arguments = addToArgs) { entry ->
+    composable(SAVE_TO, arguments = addToArgs) { entry ->
         val vm = entry.sidetrackViewModel(nav)
         val playlists by vm.playlistState.collectAsStateWithLifecycle()
         val saved by vm.savedState.collectAsStateWithLifecycle()
@@ -133,7 +134,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
         val track = SidetrackAddTarget.get(entry.arguments?.getString("key"))
         LaunchedEffect(Unit) { vm.openPlaylistChoices() }
         LaunchedEffect(track) { track?.let { vm.ensureTrackSaved(it.id) } }
-        AddToScreen(
+        SaveToScreen(
             track,
             playlists,
             saved = track?.key?.encode() in saved.savedTrackIds,
@@ -197,8 +198,10 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 },
                 onPlayPause = vm::togglePlayPause,
                 onItem = { index ->
+                    // An episode row is a row like any other: it plays that one now and keeps the
+                    // queue. The show's Play tile is what starts the show's episode.
                     val episode = collection.items.getOrNull(index) as? Episode
-                    if (episode != null) nav.openTrack(vm, episode) { vm.playEpisode(episode, collection.key) }
+                    if (episode != null) nav.openTrack(vm, episode) { vm.playFirst(episode) }
                 },
                 onSave = { vm.toggleSaved(collection) },
                 onAddLatestToQueue = { collection.items.firstOrNull()?.let(vm::addToQueue) },
@@ -246,8 +249,10 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onPlay = { vm.playCollection(collection, 0) },
                 onPlayPause = vm::togglePlayPause,
                 onItem = { index ->
+                    // A row asks for that track, not for the page's queue: the page Play tile is
+                    // the anchor that starts the collection (and offers the old queue back).
                     collection.items.getOrNull(index)?.let { item ->
-                        nav.openTrack(vm, item) { vm.playCollection(collection, index) }
+                        nav.openTrack(vm, item) { vm.playFirst(item) }
                     }
                 },
                 onSave = { vm.toggleSaved(collection) },
@@ -257,8 +262,17 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 },
                 onAddToQueue = { vm.queueCollection(collection) },
                 onAddItemToQueue = vm::addToQueue,
-                onPlayItem = vm::playFirst,
-                onSaveTrack = { vm.toggleSaved(it) },
+                onEpisodeNotes = { episode ->
+                    nav.navigate(
+                        notesRoute(
+                            SidetrackNotes.remember(
+                                episode.title,
+                                plainPodcastText(episode.description),
+                                "Episode notes"
+                            )
+                        )
+                    )
+                },
                 onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
                 onNowPlaying = { nav.openNowPlaying(vm) },
                 onArtwork = {
@@ -270,11 +284,9 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onDismissNotice = vm::dismissNotice,
                 onUndoQueueReplace = vm::undoQueueReplace,
                 onDismissNowPlaying = vm::dismissNowPlayingNotice,
-                // A playlist page offers removal instead: adding its own tracks back to it is
-                // not an action worth a square.
-                onAddTo = nav.addToAction(
-                    vm.capabilities.supportsPlaylistEdit && collection.type != CollectionType.Playlist
-                ),
+                // The page drops this itself for a playlist it can remove from; a read-only
+                // playlist keeps Save to, because the track can still be saved elsewhere.
+                onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
                 onRemoveFromPlaylist = if (vm.playlistActions(collection).canRemoveItems) {
                     { item, index -> vm.removeFromPlaylist(collection, item, index) }
                 } else {
@@ -319,10 +331,9 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onBack = { nav.popBackStack() },
                 onPlay = { vm.playArtist(artist) },
                 onPlayPause = vm::togglePlayPause,
-                onTrack = { track -> nav.openTrack(vm, track) { vm.play(tracks, tracks.indexOf(track)) } },
+                onTrack = { track -> nav.openTrack(vm, track) { vm.playFirst(track) } },
                 onAddToQueue = vm::addToQueue,
                 onAlbum = { nav.navigate(collectionRoute(it.key)) },
-                onSaveTrack = { vm.toggleSaved(it) },
                 onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
                 onFollow = { vm.toggleFollow(artist) },
                 onRadio = { nav.navigate(artistRadioRoute(artist.key)) },
@@ -346,7 +357,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onDismissNotice = vm::dismissNotice,
                 onUndoQueueReplace = vm::undoQueueReplace,
                 onDismissNowPlaying = vm::dismissNowPlayingNotice,
-                onAddTo = nav.addToAction(vm.capabilities.supportsPlaylistEdit)
+                onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit)
             )
         }
     }
@@ -386,9 +397,8 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                     onBack = { nav.popBackStack() },
                     onPlay = { vm.playArtistSongs(artist) },
                     onPlayPause = vm::togglePlayPause,
-                    onTrack = { track -> nav.openTrack(vm, track) { vm.play(songs, songs.indexOf(track)) } },
+                    onTrack = { track -> nav.openTrack(vm, track) { vm.playFirst(track) } },
                     onAddToQueue = vm::addToQueue,
-                    onSaveTrack = { vm.toggleSaved(it) },
                     onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
                     onLoadMore = { vm.loadMoreArtistSongs(artist) },
                     onNowPlaying = { nav.openNowPlaying(vm) },
@@ -398,7 +408,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                     onDismissNotice = vm::dismissNotice,
                     onUndoQueueReplace = vm::undoQueueReplace,
                     onDismissNowPlaying = vm::dismissNowPlayingNotice,
-                    onAddTo = nav.addToAction(vm.capabilities.supportsPlaylistEdit)
+                    onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit)
                 )
             }
         }
@@ -453,7 +463,6 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onAlbum = { nav.navigate(collectionRoute(it.key)) },
             onPlaylist = { nav.navigate(collectionRoute(it.key)) },
             onShow = { nav.navigate(collectionRoute(it.key)) },
-            onSaveTrack = { vm.toggleSaved(it) },
             onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
             onLoadMore = vm::loadMoreSearch,
             onRetry = vm::retrySearch,
@@ -462,9 +471,10 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onAddTo = nav.addToAction(vm.capabilities.supportsPlaylistEdit),
-            canRadio = vm.capabilities.supportsRadio,
-            onArtistRadio = { nav.navigate(artistRadioRoute(it.key)) },
+            onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
+            canFollow = vm.capabilities.supportsFollowArtist,
+            onSaveCollection = { vm.toggleSaved(it) },
+            onFollow = { vm.toggleFollow(it) },
             onQueueAlbum = { vm.queueAlbum(it) },
             onQueuePlaylist = { vm.queuePlaylist(it) },
             onAddLatestShowToQueue = { vm.queueLatestEpisode(it) },

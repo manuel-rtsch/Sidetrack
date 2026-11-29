@@ -6,8 +6,26 @@ when the user presses the keypad's Options key (or holds it to focus the bar). T
 Material menus, dropdowns or sheets in the app.
 
 Row gutters publish `RowAction`s into the same action bar. A row has **one** gutter square and
-never two: the square either is the row's one action or opens the bar, and the bar is where a
-second action belongs.
+never two: the square opens the bar, and the bar holds the row's two actions, both labelled.
+
+## Three kinds of row action
+
+Every action belongs to exactly one category, decided by what it writes:
+
+1. **Direct** — changes playback or navigation now and persists nothing. It is the **row tap**. The
+   one allowed secondary Direct action is an episode's Notes.
+2. **Membership** — changes whether the item belongs to one of the user's collections on the
+   service: Save/Unsave, Follow/Unfollow, Save to (a track's Liked Songs or a playlist targets).
+   Capability-gated by `PlaylistActions` and the service capabilities.
+3. **Local** — changes only this app's state for the item: Queue, Move, Remove from queue,
+   Remove from history, **Remove from this playlist**. Playlist removal is the exception that
+   proves the rule: the playlist *is* the membership target already, so the only verb left is the
+   collection's own, and `rowActions` sorts it last rather than first.
+
+A row bar holds **at most two actions, both labelled**: Membership first, Local second.
+Destructive entries still sort last (`rowActions`). There is no nested, paged or "More" menu: an
+action that does not fit moves to the page or the list's Options; it never gets a sub-level or a
+third slot. `RowActionBarTest` pins the cap and the order.
 
 ## Rules
 
@@ -15,7 +33,7 @@ second action belongs.
 a list-wide toggle, one of Now Playing's shortcuts, or a playlist-page edit that has run out of
 width beside the queue destination. Sleep timer is a labelled destination on Queue and a square
 shortcut on Now Playing, because three squares and the close square leave no width for a label
-there. Rename and Delete are squares on a playlist page for the same reason: Add to queue owns the
+there. Rename and Delete are squares on a playlist page for the same reason: Queue owns the
 one label, and three labels plus the close square would truncate all of them. Their content
 descriptions still name the playlist, and Delete stays red and last.
 
@@ -57,25 +75,44 @@ and tone cannot drift per screen:
 
 `OptionsBuilderTest` pins the rules.
 
-**Glyph.** No two entries in the same bar share an icon. Three squares drop their label, so the
-symbol is the only thing left to tell them apart: `Add to queue` carries the queue glyph
-(`QueueMusic`) and `Add to` the list-with-plus one (`PlaylistAdd`), because the two sit next to
-each other on album and radio rows.
+**Glyph.** No two entries in the same bar share an icon. `Queue` carries the queue glyph
+(`QueueMusic`), so `PlaylistAdd` only ever means a playlist (`New playlist`); the queue and the
+track's `Save to` never borrow it. `Save to` carries the heart (`Favorite`), because Liked Songs is
+one of its targets, and Save/Unsave uses the bookmark the page tiles already use.
 
-**Row action shape follows the count**: three or more actions are icon-only squares, one or two
-keep their label, because a contextual bar earns its space from the gesture that opened it. This
-is the one deliberate difference from the Options bar.
+**A row bar is always labelled.** Two actions earn their space from the gesture that opened them,
+so the bar never becomes a row of icons; the close square is the only square in it.
 
-**A row tap and a row action are two different plays.** On an album, playlist or radio page the
-tap plays the collection from that row, so the tail becomes the rest of it. Those pages therefore
-carry `Play` (`playRowAction`), which plays the row now and puts the previous item back at the head
-of the tail: the queue resumes where it was once the picked track ends. Its label stays one word
-because the square drops it; the content description says "Play <title> now".
+**The row tap is the Direct action and keeps the queue.** Every row — album, playlist, artist,
+radio, episode — plays that one item now and hands the tail back to what was playing, so browsing
+cannot cost the user the queue they built. There is no separate Play row action: a second "play this
+now" entry would be a third verb in a two-slot bar.
+
+The page's own **Play tile is the "play this page" anchor**: it starts the page from its first row
+(or its latest episode, or the station from the top) and replaces the queue, and that is the gesture
+the bar offers back as `Restore queue`, the same recoverable shape every destructive edit uses. A tap
+never has to be offered back because it never takes anything away.
+
+**The Save-to page is one Membership target list.** A track row's `Save to` opens a page whose
+first target is **Liked Songs**, followed by every playlist whose `PlaylistActions.canAddItems` is
+true. Liked is a toggle in both directions: picking it on an already-liked track unlikes it, and
+the bar offers that removal back as `Restore track`, like a History row.
+
+The **Liked Songs list** is the one track list whose rows are all members already, so its rows read
+`Unsave | Queue` instead of `Save to | Queue`: Save to would only offer the collection the row is
+already in. Unsave raises the same `Restore track` offer, which re-saves the track through the same
+ensure-saved path, and the row returns to the list if it is taken. Adding to a playlist is a
+creation and reports a notice instead. The page replaces both the old Like entry and the old Add to
+playlist action; a track row therefore has exactly one Membership entry, not two.
+
+**Album, playlist and show rows carry Save, artist rows carry Follow.** The same optimistic toggles
+the page tiles use, so the state (green tone, `Unsave`/`Unfollow` label) cannot disagree with the
+page. Artist radio moved to the artist page and its Options; the row has no Local action at all.
 
 **A queue row tap fast-forwards without losing the queue.** The picked track starts now and the
 tracks the jump passed stay in Up next, in order, right behind it; only the track that was playing
 becomes history, because it did play. Skipping is a way through a list the user built, not an edit
-to it, so no third square is needed and the row action bar keeps its two.
+to it, so the tap needs no bar entry and the bar keeps Move and Remove.
 
 **Every prompt is one bar: a decision on the left, a close square on the right.** There are three
 kinds, told apart by tone, all built in `PromptBars.kt`:
@@ -141,7 +178,7 @@ is the confirmation: an offer after it would ask the user to doubt a decision th
 the bar has already said it went. A **rename** does get an offer — "Restore old name" — because the
 expensive part is retyping the name, not remembering it.
 
-**A replaced queue is offered back.** The collection tap is the one gesture that can throw away a
+**A replaced queue is offered back.** A page's Play tile is the one gesture that can throw away a
 queue the user lined up, so `PlaybackDriver.play` keeps the outgoing queue for
 `QUEUE_REPLACED_UNDO_MS` and the bar shows `Restore queue | ✕` (`queueReplacedActions`). It is the
 offer's usual shape, and the label does what the scene cannot: the replaced queue is nowhere on
@@ -149,16 +186,17 @@ screen, so the button names it. Undo puts the snapshot back and resumes the item
 at the offset it left off; the album track stays in the history it earned. The offer outranks the
 now-playing confirmation, because it expires and the confirmation is decoration, and a notice still
 outranks it both. It is withdrawn by any other play, by the close square, by Back, or when its
-timer runs out, so a stale snapshot can never undo a newer choice. A tap whose queue had nothing upcoming has lost nothing and leaves the bar alone.
+timer runs out, so a stale snapshot can never undo a newer choice. A play whose queue had nothing
+upcoming has lost nothing and leaves the bar alone.
 
 ## Known gaps
 
 - Some screens still publish no options and show the grey "No options here" button for a moment:
   Settings, Audio quality, Appearance, Sleep timer, About, Keypad settings, Sign in, the service picker,
-  New playlist, Add to, Notes, Artwork. Empty options are only defensible for transient
+  New playlist, Save to, Notes, Artwork. Empty options are only defensible for transient
   states (nothing playing, queue reordering).
 - "Now playing" is deliberately absent from Home (its tile is one tap) and from every Settings-like
   screen. A deep settings page — Audio quality, Appearance, Keypad, Keypad module, About — is
-  therefore three or more touch taps from Now Playing, as are New playlist, Add to, Notes
+  therefore three or more touch taps from Now Playing, as are New playlist, Save to, Notes
   opened from a show, and Artwork. That is a known cost of keeping a music destination out of a
   form, and the keypad's Y key still covers it.

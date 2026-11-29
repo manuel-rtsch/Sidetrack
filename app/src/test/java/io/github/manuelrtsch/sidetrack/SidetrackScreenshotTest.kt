@@ -74,8 +74,8 @@ class SidetrackScreenshotTest {
         LibraryShot(state)
     }
 
-    @Test fun addTo() = shoot("sidetrack_add_to") {
-        AddToScreen(
+    @Test fun saveTo() = shoot("sidetrack_save_to") {
+        SaveToScreen(
             MockSpotifyDataSource.albums.first().tracks.first(),
             PlaylistUiState(choices = MockSpotifyDataSource.playlists.take(4), loaded = true),
             saved = false,
@@ -105,7 +105,6 @@ class SidetrackScreenshotTest {
             onArtist = {},
             onAddToQueue = {},
             onAddItemToQueue = {},
-            onSaveTrack = {},
             onEnsureSavedTrack = {},
             onNowPlaying = {},
             onArtwork = {},
@@ -226,7 +225,6 @@ class SidetrackScreenshotTest {
             onTrack = {},
             onAddToQueue = {},
             onAlbum = {},
-            onSaveTrack = {},
             onEnsureSavedTrack = {},
             onFollow = {},
             onRadio = {},
@@ -259,7 +257,6 @@ class SidetrackScreenshotTest {
             onPlayPause = {},
             onTrack = {},
             onAddToQueue = {},
-            onSaveTrack = {},
             onEnsureSavedTrack = {},
             onLoadMore = {},
             onNowPlaying = {},
@@ -299,7 +296,6 @@ class SidetrackScreenshotTest {
             onAlbum = {},
             onPlaylist = {},
             onShow = {},
-            onSaveTrack = {},
             onEnsureSavedTrack = {},
             onLoadMore = {},
             onRetry = {},

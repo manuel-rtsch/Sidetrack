@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,6 +21,8 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
+import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
 import kotlinx.coroutines.launch
 
 /** The list index of the "Add to playlist" heading, after the header tiles. */
@@ -34,13 +37,17 @@ private const val FIRST_PLAYLIST_INDEX = 2
  * The two-tile header shows what is being added (its cover) and the one destination that is not a
  * playlist (the Liked Songs toggle). The playlist choices follow under their own heading.
  *
+ * Unliking here removes the track from Liked Songs, which is a destructive edit the user can take
+ * back: the bar offers "Restore track" for the usual window, the same shape History uses. The page
+ * title says "Save track to…" because that is what pressing the row's Save to offers.
+ *
  * Only playlists that report [PlaylistActions.canAddItems] are listed. A target that the account
  * may not edit would otherwise be a button whose only outcome is a server refusal. The add is a
  * creation, so it is reported by the screen's notice ("Added track to playlist") and never offered
  * as Undo: Undo is reserved for destructive edits.
  */
 @Composable
-fun AddToScreen(
+fun SaveToScreen(
     track: Track?,
     playlists: PlaylistUiState,
     saved: Boolean,
@@ -60,6 +67,13 @@ fun AddToScreen(
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
+    // Unliking is a removal from the user's library, so it is offered back for the usual window.
+    var pendingUnlike by remember { mutableStateOf(false) }
+    val unlikeWindow = rememberUndoWindow { pendingUnlike = false }
+    UndoWindowLifecycle(unlikeWindow) { pendingUnlike = false }
+    LaunchedEffect(pendingUnlike) {
+        if (pendingUnlike) unlikeWindow.start() else unlikeWindow.cancel()
+    }
     // Membership is not in the playlist model and asking every provider playlist would be a
     // request per row. Mark what this visit added instead: the index the writer returned is what
     // a second press removes, and the count updates from both writes.
@@ -69,18 +83,36 @@ fun AddToScreen(
     val baseActions = remember(loadFailed, onRetry) {
         sidetrackBack("Back", onBack) + if (loadFailed) listOf(retryAction(onRetry)) else emptyList()
     }
-    val actions = sidetrackActions(
-        chrome,
-        onDismissNotice,
-        onOpenNowPlaying = {},
-        onDismissNowPlaying = onDismissNowPlaying,
-        onUndoQueueReplace = onUndoQueueReplace,
-        // The picker has nowhere to open Now Playing, so the confirmation's leading button would
-        // do nothing while hiding Back. The Queue screen drops it for the same reason.
-        showNowPlayingNotice = false,
-        actions = baseActions
-    )
-    SidekitScaffold(title = "Add track to…", actions = actions) { padding ->
+    val dismissUnlike = {
+        unlikeWindow.cancel()
+        pendingUnlike = false
+    }
+    PromptBack(live = pendingUnlike, onDismiss = dismissUnlike)
+    val restore = if (pendingUnlike && track != null) {
+        restoreAction("restoreTrack", "Restore track", "Restore ${track.title} to Liked Songs") {
+            unlikeWindow.cancel()
+            pendingUnlike = false
+            onLike()
+        }
+    } else {
+        null
+    }
+    val actions = if (restore != null) {
+        restoreBar(restore, dismissUnlike)
+    } else {
+        sidetrackActions(
+            chrome,
+            onDismissNotice,
+            onOpenNowPlaying = {},
+            onDismissNowPlaying = onDismissNowPlaying,
+            onUndoQueueReplace = onUndoQueueReplace,
+            // The picker has nowhere to open Now Playing, so the confirmation's leading button
+            // would do nothing while hiding Back. The Queue screen drops it for the same reason.
+            showNowPlayingNotice = false,
+            actions = baseActions
+        )
+    }
+    SidekitScaffold(title = "Save track to…", actions = actions) { padding ->
         if (track == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 StatusScreen(
@@ -105,11 +137,15 @@ fun AddToScreen(
         )
         SidekitList(padding, state = listState) {
             item(key = "tiles") {
-                AddToTiles(
+                SaveToTiles(
                     track,
                     saved,
                     Modifier.listFade(listState, 0),
-                    onClick = onLike
+                    onClick = {
+                        // A second press unlikes; the bar offers the track back immediately.
+                        pendingUnlike = saved
+                        onLike()
+                    }
                 )
             }
             item(key = "playlistsHeader") {
@@ -217,7 +253,7 @@ fun AddToScreen(
  * already liked, and pressing it again removes it.
  */
 @Composable
-private fun AddToTiles(
+private fun SaveToTiles(
     track: Track,
     saved: Boolean,
     modifier: Modifier = Modifier,
