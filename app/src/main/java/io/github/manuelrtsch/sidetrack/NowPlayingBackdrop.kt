@@ -4,14 +4,17 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -27,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.FilterQuality
@@ -43,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
@@ -62,8 +67,9 @@ import kotlinx.coroutines.flow.StateFlow
  * stops being a tile; episodes keep the existing screen, where the artwork carries the show.
  *
  * The backdrop is decorative except for one gesture: tapping it opens the album. It is not a focus
- * target — the keypad reaches the album through Options — so a 480 dp tap area never lands in the
- * D-pad order.
+ * target, so a 480 dp tap area never lands in the D-pad order; the keypad opens the album from the
+ * row under the artist instead, which is the one thing this layout would otherwise lose with the
+ * cover.
  */
 
 /** How much the cover is softened behind the controls. Enough to read type over it, not a glass. */
@@ -134,8 +140,8 @@ internal fun ArtworkBackdrop(
         val actionBarTop = maxHeight - spacing.pagePadding - spacing.actionBarHeight
         val side = maxOf(maxWidth, actionBarTop)
         BackdropImage(item.artRes, item.artUrl, side, Modifier.align(Alignment.TopCenter))
-        // Pointer input rather than clickable, so the 480 dp area never becomes a focus target; the
-        // keypad reaches the album through Options.
+        // Pointer input rather than clickable, so the 480 dp area never becomes a focus target. The
+        // keypad reaches the album through the row under the title.
         val open by rememberUpdatedState(onOpenAlbum)
         Box(
             Modifier
@@ -225,6 +231,7 @@ internal fun BackdroppedNowPlayingBody(
     onSeek: (Long) -> Unit,
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
+    onAlbum: () -> Unit,
     onArtist: () -> Unit
 ) {
     val colors = SidekitTheme.colors
@@ -262,6 +269,8 @@ internal fun BackdroppedNowPlayingBody(
                 )
             }
         }
+        Spacer(Modifier.height(10.dp))
+        AlbumRow(current.albumId, onAlbum)
         Spacer(Modifier.weight(0.7f))
         NowPlayingSleepTimer(sleepTimer)
         Spacer(Modifier.height(6.dp))
@@ -280,5 +289,32 @@ internal fun BackdroppedNowPlayingBody(
             onShuffle = onShuffle,
             onRepeat = onRepeat
         )
+    }
+}
+
+/**
+ * The album, as a row: this layout spent the cover on the background, so the album has no tile to be
+ * tapped and the backdrop is deliberately not a focus target. This is the one control the screen
+ * would otherwise lose with the cover, so it is a 48 dp row with a glyph and a word rather than a
+ * hidden gesture.
+ *
+ * The label names the kind, not the album: a track carries its album's id but not its name, so the
+ * word can only promise the destination. The press is announced as "Open album" like the cover tap.
+ */
+@Composable
+private fun AlbumRow(albumId: String, onOpenAlbum: () -> Unit) {
+    if (albumId.isBlank()) return
+    val colors = SidekitTheme.colors
+    Row(
+        Modifier
+            .heightIn(min = 48.dp)
+            .clip(SidekitTheme.shapes.control)
+            .clickable(onClickLabel = "Open album", role = Role.Button, onClick = onOpenAlbum)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        SidekitIconImage(SidekitIcon.Album, size = 24.dp, tint = colors.surfaceA6)
+        SidekitText("Album", style = SidekitTheme.typography.small, color = colors.surfaceA6)
     }
 }

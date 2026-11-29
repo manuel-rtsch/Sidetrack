@@ -186,6 +186,7 @@ fun NowPlayingScreen(
                             onSeek = onSeek,
                             onShuffle = onShuffle,
                             onRepeat = onRepeat,
+                            onAlbum = onAlbum,
                             onArtist = onArtist
                         )
                     } else {
