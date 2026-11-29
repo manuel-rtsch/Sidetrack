@@ -80,10 +80,11 @@ data class LibraryUiState(
     val filter: LibraryFilter = LibraryFilter.LikedSongs,
     val collections: Map<String, Collection> = emptyMap(),
     val artists: Map<String, Artist> = emptyMap(),
-    val artistAlbums: Map<String, List<Album>> = emptyMap(),
-    val artistTracks: Map<String, List<Track>> = emptyMap(),
-    /** The artist's whole catalogue, paged by the "All songs" screen. */
-    val artistSongs: Map<String, List<Track>> = emptyMap(),
+    /**
+     * The artist's paged catalogue is not repeated here: [SidetrackUiState] holds it and the
+     * controller reads it there. Only the "has more" answer the Artist songs screen needs travels
+     * with the slice -- the lists themselves had no reader on this side.
+     */
     val artistSongHasMore: Map<String, Boolean> = emptyMap(),
     val pendingCollections: Set<String> = emptySet(),
     val pendingArtists: Set<String> = emptySet(),
@@ -253,9 +254,6 @@ val SidetrackUiState.library: LibraryUiState
         filter = filter,
         collections = collections,
         artists = artists,
-        artistAlbums = artistAlbums,
-        artistTracks = artistTracks,
-        artistSongs = artistSongs,
         artistSongHasMore = artistSongHasMore,
         pendingCollections = runningTasks.filterIsInstance<TaskKey.Collection>().mapTo(mutableSetOf()) { it.key },
         pendingArtists = runningTasks.filterIsInstance<TaskKey.Artist>().mapTo(mutableSetOf()) { it.id },

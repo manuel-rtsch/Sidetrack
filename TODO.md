@@ -324,7 +324,7 @@ re-assert. The pruning worth doing is in *Finish the test-suite rebalance*.
 PMD CPD runs over the Kotlin and Rust sources at 80 tokens with `--ignore-identifiers
 --ignore-literals`, so every hit below is a structural clone rather than two functions that happen
 to share a shape. `./gradlew cpd` writes the full blocks to `build/reports/cpd/`; `cpdCheck` fails
-when the total passes `sidetrack.cpd.maxDuplicateLines` in `gradle.properties` (52 today, from 824
+when the total passes `sidetrack.cpd.maxDuplicateLines` in `gradle.properties` (43 today, from 824
 when the budget was introduced). Lower that number in the same commit that lands one of these, or
 the budget will not stop the next one.
 
@@ -376,17 +376,12 @@ waiting to happen, duplicated test setup is mostly a patience tax.
 
 ### Test and demo
 
-- [ ] **`ArtistScreen` ↔ `ArtistSongsScreen`** — 179 tokens in two blocks: the play/artwork strip
-  both pages open with, and the scaffold-and-bar preamble above it. The fix is one
-  `ArtistHeader` taking the trailing tile as a slot — Follow on the summary, nothing on the
-  catalogue — and one hoisted bar builder, since both screens name the same Back action and
-  differ only in whether the page offers the radio option. Left alone for the 0.4.4 cut: it is
-  merged, screenshot-verified composition, and a refactor of it would land without a reason
-  anyone could test.
-- [ ] **`SidetrackUiState` ↔ `UiSlices`** — 95 tokens: the eight artist-song fields the state and
-  its slice projection both declare. Same shape as the paging flags that went when the slices
-  stopped re-listing them; `artistSongs`, `artistSongHasMore` and the six around them should
-  project from wherever the catalogue lives instead of being restated.
+- [x] **`ArtistScreen` ↔ `ArtistSongsScreen`** — the block no longer appears in the report; the two
+  pages were pulled apart by later work rather than by the `ArtistHeader` split this item proposed.
+- [x] **`SidetrackUiState` ↔ `UiSlices`** — the slice no longer restates the artist catalogue:
+  `artistAlbums`, `artistTracks` and `artistSongs` were declared and populated on `LibraryUiState`
+  with no reader on that side (the controller reads them from `SidetrackUiState`), so they are gone.
+  Only `artistSongHasMore` travels with the slice, because the Artist songs footer reads it there.
 - [x] **`FictionalPack.kt` ↔ `RealPack.kt`** — the two packs are now data only. `DemoLibrary` holds
   what a pack serves and `PackedCatalog` holds everything the fixture does with it — the paging, the
   lookups, radio, search, the library filters, the in-memory saves and the history/queue seed — so a
@@ -437,10 +432,13 @@ waiting to happen, duplicated test setup is mostly a patience tax.
   clock they move. `PlaybackReporterTest` and `JellyfinPlaybackReporterTest` were the same five
   fields twice, so `PlaybackReporterFixture` in `:core`'s testFixtures holds them. Budget lowered
   from 149 to 74.
-- [ ] **What the 52 lines are** — three of the four remaining groups are the packs ↔
-  `MockSpotifyDataSource` overlap above (43 lines), which needs the source-set move. The fourth is
-  the `SidetrackUiState` ↔ `UiSlices` artist-song clone (9 lines), listed above.
+- [ ] **What the 43 lines are** — all three remaining groups are the packs ↔ `MockSpotifyDataSource`
+  overlap above (33 + 5 + 5 lines), and all three need the source-set move. Nothing else is left in
+  the report, so the budget can drop to zero once that move lands.
 
-Budget lowered from 96 to 52 with the queue consolidation, which touched none of the four blocks:
-`SubsonicApiTest`'s 17 lines went with an earlier change and the number had drifted below the
-budget since it was last raised.
+Budget lowered from 52 to 43 with the artist-catalogue and gutter-test cleanups, which removed the
+only two blocks that were not waiting on the source-set move.
+
+Since then the report has also lost two blocks the list above still claimed: the
+`ArtistScreen` ↔ `ArtistSongsScreen` clone (gone from the report entirely) and
+`AlbumGutterTest` ↔ `PlaylistShowGutterTest` (11 lines, now `GutterTestBase.unsaveAndExpectRestore`).

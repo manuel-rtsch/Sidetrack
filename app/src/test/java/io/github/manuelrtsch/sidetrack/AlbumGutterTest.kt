@@ -65,20 +65,12 @@ class AlbumGutterTest : GutterTestBase() {
         var saves = 0
         showRow(saved = true, onSave = { saves++ })
         openGutter()
-        compose.onNodeWithContentDescription(actions).performClick()
-        val action = compose.runOnIdle {
-            requireNotNull(barState().selection?.actions?.lastOrNull { it.key == "save" })
-        }
-        assertEquals("Unsave", action.label)
-        assertEquals(ActionTone.Destructive, action.tone)
 
-        compose.runOnIdle { action.onClick() }
-        compose.runOnIdle {
-            val restore = requireNotNull(barState().restore)
-            assertEquals("Restore album", restore.label)
-            assertEquals("Restore ${album.title} to your library", restore.description)
-            assertEquals(1, saves)
-        }
+        unsaveAndExpectRestore(
+            trigger = actions,
+            restoreLabel = "Restore album",
+            restoreDescription = "Restore ${album.title} to your library"
+        ) { saves }
     }
 
     @Test

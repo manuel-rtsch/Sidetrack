@@ -78,20 +78,12 @@ class PlaylistShowGutterTest : GutterTestBase() {
         var saves = 0
         showPlaylist(saved = true, onSave = { saves++ })
         openGutter()
-        compose.onNodeWithContentDescription("Actions for ${playlist.name}").performClick()
-        val action = compose.runOnIdle {
-            requireNotNull(barState().selection?.actions?.lastOrNull { it.key == "save" })
-        }
-        assertEquals("Unsave", action.label)
-        assertEquals(ActionTone.Destructive, action.tone)
 
-        compose.runOnIdle { action.onClick() }
-        compose.runOnIdle {
-            val restore = requireNotNull(barState().restore)
-            assertEquals("Restore playlist", restore.label)
-            assertEquals("Restore ${playlist.name} to your library", restore.description)
-            assertEquals(1, saves)
-        }
+        unsaveAndExpectRestore(
+            trigger = "Actions for ${playlist.name}",
+            restoreLabel = "Restore playlist",
+            restoreDescription = "Restore ${playlist.name} to your library"
+        ) { saves }
     }
 
     @Test

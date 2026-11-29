@@ -4,9 +4,13 @@ import android.os.Looper
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import hrln.interactive.sidekit.design.action.ActionTone
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import java.time.Duration
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.robolectric.Shadows.shadowOf
 
@@ -60,4 +64,34 @@ abstract class GutterTestBase {
     protected fun gutterState(): RowGutterState = requireNotNull(gutter)
 
     protected fun barState(): RowActionBarState = requireNotNull(bar)
+
+    /**
+     * The removal a saved collection row offers: the bar's Save entry reads Unsave, the press is
+     * red, and the bar raises the offer that puts the row back. The album, playlist and show rows
+     * differ only in the labels, so they share the moves.
+     *
+     * [saves] is read after the press, because the offer runs the same toggle again: the assertion
+     * belongs to the row's own counter, not to the helper.
+     */
+    protected fun unsaveAndExpectRestore(
+        trigger: String,
+        restoreLabel: String,
+        restoreDescription: String,
+        saves: () -> Int
+    ) {
+        compose.onNodeWithContentDescription(trigger).performClick()
+        val action = compose.runOnIdle {
+            requireNotNull(barState().selection?.actions?.lastOrNull { it.key == "save" })
+        }
+        assertEquals("Unsave", action.label)
+        assertEquals(ActionTone.Destructive, action.tone)
+
+        compose.runOnIdle { action.onClick() }
+        compose.runOnIdle {
+            val restore = requireNotNull(barState().restore)
+            assertEquals(restoreLabel, restore.label)
+            assertEquals(restoreDescription, restore.description)
+            assertEquals(1, saves())
+        }
+    }
 }
