@@ -111,9 +111,14 @@ that one mid-track step.
   `SpotifyPaginationTest`). Keep the view-model-only assertions; re-measure afterwards.
 - Cap the screenshot suite: keep one baseline per screen state that semantics tests cannot
   express, drop variants that only re-render a covered state.
-- Move shared fixtures (`MediaKeyFixtures`, `FakeHttpStream`, `RecordingServiceRuntime`,
-  `Previews`, Spotify fakes) into an Android `testFixtures` source set on `:core`, so the
-  remaining `:app` playback tests can move.
+- [x] **Spotify fakes.** The catalogue rows the demo build and the screenshot suite both served
+  are one file, `app/src/fixtures/java/.../fixtures/FakeCatalog.kt`, compiled into the `demo` and
+  `test` source sets. It cannot move to `:core` as planned: the rows name `:app`'s
+  `R.drawable.cover_*`. That took the duplication report to zero (`gradle.properties`).
+- [ ] **The rest of the fixtures.** `MediaKeyFixtures`, `FakeHttpStream`,
+  `RecordingServiceRuntime` and `Previews` are still in `:app`'s test sources, so the playback
+  tests that need them cannot move to `:core`. These have no drawable references, so an Android
+  `testFixtures` source set on `:core` is still the right home.
 - Re-baseline the coverage floors once after the deletions, then raise them again. Do not lower a
   floor to absorb duplicate tests.
 
@@ -349,7 +354,7 @@ re-assert. The pruning worth doing is in *Finish the test-suite rebalance*.
 PMD CPD runs over the Kotlin and Rust sources at 80 tokens with `--ignore-identifiers
 --ignore-literals`, so every hit below is a structural clone rather than two functions that happen
 to share a shape. `./gradlew cpd` writes the full blocks to `build/reports/cpd/`; `cpdCheck` fails
-when the total passes `sidetrack.cpd.maxDuplicateLines` in `gradle.properties` (43 today, from 824
+when the total passes `sidetrack.cpd.maxDuplicateLines` in `gradle.properties` (0 today, from 824
 when the budget was introduced). Lower that number in the same commit that lands one of these, or
 the budget will not stop the next one.
 
@@ -457,13 +462,17 @@ waiting to happen, duplicated test setup is mostly a patience tax.
   clock they move. `PlaybackReporterTest` and `JellyfinPlaybackReporterTest` were the same five
   fields twice, so `PlaybackReporterFixture` in `:core`'s testFixtures holds them. Budget lowered
   from 149 to 74.
-- [ ] **What the 43 lines are** — all three remaining groups are the packs ↔ `MockSpotifyDataSource`
-  overlap above (33 + 5 + 5 lines), and all three need the source-set move. Nothing else is left in
-  the report, so the budget can drop to zero once that move lands.
+- [x] **What the 43 lines were** — the packs ↔ `MockSpotifyDataSource` overlap (33 + 5 + 5).
+  `-PsidetrackLocalSidekit`-style source-set plumbing was not needed after all: the duplicated rows
+  referenced `:app`'s `R.drawable.cover_*`, so they could never live in `:core` test fixtures. They
+  are one file now, `app/src/fixtures/java/.../fixtures/FakeCatalog.kt`, which both the `demo` and
+  the `test` source set compile (`kotlin.srcDir`, not `java.srcDir` — the Kotlin plugin does not
+  take Android source sets' java directories). The two readers keep only what differs: the trio's
+  display name, and a factory turning a row into a `Track` (fixed length with no URI for the
+  screenshots, a donor's real URI and length for the demo build).
 
-Budget lowered from 52 to 43 with the artist-catalogue and gutter-test cleanups, which removed the
-only two blocks that were not waiting on the source-set move.
-
-Since then the report has also lost two blocks the list above still claimed: the
-`ArtistScreen` ↔ `ArtistSongsScreen` clone (gone from the report entirely) and
-`AlbumGutterTest` ↔ `PlaylistShowGutterTest` (11 lines, now `GutterTestBase.unsaveAndExpectRestore`).
+Budget lowered to 0 with it. Every earlier block was retired the same way — by removing a copy, not
+by raising the number: the queue consolidation, the artist catalogue that `LibraryUiState` restated,
+the utterance helpers, `PlaybackReporterFixture`, `GutterTestBase.unsaveAndExpectRestore`. The
+`ArtistScreen` ↔ `ArtistSongsScreen` entry was stale by the time the budget was last measured; the
+block had already gone.

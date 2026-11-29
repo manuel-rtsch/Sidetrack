@@ -188,6 +188,11 @@ android {
     // cover art that lives in the debug resources. The drawables are only ever packaged in
     // debug and demo builds.
     sourceSets["demo"].res.srcDir("src/debug/res")
+    // The fake catalogue is one file compiled into the demo build and the unit tests: they serve
+    // the same rows and differ only in the track factory. The demo build cannot see test sources,
+    // so the rows live in a directory both source sets include (see FakeCatalog).
+    sourceSets["demo"].kotlin.srcDir("src/fixtures/java")
+    sourceSets["test"].kotlin.srcDir("src/fixtures/java")
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

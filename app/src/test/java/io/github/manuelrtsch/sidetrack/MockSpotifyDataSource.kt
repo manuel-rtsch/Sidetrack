@@ -1,147 +1,35 @@
 package io.github.manuelrtsch.sidetrack
 
-import io.github.manuelrtsch.sidetrack.LibraryEntry
-import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.data.SpotifyCatalog
+import io.github.manuelrtsch.sidetrack.fixtures.FakeCatalog
 import io.github.manuelrtsch.sidetrack.fixtures.catalogLibraryPage
 import io.github.manuelrtsch.sidetrack.fixtures.catalogSearch
 
 /**
  * The screenshot suite's account. Everything here is local, fixed data shaped like the gateway
  * response: the UI can be reviewed without a Spotify login, a native library, or a network.
+ *
+ * The catalogue rows are [FakeCatalog]'s, shared with the demo build; this side only decides how a
+ * row sounds, which for a screenshot is a fixed length and no URI. The two shows are its own
+ * because the demo build serves a different pair.
  */
 object MockSpotifyDataSource : SpotifyCatalog {
-    private fun t(
-        id: String,
-        title: String,
-        artist: String,
-        artistId: String,
-        albumId: String,
-        art: Int,
-        seconds: Int,
-        explicit: Boolean = false,
-        playable: Boolean = true
-    ) = Track(id, title, artist, artistId, albumId, art, seconds * 1000L, explicit, playable)
-
-    private val nightSignals = listOf(
-        t("ns1", "Afterglow", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 227),
-        t("ns2", "Static Bloom", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 194),
-        t("ns3", "Midnight Radio", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 243),
-        t("ns4", "Paper Moon", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 211),
-        t("ns5", "Low Tide", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 258, explicit = true),
-        t("ns6", "Neon Rooms", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 202),
-        t("ns7", "Slow Motion", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 236),
-        t("ns8", "Satellite", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 188),
-        t("ns9", "Wide Awake", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 219),
-        t("ns10", "Last Light", "Aurora Vale", "aurora", "night_signals", R.drawable.cover_night_signals, 271)
-    )
-
-    private val glassHours = listOf(
-        t("gh1", "Glass Hours", "Aurora Vale", "aurora", "glass_hours", R.drawable.cover_glass_hours, 245),
-        t("gh2", "Amber", "Aurora Vale", "aurora", "glass_hours", R.drawable.cover_glass_hours, 201),
-        t("gh3", "Held Open", "Aurora Vale", "aurora", "glass_hours", R.drawable.cover_glass_hours, 230),
-        t("gh4", "The Quiet Part", "Aurora Vale", "aurora", "glass_hours", R.drawable.cover_glass_hours, 218),
-        t("gh5", "Half a Mile", "Aurora Vale", "aurora", "glass_hours", R.drawable.cover_glass_hours, 256),
-        t("gh6", "Window Seat", "Aurora Vale", "aurora", "glass_hours", R.drawable.cover_glass_hours, 192),
-        t("gh7", "Soft Landing", "Aurora Vale", "aurora", "glass_hours", R.drawable.cover_glass_hours, 274),
-        t("gh8", "Glass Hours (Reprise)", "Aurora Vale", "aurora", "glass_hours", R.drawable.cover_glass_hours, 133)
-    )
-
-    private val coastline = listOf(
-        t("co1", "Coastline", "Mira Sol", "mira", "coastline", R.drawable.cover_coastline, 232),
-        t("co2", "Saltwater", "Mira Sol", "mira", "coastline", R.drawable.cover_coastline, 207),
-        t("co3", "Blue Hour", "Mira Sol", "mira", "coastline", R.drawable.cover_coastline, 248),
-        t("co4", "North Wind", "Mira Sol", "mira", "coastline", R.drawable.cover_coastline, 196),
-        t("co5", "Open Water", "Mira Sol", "mira", "coastline", R.drawable.cover_coastline, 263),
-        t("co6", "Every Harbour", "Mira Sol", "mira", "coastline", R.drawable.cover_coastline, 224),
-        t("co7", "Drift", "Mira Sol", "mira", "coastline", R.drawable.cover_coastline, 181),
-        t("co8", "Coming Home", "Mira Sol", "mira", "coastline", R.drawable.cover_coastline, 286)
-    )
-
-    private val roomsWeLeft = listOf(
-        t("rw1", "Rooms We Left", "The Static Coast", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 239),
-        t("rw2", "Hallway Light", "The Static Coast", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 204),
-        t("rw3", "Furniture", "The Static Coast", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 217, explicit = true),
-        t("rw4", "A Door, Ajar", "The Static Coast", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 251),
-        t("rw5", "Everything We Kept", "The Static Coast", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 268),
-        t("rw6", "Keys", "The Static Coast", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 185),
-        t("rw7", "After the Lease", "The Static Coast", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 233),
-        t("rw8", "Empty House", "The Static Coast", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 297)
-    )
-
-    private val goldenHour = listOf(
-        t("go1", "Golden Hour", "Ivy & Ash", "ivy", "golden_hour", R.drawable.cover_golden_hour, 221),
-        t("go2", "Marigold", "Ivy & Ash", "ivy", "golden_hour", R.drawable.cover_golden_hour, 198),
-        t("go3", "Long Shadows", "Ivy & Ash", "ivy", "golden_hour", R.drawable.cover_golden_hour, 242),
-        t("go4", "Honey", "Ivy & Ash", "ivy", "golden_hour", R.drawable.cover_golden_hour, 209),
-        t("go5", "Porch Song", "Ivy & Ash", "ivy", "golden_hour", R.drawable.cover_golden_hour, 257),
-        t("go6", "Warm Front", "Ivy & Ash", "ivy", "golden_hour", R.drawable.cover_golden_hour, 188),
-        t("go7", "Before the Streetlights", "Ivy & Ash", "ivy", "golden_hour", R.drawable.cover_golden_hour, 236),
-        t("go8", "Still Daylight", "Ivy & Ash", "ivy", "golden_hour", R.drawable.cover_golden_hour, 265)
-    )
-
-    private val softFocus = listOf(
-        t("sf1", "Soft Focus", "Lumen Park", "lumen", "soft_focus", R.drawable.cover_soft_focus, 214),
-        t("sf2", "Pastel Static", "Lumen Park", "lumen", "soft_focus", R.drawable.cover_soft_focus, 199),
-        t("sf3", "Lavender", "Lumen Park", "lumen", "soft_focus", R.drawable.cover_soft_focus, 238),
-        t("sf4", "Low Resolution", "Lumen Park", "lumen", "soft_focus", R.drawable.cover_soft_focus, 226),
-        t("sf5", "Silver Lining", "Lumen Park", "lumen", "soft_focus", R.drawable.cover_soft_focus, 247),
-        t("sf6", "A Little Blur", "Lumen Park", "lumen", "soft_focus", R.drawable.cover_soft_focus, 183),
-        t("sf7", "Daylight Savings", "Lumen Park", "lumen", "soft_focus", R.drawable.cover_soft_focus, 252),
-        t("sf8", "Out of Frame", "Lumen Park", "lumen", "soft_focus", R.drawable.cover_soft_focus, 269)
-    )
-
-    val artists: List<Artist> = listOf(
-        Artist("aurora", "Aurora Vale", R.drawable.cover_aurora_vale, listOf("night_signals", "glass_hours")),
-        Artist("mira", "Mira Sol", R.drawable.cover_mira_sol, listOf("coastline")),
-        Artist("static", "The Static Coast", R.drawable.cover_static_coast, listOf("rooms_we_left")),
-        Artist("ivy", "Ivy & Ash", R.drawable.cover_ivy_ash, listOf("golden_hour")),
-        Artist("lumen", "Lumen Park", R.drawable.cover_lumen_park, listOf("soft_focus"))
-    )
-
-    val albums: List<Album> = listOf(
-        Album("night_signals", "Night Signals", "Aurora Vale", "aurora", 2024, R.drawable.cover_night_signals, nightSignals),
-        Album("glass_hours", "Glass Hours", "Aurora Vale", "aurora", 2022, R.drawable.cover_glass_hours, glassHours),
-        Album("coastline", "Coastline", "Mira Sol", "mira", 2023, R.drawable.cover_coastline, coastline),
-        Album("rooms_we_left", "Rooms We Left", "The Static Coast", "static", 2024, R.drawable.cover_rooms_we_left, roomsWeLeft),
-        Album("golden_hour", "Golden Hour", "Ivy & Ash", "ivy", 2021, R.drawable.cover_golden_hour, goldenHour),
-        Album("soft_focus", "Soft Focus", "Lumen Park", "lumen", 2025, R.drawable.cover_soft_focus, softFocus)
-    )
-
-    val playlists: List<Playlist> = listOf(
-        Playlist(
-            "late_night",
-            "Late Night Drive",
-            "You",
-            null,
-            R.drawable.cover_late_night_drive,
-            listOf(nightSignals[0], nightSignals[5], coastline[2], roomsWeLeft[1], softFocus[3], nightSignals[7], glassHours[5], coastline[6])
-        ),
-        Playlist(
-            "sunday_morning",
-            "Sunday Morning",
-            "You",
-            null,
-            R.drawable.cover_sunday_morning,
-            listOf(goldenHour[0], goldenHour[3], glassHours[1], coastline[0], goldenHour[6], softFocus[4], glassHours[6])
-        ),
-        Playlist(
-            "focus",
-            "Focus / No Words",
-            "You",
-            null,
-            R.drawable.cover_focus_no_words,
-            listOf(softFocus[0], softFocus[1], softFocus[5], glassHours[7], coastline[6], roomsWeLeft[5], nightSignals[3])
-        ),
-        Playlist(
-            "kitchen_radio",
-            "Kitchen Radio",
-            "You",
-            null,
-            R.drawable.cover_kitchen_radio,
-            listOf(goldenHour[1], coastline[1], nightSignals[8], goldenHour[4], glassHours[2], coastline[4], roomsWeLeft[0])
+    private val library = FakeCatalog.library("Aurora Vale") { row, artist ->
+        Track(
+            id = row.id,
+            title = row.title,
+            artist = artist,
+            artistId = row.artistId,
+            albumId = row.albumId,
+            artRes = row.art,
+            durationMs = row.seconds * 1000L,
+            explicit = row.explicit
         )
-    )
+    }
+
+    val artists: List<Artist> = library.artists
+    val albums: List<Album> = library.albums
+    val playlists: List<Playlist> = library.playlists
 
     val shows: List<Show> = listOf(
         Show(
@@ -174,15 +62,9 @@ object MockSpotifyDataSource : SpotifyCatalog {
     )
 
     /** The default Liked Songs set, already saved in the mock account. */
-    val liked: List<Track> = listOf(
-        nightSignals[0], nightSignals[3], coastline[0], coastline[2], roomsWeLeft[1],
-        goldenHour[0], goldenHour[5], softFocus[2], glassHours[3], nightSignals[7]
-    )
+    val liked: List<Track> = library.liked
 
-    val recentlyPlayed: List<Track> = listOf(
-        nightSignals[0], coastline[2], roomsWeLeft[1], goldenHour[0], softFocus[2],
-        nightSignals[5], glassHours[1], coastline[6], roomsWeLeft[5]
-    )
+    val recentlyPlayed: List<Track> = library.recentlyPlayed
 
     fun album(id: String): Album? = albums.firstOrNull { it.id == id }
     fun playlist(id: String): Playlist? = playlists.firstOrNull { it.id == id }
