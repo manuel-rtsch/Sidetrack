@@ -147,9 +147,8 @@ class SidetrackScreenshotTest {
             editablePlaylist(),
             state.chrome,
             onBack = {},
-            onRename = { true },
+            onSave = { true },
             onDelete = { true },
-            onRemoveItem = { _, _ -> },
             onDismissNotice = {},
             onDismissNowPlaying = {}
         )

@@ -322,12 +322,14 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 collection,
                 chrome,
                 onBack = { nav.popBackStack() },
-                onRename = if (actions.canRename) {
-                    { name -> vm.renamePlaylist(collection, name) }
+                onSave = if (actions.canRename || actions.canRemoveItems) {
+                    { edits -> vm.savePlaylistEdits(collection, edits) }
                 } else {
                     null
                 },
-                renaming = writes.isRunning(TaskKey.Action.Kind.RenamePlaylist, collection.key.encode()),
+                saving = writes.isRunning(TaskKey.Action.Kind.SavePlaylist, collection.key.encode()),
+                canRename = actions.canRename,
+                canRemoveItems = actions.canRemoveItems,
                 onDelete = if (actions.canDelete) {
                     { vm.deletePlaylist(collection) }
                 } else {
@@ -341,11 +343,6 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 // A deleted playlist has no page left behind it: the editor closes the playlist's
                 // own page too, so the Library is what the user lands on.
                 onDeleted = { nav.closePlaylistEditor(collection.key) },
-                onRemoveItem = if (actions.canRemoveItems) {
-                    { item, index -> vm.removeFromPlaylist(collection, item, index) }
-                } else {
-                    null
-                },
                 onLoadMore = { vm.loadMoreCollection(collection.key) },
                 loadingMore = collection.key.encode() in library.collectionMorePending,
                 moreFailed = collection.key.encode() in library.collectionMoreErrors,

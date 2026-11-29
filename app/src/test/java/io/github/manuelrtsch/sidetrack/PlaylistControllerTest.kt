@@ -165,6 +165,48 @@ class PlaylistControllerTest {
     }
 
     @Test
+    fun `save edits writes from the end and drops exactly the staged rows`() = runTest {
+        val target = playlist("target", PlaylistActions.All)
+        val cacheKey = target.key.encode()
+        val cached = collection("target", listOf(first, second, third), PlaylistActions.All)
+        val row = target.copy(trackCount = 3)
+        val writer = FakeWriter()
+        val store = store(
+            collections = mapOf(cacheKey to cached),
+            libraryPages = mapOf(LibraryFilter.Playlists to LibraryPage(listOf(row)))
+        )
+        val controller = controller(FakeCatalog(), store, this, writer = writer)
+
+        assertTrue(
+            controller.saveEdits(
+                cached,
+                PlaylistEdits("New name", listOf(PlaylistRemoval(first, 0), PlaylistRemoval(third, 2)))
+            )
+        )
+
+        // Descending order keeps every index naming the occurrence it named in the draft.
+        assertEquals(listOf(2, 0), writer.removedIndexes)
+        assertEquals(target.key, writer.renamedPlaylist)
+        assertEquals("New name", writer.renamedName)
+        val updated = store.value.collections.getValue(cacheKey)
+        assertEquals(listOf(second), updated.items)
+        assertEquals(1, updated.totalItems)
+        assertEquals("New name", updated.title)
+        assertEquals(1, store.value.playlistRow("target").trackCount)
+    }
+
+    @Test
+    fun `save edits refuses a read-only playlist without touching the writer`() = runTest {
+        val readOnly = collection("readonly", listOf(first, second), PlaylistActions.None)
+        val writer = FakeWriter()
+        val controller = controller(FakeCatalog(), store(), this, writer = writer)
+
+        assertEquals(false, controller.saveEdits(readOnly, PlaylistEdits("New name", listOf(PlaylistRemoval(first, 0)))))
+        assertEquals(0, writer.renamedCalls)
+        assertEquals(0, writer.removedCalls)
+    }
+
+    @Test
     fun `create forwards the trimmed name and the seed in order`() = runTest {
         val writer = FakeWriter()
         val controller = controller(FakeCatalog(), store(), this, writer = writer)
@@ -372,9 +414,11 @@ class PlaylistControllerTest {
         var createCalls = 0
         var addedPlaylist: MediaKey? = null
         var addedItem: MediaItem? = null
+        var removedCalls = 0
         var removedPlaylist: MediaKey? = null
         var removedItem: MediaItem? = null
         var removedIndex: Int? = null
+        val removedIndexes = mutableListOf<Int?>()
         var createdName: String? = null
         var createdSeed: List<MediaKey>? = null
         var renamedCalls = 0
@@ -397,9 +441,11 @@ class PlaylistControllerTest {
         }
 
         override suspend fun removeFromPlaylist(playlist: MediaKey, item: MediaItem, index: Int?) {
+            removedCalls++
             removedPlaylist = playlist
             removedItem = item
             removedIndex = index
+            removedIndexes += index
         }
 
         override suspend fun renamePlaylist(playlist: MediaKey, name: String): Boolean {

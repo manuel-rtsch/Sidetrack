@@ -96,13 +96,16 @@ never a third entry. An action that does not fit moves to the page or the list's
   visit, and pressing it again removes the occurrence the add placed there. Membership outside this
   visit would need a request per playlist, so it is not claimed. Episodes are excluded because
   playlists are track-only.
-- **Remove** — the playlist editor's rows ask before an entry leaves when `canRemoveItems` is
-  true. The playlist's page is a playback surface, so its rows carry the same `Queue | Save to`
-  bar as any other list. Removal cannot restore the original slot, so the editor uses a
-  `Cancel | Remove` confirmation rather than Undo; it drops the confirmed occurrence and keeps the
-  paging offset aligned.
-- **Rename** — the editor's name field, committed by the bar's *Rename* when `canRename` is true;
-  Done leaves the field. The old name is offered back afterwards.
+- **Remove** — the playlist editor's rows hide their delete glyph until a row is focused or swiped
+  left; the revealed gutter square asks in a `Cancel | Remove` confirmation when `canRemoveItems`
+  is true. Confirming only stages the removal in the draft. The playlist's page is a playback
+  surface, so its rows carry the same `Queue | Save to` bar as any other list.
+- **Save** — commits the editor's draft: the name when `canRename` is true and every staged removal
+  in one batch. The name field is finished by Done, not written; `Save` is the only write and there
+  is no restore offer afterwards. Removals run from the end of the list backwards, so each index
+  still names the occurrence it did in the draft and the paging offset stays aligned.
+- **Rename** — the editor's name field when `canRename` is true; it is written by the same `Save`
+  that commits the staged rows.
 - **Delete** — the editor's Options entry, in the destructive red when `canDelete` is true. The
   write is deferred until the Undo window ends, so Undo cancels it. Refusing the offer, or leaving
   the editor, commits the deletion through the view model, which also closes the playlist's page.

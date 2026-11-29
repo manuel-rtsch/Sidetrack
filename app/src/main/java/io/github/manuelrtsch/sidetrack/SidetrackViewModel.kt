@@ -370,6 +370,9 @@ class SidetrackViewModel(
 
     suspend fun renamePlaylist(collection: Collection, name: String): Boolean = playlists.rename(collection, name)
 
+    /** Commits the editor's draft: its name and every staged removal in one batch. */
+    suspend fun savePlaylistEdits(collection: Collection, edits: PlaylistEdits): Boolean = playlists.saveEdits(collection, edits)
+
     suspend fun deletePlaylist(collection: Collection): Boolean = playlists.delete(collection)
 
     fun deletePlaylistInBackground(collection: Collection) = playlists.deleteInBackground(collection)

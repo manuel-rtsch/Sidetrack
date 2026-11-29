@@ -1,16 +1,23 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The playlist editor is the one management surface for a playlist the account owns: the page it
  * came from plays, this one changes. These tests pin the three things it owns — the name, the rows
- * and the deletion — and that a removal still asks before it writes.
+ * and the deletion — and that neither a name nor a row is written before Save.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -33,11 +40,12 @@ class EditPlaylistScreenTest {
     private val chrome = ChromeState()
 
     private fun show(
-        onRename: (suspend (String) -> Boolean)? = { true },
+        onSave: (suspend (PlaylistEdits) -> Boolean)? = { true },
+        canRename: Boolean = true,
+        canRemoveItems: Boolean = true,
         onDelete: (suspend () -> Boolean)? = { true },
         onDeleteInBackground: (() -> Unit)? = null,
-        onDeleted: () -> Unit = {},
-        onRemoveItem: ((MediaItem, Int) -> Unit)? = { _, _ -> }
+        onDeleted: () -> Unit = {}
     ) {
         compose.setContent {
             SidekitTheme {
@@ -46,11 +54,12 @@ class EditPlaylistScreenTest {
                         playlist,
                         ChromeUiState(),
                         onBack = {},
-                        onRename = onRename,
+                        onSave = onSave,
+                        canRename = canRename,
+                        canRemoveItems = canRemoveItems,
                         onDelete = onDelete,
                         onDeleteInBackground = onDeleteInBackground,
                         onDeleted = onDeleted,
-                        onRemoveItem = onRemoveItem,
                         onDismissNotice = {},
                         onDismissNowPlaying = {}
                     )
@@ -68,51 +77,72 @@ class EditPlaylistScreenTest {
         compose.onNodeWithContentDescription("Playlist name").assertExists()
         compose.onNodeWithText("TRACKS · ${playlist.totalItems}").assertExists()
         compose.onNodeWithText(playlist.items.first().title).assertExists()
+        // Nothing is written until Save, and nothing differs yet.
+        compose.onNodeWithText("Save").assertDoesNotExist()
     }
 
     @Test
-    fun `Done leaves the field while the bar's Rename writes the name`() {
-        var renamed: String? = null
-        show(onRename = { name ->
-            renamed = name
+    fun `Done leaves the field while the bar's Save writes the name`() {
+        var saved: PlaylistEdits? = null
+        show(onSave = { edits ->
+            saved = edits
             true
         })
 
-        // Nothing to rename until the text differs from the current name.
-        compose.onNodeWithText("Rename").assertDoesNotExist()
+        // Nothing to save until the text differs from the current name.
+        compose.onNodeWithText("Save").assertDoesNotExist()
 
         compose.onNodeWithContentDescription("Playlist name").performTextReplacement("Night Drive")
-        compose.onNodeWithText("Rename").performClick()
+        compose.waitForIdle()
+        assertNull(saved)
+
+        compose.onNodeWithText("Save").performClick()
         compose.waitForIdle()
 
-        assertEquals("Night Drive", renamed)
-        // A rename destroys the name it replaced, so the page offers it back.
-        compose.onNodeWithText("Restore old name").assertExists()
+        assertEquals("Night Drive", saved?.name)
+        assertTrue(saved?.removals.isNullOrEmpty())
+        // The save is the commit, so the old name is not offered back.
+        compose.onNodeWithText("Restore old name").assertDoesNotExist()
     }
 
     @Test
-    fun `a row asks before it leaves the playlist and names its index`() {
-        var removed: Pair<MediaItem, Int>? = null
-        show(onRemoveItem = { item, index -> removed = item to index })
+    fun `a row's delete gutter asks before it leaves the draft, and Save writes it`() {
+        var saved: PlaylistEdits? = null
+        show(onSave = { edits ->
+            saved = edits
+            true
+        })
 
         val first = playlist.items.first()
-        compose.onNodeWithText(first.title).performClick()
+        compose.onNodeWithText(first.title).performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
+
+        compose.onNodeWithContentDescription("Remove ${first.title}").performClick()
         compose.waitForIdle()
 
         // The question is red and the bar's close square is the way out of it.
         compose.onNodeWithContentDescription("Remove ${first.title} from this playlist").assertExists()
         compose.onNodeWithContentDescription("Cancel").assertExists()
+        assertNull(saved)
 
         compose.onNodeWithContentDescription("Remove ${first.title} from this playlist").performClick()
         compose.waitForIdle()
 
-        assertEquals(first, removed?.first)
-        assertEquals(0, removed?.second)
+        // A confirmed row leaves the draft, not the playlist: nothing is written before Save.
+        assertNull(saved)
+        compose.onNodeWithText(first.title).assertDoesNotExist()
+
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
+
+        assertEquals(PlaylistEdits(playlist.title, listOf(PlaylistRemoval(first, 0))), saved)
     }
 
     @Test
     fun `a playlist that cannot remove items shows no rows`() {
-        show(onRemoveItem = null)
+        show(canRemoveItems = false)
 
         compose.onNodeWithText(playlist.items.first().title).assertDoesNotExist()
         compose.onNodeWithText("TRACKS · ${playlist.totalItems}").assertDoesNotExist()
@@ -152,18 +182,19 @@ class EditPlaylistScreenTest {
     }
 
     @Test
-    fun `a rename that the service refuses keeps the offer away`() {
-        var renamed: String? = null
-        show(onRename = { name ->
-            renamed = name
+    fun `a save that the service refuses keeps the draft`() {
+        var saved: PlaylistEdits? = null
+        show(onSave = { edits ->
+            saved = edits
             false
         })
 
         compose.onNodeWithContentDescription("Playlist name").performTextReplacement("Night Drive")
-        compose.onNodeWithText("Rename").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Save").performClick()
         compose.waitForIdle()
 
-        assertEquals("Night Drive", renamed)
-        compose.onNodeWithText("Restore old name").assertDoesNotExist()
+        assertEquals("Night Drive", saved?.name)
+        compose.onNodeWithText("Save").assertExists()
     }
 }

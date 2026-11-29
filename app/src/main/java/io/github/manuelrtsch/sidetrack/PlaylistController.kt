@@ -7,6 +7,18 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/** One entry the editor staged for removal, at the index it held when the draft was opened. */
+data class PlaylistRemoval(val item: MediaItem, val index: Int)
+
+/**
+ * The editor's whole draft, committed by one Save press: the name it carries and the entries it
+ * took out. The service is not touched until [PlaylistController.saveEdits] runs.
+ */
+data class PlaylistEdits(
+    val name: String,
+    val removals: List<PlaylistRemoval> = emptyList()
+)
+
 /**
  * The playlist writes the UI can reach: create a playlist, append one track, take one entry back
  * out, and load the playlists that are actually addable.
@@ -239,6 +251,87 @@ internal class PlaylistController(
         } catch (e: Exception) {
             store.update { it.say(catalogNotice(e)) }
             false
+        }
+    }
+
+    /**
+     * Commits the editor's draft: the new name (when it differs) and every staged removal. The
+     * removals run from the end of the list backwards, so each index still names the occurrence it
+     * did in the draft. Returns false as soon as one step is refused or fails; a rename that landed
+     * is patched at once, while the rows are patched only when the whole removal batch lands.
+     */
+    suspend fun saveEdits(collection: Collection, edits: PlaylistEdits): Boolean = tasks.submit(
+        action(TaskKey.Action.Kind.SavePlaylist, collection.key.encode())
+    ) { saveEditsNow(collection, edits) } ?: false
+
+    private suspend fun saveEditsNow(collection: Collection, edits: PlaylistEdits): Boolean {
+        val name = edits.name.trim()
+        val renaming = name != collection.title
+        val removals = edits.removals.distinctBy { it.index }
+        val actions = capabilities().playlistActions(collection)
+        if (renaming && name.isEmpty()) {
+            store.update { it.say("Enter a playlist name") }
+            return false
+        }
+        if (renaming && !actions.canRename) {
+            store.update { it.say("This playlist cannot be renamed") }
+            return false
+        }
+        if (removals.isNotEmpty() && !actions.canRemoveItems) {
+            store.update { it.say("This playlist is read-only") }
+            return false
+        }
+        if (!renaming && removals.isEmpty()) return true
+        val writer = writer ?: run {
+            store.update { it.say(if (renaming) "This service cannot rename playlists" else "This service cannot edit playlists") }
+            return false
+        }
+        if (renaming) {
+            try {
+                if (!writer.renamePlaylist(collection.key, name)) {
+                    store.update { it.say("This service cannot rename playlists") }
+                    return false
+                }
+                store.update { it.withPlaylistRenamed(collection.key, name) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                store.update { it.say(catalogNotice(e)) }
+                return false
+            }
+        }
+        val removed = mutableSetOf<Int>()
+        for (removal in removals.sortedByDescending { it.index }) {
+            try {
+                writer.removeFromPlaylist(collection.key, removal.item, removal.index)
+                removed += removal.index
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // The draft's indexes name the collection as the page still shows it. Patching a
+                // half-written batch would shift them under the rows the user is still editing,
+                // so the cache is patched only once every write has landed.
+                store.update { it.say(catalogNotice(e)) }
+                return false
+            }
+        }
+        applyRemovals(collection, removed)
+        return true
+    }
+
+    /** Drops the confirmed occurrences from the open page and patches every cached row count. */
+    private fun applyRemovals(collection: Collection, indexes: Set<Int>) {
+        if (indexes.isEmpty()) return
+        val cacheKey = collection.key.encode()
+        store.update { state ->
+            val current = state.collections[cacheKey] ?: collection
+            val items = current.items.filterIndexed { index, _ -> index !in indexes }
+            val next = current.copy(
+                items = items,
+                totalItems = (current.totalItems - indexes.size).coerceAtLeast(items.size)
+            )
+            state.copy(collections = state.collections + (cacheKey to next))
+                .withPlaylistTrackCount(collection.key, next.totalItems)
         }
     }
 

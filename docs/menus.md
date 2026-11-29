@@ -38,12 +38,13 @@ lines, so a longer label wraps instead of truncating — "Open queue" and "Episo
 in full beside the close square. A square belongs to a *control*, not a choice: the stateful toggles
 beside Back (Save, Shuffle, Now Playing's sleep timer) and the close square are the only squares in
 the app. The entries that once needed a square are gone: the playlist page's Rename and Delete moved
-to the playlist editor, whose Delete keeps its label as the bar's only entry.
+to the playlist editor, whose Rename became the draft's Save and whose Delete keeps its label as the
+bar's only entry.
 
 That label is not negotiable, because it is the only non-destructive way to append a whole page:
 the Play tile replaces the queue, a row tap plays that row now, and a row's `Queue` appends one item.
 Trading the page's `Queue` for two wider labels would cost the gesture and buy nothing the squares'
-content descriptions do not already say; Rename and Delete are management edits a user makes once.
+content descriptions do not already say; Save and Delete are management edits a user makes once.
 
 **No screen publishes `trailingActions`.** Sidekit appends that zone to whichever bar is showing, so
 a screen's square reappears beside the Options close square and the bar shows two of them. The
@@ -118,13 +119,18 @@ account owns is already in the library as an object it owns; a read-only playlis
 album does. Options on the page is therefore just `Queue | Now playing`, and everything about the
 playlist as an object lives one screen deeper:
 
-- **Name** — a form field committed by the bar's `Rename`, not by Done: Done leaves the field so the
-  keypad can walk the rows. The old name is offered back — "Restore old name" — because retyping it
-  on a keypad is expensive.
-- **Rows** — a row tap asks, in the red confirm bar, before the entry leaves. Removal cannot be
-  restored into its original slot by any provider, so it confirms rather than offering Undo, and
-  the cursor lands on the row that took the removed one's place. Rows only appear when
-  `canRemoveItems` is true.
+- **Draft** — nothing on the page writes as it is pressed. The name and the rows staged for
+  removal stay local until `Save` is pressed; leaving the page discards them.
+- **Name** — a form field. Done leaves the field so the keypad can walk the rows; `Save` is the
+  only press that writes it.
+- **Rows** — a row carries no delete glyph. Focusing it with the keypad, or swiping it left like any
+  other list row, reveals one red delete gutter; pressing that square asks in the red confirm bar.
+  Confirming only takes the row out of the draft, and the cursor lands on the row that took its
+  place. Rows only appear when `canRemoveItems` is true.
+- **Save** — the bar's forward action, present only while the draft differs from the playlist. It
+  writes the name and every staged removal as one batch; a refused step leaves the rest of the
+  draft in place. Removal cannot be restored into its original slot by any provider, so there is no
+  Undo after Save.
 - **Delete** — the editor's one Options entry, red and last. The offer bar holds it open; refusing
   the offer commits the deletion, and so does leaving the editor. A deleted playlist has no page
   left, so the editor closes the playlist's page too.
@@ -205,7 +211,7 @@ kinds, told apart by tone, all built in `PromptBars.kt`:
 - **Restore** — the edit is applied and can be taken back. The theme accent
   (`ActionTone.Primary`), `SidekitIcon.Undo`, rising in place (`ActionMotion.Up`), labelled with
   the inverse: "Restore queue", "Restore track", "Restore playlist", "Restore upcoming",
-  "Restore history", "Restore search history", "Restore old name". Never the bare word "Undo": Undo
+  "Restore history", "Restore search history". Never the bare word "Undo": Undo
   is the mechanism, the button says the act. One verb everywhere — what comes back is always
   *restored*, so the button only has to name its object.
   The label names the **kind of thing**, never the item: a track title long enough to fill the slot
@@ -260,8 +266,8 @@ restored by any provider, so it is a confirmation, not an offer (`provider-capab
 Two edits deliberately raise nothing. A **queue reorder** ends with Done, so the mode's own commit
 is the confirmation: an offer after it would ask the user to doubt a decision they just made twice.
 **Removing one search term** is a notice, not an offer: the term is one keystroke to type again, and
-the bar has already said it went. A **rename** does get an offer — "Restore old name" — because the
-expensive part is retyping the name, not remembering it.
+the bar has already said it went. A **playlist rename** raises no offer either: it is part of the
+editor's draft until Save, so the page itself is the way back before the write happens.
 
 **A replaced queue is offered back.** A page's Play tile is the one gesture that can throw away a
 queue the user lined up, so `PlaybackDriver.play` keeps the outgoing queue for

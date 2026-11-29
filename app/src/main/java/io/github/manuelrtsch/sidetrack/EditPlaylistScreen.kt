@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -14,12 +13,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.action.SideAction
-import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
@@ -28,6 +25,11 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
+import io.github.manuelrtsch.sidetrack.playback.formatListDuration
+import io.github.manuelrtsch.sidetrack.ui.GutterRow
+import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
+import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
+import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import kotlinx.coroutines.launch
 
 /**
@@ -39,13 +41,16 @@ import kotlinx.coroutines.launch
  * object lives here instead, which is also why the plate of three Options squares that used to sit
  * on that page — Queue, Rename, Delete — no longer exists.
  *
- * - **Name.** A form field, committed by the bar's Rename rather than by Done: Done leaves the
- *   field so the keypad can walk the rows, and the write only happens on a deliberate press. The
- *   old name is offered back afterwards, because retyping it on a keypad is expensive.
- * - **Rows.** A row's tap asks to take that entry out, in the same red confirm bar every other
- *   removal uses; the press is destructive and cannot be undone at its old position. Rows only
- *   appear where the playlist reports [PlaylistActions.canRemoveItems], so a rename-only playlist
- *   shows no rows it cannot act on.
+ * - **Draft.** Nothing on this page writes as it is pressed. The name and the entries staged for
+ *   removal stay local until the bar's Save is pressed; Back leaves without writing anything.
+ * - **Name.** A form field. Done leaves the field so the keypad can walk the rows; Save is the
+ *   only press that writes.
+ * - **Rows.** A focused row reveals one red delete gutter, exactly like every other list row's
+ *   gutter; a left swipe reveals it on touch. Pressing the square asks in the red confirm bar.
+ *   Confirming only takes the row out of the draft; Back leaves the playlist untouched. Rows only
+ *   appear where the playlist reports [PlaylistActions.canRemoveItems].
+ * - **Save.** The bar's forward action, present only while the draft differs from the playlist. It
+ *   writes the name and every staged removal as one batch.
  * - **Delete.** Options holds the one destructive entry; the offer bar holds the playlist open for
  *   the usual window, and refusing the offer commits the deletion instead of waiting for the page
  *   to go away. Deleting closes the page and the playlist it belongs to.
@@ -55,17 +60,19 @@ fun EditPlaylistScreen(
     collection: Collection,
     chrome: ChromeUiState,
     onBack: () -> Unit,
-    /** Renames the playlist. Null hides the field, for a playlist that cannot be renamed. */
-    onRename: (suspend (String) -> Boolean)? = null,
-    /** True while the rename's write is in flight, so the bar can say so and stop accepting presses. */
-    renaming: Boolean = false,
+    /** Writes the draft. Null makes the page a read-only view. */
+    onSave: (suspend (PlaylistEdits) -> Boolean)? = null,
+    /** True while the batch write is in flight, so Save says so and stops accepting presses. */
+    saving: Boolean = false,
+    /** The gated answer from the graph; the page does not know the service's capabilities. */
+    canRename: Boolean = collection.playlistActions?.canRename == true,
+    /** The gated answer from the graph; false leaves the rows out entirely. */
+    canRemoveItems: Boolean = collection.playlistActions?.canRemoveItems == true,
     /** Deletes the playlist after the offer's window. Null hides Delete. */
     onDelete: (suspend () -> Boolean)? = null,
     /** Deletes after the page is left, so a backgrounded editor still finishes the write. */
     onDeleteInBackground: (() -> Unit)? = null,
     onDeleted: () -> Unit = {},
-    /** Removes one occurrence from the playlist. Null leaves the rows out entirely. */
-    onRemoveItem: ((MediaItem, Int) -> Unit)? = null,
     onLoadMore: () -> Unit = {},
     loadingMore: Boolean = false,
     moreFailed: Boolean = false,
@@ -76,17 +83,15 @@ fun EditPlaylistScreen(
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val focusRows = remember { RowFocusRegistry() }
+    val gutter = rememberRowGutterState()
+    val canEditName = onSave != null && canRename
+    val canRemove = onSave != null && canRemoveItems
     var name by rememberSaveable(collection.id) { mutableStateOf(collection.title) }
+    var removed by remember(collection.id) { mutableStateOf(emptySet<Int>()) }
     var pendingDelete by remember(collection.id) { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
-    // The name this page had before its last rename, while the restore is still offered.
-    var previousTitle by remember(collection.id) { mutableStateOf<String?>(null) }
+    // The row the bar is asking about. Confirming it only stages the removal in the draft.
     var removing by remember(collection.id) { mutableStateOf<PendingRemoval?>(null) }
-    val renameWindow = rememberUndoWindow { previousTitle = null }
-    UndoWindowLifecycle(renameWindow) { previousTitle = null }
-    LaunchedEffect(previousTitle) {
-        if (previousTitle == null) renameWindow.cancel() else renameWindow.start()
-    }
     // The delete stays local while Undo is offered. Expiry removes the playlist; leaving the page
     // commits it through the ViewModel so the write survives the screen's disposal.
     val deleteWindow = rememberUndoWindow {
@@ -107,18 +112,29 @@ fun EditPlaylistScreen(
         }
     }
     val trimmed = name.trim()
-    // A name that is empty or unchanged is not an edit, so the entry is not there to press.
-    val renameReady = onRename != null && trimmed.isNotEmpty() && trimmed != collection.title
-    val canRename = renameReady && !renaming
-    val rename = {
-        onRename?.takeIf { canRename }?.let { target ->
+    // A name that is empty or unchanged is not an edit, so the draft carries the current title.
+    val renaming = canEditName && trimmed.isNotEmpty() && trimmed != collection.title
+    val removals = remember(collection.items, removed) {
+        removed.sorted().mapNotNull { index ->
+            collection.items.getOrNull(index)?.let { PlaylistRemoval(it, index) }
+        }
+    }
+    val dirty = renaming || removals.isNotEmpty()
+    val canSave = dirty && !saving
+    val save = {
+        if (canSave) {
+            focusManager.clearFocus()
             scope.launch {
-                val before = collection.title
-                if (target(trimmed)) previousTitle = before
+                val edits = PlaylistEdits(
+                    name = if (renaming) trimmed else collection.title,
+                    removals = removals
+                )
+                if (onSave?.invoke(edits) == true) {
+                    removed = emptySet()
+                    name = edits.name
+                }
             }
         }
-        // Done and Rename both leave the field, so the keypad walks the rows instead of the name.
-        focusManager.clearFocus()
     }
     val undoDelete = if (pendingDelete) {
         restoreAction("restorePlaylist", "Restore playlist", "Keep ${collection.title} and cancel the deletion") {
@@ -129,8 +145,7 @@ fun EditPlaylistScreen(
         null
     }
     // Refusing the offer accepts the deletion, which has been waiting for exactly this: it commits
-    // now instead of when the page goes away, and the editor leaves with it. Staying would only
-    // show the page of a playlist that is about to stop existing; a failure reports on the Library.
+    // now instead of when the page goes away, and the editor leaves with it.
     val dismissDelete = {
         deleteWindow.cancel()
         if (pendingDelete && !deleting) {
@@ -141,20 +156,6 @@ fun EditPlaylistScreen(
         }
     }
     PromptBack(live = pendingDelete, onDismiss = dismissDelete)
-    // A rename destroys the name it replaced, and retyping that name on a keypad is expensive, so
-    // the page offers it back. The label is constant so a long name cannot truncate the one slot.
-    val restoreName = previousTitle?.let { old ->
-        restoreAction("restoreName", "Restore old name", "Rename this playlist back to $old") {
-            renameWindow.cancel()
-            previousTitle = null
-            onRename?.let { target -> scope.launch { target(old) } }
-        }
-    }
-    val dismissRename = {
-        renameWindow.cancel()
-        previousTitle = null
-    }
-    PromptBack(live = restoreName != null, onDismiss = dismissRename)
     val cancelRemove = { removing = null }
     PromptBack(live = removing != null, onDismiss = cancelRemove)
     val normalActions = sidetrackActions(
@@ -168,15 +169,13 @@ fun EditPlaylistScreen(
         showNowPlayingNotice = false,
         actions = buildList {
             add(SideAction.back("back", "Back", onBack))
-            if (renameReady) {
-                add(SideAction.forward("rename", if (renaming) "Renaming…" else "Rename", rename))
+            if (dirty) {
+                add(SideAction.forward("save", if (saving) "Saving…" else "Save", save))
             }
         }
     )
     val actions = when {
         undoDelete != null -> restoreBar(undoDelete, dismissDelete)
-
-        restoreName != null -> restoreBar(restoreName, dismissRename)
 
         removing != null -> confirmBar(
             confirmAction(
@@ -187,7 +186,7 @@ fun EditPlaylistScreen(
                 onClick = {
                     val target = removing ?: return@confirmAction
                     removing = null
-                    onRemoveItem?.invoke(target.item, target.index)
+                    removed = removed + target.index
                     // The row is about to leave the list: put the cursor on the one that takes its
                     // place once the state has painted without it.
                     scope.launch {
@@ -203,7 +202,7 @@ fun EditPlaylistScreen(
     }
     // The offer owns the bar while it runs; a second delete would replace the action the user is
     // being offered. Removing a row is a question, so Options waits for its answer too.
-    val options = if (pendingDelete || removing != null || onDelete == null) {
+    val options = if (pendingDelete || removing != null || saving || onDelete == null) {
         emptyList()
     } else {
         sidetrackOptions(
@@ -213,8 +212,13 @@ fun EditPlaylistScreen(
             }
         )
     }
-    val rows = if (onRemoveItem != null) collection.items else emptyList()
     val rowKeys = remember(collection.items) { mediaRowKeys(collection.items) }
+    // A removal is a draft: the rows stay keyed by their index in the playlist, so a staged row
+    // keeps its identity even after the rows above it leave the visible list.
+    val visible = remember(collection.items, removed) {
+        collection.items.withIndex().filterNot { it.index in removed }
+    }
+    val remainingTotal = (collection.totalItems - removed.size).coerceAtLeast(visible.size)
     SidekitScaffold(
         title = "Edit playlist",
         actions = actions,
@@ -226,7 +230,7 @@ fun EditPlaylistScreen(
         LoadMoreFocus(moreFocus, listState, collection.items.size, loadingMore, firstItemListIndex = 2)
         SidekitList(padding, state = listState) {
             item(key = "name") {
-                if (onRename == null) {
+                if (!canEditName) {
                     SidekitText(
                         collection.title,
                         Modifier
@@ -248,25 +252,25 @@ fun EditPlaylistScreen(
                         focusOnKeypad = false,
                         autoFocus = true,
                         imeAction = ImeAction.Done,
-                        // Done finishes the name, it does not write it: renaming is the bar's
-                        // button, pressed deliberately once the name reads right.
+                        // Done finishes the name, it does not save it: Save is the bar's button,
+                        // pressed deliberately once the name and rows read right.
                         onDone = { focusManager.clearFocus() },
                         maxLength = PLAYLIST_NAME_MAX
                     )
                 }
             }
-            if (onRemoveItem != null) {
+            if (canRemove) {
                 item(key = "tracks") {
                     SectionLabel(
-                        if (collection.totalItems == rows.size) {
-                            "Tracks · ${rows.size}"
+                        if (remainingTotal == visible.size) {
+                            "Tracks · ${visible.size}"
                         } else {
-                            "Tracks · ${rows.size} of ${collection.totalItems}"
+                            "Tracks · ${visible.size} of $remainingTotal"
                         },
                         Modifier.listFade(listState, 1)
                     )
                 }
-                if (rows.isEmpty()) {
+                if (visible.isEmpty()) {
                     item(key = "empty") {
                         SidekitText(
                             "This playlist is empty.",
@@ -279,44 +283,56 @@ fun EditPlaylistScreen(
                     }
                 }
                 itemsIndexed(
-                    rows,
-                    key = { index, _ -> rowKeys[index] },
-                    contentType = { _, item -> mediaContentType(item) }
-                ) { index, item ->
+                    visible,
+                    key = { _, entry -> rowKeys[entry.index] },
+                    contentType = { _, entry -> mediaContentType(entry.value) }
+                ) { visibleIndex, entry ->
+                    val index = entry.index
+                    val item = entry.value
                     val key = rowKeys[index]
                     val rowFocus = remember(key) { FocusRequester() }
                     RegisterRowFocus(focusRows, key, rowFocus)
                     val pageFocus = moreFocus.requesterFor(index)
-                    MediaRow(
-                        item,
-                        Modifier
-                            .listFade(listState, index + 2)
-                            .then(
-                                if (pageFocus != null) {
-                                    Modifier.focusRequester(pageFocus)
-                                } else {
-                                    Modifier.focusRequester(rowFocus)
-                                }
-                            ),
-                        // The editor is about what is in the playlist, not how long it runs. The
-                        // glyph takes the duration's slot so the row says what a tap does.
-                        trailing = null,
-                        trailingContent = {
-                            SidekitIconImage(
-                                SidekitIcon.DeleteForever,
-                                tint = SidekitTheme.colors.surfaceA6
-                            )
-                        },
-                        onClick = {
-                            removing = PendingRemoval(
-                                item = item,
-                                index = index,
-                                // The row that takes the removed entry's place: the next one, else
-                                // the one above when the last row goes.
-                                neighbourKey = rowKeys.getOrNull(index + 1) ?: rowKeys.getOrNull(index - 1)
+                    GutterRow(
+                        key,
+                        gutter,
+                        modifier = Modifier.listFade(listState, visibleIndex + 2),
+                        content = { gutterVisible ->
+                            MediaRow(
+                                item,
+                                gutterRowModifier(
+                                    key,
+                                    selected = false,
+                                    focus = gutter,
+                                    rowFocus = rowFocus,
+                                    focusRequester = pageFocus
+                                ),
+                                index = null,
+                                // The gutter takes the duration's slot while it is showing.
+                                trailing = if (gutterVisible) null else formatListDuration(item.durationMs),
+                                // The row has no second verb here: the gutter square is the only
+                                // thing a press could do.
+                                onClick = { gutter.touchDismissed(key) }
                             )
                         }
-                    )
+                    ) {
+                        RowActionSquare(
+                            color = SidekitTheme.colors.dangerA1,
+                            label = "Remove ${item.title}",
+                            icon = SidekitIcon.DeleteForever,
+                            modifier = Modifier.gutterSquareFocus(key, gutter),
+                            onClick = {
+                                gutter.touchDismissed(key)
+                                removing = PendingRemoval(
+                                    item = item,
+                                    index = index,
+                                    // The next visible row, else the one above when the last row
+                                    // in the draft goes.
+                                    neighbourKey = nextVisibleKey(collection.items.size, index, removed, rowKeys)
+                                )
+                            }
+                        )
+                    }
                 }
                 if (collection.hasMore) {
                     item(key = "more") {
@@ -327,7 +343,7 @@ fun EditPlaylistScreen(
                                 moreFocus.onLoadMore(collection.items.size)
                                 onLoadMore()
                             },
-                            Modifier.listFade(listState, rows.size + 2),
+                            Modifier.listFade(listState, visible.size + 2),
                             focusState = moreFocus,
                             failed = moreFailed
                         )
@@ -336,6 +352,17 @@ fun EditPlaylistScreen(
             }
         }
     }
+}
+
+/** The neighbour of a row the draft is about to drop: below first, else above. */
+private fun nextVisibleKey(itemCount: Int, index: Int, removed: Set<Int>, keys: List<String>): Any? {
+    for (candidate in index + 1 until itemCount) {
+        if (candidate !in removed) return keys.getOrNull(candidate)
+    }
+    for (candidate in index - 1 downTo 0) {
+        if (candidate !in removed) return keys.getOrNull(candidate)
+    }
+    return null
 }
 
 /** The removal the bar is asking about, and where the cursor goes once the row is gone. */

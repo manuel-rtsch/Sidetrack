@@ -47,6 +47,7 @@ sealed interface TaskKey {
             AddToPlaylist,
             RemoveFromPlaylist,
             RenamePlaylist,
+            SavePlaylist,
             DeletePlaylist,
             ClearCache,
             Save,
