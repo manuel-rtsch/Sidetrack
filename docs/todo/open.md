@@ -57,22 +57,32 @@ under "Not supported".
 - [ ] Promo takes 02–04 still need the pacing work already applied to 01 (dead guards and long
   scroll hunts) to stay inside the 40 s clip.
 
-## Code duplication
+## Upstream librespot: follow a retired Spotify entry to its canonical URI
 
-**Where:** the whole repo, measured by `./gradlew cpdCheck`
+**Where:** upstream `librespot-metadata` (`track.rs`, `audio/item.rs`) and `librespot-playback`
+(`player.rs`); evidence gathered from `native/sidetrack-spotify/src/catalog.rs`
 
-PMD CPD runs over the Kotlin and Rust sources at 80 tokens with `--ignore-identifiers
---ignore-literals`, so every hit is a structural clone rather than two functions that happen to
-share a shape. `./gradlew cpd` writes the full blocks to `build/reports/cpd/`; `cpdCheck` fails
-when the total passes `sidetrack.cpd.maxDuplicateLines` in `gradle.properties` (0 today). Lower that
-number in the same commit that lands the item below, or the budget will not stop the next one.
+Sidetrack no longer needs this — `312cafa` reads `canonical_uri` in its own catalogue and plays the
+replacement — but librespot itself still cannot. `optional string canonical_uri = 36` is declared in
+`protocol/proto/metadata.proto` and referenced nowhere else in the tree (API crate included), while
+`PlayerTrackLoader::find_available_alternative` decides: availability error → give up; files → play;
+`alternatives` → try them; otherwise log "Track should be available, but no alternatives found". A
+retired record with an empty `alternative` list therefore never plays even though Spotify names the
+live release, and a restriction that matches the account catalogue (e.g. `premium` with an empty
+allow-list) bails at the availability check before any replacement is considered — which is exactly
+the case a relink exists to solve.
 
-- [ ] **The packs ↔ `MockSpotifyDataSource.kt`** — 595 tokens in four blocks, and the reason they
-  are still there is that they cannot be shared yet: the packs live in `app/src/demo` and the mock
-  in `app/src/test`, and no source set sees both (`src/test` compiles for `debug`, where the demo
-  sources are not on the classpath, and the demo content must stay unreferenceable from `main`).
-  The mock is the fictional pack with different durations, so the fix is to delete it, not to
-  reformat it. That needs the mock's users — 23 test classes — to run as demo-variant unit tests,
-  or a fixtures source set that carries the fictional catalogue and its cover drawables into both.
-  Both are the test-fixture move in the rebalance above; do not rewrite the mock's lists in the
-  meantime.
+The app-side refusal is what made this visible: these records carry an empty `file` list, a
+`STREAMING` restriction whose allow/catalogue lists are empty, and usually `alternatives=1`, so
+librespot's own fallback would likely have played them. Only the UI's "any restriction means
+unplayable" rule stood in the way. Upstreaming would still help other clients and the
+no-`alternative` records.
+
+- [ ] Open an issue with the log evidence (`1KXDbhj8PUnHnBbPHDZdBV` → `2ZoO0uLQRp2WhTlyIH8PJf`,
+  `6nDKrPlXdpomGBgAlO7UdP` → `2x0RZdkZcD8QRI53XT4GI5`) before writing a PR; maintainers may consider
+  `alternatives` sufficient.
+- [ ] If accepted: expose `canonical_uri` on `librespot_metadata::Track`, carry it through
+  `AudioItem`, and in the player try it when `files` is empty, before the availability bail and
+  before `alternatives`. Test against a retired id.
+- [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from
+  Sidetrack's own parser, so a playback-only patch would leave listings lying.

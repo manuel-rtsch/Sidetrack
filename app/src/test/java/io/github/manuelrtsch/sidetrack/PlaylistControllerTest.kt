@@ -93,106 +93,78 @@ class PlaylistControllerTest {
 
     @Test
     fun `add reports the index and invalidates the target collection`() = runTest {
-        val target = playlist("target", PlaylistActions.All)
+        val cached = cachedTarget(writer = FakeWriter(addIndex = 7))
+        val target = cached.target
         val cacheKey = target.key.encode()
-        val stale = collection("target", listOf(first), PlaylistActions.All)
-        val row = target.copy(trackCount = 1)
-        val writer = FakeWriter(addIndex = 7)
-        val store = store(
-            collections = mapOf(cacheKey to stale),
-            libraryPages = mapOf(LibraryFilter.Playlists to LibraryPage(listOf(row)))
-        )
-        val controller = controller(FakeCatalog(), store, this, writer = writer)
 
-        val index = controller.add(target, second)
+        val index = cached.controller.add(target, second)
 
         assertEquals(7, index)
-        assertEquals(target.key, writer.addedPlaylist)
-        assertEquals(second, writer.addedItem)
-        assertTrue(cacheKey !in store.value.collections)
-        assertEquals(2, store.value.playlistRow("target").trackCount)
-        assertEquals("Added track to playlist", store.value.notice)
-        assertEquals(NoticeKind.Success, store.value.noticeKind)
+        assertEquals(target.key, cached.writer.addedPlaylist)
+        assertEquals(second, cached.writer.addedItem)
+        assertTrue(cacheKey !in cached.store.value.collections)
+        assertEquals(2, cached.store.value.playlistRow("target").trackCount)
+        assertEquals("Added track to playlist", cached.store.value.notice)
+        assertEquals(NoticeKind.Success, cached.store.value.noticeKind)
     }
 
     @Test
     fun `undoAdd removes the added index and returns the count`() = runTest {
-        val target = playlist("target", PlaylistActions.All)
+        val cached = cachedTarget(listOf(first, second))
+        val target = cached.target
         val cacheKey = target.key.encode()
-        val cached = collection("target", listOf(first, second), PlaylistActions.All)
-        val row = target.copy(trackCount = 2)
-        val writer = FakeWriter()
-        val store = store(
-            collections = mapOf(cacheKey to cached),
-            libraryPages = mapOf(LibraryFilter.Playlists to LibraryPage(listOf(row)))
-        )
-        val controller = controller(FakeCatalog(), store, this, writer = writer)
 
-        assertTrue(controller.undoAdd(target, second, 1))
+        assertTrue(cached.controller.undoAdd(target, second, 1))
 
-        val updated = store.value.collections.getValue(cacheKey)
+        val updated = cached.store.value.collections.getValue(cacheKey)
         assertEquals(listOf(first), updated.items)
         assertEquals(1, updated.totalItems)
-        assertEquals(1, store.value.playlistRow("target").trackCount)
-        assertEquals(target.key, writer.removedPlaylist)
-        assertEquals(second, writer.removedItem)
-        assertEquals(1, writer.removedIndex)
+        assertEquals(1, cached.store.value.playlistRow("target").trackCount)
+        assertEquals(target.key, cached.writer.removedPlaylist)
+        assertEquals(second, cached.writer.removedItem)
+        assertEquals(1, cached.writer.removedIndex)
     }
 
     @Test
     fun `remove drops exactly the acted-on occurrence from the cached page`() = runTest {
-        val target = playlist("target", PlaylistActions.All)
+        val cached = cachedTarget(listOf(first, second, third))
+        val target = cached.target
         val cacheKey = target.key.encode()
-        val cached = collection("target", listOf(first, second, third), PlaylistActions.All)
-        val row = target.copy(trackCount = 3)
-        val writer = FakeWriter()
-        val store = store(
-            collections = mapOf(cacheKey to cached),
-            libraryPages = mapOf(LibraryFilter.Playlists to LibraryPage(listOf(row)))
-        )
-        val controller = controller(FakeCatalog(), store, this, writer = writer)
 
-        controller.remove(cached, second, 1)
+        cached.controller.remove(cached.collection, second, 1)
         advanceUntilIdle()
 
-        val updated = store.value.collections.getValue(cacheKey)
+        val updated = cached.store.value.collections.getValue(cacheKey)
         assertEquals(listOf(first, third), updated.items)
         assertEquals(2, updated.totalItems)
-        assertEquals(2, store.value.playlistRow("target").trackCount)
-        assertEquals(target.key, writer.removedPlaylist)
-        assertEquals(second, writer.removedItem)
-        assertEquals(1, writer.removedIndex)
+        assertEquals(2, cached.store.value.playlistRow("target").trackCount)
+        assertEquals(target.key, cached.writer.removedPlaylist)
+        assertEquals(second, cached.writer.removedItem)
+        assertEquals(1, cached.writer.removedIndex)
     }
 
     @Test
     fun `save edits writes from the end and drops exactly the staged rows`() = runTest {
-        val target = playlist("target", PlaylistActions.All)
+        val cached = cachedTarget(listOf(first, second, third))
+        val target = cached.target
         val cacheKey = target.key.encode()
-        val cached = collection("target", listOf(first, second, third), PlaylistActions.All)
-        val row = target.copy(trackCount = 3)
-        val writer = FakeWriter()
-        val store = store(
-            collections = mapOf(cacheKey to cached),
-            libraryPages = mapOf(LibraryFilter.Playlists to LibraryPage(listOf(row)))
-        )
-        val controller = controller(FakeCatalog(), store, this, writer = writer)
 
         assertTrue(
-            controller.saveEdits(
-                cached,
+            cached.controller.saveEdits(
+                cached.collection,
                 PlaylistEdits("New name", listOf(PlaylistRemoval(first, 0), PlaylistRemoval(third, 2)))
             )
         )
 
         // Descending order keeps every index naming the occurrence it named in the draft.
-        assertEquals(listOf(2, 0), writer.removedIndexes)
-        assertEquals(target.key, writer.renamedPlaylist)
-        assertEquals("New name", writer.renamedName)
-        val updated = store.value.collections.getValue(cacheKey)
+        assertEquals(listOf(2, 0), cached.writer.removedIndexes)
+        assertEquals(target.key, cached.writer.renamedPlaylist)
+        assertEquals("New name", cached.writer.renamedName)
+        val updated = cached.store.value.collections.getValue(cacheKey)
         assertEquals(listOf(second), updated.items)
         assertEquals(1, updated.totalItems)
         assertEquals("New name", updated.title)
-        assertEquals(1, store.value.playlistRow("target").trackCount)
+        assertEquals(1, cached.store.value.playlistRow("target").trackCount)
     }
 
     @Test
@@ -323,15 +295,22 @@ class PlaylistControllerTest {
         val controller: PlaylistController
     )
 
-    private fun TestScope.cachedTarget(): CachedTarget {
-        val target = playlist("target", PlaylistActions.All)
-        val collection = collection("target", listOf(first), PlaylistActions.All)
-        val writer = FakeWriter()
+    /**
+     * The "target" playlist holding [items], its page already in the cache, and the writer the
+     * controller writes through. The library row carries the same count, so the tests can watch it
+     * move with the page.
+     */
+    private fun TestScope.cachedTarget(
+        items: List<Track> = listOf(first),
+        writer: FakeWriter = FakeWriter()
+    ): CachedTarget {
+        val target = playlist("target", PlaylistActions.All).copy(trackCount = items.size)
+        val cached = collection("target", items, PlaylistActions.All)
         val store = store(
-            collections = mapOf(target.key.encode() to collection),
+            collections = mapOf(target.key.encode() to cached),
             libraryPages = mapOf(LibraryFilter.Playlists to LibraryPage(listOf(target)))
         )
-        return CachedTarget(target, collection, store, writer, controller(FakeCatalog(), store, this, writer = writer))
+        return CachedTarget(target, cached, store, writer, controller(FakeCatalog(), store, this, writer = writer))
     }
 
     private fun store(

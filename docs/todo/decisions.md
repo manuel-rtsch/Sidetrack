@@ -156,9 +156,11 @@ Not taken:
 ## Code duplication
 
 PMD CPD is the measure: 80 tokens, `--ignore-identifiers --ignore-literals`, budget
-`sidetrack.cpd.maxDuplicateLines` in `gradle.properties`, **0** today. Every retired block was
-retired by removing a copy, not by raising the number. Lower the budget in the same commit that
-lands a deduplication, or it will not stop the next one.
+`sidetrack.cpd.maxDuplicateLines` in `gradle.properties`, **0** today and passing with no groups.
+`./gradlew cpd` writes the blocks to `build/reports/cpd/`; `cpdCheck` fails when the total passes
+the budget, and CI runs it on every push. Every retired block was retired by removing a copy, not
+by raising the number: a new group means a helper, not a budget bump. Lower the budget in the same
+commit that lands a deduplication, or it will not stop the next one.
 
 Blocks already retired, and the shape that removed them:
 
@@ -181,10 +183,15 @@ Blocks already retired, and the shape that removed them:
 - `FakeCatalog.kt` → one file compiled into the `demo` and `test` source sets via `kotlin.srcDir`
   (the Kotlin plugin does not take Android source sets' `java` directories). It cannot move to
   `:core`: the rows name `:app`'s `R.drawable.cover_*`.
+- `MockSpotifyDataSource` → it is now only the difference the catalogue does not describe: the two
+  shows, and a track factory over `FakeCatalog.library("Aurora Vale")`. Rewriting its lists or
+  giving it a fixtures source set of its own is not a route; the rows come from `FakeCatalog`.
+- Test-local render and setup blocks → `CollectionShot` in `ScreenFixtures` for the playlist page's
+  no-op callbacks, and `PlaylistControllerTest.cachedTarget(items, writer)` for the cached target
+  playlist. Both are parameters of the one test that varies them, not copies of the call.
 
-The one surviving overlap is in [`open.md`](open.md#code-duplication). The `ArtistScreen` ↔
-`ArtistSongsScreen` entry was stale by the time the budget was last measured; the block had already
-gone.
+The `ArtistScreen` ↔ `ArtistSongsScreen` entry was stale by the time the budget was last measured;
+the block had already gone.
 
 ## Build and tooling
 

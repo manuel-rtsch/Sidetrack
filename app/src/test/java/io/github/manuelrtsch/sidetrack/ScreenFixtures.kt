@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,6 +67,41 @@ fun ComposeContentTestRule.showLibrary(
         }
     }
     waitForIdle()
+}
+
+/**
+ * [CollectionScreen] with every callback a semantics or screenshot test does not drive already
+ * answered. [onEdit] is the one the tests vary, because a playlist the account owns trades its Save
+ * tile for Edit.
+ */
+@Composable
+fun CollectionShot(
+    collection: Collection,
+    state: SidetrackUiState,
+    onEdit: (() -> Unit)? = null
+) {
+    CollectionScreen(
+        collection,
+        state.saved,
+        state.playback,
+        state.chrome,
+        onBack = {},
+        onPlay = {},
+        onPlayPause = {},
+        onItem = {},
+        onSave = {},
+        onArtist = {},
+        onAddToQueue = {},
+        onAddItemToQueue = {},
+        onEnsureSavedTrack = {},
+        onNowPlaying = {},
+        onArtwork = {},
+        onLoadMore = {},
+        loadingMore = false,
+        onDismissNotice = {},
+        onDismissNowPlaying = {},
+        onEdit = onEdit
+    )
 }
 
 /** Renders the results of [query] in the categories of [scopes] the service can answer. */

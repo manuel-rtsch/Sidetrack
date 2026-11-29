@@ -29,28 +29,7 @@ class CollectionEditTileTest {
         compose.setContent {
             SidekitTheme {
                 SidekitCanvas(chrome = ChromeState()) {
-                    CollectionScreen(
-                        collection,
-                        state.saved,
-                        state.playback,
-                        state.chrome,
-                        onBack = {},
-                        onPlay = {},
-                        onPlayPause = {},
-                        onItem = {},
-                        onSave = {},
-                        onArtist = {},
-                        onAddToQueue = {},
-                        onAddItemToQueue = {},
-                        onEnsureSavedTrack = {},
-                        onNowPlaying = {},
-                        onArtwork = {},
-                        onLoadMore = {},
-                        loadingMore = false,
-                        onDismissNotice = {},
-                        onDismissNowPlaying = {},
-                        onEdit = onEdit
-                    )
+                    CollectionShot(collection, state, onEdit)
                 }
             }
         }

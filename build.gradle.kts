@@ -72,7 +72,7 @@ tasks.register("coverage") {
 // `./gradlew cpd` writes build/reports/cpd/cpd{Kotlin,Rust}.{csv,md}. `./gradlew cpdCheck` fails when
 // the duplicated line count grows past the budget in gradle.properties. PMD is installed under
 // tools/pmd instead of being resolved from Maven, so a PMD or rule change cannot silently move the
-// baseline that the duplication section of TODO.md records.
+// baseline that docs/todo/decisions.md records.
 // ---------------------------------------------------------------------------
 
 // Bump the version only together with a re-recorded baseline: a new PMD rewrites every count.

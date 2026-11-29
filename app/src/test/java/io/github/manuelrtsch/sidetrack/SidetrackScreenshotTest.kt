@@ -92,54 +92,16 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun album() = shoot("sidetrack_album") {
-        CollectionScreen(
+        CollectionShot(
             runBlocking { MockSpotifyDataSource.collection(CollectionType.Album, "night_signals") }!!,
-            state.saved,
-            state.playback,
-            state.chrome,
-            onBack = {},
-            onPlay = {},
-            onPlayPause = {},
-            onItem = {},
-            onSave = {},
-            onArtist = {},
-            onAddToQueue = {},
-            onAddItemToQueue = {},
-            onEnsureSavedTrack = {},
-            onNowPlaying = {},
-            onArtwork = {},
-            onLoadMore = {},
-            loadingMore = false,
-            onDismissNotice = {},
-            onDismissNowPlaying = {}
+            state
         )
     }
 
     @Test fun playlist() = shoot("sidetrack_playlist") {
         // A playlist the account owns: its third tile is Edit rather than Save, because the editor
         // now owns the name, the rows and the deletion.
-        CollectionScreen(
-            editablePlaylist(),
-            state.saved,
-            state.playback,
-            state.chrome,
-            onBack = {},
-            onPlay = {},
-            onPlayPause = {},
-            onItem = {},
-            onSave = {},
-            onArtist = {},
-            onAddToQueue = {},
-            onAddItemToQueue = {},
-            onEnsureSavedTrack = {},
-            onNowPlaying = {},
-            onArtwork = {},
-            onLoadMore = {},
-            loadingMore = false,
-            onDismissNotice = {},
-            onDismissNowPlaying = {},
-            onEdit = {}
-        )
+        CollectionShot(editablePlaylist(), state, onEdit = {})
     }
 
     @Test fun playlistEdit() = shoot("sidetrack_playlist_edit") {
