@@ -68,7 +68,10 @@ internal class PlaybackDriver(
 
     private fun playbackNotice(error: Exception): String = serviceMessage(error, session?.isOnline != false)
 
-    /** [origin] is the collection page the tap came from, if any; see `QueueRepository.play`. */
+    /**
+     * Play from here: the page's Play tile, and the only gesture that replaces what is queued.
+     * [origin] is the collection page it came from; see `QueueRepository.play`.
+     */
     fun play(items: List<MediaItem>, index: Int, origin: MediaKey? = null) {
         if (index !in items.indices) return
         val item = items[index]
@@ -78,11 +81,11 @@ internal class PlaybackDriver(
             store.update { it.copy(notice = null) }
             return
         }
-        // A page's Play tile is the only gesture that throws away a queue the user lined up, so
-        // keep the outgoing one for a few seconds; an empty tail has nothing to lose.
+        // This is the only gesture that throws away what the user lined up, so keep the outgoing
+        // queue for a few seconds. A first play has nothing to lose, and neither has a replay.
         clearReplacedQueue()
         val before = queue.snapshot
-        val lost = before.upcoming.isNotEmpty()
+        val lost = before.upcoming.isNotEmpty() || before.history.isNotEmpty()
         if (lost) {
             replacedQueue = ReplacedQueue(before, clock.value, item.id)
             effects.showQueueReplaced { replacedQueue = null }
@@ -441,9 +444,11 @@ internal class PlaybackDriver(
     fun playItem(item: MediaItem, origin: MediaKey? = null) = play(listOf(item), 0, origin)
 
     /**
-     * Plays one track picked from a list row without discarding the queue: hearing it now is not a
-     * request to throw away the tail the user built with Queue, so only the current item is
-     * replaced ([play] is the gesture that takes the collection instead).
+     * The row tap: plays one item now and hands the tail back to the item that was playing, so
+     * hearing a track cannot cost the queue the user built with Queue. Every list row is this
+     * gesture — album, playlist, artist, radio, episode; the page's own Play tile is the anchor
+     * that takes the page instead ([play]), because a tap on a row asks for that item, not for the
+     * page's queue.
      */
     fun playNow(item: MediaItem) {
         if (!readyToPlay(item)) return
@@ -454,23 +459,6 @@ internal class PlaybackDriver(
             return
         }
         beginPlayback(queue.playNow(item), item)
-    }
-
-    /**
-     * Plays one row now and hands the tail back to the item that was playing, so hearing a track
-     * does not drop the queue. Every list row is this gesture — album, playlist, artist, radio,
-     * episode; the page's own Play tile is the anchor that takes the page instead ([play]),
-     * because a tap on a row asks for that item, not for the page's queue.
-     */
-    fun playFirst(item: MediaItem) {
-        if (!readyToPlay(item)) return
-        clearReplacedQueue()
-        if (store.value.current?.id == item.id) {
-            if (!store.value.isPlaying) togglePlayPause()
-            store.update { it.copy(notice = null) }
-            return
-        }
-        beginPlayback(queue.playFirst(item), item)
     }
 
     fun playEpisode(episode: Episode, origin: MediaKey? = null) = playItem(episode, origin)

@@ -83,15 +83,28 @@ one of its targets, and Save/Unsave uses the bookmark the page tiles already use
 **A row bar is always labelled.** Two actions earn their space from the gesture that opened them,
 so the bar never becomes a row of icons; the close square is the only square in it.
 
-**The row tap is the Direct action and keeps the queue.** Every row — album, playlist, artist,
-radio, episode — plays that one item now and hands the tail back to what was playing, so browsing
-cannot cost the user the queue they built. There is no separate Play row action: a second "play this
-now" entry would be a third verb in a two-slot bar.
+Playback has three gestures, and each of them is one function with one meaning everywhere.
 
-The page's own **Play tile is the "play this page" anchor**: it starts the page from its first row
-(or its latest episode, or the station from the top) and replaces the queue, and that is the gesture
-the bar offers back as `Restore queue`, the same recoverable shape every destructive edit uses. A tap
-never has to be offered back because it never takes anything away.
+**The row tap plays now and keeps the queue.** Every row — album, playlist, artist, radio, episode —
+starts that item and hands the tail back to what was playing, so browsing cannot cost the user the
+queue they built. Nothing is skipped, so nothing goes to history and there is nothing to restore.
+The queue keeps the page it came from only while the tapped row belongs to that page: tapping inside
+the album that is playing leaves its tile showing Pause and Repeat context replaying the album,
+while a row picked from Search or the Library starts a queue of its own and no page claims it.
+There is no separate Play row action: a second "play this now" entry would be a third verb in a
+two-slot bar.
+
+**The page's Play tile plays from here.** It starts the page at its first row (or its latest
+episode, or the station from the top), the rows after it become Up next and the rows above it become
+the way back, most recent first, behind whatever played before. This is the only gesture that
+replaces a queue, so it is the only one the bar offers back as `Restore queue`, and the offer now
+appears whenever something was lost — a tail *or* a history. A tap never has to be offered back
+because it never takes anything away.
+
+**Queue appends without playing.** A row's `Queue` appends that one item; a page's Options `Queue`
+appends the whole page, resolving everything behind "See more" first so the queue matches the list
+the user sees. Both are one batch commit and both confirm with what landed ("Added 12 tracks to
+queue", "Added episode to queue"), because the player itself says nothing.
 
 **The Save-to page is one Membership target list.** A track row's `Save to` opens a page whose
 first target is **Liked Songs**, followed by every playlist whose `PlaylistActions.canAddItems` is
@@ -112,7 +125,9 @@ page. Artist radio moved to the artist page and its Options; the row has no Loca
 **A queue row tap fast-forwards without losing the queue.** The picked track starts now and the
 tracks the jump passed stay in Up next, in order, right behind it; only the track that was playing
 becomes history, because it did play. Skipping is a way through a list the user built, not an edit
-to it, so the tap needs no bar entry and the bar keeps Move and Remove.
+to it, so the tap needs no bar entry and the bar keeps Move and Remove. This is the one tap that is
+not "play now": Up next is the list being read, so the rows above the pick have to stay queued
+ahead of it rather than return to the head.
 
 **Every prompt is one bar: a decision on the left, a close square on the right.** There are three
 kinds, told apart by tone, all built in `PromptBars.kt`:

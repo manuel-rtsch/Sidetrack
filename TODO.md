@@ -24,11 +24,18 @@ given a third slot. One is left, and it is a product decision about collection p
   `saveToAction`, route `SAVE_TO`, test and screenshot names.
 - [x] **`SwipeRevealFocusTest` uses a synthetic action.** "Action" with a generic glyph, so a
   Sidekit component test no longer tracks the app's label or glyph vocabulary.
-- [ ] **Three play gestures on a collection page.** A row tap plays one item with the queue kept,
-  the Play tile starts the page and replaces the queue, and the page Options `Queue` appends the
-  whole page without playing. Decide whether that third gesture is a real need or already covered
-  by tapping a row and then the Play tile; if it goes, the owned-playlist Options bar has room to
-  label Rename and Delete, which are squares today. Settle this before relabelling that bar.
+- [x] **Three play gestures, one meaning each.** The row tap is `playNow` everywhere (it used to be
+  `playNow` on Home, History, Library and Search and `playFirst` on collection pages, with
+  different history and origin rules); "play from here" is `play`, only on the page Play tile, and
+  now seeds history with the rows above the start; `Queue` appends. `Restore queue` is offered
+  whenever a tail or a history was lost, not only a tail.
+- [ ] **"Play from here" has no home on a row.** The only way to start a page at row 5 is to tap
+  row 5 (which keeps the queue) and lose the page's successors. A row's two slots are taken, so the
+  entry would have to be row Options, a new surface. Decide whether it is needed before building
+  one; the page Play tile already covers "start this page".
+- [ ] **The page Options `Queue` may be redundant now.** Row taps and the Play tile cover playback,
+  so a third gesture on the page is arguably not a need. If it goes, the owned-playlist Options bar
+  has room to label Rename and Delete, which are squares today.
 
 ## Per-track loudness and gapless handoff for the device library
 

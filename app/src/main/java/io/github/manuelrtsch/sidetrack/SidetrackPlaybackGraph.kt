@@ -120,7 +120,7 @@ internal fun NavGraphBuilder.playbackGraph(
                 chrome,
                 onPlay = { vm.playRadio(0) },
                 // A station row plays that one track now and keeps the queue, like any list row.
-                onItem = { index -> radio.items.getOrNull(index)?.let(vm::playFirst) },
+                onItem = { index -> radio.items.getOrNull(index)?.let(vm::playNow) },
                 onArtwork = { nav.openNowPlaying(vm) },
                 // Back returns to Now Playing and the artwork opens it: Options does not need a
                 // third way to the same screen.
@@ -161,7 +161,7 @@ internal fun NavGraphBuilder.playbackGraph(
                     route.playback,
                     route.chrome,
                     onPlay = { vm.playArtistRadio(0) },
-                    onItem = { index -> radio.items.getOrNull(index)?.let(vm::playFirst) },
+                    onItem = { index -> radio.items.getOrNull(index)?.let(vm::playNow) },
                     onArtwork = { nav.navigate(artworkRoute(artist.artRes, artist.artUrl, artist.name)) }
                 )
             }

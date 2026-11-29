@@ -201,7 +201,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                     // An episode row is a row like any other: it plays that one now and keeps the
                     // queue. The show's Play tile is what starts the show's episode.
                     val episode = collection.items.getOrNull(index) as? Episode
-                    if (episode != null) nav.openTrack(vm, episode) { vm.playFirst(episode) }
+                    if (episode != null) nav.openTrack(vm, episode) { vm.playNow(episode) }
                 },
                 onSave = { vm.toggleSaved(collection) },
                 onAddLatestToQueue = { collection.items.firstOrNull()?.let(vm::addToQueue) },
@@ -252,7 +252,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                     // A row asks for that track, not for the page's queue: the page Play tile is
                     // the anchor that starts the collection (and offers the old queue back).
                     collection.items.getOrNull(index)?.let { item ->
-                        nav.openTrack(vm, item) { vm.playFirst(item) }
+                        nav.openTrack(vm, item) { vm.playNow(item) }
                     }
                 },
                 onSave = { vm.toggleSaved(collection) },
@@ -331,7 +331,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                 onBack = { nav.popBackStack() },
                 onPlay = { vm.playArtist(artist) },
                 onPlayPause = vm::togglePlayPause,
-                onTrack = { track -> nav.openTrack(vm, track) { vm.playFirst(track) } },
+                onTrack = { track -> nav.openTrack(vm, track) { vm.playNow(track) } },
                 onAddToQueue = vm::addToQueue,
                 onAlbum = { nav.navigate(collectionRoute(it.key)) },
                 onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
@@ -397,7 +397,7 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
                     onBack = { nav.popBackStack() },
                     onPlay = { vm.playArtistSongs(artist) },
                     onPlayPause = vm::togglePlayPause,
-                    onTrack = { track -> nav.openTrack(vm, track) { vm.playFirst(track) } },
+                    onTrack = { track -> nav.openTrack(vm, track) { vm.playNow(track) } },
                     onAddToQueue = vm::addToQueue,
                     onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
                     onLoadMore = { vm.loadMoreArtistSongs(artist) },

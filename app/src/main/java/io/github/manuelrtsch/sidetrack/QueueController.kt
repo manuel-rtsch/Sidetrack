@@ -61,12 +61,7 @@ internal class QueueController(
         }
     }
 
-    fun addToQueue(item: MediaItem) {
-        effects.applyQueue(queue.addToQueue(item), syncNowPlaying = false)
-        // Queueing is silent in the player, so the bar is the only confirmation the action landed
-        // — especially before anything is playing, when there is no Now Playing screen to check.
-        store.update { it.say("Added track to queue", NoticeKind.Success) }
-    }
+    fun addToQueue(item: MediaItem) = addToQueue(listOf(item))
 
     /**
      * Queues a whole collection. Paged collections are resolved first so the queue always matches
@@ -152,18 +147,27 @@ internal class QueueController(
         }
     }
 
-    /** Appends a batch with one queue commit; the collection screen uses this after paging. */
+    /**
+     * Appends a batch with one queue commit: a row's Queue is a batch of one and a page's Queue is
+     * the whole page, so both confirm the same way. Queueing is silent in the player, so the notice
+     * is the only confirmation the action landed — especially before anything is playing.
+     */
     fun addToQueue(items: List<MediaItem>) {
         if (items.isEmpty()) {
             store.update { it.say("Nothing to queue") }
             return
         }
         effects.applyQueue(queue.addToQueue(items), syncNowPlaying = false)
-        store.update {
-            it.say(
-                "Added ${items.size} ${if (items.size == 1) "track" else "tracks"} to queue",
-                NoticeKind.Success
-            )
+        store.update { it.say(queuedNotice(items), NoticeKind.Success) }
+    }
+
+    /** A show queues its latest episode, so the count alone would call an episode a track. */
+    private fun queuedNotice(items: List<MediaItem>): String {
+        val noun = if (items.all { it is Episode }) "episode" else "track"
+        return if (items.size == 1) {
+            "Added $noun to queue"
+        } else {
+            "Added ${items.size} ${noun}s to queue"
         }
     }
 

@@ -32,9 +32,9 @@ class QueueRepository(
          *
          * A track does not know which album or playlist it was played from — no provider reports
          * that, and a playlist of another service's tracks would answer no — so the origin is
-         * recorded by the one gesture that starts a collection: [play]. A single picked track
-         * ([playNow]) has no origin, and [playFirst] keeps the one it found because it adopts no
-         * new context either.
+         * recorded by the one gesture that starts a collection: [play]. A row tap ([playNow]) keeps
+         * it only while the picked item belongs to that context, because the page tile would
+         * otherwise claim a queue it no longer owns.
          */
         val origin: MediaKey? = null
     )
@@ -46,26 +46,30 @@ class QueueRepository(
     fun restore(snapshot: Snapshot): Snapshot = commit(snapshot)
 
     /**
-     * Starts from [index] within [items], replacing the queue: the rows after it become upcoming and
-     * the item that was playing moves into history. [items] is also the playback context, so
-     * repeat-context replays the list — a page of it until [extendContext] adds the rest.
+     * Play from here: starts at [index] within [items], replacing the tail. The rows after it become
+     * upcoming, the rows before it become history — most recent first, so Previous walks back up the
+     * page — and whatever played before this page stays behind them. [items] is also the playback
+     * context, so repeat-context replays the list — a page of it until [extendContext] adds the
+     * rest. This is the page's Play tile (at index 0) and the only gesture that replaces a queue.
      */
     fun play(items: List<MediaItem>, index: Int, origin: MediaKey? = null): Snapshot {
         if (index !in items.indices) return snapshot
         val item = items[index]
         if (!item.playable) return snapshot
-
         val previous = snapshot.current
+        // Re-adopting the item already playing (a station built around its seed) rewrites the tail
+        // but must not claim the rows above it were played a second time.
+        val same = previous?.key == item.key
+        // The prefix is where Previous goes while this page plays, so it opens the history; the
+        // item that was playing joins it only when it is not already one of those rows.
+        val before = if (same) emptyList() else items.take(index).reversed()
+        val interrupted = previous?.takeIf { playing -> !same && before.none { row -> row.key == playing.key } }
         val nextUpcoming = items.drop(index + 1).let { if (snapshot.shuffle) it.shuffled(random) else it }
         return commit(
             snapshot.copy(
                 current = item,
                 upcoming = nextUpcoming,
-                history = if (previous == null || previous.key == item.key) {
-                    snapshot.history
-                } else {
-                    (listOf(previous) + snapshot.history).take(HISTORY_LIMIT)
-                },
+                history = (before + listOfNotNull(interrupted) + snapshot.history).take(HISTORY_LIMIT),
                 context = items,
                 shuffleBackup = if (snapshot.shuffle) items.drop(index + 1) else null,
                 origin = origin
@@ -100,36 +104,15 @@ class QueueRepository(
     }
 
     /**
-     * Starts [item] now without touching the tail: a row tap asks to hear that track, not to discard
-     * the queue. Only the current item changes, the previous one moves into history, and the context
-     * becomes the picked item alone so repeat-context replays just it.
+     * The row tap: plays [item] now and hands the tail back to the item that was playing, so hearing
+     * one song never drops anything lined up and [play] stays the only gesture that replaces a
+     * queue. Nothing was skipped, so history is untouched.
+     *
+     * The context is adopted only when [item] belongs to it, which is what keeps the page tile of
+     * the album you tapped on showing Pause; a track picked from somewhere else starts a context of
+     * its own, and the page mark is dropped with it because no page owns the queue any more.
      */
     fun playNow(item: MediaItem): Snapshot {
-        if (!item.playable) return snapshot
-        if (item.key == snapshot.current?.key) return snapshot
-        val previous = snapshot.current
-        return commit(
-            snapshot.copy(
-                current = item,
-                history = if (previous == null) {
-                    snapshot.history
-                } else {
-                    (listOf(previous) + snapshot.history).take(HISTORY_LIMIT)
-                },
-                context = listOf(item),
-                origin = null
-            )
-        )
-    }
-
-    /**
-     * Plays [item] and hands the tail back to the item that was playing, so hearing one song does not
-     * drop anything lined up; history is untouched, because nothing was skipped.
-     *
-     * Unlike [play] this adopts no new context, so Repeat context still replays the album or playlist
-     * the queue came from.
-     */
-    fun playFirst(item: MediaItem): Snapshot {
         if (!item.playable) return snapshot
         if (item.key == snapshot.current?.key) return snapshot
         val previous = snapshot.current
@@ -141,12 +124,14 @@ class QueueRepository(
         }
         val tail = withoutPicked(snapshot.upcoming)
         val backup = snapshot.shuffleBackup?.let { withoutPicked(it) }
+        val belongs = snapshot.context.any { it.key == item.key }
         return commit(
             snapshot.copy(
                 current = item,
                 upcoming = listOfNotNull(previous) + tail,
                 shuffleBackup = backup?.let { listOfNotNull(previous) + it },
-                context = snapshot.context.ifEmpty { listOf(item) }
+                context = if (belongs) snapshot.context else listOf(item),
+                origin = snapshot.origin.takeIf { belongs }
             )
         )
     }
