@@ -205,15 +205,22 @@ internal data class StationScreenState(
 )
 
 /**
- * The song station for [seedId], and whether it is still being requested.
+ * The song station for the seed the screen was opened with, and whether it is still being
+ * requested.
  *
  * A request stamps its seed before it runs, so the seed is the attempt's identity: a matching
  * seed with no station and no error is an attempt that is over without a result (cancelled, or
  * superseded), not one still on its way. Inferring the load from the absence of an error instead
  * left that screen spinning forever, because nothing would ever write one.
+ *
+ * [seedId] is fixed when the screen opens: starting one of the station's own rows, pressing its
+ * Play tile, or letting the queue run on changes [currentId], not the station being read, so the
+ * screen must not identify itself by whatever is playing. [currentId] still counts because a
+ * retry after "The track changed" builds the station for the track that replaced the seed.
  */
-internal fun RadioUiState.songStation(seedId: String?): StationScreenState {
-    val attempted = seedId != null && radioSeedId == seedId
+internal fun RadioUiState.songStation(seedId: String?, currentId: String? = seedId): StationScreenState {
+    val attempted = (seedId != null && radioSeedId == seedId) ||
+        (currentId != null && radioSeedId == currentId)
     val station = radio.takeIf { attempted }
     return StationScreenState(
         station = station,

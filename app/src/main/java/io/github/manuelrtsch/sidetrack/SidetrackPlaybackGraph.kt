@@ -94,10 +94,13 @@ internal fun NavGraphBuilder.playbackGraph(
         val saved by vm.savedState.collectAsStateWithLifecycle()
         val playback by vm.playbackState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
+        // The seed this screen was opened with, not whatever plays next: starting a station row or
+        // pressing its Play tile changes the track, not the station the user is reading.
+        val seedId = remember { playback.current?.id }
         LaunchedEffect(Unit) { vm.ensureRadio() }
         // The seed is the attempt's identity; before the request stamps it, the screen is loading
         // rather than empty, and one that ended without a station settles on the missing state.
-        val station = radioState.songStation(playback.current?.id)
+        val station = radioState.songStation(seedId, playback.current?.id)
         val radio = station.station
         if (radio == null) {
             MissingCollectionScreen(
