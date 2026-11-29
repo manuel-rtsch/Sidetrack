@@ -116,7 +116,7 @@ fun NowPlayingScreen(
         onDismissNowPlaying = {},
         onUndoQueueReplace = onUndoQueueReplace,
         continueWith = back,
-        extra = listOfNotNull(save, timerButton),
+        extra = listOfNotNull(timerButton, save),
         showNowPlayingNotice = false
     )
     // Two entries, both labelled: the queue names its verb, and the item's own shortcut names what it
