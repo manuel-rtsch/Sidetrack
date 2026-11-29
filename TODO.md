@@ -311,17 +311,6 @@ No Compose focus harness for this screen: the identity rules live in `StableRowK
 unit-tested there, and the rest is focus behaviour a `createComposeRule` fixture would only
 re-assert. The pruning worth doing is in *Finish the test-suite rebalance*.
 
-## Release the Sidekit that supports Android 9
-
-**Where:** `gradle/libs.versions.toml`, `app/build.gradle.kts`
-
-`sidekit-sdk:1.13.1` declares `minSdkVersion 31`, so the app's own `minSdk 28` fails manifest merge
-and the default build cannot assemble at all: `uses-sdk:minSdkVersion 28 cannot be smaller than
-version 31 declared in library hrln.interactive.sidekit:sidekit-sdk:1.13.1`. The minSdk-28 commit
-exists in the Sidekit checkout but was cut after 1.13.1, so until a release carries it, the only
-build is `-PsidetrackLocalSidekit=true` against the sibling checkout. Cut and publish the release
-before this branch is expected to pass CI.
-
 ## Code duplication
 
 **Where:** the whole repo, measured by `./gradlew cpdCheck`
