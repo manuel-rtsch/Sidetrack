@@ -117,7 +117,8 @@ its original position. That is why remove confirms instead of offering Undo.
 
 ## Spotify
 
-`ServiceCapabilities.All`: every capability this build knows.
+`ServiceCapabilities.All`: every capability this build knows. See
+[providers/spotify.md](providers/spotify.md) for the sign-in, transport and engine decisions.
 
 - Library: liked/saved tracks, playlists, albums, artists, shows.
 - Search across all five scopes.
@@ -143,7 +144,7 @@ track is never cut; the toggle takes effect from that moment. For gapless that i
 boundary, because the flag only matters when one track hands over to the next. For normalization it
 also means the current track keeps the gain it started with, which is what a listener wants
 mid-song: a gain step under a held note is a defect, not a feature. Vendor-side runtime setters
-exist as an option and are not taken (`TODO.md`).
+exist as an option and are not taken (`../todo/decisions.md`).
 
 Spotify library and search need the native bridge; without it the Web API transport is read-only
 and rate-limited. Only a transport that cannot reach the access point moves reads there: an answer
@@ -158,7 +159,8 @@ between picker entries: `ServiceId`, display name, optional public demo, and the
 credential/settings/queue/history store names. `AppSession.build` routes every unknown service id
 through `SubsonicFamily.of(id)`, so another compatible server is one enum entry. Any entry
 connects to any Subsonic server; the id keeps two servers on one device apart in `MediaKey`, the
-credential store and the local files. Only Navidrome offers the public demo.
+credential store and the local files. Only Navidrome offers the public demo. See
+[providers/subsonic.md](providers/subsonic.md) for the wire decisions.
 
 Implemented:
 
@@ -198,7 +200,7 @@ Not supported:
 Implemented through `org.jellyfin.sdk:jellyfin-core` 1.9.4 (LGPL-3.0), which speaks Jellyfin
 12.x; music libraries only. Servers older than 12.0 are refused at sign-in by version, because
 10.x accepts the sign-in and then fails every read inside the SDK. See
-[jellyfin-integration.md](jellyfin-integration.md).
+[jellyfin.md](providers/jellyfin.md).
 
 - **Auth**: `/Users/AuthenticateByName`, session token in `JellyfinCredentialStore`, SDK
   `AuthorizationHeaderBuilder` for header consistency. `restore` reads the token without a round
@@ -231,7 +233,7 @@ Connect, and any server older than 12.0.
 
 Implemented against the Plex Media Server HTTP API; sign-in is a PIN on plex.tv, so Sidetrack
 never sees the Plex password. Only `artist` sections are music, and the adapter reads the first
-one. See [plex-integration.md](plex-integration.md) for the wire decisions.
+one. See [plex.md](providers/plex.md) for the wire decisions.
 
 - **Auth**: PIN flow on plex.tv, then the first reachable claimed server from
   `/api/v2/resources`. Session data lives in `PlexCredentialStore`; a revoked token becomes
@@ -262,7 +264,8 @@ The music already on the phone, read through `MediaStore` rather than a director
 database is the index over the music directory, it is what scoped storage lets an app read, and its
 ids are the identity a queue and a resume point can persist across a rescan. Playback resolves to
 `content://media/external/audio/media/<id>`, which Media3 plays like any other source, so the media
-session, notification, audio focus, queue, history and resume point are the shared runtime's.
+session, notification, audio focus, queue, history and resume point are the shared runtime's. See
+[providers/local.md](providers/local.md) for the MediaStore and playlist-file decisions.
 
 Implemented:
 

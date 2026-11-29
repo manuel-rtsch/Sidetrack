@@ -59,5 +59,5 @@ resume and settings files, and the Subsonic family derives them from the entry's
 4. Capability rows, library filters and search scopes follow from the capability set; the UI
    needs no per-provider branch.
 
-`docs/provider-capabilities.md` records what each provider implements; the per-provider
-integration notes record the non-obvious wire decisions.
+`provider-capabilities.md` records what each provider implements; the notes under `providers/`
+record the non-obvious wire decisions.

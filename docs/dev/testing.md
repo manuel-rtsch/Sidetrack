@@ -18,8 +18,9 @@ that records on every run can never fail.
 
 `*IntegrationTest` classes are excluded from the default run and only execute with
 `-PsidetrackIntegration`. Each one skips itself when its env vars are absent, so they can also be
-run by name: see [jellyfin-integration.md](jellyfin-integration.md) and
-[plex-integration.md](plex-integration.md) for the variables.
+run by name: see [providers/jellyfin.md](providers/jellyfin.md) and
+[providers/plex.md](providers/plex.md) for the variables. The Subsonic suite reads
+`NAVIDROME_TEST_URL`, `NAVIDROME_TEST_USER` and `NAVIDROME_TEST_PASSWORD`.
 
 ## Where tests live
 

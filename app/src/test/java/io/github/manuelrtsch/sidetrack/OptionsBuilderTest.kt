@@ -11,7 +11,7 @@ import org.junit.Test
 
 /**
  * The Options menu is assembled in one place (`ActionBars.kt`). These tests pin the two rules in
- * `docs/menus.md`, so a later screen cannot reintroduce the drift they exist to prevent: shape
+ * `docs/dev/menus.md`, so a later screen cannot reintroduce the drift they exist to prevent: shape
  * belongs to the entry (a destination is labelled; only a list-wide toggle, Now Playing's
  * playback shortcuts and a playlist edit squeezed by the queue destination are squares) and colour
  * belongs to what an option does

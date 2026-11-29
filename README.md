@@ -50,45 +50,11 @@ Open `Library → Settings → App Packs → +` and scan the code, or enter `htt
 
 **3. APK.** Download the signed APK from the [latest release](https://github.com/manuel-rtsch/Sidetrack/releases/latest).
 
-## Supported services
+## Learn more
 
-Sidetrack remembers your service until you sign out. Spotify and Plex sign in through the browser; the server entries take a server address, a username and a password; **Local library** asks for access to the phone's music library. Navidrome, Nextcloud Music and Subsonic are listed separately because that is the server you run, and any other Subsonic or OpenSubsonic server works through the **Subsonic** entry. Each entry keeps its own credentials, queue and history.
-
-| | Spotify | Subsonic family | Jellyfin | Plex | Local library |
-| --- | --- | --- | --- | --- | --- |
-| Radio | Song radio from any seed | Similar songs | Instant Mix | — | — |
-| Podcasts | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Follow artists | ✅ | ❌ | ✅ | ❌ | ❌ |
-| Create playlists | ❌ | ✅ | ✅ | ❌ | ✅ |
-| Edit playlists | ✅ | ✅ | ✅ | ✅ | ✅ (Sidetrack's own files) |
-| Loudness normalisation | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Gapless playback | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Quality selection | ✅ | ✅ | ✅ | ❌ | ❌ |
-
-Spotify needs a Premium account for playback. Jellyfin needs a 12.x server with a music library. Plex needs a claimed Plex Media Server.
-
-## What you can do
-
-- Browse and search liked tracks, playlists, albums and artists.
-- Control playback with the phone's own keys, the lock screen or the notification.
-- Queue tracks, reorder them and see what played before.
-- Play one track from an album without losing your queue. If a tap replaces the queue, `Undo` restores it for 8 seconds.
-- Start a song radio from whatever is playing, except on Plex.
-- Like tracks, save albums, and follow artists on Spotify and Jellyfin.
-- Create, edit, rename and delete playlists where the service allows it.
-- Follow Spotify podcasts with show notes and per-episode resume.
-- Set a sleep timer.
-
-## Limits
-
-Spotify library and search need the native bridge, a bundled librespot client. Without it, Spotify falls back to the public Web API, which rate-limits the shared client ID. Release APKs include the bridge, and your own build needs `-PsidetrackNative=true`. Jellyfin servers older than 12.0 are refused at sign-in, because they accept the login and then fail every read.
-
-## Getting started
-
-1. Install Sidetrack. [Sidekit](https://github.com/HarlenPostill/Sidekit/releases/latest) is optional.
-2. Choose a service. Plex finds your server from the account.
-3. To try the app without a server, choose **Navidrome** and submit the blank sign-in form. It signs in to the shared demo at [demo.navidrome.org](https://demo.navidrome.org) (`demo` / `demo`).
-4. Follow the three setup screens to set up your keypad, look up what its keys do, and choose your appearance.
+- [Using Sidetrack](docs/user/README.md) — first run, what each service can do, the keys, limits and troubleshooting.
+- [Developer guide](docs/dev/README.md) — modules, build, test gates and the per-provider notes.
+- [Documentation index](docs/README.md) — the whole map, including release notes and open work.
 
 ## Building from source
 
@@ -98,7 +64,8 @@ You need JDK 21 and the Android SDK. Spotify playback through librespot also nee
 ./gradlew :app:assembleProfile -PsidetrackNative=true
 ```
 
-Release builds refuse to package without the bridge.
+Release builds refuse to package without the bridge. The [developer guide](docs/dev/README.md) has
+the full set of build and test commands.
 
 ## Contributing
 
@@ -110,5 +77,3 @@ gates a change has to pass are in [CONTRIBUTING.md](CONTRIBUTING.md). Participat
 ## Licence
 
 MIT. Sidetrack also links librespot. Its licence and notice ship with the native build.
-
-`provider-spotify/.../auth/` — the Spotify sign-in package — is a clean-room work written from [docs/spotify-auth.md](docs/spotify-auth.md), which states the flow, the API and the tests from RFC 6749, RFC 7636, RFC 8252 and Spotify's public endpoints. That document is the package's provenance record: a change to the package that is not describable by it needs the document updated first.

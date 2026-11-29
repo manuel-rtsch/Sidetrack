@@ -135,7 +135,7 @@ jobs:
         run: |
           if [ -z "$TOKEN" ]; then
             echo "::warning::APP_PACK_DISPATCH_TOKEN is not set; the app pack will pick this" \
-                 "release up on its weekly cron. See docs/releasing.md."
+                 "release up on its weekly cron. See docs/dev/releasing.md."
             exit 0
           fi
           curl --fail-with-body -sS -X POST \

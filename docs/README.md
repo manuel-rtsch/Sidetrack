@@ -1,0 +1,55 @@
+# Documentation
+
+Sidetrack's documentation is split by audience, so a reader can tell at a glance whether a page is
+for using the app, changing it, or tracking work on it.
+
+```
+docs/
+├── README.md        this index
+├── user/            using the app: services, features, keys, limits, troubleshooting
+├── dev/             building and changing the app: architecture, testing, conventions, providers
+├── todo/            open work and the decisions behind the code
+└── releases/        published release notes, one note per version plus an index
+```
+
+Root `README.md` is the project landing page and install guide. It links here for everything
+deeper.
+
+## The four areas
+
+| Area | Who it is for | What belongs there |
+| --- | --- | --- |
+| [`user/`](user/README.md) | people running Sidetrack | first run, service support, features, keypad, limits, troubleshooting |
+| [`dev/`](dev/README.md) | people building or changing Sidetrack | setup, architecture, testing, release process, UI conventions, provider notes |
+| [`todo/`](todo/open.md) | maintainers | open tasks ([`open.md`](todo/open.md)) and settled decisions ([`decisions.md`](todo/decisions.md)) |
+| [`releases/`](releases/README.md) | users and maintainers | the published notes for each version |
+
+Start with [`dev/README.md`](dev/README.md) if you are new to the codebase.
+
+## Where a change goes
+
+- **A user-visible change** updates `docs/releases/<version>.md` (the release body) and
+  `app/src/main/res/raw/changelog.txt` (the in-app changelog). If the change alters how the app is
+  used, also update [`user/README.md`](user/README.md).
+- **A module, contract or data-flow change** updates [`dev/architecture.md`](dev/architecture.md).
+- **A test command, suite or coverage floor** updates [`dev/testing.md`](dev/testing.md).
+- **A menu, action bar or row-gutter convention** updates [`dev/menus.md`](dev/menus.md).
+- **A provider capability** updates [`dev/provider-capabilities.md`](dev/provider-capabilities.md);
+  a non-obvious wire decision goes in that provider's note under [`dev/providers/`](dev/providers/).
+- **New work** goes in [`todo/open.md`](todo/open.md) as an unchecked item. When it is settled,
+  record the decision and the route not taken in [`todo/decisions.md`](todo/decisions.md) and
+  remove the open item.
+
+## Conventions
+
+- Every page starts with one `#` heading that names the thing, then one short paragraph saying what
+  the page is for. No page is a scratchpad.
+- Links inside `docs/` are relative to the page. Shell commands and workflow paths are **not**
+  relative: `docs/releases/<version>.md` is a real repository path and must stay spelled that way.
+- Release notes are the exception to every rule about prose: they are published verbatim as the
+  GitHub release body, so write them for users, not for contributors.
+- Two files are local-only and gitignored through `.git/info/exclude`: `/AGENTS.md` and
+  `docs/dev/.adb-without-cable.md`. Never stage or commit them. If `git status` shows either, fix
+  the exclude file rather than adding them to the repository.
+- Do not create a new top-level directory under `docs/` without a second document to put in it. A
+  single page belongs in `user/`, `dev/` or `todo/`.

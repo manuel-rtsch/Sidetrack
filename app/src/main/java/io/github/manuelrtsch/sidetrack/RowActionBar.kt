@@ -27,7 +27,7 @@ import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
 
 /**
  * One action offered by the contextual row bar. A row action is live, so it wears the theme accent
- * like every option (see `docs/menus.md`); [ActionTone.Destructive] marks a removal — the action
+ * like every option (see `docs/dev/menus.md`); [ActionTone.Destructive] marks a removal — the action
  * takes something away and the bar has to offer it back — and [ActionTone.Muted] is left to
  * Cancel. Build the list with [rowActions], never by hand.
  */

@@ -74,7 +74,7 @@ fun sidetrackBar(
 
 /**
  * The screen's Options menu, built in one place so a shared entry cannot drift in wording, glyph,
- * shape or colour from one screen to the next. The rules live in `docs/menus.md`.
+ * shape or colour from one screen to the next. The rules live in `docs/dev/menus.md`.
  *
  * - Shape: a destination is a wide labelled button, so pressing Options never asks the user to read
  *   a row of icons. No option in the app is a square. A stateful control is not an option either:

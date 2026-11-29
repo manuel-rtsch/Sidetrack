@@ -10,7 +10,7 @@ import org.junit.Test
 
 /**
  * A collection tap replaces the queue, so the bar offers it back for a few seconds. These tests pin
- * that offer (`ActionBars.kt`, `docs/menus.md`): the named inverse leads, a close square accepts the
+ * that offer (`ActionBars.kt`, `docs/dev/menus.md`): the named inverse leads, a close square accepts the
  * change, and it only takes the bar when nothing more urgent is asking for it.
  */
 class QueueReplacedBarTest {

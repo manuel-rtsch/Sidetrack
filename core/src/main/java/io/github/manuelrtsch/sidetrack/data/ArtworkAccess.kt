@@ -10,7 +10,7 @@ package io.github.manuelrtsch.sidetrack.data
  * Empty for providers whose image URLs carry their own credentials (Navidrome's Subsonic token,
  * Spotify's CDN). Jellyfin authenticates with a long-lived token sent as a header instead, and
  * this is what keeps that token out of the URL, the log and the artwork cache key (decision D10 in
- * `docs/jellyfin-integration.md`).
+ * `docs/dev/providers/jellyfin.md`).
  */
 object ArtworkAccess {
     @Volatile
