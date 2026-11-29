@@ -101,6 +101,13 @@ while a row picked from Search or the Library starts a queue of its own and no p
 There is no separate Play row action: a second "play this now" entry would be a third verb in a
 two-slot bar.
 
+**Starting the page at a row has no entry.** `Play from here` would be that third verb, so it is not
+offered anywhere: a page starts where its Play tile starts, and a row tap plays that row now. The one
+gesture neither covers — start at row 5 and keep the page's successors — takes the row tap for that
+row and `Queue` for what follows, which is two steps but never replaces a queue by accident. A
+per-row surface would be the only home the entry could have, and the app has none; revisit this
+first if one is ever added for another reason.
+
 **The page's Play tile plays from here.** It starts the page at its first row (or its latest
 episode, or the station from the top), the rows after it become Up next and the rows above it become
 the way back, most recent first, behind whatever played before. This is the only gesture that

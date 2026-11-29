@@ -29,10 +29,12 @@ given a third slot. One is left, and it is a product decision about collection p
   different history and origin rules); "play from here" is `play`, only on the page Play tile, and
   now seeds history with the rows above the start; `Queue` appends. `Restore queue` is offered
   whenever a tail or a history was lost, not only a tail.
-- [ ] **"Play from here" has no home on a row.** The only way to start a page at row 5 is to tap
-  row 5 (which keeps the queue) and lose the page's successors. A row's two slots are taken, so the
-  entry would have to be row Options, a new surface. Decide whether it is needed before building
-  one; the page Play tile already covers "start this page".
+- [x] **"Play from here" has no home on a row.** Decided against one: the two-slot bar cannot
+  hold a third verb, and a per-row Options surface exists nowhere else in the app, so the entry
+  would cost a surface for one gesture. Starting at row 5 takes the row tap, which keeps the queue,
+  and `Queue` for what follows — two steps, but nothing can be replaced by accident. The decision
+  and the revisit trigger (a row-level surface earning a second reason to exist) are in
+  `docs/menus.md`.
 - [ ] **The page Options `Queue` may be redundant now.** Row taps and the Play tile cover playback,
   so a third gesture on the page is arguably not a need. If it goes, the owned-playlist Options bar
   has room to label Rename and Delete, which are squares today.
