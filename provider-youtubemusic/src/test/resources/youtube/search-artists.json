@@ -1,0 +1,201 @@
+{
+    "responseContext": {
+        "visitorData": "CgtWMnZoMVFYd1Q2TSj-3rLYBjIKCgJERRIEEgAgag%3D%3D",
+        "serviceTrackingParams": [
+            {
+                "service": "CSI",
+                "params": [
+                    {
+                        "key": "c",
+                        "value": "WEB_REMIX"
+                    },
+                    {
+                        "key": "cver",
+                        "value": "1.20260707.12.00"
+                    }
+                ]
+            },
+            {
+                "service": "GFEEDBACK",
+                "params": [
+                    {
+                        "key": "logged_in",
+                        "value": "0"
+                    }
+                ]
+            }
+        ],
+        "maxAgeSeconds": 120,
+        "responseId": "IhMIh5DPhqWumAMVC0XoAh2IrT0X"
+    },
+    "contents": {
+        "tabbedSearchResultsRenderer": {
+            "tabs": [
+                {
+                    "tabRenderer": {
+                        "title": "YT Music",
+                        "selected": true,
+                        "content": {
+                            "sectionListRenderer": {
+                                "contents": [
+                                    {
+                                        "itemSectionRenderer": {
+                                            "contents": [
+                                                {
+                                                    "messageRenderer": {
+                                                        "button": {},
+                                                        "style": {
+                                                            "value": "RENDER_STYLE_PANEL"
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "musicShelfRenderer": {
+                                            "title": {
+                                                "runs": [
+                                                    {
+                                                        "text": "Artists"
+                                                    }
+                                                ]
+                                            },
+                                            "contents": [
+                                                {
+                                                    "musicResponsiveListItemRenderer": {
+                                                        "thumbnail": {
+                                                            "musicThumbnailRenderer": {
+                                                                "thumbnail": {
+                                                                    "thumbnails": [
+                                                                        {
+                                                                            "url": "https://yt3.googleusercontent.com/QJflflstOojS4ibS3VW5ub7gp36q5jihSyW6oNIsfIbhE4wMIA_RHJ1Q8cOW3ZzRQ3NI2ZgwH8cTk84=w120-h120-p-l90-rj",
+                                                                            "width": 120,
+                                                                            "height": 120
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_CIRCLE",
+                                                                "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FILL"
+                                                            }
+                                                        },
+                                                        "flexColumns": [
+                                                            {
+                                                                "musicResponsiveListItemFlexColumnRenderer": {
+                                                                    "text": {
+                                                                        "runs": [
+                                                                            {
+                                                                                "text": "Toto"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                                                                }
+                                                            },
+                                                            {
+                                                                "musicResponsiveListItemFlexColumnRenderer": {
+                                                                    "text": {
+                                                                        "runs": [
+                                                                            {
+                                                                                "text": "Artist"
+                                                                            },
+                                                                            {
+                                                                                "text": " • "
+                                                                            },
+                                                                            {
+                                                                                "text": "21M monthly audience"
+                                                                            }
+                                                                        ],
+                                                                        "accessibility": {}
+                                                                    },
+                                                                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                                                                }
+                                                            }
+                                                        ],
+                                                        "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+                                                        "navigationEndpoint": {
+                                                            "browseEndpoint": {
+                                                                "browseId": "UCewH1MBbYlEZMWx3ZUNywyg"
+                                                            }
+                                                        },
+                                                        "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_TALL"
+                                                    }
+                                                },
+                                                {
+                                                    "musicResponsiveListItemRenderer": {
+                                                        "thumbnail": {
+                                                            "musicThumbnailRenderer": {
+                                                                "thumbnail": {
+                                                                    "thumbnails": [
+                                                                        {
+                                                                            "url": "https://yt3.googleusercontent.com/PMFhf_9I_nxEM2Z9Mu3dsBKf-zhillBnGrp_mdPqheo9JMtXpubuYhYPSJK1ymgU2joCm4t_CJscDUs=w120-h120-l90-rj",
+                                                                            "width": 120,
+                                                                            "height": 120
+                                                                        }
+                                                                    ]
+                                                                },
+                                                                "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_CIRCLE",
+                                                                "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_ASPECT_FILL"
+                                                            }
+                                                        },
+                                                        "flexColumns": [
+                                                            {
+                                                                "musicResponsiveListItemFlexColumnRenderer": {
+                                                                    "text": {
+                                                                        "runs": [
+                                                                            {
+                                                                                "text": "Bobby Kimball"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                                                                }
+                                                            },
+                                                            {
+                                                                "musicResponsiveListItemFlexColumnRenderer": {
+                                                                    "text": {
+                                                                        "runs": [
+                                                                            {
+                                                                                "text": "Artist"
+                                                                            },
+                                                                            {
+                                                                                "text": " • "
+                                                                            },
+                                                                            {
+                                                                                "text": "1.36K subscribers"
+                                                                            }
+                                                                        ],
+                                                                        "accessibility": {}
+                                                                    },
+                                                                    "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                                                                }
+                                                            }
+                                                        ],
+                                                        "flexColumnDisplayStyle": "MUSIC_RESPONSIVE_LIST_ITEM_FLEX_COLUMN_DISPLAY_STYLE_TWO_LINE_STACK",
+                                                        "navigationEndpoint": {
+                                                            "browseEndpoint": {
+                                                                "browseId": "UCUDYErbhMVQv83BRs3xTrEA"
+                                                            }
+                                                        },
+                                                        "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_TALL"
+                                                    }
+                                                }
+                                            ],
+                                            "shelfDivider": {
+                                                "musicShelfDividerRenderer": {
+                                                    "hidden": true
+                                                }
+                                            }
+                                        }
+                                    }
+                                ],
+                                "header": {}
+                            }
+                        },
+                        "tabIdentifier": "music_search_catalog"
+                    }
+                }
+            ]
+        }
+    }
+}

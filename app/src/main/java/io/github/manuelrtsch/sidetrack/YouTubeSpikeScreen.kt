@@ -16,7 +16,7 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import io.github.manuelrtsch.sidetrack.youtube.InnerTubeMusicApi
-import io.github.manuelrtsch.sidetrack.youtube.SearchFilter
+import io.github.manuelrtsch.sidetrack.youtube.YouTubeRow
 import io.github.manuelrtsch.sidetrack.youtube.YouTubeStream
 import io.github.manuelrtsch.sidetrack.youtube.YouTubeTrack
 import kotlinx.coroutines.Dispatchers
@@ -62,7 +62,10 @@ internal fun YouTubeSpikeScreen(onBack: () -> Unit) {
 
     val search = { term: String ->
         run("Searching “$term”…") {
-            YouTubeSpikeState.Rows(term, api.search(term, limit = SPIKE_LIMIT, filter = SearchFilter.Songs))
+            val rows = api.search(term, SearchScope.Tracks).items
+                .mapNotNull { (it as? YouTubeRow.Song)?.track }
+                .take(SPIKE_LIMIT)
+            YouTubeSpikeState.Rows(term, rows)
         }
     }
     val resolve = { rows: YouTubeSpikeState.Rows, track: YouTubeTrack ->

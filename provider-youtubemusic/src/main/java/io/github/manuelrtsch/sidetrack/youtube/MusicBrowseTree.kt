@@ -1,0 +1,119 @@
+package io.github.manuelrtsch.sidetrack.youtube
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+
+/**
+ * Walks the pages a search row points at: an album or playlist, an artist, and the queue `next`
+ * builds around a track.
+ *
+ * The three answers have almost nothing in common. A collection page is a header plus one shelf of
+ * the same rows a search uses; an artist page is an immersive header plus a short top-song shelf plus
+ * carousels of cards; a radio queue is a `playlistPanelRenderer` and its `playlistPanelVideoRenderer`
+ * rows. Sharing the row reading ([MusicRows]) is what keeps them from being three copies of one walk.
+ */
+internal object MusicBrowseTree {
+    private const val HEADER = "musicResponsiveHeaderRenderer"
+    private const val IMMERSIVE = "musicImmersiveHeaderRenderer"
+    private const val SHELF = "musicShelfRenderer"
+    private const val CAROUSEL = "musicCarouselShelfRenderer"
+    private const val CARD = "musicTwoRowItemRenderer"
+    private const val QUEUE_ROW = "playlistPanelVideoRenderer"
+
+    /**
+     * An album's or a playlist's rows. [continuation] answers with rows only, so [YouTubeCollectionPage.head]
+     * is null there: the catalog keeps the header it read on the first page.
+     */
+    fun collectionPage(root: JsonElement): YouTubeCollectionPage {
+        val head = headOf(root)
+        val shelf = MusicJson.listContainer(root)
+        val tracks = shelf?.let { shelfRows(it, head) }.orEmpty()
+        val continuation = shelf?.let(MusicJson::continuationOf) ?: MusicJson.continuationOf(root)
+        return YouTubeCollectionPage(head = head, tracks = YouTubePage(tracks, continuation))
+    }
+
+    /** An artist's header, its top-song shortlist, and every album its carousels offer. */
+    fun artistPage(root: JsonElement, browseId: String): YouTubeArtistPage? {
+        val header = MusicJson.firstAt(root, IMMERSIVE) ?: MusicJson.firstAt(root, HEADER) ?: return null
+        val name = MusicJson.textOf(header["title"]).ifEmpty { return null }
+        val topTracks = MusicJson.firstAt(root, SHELF)
+            ?.let { shelf -> MusicRows.rows(shelf).map { MusicRows.track(it) }.filter { it.videoId.isNotEmpty() } }
+            .orEmpty()
+        return YouTubeArtistPage(
+            artist = YouTubeArtist(browseId = browseId, name = name, artUrl = MusicJson.artUrlOf(header)),
+            topTracks = topTracks,
+            albums = albumsOf(root),
+            radio = radioOf(header)
+        )
+    }
+
+    /** The queue `next` answers with: what a radio station is in this app. */
+    fun radioPage(root: JsonElement): YouTubePage<YouTubeTrack> {
+        val panel = MusicJson.queueContainer(root) ?: return YouTubePage()
+        val rows = MusicJson.objectsAt(panel, QUEUE_ROW).mapNotNull { row ->
+            val videoId = row["videoId"].asText()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
+            YouTubeTrack(
+                videoId = videoId,
+                title = MusicJson.textOf(row["title"]),
+                artist = MusicJson.textOf(row["shortBylineText"]),
+                durationText = MusicJson.textOf(row["lengthText"]).takeIf { MusicJson.DURATION.matches(it) },
+                artUrl = directThumbnail(row)
+            )
+        }
+        return YouTubePage(rows, MusicJson.continuationOf(panel))
+    }
+
+    /**
+     * The banner over a collection. `straplineTextOne` is the artist on an album and absent on a
+     * playlist, which is also how the two tell themselves apart when a browse id is ambiguous.
+     */
+    private fun headOf(root: JsonElement): YouTubeCollectionHead? {
+        val header = MusicJson.firstAt(root, HEADER) ?: return null
+        val title = MusicJson.textOf(header["title"])
+        if (title.isEmpty()) return null
+        val counts = MusicJson.textOf(header["secondSubtitle"])
+        return YouTubeCollectionHead(
+            title = title,
+            subtitle = MusicJson.textOf(header["subtitle"]),
+            artist = MusicJson.textOf(header["straplineTextOne"]),
+            artUrl = MusicJson.artUrlOf(header),
+            artistBrowseId = MusicJson.linkedRun(header["straplineTextOne"])?.browseId,
+            trackCount = TRACK_COUNT.find(counts)?.groupValues?.get(1)?.toIntOrNull()
+        )
+    }
+
+    /** Album rows do not repeat their album, so the header supplies the name and the browse id. */
+    private fun shelfRows(shelf: JsonObject, head: YouTubeCollectionHead?): List<YouTubeTrack> = MusicRows.rows(shelf)
+        .map { row -> MusicRows.track(row, album = head?.title.orEmpty(), artist = head?.artist.orEmpty()) }
+        .filter { it.videoId.isNotEmpty() }
+
+    /**
+     * The station an artist page starts, taken from its own radio button. Nothing else on the page
+     * names it: the queue endpoint wants a playlist id, and this is the only place YouTube prints one.
+     * The button also carries the seed video and a `params` the station needs, so all three travel.
+     */
+    private fun radioOf(header: JsonElement): YouTubeStation? {
+        val watch = MusicJson.firstAt(header, "startRadioButton").path("buttonRenderer", "navigationEndpoint", "watchEndpoint")
+        val playlistId = watch.path("playlistId").asText()?.takeIf(String::isNotEmpty) ?: return null
+        return YouTubeStation(playlistId = playlistId, videoId = watch.path("videoId").asText(), params = watch.path("params").asText())
+    }
+
+    /** Every carousel card that opens an album page; the rest are playlists, videos and mixes. */
+    private fun albumsOf(root: JsonElement): List<YouTubeAlbum> = MusicJson.objectsAt(root, CAROUSEL)
+        .flatMap { MusicJson.objectsAt(it, CARD) }
+        .map(MusicRows::card)
+        .filter { it.browseId.startsWith(ALBUM_PAGE) && it.title.isNotEmpty() }
+        .distinctBy { it.browseId }
+
+    /** A queue row's thumbnail is a plain `thumbnails` array, not a `musicThumbnailRenderer`. */
+    private fun directThumbnail(row: JsonObject): String? = (row.path("thumbnail", "thumbnails") as? JsonArray).orEmpty()
+        .mapNotNull { it as? JsonObject }
+        .maxByOrNull { it["width"].asText()?.toIntOrNull() ?: 0 }
+        ?.get("url")
+        .asText()
+
+    private val TRACK_COUNT = Regex("""(\d+)\s+(?:track|song)s?""")
+
+    private const val ALBUM_PAGE = "MPREb"
+}

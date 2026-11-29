@@ -1,8 +1,10 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.MediaType
+import io.github.manuelrtsch.sidetrack.PlaylistActions
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
@@ -12,15 +14,18 @@ import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The YouTube Music catalog against a faked API: what a search row becomes, what the catalog
- * refuses to claim, and how a request failure reaches the UI.
+ * The YouTube Music catalog against a faked API: what a row becomes, how the token chain pages, what
+ * the catalog refuses to claim, and how a request failure reaches the UI.
  *
- * Everything here is the part that would otherwise only be observable on a phone with a network.
+ * Everything here is the part that would otherwise only be observable on a phone with a network. The
+ * paging tests matter most: YouTube Music pages by continuation token, so "offset 20" is not a
+ * parameter, it is a walk the catalog has to remember having done.
  */
 class YouTubeMusicCatalogTest {
 
@@ -33,15 +38,20 @@ class YouTubeMusicCatalogTest {
         artist = "Boards of Canada",
         album = "Music Has the Right to Children",
         durationText = "4:06",
-        artUrl = "https://lh3.googleusercontent.com/cover"
+        artUrl = "https://lh3.googleusercontent.com/cover",
+        artistBrowseId = "UCboards",
+        albumBrowseId = "MPREbroys"
     )
 
-    @Test fun `advertises search but no library`() {
+    @Test fun `advertises the four search scopes and radio, and no library`() {
         val caps = catalog.capabilities
-        assertEquals(setOf(SearchScope.Tracks), caps.searchScopes)
+
+        assertEquals(
+            setOf(SearchScope.Tracks, SearchScope.Albums, SearchScope.Artists, SearchScope.Playlists),
+            caps.searchScopes
+        )
         assertTrue(caps.librarySections.isEmpty())
         // Nothing that needs an account or a page the walk cannot fill.
-        assertFalse(caps.supportsRadio)
         assertFalse(caps.supportsPodcasts)
         assertFalse(caps.supportsFollowArtist)
         assertFalse(caps.supportsPlaylistEdit)
@@ -49,18 +59,17 @@ class YouTubeMusicCatalogTest {
         assertFalse(caps.supportsScrobbling)
     }
 
-    @Test fun `maps a search row onto a track`() = runTest {
-        api.rows = listOf(row)
+    @Test fun `maps a song row onto a track with the links the row carried`() = runTest {
+        api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row)))
 
         val results = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 20)
 
-        assertEquals(1, results.tracks.size)
         val track = results.tracks.single()
         assertEquals("dQw4w9WgXcQ", track.id)
         assertEquals("ROYGBIV", track.title)
         assertEquals("Boards of Canada", track.artist)
-        assertEquals("Boards of Canada", track.artistId)
-        assertEquals("", track.albumId)
+        assertEquals("UCboards", track.artistId)
+        assertEquals("MPREbroys", track.albumId)
         assertEquals(246_000L, track.durationMs)
         assertEquals("https://lh3.googleusercontent.com/cover", track.artUrl)
         assertEquals(ServiceId.YouTubeMusic, track.service)
@@ -68,21 +77,251 @@ class YouTubeMusicCatalogTest {
         assertTrue(track.playable)
     }
 
-    @Test fun `asks for at least one search page so a short limit still fills a screen`() = runTest {
-        api.rows = listOf(row)
+    @Test fun `maps the other three scopes onto albums, artists and playlists`() = runTest {
+        api.searchPages += YouTubePage(
+            listOf(
+                YouTubeRow.AlbumRow(
+                    YouTubeAlbum(
+                        browseId = "MPREbroys",
+                        title = "Music Has the Right to Children",
+                        artist = "Boards of Canada",
+                        artistBrowseId = "UCboards",
+                        year = 1998,
+                        artUrl = "https://cover"
+                    )
+                )
+            )
+        )
+        api.searchPages += YouTubePage(listOf(YouTubeRow.ArtistRow(YouTubeArtist("UCboards", "Boards of Canada"))))
+        api.searchPages += YouTubePage(
+            listOf(YouTubeRow.PlaylistRow(YouTubePlaylist("VLPLone", "A mix", owner = "someone", trackCount = 17)))
+        )
+
+        val albums = catalog.search("boards", setOf(SearchScope.Albums), 0, 20).albums.single()
+        val artists = catalog.search("boards", setOf(SearchScope.Artists), 0, 20).artists.single()
+        val playlists = catalog.search("boards", setOf(SearchScope.Playlists), 0, 20).playlists.single()
+
+        assertEquals("MPREbroys", albums.id)
+        assertEquals("UCboards", albums.artistId)
+        assertEquals(1998, albums.year)
+        // A row is a link, not a tracklist: the rows arrive when the page is opened.
+        assertTrue(albums.tracks.isEmpty())
+        assertEquals(ServiceId.YouTubeMusic, albums.service)
+
+        assertEquals("UCboards", artists.id)
+        assertEquals("Boards of Canada", artists.name)
+
+        assertEquals("VLPLone", playlists.id)
+        assertEquals("A name is not a tracklist either", "A mix", playlists.name)
+        assertEquals(17, playlists.trackCount)
+        assertEquals(PlaylistActions.None, playlists.actions)
+    }
+
+    @Test fun `a scope that was not asked for is not requested`() = runTest {
+        val albums = catalog.search("roygbiv", setOf(SearchScope.Albums), 0, 20)
+
+        assertTrue(albums.tracks.isEmpty())
+        // One request, for the scope that was asked: the other three shelves are never fetched.
+        assertEquals(listOf(SearchScope.Albums), api.searchCalls.map { it.first })
+
+        assertTrue(catalog.search("   ", setOf(SearchScope.Tracks), 0, 20).tracks.isEmpty())
+        assertEquals(1, api.searchCalls.size)
+    }
+
+    @Test fun `asks for at least one page so a short limit still fills a screen`() = runTest {
+        api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row)))
 
         catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 1)
 
-        assertEquals(20, api.lastLimit)
+        assertEquals(1, api.searchCalls.size)
     }
 
-    @Test fun `answers nothing for a scope it cannot fill`() = runTest {
-        api.rows = listOf(row)
+    @Test fun `walks the continuation chain instead of pretending an offset exists`() = runTest {
+        api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row)), continuation = "page2")
+        api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row.copy(videoId = "second"))), continuation = null)
 
-        assertTrue(catalog.search("roygbiv", setOf(SearchScope.Albums), 0, 20).tracks.isEmpty())
-        assertTrue(catalog.search("roygbiv", setOf(SearchScope.Tracks, SearchScope.Artists), offset = 20, limit = 20).tracks.isEmpty())
-        assertTrue(catalog.search("   ", setOf(SearchScope.Tracks), 0, 20).tracks.isEmpty())
-        assertEquals(0, api.searches)
+        val results = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 20)
+
+        // One screen's worth, fetched by following the token: the shelf answered one row at a time.
+        assertEquals(listOf("dQw4w9WgXcQ", "second"), results.tracks.map { it.id })
+        assertEquals(listOf(null, "page2"), api.searchCalls.map { it.second })
+    }
+
+    @Test fun `a row a continuation repeats is not shown twice`() = runTest {
+        api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row)), continuation = "page2")
+        api.searchPages += YouTubePage(
+            listOf(YouTubeRow.Song(row), YouTubeRow.Song(row.copy(videoId = "fresh"))),
+            continuation = null
+        )
+
+        val results = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 20)
+
+        assertEquals(listOf("dQw4w9WgXcQ", "fresh"), results.tracks.map { it.id })
+    }
+
+    @Test fun `a screen already fetched is not fetched again`() = runTest {
+        api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row)), continuation = null)
+
+        catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 20)
+        catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 20)
+
+        assertEquals(1, api.searchCalls.size)
+    }
+
+    @Test fun `an offset past the window walks the chain forward`() = runTest {
+        api.searchPages += YouTubePage((1..20).map { YouTubeRow.Song(row.copy(videoId = "row$it")) }, continuation = "page2")
+        api.searchPages += YouTubePage((21..40).map { YouTubeRow.Song(row.copy(videoId = "row$it")) }, continuation = null)
+
+        val first = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 20)
+        val second = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 20, limit = 20)
+
+        assertEquals(20, first.tracks.size)
+        assertEquals("row21", second.tracks.first().id)
+        assertEquals(listOf(null, "page2"), api.searchCalls.map { it.second })
+    }
+
+    @Test fun `a scope with no continuation stops asking`() = runTest {
+        api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row)), continuation = null)
+
+        val page = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 20)
+        catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 20, limit = 20)
+
+        assertEquals(1, page.tracks.size)
+        assertEquals(1, api.searchCalls.size)
+    }
+
+    @Test fun `an album page opens with its header and its tracks`() = runTest {
+        api.collectionPages += YouTubeCollectionPage(
+            head = YouTubeCollectionHead(
+                title = "Toto IV",
+                subtitle = "Album • 1982",
+                artist = "Toto",
+                artistBrowseId = "UCtoto",
+                artUrl = "https://toto",
+                trackCount = 10
+            ),
+            tracks = YouTubePage(listOf(row.copy(album = "", albumBrowseId = null)))
+        )
+
+        val collection = catalog.collection(MediaKey(ServiceId.YouTubeMusic, MediaType.Album, "MPREbtoto"), 0, 20)!!
+
+        assertEquals(CollectionType.Album, collection.type)
+        assertEquals("MPREbtoto", collection.id)
+        assertEquals("Toto IV", collection.title)
+        assertEquals("Album • 1982", collection.subtitle)
+        assertEquals("UCtoto", collection.artistId)
+        assertEquals(10, collection.totalItems)
+        assertFalse(collection.hasMore)
+        // A collection on this branch can be neither saved nor edited.
+        assertFalse(collection.saveable)
+        assertNull(collection.playlistActions)
+        // The album id is the page's, because the row inside it does not repeat its own album.
+        assertEquals("MPREbtoto", (collection.items.single() as Track).albumId)
+    }
+
+    @Test fun `a playlist page reports it is one and that it cannot be edited`() = runTest {
+        api.collectionPages += YouTubeCollectionPage(
+            head = YouTubeCollectionHead(title = "A mix", trackCount = 17),
+            tracks = YouTubePage(listOf(row.copy(album = "", albumBrowseId = null)))
+        )
+
+        val collection = catalog.collection(MediaKey(ServiceId.YouTubeMusic, MediaType.Playlist, "VLPLone"), 0, 20)!!
+
+        assertEquals(CollectionType.Playlist, collection.type)
+        assertEquals(PlaylistActions.None, collection.playlistActions)
+        assertFalse(collection.saveable)
+        assertEquals("", (collection.items.single() as Track).albumId)
+    }
+
+    @Test fun `a collection's second page asks with the token and keeps the header`() = runTest {
+        api.collectionPages += YouTubeCollectionPage(
+            head = YouTubeCollectionHead(title = "Toto IV", artist = "Toto"),
+            tracks = YouTubePage(listOf(row.copy(videoId = "one")), continuation = "more")
+        )
+        api.collectionPages += YouTubeCollectionPage(
+            head = null,
+            tracks = YouTubePage(listOf(row.copy(videoId = "two")), continuation = null)
+        )
+
+        val key = MediaKey(ServiceId.YouTubeMusic, MediaType.Album, "MPREbtoto")
+        catalog.collection(key, 0, 1)
+        val second = catalog.collection(key, 1, 1)!!
+
+        assertEquals("two", (second.items.single() as Track).id)
+        // The header only arrives with the first answer, so the catalog remembers it.
+        assertEquals("Toto IV", second.title)
+        assertEquals(listOf(null, "more"), api.collectionCalls.map { it.second })
+    }
+
+    @Test fun `a key that is not an album or a playlist has no collection`() = runTest {
+        assertNull(catalog.collection(MediaKey(ServiceId.YouTubeMusic, MediaType.Artist, "UCboards"), 0, 20))
+        assertEquals(0, api.collectionCalls.size)
+    }
+
+    @Test fun `an artist page becomes an artist, a discography and a top list`() = runTest {
+        api.artistPage = YouTubeArtistPage(
+            artist = YouTubeArtist("UCboards", "Boards of Canada", "https://boards"),
+            topTracks = listOf(row.copy(videoId = "a"), row.copy(videoId = "b")),
+            albums = listOf(
+                YouTubeAlbum("MPREb1", "Music Has the Right to Children", year = 1998),
+                YouTubeAlbum("MPREb2", "Geogaddi", year = 2002)
+            )
+        )
+        val key = MediaKey(ServiceId.YouTubeMusic, MediaType.Artist, "UCboards")
+
+        val artist = catalog.artist(key)!!
+        assertEquals("Boards of Canada", artist.name)
+        assertEquals(listOf("MPREb1", "MPREb2"), artist.albumIds)
+        assertEquals(2, artist.albumCount)
+
+        val albums = catalog.albums(key, 0, 20)
+        assertEquals(listOf("Music Has the Right to Children", "Geogaddi"), albums.items.map { it.title })
+        assertFalse(albums.hasMore)
+
+        val top = catalog.topTracks(key, 0, 20)
+        assertEquals(listOf("a", "b"), top.items.map { it.id })
+        assertFalse(top.hasMore)
+
+        // One page, one request: the carousels are most of the answer, so it is fetched once.
+        assertEquals(1, api.artistCalls)
+    }
+
+    @Test fun `an artist page that answers nothing is not an artist`() = runTest {
+        assertNull(catalog.artist(MediaKey(ServiceId.YouTubeMusic, MediaType.Artist, "UCnone")))
+    }
+
+    @Test fun `radio is the queue around a track`() = runTest {
+        api.radioPages += YouTubePage(listOf(row.copy(videoId = "a"), row.copy(videoId = "b")))
+
+        val page = catalog.radio(MediaKey(ServiceId.YouTubeMusic, MediaType.Track, "dQw4w9WgXcQ"), 0, 20)
+
+        assertEquals(listOf("a", "b"), page.items.map { it.id })
+        assertEquals(listOf(YouTubeStation("RDAMVMdQw4w9WgXcQ", "dQw4w9WgXcQ")), api.radioCalls)
+    }
+
+    @Test fun `an artist's radio is the station its page names`() = runTest {
+        api.artistPage = YouTubeArtistPage(
+            artist = YouTubeArtist("UCboards", "Boards of Canada"),
+            radio = YouTubeStation("RDEMboards", videoId = "seed", params = "wAEB")
+        )
+        api.radioPages += YouTubePage(listOf(row.copy(videoId = "a")))
+
+        val page = catalog.radio(MediaKey(ServiceId.YouTubeMusic, MediaType.Artist, "UCboards"), 0, 20)
+
+        assertEquals(listOf("a"), page.items.map { it.id })
+        assertEquals(listOf(YouTubeStation("RDEMboards", videoId = "seed", params = "wAEB")), api.radioCalls)
+    }
+
+    @Test fun `an artist page with no radio button has no station`() = runTest {
+        api.artistPage = YouTubeArtistPage(artist = YouTubeArtist("UCnone", "Nobody"), radio = null)
+
+        assertTrue(catalog.radio(MediaKey(ServiceId.YouTubeMusic, MediaType.Artist, "UCnone"), 0, 20).items.isEmpty())
+        assertTrue(api.radioCalls.isEmpty())
+    }
+
+    @Test fun `radio refuses a seed it has no station for`() = runTest {
+        assertTrue(catalog.radio(MediaKey(ServiceId.YouTubeMusic, MediaType.Album, "MPREb"), 0, 20).items.isEmpty())
+        assertTrue(api.radioCalls.isEmpty())
     }
 
     @Test fun `resolves a video id to a playable source`() = runTest {
@@ -109,6 +348,9 @@ class YouTubeMusicCatalogTest {
         val search = serviceFailure { catalog.search("roygbiv", setOf(SearchScope.Tracks), 0, 20) }
         assertEquals(ServiceFailure.Network, search.failure)
         assertEquals("Couldn't search YouTube Music", search.message)
+
+        val collection = serviceFailure { catalog.collection(MediaKey(ServiceId.YouTubeMusic, MediaType.Album, "x"), 0, 20) }
+        assertEquals("Couldn't open this album", collection.message)
     }
 
     @Test fun `a signed-out session says so rather than pretending the service is empty`() = runTest {
@@ -119,7 +361,8 @@ class YouTubeMusicCatalogTest {
 
         // The library answers neutrally: there is no section to page, signed in or not.
         assertTrue(signedOut.library(LibrarySection.Liked, 0, 20).items.isEmpty())
-        assertNull(signedOut.collection(MediaKey(ServiceId.YouTubeMusic, MediaType.Album, "MPREb"), 0, 20))
+        // A key that is not a collection is refused before anything asks for a client.
+        assertNull(signedOut.collection(MediaKey(ServiceId.YouTubeMusic, MediaType.Artist, "UCnone"), 0, 20))
     }
 
     @Test fun `a row without a duration cannot claim one`() = runTest {
@@ -127,6 +370,15 @@ class YouTubeMusicCatalogTest {
         assertEquals(246_000L, durationOf("4:06"))
         assertEquals(0L, durationOf(null))
         assertEquals(0L, durationOf("live"))
+    }
+
+    @Test fun `a row with no artist link still names its artist`() = runTest {
+        api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row.copy(artistBrowseId = null))))
+
+        val track = catalog.search("roygbiv", setOf(SearchScope.Tracks), 0, 20).tracks.single()
+
+        assertEquals("Boards of Canada", track.artistId)
+        assertNotNull(track.artist)
     }
 
     private fun track() = Track(
@@ -164,29 +416,55 @@ class YouTubeMusicCatalogTest {
 
     /** The duration mapping is the catalog's own, so it is checked through the public read. */
     private suspend fun durationOf(text: String?): Long {
-        api.rows = listOf(row.copy(durationText = text))
-        return catalog.search("roygbiv", setOf(SearchScope.Tracks), 0, 20).tracks.single().durationMs
+        api.searchPages.clear()
+        api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row.copy(durationText = text))))
+        return catalog.search("roygbiv+$text", setOf(SearchScope.Tracks), 0, 20).tracks.single().durationMs
     }
 }
 
-/** A [MusicApi] that answers with whatever the test set, and counts what it was asked. */
+/**
+ * A [MusicApi] that answers with queued pages and counts what it was asked.
+ *
+ * Each call consumes the next queued answer, which is what makes the token chain observable: a test
+ * can assert both what the catalog returned and which token it asked with.
+ */
 internal class FakeMusicApi : MusicApi {
-    var rows: List<YouTubeTrack> = emptyList()
+    val searchPages = mutableListOf<YouTubePage<YouTubeRow>>()
+    val collectionPages = mutableListOf<YouTubeCollectionPage>()
+    val radioPages = mutableListOf<YouTubePage<YouTubeTrack>>()
+    var artistPage: YouTubeArtistPage? = null
     var stream: YouTubeStream? = null
     var failure: Exception? = null
     var resolved: String? = null
-    var searches: Int = 0
-        private set
-    var lastLimit: Int = 0
-        private set
-    var closed: Boolean = false
+
+    val searchCalls = mutableListOf<Pair<SearchScope, String?>>()
+    val collectionCalls = mutableListOf<Pair<String, String?>>()
+    val radioCalls = mutableListOf<YouTubeStation>()
+    var artistCalls: Int = 0
         private set
 
-    override suspend fun search(query: String, limit: Int): List<YouTubeTrack> {
-        searches++
-        lastLimit = limit
+    override suspend fun search(query: String, scope: SearchScope, continuation: String?): YouTubePage<YouTubeRow> {
         failure?.let { throw it }
-        return rows
+        searchCalls += scope to continuation
+        return searchPages.removeFirstOrNull() ?: YouTubePage()
+    }
+
+    override suspend fun collection(browseId: String, continuation: String?): YouTubeCollectionPage {
+        failure?.let { throw it }
+        collectionCalls += browseId to continuation
+        return collectionPages.removeFirstOrNull() ?: YouTubeCollectionPage(null, YouTubePage())
+    }
+
+    override suspend fun artist(browseId: String): YouTubeArtistPage? {
+        failure?.let { throw it }
+        artistCalls++
+        return artistPage
+    }
+
+    override suspend fun radio(station: YouTubeStation, continuation: String?): YouTubePage<YouTubeTrack> {
+        failure?.let { throw it }
+        radioCalls += station
+        return radioPages.removeFirstOrNull() ?: YouTubePage()
     }
 
     override suspend fun resolve(videoId: String): YouTubeStream {
@@ -195,7 +473,5 @@ internal class FakeMusicApi : MusicApi {
         return stream ?: YouTubeStream(videoId, null, "none", null, null, null, "none", null, "no playable stream")
     }
 
-    override fun close() {
-        closed = true
-    }
+    override fun close() = Unit
 }

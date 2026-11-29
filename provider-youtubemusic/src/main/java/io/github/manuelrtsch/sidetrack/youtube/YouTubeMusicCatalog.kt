@@ -1,7 +1,16 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
+import io.github.manuelrtsch.sidetrack.Collection
+import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.MediaKey
+import io.github.manuelrtsch.sidetrack.MediaType
+import io.github.manuelrtsch.sidetrack.Page
+import io.github.manuelrtsch.sidetrack.Playlist
+import io.github.manuelrtsch.sidetrack.PlaylistActions
 import io.github.manuelrtsch.sidetrack.SearchResults
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
@@ -12,15 +21,21 @@ import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * YouTube Music's read side behind Sidetrack's neutral catalog contracts.
  *
- * **Search only.** The catalog has no library, so the reads it does not have keep the neutral
- * answers [MediaCatalog] already defines; the capability set is what keeps the UI from asking. The
- * album, artist and playlist pages do not exist yet either. A search answers with the first page of
- * song rows and says so — `hasMore = false` rather than a promise the walk cannot keep, because
- * continuations are not threaded through yet.
+ * **No library, no account.** The catalog searches, opens the pages its rows point at, and starts
+ * radio. Everything that would need a signed-in user — liked songs, saved playlists, writes — is
+ * absent, and [ServiceCapabilities.YouTubeMusic] says so, which is what keeps the UI from offering it.
+ *
+ * **Paging is a token chain, not an offset.** YouTube Music never answers "rows 20 to 40": it answers
+ * the first twenty plus a token that continues them. A [Cursor] therefore keeps the rows fetched so
+ * far and the token that follows them, so an offset inside the window is served from memory and an
+ * offset past it walks the chain forward. The cursors are dropped when the adapter closes, which is
+ * the same moment the session's visitor data stops meaning anything.
  *
  * Playback is real: a video id resolves to a `PlaybackSource` on every play, so a queue entry whose
  * URL expired an hour ago still starts.
@@ -30,19 +45,111 @@ class YouTubeMusicCatalog(
 ) : MediaCatalog {
     override val capabilities: ServiceCapabilities = ServiceCapabilities.YouTubeMusic
 
+    private val cursors = Mutex()
+
+    /** One cursor per (query, scope), because each shelf in a search pages on its own token. */
+    private val searches = Lru<SearchKey, Cursor<YouTubeRow>>(SEARCH_CURSORS)
+
+    /** One cursor per album or playlist page, so re-opening a page does not re-walk it. */
+    private val collections = Lru<String, CollectionCursor>(COLLECTION_CURSORS)
+
+    /** An artist page is one answer, not a chain: it is cached whole. */
+    private val artists = Lru<String, YouTubeArtistPage>(ARTIST_PAGES)
+
+    private val stations = Lru<String, Cursor<YouTubeTrack>>(STATION_CURSORS)
+
     /** The session this build has, or the failure the caller should report. */
     private fun client(): MusicApi = api()
         ?: throw ServiceException(ServiceFailure.NotConnected, "Connect YouTube Music in Settings")
 
     override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
         val term = query.trim()
-        // Song rows are the only kind the walk can produce, and a second page needs a continuation
-        // token the adapter does not keep: an offset past the first page has nothing to answer with.
-        if (term.isEmpty() || SearchScope.Tracks !in scopes || offset != 0) return SearchResults()
-        val rows = call("Couldn't search YouTube Music") {
-            client().search(term, maxOf(limit, CATALOG_PAGE_SIZE).coerceAtMost(MAX_ROWS))
+        if (term.isEmpty()) return SearchResults()
+        val size = maxOf(limit, CATALOG_PAGE_SIZE)
+        return SearchResults(
+            tracks = rowsOf(term, SearchScope.Tracks, scopes, offset, size) { (it as? YouTubeRow.Song)?.track }
+                .map(::toTrack),
+            albums = rowsOf(term, SearchScope.Albums, scopes, offset, size) { (it as? YouTubeRow.AlbumRow)?.album }
+                .map(::toAlbum),
+            artists = rowsOf(term, SearchScope.Artists, scopes, offset, size) { (it as? YouTubeRow.ArtistRow)?.artist }
+                .map(::toArtist),
+            playlists = rowsOf(term, SearchScope.Playlists, scopes, offset, size) { (it as? YouTubeRow.PlaylistRow)?.playlist }
+                .map(::toPlaylist)
+        )
+    }
+
+    override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? {
+        val type = when (key.type) {
+            MediaType.Album -> CollectionType.Album
+            MediaType.Playlist -> CollectionType.Playlist
+            else -> return null
         }
-        return SearchResults(tracks = rows.map { it.toTrack() })
+        val size = maxOf(limit, CATALOG_PAGE_SIZE)
+        val cursor = cursorFor(collections, key.id) { CollectionCursor() }
+        val rows = cursor.mutex.withLock {
+            cursor.rows.page(offset, size) { token ->
+                call("Couldn't open this ${key.type.name.lowercase()}") { client().collection(key.id, token) }
+                    .also { page -> page.head?.let { cursor.head = it } }
+                    .tracks
+            }
+        }
+        val head = cursor.head
+        return Collection(
+            type = type,
+            id = key.id,
+            title = head?.title.orEmpty(),
+            subtitle = head?.subtitle.orEmpty(),
+            artRes = 0,
+            items = rows.map { toTrack(it, albumId = key.id.takeIf { type == CollectionType.Album }.orEmpty()) },
+            artistId = head?.artistBrowseId,
+            artUrl = head?.artUrl,
+            totalItems = head?.trackCount ?: rows.size,
+            hasMore = cursor.hasMore(rows.size, offset, size),
+            // Nothing on this branch can save or edit a collection: there is no account, and the
+            // writes it would take are Slice C.
+            saveable = false,
+            playlistActions = PlaylistActions.None.takeIf { type == CollectionType.Playlist }
+        )
+    }
+
+    override suspend fun artist(key: MediaKey): Artist? {
+        val page = artistPage(key.id) ?: return null
+        return Artist(
+            id = key.id,
+            name = page.artist.name,
+            artRes = 0,
+            albumIds = page.albums.map { it.browseId },
+            artUrl = page.artist.artUrl,
+            albumCount = page.albums.size,
+            service = ServiceId.YouTubeMusic
+        )
+    }
+
+    override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> {
+        val albums = artistPage(artist.id)?.albums.orEmpty().map(::toAlbum)
+        val slice = albums.drop(offset).take(limit)
+        return Page(items = slice, total = albums.size, hasMore = offset + slice.size < albums.size)
+    }
+
+    override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> {
+        // The artist page prints a shortlist of five songs, never the whole catalogue, so this page
+        // ends where the shelf does. "All songs" would need the artist's uploaded playlist.
+        val tracks = artistPage(artist.id)?.topTracks.orEmpty().map(::toTrack)
+        val slice = tracks.drop(offset).take(limit)
+        return Page(items = slice, total = tracks.size, hasMore = offset + slice.size < tracks.size)
+    }
+
+    override suspend fun radio(seed: MediaKey, offset: Int, limit: Int): Page<Track> {
+        val station = stationFor(seed) ?: return Page()
+        val size = maxOf(limit, CATALOG_PAGE_SIZE)
+        val cursor = cursorFor(stations, station.playlistId) { Cursor(YouTubeTrack::videoId) }
+        val rows = cursor.mutex.withLock {
+            cursor.page(offset, size) { token -> call("Couldn't start this station") { client().radio(station, token) } }
+        }
+        return Page(
+            items = rows.map { toTrack(it) },
+            hasMore = cursor.hasMore(rows.size, offset, size)
+        )
     }
 
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
@@ -50,6 +157,36 @@ class YouTubeMusicCatalog(
         // A SABR-only extraction hands back no URL. Offering the row and failing at the player
         // would read as a bug in playback; naming the reason here reads as what it is.
         return stream.source ?: throw ServiceException(ServiceFailure.TrackUnavailable, stream.refusal)
+    }
+
+    /** One scope's rows, paged on that scope's own token chain. */
+    private suspend fun <T> rowsOf(
+        query: String,
+        scope: SearchScope,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int,
+        pick: (YouTubeRow) -> T?
+    ): List<T> {
+        if (scope !in scopes) return emptyList()
+        val cursor = cursorFor(searches, SearchKey(query, scope)) { Cursor(::rowId) }
+        val rows = cursor.mutex.withLock {
+            cursor.page(offset, limit) { token -> call("Couldn't search YouTube Music") { client().search(query, scope, token) } }
+        }
+        return rows.mapNotNull(pick)
+    }
+
+    /** An artist page, fetched once and remembered: its carousels are most of the answer. */
+    private suspend fun artistPage(browseId: String): YouTubeArtistPage? {
+        cursors.withLock { artists[browseId] }?.let { return it }
+        val page = call("Couldn't open this artist") { client().artist(browseId) } ?: return null
+        cursors.withLock { artists[browseId] = page }
+        return page
+    }
+
+    /** The cursor for [key], created once and remembered inside a small LRU. */
+    private suspend fun <K, C> cursorFor(map: Lru<K, C>, key: K, create: () -> C): C = cursors.withLock {
+        map[key] ?: create().also { map[key] = it }
     }
 
     /** One place where a request failure becomes a provider-neutral category. */
@@ -63,25 +200,133 @@ class YouTubeMusicCatalog(
         throw ServiceException(ServiceFailure.Network, message, e)
     }
 
-    private fun YouTubeTrack.toTrack(): Track = Track(
-        id = videoId,
-        title = title,
-        artist = artist,
-        // A search row names the artist but carries no channel id, so the name is the only identity
-        // the row can offer. The artist page needs the real id, and arrives with it (Slice B).
-        artistId = artist,
-        // Likewise the album's browse id: the row has its name, not its address.
-        albumId = "",
+    /**
+     * The station a seed asks for. A track's is the mix YouTube names after it; an artist's is the
+     * playlist its page's radio button points at, which is why the artist has to be looked up.
+     */
+    private suspend fun stationFor(seed: MediaKey): YouTubeStation? = when (seed.type) {
+        MediaType.Track -> YouTubeStation(TRACK_STATION + seed.id, seed.id)
+        MediaType.Artist -> artistPage(seed.id)?.radio
+        else -> null
+    }
+
+    /** What makes two rows the same row, so a repeated continuation entry cannot show twice. */
+    private fun rowId(row: YouTubeRow): String = when (row) {
+        is YouTubeRow.Song -> row.track.videoId
+        is YouTubeRow.AlbumRow -> row.album.browseId
+        is YouTubeRow.ArtistRow -> row.artist.browseId
+        is YouTubeRow.PlaylistRow -> row.playlist.browseId
+    }
+
+    private fun toTrack(row: YouTubeTrack, albumId: String = row.albumBrowseId.orEmpty()): Track = Track(
+        id = row.videoId,
+        title = row.title,
+        artist = row.artist,
+        // A row links to its artist when YouTube knows one; the name is the identity it always has.
+        artistId = row.artistBrowseId ?: row.artist,
+        albumId = albumId,
         artRes = 0,
-        durationMs = durationMsOf(durationText),
+        durationMs = durationMsOf(row.durationText),
         playable = true,
-        artUrl = artUrl,
+        artUrl = row.artUrl,
         service = ServiceId.YouTubeMusic
     )
 
+    private fun toAlbum(album: YouTubeAlbum): Album = Album(
+        id = album.browseId,
+        title = album.title,
+        artist = album.artist,
+        artistId = album.artistBrowseId.orEmpty(),
+        year = album.year,
+        artRes = 0,
+        // An album row is a link, not a tracklist: the rows arrive when the page is opened.
+        tracks = emptyList(),
+        artUrl = album.artUrl,
+        trackCount = album.trackCount ?: 0,
+        service = ServiceId.YouTubeMusic
+    )
+
+    private fun toArtist(artist: YouTubeArtist): Artist = Artist(
+        id = artist.browseId,
+        name = artist.name,
+        artRes = 0,
+        // The row names an artist and nothing else; the discography arrives with the page.
+        albumIds = emptyList(),
+        artUrl = artist.artUrl,
+        service = ServiceId.YouTubeMusic
+    )
+
+    private fun toPlaylist(playlist: YouTubePlaylist): Playlist = Playlist(
+        id = playlist.browseId,
+        name = playlist.title,
+        owner = playlist.owner,
+        ownerId = playlist.ownerBrowseId,
+        artRes = 0,
+        tracks = emptyList(),
+        artUrl = playlist.artUrl,
+        trackCount = playlist.trackCount ?: 0,
+        actions = PlaylistActions.None,
+        service = ServiceId.YouTubeMusic
+    )
+
+    /** The rows fetched so far for one chain, and the token that follows them. */
+    private class Cursor<T>(private val id: (T) -> String = { it.toString() }) {
+        val mutex = Mutex()
+        val rows = mutableListOf<T>()
+
+        /** Everything already kept, because YouTube's paging repeats rows it has already sent. */
+        private val seen = mutableSetOf<String>()
+        var continuation: String? = null
+        var started = false
+        var done = false
+
+        /**
+         * Rows [offset] until [limit], walking the chain forward only as far as it must.
+         *
+         * `rows.size < offset + limit` rather than `<=` on purpose: a shelf that answers exactly the
+         * window asked for may still have a token, and the caller has to be able to ask for one more.
+         */
+        suspend fun page(offset: Int, limit: Int, fetch: suspend (String?) -> YouTubePage<T>): List<T> {
+            var fetched = 0
+            while (!done && rows.size < offset + limit && fetched < MAX_PAGES_PER_CALL) {
+                val answer = fetch(continuation.takeIf { started })
+                started = true
+                fetched++
+                // A continuation is a ranked stream, not a window: the same row can arrive twice,
+                // and a list that shows it twice is a list that paged wrong.
+                rows += answer.items.filter { seen.add(id(it).ifEmpty { "-" }) }
+                continuation = answer.continuation
+                if (answer.continuation == null || answer.items.isEmpty()) done = true
+            }
+            return rows.drop(offset).take(limit)
+        }
+
+        /** True when the window asked for is filled but the chain still has somewhere to go. */
+        fun hasMore(returned: Int, offset: Int, limit: Int): Boolean = (!done && returned == limit) || offset + returned < rows.size
+    }
+
+    private class CollectionCursor {
+        val mutex = Mutex()
+        val rows = Cursor<YouTubeTrack>(YouTubeTrack::videoId)
+        var head: YouTubeCollectionHead? = null
+
+        fun hasMore(returned: Int, offset: Int, limit: Int): Boolean = rows.hasMore(returned, offset, limit)
+    }
+
+    private data class SearchKey(val query: String, val scope: SearchScope)
+
     private companion object {
-        /** The search shelf answers with about twenty rows; ask for one page, not a number above it. */
-        const val MAX_ROWS = 100
+        /** Cursors kept alive: enough for a few searches and a station without unbounded growth. */
+        const val SEARCH_CURSORS = 8
+        const val COLLECTION_CURSORS = 4
+        const val ARTIST_PAGES = 8
+        const val STATION_CURSORS = 4
+
+        /** A single call never walks the chain further than this, however far an offset asks. */
+        const val MAX_PAGES_PER_CALL = 4
+
+        /** The playlist id prefix YouTube uses for the mix it builds around a track. */
+        const val TRACK_STATION = "RDAMVM"
 
         /**
          * `m:ss` or `h:mm:ss` back into milliseconds. A row that omits the duration becomes 0,
@@ -94,4 +339,9 @@ class YouTubeMusicCatalog(
             return numbers.fold(0L) { total, part -> total * 60 + part } * 1_000
         }
     }
+}
+
+/** A map that forgets its least recently used entry, so cursors and pages cannot grow without end. */
+private class Lru<K, V>(private val capacity: Int) : LinkedHashMap<K, V>(capacity, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<K, V>): Boolean = size > capacity
 }

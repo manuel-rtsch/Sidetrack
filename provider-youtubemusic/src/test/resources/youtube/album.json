@@ -1,0 +1,348 @@
+{
+    "responseContext": {
+        "visitorData": "CgthajNnendJMS1lbyj_3rLYBjIKCgJERRIEEgAgKQ%3D%3D",
+        "serviceTrackingParams": [
+            {
+                "service": "GFEEDBACK",
+                "params": [
+                    {
+                        "key": "browse_id",
+                        "value": "MPREb_EXDQDMlS89A"
+                    },
+                    {
+                        "key": "browse_id_prefix",
+                        "value": ""
+                    }
+                ]
+            },
+            {
+                "service": "CSI",
+                "params": [
+                    {
+                        "key": "c",
+                        "value": "WEB_REMIX"
+                    },
+                    {
+                        "key": "cver",
+                        "value": "1.20260707.12.00"
+                    }
+                ]
+            }
+        ],
+        "responseId": "IhMI2vb6hqWumAMVEc9WAx2DlhXT"
+    },
+    "contents": {
+        "twoColumnBrowseResultsRenderer": {
+            "secondaryContents": {
+                "sectionListRenderer": {
+                    "contents": [
+                        {
+                            "musicShelfRenderer": {
+                                "contents": [
+                                    {
+                                        "musicResponsiveListItemRenderer": {
+                                            "overlay": {
+                                                "musicItemThumbnailOverlayRenderer": {
+                                                    "background": {
+                                                        "verticalGradient": {
+                                                            "gradientLayerColors": [
+                                                                "0",
+                                                                "0"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "content": {
+                                                        "musicPlayButtonRenderer": {
+                                                            "playNavigationEndpoint": {
+                                                                "watchEndpoint": {
+                                                                    "videoId": "PN_GYgDvXpo",
+                                                                    "playlistId": "OLAK5uy_mpTH28kahvoudvQ4LUi6onqb7ZMh7RPwk",
+                                                                    "index": 0,
+                                                                    "playerParams": "ygYQMTJFRkIzQjFDNTdERTRFMQ%3D%3D",
+                                                                    "playlistSetVideoId": "12EFB3B1C57DE4E1",
+                                                                    "loggingContext": {
+                                                                        "vssLoggingContext": {
+                                                                            "serializedContextData": "GilPTEFLNXV5X21wVEgyOGthaHZvdWR2UTRMVWk2b25xYjdaTWg3UlB3aw%3D%3D"
+                                                                        }
+                                                                    }
+                                                                }
+                                                            },
+                                                            "playIcon": {
+                                                                "iconType": "PLAY_ARROW"
+                                                            },
+                                                            "pauseIcon": {
+                                                                "iconType": "PAUSE"
+                                                            },
+                                                            "iconColor": 4294967295,
+                                                            "backgroundColor": 0,
+                                                            "activeBackgroundColor": 0,
+                                                            "loadingIndicatorColor": 14745645,
+                                                            "playingIcon": {
+                                                                "iconType": "VOLUME_UP"
+                                                            },
+                                                            "iconLoadingColor": 0,
+                                                            "activeScaleFactor": 1,
+                                                            "buttonSize": "MUSIC_PLAY_BUTTON_SIZE_SMALL",
+                                                            "rippleTarget": "MUSIC_PLAY_BUTTON_RIPPLE_TARGET_SELF",
+                                                            "accessibilityPlayData": {},
+                                                            "accessibilityPauseData": {}
+                                                        }
+                                                    },
+                                                    "contentPosition": "MUSIC_ITEM_THUMBNAIL_OVERLAY_CONTENT_POSITION_CENTERED",
+                                                    "displayStyle": "MUSIC_ITEM_THUMBNAIL_OVERLAY_DISPLAY_STYLE_PERSISTENT"
+                                                }
+                                            },
+                                            "flexColumns": [
+                                                {
+                                                    "musicResponsiveListItemFlexColumnRenderer": {
+                                                        "text": {
+                                                            "runs": [
+                                                                {
+                                                                    "text": "Toto Africa",
+                                                                    "navigationEndpoint": {
+                                                                        "watchEndpoint": {
+                                                                            "videoId": "PN_GYgDvXpo",
+                                                                            "playlistId": "OLAK5uy_mpTH28kahvoudvQ4LUi6onqb7ZMh7RPwk",
+                                                                            "playerParams": "0gcJCTUC0OBS9m0t",
+                                                                            "loggingContext": {
+                                                                                "vssLoggingContext": {
+                                                                                    "serializedContextData": "GilPTEFLNXV5X21wVEgyOGthaHZvdWR2UTRMVWk2b25xYjdaTWg3UlB3aw%3D%3D"
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            ]
+                                                        },
+                                                        "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                                                    }
+                                                },
+                                                {
+                                                    "musicResponsiveListItemFlexColumnRenderer": {
+                                                        "text": {},
+                                                        "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                                                    }
+                                                },
+                                                {
+                                                    "musicResponsiveListItemFlexColumnRenderer": {
+                                                        "text": {
+                                                            "runs": [
+                                                                {
+                                                                    "text": "605 plays"
+                                                                }
+                                                            ],
+                                                            "accessibility": {}
+                                                        },
+                                                        "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH"
+                                                    }
+                                                }
+                                            ],
+                                            "fixedColumns": [
+                                                {
+                                                    "musicResponsiveListItemFixedColumnRenderer": {
+                                                        "text": {
+                                                            "runs": [
+                                                                {
+                                                                    "text": "4:50"
+                                                                }
+                                                            ],
+                                                            "accessibility": {}
+                                                        },
+                                                        "displayPriority": "MUSIC_RESPONSIVE_LIST_ITEM_COLUMN_DISPLAY_PRIORITY_HIGH",
+                                                        "size": "MUSIC_RESPONSIVE_LIST_ITEM_FIXED_COLUMN_SIZE_SMALL"
+                                                    }
+                                                }
+                                            ],
+                                            "playlistItemData": {
+                                                "playlistSetVideoId": "12EFB3B1C57DE4E1",
+                                                "videoId": "PN_GYgDvXpo"
+                                            },
+                                            "itemHeight": "MUSIC_RESPONSIVE_LIST_ITEM_HEIGHT_MEDIUM",
+                                            "index": {
+                                                "runs": [
+                                                    {
+                                                        "text": "1"
+                                                    }
+                                                ]
+                                            },
+                                            "multiSelectCheckbox": {
+                                                "checkboxRenderer": {
+                                                    "onSelectionChangeCommand": {
+                                                        "updateMultiSelectStateCommand": {
+                                                            "multiSelectParams": "CAMSKU9MQUs1dXlfbXBUSDI4a2Fodm91ZHZRNExVaTZvbnFiN1pNaDdSUHdr",
+                                                            "multiSelectItem": "Ch8KC1BOX0dZZ0R2WHBvEhAxMkVGQjNCMUM1N0RFNEUx"
+                                                        }
+                                                    },
+                                                    "checkedState": "CHECKBOX_CHECKED_STATE_UNCHECKED"
+                                                }
+                                            }
+                                        }
+                                    }
+                                ],
+                                "shelfDivider": {
+                                    "musicShelfDividerRenderer": {
+                                        "hidden": true
+                                    }
+                                },
+                                "contentsMultiSelectable": true
+                            }
+                        }
+                    ]
+                }
+            },
+            "tabs": [
+                {
+                    "tabRenderer": {
+                        "content": {
+                            "sectionListRenderer": {
+                                "contents": [
+                                    {
+                                        "musicResponsiveHeaderRenderer": {
+                                            "thumbnail": {
+                                                "musicThumbnailRenderer": {
+                                                    "thumbnail": {
+                                                        "thumbnails": [
+                                                            {
+                                                                "url": "https://yt3.googleusercontent.com/3M2-NZWG1YPXk48RXSqVg5BZ-CPL6FulzO9v7xLiXiHDFwKLBPGQ-lsVHzZAreo-4IZ9lcYFr9yvim4k=w544-h544-l90-rj",
+                                                                "width": 544,
+                                                                "height": 544
+                                                            }
+                                                        ]
+                                                    },
+                                                    "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+                                                    "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_UNSPECIFIED"
+                                                }
+                                            },
+                                            "buttons": [
+                                                {
+                                                    "toggleButtonRenderer": {
+                                                        "isToggled": false,
+                                                        "isDisabled": false,
+                                                        "defaultIcon": {
+                                                            "iconType": "BOOKMARK_BORDER"
+                                                        },
+                                                        "toggledIcon": {
+                                                            "iconType": "BOOKMARK"
+                                                        },
+                                                        "defaultNavigationEndpoint": {
+                                                            "modalEndpoint": {
+                                                                "modal": {}
+                                                            }
+                                                        },
+                                                        "toggledAccessibilityData": {}
+                                                    }
+                                                },
+                                                {
+                                                    "musicPlayButtonRenderer": {
+                                                        "playNavigationEndpoint": {
+                                                            "watchPlaylistEndpoint": {
+                                                                "playlistId": "OLAK5uy_mpTH28kahvoudvQ4LUi6onqb7ZMh7RPwk"
+                                                            }
+                                                        },
+                                                        "playIcon": {
+                                                            "iconType": "PLAY_ARROW"
+                                                        },
+                                                        "pauseIcon": {
+                                                            "iconType": "PAUSE"
+                                                        },
+                                                        "iconColor": 4278387459,
+                                                        "backgroundColor": 0,
+                                                        "activeBackgroundColor": 0,
+                                                        "loadingIndicatorColor": 14745645,
+                                                        "playingIcon": {
+                                                            "iconType": "PAUSE"
+                                                        },
+                                                        "iconLoadingColor": 0,
+                                                        "activeScaleFactor": 1,
+                                                        "accessibilityPlayData": {},
+                                                        "accessibilityPauseData": {}
+                                                    }
+                                                }
+                                            ],
+                                            "title": {
+                                                "runs": [
+                                                    {
+                                                        "text": "Toto Africa"
+                                                    }
+                                                ]
+                                            },
+                                            "subtitle": {
+                                                "runs": [
+                                                    {
+                                                        "text": "Single"
+                                                    },
+                                                    {
+                                                        "text": " • "
+                                                    },
+                                                    {
+                                                        "text": "2025"
+                                                    }
+                                                ]
+                                            },
+                                            "straplineTextOne": {
+                                                "runs": [
+                                                    {
+                                                        "text": "Pedro Henrique Sax",
+                                                        "navigationEndpoint": {
+                                                            "browseEndpoint": {
+                                                                "browseId": "UCRWCThtKHt7MC_cgP61sQYg"
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            },
+                                            "straplineThumbnail": {
+                                                "musicThumbnailRenderer": {
+                                                    "thumbnail": {
+                                                        "thumbnails": [
+                                                            {
+                                                                "url": "https://yt3.googleusercontent.com/FYEVHlNRZMu3nxCjUHU5NQZq8UA3hcNvDoU_DzSuNeUHr7zFBRQFqhwu1OggTRYWSVWijia-HdJfgvKDFQ=w544-h544-l90-rj",
+                                                                "width": 544,
+                                                                "height": 544
+                                                            }
+                                                        ]
+                                                    },
+                                                    "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+                                                    "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_UNSPECIFIED"
+                                                }
+                                            },
+                                            "secondSubtitle": {
+                                                "runs": [
+                                                    {
+                                                        "text": "1 song"
+                                                    },
+                                                    {
+                                                        "text": " • "
+                                                    },
+                                                    {
+                                                        "text": "4 minutes, 50 seconds"
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "microformat": {},
+    "background": {
+        "musicThumbnailRenderer": {
+            "thumbnail": {
+                "thumbnails": [
+                    {
+                        "url": "https://yt3.googleusercontent.com/3M2-NZWG1YPXk48RXSqVg5BZ-CPL6FulzO9v7xLiXiHDFwKLBPGQ-lsVHzZAreo-4IZ9lcYFr9yvim4k=w544-h544-l90-rj",
+                        "width": 544,
+                        "height": 544
+                    }
+                ]
+            },
+            "thumbnailCrop": "MUSIC_THUMBNAIL_CROP_UNSPECIFIED",
+            "thumbnailScale": "MUSIC_THUMBNAIL_SCALE_UNSPECIFIED"
+        }
+    }
+}

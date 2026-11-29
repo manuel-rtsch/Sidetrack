@@ -1,0 +1,368 @@
+{
+    "responseContext": {
+        "visitorData": "CgtKX1o1TkpES3pNVSiA37LYBjIKCgJERRIEEgAgWQ%3D%3D",
+        "serviceTrackingParams": [
+            {
+                "service": "CSI",
+                "params": [
+                    {
+                        "key": "c",
+                        "value": "WEB_REMIX"
+                    },
+                    {
+                        "key": "cver",
+                        "value": "1.20260707.12.00"
+                    }
+                ]
+            },
+            {
+                "service": "GFEEDBACK",
+                "params": [
+                    {
+                        "key": "logged_in",
+                        "value": "0"
+                    }
+                ]
+            }
+        ],
+        "responseId": "IhMIrvebh6WumAMVFz7xBR3_WRpu"
+    },
+    "contents": {
+        "singleColumnMusicWatchNextResultsRenderer": {
+            "tabbedRenderer": {
+                "watchNextTabbedResultsRenderer": {
+                    "tabs": [
+                        {
+                            "tabRenderer": {
+                                "title": "Up next",
+                                "content": {
+                                    "musicQueueRenderer": {
+                                        "content": {
+                                            "playlistPanelRenderer": {
+                                                "contents": [
+                                                    {
+                                                        "playlistPanelVideoRenderer": {
+                                                            "title": {
+                                                                "runs": [
+                                                                    {
+                                                                        "text": "Africa"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "longBylineText": {
+                                                                "runs": [
+                                                                    {
+                                                                        "text": "Toto",
+                                                                        "navigationEndpoint": {
+                                                                            "browseEndpoint": {
+                                                                                "browseId": "UCewH1MBbYlEZMWx3ZUNywyg"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "text": " • "
+                                                                    },
+                                                                    {
+                                                                        "text": "Toto IV",
+                                                                        "navigationEndpoint": {
+                                                                            "browseEndpoint": {
+                                                                                "browseId": "MPREb_dL9I6V1S1Ta"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "text": " • "
+                                                                    },
+                                                                    {
+                                                                        "text": "1982"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "thumbnail": {
+                                                                "thumbnails": [
+                                                                    {
+                                                                        "url": "https://yt3.googleusercontent.com/VPsyelQLcIhSo_NCqDkcFAnwkDdxPWAvwrrXsureRJH5HJjr5ZapIildtXEObJJYcf-UeUfjXqiOCKVd=w544-h544-l90-rj",
+                                                                        "width": 544,
+                                                                        "height": 544
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "lengthText": {
+                                                                "runs": [
+                                                                    {
+                                                                        "text": "4:56"
+                                                                    }
+                                                                ],
+                                                                "accessibility": {}
+                                                            },
+                                                            "selected": true,
+                                                            "navigationEndpoint": {
+                                                                "watchEndpoint": {
+                                                                    "videoId": "QAo_Ycocl1E",
+                                                                    "playlistId": "RDAMVMQAo_Ycocl1E",
+                                                                    "index": 0,
+                                                                    "params": "OAHyAQIIAQ%3D%3D",
+                                                                    "playerParams": "8AUBygYQNTZCNDRGNkQxMDU1N0NDNrAIAg%3D%3D",
+                                                                    "playlistSetVideoId": "56B44F6D10557CC6",
+                                                                    "loggingContext": {
+                                                                        "vssLoggingContext": {
+                                                                            "serializedContextData": "GhFSREFNVk1RQW9fWWNvY2wxRQ%3D%3D"
+                                                                        }
+                                                                    }
+                                                                }
+                                                            },
+                                                            "videoId": "QAo_Ycocl1E",
+                                                            "shortBylineText": {
+                                                                "runs": [
+                                                                    {
+                                                                        "text": "Toto"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "playlistSetVideoId": "56B44F6D10557CC6",
+                                                            "canReorder": true,
+                                                            "queueNavigationEndpoint": {
+                                                                "queueAddEndpoint": {
+                                                                    "queueTarget": {
+                                                                        "videoId": "QAo_Ycocl1E"
+                                                                    },
+                                                                    "queueInsertPosition": "INSERT_AT_END",
+                                                                    "params": "Q0FJJTNE"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        "playlistPanelVideoRenderer": {
+                                                            "title": {
+                                                                "runs": [
+                                                                    {
+                                                                        "text": "I'll Be Over You"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "longBylineText": {
+                                                                "runs": [
+                                                                    {
+                                                                        "text": "Toto",
+                                                                        "navigationEndpoint": {
+                                                                            "browseEndpoint": {
+                                                                                "browseId": "UCewH1MBbYlEZMWx3ZUNywyg"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "text": " • "
+                                                                    },
+                                                                    {
+                                                                        "text": "Fahrenheit",
+                                                                        "navigationEndpoint": {
+                                                                            "browseEndpoint": {
+                                                                                "browseId": "MPREb_IxqpZZppnHD"
+                                                                            }
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "text": " • "
+                                                                    },
+                                                                    {
+                                                                        "text": "1986"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "thumbnail": {
+                                                                "thumbnails": [
+                                                                    {
+                                                                        "url": "https://yt3.googleusercontent.com/l8YrnCT2-eNq23c-629GLEfBx1v9lXBHjuacqjivq86A0Grg5uew0WLrf6FUO4QzWFuoRxptXoBJVTk=w544-h544-l90-rj",
+                                                                        "width": 544,
+                                                                        "height": 544
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "lengthText": {
+                                                                "runs": [
+                                                                    {
+                                                                        "text": "3:50"
+                                                                    }
+                                                                ],
+                                                                "accessibility": {}
+                                                            },
+                                                            "selected": false,
+                                                            "navigationEndpoint": {
+                                                                "watchEndpoint": {
+                                                                    "videoId": "s-ho49Do8yg",
+                                                                    "playlistId": "RDAMVMQAo_Ycocl1E",
+                                                                    "index": 1,
+                                                                    "params": "OAHyAQIIAQ%3D%3D",
+                                                                    "playerParams": "8AUBygYQMjg5RjRBNDZERjBBMzBEMtIHCQlOARCCnT_ysLAIAg%3D%3D",
+                                                                    "playlistSetVideoId": "289F4A46DF0A30D2",
+                                                                    "loggingContext": {
+                                                                        "vssLoggingContext": {
+                                                                            "serializedContextData": "GhFSREFNVk1RQW9fWWNvY2wxRQ%3D%3D"
+                                                                        }
+                                                                    }
+                                                                }
+                                                            },
+                                                            "videoId": "s-ho49Do8yg",
+                                                            "shortBylineText": {
+                                                                "runs": [
+                                                                    {
+                                                                        "text": "Toto"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "playlistSetVideoId": "289F4A46DF0A30D2",
+                                                            "canReorder": true,
+                                                            "queueNavigationEndpoint": {
+                                                                "queueAddEndpoint": {
+                                                                    "queueTarget": {
+                                                                        "videoId": "s-ho49Do8yg"
+                                                                    },
+                                                                    "queueInsertPosition": "INSERT_AT_END",
+                                                                    "params": "Q0FJJTNE"
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "playlistId": "RDAMVMQAo_Ycocl1E",
+                                                "isInfinite": true,
+                                                "continuations": [
+                                                    {
+                                                        "nextRadioContinuationData": {
+                                                            "continuation": "CDISOxILRGdhWFg2bjltS00iEVJEQU1WTVFBb19ZY29jbDFFODHAAQHIAQH6ARBENjI1QUI0MDI5NEQzODFEGAo%3D"
+                                                        }
+                                                    }
+                                                ],
+                                                "numItemsToShow": 25,
+                                                "shuffleToggleButton": {
+                                                    "toggleButtonRenderer": {
+                                                        "defaultIcon": {
+                                                            "iconType": "MUSIC_SHUFFLE"
+                                                        },
+                                                        "defaultServiceEndpoint": {
+                                                            "watchPlaylistEndpoint": {
+                                                                "playlistId": "RDAMVMQAo_Ycocl1E",
+                                                                "params": "wAEB8gECGAE%3D"
+                                                            }
+                                                        },
+                                                        "toggledIcon": {
+                                                            "iconType": "MUSIC_SHUFFLE"
+                                                        },
+                                                        "toggledServiceEndpoint": {
+                                                            "watchPlaylistEndpoint": {
+                                                                "playlistId": "RDAMVMQAo_Ycocl1E",
+                                                                "params": "wAEB"
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "hack": true,
+                                        "musicQueueConfig": {},
+                                        "header": {
+                                            "musicQueueHeaderRenderer": {
+                                                "title": {
+                                                    "runs": [
+                                                        {
+                                                            "text": "Playing from"
+                                                        }
+                                                    ]
+                                                },
+                                                "subtitle": {
+                                                    "runs": [
+                                                        {
+                                                            "text": "Africa Mix"
+                                                        }
+                                                    ]
+                                                },
+                                                "buttons": [
+                                                    {}
+                                                ]
+                                            }
+                                        },
+                                        "subHeaderChipCloud": {}
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "tabRenderer": {
+                                "endpoint": {
+                                    "browseEndpoint": {
+                                        "browseId": "MPLYt_dL9I6V1S1Ta-10"
+                                    }
+                                },
+                                "title": "Lyrics"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    "currentVideoEndpoint": {
+        "watchEndpoint": {
+            "videoId": "QAo_Ycocl1E",
+            "playlistId": "RDAMVMQAo_Ycocl1E",
+            "index": 0,
+            "playerParams": "ygYQNTZCNDRGNkQxMDU1N0NDNg%3D%3D",
+            "playlistSetVideoId": "56B44F6D10557CC6",
+            "loggingContext": {
+                "vssLoggingContext": {
+                    "serializedContextData": "GhFSREFNVk1RQW9fWWNvY2wxRQ%3D%3D"
+                }
+            }
+        }
+    },
+    "playerOverlays": {
+        "playerOverlayRenderer": {
+            "actions": [
+                {}
+            ],
+            "browserMediaSession": {
+                "browserMediaSessionRenderer": {
+                    "album": {
+                        "runs": [
+                            {
+                                "text": "Toto IV"
+                            }
+                        ]
+                    },
+                    "thumbnailDetails": {
+                        "thumbnails": [
+                            {
+                                "url": "https://yt3.googleusercontent.com/VPsyelQLcIhSo_NCqDkcFAnwkDdxPWAvwrrXsureRJH5HJjr5ZapIildtXEObJJYcf-UeUfjXqiOCKVd=w544-h544-l90-rj",
+                                "width": 544,
+                                "height": 544
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "videoReporting": {
+        "reportFormModalRenderer": {
+            "optionsSupportedRenderers": {
+                "optionsRenderer": {
+                    "items": [
+                        {},
+                        {}
+                    ]
+                }
+            },
+            "title": {
+                "runs": [
+                    {
+                        "text": "Report video"
+                    }
+                ]
+            },
+            "submitButton": {},
+            "cancelButton": {}
+        }
+    },
+    "queueContextParams": "CAIaEVJEQU1WTVFBb19ZY29jbDFFIImOuIelrpgDMgtRQW9fWWNvY2wxRToQNTZCNDRGNkQxMDU1N0NDNkIRUkRBTVZNUUFvX1ljb2NsMUVQAVoECAAQAWIAcAF4AQ=="
+}

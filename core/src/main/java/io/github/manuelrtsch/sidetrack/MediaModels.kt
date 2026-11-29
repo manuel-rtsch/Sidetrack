@@ -259,16 +259,18 @@ data class ServiceCapabilities(
         )
 
         /**
-         * YouTube Music, search-only for now. The section list is empty because the catalog has no
-         * account: an empty page behind a live button is worse than a muted one. `Artists`,
-         * `Albums` and `Playlists` are filter parameters the API already accepts, but their rows
-         * point at pages the adapter cannot open yet, so only `Tracks` is on — a scope is turned on
-         * with its destination, not before. Playback is real and goes through the shared Media3
-         * path; every other flag needs work the service does not report yet.
+         * YouTube Music, the reads with no account behind them. The section list is empty because
+         * there is nothing to list: an empty page behind a live button is worse than a muted one.
+         * All four search scopes are on, each with the page its rows open — songs play, albums and
+         * playlists open their tracklists, artists open a discography — and radio is the queue the
+         * service builds around a track. Playback goes through the shared Media3 path. Every other
+         * flag needs either an account (library, playlist writes) or work the service has not
+         * answered for yet (SABR, normalization, scrobbling).
          */
         val YouTubeMusic = ServiceCapabilities(
             librarySections = emptySet(),
-            searchScopes = setOf(SearchScope.Tracks)
+            searchScopes = setOf(SearchScope.Tracks, SearchScope.Albums, SearchScope.Artists, SearchScope.Playlists),
+            supportsRadio = true
         )
 
         /**

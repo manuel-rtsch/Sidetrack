@@ -57,14 +57,14 @@ dependencies {
 
 // Coverage ratchet for this module's own tests. The catalog, the anonymous session and the renderer
 // walk are tested against fakes and fixtures; what stays uncovered is InnerTubeX itself and the live
-// endpoints, which no JVM test can exercise. Measured 57.9% line / 59.4% branch when the provider
+// endpoints, which no JVM test can exercise. Measured 78.6% line / 59.7% branch when the provider
 // landed, so the floors start there and only move up (docs/dev/testing.md).
 kover {
     reports {
         variant("debug") {
             verify {
                 rule("line coverage") {
-                    minBound(57)
+                    minBound(78)
                 }
                 rule("branch coverage") {
                     minBound(59, CoverageUnit.BRANCH, AggregationType.COVERED_PERCENTAGE)

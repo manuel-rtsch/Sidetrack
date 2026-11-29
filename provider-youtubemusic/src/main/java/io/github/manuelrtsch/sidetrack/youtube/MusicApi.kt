@@ -1,23 +1,98 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 
+/** One page of an InnerTube answer: the rows it carried, and the token that continues it. */
+data class YouTubePage<T>(val items: List<T> = emptyList(), val continuation: String? = null)
+
 /**
- * One playable row a YouTube Music search answered with.
+ * One playable row a YouTube Music shelf answered with.
  *
- * The renderer holds no album id, no channel id and no duration in milliseconds, only the text it
- * shows, so this is what a row can actually say. [durationText] stays as text until the mapping
- * layer turns it into a number: a catalog that guessed seconds from a bare `4:06` upstream of the
- * provider contract would be the wrong place to be wrong.
+ * The renderer holds no duration in milliseconds, only the text it shows, so [durationText] stays as
+ * text until the mapping layer turns it into a number: a catalog that guessed seconds upstream of
+ * the provider contract would be the wrong place to be wrong.
+ *
+ * [artistBrowseId] and [albumBrowseId] are the row's own links, when it has them: the artist run and
+ * the album run each carry a `browseEndpoint`, and without them a track row could only offer a name
+ * where the app expects an id it can navigate to.
  */
 data class YouTubeTrack(
     val videoId: String,
     val title: String,
-    val artist: String,
-    val album: String,
-    val durationText: String?,
-    val artUrl: String? = null
+    val artist: String = "",
+    val album: String = "",
+    val durationText: String? = null,
+    val artUrl: String? = null,
+    val artistBrowseId: String? = null,
+    val albumBrowseId: String? = null
 )
+
+/** An album shelf row or carousel entry. [browseId] is the `MPREb…` address of its page. */
+data class YouTubeAlbum(
+    val browseId: String,
+    val title: String,
+    val artist: String = "",
+    val artistBrowseId: String? = null,
+    val year: Int = 0,
+    val artUrl: String? = null,
+    val trackCount: Int? = null
+)
+
+/** An artist row or page header. [browseId] is the `UC…` channel id. */
+data class YouTubeArtist(val browseId: String, val name: String, val artUrl: String? = null)
+
+/** A playlist row. [browseId] is the `VLPL…` address that opens its page. */
+data class YouTubePlaylist(
+    val browseId: String,
+    val title: String,
+    val owner: String = "",
+    val ownerBrowseId: String? = null,
+    val artUrl: String? = null,
+    val trackCount: Int? = null
+)
+
+/** The banner above a collection's rows. A continuation page carries rows only, so this is null there. */
+data class YouTubeCollectionHead(
+    val title: String,
+    val subtitle: String = "",
+    val artist: String = "",
+    val artUrl: String? = null,
+    val artistBrowseId: String? = null,
+    val trackCount: Int? = null
+)
+
+data class YouTubeCollectionPage(
+    val head: YouTubeCollectionHead?,
+    val tracks: YouTubePage<YouTubeTrack>
+)
+
+/**
+ * One artist's page: the header, the short top-song list, the album carousels, and the station the
+ * page's own radio button starts. That button is the only place YouTube names an artist's station —
+ * the queue endpoint takes a playlist id, and no formula turns a channel id into one.
+ */
+data class YouTubeArtistPage(
+    val artist: YouTubeArtist,
+    val topTracks: List<YouTubeTrack> = emptyList(),
+    val albums: List<YouTubeAlbum> = emptyList(),
+    val radio: YouTubeStation? = null
+)
+
+/**
+ * A station to queue: the playlist YouTube builds it as, the row it was seeded with, and the params
+ * some stations demand. A track's station is a formula (`RDAMVM` + video id); an artist's is only
+ * whatever its radio button pointed at.
+ */
+data class YouTubeStation(val playlistId: String, val videoId: String? = null, val params: String? = null)
+
+/** The four kinds of row a search shelf can carry, one per scope. */
+sealed interface YouTubeRow {
+    data class Song(val track: YouTubeTrack) : YouTubeRow
+    data class AlbumRow(val album: YouTubeAlbum) : YouTubeRow
+    data class ArtistRow(val artist: YouTubeArtist) : YouTubeRow
+    data class PlaylistRow(val playlist: YouTubePlaylist) : YouTubeRow
+}
 
 /** What one extraction found: either a [source] Media3 can start, or the reason it could not. */
 data class YouTubeStream(
@@ -38,13 +113,29 @@ data class YouTubeStream(
 /**
  * The reads the adapter needs from YouTube Music.
  *
- * This interface is the seam that makes the provider testable: the mapping layer and the catalog
- * are written against it, and `InnerTubeMusicApi` is the only implementation that touches the
- * network or InnerTubeX. Everything that is hard to assert — the renderer walk, the extraction —
- * therefore has a fake on one side and a live opt-in test on the other.
+ * This interface is the seam that makes the provider testable: the mapping layer and the catalog are
+ * written against it, and `InnerTubeMusicApi` is the only implementation that touches the network or
+ * InnerTubeX. Everything that is hard to assert — the renderer walks, the extraction — therefore has
+ * a fake on one side and a live opt-in test on the other.
+ *
+ * Every read that a shelf can continue takes the [continuation] token it answered with: YouTube
+ * Music never pages by offset, so the catalog keeps the token chain and this layer just follows it.
  */
 interface MusicApi : AutoCloseable {
-    suspend fun search(query: String, limit: Int = 20): List<YouTubeTrack>
+    /** One shelf of a search, in the scope [scope] selects. */
+    suspend fun search(query: String, scope: SearchScope, continuation: String? = null): YouTubePage<YouTubeRow>
+
+    /**
+     * One page of an album's or a playlist's rows. [continuation] fetches the next page of the same
+     * page; the header only arrives with the first answer, which is why it is nullable.
+     */
+    suspend fun collection(browseId: String, continuation: String? = null): YouTubeCollectionPage
+
+    /** An artist's header, top songs and albums. The page does not continue: it is one answer. */
+    suspend fun artist(browseId: String): YouTubeArtistPage?
+
+    /** One page of a station's queue, which is what the app calls radio. */
+    suspend fun radio(station: YouTubeStation, continuation: String? = null): YouTubePage<YouTubeTrack>
 
     suspend fun resolve(videoId: String): YouTubeStream
 

@@ -8,6 +8,7 @@ import com.metrolist.innertubex.extraction.ExtractedStream
 import com.metrolist.innertubex.extraction.InnerTubeExtractor
 import com.metrolist.innertubex.extraction.YtConfigParserImpl
 import com.metrolist.innertubex.models.YouTubeClient
+import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -35,6 +36,17 @@ enum class SearchFilter(private val params: String?) {
     Playlists("EgWKAQIoAWoKEAkQChAFEAMQBA%3D%3D");
 
     internal val requestParams: String? get() = params
+
+    companion object {
+        /** The filter a search scope asks for, or null for a scope YouTube Music cannot answer. */
+        fun of(scope: SearchScope): SearchFilter? = when (scope) {
+            SearchScope.Tracks -> Songs
+            SearchScope.Albums -> Albums
+            SearchScope.Artists -> Artists
+            SearchScope.Playlists -> Playlists
+            SearchScope.Shows -> null
+        }
+    }
 }
 
 /**
@@ -55,11 +67,32 @@ class InnerTubeMusicApi private constructor(
     private val extractor: InnerTubeExtractor
 ) : MusicApi {
 
-    override suspend fun search(query: String, limit: Int): List<YouTubeTrack> = search(query, limit, SearchFilter.Songs)
+    override suspend fun search(query: String, scope: SearchScope, continuation: String?): YouTubePage<YouTubeRow> {
+        val filter = SearchFilter.of(scope) ?: return YouTubePage()
+        // A continuation request carries the token and nothing else: the query and the filter are
+        // already inside it, which is why the shelved answer needs no second parameter.
+        val body = if (continuation != null) {
+            tube.search(YouTubeClient.WEB_REMIX, continuation = continuation)
+        } else {
+            tube.search(YouTubeClient.WEB_REMIX, query = query, params = filter.requestParams)
+        }.bodyAsText()
+        return MusicSearchTree.page(json.parseToJsonElement(body), scope)
+    }
 
-    suspend fun search(query: String, limit: Int, filter: SearchFilter): List<YouTubeTrack> {
-        val body = tube.search(YouTubeClient.WEB_REMIX, query = query, params = filter.requestParams).bodyAsText()
-        return MusicSearchTree.tracks(json.parseToJsonElement(body), limit)
+    override suspend fun collection(browseId: String, continuation: String?): YouTubeCollectionPage = MusicBrowseTree.collectionPage(json.parseToJsonElement(browse(browseId, continuation)))
+
+    override suspend fun artist(browseId: String): YouTubeArtistPage? = MusicBrowseTree.artistPage(json.parseToJsonElement(browse(browseId, null)), browseId)
+
+    override suspend fun radio(station: YouTubeStation, continuation: String?): YouTubePage<YouTubeTrack> {
+        // A continuation carries the station already; only the first request has to name it.
+        val body = tube.next(
+            client = YouTubeClient.WEB_REMIX,
+            videoId = station.videoId.takeIf { continuation == null },
+            playlistId = station.playlistId.takeIf { continuation == null },
+            params = station.params.takeIf { continuation == null },
+            continuation = continuation
+        ).bodyAsText()
+        return MusicBrowseTree.radioPage(json.parseToJsonElement(body))
     }
 
     override suspend fun resolve(videoId: String): YouTubeStream {
@@ -80,6 +113,10 @@ class InnerTubeMusicApi private constructor(
         )
         return stream.toYouTubeStream()
     }
+
+    /** One browse request, as text: every page here is a renderer tree, not a typed model. */
+    private suspend fun browse(browseId: String, continuation: String?): String = tube.browse(YouTubeClient.WEB_REMIX, browseId = browseId.takeIf { continuation == null }, continuation = continuation)
+        .bodyAsText()
 
     override fun close() {
         tube.close()
@@ -116,28 +153,15 @@ class InnerTubeMusicApi private constructor(
     }
 }
 
-private fun ExtractedStream.toYouTubeStream(): YouTubeStream {
-    val sabr = sabrBootstrap != null
-    val hls = audioUrl.contains(".m3u8")
-    val transport = when {
-        audioUrl.isBlank() -> "none"
-        hls -> "HLS"
-        sabr -> "direct (SABR also offered)"
-        requireBoundedRange -> "direct (bounded range)"
-        else -> "direct"
-    }
-    val source = audioUrl.takeIf(String::isNotBlank)?.let { url ->
-        PlaybackSource(id = videoId, uri = url, headers = headers)
-    }
-    return YouTubeStream(
-        videoId = videoId,
-        source = source,
-        transport = transport,
-        mimeType = mimeType,
-        codecs = codecs,
-        bitrate = bitrate,
-        clientName = clientName,
-        expiresInSeconds = expiresAt?.let { expires -> (expires - Clock.System.now()).inWholeSeconds },
-        note = if (audioUrl.isBlank() && sabr) "SABR-only: needs a DataSource over SabrAudioStream" else ""
-    )
-}
+private fun ExtractedStream.toYouTubeStream(): YouTubeStream = ExtractedAudio(
+    videoId = videoId,
+    url = audioUrl,
+    headers = headers,
+    mimeType = mimeType,
+    codecs = codecs,
+    bitrate = bitrate,
+    clientName = clientName,
+    expiresInSeconds = expiresAt?.let { expires -> (expires - Clock.System.now()).inWholeSeconds },
+    sabrOffered = sabrBootstrap != null,
+    requireBoundedRange = requireBoundedRange
+).toYouTubeStream()

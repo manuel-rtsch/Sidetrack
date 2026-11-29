@@ -1,140 +1,110 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import io.github.manuelrtsch.sidetrack.SearchScope
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Pins the renderer walk the provider depends on.
+ * Pins the search walk against real answers.
  *
- * The fixture is a hand-cut copy of the shape a music search answers with, not a recorded
- * response, so it keeps saying what the parser expects rather than what YouTube happened to send
- * on the day it was captured. The live shape is the opt-in `InnerTubeMusicApiIntegrationTest`.
+ * Every fixture under `src/test/resources/youtube` is a live response cut down to two rows per shelf
+ * by `EndpointShapeIntegrationTest`, so these tests keep asserting the shape YouTube actually sends
+ * without keeping 200 KB of the rest of it. What they cannot check is that YouTube still sends it;
+ * the opt-in integration test is what says so.
  */
 class MusicSearchTreeTest {
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
-    fun `reads title, artist, album and duration from the flex columns`() {
-        val tracks = MusicSearchTree.tracks(json.parseToJsonElement(SHELF))
+    fun `reads a song row's title, artist, album and duration`() {
+        val page = MusicSearchTree.page(root("search-songs"), SearchScope.Tracks)
 
-        assertEquals(1, tracks.size)
-        val track = tracks.single()
-        assertEquals("ROYGBIV", track.title)
-        assertEquals("Boards of Canada", track.artist)
-        assertEquals("Music Has the Right to Children", track.album)
-        assertEquals("4:06", track.durationText)
-        assertEquals("dQw4w9WgXcQ", track.videoId)
+        val track = (page.items.first() as YouTubeRow.Song).track
+        assertEquals("Africa", track.title)
+        assertEquals("QAo_Ycocl1E", track.videoId)
+        assertEquals("Toto", track.artist)
+        assertEquals("Toto IV", track.album)
+        assertEquals("4:56", track.durationText)
+        // The row's own links: without them the app could only show a name where it wants a page.
+        assertEquals("UCewH1MBbYlEZMWx3ZUNywyg", track.artistBrowseId)
+        assertEquals("MPREb_dL9I6V1S1Ta", track.albumBrowseId)
+        assertNotNull(track.artUrl)
     }
 
     @Test
-    fun `drops rows with no video id and keeps the first of a duplicate`() {
-        val tracks = MusicSearchTree.tracks(json.parseToJsonElement(TWO_ROWS_ONE_UNPLAYABLE))
+    fun `keeps every row of the shelf and its continuation token`() {
+        val page = MusicSearchTree.page(root("search-songs"), SearchScope.Tracks)
 
-        assertEquals(listOf("first"), tracks.map(YouTubeTrack::videoId))
+        assertEquals(2, page.items.size)
+        assertEquals("QytF-FjCIX4", (page.items[1] as YouTubeRow.Song).track.videoId)
+        assertNotNull("a shelf with more rows must hand back its token", page.continuation)
     }
 
     @Test
-    fun `unescapes the entities YouTube puts in a run`() {
-        val track = MusicSearchTree.tracks(json.parseToJsonElement(ESCAPED_ARTIST)).single()
+    fun `the continuation page continues, and is not the first page`() {
+        val first = MusicSearchTree.page(root("search-songs"), SearchScope.Tracks)
+        val second = MusicSearchTree.page(root("search-songs-page2"), SearchScope.Tracks)
 
-        assertEquals("Simon & Garfunkel", track.artist)
-        assertEquals("The Boxer", track.title)
+        assertTrue(first.items.isNotEmpty() && second.items.isNotEmpty())
+        assertTrue(
+            "the second page must not repeat the first",
+            first.items.map { (it as YouTubeRow.Song).track.videoId }
+                .intersect(second.items.map { (it as YouTubeRow.Song).track.videoId }.toSet())
+                .isEmpty()
+        )
     }
 
     @Test
-    fun `honours the limit`() {
-        val tracks = MusicSearchTree.tracks(json.parseToJsonElement(TWO_ROWS_ONE_UNPLAYABLE), limit = 1)
+    fun `reads an album row's page id, title, artist and year`() {
+        val page = MusicSearchTree.page(root("search-albums"), SearchScope.Albums)
 
-        assertEquals(1, tracks.size)
+        val album = (page.items.first() as YouTubeRow.AlbumRow).album
+        assertEquals("MPREb_EXDQDMlS89A", album.browseId)
+        assertEquals("Toto Africa", album.title)
+        assertEquals("Pedro Henrique Sax", album.artist)
+        assertEquals("UCRWCThtKHt7MC_cgP61sQYg", album.artistBrowseId)
+        assertEquals(2025, album.year)
+        assertNotNull(album.artUrl)
     }
 
     @Test
-    fun `reads the continuation token, and finds none when the shelf ended`() {
-        assertEquals("next-page", MusicSearchTree.continuation(json.parseToJsonElement(SHELF)))
-        assertNull(MusicSearchTree.continuation(json.parseToJsonElement(TWO_ROWS_ONE_UNPLAYABLE)))
+    fun `reads an artist row's channel id and name`() {
+        val page = MusicSearchTree.page(root("search-artists"), SearchScope.Artists)
+
+        val artist = (page.items.first() as YouTubeRow.ArtistRow).artist
+        assertEquals("UCewH1MBbYlEZMWx3ZUNywyg", artist.browseId)
+        assertEquals("Toto", artist.name)
+        assertNotNull(artist.artUrl)
     }
 
     @Test
-    fun `survives a response that is not a search at all`() {
-        assertTrue(MusicSearchTree.tracks(json.parseToJsonElement("""{"contents":{}}""")).isEmpty())
+    fun `reads a playlist row's page id, owner and owner link`() {
+        val page = MusicSearchTree.page(root("search-playlists"), SearchScope.Playlists)
+
+        val playlist = (page.items.first() as YouTubeRow.PlaylistRow).playlist
+        assertEquals("VLPL8G3dOf_m8s4KWt1ULWx_-AJBUWyotwSa", playlist.browseId)
+        assertEquals("DRUM toto africa", playlist.title)
+        assertEquals("JL", playlist.owner)
+        assertEquals("UCz44GDxb01FBQvmD7A2nHFA", playlist.ownerBrowseId)
     }
 
-    private companion object {
-        const val SHELF = """
-        {
-          "contents": {
-            "sectionListRenderer": {
-              "contents": [{
-                "musicShelfRenderer": {
-                  "contents": [{
-                    "musicResponsiveListItemRenderer": {
-                      "playlistItemData": { "videoId": "dQw4w9WgXcQ" },
-                      "flexColumns": [
-                        { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [
-                          { "text": "ROYGBIV" }
-                        ] } } },
-                        { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [
-                          { "text": "Boards of Canada" },
-                          { "text": " • " },
-                          { "text": "Music Has the Right to Children" },
-                          { "text": " • " },
-                          { "text": "4:06" }
-                        ] } } }
-                      ]
-                    }
-                  }],
-                  "continuations": [{ "nextContinuationData": { "continuationCommand": { "token": "next-page" } } }]
-                }
-              }]
-            }
-          }
-        }
-        """
-
-        const val ESCAPED_ARTIST = """
-        {
-          "musicResponsiveListItemRenderer": {
-            "playlistItemData": { "videoId": "boxer" },
-            "flexColumns": [
-              { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [{ "text": "The Boxer" }] } } },
-              { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [
-                { "text": "Simon &amp; Garfunkel" },
-                { "text": " & " },
-                { "text": "3:07" }
-              ] } } }
-            ]
-          }
-        }
-        """
-
-        const val TWO_ROWS_ONE_UNPLAYABLE = """
-        {
-          "musicResponsiveListItemRenderer": {
-            "playlistItemData": { "videoId": "first" },
-            "flexColumns": [
-              { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [{ "text": "One" }] } } },
-              { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [{ "text": "An artist" }] } } }
-            ]
-          },
-          "also": {
-            "musicResponsiveListItemRenderer": {
-              "flexColumns": [
-                { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [{ "text": "Two" }] } } }
-              ]
-            }
-          },
-          "and": {
-            "musicResponsiveListItemRenderer": {
-              "playlistItemData": { "videoId": "first" },
-              "flexColumns": [
-                { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [{ "text": "One again" }] } } }
-              ]
-            }
-          }
-        }
-        """
+    @Test
+    fun `a scope YouTube Music cannot answer yields nothing`() {
+        assertTrue(MusicSearchTree.page(root("search-songs"), SearchScope.Shows).items.isEmpty())
     }
+
+    @Test
+    fun `an answer with no shelf is an empty page, not a crash`() {
+        val page = MusicSearchTree.page(json.parseToJsonElement("""{"contents":{}}"""), SearchScope.Tracks)
+
+        assertTrue(page.items.isEmpty())
+        assertNull(page.continuation)
+    }
+
+    private fun root(name: String): JsonElement = json.parseToJsonElement(javaClass.getResource("/youtube/$name.json")!!.readText())
 }
