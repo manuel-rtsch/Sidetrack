@@ -214,8 +214,9 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun aShowNamesTheEpisodeItQueues() {
+    fun everyPageQueuesUnderOneLabel() {
+        // A show queues its latest episode rather than the page it opens, and still says `Queue`:
+        // what landed is the notice's job ("Added episode to queue"), not a second verb's.
         assertEquals("Queue", addToQueueOption {}.label)
-        assertEquals("Queue latest", addToQueueOption("Queue latest") {}.label)
     }
 }

@@ -121,10 +121,11 @@ fun aboutOption(onClick: () -> Unit) = SideAction("about", "About Sidetrack", Si
 fun newPlaylistOption(onClick: () -> Unit) = SideAction("createPlaylist", "New playlist", SidekitIcon.PlaylistAdd, tone = ActionTone.Primary, onClick = onClick)
 
 /**
- * Queue what this page holds. [label] lets a show say "Queue latest" for the one episode it holds,
- * without inventing a second entry.
+ * Queue what this page holds: the whole page, or the one episode a show holds. The entry reads
+ * `Queue` on every page, and the notice says what landed: "Added 12 tracks to queue", "Added
+ * episode to queue". A second verb for the show case only asked the reader to learn it.
  */
-fun addToQueueOption(label: String = "Queue", onClick: () -> Unit) = SideAction("addToQueue", label, SidekitIcon.QueueMusic, tone = ActionTone.Primary, onClick = onClick)
+fun addToQueueOption(onClick: () -> Unit) = SideAction("addToQueue", "Queue", SidekitIcon.QueueMusic, tone = ActionTone.Primary, onClick = onClick)
 
 fun artistRadioOption(onClick: () -> Unit) = SideAction("artistRadio", "Artist radio", SidekitIcon.Explore, tone = ActionTone.Primary, onClick = onClick)
 

@@ -101,7 +101,7 @@ fun ShowScreen(
     // Show notes already have their own terminal row below the header. Keeping a second text
     // entry in the options menu made this the only screen with three item options.
     val options = sidetrackOptions(
-        collection.items.firstOrNull()?.let { addToQueueOption("Queue latest", onAddLatestToQueue) },
+        collection.items.firstOrNull()?.let { addToQueueOption(onAddLatestToQueue) },
         onNowPlaying = onNowPlaying
     )
     SidekitScaffold(

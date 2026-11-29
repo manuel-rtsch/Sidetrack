@@ -113,6 +113,12 @@ appends the whole page, resolving everything behind "See more" first so the queu
 the user sees. Both are one batch commit and both confirm with what landed ("Added 12 tracks to
 queue", "Added episode to queue"), because the player itself says nothing.
 
+**A show is the one page whose Queue appends an item.** Its latest episode is all it holds, so both
+the show's own row and its Options append that one episode -- and both still read `Queue`, like
+every other row and page. The difference is stated where the user meets it: the row's description
+names the latest episode, and the notice says an episode landed rather than a track. A second verb
+(`Queue latest`) only asked the reader to learn a case the notice already explains.
+
 **The Save-to page is one Membership target list.** A track row's `Save to` opens a page whose
 first target is **Liked Songs**, followed by every playlist whose `PlaylistActions.canAddItems` is
 true. Liked is a toggle in both directions: picking it on an already-liked track unlikes it, and

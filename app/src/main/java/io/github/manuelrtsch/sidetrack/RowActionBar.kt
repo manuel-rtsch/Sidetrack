@@ -74,13 +74,12 @@ fun rowActions(vararg entries: RowAction?): List<RowAction> {
 
 fun addToQueueRowAction(
     title: String,
-    // "Queue" is the shortest verb that still names the destination; the glyph and the path already
-    // say the item goes behind what is playing, so the label does not have to repeat "add".
-    label: String = "Queue",
     onClick: () -> Unit
 ) = RowAction(
     key = "addToQueue",
-    label = label,
+    // "Queue" is the shortest verb that still names the destination; the glyph and the path already
+    // say the item goes behind what is playing, so the label does not have to repeat "add".
+    label = "Queue",
     contentDescription = "Add $title to queue",
     // The queue glyph, not the playlist one: they sit side by side on album and radio rows, where
     // two identical squares read as the same action offered twice.

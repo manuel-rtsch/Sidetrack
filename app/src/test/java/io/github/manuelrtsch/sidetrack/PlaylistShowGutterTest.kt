@@ -70,6 +70,12 @@ class PlaylistShowGutterTest : GutterTestBase() {
                 ),
                 barState().selection?.actions?.map { it.contentDescription }
             )
+            // A show queues its latest episode, and still says `Queue` like every other row: what
+            // the entry appends is in the description, not in a second verb.
+            assertEquals(
+                listOf("Queue", "Save"),
+                barState().selection?.actions?.map { it.label }
+            )
         }
     }
 

@@ -217,7 +217,9 @@ fun ShowGutterRow(
         focus,
         bar,
         rowActions(
-            addToQueueRowAction("latest episode of ${show.name}", label = "Queue latest", onClick = onAddLatestToQueue),
+            // A show queues its latest episode, and says `Queue` like every other row: the
+            // description names the episode, the notice says an episode landed.
+            addToQueueRowAction("latest episode of ${show.name}", onClick = onAddLatestToQueue),
             bar.membershipAction(key, show.name, "show", saved, onSave)
         ),
         modifier,
