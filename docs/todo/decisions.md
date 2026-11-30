@@ -52,6 +52,44 @@ answered rather than given a third slot.
 
 See [`menus.md`](../dev/menus.md) for the rules themselves.
 
+## Copy is English literals
+
+Sidetrack draws every string as a Kotlin literal and keeps four entries in
+`app/src/main/res/values/strings.xml`: `app_name`, `keypad_service_label`,
+`keypad_service_description`, `keypad_service_summary`. Nothing else goes there.
+
+- **Only what Android asks for by name.** The launcher label travels as the `appLabel` manifest
+  placeholder, and the keypad accessibility service's label, description and summary are read from
+  `AndroidManifest.xml` and `res/xml/keypad_accessibility.xml`. Those are the only consumers that
+  cannot take a Kotlin literal. Every Sidetrack text API — `SidekitText`, `SideAction.label`,
+  `RowActionSquare` — takes a plain `String`, so `stringResource()` would add a lookup and a
+  resource id for no behavioural gain.
+- **English only, and the packaged locales say so.** `androidResources.localeFilters` is pinned to
+  `en` in `app/build.gradle.kts`. Sidekit ships its own translations (87 German strings), it
+  attaches the app's `Resources` in `SidekitTheme`, and it falls back to the English literal only
+  when a resource is missing — so without the pin a German device would render a Sidekit default in
+  German under English Sidetrack copy. This is the failure mode `menus.md` warns about; it is now a
+  build setting, not a habit. Sidetrack also calls `KeypadModule.label` (the hardcoded name) rather
+  than `displayLabel()` for the same reason.
+- **The template is compositional, which is why it is not extracted.** `"Based on ${artist.name} ·
+  ${tracks.size} tracks"` and `"Tracks · ${visible.size} of $remainingTotal"` would become format
+  strings plus a `pluralStringResource` per count, threaded through every composable that takes a
+  `String`. Extraction buys nothing until a second language exists, and there is no translation
+  pipeline, no locale screenshot coverage and no per-locale test data.
+- **The one constraint extraction was supposed to protect is about length, not storage, so it is
+  enforced directly.** A prompt's label names the kind, never the item; a notice's message does the
+  same, because `SideAction.notice` puts it in the visible label slot (`Deleted playlist`, not
+  `Deleted ${collection.title}`, which can be 100 characters). Names still travel in
+  `contentDescription`/`onClickLabel`, where they are spoken, cost no width, and are what tells a
+  screen reader user which row the action belongs to.
+- **`UiCopyPolicyTest` is the guard.** It fails when a fifth resource string appears, when a
+  resource string is not consumed by the manifest or its service config, when a `values-xx`
+  directory appears, when a notice interpolates anything but the kind or the catalog failure
+  sentence, and when a visible label interpolates anything that is not one of the documented spoken
+  labels. The allow-lists in that test are the whole budget; extending one is the review moment.
+
+See [`menus.md`](../dev/menus.md) for the prompt rules, and `strings.xml` for the four names.
+
 ## Audio settings are applied by rebuilding the player
 
 `SpotifyPlayback.reconfigure()` and `LibrespotPlaybackEngine.rebuildWhileSilent` build a new

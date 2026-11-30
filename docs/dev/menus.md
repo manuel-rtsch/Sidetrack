@@ -239,7 +239,7 @@ kinds, told apart by tone, all built in `PromptBars.kt`:
 - **Confirm** — the edit can never be taken back, so it is asked *before*: `Clear cache?`,
   `Sign out?`. Red (`ActionTone.Destructive`), the action keeps its own glyph, and the question
   mark is where "are you sure" lives now that Cancel has lost its word.
-- **Notice** — nothing to decide, only to read: `Added track to playlist`, `Removed "night"`, or a
+- **Notice** — nothing to decide, only to read: `Added track to playlist`, `Removed search term`, or a
   failure. Never after a confirmation (see below). Grey wherever the kind is neutral, and the message is the slot.
 
 Tone follows what the press does, never how loud the bar is: accent for the restore, red for the
@@ -260,6 +260,8 @@ always the press that changes nothing, and Left is the one step to the decision 
 list again. The Back key does the same and stays on the page; it never performs the prompt and never
 leaves the screen. Labels stay English on purpose: every string in this app is, and taking Sidekit's
 localised default would make one button change language under a screen that is not translated.
+`androidResources.localeFilters` pins the packaged locales to English, so a Sidekit default cannot
+change language on its own; see [`decisions.md`](../todo/decisions.md), "Copy is English literals".
 
 **A confirmation answers itself.** The question already named the act and the list or the number
 changes in front of the user, so nothing follows a confirmed red press: no `Cache cleared`, no
