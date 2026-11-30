@@ -38,6 +38,9 @@ import io.github.manuelrtsch.sidetrack.ui.rememberQueueReorderState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 
+/** How many frames a closed mode asks its row for the cursor before letting the bar keep it. */
+private const val CURSOR_TRIES = 8
+
 /** The row a list mode hands the cursor to when it closes, and the slot that row now stands in. */
 private data class CursorHome(val key: Any, val index: Int)
 
@@ -230,7 +233,17 @@ fun QueueScreen(
             listState.scrollToItem((firstQueueItem + home.index - 1).coerceIn(0, last))
             withFrameNanos { }
         }
-        rowActions.rows.request(home.key)
+        // The bar swaps its buttons out in the frame the mode ends and can take the cursor back on
+        // the way: the row is asked until it reports the focus, and the loop leaves as soon as it
+        // has it, so an answer that already landed is not re-asked.
+        repeat(CURSOR_TRIES) {
+            val cursor = gutters.focusedKey
+            if (cursor == home.key) return@LaunchedEffect
+            // A cursor that has arrived on another row is the user's: leave it where they put it.
+            if (cursor != null) return@LaunchedEffect
+            rowActions.rows.request(home.key)
+            withFrameNanos { }
+        }
     }
     val back = remember { sidetrackBack("Back", onBack).first() }
     // Removing offers Undo in the bar but drops the focus: the list must not choose a neighbour for

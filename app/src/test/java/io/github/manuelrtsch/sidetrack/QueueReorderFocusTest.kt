@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -31,18 +32,24 @@ class QueueReorderFocusTest {
 
     private val state = screenshotState()
 
+    /** The queue the screen draws, moved for real so a drop lands where the callbacks say it did. */
+    private val upcoming = mutableStateListOf<MediaItem>().apply { addAll(state.playback.upcoming) }
+
     private fun queue() {
         compose.setContent {
             SidekitPreviewFrame {
                 QueueScreen(
-                    state.playback.at(80_000L),
+                    state.playback.copy(upcoming = upcoming.toList()).at(80_000L),
                     state.chrome,
                     sleepTimerActive = false,
                     onBack = {},
                     onNowPlaying = {},
                     onSleepTimer = {},
                     onJump = {},
-                    onMoveUpcoming = { from, to -> moves += from to to },
+                    onMoveUpcoming = { from, to ->
+                        moves += from to to
+                        upcoming.add(to, upcoming.removeAt(from))
+                    },
                     onCommitReorder = {},
                     onRemove = { -1 },
                     onRestoreRemoved = { _, _ -> },
@@ -86,6 +93,23 @@ class QueueReorderFocusTest {
 
         compose.onNodeWithText(title).assertIsFocused()
         compose.onNodeWithText("Done").assertExists()
+    }
+
+    @Test
+    fun placingTheRowFromTheBarLeavesTheCursorOnIt() {
+        queue()
+        val title = startMovingTheFirstUpcomingRow()
+        compose.onNodeWithText(title).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+
+        // Reaching Done means the cursor left the row for the bar first.
+        compose.onNodeWithContentDescription("Finish reordering").requestFocus()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Finish reordering").assertIsFocused()
+        compose.onNodeWithContentDescription("Finish reordering").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText(title).assertIsFocused()
     }
 
     @Test
