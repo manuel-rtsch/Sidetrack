@@ -41,7 +41,6 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
-import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
@@ -157,7 +156,7 @@ fun ShowScreen(
                         onClick = onArtwork
                     )
                     IconTile(
-                        if (savedCollection) SidekitIcon.Bookmark else SidekitIcon.BookmarkBorder,
+                        savedCollectionGlyph(savedCollection),
                         if (savedCollection) "Saved" else "Save",
                         onSave,
                         tone = if (savedCollection) TileTone.Library else TileTone.Neutral

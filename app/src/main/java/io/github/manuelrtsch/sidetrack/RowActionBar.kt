@@ -98,7 +98,7 @@ fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) 
     contentDescription = "Save $title to Liked Songs or a playlist",
     // The heart, because Liked Songs is a target: PlaylistAdd is reserved for playlist membership
     // and cannot describe a page that may only save the track.
-    icon = SidekitIcon.Favorite,
+    icon = likeGlyph,
     // Green when the track is already in Liked Songs: the page opens on a target that is on, and
     // the row says so before the bar closes.
     tone = if (saved) ActionTone.Secondary else ActionTone.Primary,
@@ -113,7 +113,7 @@ fun unsaveFromLikedRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "unsave",
     label = "Unsave",
     contentDescription = "Remove $title from Liked Songs",
-    icon = SidekitIcon.Favorite,
+    icon = likeGlyph,
     // Removing the track is the removal, not the accent state: the row leaves the list, so the
     // press is red and the bar offers the track back.
     tone = ActionTone.Destructive,
@@ -125,7 +125,7 @@ fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowActio
     key = "save",
     label = if (saved) "Unsave" else "Save",
     contentDescription = if (saved) "Remove $title from your library" else "Save $title to your library",
-    icon = if (saved) SidekitIcon.Bookmark else SidekitIcon.BookmarkBorder,
+    icon = savedCollectionGlyph(saved),
     // The press removes the item from the user's library and the row disappears from the list, so
     // it reads as the removal it is. The caller offers it back through the bar's undo window.
     tone = if (saved) ActionTone.Destructive else ActionTone.Primary,

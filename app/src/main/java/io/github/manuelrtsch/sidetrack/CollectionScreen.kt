@@ -159,7 +159,7 @@ fun CollectionScreen(
                         IconTile(SidekitIcon.Edit, "Edit", onEdit)
                     } else if (showSave) {
                         IconTile(
-                            if (savedCollection) SidekitIcon.Bookmark else SidekitIcon.BookmarkBorder,
+                            savedCollectionGlyph(savedCollection),
                             if (savedCollection) "Saved" else "Save",
                             onSave,
                             tone = if (savedCollection) TileTone.Library else TileTone.Neutral

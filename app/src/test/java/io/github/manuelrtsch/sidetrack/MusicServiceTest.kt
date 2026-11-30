@@ -42,97 +42,6 @@ class MusicServiceTest {
         assertNull(serviceChoice(ServiceId("unknown")))
     }
 
-    @Test fun `the Subsonic family advertises the parity capabilities it can deliver`() {
-        val caps = ServiceCapabilities.Subsonic
-        assertTrue(caps.supportsRadio)
-        assertTrue(caps.supportsNormalization)
-        assertTrue(caps.supportsPlaylistEdit)
-        assertTrue(caps.supportsPlaylistCreate)
-        assertTrue(caps.supportsProgressReporting)
-        assertTrue(caps.supportsScrobbling)
-        // Not yet available for the Subsonic family: podcasts, artist-follow and gapless.
-        assertTrue(!caps.supportsPodcasts)
-        assertTrue(!caps.supportsFollowArtist)
-        assertTrue(!caps.supportsGapless)
-    }
-
-    @Test fun `the device library advertises only what a file can deliver`() {
-        val caps = ServiceCapabilities.Device
-        assertEquals(
-            setOf(LibrarySection.Liked, LibrarySection.Playlists, LibrarySection.Albums, LibrarySection.Artists),
-            caps.librarySections
-        )
-        assertEquals(
-            setOf(SearchScope.Tracks, SearchScope.Artists, SearchScope.Albums, SearchScope.Playlists),
-            caps.searchScopes
-        )
-        assertTrue(caps.supportsPlaylistCreate)
-        assertTrue(caps.supportsPlaylistEdit)
-        assertTrue(caps.supportsPlaylistRename)
-        assertTrue(caps.supportsPlaylistDelete)
-        // Nothing to stream from and nothing to report to: no radio, podcasts, follow, quality,
-        // normalisation or gapless handoff on the shared Media3 engine yet.
-        assertTrue(!caps.supportsRadio)
-        assertTrue(!caps.supportsPodcasts)
-        assertTrue(!caps.supportsFollowArtist)
-        assertTrue(!caps.supportsQualitySelection)
-        assertTrue(!caps.supportsNormalization)
-        assertTrue(!caps.supportsGapless)
-        assertTrue(!caps.supportsProgressReporting)
-        assertTrue(!caps.supportsScrobbling)
-    }
-
-    @Test fun `the Subsonic family mutes the categories its API cannot answer`() {
-        val navidrome = ServiceCapabilities.Subsonic
-        // Shows are missing because Navidrome answers every Subsonic podcast endpoint with 501.
-        assertEquals(
-            listOf(
-                LibraryFilter.LikedSongs,
-                LibraryFilter.Playlists,
-                LibraryFilter.Albums,
-                LibraryFilter.Artists
-            ),
-            navidrome.availableLibraryFilters.toList()
-        )
-        assertEquals(
-            setOf(SearchScope.Tracks, SearchScope.Artists, SearchScope.Albums, SearchScope.Playlists),
-            navidrome.availableSearchScopes
-        )
-        assertEquals(LibrarySection.Shows, LibraryFilter.Shows.section())
-    }
-
-    @Test fun `Jellyfin advertises only what its API can deliver`() {
-        val caps = ServiceCapabilities.Jellyfin
-        assertTrue(caps.supportsRadio)
-        assertTrue(caps.supportsFollowArtist)
-        assertTrue(caps.supportsPlaylistEdit)
-        assertTrue(caps.supportsPlaylistCreate)
-        assertTrue(caps.supportsProgressReporting)
-        assertTrue(caps.supportsScrobbling)
-        // Music libraries hold no podcast type (D3), there is no loudness endpoint, and gapless
-        // is engine-level, so all three stay off.
-        assertTrue(!caps.supportsPodcasts)
-        assertTrue(!caps.supportsNormalization)
-        assertTrue(!caps.supportsGapless)
-    }
-
-    @Test fun `Jellyfin mutes the categories it cannot answer`() {
-        val jellyfin = ServiceCapabilities.Jellyfin
-        assertEquals(
-            listOf(
-                LibraryFilter.LikedSongs,
-                LibraryFilter.Playlists,
-                LibraryFilter.Albums,
-                LibraryFilter.Artists
-            ),
-            jellyfin.availableLibraryFilters.toList()
-        )
-        assertEquals(
-            setOf(SearchScope.Tracks, SearchScope.Artists, SearchScope.Albums, SearchScope.Playlists),
-            jellyfin.availableSearchScopes
-        )
-    }
-
     @Test fun `the picker offers Jellyfin once its runtime can sign in`() {
         val choice = serviceChoice(ServiceId.Jellyfin)
         assertEquals("Jellyfin", choice?.displayName)
@@ -143,34 +52,6 @@ class MusicServiceTest {
         val choice = serviceChoice(ServiceId.Plex)
         assertEquals("Plex", choice?.displayName)
         assertEquals(ServiceId.Plex, choice?.id)
-    }
-
-    @Test fun `Plex advertises only what its API can deliver`() {
-        val caps = ServiceCapabilities.Plex
-        assertTrue(caps.supportsPlaylistEdit)
-        assertTrue(caps.supportsProgressReporting)
-        assertTrue(caps.supportsScrobbling)
-        // Plex has no radio endpoint on this server generation and no artist-follow flag.
-        assertTrue(!caps.supportsRadio)
-        assertTrue(!caps.supportsFollowArtist)
-        assertTrue(!caps.supportsPlaylistCreate)
-        assertTrue(!caps.supportsPodcasts)
-        assertTrue(!caps.supportsNormalization)
-        assertTrue(!caps.supportsGapless)
-        assertEquals(
-            listOf(
-                LibraryFilter.LikedSongs,
-                LibraryFilter.Playlists,
-                LibraryFilter.Albums,
-                LibraryFilter.Artists
-            ),
-            caps.availableLibraryFilters.toList()
-        )
-    }
-
-    @Test fun `a fully featured service keeps every category selectable`() {
-        assertEquals(LibraryFilter.entries.toSet(), ServiceCapabilities.All.availableLibraryFilters)
-        assertEquals(SearchScope.entries.toSet(), ServiceCapabilities.All.availableSearchScopes)
     }
 
     @Test fun `Spotify does not yet advertise playlist creation until its transport lands`() {

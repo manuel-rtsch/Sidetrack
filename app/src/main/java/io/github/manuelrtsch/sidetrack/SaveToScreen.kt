@@ -267,7 +267,7 @@ private fun SaveToTiles(
             track.artUrl
         )
         IconTile(
-            SidekitIcon.Favorite,
+            likeGlyph,
             if (saved) "Liked" else "Add to liked songs",
             onClick,
             tone = if (saved) TileTone.Library else TileTone.Neutral

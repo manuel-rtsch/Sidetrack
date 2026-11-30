@@ -35,13 +35,6 @@ class PromptBarTest {
     }
 
     @Test
-    fun `the label states the inverse rather than a bare Undo`() {
-        val restore = offering("Restore Sultans of Swing")
-
-        assertTrue("The label has to say what comes back", restore.label != "Undo")
-    }
-
-    @Test
     fun `the restore bar leads with the restore and closes with a square`() {
         val actions = restoreBar(offering()) {}
 

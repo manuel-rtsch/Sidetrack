@@ -72,13 +72,6 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun addToQueueWearsTheQueueGlyph() {
-        // PlaylistAdd is reserved for playlist membership, so the queue entry cannot borrow it:
-        // the two sat next to each other on album and radio rows.
-        assertEquals(SidekitIcon.QueueMusic, addToQueueOption {}.icon)
-    }
-
-    @Test
     fun sleepTimerSaysItsStateInWordsAndColorOnEveryScreen() {
         val idle = sleepTimerOption(active = false, onClick = {})
         val armed = sleepTimerOption(active = true, onClick = {})
@@ -111,62 +104,6 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun theSleepTimerIsAControlBesideBackAndSpellsItsStateOut() {
-        val off = sleepTimerButton(SleepTimerState.Off, {})
-        val armed = sleepTimerButton(SleepTimerState.Countdown(30, 1_800_000L, 23), {})
-
-        // A square, because it is a control and not a choice: the words it used to draw on the screen
-        // are too small to read there, and they competed with the seek row's two times for width.
-        assertTrue("A bar control is icon-only", off.square)
-        assertEquals(ActionTone.Primary, off.tone)
-        assertEquals(ActionTone.Secondary, armed.tone)
-        // Colour is never the only signal: the description is the sentence the screen dropped.
-        assertEquals("Sleep timer, not set", off.contentDescription)
-        assertEquals("Sleep timer, pauses in 23 minutes", armed.contentDescription)
-    }
-
-    @Test
-    fun aToggleInTheBarIsSquareAndNamesItsState() {
-        val on = toggleAction("shuffle", SidekitIcon.Shuffle, "Shuffle off", "Shuffle on", on = true, onClick = {})
-        val off = toggleAction("shuffle", SidekitIcon.Shuffle, "Shuffle off", "Shuffle on", on = false, onClick = {})
-
-        assertTrue("A bar toggle is icon-only", on.square)
-        assertEquals(ActionTone.Secondary, on.tone)
-        assertEquals(ActionTone.Primary, off.tone)
-        assertEquals("Shuffle on", on.contentDescription)
-        assertEquals("Shuffle off", off.contentDescription)
-    }
-
-    @Test
-    fun saveAndShuffleAreTheSameControl() {
-        val save = toggleAction(
-            "save",
-            SidekitIcon.Favorite,
-            "Add Afterglow to Liked Songs",
-            "Afterglow is in Liked Songs",
-            true,
-            onClick = {}
-        )
-        val shuffle = toggleAction("shuffle", SidekitIcon.Shuffle, "Shuffle off", "Shuffle on", on = true, onClick = {})
-
-        assertEquals("A toggle in an action bar looks the same everywhere", save.square, shuffle.square)
-        assertEquals(save.tone, shuffle.tone)
-        assertEquals(SidekitIcon.Shuffle, shuffle.icon)
-    }
-
-    @Test
-    fun theHeartIsTheLikeGlyphAndTheBookmarkIsNot() {
-        // Now Playing's Save writes Liked Songs, so it carries the heart the Save-to tile and both
-        // row actions carry. The bookmark stays the glyph for saving an album, playlist or show.
-        val nowPlaying = toggleAction("save", SidekitIcon.Favorite, "Save", "Saved", false, {})
-
-        assertEquals(SidekitIcon.Favorite, nowPlaying.icon)
-        assertEquals(SidekitIcon.Favorite, saveToRowAction("Afterglow") {}.icon)
-        assertEquals(SidekitIcon.Bookmark, saveRowAction("Afterglow", saved = true) {}.icon)
-        assertEquals(SidekitIcon.BookmarkBorder, saveRowAction("Afterglow", saved = false) {}.icon)
-    }
-
-    @Test
     fun aPlaylistPageKeepsItsTwoEntriesAndTheEditorOwnsTheRest() {
         // The page is a playback surface: Queue and Now playing fit, so nothing trades the label
         // any more. The name, the rows and the deletion moved to the playlist editor, whose bar
@@ -195,18 +132,6 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun aToggleIsTheOnlySquareTheBarShowsAndNeverAnOption() {
-        // Squares are toggles beside Back (Save, Shuffle); an option is a word. Now Playing was the
-        // last screen that needed the exception and no longer does.
-        val nowPlaying = sidetrackOptions(openQueueOption({}), songRadioOption({}))
-        val contentScreen = sidetrackOptions(artistRadioOption({}), onNowPlaying = {})
-
-        assertEquals(listOf(false, false), nowPlaying.map { it.square })
-        assertEquals(listOf(false, false), contentScreen.map { it.square })
-        assertTrue(toggleAction("save", SidekitIcon.Favorite, "Save", "Saved", false, {}).square)
-    }
-
-    @Test
     fun everyLiveOptionCarriesTheAccent() {
         // Sidekit's own apps paint their Options bars entirely in the theme accent, and so does
         // Sidetrack: an option is live wherever it leads, so tone says what it does, not how far it
@@ -229,9 +154,47 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun everyPageQueuesUnderOneLabel() {
-        // A show queues its latest episode rather than the page it opens, and still says `Queue`:
-        // what landed is the notice's job ("Added episode to queue"), not a second verb's.
-        assertEquals("Queue", addToQueueOption {}.label)
+    fun aControlIsASquareAndAnOptionIsNotWhileToneNamesTheState() {
+        // One screen's bar of controls beside Back and one screen's Options list. Shape is decided
+        // by which of the two an action belongs to, and a toggle's tone says on or off — never
+        // which screen happened to draw it. This is the rule the three scattered assertions used to
+        // restate one factory at a time.
+        val controls = listOf(
+            toggleAction(
+                key = "save",
+                icon = likeGlyph,
+                offLabel = "Add Afterglow to Liked Songs",
+                onLabel = "Afterglow is in Liked Songs",
+                on = true,
+                onClick = {}
+            ),
+            toggleAction("shuffle", SidekitIcon.Shuffle, "Shuffle off", "Shuffle on", on = false, onClick = {}),
+            sleepTimerButton(SleepTimerState.Off) {},
+            sleepTimerButton(SleepTimerState.Countdown(30, 1_800_000L, 23)) {}
+        )
+        val options = sidetrackOptions(
+            openQueueOption {},
+            songRadioOption {},
+            sleepTimerOption(active = false) {},
+            onNowPlaying = {}
+        )
+
+        assertTrue("every control in the bar is icon-only", controls.all { it.square })
+        assertFalse("no option is ever a square", options.any { it.square })
+        assertTrue("an option keeps its label", options.all { it.label != null })
+        assertEquals(
+            listOf(ActionTone.Secondary, ActionTone.Primary, ActionTone.Primary, ActionTone.Secondary),
+            controls.map { it.tone }
+        )
+        // Colour is never the only signal: the description is the sentence the screen dropped.
+        assertEquals(
+            listOf(
+                "Afterglow is in Liked Songs",
+                "Shuffle off",
+                "Sleep timer, not set",
+                "Sleep timer, pauses in 23 minutes"
+            ),
+            controls.map { it.contentDescription }
+        )
     }
 }

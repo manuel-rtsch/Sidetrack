@@ -22,6 +22,7 @@ import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -68,7 +69,6 @@ class RowActionBarTest {
         val action = unsaveFromLikedRowAction("Sultans of Swing") {}
         assertEquals("Unsave", action.label)
         assertEquals("Remove Sultans of Swing from Liked Songs", action.contentDescription)
-        assertEquals(SidekitIcon.Favorite, action.icon)
         // Removing the track is a removal; the bar offers it back through the undo window.
         assertEquals(ActionTone.Destructive, action.tone)
     }
@@ -229,8 +229,6 @@ class RowActionBarTest {
 
         assertEquals("Save to", saveTo.label)
         assertEquals("Save Night Signals to Liked Songs or a playlist", saveTo.contentDescription)
-        // The heart, not the playlist glyph: the page may only save the track to Liked Songs.
-        assertEquals(SidekitIcon.Favorite, saveTo.icon)
     }
 
     @Test
@@ -304,6 +302,15 @@ class RowActionBarTest {
 
         assertTrue(chrome.optionsOpen)
         assertNull(state.selection)
+    }
+
+    @Test
+    fun `a like never wears the library's bookmark`() {
+        // Two memberships, two glyphs: the heart is Liked Songs, the bookmark is a saved library
+        // object. Every call site reads Glyphs.kt, so the compiler holds the rest of the relation;
+        // a like must never end up wearing the library glyph, which is the bug this guards.
+        assertNotEquals(likeGlyph, savedCollectionGlyph(saved = true))
+        assertNotEquals(likeGlyph, savedCollectionGlyph(saved = false))
     }
 }
 

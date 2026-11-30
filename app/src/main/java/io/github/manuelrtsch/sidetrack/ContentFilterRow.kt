@@ -201,7 +201,7 @@ private fun <T> focusAdjacent(
 
 private val LibraryFilter.icon: SidekitIcon
     get() = when (this) {
-        LibraryFilter.LikedSongs -> SidekitIcon.Favorite
+        LibraryFilter.LikedSongs -> likeGlyph
         LibraryFilter.Playlists -> SidekitIcon.QueueMusic
         LibraryFilter.Albums -> SidekitIcon.Album
         LibraryFilter.Artists -> SidekitIcon.Artist

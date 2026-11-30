@@ -97,7 +97,7 @@ fun NowPlayingScreen(
         (current as? Track)?.let { track ->
             toggleAction(
                 key = "save",
-                icon = SidekitIcon.Favorite,
+                icon = likeGlyph,
                 offLabel = "Add ${track.title} to Liked Songs",
                 onLabel = "${track.title} is in Liked Songs",
                 on = savedCurrent,
