@@ -32,7 +32,9 @@ under "Not supported".
 
 ## Finish the test-suite rebalance
 
-**Where:** `:app` Spotify tests, `SidetrackScreenshotTest`, shared fixtures
+**Where:** `:app` Spotify tests, `SidetrackScreenshotTest`, shared fixtures. The per-test ledger —
+what to delete, what to centralise in production code, what is the only channel for an invisible
+surface, and what behaviour is missing — is in [`test-audit.md`](test-audit.md).
 
 - [ ] Delete or move the `:app` Spotify tests that duplicate `:provider-spotify` behaviour
   (`SpotifyViewModelEventTest`, `SpotifyFallbackStateTest`, `SpotifyPersistenceTest`,
@@ -43,8 +45,10 @@ under "Not supported".
   `RecordingServiceRuntime` and `Previews` are still in `:app`'s test sources, so the playback
   tests that need them cannot move to `:core`. These have no drawable references, so an Android
   `testFixtures` source set on `:core` is still the right home.
-- [ ] Re-baseline the coverage floors once after the deletions, then raise them again. Do not lower
-  a floor to absorb duplicate tests.
+- [x] Re-baseline the coverage floors once after the deletions, then raise them again. The audit's
+  first three passes landed in `2d5391e` and `443b5eb`; the default gate now requires 72% line /
+  49% branch (measures 72.55 / 50.16) and the full suite 77% / 52% (measures 77.92 / 53.07). Do not
+  lower a floor to absorb duplicate tests.
 
 ## Promo recording chain
 

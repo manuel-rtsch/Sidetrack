@@ -57,8 +57,8 @@ the screenshot tests carry a large share of UI coverage.
 
 | Gate | Line | Branch |
 |---|---:|---:|
-| `:app` product, default | 62 | 42 |
-| `:app` product, full (`-PsidetrackScreenshots`) | 71 | 45 |
+| `:app` product, default | 72 | 49 |
+| `:app` product, full (`-PsidetrackScreenshots`) | 77 | 52 |
 | `:core` | 63 | 51 |
 | `:provider-spotify` | 77 | 61 |
 | `:provider-jellyfin` | 92 | 62 |
