@@ -85,6 +85,13 @@ Back, Save and the **sleep timer**, which is a control and never an entry: it is
 not a timer is armed, its tint says on or off, and its description carries the sentence the screen
 has no room to print ("Sleep timer, pauses in 23 minutes").
 
+**Save is a toggle here, not a way into the Save-to page.** Both write the same thing, so only one
+of them can be the bar's second slot: the square likes the playing track in place, while the page
+exists to choose among playlists and would cost a navigation away from what is playing. A like on
+Now Playing is the one gesture a player has to have in one press, and pairing the square with a
+`Save to` entry would put the page's two Membership paths back on one item — the thing the page
+replaced. Playlist targets stay reachable: Options → `Open queue` → the current row's gutter.
+
 The timer spent a while as words on the body — a status row, then a chip between the two times of
 the seek row, which bought the cover a band of height and lost the words: at that size, in green, a
 paragraph of countdown was decoration nobody read, and it competed with the times for the width a
@@ -110,8 +117,17 @@ and tone cannot drift per screen:
 
 **Glyph.** No two entries in the same bar share an icon. `Queue` carries the queue glyph
 (`QueueMusic`), so `PlaylistAdd` only ever means a playlist (`New playlist`); the queue and the
-track's `Save to` never borrow it. `Save to` carries the heart (`Favorite`), because Liked Songs is
-one of its targets, and Save/Unsave uses the bookmark the page tiles already use.
+track's `Save to` never borrow it. The two glyphs name **what is saved**, not which screen is
+showing: the heart (`Favorite`) is Liked Songs — the Save-to tile, a track's `Save to`, the Liked
+list's `Unsave`, Now Playing's Save square and the `Liked songs` filter — and the bookmark
+(`Bookmark`/`BookmarkBorder`) is a saved collection — an album, a playlist, a show, on their rows
+and their pages. A like is never a bookmark.
+
+A row or a tile may pair a glyph with its opposite (`Bookmark`/`BookmarkBorder`,
+`Artist`/`ArtistBorder`); a control beside Back does not, because Sidekit ships no outline heart.
+Now Playing's Save is therefore the heart in both states, and says on or off the way the sleep
+timer and Shuffle do: tone, plus a description that names the state ("Add Afterglow to Liked
+Songs" / "Afterglow is in Liked Songs"). `OptionsBuilderTest` pins the split.
 
 **A playlist the account can edit has one management surface: its editor.** The page plays, the
 editor changes. The page's third header tile is Edit rather than Save, because a playlist the

@@ -34,10 +34,17 @@ class NowPlayingControlsTest {
     private fun show(
         current: MediaItem = track,
         timer: SleepTimerState = SleepTimerState.Off,
+        saved: Boolean = false,
         onSleepTimer: () -> Unit = {}
     ): ChromeState {
         val chrome = ChromeState()
-        val state = screenshotState().copy(current = current, transport = Transport.Playing)
+        val state = screenshotState().copy(
+            current = current,
+            transport = Transport.Playing,
+            // The screen matches an encoded media key, not a bare id: the fixture's raw id never
+            // reads as liked, so a saved case has to encode it here.
+            savedTrackIds = if (saved) setOf(current.key.encode()) else emptySet()
+        )
         compose.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 SidekitTheme(spacing = SidekitSpacing.Compact) {
@@ -74,6 +81,23 @@ class NowPlayingControlsTest {
 
         compose.onNodeWithContentDescription("Sleep timer, pauses in 23 minutes").assertExists()
         compose.onNodeWithText("23 min left").assertDoesNotExist()
+    }
+
+    @Test
+    fun `save is a liked-songs toggle that names the track and its state`() {
+        // The heart, because this writes Liked Songs; the bookmark belongs to saving an album or a
+        // playlist. Sidekit has no outline heart, so the square keeps one glyph and says on or off
+        // with its tint and its description, like the sleep timer beside it.
+        show()
+        compose.onNodeWithContentDescription("Add ${track.title} to Liked Songs").assertExists()
+    }
+
+    @Test
+    fun `a liked track says it is in Liked Songs`() {
+        show(saved = true)
+
+        compose.onNodeWithContentDescription("${track.title} is in Liked Songs").assertExists()
+        compose.onNodeWithContentDescription("Add ${track.title} to Liked Songs").assertDoesNotExist()
     }
 
     @Test

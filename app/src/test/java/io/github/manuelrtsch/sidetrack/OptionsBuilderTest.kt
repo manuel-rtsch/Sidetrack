@@ -141,19 +141,29 @@ class OptionsBuilderTest {
     fun saveAndShuffleAreTheSameControl() {
         val save = toggleAction(
             "save",
-            SidekitIcon.BookmarkBorder,
-            "Save",
-            "Saved",
+            SidekitIcon.Favorite,
+            "Add Afterglow to Liked Songs",
+            "Afterglow is in Liked Songs",
             true,
-            onClick = {},
-            onIcon = SidekitIcon.Bookmark
+            onClick = {}
         )
         val shuffle = toggleAction("shuffle", SidekitIcon.Shuffle, "Shuffle off", "Shuffle on", on = true, onClick = {})
 
         assertEquals("A toggle in an action bar looks the same everywhere", save.square, shuffle.square)
         assertEquals(save.tone, shuffle.tone)
-        assertEquals(SidekitIcon.Bookmark, save.icon)
         assertEquals(SidekitIcon.Shuffle, shuffle.icon)
+    }
+
+    @Test
+    fun theHeartIsTheLikeGlyphAndTheBookmarkIsNot() {
+        // Now Playing's Save writes Liked Songs, so it carries the heart the Save-to tile and both
+        // row actions carry. The bookmark stays the glyph for saving an album, playlist or show.
+        val nowPlaying = toggleAction("save", SidekitIcon.Favorite, "Save", "Saved", false, {})
+
+        assertEquals(SidekitIcon.Favorite, nowPlaying.icon)
+        assertEquals(SidekitIcon.Favorite, saveToRowAction("Afterglow") {}.icon)
+        assertEquals(SidekitIcon.Bookmark, saveRowAction("Afterglow", saved = true) {}.icon)
+        assertEquals(SidekitIcon.BookmarkBorder, saveRowAction("Afterglow", saved = false) {}.icon)
     }
 
     @Test
@@ -193,7 +203,7 @@ class OptionsBuilderTest {
 
         assertEquals(listOf(false, false), nowPlaying.map { it.square })
         assertEquals(listOf(false, false), contentScreen.map { it.square })
-        assertTrue(toggleAction("save", SidekitIcon.BookmarkBorder, "Save", "Saved", false, {}).square)
+        assertTrue(toggleAction("save", SidekitIcon.Favorite, "Save", "Saved", false, {}).square)
     }
 
     @Test

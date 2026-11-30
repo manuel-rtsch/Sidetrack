@@ -89,17 +89,19 @@ fun NowPlayingScreen(
     val backdropped = current is Track && backdrop.enabled
     // The timer's state is not read here any more: the bar no longer has an entry for it, so only the
     // row itself collects the flow and a running countdown stops recomposing the whole screen.
-    // Episodes have no saved-track endpoint, so Save is a track-only action.
+    // Episodes have no saved-track endpoint, so Save is a track-only action. The glyph is the heart
+    // in both states because this writes Liked Songs, and Liked Songs is the heart everywhere else
+    // (the Save-to tile and both row actions). Sidekit ships no outline heart, and a control beside
+    // Back says its state with tone and description, like the sleep timer and Shuffle do.
     val save = remember(current?.id, savedCurrent) {
-        (current as? Track)?.let {
+        (current as? Track)?.let { track ->
             toggleAction(
                 key = "save",
-                icon = SidekitIcon.BookmarkBorder,
-                offLabel = "Save",
-                onLabel = "Saved",
+                icon = SidekitIcon.Favorite,
+                offLabel = "Add ${track.title} to Liked Songs",
+                onLabel = "${track.title} is in Liked Songs",
                 on = savedCurrent,
-                onClick = onSave,
-                onIcon = SidekitIcon.Bookmark
+                onClick = onSave
             )
         }
     }

@@ -37,6 +37,16 @@ answered rather than given a third slot.
   (the Play tile replaces the queue and offers it back, a row tap plays now, a row's `Queue` adds
   one item). Dropping it would trade a gesture for two wider labels on edits a user makes once.
   Rename and Delete remain squares.
+- **The heart means Liked Songs and the bookmark means a saved collection, on every screen.** Now
+  Playing's Save wrote Liked Songs behind a bookmark while the Save-to tile and both row actions
+  used the heart, so the glyph said "library" about a like. The heart now covers all four. Sidekit
+  ships no outline heart, so the square keeps one glyph for both states and says on or off with
+  tint and description, as the sleep timer and Shuffle already do.
+- **Now Playing keeps the like toggle instead of leading to the Save-to page.** The bar beside Back
+  holds controls, not destinations; a like is the one gesture a player needs in one press, and the
+  page exists to choose among playlists. Pairing the square with a `Save to` entry would restore
+  the two Membership paths on one item that the page was built to remove. Playlist targets stay at
+  Options → `Open queue` → the current row's gutter, and Now Playing's Options stays two entries.
 
 See [`menus.md`](../dev/menus.md) for the rules themselves.
 
