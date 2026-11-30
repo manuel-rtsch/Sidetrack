@@ -63,10 +63,11 @@ private val MiddleHeight = 48.dp
 /**
  * Mirrors Music's seek row so the transport feels the same in both apps.
  *
- * [middle] is the band between the elapsed time and the duration, for the one control that belongs
- * to the row rather than to the item: Now Playing's sleep timer. It costs no screen of its own, and
- * the row grows by exactly the height a touch target needs. A tap there belongs to the slot, so the
- * bar's own tap-to-seek gesture covers the strip under the labels and nothing else.
+ * [middle] is the band between the elapsed time and the duration, for the control that belongs
+ * to the row rather than to the item: Now Playing's sleep timer, or the album row in the backdrop
+ * layout, which has no cover tile to spend on it. It costs no screen of its own, and the row grows
+ * by exactly the height a touch target needs. A tap there belongs to the slot, so the bar's own
+ * tap-to-seek gesture covers the strip under the labels and nothing else.
  */
 @Composable
 fun Seek(

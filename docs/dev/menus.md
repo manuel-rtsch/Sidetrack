@@ -100,8 +100,9 @@ itself is on the Sleep timer screen and on Home's overline, where the tile alrea
 LEFT".
 
 The album is the cover tile, and in the backdrop layout — where the cover is the background — the
-album row under the artist, which is also what keeps the album in the keypad's reach. The artist is
-the creator line under the title in both.
+album row between the two times of the seek row, which is also what keeps the album in the keypad's
+reach. The slot is the one the timer left, so the row costs the screen no height of its own. The
+artist is the creator line under the title in both.
 
 **Shared entries.** One builder per menu kind, one factory per shared entry, so label, icon, shape
 and tone cannot drift per screen:

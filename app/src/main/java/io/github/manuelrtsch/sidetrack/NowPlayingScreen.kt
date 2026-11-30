@@ -49,11 +49,19 @@ internal fun NowPlayingSeek(
     durationMs: Long,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
-    buffering: Boolean = false
+    buffering: Boolean = false,
+    middle: (@Composable () -> Unit)? = null
 ) {
     // The state object, not its value: the value ticks five times a second and [Seek] reads it in
     // its draw lambda, so collecting it here as a value would recompose this row on every tick.
-    Seek(playbackPositionMs.collectAsStateWithLifecycle(), durationMs, onSeek, modifier, buffering)
+    Seek(
+        playbackPositionMs.collectAsStateWithLifecycle(),
+        durationMs,
+        onSeek,
+        modifier,
+        buffering,
+        middle
+    )
 }
 
 @Composable
@@ -294,8 +302,8 @@ private fun SongNowPlayingBody(
             }
         }
         // Only the seek bar reads the position flow, so its ticks recompose this small composable
-        // rather than the screen. The timer rides in the row between the two times, which the seek
-        // bar already spends on progress: a control that needs no row of its own.
+        // rather than the screen. This layout has nothing to put between the two times: the cover
+        // is the album and the timer is a square in the bar.
         NowPlayingSeek(
             playbackPositionMs,
             track.durationMs,

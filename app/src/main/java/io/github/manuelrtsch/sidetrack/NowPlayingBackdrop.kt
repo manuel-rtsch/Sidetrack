@@ -213,7 +213,8 @@ private fun RemoteBackdrop(url: String, side: Dp) {
 
 /**
  * The song screen's body over [ArtworkBackdrop]: a poster block of title and artist in the upper
- * half, then the album row, the seek bar and the transport pinned above the action bar.
+ * half, then the seek bar and the transport pinned above the action bar. The album rides in the
+ * seek row's middle slot, between the two times, so it costs the screen no row of its own.
  * The weighted spacers keep the title optically centred without hard-coding a height for the
  * 480 x 640 panel.
  */
@@ -235,6 +236,9 @@ internal fun BackdroppedNowPlayingBody(
     val colors = SidekitTheme.colors
     val typography = SidekitTheme.typography
     val artistAction = onArtist.takeIf { current.artistId.mediaIdOrNull() != null }
+    // A track without an album id has no row to show, and an empty middle slot would still cost
+    // the seek row its taller band, so the slot follows the row.
+    val albumId = current.albumId.takeIf { it.isNotBlank() }
     Column(
         Modifier.fillMaxSize().padding(padding),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -267,14 +271,13 @@ internal fun BackdroppedNowPlayingBody(
                 )
             }
         }
-        Spacer(Modifier.height(10.dp))
-        AlbumRow(current.albumId, onAlbum)
         Spacer(Modifier.weight(0.7f))
         NowPlayingSeek(
             playbackPositionMs,
             current.durationMs,
             onSeek,
-            buffering = playback.transport == Transport.Buffering
+            buffering = playback.transport == Transport.Buffering,
+            middle = albumId?.let { id -> { AlbumRow(id, onAlbum) } }
         )
         Spacer(Modifier.height(6.dp))
         SongTransportRow(
@@ -292,10 +295,13 @@ internal fun BackdroppedNowPlayingBody(
  * The album, as a row: this layout spent the cover on the background, so the album has no tile to be
  * tapped and the backdrop is deliberately not a focus target. This is the one control the screen
  * would otherwise lose with the cover, so it is a 48 dp row with a glyph and a word rather than a
- * hidden gesture.
+ * hidden gesture. It sits in the seek row's middle slot, between the two times, where the sleep
+ * timer once was: the row already carries a band tall enough for a touch target.
  *
  * The label names the kind, not the album: a track carries its album's id but not its name, so the
  * word can only promise the destination. The press is announced as "Open album" like the cover tap.
+ * It is painted in full light, not the muted `surfaceA6` other secondary labels use: it is the only
+ * control on a blurred artwork, and a grey word there disappeared into a dark cover.
  */
 @Composable
 private fun AlbumRow(albumId: String, onOpenAlbum: () -> Unit) {
@@ -310,7 +316,7 @@ private fun AlbumRow(albumId: String, onOpenAlbum: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        SidekitIconImage(SidekitIcon.Album, size = 24.dp, tint = colors.surfaceA6)
-        SidekitText("Album", style = SidekitTheme.typography.small, color = colors.surfaceA6)
+        SidekitIconImage(SidekitIcon.Album, size = 24.dp, tint = colors.light)
+        SidekitText("Album", style = SidekitTheme.typography.small, color = colors.light)
     }
 }
