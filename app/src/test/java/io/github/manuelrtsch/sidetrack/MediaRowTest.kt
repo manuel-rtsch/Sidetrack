@@ -1,9 +1,12 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,8 +32,16 @@ class MediaRowTest {
         val track = MockSpotifyDataSource.track("ns1")!!.copy(durationMs = 6_000_000)
         showRow(track)
 
-        compose.onNodeWithText("1h 40m").assertExists()
+        // The hour form is two words and the widest trailing value a row shows, so it is stacked:
+        // the title keeps the width and the row that needs it spends a second line instead.
+        compose.onNodeWithText("1h\n40m").assertExists()
+        compose.onNodeWithText("1h 40m").assertDoesNotExist()
         compose.onNodeWithText("1:40:00").assertDoesNotExist()
+
+        val layout = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText("1h\n40m", useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
+        assertEquals(2, layout.single().lineCount)
     }
 
     @Test

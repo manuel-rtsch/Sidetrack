@@ -12,7 +12,8 @@ fun formatDuration(ms: Long): String {
 /**
  * A list row's duration: "3:07" and "75:30" below 99 minutes, then "1h 40m". Two-digit minute
  * counts stay exact at list glance length; only the longer recordings trade seconds for the
- * shorter hour form, so the trailing column does not widen on those rows.
+ * hour form. The row stacks those two words onto two lines, so the hour form costs height in a
+ * row that has it and no width in the title's.
  */
 fun formatListDuration(ms: Long): String {
     val total = (ms / 1000).coerceAtLeast(0)

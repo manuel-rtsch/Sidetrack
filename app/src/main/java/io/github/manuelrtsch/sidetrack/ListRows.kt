@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitText
@@ -159,10 +160,17 @@ fun MediaRow(
                 trailingContent()
             } else if (trailing != null && !actionRevealed) {
                 Spacer(Modifier.width(metrics.trailingGap))
+                // The hour form is the widest trailing value a row ever shows, and its two words
+                // fit in half that width when stacked. Only that form wraps: the minute form
+                // ("75:30") is one token and stays on one line, so the column is at most two
+                // short lines on the rows that need it and one line on every other.
+                val stacked = trailing.isHourDuration()
                 SidekitText(
-                    trailing,
+                    if (stacked) trailing.replace(' ', '\n') else trailing,
                     style = metrics.trailingStyle,
-                    color = colors.surfaceA6
+                    color = colors.surfaceA6,
+                    maxLines = if (stacked) 2 else 1,
+                    textAlign = TextAlign.End
                 )
             }
         }
@@ -175,6 +183,16 @@ fun MediaRow(
             RowPlaybackLine(audio, item.durationMs, Modifier.align(Alignment.BottomCenter))
         }
     }
+}
+
+/**
+ * True for the list's hour form ("1h 40m"), the one duration that costs width on one line.
+ * Keyed on the shape rather than the call site so [MediaRow] keeps wrapping if it is handed the
+ * text from somewhere other than [formatListDuration].
+ */
+private fun String.isHourDuration(): Boolean {
+    val parts = split(' ')
+    return parts.size == 2 && parts[0].endsWith('h') && parts[1].endsWith('m')
 }
 
 /**
