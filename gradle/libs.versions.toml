@@ -19,10 +19,11 @@ ktlint = "1.8.0"
 spotless = "8.12.0"
 kover = "0.9.11"
 # 1.9.2 keeps the Sundial's Previous/Next edges as media keys; 1.9.0 added the artwork request
-# headers Jellyfin needs. 1.13.3 keeps the row above the cursor when a list scrolls up. Releases
-# come from SidekitPages, which is resolved before mavenLocal so a same-version staging cannot
-# shadow the published files.
-sidekit = "1.13.3"
+# headers Jellyfin needs. 1.13.3 keeps the row above the cursor when a list scrolls up; 1.13.4
+# retries a failed remote artwork load instead of leaving the placeholder. Releases come from
+# SidekitPages, which is resolved before mavenLocal so a same-version staging cannot shadow the
+# published files.
+sidekit = "1.13.4"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
