@@ -158,9 +158,19 @@ Raise, never lower one to absorb a deletion.
 
 ## Later sections (not audited yet)
 
-- [ ] **`:core`** — 25 files. Suspects: `StoreNamesTest`, `ServiceRuntimeExtensionsTest`,
-      `MediaFormatTest`, `AudioFocusTest`, `DrainPolicyTest`. Most look behavioural (queue, history,
-      progress, sleep timer) and are the cheapest suite to run.
+- [x] **`:core`** — 25 files. The five suspects all survive, which is the useful result: none of
+      them restates a factory.
+  - `StoreNamesTest` pins the file names shipped builds wrote to disk. The literals are a
+    compatibility contract, not derivation: renaming one orphans a user's queue and history on
+    upgrade, and no other channel can see a string that only exists on disk. Keep both tests.
+  - `ServiceRuntimeExtensionsTest` pins the default-method forwarding for runtimes that do not
+    implement `NativePlaybackRuntime`, `QualitySettingsRuntime` or `CacheRuntime` — a missing
+    override would throw rather than return the neutral value, and the UI asks all runtimes the
+    same questions.
+  - `MediaFormatTest` is boundary behaviour (the 99-minute switch, the hour padding), not a
+    restatement; `DrainPolicyTest` walks a timing state machine with the exact-cushion edges that
+    only show up on a device; `AudioFocusTest` covers the transient/permanent loss machine.
+      Keep. The rest (queue, history, progress, sleep timer) is behavioural and unchanged.
 - [ ] **`:provider-spotify`** — 23 files, includes `NativeBridgeTest` and `SpotifyIdNavigationTest`;
       the app-side duplicates are already tracked in `open.md`.
 - [ ] **`:provider-jellyfin` (9), `:provider-plex` (6), `:provider-subsonic` (3),
