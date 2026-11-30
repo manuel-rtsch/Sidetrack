@@ -252,5 +252,12 @@ the block had already gone.
 - **The native Spotify bridge is mandatory for release** and optional for debug, dev, profile and
   demo. `verifySpotifyNative`, `verifyReleaseApk` and `scripts/verify-apk.sh` are the three gates;
   see [`releasing.md`](../dev/releasing.md).
+- **A release ships one APK per phone ABI, never a universal APK.** `scripts/release.sh` packages
+  `arm64-v8a` (every SP-01) and `armeabi-v7a` (the 32-bit phones that still need it) as two
+  assets; the app pack's `apps.json` names the `*-arm64-v8a.apk` glob because an F-Droid index
+  holds one file per `versionCode`. A universal APK stays buildable locally without
+  `-PsidetrackAbis`, but it is not published: it carries every bridge for a download no phone can
+  use in full. The 32-bit bridge is a normal librespot build — same crate, same features — so
+  Spotify is native on armv7 rather than falling back to the rate-limited Web API.
 - **Screenshots verify by default.** Recording is opt-in with `-PsidetrackScreenshotsRecord`; a
   suite that records on every run can never fail.

@@ -63,11 +63,14 @@ in the workflow rather than a release-triggered workflow because an event produc
 `APP_PACK_DISPATCH_TOKEN` is unset the step warns and exits, and the pack's weekly cron picks the
 release up instead. A release is never failed by the pack.
 
-Since 0.4.4 a release carries **one** APK, `Sidetrack-<version>-arm64-v8a.apk`, plus
-`SHA256SUMS.txt`. `scripts/release.sh` packages `-PsidetrackAbis=arm64-v8a`, which is every SP-01's
-ABI, halves the download, and matches what the app pack can index — an F-Droid index holds one file
-per `versionCode`, so a second asset was one the pack could never serve. The universal build is no
-longer published; an emulator or an x86_64 phone gets one from
+Since 0.4.6 a release carries **two** APKs, `Sidetrack-<version>-arm64-v8a.apk` and
+`Sidetrack-<version>-armeabi-v7a.apk`, plus `SHA256SUMS.txt`. `scripts/release.sh` runs
+`-PsidetrackAbis=<abi>` once per asset, so each APK holds one bridge instead of three: arm64-v8a is
+every SP-01's ABI, armeabi-v7a is the 32-bit phone the app still runs on, and both are about a
+third of the download a universal APK would be. The app pack's `apps.json` names the
+`*-arm64-v8a.apk` glob, because an F-Droid index holds one file per `versionCode`, so the pack
+serves the arm64 build and the armv7 asset is the GitHub release's. The universal build is not
+published; an emulator or an x86_64 phone gets one from
 `./gradlew :app:assembleRelease -PsidetrackNative=true` without `-PsidetrackAbis`.
 
 ## Repository secrets
@@ -95,14 +98,15 @@ scripts/release.sh 0.4.2
 
 It requires `cargo`, `cargo-ndk`, the NDK and `ANDROID_HOME`, a clean tree, and `HEAD` to describe
 exactly as `v<version>` (`versionName` comes from `git describe`). The output lands in
-`build/release/` with `SHA256SUMS.txt`, and the APK has already been through
+`build/release/` with `SHA256SUMS.txt`, and each APK has already been through
 `scripts/verify-apk.sh`. Publishing by hand is then:
 
 ```sh
-gh release create v0.4.2 \
-  build/release/Sidetrack-0.4.2-arm64-v8a.apk \
+gh release create v0.4.6 \
+  build/release/Sidetrack-0.4.6-arm64-v8a.apk \
+  build/release/Sidetrack-0.4.6-armeabi-v7a.apk \
   build/release/SHA256SUMS.txt \
-  --notes-file docs/releases/0.4.2.md
+  --notes-file docs/releases/0.4.6.md
 ```
 
 ## Local iteration

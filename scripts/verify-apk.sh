@@ -9,7 +9,8 @@
 # release workflow runs, and the same one can be run by hand before uploading anything.
 #
 # Usage: scripts/verify-apk.sh <apk> <expected-version> <abi[,abi…]>
-#   e.g. scripts/verify-apk.sh build/release/Sidetrack-0.4.1.apk 0.4.1 arm64-v8a,x86_64
+#   e.g. scripts/verify-apk.sh build/release/Sidetrack-0.4.1-arm64-v8a.apk 0.4.1 arm64-v8a
+#        scripts/verify-apk.sh build/release/Sidetrack-0.4.1-armeabi-v7a.apk 0.4.1 armeabi-v7a
 
 set -euo pipefail
 
@@ -78,8 +79,8 @@ if [ "$(printf '%s\n' "${packaged_abis[@]}")" != "$expected" ]; then
 fi
 
 # The app ships androidx's own `libandroidx.graphics.path.so` for a few more ABIs than the bridge
-# covers (armeabi-v7a and x86 exist only for that shim), so the assertion is on the bridge's ABI
-# set exactly, not on every lib/ directory in the archive.
+# covers (x86 exists only for that shim), so the assertion is on the bridge's ABI set exactly, not
+# on every lib/ directory in the archive.
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT

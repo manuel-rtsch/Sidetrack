@@ -6,7 +6,7 @@ The Sidetrack native bridge. It links librespot 0.8.0 and exposes the JNI surfac
 ## Toolchain
 
 - Rust stable.
-- Android targets: `aarch64-linux-android`, `x86_64-linux-android`.
+- Android targets: `aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`.
 - `cargo-ndk`.
 - Android NDK 27.1.12297006 (the version pinned by the app module).
 
@@ -22,7 +22,7 @@ To run Cargo directly:
 
 ```sh
 export ANDROID_NDK_HOME="$HOME/Android/Sdk/ndk/27.1.12297006"
-cargo ndk -t arm64-v8a -t x86_64 \
+cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 \
   -o ../../app/build/generated/spotifyJniLibs build --release
 ```
 

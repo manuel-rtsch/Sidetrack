@@ -32,8 +32,9 @@ val standaloneDemo = providers.gradleProperty("sidetrackStandaloneDemo")
     .getOrElse(false)
 
 /**
- * Optional ABI restriction for the published APK. `-PsidetrackAbis=arm64-v8a` leaves the
- * emulator's x86_64 bridge out; without it the universal APK is built exactly as before.
+ * Optional ABI restriction for the published APK. A release runs `-PsidetrackAbis=<abi>` once per
+ * published asset, so arm64-v8a and armeabi-v7a ship as two APKs instead of one that carries
+ * every bridge; without it every built ABI is packaged and the APK is universal.
  */
 // Slow or environment-dependent suites are opt-in, so the default `testDebugUnitTest` stays a
 // fast, hermetic gate:
@@ -92,9 +93,10 @@ android {
         manifestPlaceholders["authScheme"] = "sidetrack"
         buildConfigField("String", "AUTH_SCHEME", "\"sidetrack\"")
 
-        // `-PsidetrackAbis=arm64-v8a` packages one ABI. The two native bridges are ~4.5 MB each,
-        // so a phone-only asset is half the download; unset, every built ABI is packaged and the
-        // APK stays installable on an emulator.
+        // `-PsidetrackAbis=arm64-v8a` packages one ABI. Each native bridge is a few megabytes
+        // (arm64-v8a ~4.5 MB, armeabi-v7a ~2.9 MB), so a one-ABI asset is a third of the
+        // download; unset, every built ABI is packaged and the APK stays installable on an
+        // emulator.
         if (packagedAbis.isNotEmpty()) {
             ndk { abiFilters.addAll(packagedAbis) }
         }
@@ -267,7 +269,7 @@ val rustFlags = buildList {
 }.joinToString(" ")
 
 val buildSpotifyNative = tasks.register<Exec>("buildSpotifyNative") {
-    description = "Build libsidetrack_spotify.so for arm64-v8a and x86_64."
+    description = "Build libsidetrack_spotify.so for arm64-v8a, armeabi-v7a and x86_64."
     group = "native"
     enabled = nativeEnabled && cargo != null && ndk != null
     when {
@@ -280,6 +282,7 @@ val buildSpotifyNative = tasks.register<Exec>("buildSpotifyNative") {
         cargo?.absolutePath.orEmpty(),
         "ndk",
         "-t", "arm64-v8a",
+        "-t", "armeabi-v7a",
         "-t", "x86_64",
         "-o", spotifyJniLibs.get().asFile.absolutePath,
         "build", "--release"
@@ -302,7 +305,10 @@ tasks.matching {
 // that keeps stalling. That is a tester-facing regression rather than a build variant, so
 // packaging a release refuses to produce one. Debug, dev and profile builds stay native-optional
 // so local iteration does not need a Rust toolchain or the NDK.
-val nativeBridgeAbis = listOf("arm64-v8a", "x86_64")
+// arm64-v8a is every SP-01; armeabi-v7a is the 32-bit phone the app still supports; x86_64 is the
+// emulator. All three are built here so any `-PsidetrackAbis` selection can be packaged from the
+// same generated directory.
+val nativeBridgeAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64")
 // `-PsidetrackAbis` narrows both the packaged ABI set and the set this gate demands.
 val requiredBridgeAbis = packagedAbis.ifEmpty { nativeBridgeAbis }
 // The symbol the Kotlin bridge resolves through `NativeLibraries`. A file that merely exists but

@@ -1,8 +1,8 @@
 name: Release
 
 # Cutting a release means pushing a tag. Everything after that — the native bridge, the signed
-# arm64-v8a APK, the checksum file, the notes and the GitHub release — is this workflow, so a
-# release cannot be produced by hand with a stale or native-less build.
+# arm64-v8a and armeabi-v7a APKs, the checksum file, the notes and the GitHub release — is this
+# workflow, so a release cannot be produced by hand with a stale or native-less build.
 #
 # Requires repository secrets:
 #   SIDETRACK_KEYSTORE_BASE64   the release .jks, base64-encoded
@@ -94,8 +94,8 @@ jobs:
           keyPassword=$KEY_PASSWORD
           EOF
 
-      # Builds the arm64-v8a APK — the only published asset since 0.4.4 — asserts its ABI set,
-      # package, version and release certificate, and writes SHA256SUMS.txt.
+      # Builds one APK per published ABI — arm64-v8a and armeabi-v7a — asserts each one's ABI
+      # set, package, version and release certificate, and writes SHA256SUMS.txt.
       - name: Build and verify the artefacts
         shell: bash
         run: scripts/release.sh "${{ steps.version.outputs.version }}"
@@ -108,6 +108,7 @@ jobs:
           out=build/release
           assets=(
             "$out/Sidetrack-$version-arm64-v8a.apk"
+            "$out/Sidetrack-$version-armeabi-v7a.apk"
             "$out/SHA256SUMS.txt"
           )
           if gh release view "$tag" >/dev/null 2>&1; then

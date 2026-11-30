@@ -1,4 +1,6 @@
-# Android 15+ devices require 16 KB-aligned native library segments.
+# Android 15+ devices require 16 KB-aligned native library segments. That rule is 64-bit only:
+# armeabi-v7a runs on 4 KB-page kernels and needs no rustflags here, so cargo-ndk's linker stays
+# the whole configuration for it.
 [target.aarch64-linux-android]
 rustflags = ["-C", "link-arg=-Wl,-z,max-page-size=16384"]
 

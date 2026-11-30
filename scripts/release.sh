@@ -2,10 +2,11 @@
 #
 # Builds the published APK for a release, verifies it, and writes SHA256SUMS.txt.
 #
-# It packages arm64-v8a only. That is the ABI of every SP-01, the app pack's index can hold one
-# file per versionCode anyway, and dropping x86_64 halves the download. An emulator build is a
-# local `./gradlew :app:assembleRelease -PsidetrackNative=true` without -PsidetrackAbis; it is not
-# a release artefact.
+# It packages one APK per published ABI: arm64-v8a (every SP-01) and armeabi-v7a (the 32-bit
+# phones that still need it). Splitting beats a universal APK that carries all three bridges — the
+# app pack's index holds one file per versionCode, and a one-ABI asset is a third of the
+# download. An emulator build is a local `./gradlew :app:assembleRelease -PsidetrackNative=true`
+# without -PsidetrackAbis; it is not a release artefact.
 #
 # This is the single path a release takes: the release workflow calls it, and running it by hand
 # produces byte-identical inputs for the checks the workflow would run. Native playback is
@@ -58,16 +59,20 @@ run_gradle() {
   ./gradlew :app:assembleRelease -PsidetrackNative=true "$@" --stacktrace
 }
 
-# --- the one published asset: arm64-v8a only --------------------------------------------------
-run_gradle -PsidetrackAbis=arm64-v8a
-phone="$out/Sidetrack-$version-arm64-v8a.apk"
-cp "$apk_dir/app-release.apk" "$phone"
-scripts/verify-apk.sh "$phone" "$version" arm64-v8a
+# --- the published assets: one APK per phone ABI ----------------------------------------------
+# Order matters for the checksum file only. The app pack's `apps.json` names the `*-arm64-v8a.apk`
+# glob, so the second asset is the GitHub release's and never the pack's.
+readonly abis=(arm64-v8a armeabi-v7a)
+for abi in "${abis[@]}"; do
+  run_gradle -PsidetrackAbis="$abi"
+  cp "$apk_dir/app-release.apk" "$out/Sidetrack-$version-$abi.apk"
+  scripts/verify-apk.sh "$out/Sidetrack-$version-$abi.apk" "$version" "$abi"
+done
 
-(cd "$out" && sha256sum Sidetrack-"$version"-arm64-v8a.apk > SHA256SUMS.txt)
+(cd "$out" && sha256sum "${abis[@]/#/Sidetrack-$version-}" > SHA256SUMS.txt)
 
 printf '\nrelease: artefacts in %s\n' "$out"
 ls -l "$out"
 cat "$out/SHA256SUMS.txt"
-printf '\nNext, if publishing by hand: gh release create v%s %s %s --notes-file docs/releases/%s.md\n' \
-  "$version" "$phone" "$out/SHA256SUMS.txt" "$version"
+printf '\nNext, if publishing by hand: gh release create v%s %s/Sidetrack-%s-*.apk %s/SHA256SUMS.txt \\\n  --notes-file docs/releases/%s.md\n' \
+  "$version" "$out" "$version" "$out" "$version"
