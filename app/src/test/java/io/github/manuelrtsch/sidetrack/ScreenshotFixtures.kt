@@ -38,7 +38,9 @@ internal fun screenshotState(): SidetrackUiState {
         // show Pause and its row can carry the marker.
         origin = (current as? Track)?.takeIf { it.albumId.isNotEmpty() }
             ?.let { MediaKey(it.service, MediaType.Album, it.albumId) },
-        savedTrackIds = setOf(current.id),
+        // The screens match an encoded media key, not a bare id: a raw id would silently render
+        // every shot as unsaved, and no baseline would ever show a liked track.
+        savedTrackIds = setOf(current.key.encode()),
         filter = LibraryFilter.Albums
     )
 }

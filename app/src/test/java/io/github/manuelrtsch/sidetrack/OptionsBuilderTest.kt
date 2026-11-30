@@ -6,6 +6,7 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,15 +42,20 @@ class OptionsBuilderTest {
 
     @Test
     fun anEntryTheScreenCannotOfferLeavesNoGap() {
-        val withoutPlaylist = sidetrackOptions(
-            if (false) newPlaylistOption({}) else null,
-            onNowPlaying = {}
-        )
-        val withPlaylist = sidetrackOptions(newPlaylistOption({}), onNowPlaying = {})
+        // Driven from the real capability tables, through the rule the screen applies: Spotify has no
+        // playlist transport yet, Device writes locally, and only the playlists category could show
+        // the result. A missing entry is absent from the bar, not a dead button or an empty slot.
+        val playlistPage = { caps: ServiceCapabilities ->
+            sidetrackOptions(playlistCreateOption(caps.supportsPlaylistCreate, LibraryFilter.Playlists) {}, onNowPlaying = {})
+        }
 
-        assertEquals(listOf("nowPlaying"), withoutPlaylist.map { it.key })
-        assertEquals(listOf("createPlaylist", "nowPlaying"), withPlaylist.map { it.key })
-        assertTrue("Creating a playlist writes something, so it is the accent action", withPlaylist.first().tone == ActionTone.Primary)
+        assertEquals(listOf("nowPlaying"), playlistPage(ServiceCapabilities.All).map { it.key })
+        assertEquals(listOf("createPlaylist", "nowPlaying"), playlistPage(ServiceCapabilities.Device).map { it.key })
+        assertNull("Albums would create a playlist nowhere in sight", playlistCreateOption(true, LibraryFilter.Albums) {})
+        assertTrue(
+            "Creating a playlist writes something, so it is the accent action",
+            playlistPage(ServiceCapabilities.Device).first().tone == ActionTone.Primary
+        )
     }
 
     @Test

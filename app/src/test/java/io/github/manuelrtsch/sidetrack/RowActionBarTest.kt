@@ -189,6 +189,23 @@ class RowActionBarTest {
     }
 
     @Test
+    fun aLikedSongsRowOffersUnsaveAndNeverASecondMembershipVerb() {
+        // The liked list is the membership target, so its rows can only write membership one way:
+        // out. The rule lives in TrackRow, but only this guard keeps a row from growing both verbs,
+        // which would fit the two-slot bar and pass every other assertion here.
+        val liked = rowActions(
+            addToQueueRowAction("A") {},
+            unsaveFromLikedRowAction("A") {}
+        )
+        assertEquals(listOf("addToQueue", "unsave"), liked.map { it.key })
+
+        val error = runCatching {
+            rowActions(saveToRowAction("A") {}, unsaveFromLikedRowAction("A") {})
+        }.exceptionOrNull()
+        assertTrue("a row publishes one Membership action", error is IllegalArgumentException)
+    }
+
+    @Test
     fun theListsOwnVerbComesFirstThenMembership() {
         // Album, playlist and show rows: the queue first, then Save to. An editable playlist is not
         // the exception it used to be: its removal lives in the playlist editor, so its rows carry

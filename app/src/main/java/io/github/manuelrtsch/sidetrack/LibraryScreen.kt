@@ -105,7 +105,7 @@ fun LibraryScreen(
         options = sidetrackOptions(
             // Creating a playlist is a per-service capability, and it only belongs on the
             // playlists category where the result would appear.
-            if (canCreatePlaylist && library.filter == LibraryFilter.Playlists) newPlaylistOption(onCreatePlaylist) else null,
+            playlistCreateOption(canCreatePlaylist, library.filter, onCreatePlaylist),
             onNowPlaying = onNowPlaying
         )
     ) { padding ->

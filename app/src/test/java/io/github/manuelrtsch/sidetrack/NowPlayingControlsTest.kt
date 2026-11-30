@@ -35,7 +35,8 @@ class NowPlayingControlsTest {
         current: MediaItem = track,
         timer: SleepTimerState = SleepTimerState.Off,
         saved: Boolean = false,
-        onSleepTimer: () -> Unit = {}
+        onSleepTimer: () -> Unit = {},
+        onSave: () -> Unit = {}
     ): ChromeState {
         val chrome = ChromeState()
         val state = screenshotState().copy(
@@ -49,7 +50,7 @@ class NowPlayingControlsTest {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 SidekitTheme(spacing = SidekitSpacing.Compact) {
                     SidekitCanvas(chrome = chrome) {
-                        NowPlayingUnderTest(state, timer, onSleepTimer = onSleepTimer)
+                        NowPlayingUnderTest(state, timer, onSleepTimer = onSleepTimer, onSave = onSave)
                     }
                 }
             }
@@ -90,6 +91,26 @@ class NowPlayingControlsTest {
         // with its tint and its description, like the sleep timer beside it.
         show()
         compose.onNodeWithContentDescription("Add ${track.title} to Liked Songs").assertExists()
+    }
+
+    @Test
+    fun `pressing save asks for the toggle exactly once`() {
+        var saves = 0
+        show(onSave = { saves++ })
+
+        compose.onNodeWithContentDescription("Add ${track.title} to Liked Songs").performClick()
+        compose.waitForIdle()
+
+        assertEquals(1, saves)
+    }
+
+    @Test
+    fun `an episode has no save square`() {
+        // SavesController.toggleSaveCurrent returns early for anything that is not a track, so the
+        // square is absent rather than drawn and refused.
+        show(current = episode)
+
+        compose.onNodeWithContentDescription("Add ${episode.title} to Liked Songs").assertDoesNotExist()
     }
 
     @Test

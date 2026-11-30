@@ -39,6 +39,13 @@ data class RowAction(
     val contentDescription: String = label,
     /** Custom glyph drawn instead of [icon], for actions that need more than one symbol. */
     val art: (@Composable () -> Unit)? = null,
+    /**
+     * Writes the user's relationship to the item — liked, saved, followed — rather than doing
+     * something to this list. A row publishes at most one, so [rowActions] refuses two: on the
+     * liked list the only way to write membership is out, and Save to would offer the same target
+     * one page on.
+     */
+    val membership: Boolean = false,
     val onClick: () -> Unit
 )
 
@@ -54,8 +61,9 @@ const val MAX_ROW_ACTIONS = 2
  *   Membership verb (Save, Save to, Follow), so the keypad reaches the common action first and
  *   management sits one step further. A destructive action is always last: it takes something away,
  *   so the focus ring must not land on it first.
- * - Count: at most [MAX_ROW_ACTIONS], all labelled. If an action does not fit, it moves to the page
- *   or the list's Options menu; it never earns a sub-level or a third slot.
+ * - Count: at most [MAX_ROW_ACTIONS], all labelled, and at most one of them a Membership verb. If
+ *   an action does not fit, it moves to the page or the list's Options menu; it never earns a
+ *   sub-level or a third slot.
  * - Colour: accent for every action, [ActionTone.Destructive] for a removal. A membership toggle
  *   that is on is not green any more: the press removes the item, and the bar's undo window is what
  *   says it can come back.
@@ -65,6 +73,9 @@ fun rowActions(vararg entries: RowAction?): List<RowAction> {
     val kept = entries.filterNotNull()
     require(kept.size <= MAX_ROW_ACTIONS) {
         "A row bar holds at most $MAX_ROW_ACTIONS actions, got ${kept.size}: ${kept.map { it.key }}"
+    }
+    require(kept.count { it.membership } <= 1) {
+        "A row publishes one Membership action, got ${kept.filter { it.membership }.map { it.key }}"
     }
     require(kept.none { it.tone == ActionTone.Destructive } || kept.last().tone == ActionTone.Destructive) {
         "A destructive action belongs last, got ${kept.map { it.key }}"
@@ -102,6 +113,7 @@ fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) 
     // Green when the track is already in Liked Songs: the page opens on a target that is on, and
     // the row says so before the bar closes.
     tone = if (saved) ActionTone.Secondary else ActionTone.Primary,
+    membership = true,
     onClick = onClick
 )
 
@@ -117,6 +129,7 @@ fun unsaveFromLikedRowAction(title: String, onClick: () -> Unit) = RowAction(
     // Removing the track is the removal, not the accent state: the row leaves the list, so the
     // press is red and the bar offers the track back.
     tone = ActionTone.Destructive,
+    membership = true,
     onClick = onClick
 )
 
@@ -129,6 +142,7 @@ fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowActio
     // The press removes the item from the user's library and the row disappears from the list, so
     // it reads as the removal it is. The caller offers it back through the bar's undo window.
     tone = if (saved) ActionTone.Destructive else ActionTone.Primary,
+    membership = true,
     onClick = onClick
 )
 
@@ -139,6 +153,7 @@ fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowA
     contentDescription = if (followed) "Unfollow $name" else "Follow $name",
     icon = if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
     tone = if (followed) ActionTone.Secondary else ActionTone.Primary,
+    membership = true,
     onClick = onClick
 )
 

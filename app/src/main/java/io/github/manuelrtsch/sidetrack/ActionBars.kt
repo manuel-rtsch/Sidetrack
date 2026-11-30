@@ -123,6 +123,14 @@ fun aboutOption(onClick: () -> Unit) = SideAction("about", "About Sidetrack", Si
 fun newPlaylistOption(onClick: () -> Unit) = SideAction("createPlaylist", "New playlist", SidekitIcon.PlaylistAdd, tone = ActionTone.Primary, onClick = onClick)
 
 /**
+ * The playlists page's create entry, or null where the service cannot write and on every other
+ * category. Both halves matter: Plex needs a non-empty item URI to create, and Spotify has no
+ * playlist transport yet, so the entry is *absent* rather than dead or a gap in the bar — while on
+ * Albums it would create a playlist nowhere in sight.
+ */
+internal fun playlistCreateOption(canCreate: Boolean, filter: LibraryFilter, onClick: () -> Unit): SideAction? = if (canCreate && filter == LibraryFilter.Playlists) newPlaylistOption(onClick) else null
+
+/**
  * Queue what this page holds: the whole page, or the one episode a show holds. The entry reads
  * `Queue` on every page, and the notice says what landed: "Added 12 tracks to queue", "Added
  * episode to queue". A second verb for the show case only asked the reader to learn it.
