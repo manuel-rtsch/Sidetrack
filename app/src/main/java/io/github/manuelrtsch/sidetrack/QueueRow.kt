@@ -188,6 +188,9 @@ internal fun QueueUpcomingRow(
                 MediaRow(
                     item,
                     Modifier
+                        // The row's own requester first, as every gutter row does: the screen's
+                        // registry can only put the cursor back on a row that carries one.
+                        .focusRequester(rowFocus)
                         .onFocusChanged {
                             if (it.isFocused) {
                                 host.gutters.rowFocused(key)

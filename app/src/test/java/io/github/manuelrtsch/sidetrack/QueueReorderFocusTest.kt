@@ -1,0 +1,102 @@
+package io.github.manuelrtsch.sidetrack
+
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * A keypad reorder is a mode on one row, so the cursor has to be on that row while the mode is open:
+ * the ring is the only thing that says which track the up and down arrows are moving. These tests
+ * walk the real keypad path into the mode - row, its action square, Move - and pin where the cursor
+ * lands and where a step leaves it.
+ */
+@RunWith(AndroidJUnit4::class)
+class QueueReorderFocusTest {
+    /** Named so a failed assertion prints the two slots instead of "true vs false". */
+    private val moves = mutableListOf<Pair<Int, Int>>()
+
+    @get:Rule val compose = createComposeRule()
+
+    private val state = screenshotState()
+
+    private fun queue() {
+        compose.setContent {
+            SidekitPreviewFrame {
+                QueueScreen(
+                    state.playback.at(80_000L),
+                    state.chrome,
+                    sleepTimerActive = false,
+                    onBack = {},
+                    onNowPlaying = {},
+                    onSleepTimer = {},
+                    onJump = {},
+                    onMoveUpcoming = { from, to -> moves += from to to },
+                    onCommitReorder = {},
+                    onRemove = { -1 },
+                    onRestoreRemoved = { _, _ -> },
+                    onClearUpcoming = { emptyList() },
+                    onRestoreUpcoming = {},
+                    onShuffle = {},
+                    onDismissNotice = {},
+                    onDismissNowPlaying = {}
+                )
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    /** Walks the keypad from the now-playing row to the first upcoming row's Move action. */
+    private fun startMovingTheFirstUpcomingRow(): String {
+        val title = state.playback.upcoming.first().title
+        compose.onNodeWithText(state.playback.current!!.title).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+        compose.onNodeWithText(title).assertIsFocused()
+        // The square settles open after the row has held the focus for a moment.
+        compose.mainClock.advanceTimeBy(600)
+        compose.waitForIdle()
+
+        compose.onNodeWithText(title).performKeyInput { pressKey(Key.DirectionRight) }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Actions for $title").performKeyInput { pressKey(Key.Enter) }
+        compose.waitForIdle()
+        compose.onNodeWithText("Move").assertExists()
+        compose.onNodeWithText("Move").performClick()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(300)
+        compose.waitForIdle()
+        return title
+    }
+
+    @Test
+    fun enteringTheModeLeavesTheCursorOnTheRowBeingMoved() {
+        queue()
+        val title = startMovingTheFirstUpcomingRow()
+
+        compose.onNodeWithText(title).assertIsFocused()
+        compose.onNodeWithText("Done").assertExists()
+    }
+
+    @Test
+    fun aStepKeepsTheCursorOnTheRowBeingMoved() {
+        queue()
+        val title = startMovingTheFirstUpcomingRow()
+
+        compose.onNodeWithText(title).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+
+        assertEquals("the step moved the row one place down", listOf(0 to 1), moves)
+        compose.onNodeWithText(title).assertIsFocused()
+    }
+}

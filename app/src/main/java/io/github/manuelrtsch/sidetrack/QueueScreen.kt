@@ -38,9 +38,6 @@ import io.github.manuelrtsch.sidetrack.ui.rememberQueueReorderState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 
-/** How many frames the lifted row is asked for the cursor before the reorder bar may keep it. */
-private const val FOCUS_TRIES = 3
-
 @Composable
 fun QueueScreen(
     playback: PlaybackUiState,
@@ -197,11 +194,10 @@ fun QueueScreen(
     val liftedKey = reorder.liftedKey()
     LaunchedEffect(reorderMode, liftedKey, reorder.from) {
         if (!reorderMode || liftedKey == null) return@LaunchedEffect
-        repeat(FOCUS_TRIES) {
-            if (gutters.focusedKey == liftedKey) return@LaunchedEffect
-            withFrameNanos { }
-            rowActions.rows.request(liftedKey)
-        }
+        // The bar the mode replaced keeps the cursor for the frame it leaves in, so the row is
+        // asked once the frame that moved it has been applied.
+        withFrameNanos { }
+        if (gutters.focusedKey != liftedKey) rowActions.rows.request(liftedKey)
     }
     val back = remember { sidetrackBack("Back", onBack).first() }
     // Removing offers Undo in the bar but drops the focus: the list must not choose a neighbour for
