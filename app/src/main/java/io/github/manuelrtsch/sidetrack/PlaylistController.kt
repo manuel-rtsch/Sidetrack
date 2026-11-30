@@ -362,7 +362,9 @@ internal class PlaylistController(
                 store.update { it.say("This service cannot rename playlists") }
                 return false
             }
-            store.update { it.withPlaylistRenamed(collection.key, trimmed).say("Renamed to $trimmed", NoticeKind.Success) }
+            // The notice names the kind, never the new title: a rename can carry 100 characters
+            // and the bar's label slot is one dense line. The row that changed says the rest.
+            store.update { it.withPlaylistRenamed(collection.key, trimmed).say("Renamed playlist", NoticeKind.Success) }
             true
         } catch (e: CancellationException) {
             throw e
@@ -394,7 +396,8 @@ internal class PlaylistController(
                 store.update { it.say("This service cannot delete playlists") }
                 return false
             }
-            store.update { it.withPlaylistRemoved(collection.key).say("Deleted ${collection.title}", NoticeKind.Success) }
+            // Kind, not title: the same reason the rename notice gives, and the page is gone by now.
+            store.update { it.withPlaylistRemoved(collection.key).say("Deleted playlist", NoticeKind.Success) }
             true
         } catch (e: CancellationException) {
             throw e

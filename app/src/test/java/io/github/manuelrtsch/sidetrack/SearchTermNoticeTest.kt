@@ -28,7 +28,7 @@ class SearchTermNoticeTest {
         controller(store).removeSearchHistory("night")
 
         assertEquals(listOf("aurora"), store.value.searchHistory)
-        assertEquals("Removed “night”", store.value.notice)
+        assertEquals("Removed search term", store.value.notice)
         assertEquals(NoticeKind.Success, store.value.noticeKind)
     }
 

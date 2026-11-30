@@ -208,7 +208,8 @@ internal class SearchController(
         val current = store.value.searchHistory
         val next = removedSearchHistory(current, query)
         if (next == current) return
-        store.update { it.copy(searchHistory = next).say("Removed “$query”", NoticeKind.Success) }
+        // Kind, not the term: a query has no length limit, and a notice's message is its visible label.
+        store.update { it.copy(searchHistory = next).say("Removed search term", NoticeKind.Success) }
         saveSearchHistory(next)
     }
 
