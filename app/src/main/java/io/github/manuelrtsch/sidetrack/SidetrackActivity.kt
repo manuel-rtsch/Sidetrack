@@ -16,7 +16,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import hrln.interactive.sidekit.design.input.Keypad
 import hrln.interactive.sidekit.sdk.SidekitStores
-import hrln.interactive.sidekit.sdk.app.SidekitActivity
 import hrln.interactive.sidekit.sdk.config.SidekitConfigClient
 import hrln.interactive.sidekit.sdk.input.applyInputMode
 import hrln.interactive.sidekit.sdk.system.KeypadSystemBack
@@ -28,7 +27,7 @@ import io.github.manuelrtsch.sidetrack.playback.PlaybackService
  * its own writable theme and keypad stores otherwise. Host integration is best-effort: an absent,
  * older or unreadable Sidekit never blocks startup, and Sidetrack runs standalone.
  */
-class SidetrackActivity : SidekitActivity() {
+class SidetrackActivity : SidetrackKeypadActivity() {
     private val homeRequests = mutableIntStateOf(0)
     private val searchRequests = mutableIntStateOf(0)
     private val playingNowRequests = mutableIntStateOf(0)

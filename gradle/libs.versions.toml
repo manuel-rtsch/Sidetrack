@@ -23,7 +23,7 @@ kover = "0.9.11"
 # retries a failed remote artwork load instead of leaving the placeholder. Releases come from
 # SidekitPages, which is resolved before mavenLocal so a same-version staging cannot shadow the
 # published files.
-sidekit = "1.13.4"
+sidekit = "1.13.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
