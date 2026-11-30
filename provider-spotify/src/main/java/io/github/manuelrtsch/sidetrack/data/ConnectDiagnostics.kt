@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import java.io.File
 import java.text.SimpleDateFormat
@@ -58,7 +59,11 @@ class ConnectDiagnostics(context: Context) {
      * Android 10+ writes into Downloads through MediaStore, so the file is shareable without a
      * storage permission. Append mode is a documented request but providers may refuse it; the
      * caller then keeps the app-folder copy instead.
+     *
+     * The API guard lives in [record], which is a different method, so lint cannot see it from
+     * here; this annotation is the same fact stated where lint reads it.
      */
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun appendToDownloads(line: String) {
         val resolver = app.contentResolver
         val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
