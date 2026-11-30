@@ -1,6 +1,5 @@
 package io.github.manuelrtsch.sidetrack
 
-import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -9,14 +8,17 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
@@ -26,9 +28,9 @@ import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.media.RemoteArtworkImage
-import hrln.interactive.sidekit.sdk.media.Thumbnail
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
+import kotlinx.coroutines.CancellationException
 
 /**
  * Artwork shown beside text in a media row. 80 dp on a 100 dp row leaves a 10 dp margin on every
@@ -64,8 +66,10 @@ fun Cover(
             .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else Modifier)
     ) {
         when {
-            // Device artwork is a MediaProvider thumbnail, not a download: the album-art endpoint
-            // is a content:// URI that the network loader cannot open.
+            // Device artwork is a MediaProvider read, not a download: the album-art endpoint is
+            // a content:// URI that the network loader cannot open. It goes through the same
+            // [ArtworkImages] entry point as the backdrop, notification and artwork screen, which
+            // falls back to decoding the art stream when the OEM's thumbnail provider refuses.
             remoteUrl != null && ArtworkImages.isContentUri(remoteUrl) -> Box(Modifier.fillMaxSize()) {
                 SidekitIconImage(
                     SidekitIcon.Album,
@@ -73,10 +77,10 @@ fun Cover(
                     contentDescription = null
                 )
                 if (requestSize != null) {
-                    Thumbnail(Uri.parse(remoteUrl), requestSize, requestSize, Modifier.fillMaxSize())
+                    DeviceArtwork(remoteUrl, requestSize, requestSize, contentDescription, Modifier.fillMaxSize())
                 } else {
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                        Thumbnail(Uri.parse(remoteUrl), maxWidth, maxHeight, Modifier.fillMaxSize())
+                        DeviceArtwork(remoteUrl, maxWidth, maxHeight, contentDescription, Modifier.fillMaxSize())
                     }
                 }
             }
@@ -114,6 +118,46 @@ fun Cover(
                 contentDescription = contentDescription
             )
         }
+    }
+}
+
+/**
+ * A cover the device already holds, decoded through [ArtworkImages] and drawn at [width] x [height].
+ *
+ * The icon underneath stays visible until the bitmap arrives, then the image covers it. Unlike
+ * Sidekit's `Thumbnail` this path retries with `openInputStream` when `loadThumbnail` returns
+ * nothing, which the album-art endpoint does on some devices; the backdrop needed that fallback
+ * before lists and Now Playing could use it.
+ */
+@Composable
+private fun DeviceArtwork(
+    url: String,
+    width: Dp,
+    height: Dp,
+    contentDescription: String?,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current.applicationContext
+    val density = LocalDensity.current
+    val w = with(density) { width.roundToPx() }
+    val h = with(density) { height.roundToPx() }
+    val image by produceState<ImageBitmap?>(null, url, w, h) {
+        if (w <= 0 || h <= 0) return@produceState
+        value = try {
+            ArtworkImages.load(context, url, w, h)?.asImageBitmap()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+    image?.let {
+        Image(
+            it,
+            contentDescription = contentDescription,
+            modifier = modifier,
+            contentScale = ContentScale.Crop
+        )
     }
 }
 
