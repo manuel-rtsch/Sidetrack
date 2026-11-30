@@ -239,7 +239,11 @@ class QueueReorderState internal constructor(
      * [translation] makes the draw layer follow the finger between layout changes.
      */
     internal fun drawTranslation(key: Any?): Float {
-        if (!isLifted(key)) return 0f
+        // A keypad lift has no finger: [finger] is the row's offset at pick-up and never travels,
+        // while the band moves the list under the row on every step. Compensating for that would
+        // pin the row to the top of the viewport instead of leaving it in its slot, so the row is
+        // drawn where the data put it and the list scrolls beneath it, like any focused row.
+        if (!isLifted(key) || keypad) return 0f
         // Snapshot read: every finger move stores [translation], which invalidates the layer.
         val fallback = translation
         val info = listState.layoutInfo

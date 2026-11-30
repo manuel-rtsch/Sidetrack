@@ -244,6 +244,38 @@ class QueueReorderDragTest {
         assertTrue("the list scrolled to the head", tops.last() < held)
     }
 
+    @Test
+    fun `a keypad lift is drawn in its slot instead of carried from where it was picked up`() {
+        val state = layOut(count = 20)
+        val info = listState.layoutInfo
+        val pitch = pitch(info)
+        val start = info.visibleItemsInfo.first { it.key == "row3" }.offset.toFloat()
+        state.begin(
+            index = 3,
+            count = rows.size,
+            listOffset = start,
+            keypad = true,
+            key = "row3",
+            firstItem = 0
+        )
+        assertEquals("a lift draws nothing over the slot it starts in", 0f, state.drawTranslation("row3"), 0.5f)
+
+        // One keypad step commits the move and the band scrolls so the row above it becomes the
+        // first visible one. The row's slot therefore moves a row up the viewport while the offset
+        // it was picked up at does not: a carried draw would leave it fixed at the top edge.
+        commit(state.step(1)!!)
+        compose.runOnIdle { listState.requestScrollToItem(3) }
+        compose.waitForIdle()
+
+        val slotTop = listState.layoutInfo.visibleItemsInfo.first { it.key == "row3" }.offset.toFloat()
+        assertEquals("the row is drawn where the data put it", 0f, state.drawTranslation("row3"), 0.5f)
+        assertEquals("the lifted row stays part of the list", slotTop, drawnTop(state, "row3"), 0.5f)
+        assertTrue("the band really scrolled the viewport", slotTop < start)
+        assertTrue("the step moved the row", state.hasMoved)
+        assertEquals(4, state.from)
+        assertTrue(pitch > 0f)
+    }
+
     /** Lays the padded list out and returns a state measured against the rows it really drew. */
     private fun layOut(count: Int): QueueReorderState {
         rows.clear()
