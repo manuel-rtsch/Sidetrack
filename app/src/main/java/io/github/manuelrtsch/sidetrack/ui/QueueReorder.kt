@@ -82,6 +82,9 @@ class QueueReorderState internal constructor(
     /** The list key of the row being lifted. */
     private var liftKey: Any? = null
 
+    /** The lifted row's list key, or null when no row is held. */
+    internal fun liftedKey(): Any? = liftKey
+
     /** The gesture or keypad action that opened this lift; only it may end it. */
     private var owner: Any? = null
 
