@@ -1,3 +1,23 @@
+0.4.6-rc1 | 30 Nov 2026
+Every row action is labelled, a row tap plays the item without costing you the queue, and an owned
+playlist is edited as a draft you Save. The queue's keypad move keeps the cursor on the row you are
+carrying, and the app now installs on Android 9.
+- The app runs on Android 9, the version an SP-01 ships with, and the local library keeps its
+  playlists as .m3u8 files in Music/Sidetrack there.
+- A row holds at most two actions and both are labelled: Unsave | Queue, Queue | Remove from this
+  playlist, Follow | Queue on an artist. Save to opens a page with Liked Songs and every playlist
+  that takes items, and unliking offers Restore track.
+- A row tap plays that item now on every list; the interrupted track goes to history, so Next
+  carries on with what was lined up.
+- Play from here remembers the rows above it, so Previous walks back up the page.
+- An owned playlist is a draft: Save commits the rename and the removals, Back leaves without
+  writing anything, and a delete square appears on the focused or swiped row.
+- A queue move is drawn in its own slot, and the cursor stays on the row through the move, on Done
+  and on Cancel.
+- Now Playing's bar says what it does in words, the sleep timer rides the seek row, and the album is
+  a row under the artist.
+- Home leads with Library.
+
 0.4.5 | 26 Nov 2026
 Every keypad now reaches Search and Playing Now, and a list says which row is playing and how far it
 has got. The queue no longer loses a dragged row to its own data changes, and first run draws the

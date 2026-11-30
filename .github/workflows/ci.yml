@@ -142,8 +142,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 31 is minSdk (what the 0.3.6 installs run on); 36 is what the app targets today.
-        api-level: [31, 36]
+        # 28 is minSdk (Android 9, what an SP-01 ships with); 36 is what the app targets today.
+        api-level: [28, 36]
     steps:
       - uses: actions/checkout@v7
         with:

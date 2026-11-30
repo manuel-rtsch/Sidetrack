@@ -57,7 +57,7 @@ suite now runs in CI rather than on request.
 ./gradlew :app:connectedDebugAndroidTest          # needs a device or a booted emulator
 ```
 
-The `instrumented-tests` job runs exactly that on API 31 (the `minSdk` installs run on) and API 36
+The `instrumented-tests` job runs exactly that on API 28 (the `minSdk` installs run on) and API 36
 (the target) and fails the build on a red test. Use the emulator target when touching the session,
 the notification or the media3 sink: `./gradlew testDebugUnitTest` cannot fail on those regressions.
 
