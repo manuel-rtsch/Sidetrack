@@ -176,11 +176,22 @@ Raise, never lower one to absorb a deletion.
 - [ ] **`:provider-jellyfin` (9), `:provider-plex` (6), `:provider-subsonic` (3),
       `:provider-local` (4)** — several look like ID-parsing and mapping restatements; the
       `*IntegrationTest` files are out of scope (they guard themselves with `Assume`).
-- [ ] **`app/src/androidTest`** (3 instrumented files) — never runs in CI as configured; decide
-      whether they are worth maintaining or should be folded into the device checks in
-      `docs/dev/testing.md`.
-- [ ] **`core/src/testFixtures/.../ServiceRuntimeContractTest`** — a shared contract suite; check
-      whether every runtime actually opts in.
+- [x] **`app/src/androidTest`** (3 instrumented files) — **keep**, but it needed a fix first. The
+      `instrumented-tests` job in `ci.yml` does run `:app:connectedDebugAndroidTest` on an API 31/36
+      emulator matrix, so the premise that it never runs was wrong; what was true is that it could
+      not build: `androidTestImplementation(testFixtures(project(":core")))` dexes
+      `ServiceRuntimeContractTest`, whose backticked method names contain spaces, and D8 rejects
+      those before DEX 040. The names are camelCase now and all five instrumented tests pass on an
+      API 31 emulator. They are also the opposite of fold-into-device-checks material: each observes
+      something Robolectric shadows — media-session metadata and pause, session handoff, headphone
+      unplug, the foreground notification, and a real ExoPlayer streaming HTTP. `docs/dev/testing.md`
+      documents the files, the command, the CI matrix, the fixtures naming rule and what belongs there.
+- [ ] **`core/src/testFixtures/.../ServiceRuntimeContractTest`** — **checked: not every runtime opts
+      in.** `JellyfinRuntimeTest` and `SubsonicRuntimeTest` extend it (8 shared tests each); Plex,
+      Device/`Local` and Spotify do not, so the account-scoped contract (queue, history, resume,
+      sign-out, cache) is only pinned for two of five services. Opting Plex in is the obvious next
+      one; Spotify's runtime has a different credential model, so decide whether it fits or gets an
+      explicit note saying why not.
 
 ## Order of work
 

@@ -77,7 +77,7 @@ abstract class ServiceRuntimeContractTest {
     }
 
     @Test
-    fun `an empty credential store starts signed out with empty account state`() {
+    fun anEmptyCredentialStoreStartsSignedOutWithEmptyAccountState() {
         val runtime = runtime()
 
         assertFalse(runtime.signedIn.value)
@@ -90,14 +90,14 @@ abstract class ServiceRuntimeContractTest {
     }
 
     @Test
-    fun `a stored credential starts the runtime signed in`() {
+    fun aStoredCredentialStartsTheRuntimeSignedIn() {
         val store = MemoryStore().apply { write(storedCredential()) }
 
         assertTrue(runtime(store).signedIn.value)
     }
 
     @Test
-    fun `settings changes apply immediately`() {
+    fun settingsChangesApplyImmediately() {
         val runtime = runtime()
         runtime.setAutoplay(false)
         runtime.setAudioQuality(AudioQuality.Normal)
@@ -116,7 +116,7 @@ abstract class ServiceRuntimeContractTest {
     }
 
     @Test
-    fun `the queue survives a new runtime for the same account`() {
+    fun theQueueSurvivesANewRuntimeForTheSameAccount() {
         runtime().queue.playItem(track("one"))
 
         val second = runtime()
@@ -126,16 +126,18 @@ abstract class ServiceRuntimeContractTest {
     }
 
     @Test
-    fun `history survives a new runtime for the same account`() {
+    fun historySurvivesANewRuntimeForTheSameAccount() {
         runtime().history.record(track("one"), playedAtMs = 1_000L)
 
         assertEquals(listOf("one"), runtime().history.items().map { it.id })
     }
 
-    // Test fixtures are dexed into the app's androidTest APK, and D8 refuses a member name that
-    // carries an apostrophe, so the backticked names here stay free of punctuation.
+    // Test fixtures are dexed into the app's androidTest APK. Before DEX version 040 (API 30) D8
+    // rejects a member name carrying a space, and an apostrophe anywhere, so every test name in
+    // this file is a plain camelCase identifier rather than the usual backticked sentence. The
+    // comment goes here because it is the one that used to carry punctuation.
     @Test
-    fun `the resume point is read from its own account file`() {
+    fun theResumePointIsReadFromItsOwnAccountFile() {
         FilePositionStore(stateFile("resume")).write(ResumePoint(MediaKey(service, MediaType.Track, "one"), 42_000L))
 
         val runtime = runtime()
@@ -145,7 +147,7 @@ abstract class ServiceRuntimeContractTest {
     }
 
     @Test
-    fun `signing out clears the session and the account state`() {
+    fun signingOutClearsTheSessionAndTheAccountState() {
         val store = MemoryStore().apply { write(storedCredential()) }
         val runtime = runtime(store)
         runtime.queue.playItem(track("one"))
@@ -161,7 +163,7 @@ abstract class ServiceRuntimeContractTest {
     }
 
     @Test
-    fun `clearing the audio cache removes cached artwork`() = runTest {
+    fun clearingTheAudioCacheRemovesCachedArtwork() = runTest {
         val artwork = File(context.cacheDir, "artwork").apply { mkdirs() }
         File(artwork, "cover").writeBytes(ByteArray(64))
 

@@ -12,6 +12,7 @@ cost and by what they need, so the default loop stays fast and hermetic.
 | `./gradlew testDebugUnitTest -PsidetrackScreenshots` | adds the Roborazzi baseline **verifications** | nothing |
 | `./gradlew testDebugUnitTest -PsidetrackScreenshotsRecord` | rewrites the baseline PNGs instead of verifying | nothing |
 | `./gradlew testDebugUnitTest -PsidetrackIntegration` | adds the live-server tests (`*IntegrationTest`) | reachable Navidrome/Jellyfin/Plex |
+| `./gradlew :app:connectedDebugAndroidTest` | the instrumented suites (`app/src/androidTest`) | a device or booted emulator |
 
 Screenshot tests verify by default. Recording is opt-in (`-PsidetrackScreenshotsRecord`): a suite
 that records on every run can never fail.
@@ -36,6 +37,34 @@ run by name: see [providers/jellyfin.md](providers/jellyfin.md) and
 
 Pure logic lives in `:core` and is tested there: no Compose rule, no Robolectric where avoidable,
 so those tests run in seconds instead of minutes.
+
+## Instrumented tests
+
+Three suites live in `app/src/androidTest` and run on a device or emulator, not on the JVM:
+
+| File | What only it can see |
+|---|---|
+| `Media3PlaybackInstrumentedTest` | a real ExoPlayer streams HTTP through the shared `PlaybackController` |
+| `SpotifyPlaybackInstrumentedTest` | the media session publishes metadata and pause, a second owner pauses Sidetrack, a headphone unplug pauses |
+| `SpotifyPlaybackServiceInstrumentedTest` | `PlaybackService` enters the foreground and posts a notification with its channel, transport actions and ongoing flag |
+
+Robolectric shadows the notification service, audio focus, the media session and
+`ACTION_AUDIO_BECOMING_NOISY`, so none of these can be a unit test. They are not optional either:
+the notification path went unnoticed and red until the 0.4.0 release review, which is why the
+suite now runs in CI rather than on request.
+
+```bash
+./gradlew :app:connectedDebugAndroidTest          # needs a device or a booted emulator
+```
+
+The `instrumented-tests` job runs exactly that on API 31 (the `minSdk` installs run on) and API 36
+(the target) and fails the build on a red test. Use the emulator target when touching the session,
+the notification or the media3 sink: `./gradlew testDebugUnitTest` cannot fail on those regressions.
+
+`androidTestImplementation(testFixtures(project(":core")))` puts `:core`'s fixtures in the
+instrumented APK, so they are dexed: their test names must be plain camelCase identifiers, because
+D8 before DEX 040 rejects spaces and always rejects apostrophes. A backticked fixture test name does
+not fail in the unit suite; it fails later, while packaging the androidTest APK.
 
 ## Coverage
 
@@ -103,5 +132,10 @@ focus commands and `A2DP` device log, which survive longer than logcat here.
 - A test that needs a live server must be named `*IntegrationTest` and guard itself with
   `Assume`.
 - A test that captures pixels must be named `*ScreenshotTest`, so it lands in the opt-in suite.
+- A test that needs the notification service, the media session, audio focus or a real decoder goes
+  in `app/src/androidTest`: Robolectric shadows all four, and a unit test there would pass while the
+  device path stayed broken.
+- A test in `:core`'s `src/testFixtures` is dexed into the instrumented APK, so its name is a plain
+  identifier (`settingsChangesApplyImmediately`), never a backticked sentence.
 - Prefer a provider module test over an `:app` test for provider-owned behaviour; `:app` should
   only cover its own glue.
