@@ -38,6 +38,9 @@ import io.github.manuelrtsch.sidetrack.ui.rememberQueueReorderState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 
+/** The row a list mode hands the cursor to when it closes, and the slot that row now stands in. */
+private data class CursorHome(val key: Any, val index: Int)
+
 @Composable
 fun QueueScreen(
     playback: PlaybackUiState,
@@ -66,6 +69,8 @@ fun QueueScreen(
     // What the keypad lift started against. If it no longer holds, the slot it names has another
     // row in it, so the mode abandons instead of moving a stranger (see [ReorderLift]).
     var lift by remember { mutableStateOf<ReorderLift?>(null) }
+    // Where the cursor goes when the mode closes: the row it placed, or the row it put back.
+    var cursorHome by remember { mutableStateOf<CursorHome?>(null) }
     // Above the scaffold because its key handler needs them, and the rows share the same list state.
     val listState = rememberLazyListState()
     val rowActions = rememberRowActionBarState()
@@ -143,34 +148,47 @@ fun QueueScreen(
         val open = swipes.openKey
         if (open != null && upcomingKeys.none { it == open }) swipes.closeAll()
     }
-    // Leaving the mode takes the cursor off the lifted row: a mode that ends leaves nothing
-    // focused, and the list must not pick a neighbour for the user. Nothing about the order changes
-    // here; each way out decides that for itself.
-    val leaveReorderMode: () -> Unit = {
+    // Leaving the mode hands the cursor to the row it was about, at the slot that row now stands
+    // in. A mode that had no row to name leaves nothing focused: the list must not pick a neighbour
+    // for the user. Nothing about the order changes here; each way out decides that for itself.
+    val leaveReorderMode: (CursorHome?) -> Unit = { home ->
         reorder.end()
         reorderMode = false
         lift = null
         gutters.focusedKey = null
-        clearFocusPending = true
+        cursorHome = home
+        if (home == null) clearFocusPending = true
     }
     val finishReorder: () -> Unit = {
         if (reorderMode) {
             // Only a real move makes the hand-picked order authoritative. Pressing Done without
             // moving must not silently turn shuffle off.
             val moved = reorder.hasMoved
-            leaveReorderMode()
+            val key = reorder.liftedKey()
+            val placed = reorder.from
+            leaveReorderMode(if (key != null && placed != null) CursorHome(key, placed) else null)
             if (moved) onCommitReorder()
         }
     }
     val cancelReorder: () -> Unit = {
         if (reorderMode) {
             val moved = reorder.hasMoved
+            val key = reorder.liftedKey()
             val origin = reorder.origin
             val current = reorder.from
             val sameQueue = liftIsIntact()
-            leaveReorderMode()
+            val restores = moved && sameQueue && current != null && origin >= 0 && current != origin
+            // Cancelling puts the row back where it was picked up, so that is where the cursor
+            // goes; when the queue changed underneath the lift there is no origin left to point at.
+            leaveReorderMode(
+                if (key == null) {
+                    null
+                } else {
+                    CursorHome(key, if (restores) origin else current ?: origin)
+                }
+            )
             if (moved) {
-                if (sameQueue && current != null && origin >= 0 && current != origin) {
+                if (restores) {
                     moveUpcoming(current, origin)
                 } else {
                     // The queue changed underneath the lift; the old origin no longer exists.
@@ -198,6 +216,21 @@ fun QueueScreen(
         // asked once the frame that moved it has been applied.
         withFrameNanos { }
         if (gutters.focusedKey != liftedKey) rowActions.rows.request(liftedKey)
+    }
+    // A row the list has not composed has no requester to ask, and a long move can leave the row
+    // that was placed pages away from the viewport, so it is scrolled in before the cursor is asked
+    // for it. The row above is the target, as in the mode itself: Sidekit parks a focused row one
+    // place down, and scrolling to that neighbour keeps the cursor from moving the list again.
+    LaunchedEffect(cursorHome) {
+        val home = cursorHome ?: return@LaunchedEffect
+        cursorHome = null
+        val composed = listState.layoutInfo.visibleItemsInfo.any { it.key == home.key }
+        if (!composed) {
+            val last = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
+            listState.scrollToItem((firstQueueItem + home.index - 1).coerceIn(0, last))
+            withFrameNanos { }
+        }
+        rowActions.rows.request(home.key)
     }
     val back = remember { sidetrackBack("Back", onBack).first() }
     // Removing offers Undo in the bar but drops the focus: the list must not choose a neighbour for

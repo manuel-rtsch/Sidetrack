@@ -89,6 +89,34 @@ class QueueReorderFocusTest {
     }
 
     @Test
+    fun placingTheRowLeavesTheCursorOnIt() {
+        queue()
+        val title = startMovingTheFirstUpcomingRow()
+        compose.onNodeWithText(title).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Done").performClick()
+        compose.waitForIdle()
+
+        assertEquals("the step moved the row one place down", listOf(0 to 1), moves)
+        compose.onNodeWithText(title).assertIsFocused()
+    }
+
+    @Test
+    fun cancellingPutsTheRowBackAndTheCursorWithIt() {
+        queue()
+        val title = startMovingTheFirstUpcomingRow()
+        compose.onNodeWithText(title).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Cancel").performClick()
+        compose.waitForIdle()
+
+        assertEquals("the cancel moved the row back where it was picked up", listOf(0 to 1, 1 to 0), moves)
+        compose.onNodeWithText(title).assertIsFocused()
+    }
+
+    @Test
     fun aStepKeepsTheCursorOnTheRowBeingMoved() {
         queue()
         val title = startMovingTheFirstUpcomingRow()
