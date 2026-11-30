@@ -172,6 +172,29 @@ class SpotifyWebApiHttpTest {
         )
     }
 
+    @Test fun `a self-owned playlist without a cover uses its first track's art`() = runTest {
+        server.respond(
+            """{"id":"pl1","name":"Late Night","owner":{"id":"u1","display_name":"Manuel"},
+                "images":[],"tracks":{"total":1}}""",
+            """{"items":[{"track":$TRACK}]}"""
+        )
+
+        val collection = api().collection(CollectionType.Playlist, "pl1")!!
+
+        // Spotify leaves a self-owned playlist's cover empty and draws a mosaic of its first tracks,
+        // so the page's single image is the first track's album cover, as on the playlist's row.
+        assertEquals("http://img/t.jpg", collection.artUrl)
+    }
+
+    @Test fun `a playlist without tracks keeps the placeholder`() = runTest {
+        server.respond(
+            """{"id":"pl1","name":"Late Night","images":[],"tracks":{"total":0}}""",
+            """{"items":[]}"""
+        )
+
+        assertNull(api().collection(CollectionType.Playlist, "pl1")!!.artUrl)
+    }
+
     @Test fun `a show collection pages episodes and keeps show notes`() = runTest {
         server.respond(
             """{"id":"sh1","name":"Deep Field","publisher":"Aurora",

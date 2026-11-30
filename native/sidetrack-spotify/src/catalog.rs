@@ -403,6 +403,16 @@ fn playlist_art(playlist: &Playlist) -> Option<String> {
         .map(|size| size.url.clone())
 }
 
+/// The playlist's own cover, or the album cover of its first track.
+///
+/// Spotify leaves a self-owned playlist's cover empty and draws it as a mosaic of its first
+/// tracks everywhere else, so the single-image fallback is that first track. The rootlist rows
+/// already resolve it this way; without the same rule the playlist's own page fell back to the
+/// generic placeholder while its row showed art.
+fn playlist_cover(art_url: Option<String>, tracks: &[TrackJson]) -> Option<String> {
+    art_url.or_else(|| tracks.iter().find_map(|track| track.art_url.clone()))
+}
+
 fn playlist_json(playlist: &Playlist, tracks: Vec<TrackJson>, current_user: &str) -> PlaylistJson {
     let (owner, owner_id) = playlist_owner(playlist);
     let actions = playlist_edit(playlist.capabilities.can_edit_items, owner == current_user);
@@ -2213,6 +2223,7 @@ pub async fn collection(
             let uris: Vec<SpotifyUri> = all_uris.into_iter().skip(offset).take(limit).collect();
             let tracks = fetch_tracks(session, token, &uris, uris.len()).await;
             let playlist_json = playlist_json(&playlist, tracks, &session.username());
+            let art_url = playlist_cover(playlist_json.art_url.clone(), &playlist_json.tracks);
             let subtitle = format!(
                 "{} · {} tracks",
                 playlist_json.owner, playlist_json.track_count
@@ -2231,7 +2242,7 @@ pub async fn collection(
                 // A playlist owner is not an artist; the owner belongs in the subtitle, not
                 // behind an Artist tile that cannot resolve.
                 artist_id: None,
-                art_url: playlist_json.art_url.clone(),
+                art_url,
                 total_items: total as i32,
                 has_more: offset + playlist_json.tracks.len() < total,
                 actions: Some(playlist_json.actions),
@@ -2468,10 +2479,10 @@ pub async fn top_tracks(
 mod tests {
     use super::{
         audio_target, collection_item_bytes, describe_restrictions, library_page, owner_display,
-        parse_collection_page, percent_decode, playlist_add_changes, playlist_id_of,
-        playlist_item_indices, playlist_remove_changes, put_string, put_varint, radio_playlist_uri,
-        radio_track_uris, rootlist_folder_name, sort_newest_first, wants_scope, AudioTarget,
-        CollectionItem,
+        parse_collection_page, percent_decode, playlist_add_changes, playlist_cover,
+        playlist_id_of, playlist_item_indices, playlist_remove_changes, put_string, put_varint,
+        radio_playlist_uri, radio_track_uris, rootlist_folder_name, sort_newest_first, wants_scope,
+        AudioTarget, CollectionItem, TrackJson,
     };
     use librespot_core::SpotifyUri;
     use librespot_metadata::restriction::{
@@ -2727,6 +2738,36 @@ mod tests {
         assert_eq!(owner_display("alice", "alice"), "You");
         assert_eq!(owner_display("bob", "alice"), "bob");
         assert_eq!(owner_display("", "alice"), "Spotify");
+    }
+
+    #[test]
+    fn a_playlist_without_a_cover_falls_back_to_its_first_track() {
+        let track = |art_url: Option<&str>| TrackJson {
+            id: "t1".into(),
+            title: "Track".into(),
+            artist: "Artist".into(),
+            artist_id: "a1".into(),
+            album_id: "al1".into(),
+            art_res: 0,
+            duration_ms: 0,
+            explicit: false,
+            playable: true,
+            uri: "spotify:track:t1".into(),
+            art_url: art_url.map(str::to_string),
+        };
+
+        // The playlist's own cover wins when it has one.
+        assert_eq!(
+            playlist_cover(Some("own".into()), &[track(Some("album"))]),
+            Some("own".into())
+        );
+        // A self-owned playlist has none, so its first track's album cover stands in.
+        assert_eq!(
+            playlist_cover(None, &[track(None), track(Some("album"))]),
+            Some("album".into())
+        );
+        // An empty playlist has nothing to fall back to and keeps the placeholder.
+        assert_eq!(playlist_cover(None, &[]), None);
     }
 
     #[test]

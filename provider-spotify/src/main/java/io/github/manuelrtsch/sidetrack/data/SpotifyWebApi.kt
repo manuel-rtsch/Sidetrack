@@ -214,7 +214,11 @@ class SpotifyWebApi(
             artRes = 0,
             items = tracks,
             artistId = playlist.ownerId.mediaIdOrNull(),
-            artUrl = playlist.artUrl,
+            // A self-owned playlist has no cover of its own: Spotify draws it as a mosaic of its
+            // first tracks, so its first track's album cover is the single-image fallback. The
+            // playlist row already resolves art this way; without it this page showed the generic
+            // placeholder while the row it was opened from showed a cover.
+            artUrl = playlist.artUrl ?: tracks.firstNotNullOfOrNull { it.artUrl },
             totalItems = playlist.trackCount,
             hasMore = offset + tracks.size < playlist.trackCount,
             service = ServiceId.Spotify

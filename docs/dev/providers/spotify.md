@@ -34,6 +34,10 @@ reads when the access point is unreachable. The capability matrix is in
 - The artist page's top tracks are the service's fixed shortlist, with no cursor on the endpoint.
   `ArtistSongPager` walks the artist's albums in service order, 20 rows at a time, and drops
   repeated track ids to build the **All songs** page.
+- **A playlist borrows its first track's cover.** Spotify leaves a self-owned playlist's cover
+  empty and draws it as a mosaic of its first tracks. The rootlist rows and the playlist page both
+  take the first track's album cover as the single-image fallback — in the native bridge and in
+  the Web API — so an opened playlist cannot fall back to the placeholder while its row has art.
 - **`ResilientSpotifyCatalog` keeps browsing alive** when librespot cannot reach `ap-*.spotify.com:4070`
   while ordinary HTTPS still works. Reads switch to the read-only `SpotifyWebApi`
   (`https://api.spotify.com/v1`) and stay there for the process; one read every 60 seconds takes
