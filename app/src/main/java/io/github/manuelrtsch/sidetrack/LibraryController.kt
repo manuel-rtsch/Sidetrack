@@ -6,6 +6,7 @@ import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /**
@@ -567,95 +568,108 @@ internal class LibraryController(
                 }
             )
         }
-        tasks.start(TaskKey.Library(filter)) {
-            try {
-                val page = catalog.library(filter.section(), 0, CATALOG_PAGE_SIZE)
-                store.update {
-                    it.withLibrarySaved(filter, page.items, mediaKeys).copy(
-                        // Stored under its own category even when the user has moved on: that is
-                        // the point of the cache, and it makes a fast round trip free.
-                        libraryPages = it.libraryPages + (filter to LibraryPage(page.items, page.hasMore, now()))
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                SidetrackDebug.log("viewModel.loadLibrary filter=$filter failed", e)
-                val message = catalogNotice(e)
-                store.update {
-                    val cached = it.libraryPages[filter]?.items?.isNotEmpty() == true
-                    // A list the user can still read beats an error page: the failure becomes a
-                    // notice and the rows stay where they are.
-                    val next = it.copy(
-                        libraryPages = if (cached) {
-                            it.libraryPages
-                        } else {
-                            it.libraryPages + (filter to LibraryPage(fetchedAt = now(), error = message))
-                        }
-                    )
-                    if (cached) next.say(message) else next
-                }
+        tasks.start(TaskKey.Library(filter)) { fetchPage(filter) }
+    }
+
+    /**
+     * Fetches and stores one category's first page.
+     *
+     * Asked for one row beyond the page so an exactly-full first page still reports “no more”
+     * when the catalog has no total, while only the page itself is kept. The result is written as
+     * both a page and a section preview: the warm-up and an opened category share one request.
+     */
+    private suspend fun fetchPage(filter: LibraryFilter) {
+        try {
+            val page = catalog.library(filter.section(), 0, CATALOG_PAGE_SIZE + 1)
+            val items = page.items.take(CATALOG_PAGE_SIZE)
+            // Prefer the category total over the delivered rows: a catalog may drop an entry whose
+            // metadata failed to load, and an item-based check would then hide the next page.
+            val count = page.total ?: page.items.size
+            val hasMore = page.hasMore || count > CATALOG_PAGE_SIZE
+            store.update {
+                it.withLibrarySaved(filter, items, mediaKeys).copy(
+                    // Stored under its own category even when the user has moved on: that is the
+                    // point of the cache, and it makes a fast round trip free.
+                    libraryPages = it.libraryPages + (filter to LibraryPage(items, hasMore, now())),
+                    librarySections = it.librarySections + (filter to items),
+                    librarySectionHasMore = if (hasMore) {
+                        it.librarySectionHasMore + filter
+                    } else {
+                        it.librarySectionHasMore - filter
+                    }
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            SidetrackDebug.log("viewModel.loadLibrary filter=$filter failed", e)
+            val message = catalogNotice(e)
+            store.update {
+                val cached = it.libraryPages[filter]?.items?.isNotEmpty() == true
+                // A list the user can still read beats an error page: the failure becomes a
+                // notice and the rows stay where they are.
+                val next = it.copy(
+                    libraryPages = if (cached) {
+                        it.libraryPages
+                    } else {
+                        it.libraryPages + (filter to LibraryPage(fetchedAt = now(), error = message))
+                    }
+                )
+                if (cached) next.say(message) else next
             }
         }
     }
 
     /**
-     * Loads a short preview of every library category after sign-in. The categories are
-     * requested one after another so the native collection cache is filled once for the shared
-     * sets instead of racing several identical full reads. The previews also seed saved-state
-     * hints and let an offline app know what the account holds.
+     * Brings one category's preview into the cache, or waits for the fetch that is already doing
+     * it. Waiting on the shared [TaskKey.Library] is what keeps an opened Library from launching a
+     * second first-page request while the warm-up is still on that category.
+     */
+    private suspend fun warm(filter: LibraryFilter) {
+        val cached = store.value.libraryPages[filter]
+        // Any settled page is already a preview; replacing it would collapse a list the user has
+        // paged into, and `ensure` owns refresh once the category is open.
+        if (cached != null && cached.error == null) {
+            store.update {
+                it.copy(
+                    librarySections = it.librarySections + (filter to cached.items.take(LIBRARY_SECTION_SIZE)),
+                    librarySectionHasMore = if (cached.hasMore) {
+                        it.librarySectionHasMore + filter
+                    } else {
+                        it.librarySectionHasMore - filter
+                    }
+                )
+            }
+            return
+        }
+        val started = tasks.start(TaskKey.Library(filter)) { fetchPage(filter) }
+        // Null means an opened category already owns the key; either way its page is what the
+        // preview needs, so wait for that same job instead of starting another request.
+        (started ?: tasks.job(TaskKey.Library(filter)))?.join()
+    }
+
+    /**
+     * Warms every library category after sign-in, publishing each one as it arrives. The open
+     * category goes first so leaving Home for the Library lands on the page the user is waiting
+     * for, not at the end of a five-category queue.
      *
-     * It is a cache warmer, not a page: a failure has nothing of its own to show, so it reports
-     * through the notice the Library would use and leaves the category to its own first-page load.
+     * It is a cache warmer, not a page: a preview failure is stored on its category (where the
+     * next open retries it) and reported once through the notice the Library would use.
      */
     fun loadSections() {
         if (!store.value.signedIn) return
         librarySectionsJob?.cancel()
         librarySectionsJob = scope.launch {
-            try {
-                val sections = LinkedHashMap<LibraryFilter, List<Any>>()
-                val hasMore = mutableSetOf<LibraryFilter>()
-                var notice: String? = null
-                for (filter in supportedFilters()) {
-                    try {
-                        val page = catalog.library(filter.section(), 0, LIBRARY_SECTION_SIZE + 1)
-                        sections[filter] = page.items.take(LIBRARY_SECTION_SIZE)
-                        // Prefer the category total over the delivered rows: a catalog may drop an
-                        // entry whose metadata failed to load, and an item-based check would then
-                        // hide "See more" for a category that still has more rows.
-                        val count = page.total ?: page.items.size
-                        if (page.hasMore || count > LIBRARY_SECTION_SIZE) hasMore += filter
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        // One failing category should not hide the rest of the library.
-                        if (notice == null) notice = catalogNotice(e)
-                    }
-                }
-                store.update { current ->
-                    var next = current.copy(
-                        librarySections = sections,
-                        librarySectionHasMore = hasMore
-                    )
-                    for ((filter, items) in sections) {
-                        next = next.withSectionSaved(filter, items, mediaKeys)
-                    }
-                    // A preview is a category's first page, so seeding the cache with it lets the
-                    // Library open straight onto rows after sign-in. A category the user has
-                    // already paged into keeps what it has: the preview is shorter.
-                    for ((filter, items) in sections) {
-                        if (next.libraryPages[filter]?.isEmpty != false) {
-                            val page = LibraryPage(items, hasMore = filter in hasMore, fetchedAt = now())
-                            next = next.copy(libraryPages = next.libraryPages + (filter to page))
-                        }
-                    }
-                    if (notice != null) next = next.say(notice)
-                    next
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                store.update { it.say(catalogNotice(e)) }
+            val current = store.value.filter
+            val order = (listOf(current) + supportedFilters()).distinct()
+            for (filter in order) {
+                ensureActive()
+                warm(filter)
+            }
+            // A failed preview has no screen of its own; report one through the same notice the
+            // Library uses, now that every category has had its turn.
+            store.value.libraryPages.values.firstNotNullOfOrNull { it.error }?.let { message ->
+                store.update { it.say(message) }
             }
         }
     }

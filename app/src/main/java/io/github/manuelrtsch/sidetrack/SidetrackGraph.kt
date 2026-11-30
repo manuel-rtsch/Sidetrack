@@ -36,10 +36,12 @@ fun NavGraphBuilder.sidetrackGraph(
     nav: NavHostController,
     startDestination: String = HOME,
     hostBacked: Boolean = false,
-    onKeypadBackOverride: ((() -> Boolean)?) -> Unit = {}
+    onKeypadBackOverride: ((() -> Boolean)?) -> Unit = {},
+    holdHomeForStartup: () -> Boolean = { false },
+    onHomeArrived: () -> Unit = {}
 ) {
     navigation(startDestination = startDestination, route = ROOT) {
-        libraryGraph(nav)
+        libraryGraph(nav, holdHomeForStartup, onHomeArrived)
         playbackGraph(nav, onKeypadBackOverride)
         settingsGraph(nav, hostBacked, onKeypadBackOverride)
     }

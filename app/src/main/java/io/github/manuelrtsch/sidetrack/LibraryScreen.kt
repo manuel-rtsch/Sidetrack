@@ -64,7 +64,9 @@ fun LibraryScreen(
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
     onSaveTo: ((Track) -> Unit)? = null,
-    onUndoQueueReplace: () -> Unit = {}
+    onUndoQueueReplace: () -> Unit = {},
+    /** Warms a focused row's detail page; see [prefetchOnFocus]. */
+    onPrefetch: (LibraryEntry) -> Unit = {}
 ) {
     val rows = rememberTrackRows(
         saved,
@@ -195,6 +197,13 @@ fun LibraryScreen(
                 ) { index, item ->
                     var modifier: Modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
                     if (index == 0) modifier = modifier.then(firstRowModifier)
+                    val entry = item as? LibraryEntry
+                    modifier = modifier.prefetchOnFocus(
+                        key = rowKeys[index],
+                        enabled = entry is Album || entry is Playlist || entry is Show
+                    ) {
+                        if (entry != null) onPrefetch(entry)
+                    }
                     MediaListRow(
                         key = rowKeys[index],
                         item = item,

@@ -31,6 +31,9 @@ internal class TaskRegistry(
 
     fun isRunning(key: TaskKey): Boolean = jobs[key]?.isActive == true
 
+    /** The job currently running under [key], for a caller that has to wait for it. */
+    fun job(key: TaskKey): Job? = jobs[key]?.takeIf { it.isActive }
+
     /** Starts [block] unless [key] is already running. */
     fun start(key: TaskKey, block: suspend () -> Unit): Job? {
         if (isRunning(key)) return null

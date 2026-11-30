@@ -486,6 +486,19 @@ class SidetrackViewModel(
 
     fun openCollection(key: MediaKey) = library.openCollection(key)
 
+    /**
+     * Warms a row's detail page while it merely holds focus, so opening it is cache-only. Only
+     * collections are prefetched: `ensureArtist` still fans out into three serial calls (and the
+     * Subsonic adapter turns those into one request per album), so firing it while the user browses
+     * a list of artists would cost more than the tap it saves.
+     */
+    fun prefetch(entry: LibraryEntry) {
+        when (entry) {
+            is Album, is Playlist, is Show -> library.ensureCollection(entry.key)
+            else -> Unit
+        }
+    }
+
     fun retryCollection(type: CollectionType, id: String) = library.retryCollection(type, id)
 
     fun retryCollection(key: MediaKey) = library.retryCollection(key)

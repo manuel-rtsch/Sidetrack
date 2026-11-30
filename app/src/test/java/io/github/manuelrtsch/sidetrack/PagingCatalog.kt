@@ -12,7 +12,7 @@ import io.github.manuelrtsch.sidetrack.data.SpotifyCatalog
  * a paging footer's failure is produced. [endCollections] makes a collection's second page simply
  * not exist, the one case where a list really does end.
  */
-internal class PagingCatalog : SpotifyCatalog by MockSpotifyDataSource {
+internal open class PagingCatalog : SpotifyCatalog by MockSpotifyDataSource {
     val libraryOffsets = mutableListOf<Int>()
     val collectionOffsets = mutableListOf<Int>()
     val albumOffsets = mutableListOf<Int>()

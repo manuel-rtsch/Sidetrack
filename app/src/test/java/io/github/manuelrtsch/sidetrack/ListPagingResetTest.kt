@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.manuelrtsch.sidetrack.data.SpotifyCatalog
 import io.github.manuelrtsch.sidetrack.data.SpotifyMediaCatalog
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -11,10 +12,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -146,6 +149,57 @@ class ListPagingResetTest {
         assertEquals(listOf(0, SEARCH_PAGE_SIZE), catalog.searchOffsets)
     }
 
+    @Test fun `the library warm-up shares one request with an opened category`() = runTest(dispatcher) {
+        val likedGate = CompletableDeferred<Unit>()
+        val playlistsGate = CompletableDeferred<Unit>()
+        val catalog = GatedLibraryCatalog(
+            mapOf(
+                LibraryFilter.LikedSongs to likedGate,
+                LibraryFilter.Playlists to playlistsGate
+            )
+        )
+        val vm = viewModel(catalog)
+
+        // The category opens before the warm-up gets to it, and is still in flight. Asking again
+        // must join that request, not launch a second first page for the same category.
+        vm.openLibrary()
+        runCurrent()
+        vm.openLibrary()
+        runCurrent()
+        assertEquals(1, catalog.calls.count { it == (LibraryFilter.LikedSongs to 0) })
+
+        likedGate.complete(Unit)
+        runCurrent()
+
+        // Each category is published as it arrives, not in one write at the end of the sweep.
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.libraryItems.size)
+        assertNull(vm.state.value.libraryPages[LibraryFilter.Playlists])
+
+        playlistsGate.complete(Unit)
+        advanceUntilIdle()
+
+        for (filter in vm.supportedFilters) {
+            assertEquals("first page for $filter", 1, catalog.calls.count { it == (filter to 0) })
+        }
+    }
+
+    @Test fun `a prefetched collection opens from cache`() = runTest(dispatcher) {
+        val catalog = PagingCatalog()
+        val vm = viewModel(catalog)
+        val album = Album("prefetched", "Album", "Ada", PagingCatalog.ARTIST_ID, 2024, 0, emptyList())
+
+        vm.prefetch(album)
+        advanceUntilIdle()
+        assertEquals(listOf(0), catalog.collectionOffsets)
+
+        vm.openCollection(album.key)
+        advanceUntilIdle()
+
+        // The row's focus had already paid for the page; opening it adds no request.
+        assertEquals(listOf(0), catalog.collectionOffsets)
+        assertEquals(CATALOG_PAGE_SIZE, vm.collection(album.key)!!.items.size)
+    }
+
     private fun viewModel(catalog: SpotifyCatalog): SidetrackViewModel = SidetrackViewModel(
         SpotifyMediaCatalog(catalog),
         // The runtime only carries the signed-in flag the library and search entries check; the
@@ -153,4 +207,17 @@ class ListPagingResetTest {
         session = RecordingServiceRuntime(signedInFlow = MutableStateFlow(true)),
         simulatePlayback = false
     ).also { viewModels += it }
+}
+
+/** [PagingCatalog] with a per-category first-page gate and the filters it was actually asked for. */
+private class GatedLibraryCatalog(
+    private val gates: Map<LibraryFilter, CompletableDeferred<Unit>>
+) : PagingCatalog() {
+    val calls = mutableListOf<Pair<LibraryFilter, Int>>()
+
+    override suspend fun library(filter: LibraryFilter, offset: Int, limit: Int): Page<LibraryEntry> {
+        calls += filter to offset
+        gates[filter]?.takeIf { offset == 0 }?.await()
+        return super.library(filter, offset, limit)
+    }
 }

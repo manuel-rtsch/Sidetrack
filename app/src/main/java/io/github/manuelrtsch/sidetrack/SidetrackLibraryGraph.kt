@@ -10,7 +10,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import kotlinx.coroutines.launch
 
-internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
+internal fun NavGraphBuilder.libraryGraph(
+    nav: NavHostController,
+    holdHomeForStartup: () -> Boolean = { false },
+    onHomeArrived: () -> Unit = {}
+) {
     composable(HOME) { entry ->
         val vm = entry.sidetrackViewModel(nav)
         val playback by vm.playbackState.collectAsStateWithLifecycle()
@@ -19,23 +23,25 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
         LaunchedEffect(account.signedIn) {
             if (!account.signedIn) nav.navigate(SIGN_IN) { launchSingleTop = true }
         }
-        SidetrackHomeScreen(
-            playback,
-            chrome,
-            vm.sleepTimer,
-            onNowPlaying = { nav.openNowPlaying(vm) },
-            onLibrary = { nav.navigate(LIBRARY) },
-            onSearch = { nav.navigate(SEARCH) },
-            onSettings = { nav.navigate(SETTINGS) },
-            onPlay = { item -> nav.openTrack(vm, item) { vm.playNow(item) } },
-            onOpenQueue = { nav.navigate(QUEUE) },
-            onAddToQueue = vm::addToQueue,
-            onRemoveHistory = vm::removeHistory,
-            onHistory = { nav.navigate(HISTORY) },
-            onDismissNotice = vm::dismissNotice,
-            onUndoQueueReplace = vm::undoQueueReplace,
-            onDismissNowPlaying = vm::dismissNowPlayingNotice
-        )
+        HomeArrival(holdHomeForStartup(), onHomeArrived) {
+            SidetrackHomeScreen(
+                playback,
+                chrome,
+                vm.sleepTimer,
+                onNowPlaying = { nav.openNowPlaying(vm) },
+                onLibrary = { nav.navigate(LIBRARY) },
+                onSearch = { nav.navigate(SEARCH) },
+                onSettings = { nav.navigate(SETTINGS) },
+                onPlay = { item -> nav.openTrack(vm, item) { vm.playNow(item) } },
+                onOpenQueue = { nav.navigate(QUEUE) },
+                onAddToQueue = vm::addToQueue,
+                onRemoveHistory = vm::removeHistory,
+                onHistory = { nav.navigate(HISTORY) },
+                onDismissNotice = vm::dismissNotice,
+                onUndoQueueReplace = vm::undoQueueReplace,
+                onDismissNowPlaying = vm::dismissNowPlayingNotice
+            )
+        }
     }
     composable(HISTORY) { entry ->
         val vm = entry.sidetrackViewModel(nav)
@@ -95,7 +101,8 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit)
+            onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
+            onPrefetch = vm::prefetch
         )
     }
     composable(CREATE_PLAYLIST) { entry ->
@@ -519,7 +526,8 @@ internal fun NavGraphBuilder.libraryGraph(nav: NavHostController) {
             onQueueAlbum = { vm.queueAlbum(it) },
             onQueuePlaylist = { vm.queuePlaylist(it) },
             onAddLatestShowToQueue = { vm.queueLatestEpisode(it) },
-            playback = playback
+            playback = playback,
+            onPrefetch = vm::prefetch
         )
     }
     composable(SEARCH_SCOPES) { entry ->

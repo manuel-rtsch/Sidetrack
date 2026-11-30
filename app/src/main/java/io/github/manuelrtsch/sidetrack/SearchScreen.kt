@@ -432,7 +432,9 @@ fun SearchResultsScreen(
     onAddLatestShowToQueue: (Show) -> Unit = {},
     onUndoQueueReplace: () -> Unit = {},
     /** What the result rows say about playback; see [SearchScreen]. */
-    playback: PlaybackUiState = PlaybackUiState()
+    playback: PlaybackUiState = PlaybackUiState(),
+    /** Warms a focused row's detail page; see [prefetchOnFocus]. */
+    onPrefetch: (LibraryEntry) -> Unit = {}
 ) {
     val results = search.searchResults
     val rows = rememberTrackRows(
@@ -576,10 +578,17 @@ fun SearchResultsScreen(
                     }
                     val modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
                         .then(if (index == 0) viewport.firstRowModifier else Modifier)
+                    val entry = item as? LibraryEntry
+                    val rowModifier = modifier.prefetchOnFocus(
+                        key = rowKeys[index],
+                        enabled = entry is Album || entry is Playlist || entry is Show
+                    ) {
+                        if (entry != null) onPrefetch(entry)
+                    }
                     MediaListRow(
                         key = rowKeys[index],
                         item = item,
-                        modifier = modifier,
+                        modifier = rowModifier,
                         bodyModifier = holdSwitch,
                         rows = rows,
                         gutters = searchGutters,

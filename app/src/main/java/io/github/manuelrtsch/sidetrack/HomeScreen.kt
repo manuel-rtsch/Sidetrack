@@ -1,13 +1,23 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.SideAction
@@ -16,10 +26,67 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import hrln.interactive.sidekit.design.motion.BodyEntrance
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * Holds the first Home of a cold launch behind the vinyl until the page has arrived.
+ *
+ * Sidekit's screens rise in over [BodyEntrance.DURATION_MS], each row lagging the one above it.
+ * The home page draws its section label outside that stagger, so on a slow first start the label
+ * is the only thing on screen while the tiles and rows climb in behind it: a page that looks half
+ * built rather than loading. The cover lies over the page while the entrance plays underneath and
+ * leaves in one frame, so the user only ever sees the finished page. Later visits compose with
+ * [hold] false and keep the normal, quick arrival.
+ *
+ * [onArrived] releases the launch-time hold; it also runs if the screen is left mid-entrance, so
+ * the hold can never outlive the visit that armed it.
+ */
+@Composable
+internal fun HomeArrival(
+    hold: Boolean,
+    onArrived: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    var covered by remember { mutableStateOf(hold) }
+    if (covered) {
+        LaunchedEffect(Unit) {
+            // Wait on the frame clock, not wall time: the entrance only advances when frames do,
+            // so a janky start must not uncover a page that is still climbing into place.
+            val began = withFrameNanos { it }
+            var now = began
+            while (now - began < BodyEntrance.DURATION_MS * 1_000_000L) now = withFrameNanos { it }
+            // The frame that reaches the duration also paints the entrance's final value.
+            withFrameNanos { }
+            covered = false
+            onArrived()
+        }
+        DisposableEffect(Unit) { onDispose { onArrived() } }
+    }
+    Box(Modifier.fillMaxSize()) {
+        content()
+        if (covered) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(SidekitTheme.colors.dark)
+                    // The page is live underneath, so swallow touches while it is hidden.
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) {
+                                awaitPointerEvent().changes.forEach { it.consume() }
+                            }
+                        }
+                    }
+            ) {
+                LoadingScreen(title = "Sidetrack", hint = null)
+            }
+        }
+    }
+}
 
 @Composable
 fun SidetrackHomeScreen(

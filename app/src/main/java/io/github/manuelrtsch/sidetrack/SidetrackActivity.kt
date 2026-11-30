@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
@@ -31,6 +32,10 @@ class SidetrackActivity : SidekitActivity() {
     private val homeRequests = mutableIntStateOf(0)
     private val searchRequests = mutableIntStateOf(0)
     private val playingNowRequests = mutableIntStateOf(0)
+
+    // A recreation (rotation, a return from recents) is not a cold start: the launch hold belongs
+    // to the first Home the process ever draws.
+    private var coldStart = false
 
     private var navController: NavHostController? = null
     private var keypadBackOverride: (() -> Boolean)? = null
@@ -104,6 +109,7 @@ class SidetrackActivity : SidekitActivity() {
         // org.slf4j classes, so the SDK's first log call dies with NoClassDefFoundError. This selects
         // the android.util.Log backend and must be set before the SDK logs.
         StartupTrace.mark("activity created")
+        coldStart = savedInstanceState == null
         System.setProperty("kotlin-logging-to-android-native", "true")
         if (savedInstanceState == null) SidetrackLinks.handle(intent)
         // Installed here, before any player can demand a notification, so core never has to name
@@ -185,6 +191,10 @@ class SidetrackActivity : SidekitActivity() {
             }
         }
         StartupTrace.once("start destination chosen")
+        // The first Home after a cold launch waits behind the vinyl until its entrance has played,
+        // so a slow start never shows the section label with empty space where the tiles belong.
+        // The flag is released by that first Home (see HomeArrival), not by any later visit.
+        val holdHome = remember(start) { mutableStateOf(start == SIDE_PLAY_START && coldStart) }
         SidetrackLinks.Follow(nav)
         val home = homeRequests.intValue
         LaunchedEffect(home) {
@@ -211,7 +221,9 @@ class SidetrackActivity : SidekitActivity() {
                     nav,
                     startDestination = start,
                     hostBacked = stores.isHostBacked,
-                    onKeypadBackOverride = ::setKeypadBackOverride
+                    onKeypadBackOverride = ::setKeypadBackOverride,
+                    holdHomeForStartup = { holdHome.value },
+                    onHomeArrived = { holdHome.value = false }
                 )
             }
         }
