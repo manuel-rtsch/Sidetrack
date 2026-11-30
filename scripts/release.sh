@@ -69,7 +69,7 @@ for abi in "${abis[@]}"; do
   scripts/verify-apk.sh "$out/Sidetrack-$version-$abi.apk" "$version" "$abi"
 done
 
-(cd "$out" && sha256sum "${abis[@]/#/Sidetrack-$version-}" > SHA256SUMS.txt)
+(cd "$out" && for abi in "${abis[@]}"; do sha256sum "Sidetrack-$version-$abi.apk"; done > SHA256SUMS.txt)
 
 printf '\nrelease: artefacts in %s\n' "$out"
 ls -l "$out"
