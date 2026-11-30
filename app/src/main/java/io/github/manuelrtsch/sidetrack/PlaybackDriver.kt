@@ -444,11 +444,11 @@ internal class PlaybackDriver(
     fun playItem(item: MediaItem, origin: MediaKey? = null) = play(listOf(item), 0, origin)
 
     /**
-     * The row tap: plays one item now and hands the tail back to the item that was playing, so
-     * hearing a track cannot cost the queue the user built with Queue. Every list row is this
-     * gesture — album, playlist, artist, radio, episode; the page's own Play tile is the anchor
-     * that takes the page instead ([play]), because a tap on a row asks for that item, not for the
-     * page's queue.
+     * The row tap: plays one item now and keeps the tail the user built with Queue. The item that
+     * was playing moves to history, because it did play, so Next carries on with what was lined up
+     * and Previous returns to it. Every list row is this gesture — album, playlist, artist, radio,
+     * episode; the page's own Play tile is the anchor that takes the page instead ([play]), because
+     * a tap on a row asks for that item, not for the page's queue.
      */
     fun playNow(item: MediaItem) {
         if (!readyToPlay(item)) return

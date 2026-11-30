@@ -90,14 +90,14 @@ class QueueRepositoryTest {
         assertEquals(listOf("a"), queue.snapshot.history.map { it.id })
     }
 
-    @Test fun `play now keeps the assembled tail and hands the interrupted item back`() {
+    @Test fun `play now keeps the assembled tail and sends the interrupted item to history`() {
         val queue = QueueRepository(Random(1))
         queue.play(tracks, 0)
         queue.playNow(track("z"))
 
         assertEquals("z", queue.snapshot.current?.id)
-        assertEquals(listOf("a", "b", "c", "d"), queue.snapshot.upcoming.map { it.id })
-        assertTrue(queue.snapshot.history.isEmpty())
+        assertEquals(listOf("b", "c", "d"), queue.snapshot.upcoming.map { it.id })
+        assertEquals(listOf("a"), queue.snapshot.history.map { it.id })
         assertEquals(listOf("z"), queue.snapshot.context.map { it.id })
     }
 
@@ -120,16 +120,16 @@ class QueueRepositoryTest {
         assertTrue(queue.snapshot.history.isEmpty())
     }
 
-    @Test fun `play first puts the current item back at the head of the tail`() {
+    @Test fun `play first puts the interrupted item at the head of history`() {
         val queue = QueueRepository(Random(1))
         queue.play(tracks, 1)
 
         queue.playNow(track("z"))
 
         assertEquals("z", queue.snapshot.current?.id)
-        assertEquals(listOf("b", "c", "d"), queue.snapshot.upcoming.map { it.id })
-        // Nothing was skipped by the tap, so the way back up the page is untouched.
-        assertEquals(listOf("a"), queue.snapshot.history.map { it.id })
+        assertEquals(listOf("c", "d"), queue.snapshot.upcoming.map { it.id })
+        // b did play, so it is what Previous returns to; the page's earlier row stays behind it.
+        assertEquals(listOf("b", "a"), queue.snapshot.history.map { it.id })
     }
 
     @Test fun `a row tap inside the page keeps the context so repeat still replays the album`() {
@@ -158,10 +158,11 @@ class QueueRepositoryTest {
         queue.playNow(tracks[2])
 
         assertEquals("c", queue.snapshot.current?.id)
-        assertEquals(listOf("a", "b", "d"), queue.snapshot.upcoming.map { it.id })
+        assertEquals(listOf("b", "d"), queue.snapshot.upcoming.map { it.id })
+        assertEquals(listOf("a"), queue.snapshot.history.map { it.id })
     }
 
-    @Test fun `play first grows the pre-shuffle backup so shuffle off keeps the head`() {
+    @Test fun `play first keeps the unshuffled backup so shuffle off restores the tail`() {
         val queue = QueueRepository(Random(1))
         queue.play(tracks, 0)
         queue.toggleShuffle()
@@ -170,8 +171,8 @@ class QueueRepositoryTest {
         queue.toggleShuffle()
 
         assertEquals("z", queue.snapshot.current?.id)
-        assertEquals(listOf("a"), queue.snapshot.upcoming.take(1).map { it.id })
-        assertEquals(listOf("a", "b", "c", "d"), queue.snapshot.upcoming.map { it.id })
+        assertEquals(listOf("b", "c", "d"), queue.snapshot.upcoming.map { it.id })
+        assertEquals(listOf("a"), queue.snapshot.history.map { it.id })
     }
 
     @Test fun `play first from an empty queue starts a queue of one`() {
@@ -542,7 +543,7 @@ class QueueRepositoryTest {
 
         assertEquals("z", queue.snapshot.current?.id)
         // The tail the user already had survives, and the stale page never joins it.
-        assertEquals(listOf("a", "b"), queue.snapshot.upcoming.map { it.id })
+        assertEquals(listOf("b"), queue.snapshot.upcoming.map { it.id })
         assertEquals(listOf("z"), queue.snapshot.context.map { it.id })
     }
 

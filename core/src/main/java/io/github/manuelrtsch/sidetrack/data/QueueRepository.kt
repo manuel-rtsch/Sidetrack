@@ -104,9 +104,10 @@ class QueueRepository(
     }
 
     /**
-     * The row tap: plays [item] now and hands the tail back to the item that was playing, so hearing
-     * one song never drops anything lined up and [play] stays the only gesture that replaces a
-     * queue. Nothing was skipped, so history is untouched.
+     * The row tap: plays [item] now and keeps the tail. The item that was playing did play, so it
+     * joins the history rather than becoming the next track — Next carries on with what was lined
+     * up and Previous returns to the interrupted item. [play] stays the only gesture that replaces
+     * a queue, and [jumpTo] the one that keeps the rows a skip passed.
      *
      * The context is adopted only when [item] belongs to it, which is what keeps the page tile of
      * the album you tapped on showing Pause; a track picked from somewhere else starts a context of
@@ -128,8 +129,9 @@ class QueueRepository(
         return commit(
             snapshot.copy(
                 current = item,
-                upcoming = listOfNotNull(previous) + tail,
-                shuffleBackup = backup?.let { listOfNotNull(previous) + it },
+                upcoming = tail,
+                history = (listOfNotNull(previous) + snapshot.history).take(HISTORY_LIMIT),
+                shuffleBackup = backup,
                 context = if (belongs) snapshot.context else listOf(item),
                 origin = snapshot.origin.takeIf { belongs }
             )

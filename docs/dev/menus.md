@@ -161,13 +161,13 @@ so the bar never becomes a row of icons; the close square is the only square in 
 Playback has three gestures, and each of them is one function with one meaning everywhere.
 
 **The row tap plays now and keeps the queue.** Every row — album, playlist, artist, radio, episode —
-starts that item and hands the tail back to what was playing, so browsing cannot cost the user the
-queue they built. Nothing is skipped, so nothing goes to history and there is nothing to restore.
-The queue keeps the page it came from only while the tapped row belongs to that page: tapping inside
-the album that is playing leaves its tile showing Pause and Repeat context replaying the album,
-while a row picked from Search or the Library starts a queue of its own and no page claims it.
-There is no separate Play row action: a second "play this now" entry would be a third verb in a
-two-slot bar.
+starts that item and keeps the tail the user built, so browsing cannot cost them their queue. The
+item that was playing did play, so it moves to history: Next carries on with what was lined up
+instead of replaying it, and Previous returns to it. The queue keeps the page it came from only
+while the tapped row belongs to that page: tapping inside the album that is playing leaves its tile
+showing Pause and Repeat context replaying the album, while a row picked from Search or the Library
+starts a queue of its own and no page claims it. There is no separate Play row action: a second
+"play this now" entry would be a third verb in a two-slot bar.
 
 **Starting the page at a row has no entry.** `Play from here` would be that third verb, so it is not
 offered anywhere: a page starts where its Play tile starts, and a row tap plays that row now. The one

@@ -26,8 +26,10 @@ answered rather than given a third slot.
 - **Three play gestures, one meaning each.** The row tap is `playNow` everywhere (it used to be
   `playNow` on Home, History, Library and Search and `playFirst` on collection pages, with
   different history and origin rules); "play from here" is `play`, only on the page Play tile, and
-  seeds history with the rows above the start; `Queue` appends. `Restore queue` is offered whenever
-  a tail or a history was lost, not only a tail.
+  seeds history with the rows above the start; `Queue` appends. A replaced track always goes to
+  history, whether a row tap or a page start interrupted it, so Next never replays it and Previous
+  always returns to it. `Restore queue` is offered whenever a tail or a history was lost, not only
+  a tail.
 - **"Play from here" has no home on a row.** The two-slot bar cannot hold a third verb, and a
   per-row Options surface exists nowhere else, so the entry would cost a surface for one gesture.
   Starting at row 5 takes the row tap, which keeps the queue, and `Queue` for what follows — two
