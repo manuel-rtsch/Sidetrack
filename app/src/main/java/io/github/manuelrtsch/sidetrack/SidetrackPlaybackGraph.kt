@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -18,6 +19,7 @@ internal fun NavGraphBuilder.playbackGraph(
         val playback by vm.playbackState.collectAsStateWithLifecycle()
         val saved by vm.savedState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
+        val resources = LocalContext.current.resources
         // The position is collected inside the seek composable, so the playback position flow
         // only recomposes the small seek bar, not the whole Now Playing screen.
         NowPlayingScreen(
@@ -59,7 +61,7 @@ internal fun NavGraphBuilder.playbackGraph(
                             SidetrackNotes.remember(
                                 episode.title,
                                 plainPodcastText(episode.description),
-                                "Episode notes"
+                                resources.getString(R.string.option_episode_notes)
                             )
                         )
                     )
@@ -94,6 +96,7 @@ internal fun NavGraphBuilder.playbackGraph(
         val saved by vm.savedState.collectAsStateWithLifecycle()
         val playback by vm.playbackState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
+        val resources = LocalContext.current.resources
         // The seed this screen was opened with, not whatever plays next: starting a station row or
         // pressing its Play tile changes the track, not the station the user is reading.
         val seedId = remember { playback.current?.id }
@@ -105,12 +108,12 @@ internal fun NavGraphBuilder.playbackGraph(
         if (radio == null) {
             MissingCollectionScreen(
                 onBack = { nav.popBackStack() },
-                title = "Song radio",
+                title = resources.getString(R.string.option_song_radio),
                 loading = station.loading,
-                loadingTitle = "Starting radio",
+                loadingTitle = resources.getString(R.string.radio_starting),
                 error = station.error,
-                errorTitle = "Couldn't start song radio",
-                missingTitle = "No radio for this track",
+                errorTitle = resources.getString(R.string.radio_song_failed),
+                missingTitle = resources.getString(R.string.radio_song_none),
                 onRetry = vm::retryRadio
             )
         } else {
@@ -134,8 +137,9 @@ internal fun NavGraphBuilder.playbackGraph(
     composable(ARTIST_RADIO, arguments = artistArgs) { entry ->
         val route = entry.sidetrackArtistRoute(nav)
         val artist = route.artist
+        val resources = LocalContext.current.resources
         if (artist == null) {
-            MissingArtistScreen(nav, route, title = "Artist radio")
+            MissingArtistScreen(nav, route, title = resources.getString(R.string.action_artist_radio))
         } else {
             val vm = route.vm
             val radioState by vm.radioState.collectAsStateWithLifecycle()
@@ -147,12 +151,12 @@ internal fun NavGraphBuilder.playbackGraph(
             if (radio == null) {
                 MissingCollectionScreen(
                     onBack = { nav.popBackStack() },
-                    title = "Artist radio",
+                    title = resources.getString(R.string.action_artist_radio),
                     loading = station.loading,
-                    loadingTitle = "Starting radio",
+                    loadingTitle = resources.getString(R.string.radio_starting),
                     error = station.error,
-                    errorTitle = "Couldn't start artist radio",
-                    missingTitle = "No radio for this artist",
+                    errorTitle = resources.getString(R.string.radio_artist_failed),
+                    missingTitle = resources.getString(R.string.radio_artist_none),
                     onRetry = { vm.retryArtistRadio(artist) }
                 )
             } else {

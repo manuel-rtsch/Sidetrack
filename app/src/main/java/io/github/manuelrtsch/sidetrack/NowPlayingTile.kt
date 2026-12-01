@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -75,7 +76,8 @@ fun NowPlayingTile(
     modifier: Modifier = Modifier
 ) {
     val colors = SidekitTheme.colors
-    SidekitTile(modifier, onClick = onClick, onClickLabel = "Now playing") {
+    val resources = LocalContext.current.resources
+    SidekitTile(modifier, onClick = onClick, onClickLabel = resources.getString(R.string.option_now_playing)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = TileContentInset),
             verticalAlignment = Alignment.CenterVertically,
@@ -93,7 +95,7 @@ fun NowPlayingTile(
                 // competes with a trailing label.
                 NowPlayingOverline(hasCurrent = current != null, transport, sleepTimer)
                 SidekitText(
-                    current?.title ?: "Pick a track",
+                    current?.title ?: resources.getString(R.string.tile_pick_track),
                     style = SidekitTheme.typography.bodySmall,
                     maxLines = 2
                 )
@@ -119,6 +121,7 @@ private fun NowPlayingOverline(
     sleepTimer: StateFlow<SleepTimerState>
 ) {
     val colors = SidekitTheme.colors
+    val resources = LocalContext.current.resources
     val timer by sleepTimer.collectAsStateWithLifecycle()
     val timerLabel = timer.tileText()?.asString()
     val countdown = timer as? SleepTimerState.Countdown
@@ -136,20 +139,20 @@ private fun NowPlayingOverline(
     when {
         !hasCurrent -> {
             overlineIcon = null
-            overlineLabel = "NOTHING PLAYING"
+            overlineLabel = resources.getString(R.string.tile_state_nothing_playing)
         }
 
         // The source is still resolving, so there is no pause to offer and nothing is playing
         // yet: the record's arc says "working" where a play or pause icon would lie.
         starting -> {
             overlineIcon = null
-            overlineLabel = "STARTING"
+            overlineLabel = resources.getString(R.string.tile_state_starting)
         }
 
         // A start that ended without audio must not fall back to "PAUSED": nothing was paused.
         transport is Transport.Failed -> {
             overlineIcon = null
-            overlineLabel = "COULDN'T PLAY"
+            overlineLabel = resources.getString(R.string.tile_state_failed)
         }
 
         timer == SleepTimerState.Finished && timerLabel != null -> {
@@ -161,7 +164,7 @@ private fun NowPlayingOverline(
             // The pause icon already says "PAUSED", so the text is the timer itself: at 11
             // characters it sits well inside the slot that "NOTHING PLAYING" sets.
             overlineIcon = SidekitIcon.Pause
-            overlineLabel = "${countdown.remainingMinutes} MIN LEFT"
+            overlineLabel = resources.getString(R.string.tile_state_minutes_left, countdown.remainingMinutes)
         }
 
         paused && timerLabel != null -> {
@@ -172,7 +175,7 @@ private fun NowPlayingOverline(
 
         paused -> {
             overlineIcon = SidekitIcon.Pause
-            overlineLabel = "PAUSED"
+            overlineLabel = resources.getString(R.string.tile_state_paused)
         }
 
         timerLabel != null -> {
@@ -182,7 +185,7 @@ private fun NowPlayingOverline(
 
         else -> {
             overlineIcon = null
-            overlineLabel = "NOW PLAYING"
+            overlineLabel = resources.getString(R.string.tile_state_now_playing)
         }
     }
     Row(
@@ -191,7 +194,7 @@ private fun NowPlayingOverline(
     ) {
         if (starting) {
             VinylSpinner(
-                describeAs = "Starting playback",
+                describeAs = resources.getString(R.string.starting_playback),
                 diameter = 24.dp,
                 color = colors.surfaceA6
             )

@@ -117,6 +117,7 @@ fun ShowScreen(
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)
         val playFocus = remember { FocusRequester() }
+        val resources = LocalContext.current.resources
         val moreFocus = rememberLoadMoreFocus()
         val gutters = rememberRowGutterState()
         LaunchedEffect(collection.id) {
@@ -126,9 +127,9 @@ fun ShowScreen(
         val latest = collection.items.firstOrNull() as? Episode
         val latestProgress = latest?.let { episodeProgress[it.id] }
         val playLabel = if (latestProgress != null && !latestProgress.completed && latestProgress.positionMs >= 30_000L) {
-            "Continue latest episode"
+            resources.getString(R.string.podcast_continue_latest)
         } else {
-            "Play latest episode"
+            resources.getString(R.string.podcast_play_latest)
         }
         // Tiles and the metadata line, then the optional show-notes block, then the episodes.
         val itemsBase = 2 + (if (showNotes.isNotBlank()) 2 else 0)
@@ -151,7 +152,7 @@ fun ShowScreen(
                         onPlayPause,
                         Modifier.weight(1f).focusRequester(playFocus),
                         playLabel = playLabel,
-                        pauseLabel = "Pause episode"
+                        pauseLabel = resources.getString(R.string.podcast_pause_episode)
                     )
                     ArtworkTile(
                         collection.artRes,
@@ -162,7 +163,7 @@ fun ShowScreen(
                     )
                     IconTile(
                         savedCollectionGlyph(savedCollection),
-                        if (savedCollection) "Saved" else "Save",
+                        if (savedCollection) resources.getString(R.string.saved) else resources.getString(R.string.action_save),
                         onSave,
                         tone = if (savedCollection) TileTone.Active else TileTone.Neutral
                     )
@@ -197,7 +198,7 @@ fun ShowScreen(
                 val moreIndex = rowIndex
                 item(key = "showNotesMore") {
                     TerminalRow(
-                        "Read full show notes",
+                        resources.getString(R.string.podcast_read_show_notes),
                         Modifier.listFade(listState, moreIndex),
                         onClick = onShowNotes
                     )
@@ -234,9 +235,9 @@ fun ShowScreen(
             if (collection.items.isEmpty()) {
                 item(key = "emptyEpisodes") {
                     EmptyMessage(
-                        "No episodes yet",
+                        resources.getString(R.string.podcast_no_episodes),
                         Modifier.listFade(listState, rowIndex),
-                        hint = "This show has not published an episode"
+                        hint = resources.getString(R.string.podcast_no_episodes_hint)
                     )
                 }
                 rowIndex += 1
@@ -245,7 +246,7 @@ fun ShowScreen(
                 val moreIndex = rowIndex
                 item(key = "more") {
                     LoadMoreRow(
-                        "More episodes",
+                        resources.getString(R.string.more_episodes),
                         loadingMore,
                         onLoadMore = {
                             moreFocus.onLoadMore(collection.items.size)
@@ -287,6 +288,7 @@ private fun EpisodeRow(
     val selected = bar.selection?.key == key
     val rowFocus = remember { FocusRequester() }
     CloseRowActionsWhenDisposed(selected, bar)
+    val resources = LocalContext.current.resources
     GutterRow(key, focus, modifier = modifier, content = {
         // Free-height card rather than SidekitTile: a podcast row needs the title, its identity,
         // full-width notes and a progress line, which cannot fit the fixed single-item height.
@@ -296,7 +298,7 @@ private fun EpisodeRow(
                 .background(if (episode.playable) colors.surfaceA3 else colors.surfaceA2)
                 .playbackState(audio)
                 .clickable(
-                    onClickLabel = "Play episode ${episode.title}",
+                    onClickLabel = resources.getString(R.string.action_play_episode, episode.title),
                     role = Role.Button,
                     onClick = {
                         focus.touchDismissed(key)
@@ -342,7 +344,7 @@ private fun EpisodeRow(
                         Modifier
                             .fillMaxWidth()
                             .clickable(
-                                onClickLabel = "Read full episode notes",
+                                onClickLabel = resources.getString(R.string.podcast_read_episode_notes),
                                 role = Role.Button,
                                 onClick = onNotes
                             ),

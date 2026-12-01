@@ -22,7 +22,7 @@ settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
   remaining back labels.
 - [x] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
   queue, rows and gutters.
-- [ ] Playback: Now Playing, episode and podcast surfaces, radio, tiles, transport, notification.
+- [x] Playback: Now Playing, episode and podcast surfaces, radio, tiles, transport, notification.
 - [ ] Provider failures: typed sign-in problems so provider sentences leave `:provider-*`.
   `ServiceFailure` already maps to app-owned resources.
 - [ ] Validation: no new Kotlin literals, full tests, screenshots, coverage, Spotless, CPD.

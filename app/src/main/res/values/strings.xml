@@ -421,4 +421,35 @@
     <string name="artist_songs_load_failed">Couldn\'t load this artist\'s songs</string>
     <string name="artwork_title">Artwork</string>
     <string name="notes_missing">These notes are no longer available. Open the show again to read them.</string>
+
+    <string name="now_playing_like">Add %1$s to Liked Songs</string>
+    <string name="now_playing_liked">%1$s is in Liked Songs</string>
+    <string name="now_playing_nothing_hint">Pick something from your library</string>
+    <string name="action_open_album">Open album</string>
+    <string name="action_previous">Previous</string>
+    <string name="action_next">Next</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="tile_pick_track">Pick a track</string>
+    <string name="tile_state_nothing_playing">NOTHING PLAYING</string>
+    <string name="tile_state_starting">STARTING</string>
+    <string name="tile_state_failed">COULDN\'T PLAY</string>
+    <string name="tile_state_paused">PAUSED</string>
+    <string name="tile_state_now_playing">NOW PLAYING</string>
+    <string name="tile_state_minutes_left">%1$d MIN LEFT</string>
+    <string name="starting_playback">Starting playback</string>
+    <string name="action_cancel_starting">Cancel starting playback</string>
+    <string name="podcast_continue_latest">Continue latest episode</string>
+    <string name="podcast_play_latest">Play latest episode</string>
+    <string name="podcast_pause_episode">Pause episode</string>
+    <string name="podcast_read_show_notes">Read full show notes</string>
+    <string name="podcast_read_episode_notes">Read full episode notes</string>
+    <string name="podcast_no_episodes">No episodes yet</string>
+    <string name="podcast_no_episodes_hint">This show has not published an episode</string>
+    <string name="action_play_episode">Play episode %1$s</string>
+    <string name="radio_starting">Starting radio</string>
+    <string name="radio_song_failed">Couldn\'t start song radio</string>
+    <string name="radio_song_none">No radio for this track</string>
+    <string name="radio_artist_failed">Couldn\'t start artist radio</string>
+    <string name="radio_artist_none">No radio for this artist</string>
 </resources>

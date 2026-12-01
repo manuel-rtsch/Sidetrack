@@ -102,13 +102,14 @@ fun NowPlayingScreen(
     // in both states because this writes Liked Songs, and Liked Songs is the heart everywhere else
     // (the Save-to tile and both row actions). Sidekit ships no outline heart, and a control beside
     // Back says its state with tone and description, like the sleep timer and Shuffle do.
+    val resources = LocalContext.current.resources
     val save = remember(current?.id, savedCurrent) {
         (current as? Track)?.let { track ->
             toggleAction(
                 key = "save",
                 icon = likeGlyph,
-                offLabel = "Add ${track.title} to Liked Songs",
-                onLabel = "${track.title} is in Liked Songs",
+                offLabel = resources.getString(R.string.now_playing_like, track.title),
+                onLabel = resources.getString(R.string.now_playing_liked, track.title),
                 on = savedCurrent,
                 onClick = onSave
             )
@@ -118,7 +119,6 @@ fun NowPlayingScreen(
     // its tint says on or off and its description says how long is left. On the screen it had to be
     // a line of small coloured text, which nobody reads and which fights the two times for width.
     val timer by sleepTimer.collectAsStateWithLifecycle()
-    val resources = LocalContext.current.resources
     val timerButton = remember(timer, resources) { sleepTimerButton(timer, resources, onSleepTimer) }
     val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val actions = sidetrackBar(
@@ -183,9 +183,9 @@ fun NowPlayingScreen(
                 // empty Now Playing reads like every other empty page instead of a bare line of text.
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     StatusScreen(
-                        "Nothing playing",
+                        resources.getString(R.string.notice_radio_nothing_playing),
                         Modifier.fillMaxWidth(),
-                        hint = "Pick something from your library"
+                        hint = resources.getString(R.string.now_playing_nothing_hint)
                     )
                 }
             } else {
@@ -262,6 +262,7 @@ private fun SongNowPlayingBody(
     onAlbum: () -> Unit,
     onArtist: () -> Unit
 ) {
+    val resources = LocalContext.current.resources
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -277,7 +278,7 @@ private fun SongNowPlayingBody(
                 contentDescription = "${track.title} artwork",
                 artUrl = track.artUrl,
                 onClick = onAlbum,
-                onClickLabel = "Open album"
+                onClickLabel = resources.getString(R.string.action_open_album)
             )
         }
         // The artist line is a destination only when the service gave us an artist page to open.
@@ -295,7 +296,7 @@ private fun SongNowPlayingBody(
                     track.creator,
                     Modifier.fillMaxWidth().clickable(
                         enabled = artistAction != null,
-                        onClickLabel = "Open artist",
+                        onClickLabel = resources.getString(R.string.action_open_artist),
                         role = Role.Button,
                         onClick = { artistAction?.invoke() }
                     ),
@@ -335,27 +336,28 @@ internal fun SongTransportRow(
     onShuffle: () -> Unit,
     onRepeat: () -> Unit
 ) {
+    val resources = LocalContext.current.resources
     SidekitItemRow {
         IconTile(
             SidekitIcon.Shuffle,
-            if (playback.shuffle) "Shuffle on" else "Shuffle off",
+            resources.getString(if (playback.shuffle) R.string.action_shuffle_on else R.string.action_shuffle_off),
             onShuffle,
             tone = transportToggleTone(playback.shuffle),
             weight = 0.85f
         )
-        IconTile(SidekitIcon.SkipPrevious, "Previous", onPrevious, weight = 0.85f)
+        IconTile(SidekitIcon.SkipPrevious, resources.getString(R.string.action_previous), onPrevious, weight = 0.85f)
         if (playback.transport == Transport.Starting) {
             StartingTile(onPlayPause, Modifier.weight(1.2f))
         } else {
             IconTile(
                 if (playback.isPlaying) SidekitIcon.Pause else SidekitIcon.PlayArrow,
-                if (playback.isPlaying) "Pause" else "Play",
+                resources.getString(if (playback.isPlaying) R.string.action_pause else R.string.action_play),
                 onPlayPause,
                 tone = TileTone.Play,
                 weight = 1.2f
             )
         }
-        IconTile(SidekitIcon.SkipNext, "Next", onNext, weight = 0.85f)
+        IconTile(SidekitIcon.SkipNext, resources.getString(R.string.action_next), onNext, weight = 0.85f)
         RepeatTile(playback.repeat, onRepeat)
     }
 }

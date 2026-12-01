@@ -141,7 +141,7 @@ class PlaybackService : Service() {
      */
     private fun placeholderNotification(): Notification = Notification.Builder(this, PlaybackNotificationHooks.CHANNEL_ID)
         .setSmallIcon(SidekitIcon.MusicNote2.drawable)
-        .setContentTitle("Sidetrack")
+        .setContentTitle(getString(R.string.app_name))
         .setContentIntent(openIntent())
         .setOngoing(true)
         .setShowWhen(false)
@@ -181,7 +181,7 @@ class PlaybackService : Service() {
             .addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(this, SidekitIcon.SkipPrevious.drawable),
-                    "Previous",
+                    getString(R.string.action_previous),
                     action(ACTION_PREVIOUS)
                 ).build()
             )
@@ -191,14 +191,14 @@ class PlaybackService : Service() {
                         this,
                         if (playing) SidekitIcon.Pause.drawable else SidekitIcon.PlayArrow.drawable
                     ),
-                    if (playing) "Pause" else "Play",
+                    getString(if (playing) R.string.action_pause else R.string.action_play),
                     action(ACTION_PLAY_PAUSE)
                 ).build()
             )
             .addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(this, SidekitIcon.SkipNext.drawable),
-                    "Next",
+                    getString(R.string.action_next),
                     action(ACTION_NEXT)
                 ).build()
             )
