@@ -30,6 +30,32 @@ under "Not supported".
   audible result is a device check. Then `supportsNormalization` turns on for Device. The
   Spotify/librespot path already has its own loudness handling, so nothing here reaches it.
 
+## Sleep-timer fade-out
+
+**Where:** `core/playback/SleepTimerRunner.kt`, `SleepTimer.kt`, `PlaybackController.kt`,
+`PlaybackEngine.kt`, `Media3PlaybackEngine.kt`, `ExoPlayerMedia3Player.kt`,
+`LibrespotPlaybackEngine.kt` and `native/sidetrack-spotify/src/engine.rs`
+
+The timer expires by calling `pause()` (`PlaybackController`'s `onExpire`), so a countdown that
+runs out cuts whatever is sounding. The work is a short ramp to silence before that pause, and it
+has to build on a real gain stage rather than on `player.volume`: the ReplayGain item above adds the
+first per-item gain, and a fade that replaced it would undo the normalization while it ran. A ramp
+that multiplies with that gain, and a multiply by one when nothing else sets it, is the shape.
+
+- [ ] **A gain seam on the engine contract.** `PlaybackEngine` has no volume or fade command and
+the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only option today.
+  librespot is further along: the native engine already holds a `Volume` atomic and emits
+  `PlayerEvent::VolumeChanged`. Decide the unit (a 0..1 multiplier is enough) and put the ramp on
+  the process-wide controller, not on a screen's scope — the timer outlives the activity.
+- [ ] **Ramp, then pause.** Start the fade at the countdown's deadline rather than before it, so
+  `SleepTimerState.Countdown.remainingMinutes` keeps measuring listening time and the state model
+  does not change. Restore the gain to 1 whenever the timer is cleared, playback is paused, or the
+  user restarts playback mid-ramp; a night that begins quietly because a fade was interrupted is
+  worse than the abrupt pause. `Finished` keeps its "playback paused" wording.
+- [ ] **Test what can be tested.** The ramp arithmetic and the cancel/restore transitions are unit
+  tests in `:core`; whether the fade actually reaches silence before the player pauses is a device
+  check on the SP-01, for the Media3 and librespot paths separately.
+
 ## Finish the test-suite rebalance
 
 **Where:** `:app` Spotify tests, `SidetrackScreenshotTest`, shared fixtures. The per-test ledger —
@@ -37,18 +63,20 @@ what to delete, what to centralise in production code, what is the only channel 
 surface, and what behaviour is missing — is in [`test-audit.md`](test-audit.md).
 
 - [ ] Delete or move the `:app` Spotify tests that duplicate `:provider-spotify` behaviour
-  (`SpotifyViewModelEventTest`, `SpotifyFallbackStateTest`, `SpotifyPersistenceTest`,
-  `SpotifyPaginationTest`). Keep the view-model-only assertions; re-measure afterwards.
+  (`SpotifyViewModelEventTest`, `SpotifyFallbackStateTest`, `SpotifyPaginationTest`).
+  `SpotifyPersistenceTest` went with the suite split in `600e939`. Keep the view-model-only
+  assertions.
 - [ ] Cap the screenshot suite: keep one baseline per screen state that semantics tests cannot
-  express, drop variants that only re-render a covered state.
-- [ ] **The rest of the fixtures.** `MediaKeyFixtures`, `FakeHttpStream`,
-  `RecordingServiceRuntime` and `Previews` are still in `:app`'s test sources, so the playback
-  tests that need them cannot move to `:core`. These have no drawable references, so an Android
-  `testFixtures` source set on `:core` is still the right home.
-- [x] Re-baseline the coverage floors once after the deletions, then raise them again. The audit's
-  first three passes landed in `2d5391e` and `443b5eb`; the default gate now requires 72% line /
-  49% branch (measures 72.55 / 50.16) and the full suite 77% / 52% (measures 77.92 / 53.07). Do not
-  lower a floor to absorb duplicate tests.
+  express, drop variants that only re-render a covered state. `2690b68` dropped the About
+  baseline; the rest still stand.
+- [ ] **The rest of the fixtures.** `MediaKeyFixtures`, `RecordingServiceRuntime` and `Previews`
+  are still in `:app`'s test sources, so the playback tests that need them cannot move to `:core`.
+  `FakeHttpStream` already moved to `core/src/testFixtures` as `TestAudioStream` (`4039c0b`).
+  These have no drawable references, so an Android `testFixtures` source set on `:core` is still
+  the right home.
+- [ ] **Contract opt-in.** `core`'s `ServiceRuntimeContractTest` is only run by Jellyfin and
+  Subsonic; Plex, Device/`Local` and Spotify still need either an opt-in or a note saying why the
+  account-scoped contract does not fit them (see `test-audit.md`, later sections).
 
 ## Promo recording chain
 
