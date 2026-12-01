@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -164,6 +165,7 @@ fun EditPlaylistScreen(
         onOpenNowPlaying = {},
         onDismissNowPlaying = onDismissNowPlaying,
         onUndoQueueReplace = onUndoQueueReplace,
+        resources = LocalContext.current.resources,
         // The editor has nowhere to open Now Playing, so the confirmation's leading button would
         // do nothing while hiding Back. The Queue screen drops it for the same reason.
         showNowPlayingNotice = false,

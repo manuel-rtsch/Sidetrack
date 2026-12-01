@@ -14,13 +14,15 @@ settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
 - [x] Core display vocabulary: `LibraryFilter`, `SearchScope`, `RepeatMode`, `AudioQuality`,
   sleep-timer wording; move the text tests to `:app`. Playlist/collection subtitles move with the
   structured collection metadata chunk.
-- [ ] Shared chrome: notices, `ServiceMessage`, action/row builders, prompt bars, status screens.
+- [ ] Shared chrome: action/row builders, prompt bars, status screens. Notices, `ServiceMessage`
+  and playback notices now carry `UiText`.
 - [ ] Settings and navigation: picker, sign-in, onboarding, Settings and its sub-pages, About,
   licences, changelog, artwork, keypad, appearance, audio quality, sleep timer.
 - [ ] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
   queue, rows and gutters.
 - [ ] Playback: Now Playing, episode and podcast surfaces, radio, tiles, transport, notification.
 - [ ] Provider failures: typed sign-in problems so provider sentences leave `:provider-*`.
+  `ServiceFailure` already maps to app-owned resources.
 - [ ] Validation: no new Kotlin literals, full tests, screenshots, coverage, Spotless, CPD.
 
 ## Per-track loudness and gapless handoff for the device library

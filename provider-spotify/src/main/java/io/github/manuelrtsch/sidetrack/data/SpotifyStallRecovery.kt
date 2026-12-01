@@ -4,6 +4,7 @@ import android.os.SystemClock
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
+import io.github.manuelrtsch.sidetrack.playback.PlaybackNotice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
@@ -73,7 +74,7 @@ internal class SpotifyStallRecovery(
         if (recoveries.size >= STALL_RECOVERY_LIMIT) {
             SidetrackDebug.log("recoverPlayback giving up after ${recoveries.size} attempts")
             playback.pause()
-            playback.emitNotice("Playback stopped — check the connection")
+            playback.emitNotice(PlaybackNotice.PlaybackStopped)
             return
         }
         if (online?.value == false) {
@@ -82,7 +83,7 @@ internal class SpotifyStallRecovery(
             // last as long as the connection walk. Waiting costs nothing and keeps the attempt count.
             SidetrackDebug.log("recoverPlayback deferred: no network uri=$uri positionMs=$positionMs")
             playback.pause()
-            playback.emitNotice("Playback stopped — check the connection")
+            playback.emitNotice(PlaybackNotice.PlaybackStopped)
             awaitNetwork(item.key, uri, positionMs, playback.transportGeneration)
             return
         }
@@ -109,7 +110,7 @@ internal class SpotifyStallRecovery(
                 .onFailure {
                     SidetrackDebug.log("recoverPlayback failed", it)
                     playback.pause()
-                    playback.emitNotice("Playback stopped — check the connection")
+                    playback.emitNotice(PlaybackNotice.PlaybackStopped)
                     if (online?.value == false) {
                         awaitNetwork(key, uri, positionMs, playback.transportGeneration)
                     }

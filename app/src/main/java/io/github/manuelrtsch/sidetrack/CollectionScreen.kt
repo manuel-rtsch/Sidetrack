@@ -17,6 +17,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -90,7 +91,8 @@ fun CollectionScreen(
             onNowPlaying,
             onDismissNowPlaying,
             back,
-            onUndoQueueReplace = onUndoQueueReplace
+            onUndoQueueReplace = onUndoQueueReplace,
+            resources = LocalContext.current.resources
         )
     )
     // The header keeps the three primary actions: play, artwork and save-or-edit. The artist lives

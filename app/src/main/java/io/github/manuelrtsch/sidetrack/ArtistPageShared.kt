@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.listFade
@@ -42,7 +43,8 @@ internal fun artistPageChrome(
             onNowPlaying,
             onDismissNowPlaying,
             back,
-            onUndoQueueReplace = onUndoQueueReplace
+            onUndoQueueReplace = onUndoQueueReplace,
+            resources = LocalContext.current.resources
         )
     )
     return rows to actions

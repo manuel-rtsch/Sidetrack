@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -118,7 +119,7 @@ fun SignInScreen(
             SideAction.forward("signIn", primaryLabel, primary)
         )
     }
-    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind)
+    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
     SidekitScaffold(
         title = "Sign in",
         actions = actions

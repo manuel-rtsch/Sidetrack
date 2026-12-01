@@ -227,7 +227,7 @@ internal fun LoadSurface(
     loadingTitle: String,
     modifier: Modifier = Modifier,
     loadingHint: String? = null,
-    error: String? = null,
+    error: UiText? = null,
     errorTitle: String = "Couldn't load this",
     emptyTitle: String? = null,
     emptyHint: String? = null
@@ -249,7 +249,7 @@ internal fun LoadSurface(
             hint = if (slow) "Still loading…" else loadingHint
         )
 
-        error != null -> StatusScreen(errorTitle, modifier, hint = error, announce = true)
+        error != null -> StatusScreen(errorTitle, modifier, hint = error.asString(), announce = true)
 
         emptyTitle != null -> StatusScreen(emptyTitle, modifier, hint = emptyHint)
     }

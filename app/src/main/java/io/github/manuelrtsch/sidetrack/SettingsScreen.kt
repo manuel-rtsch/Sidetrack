@@ -57,7 +57,7 @@ fun SettingsScreen(
     val context = LocalContext.current
     val back = remember { sidetrackBack("Back", onBack).first() }
     val baseActions = remember(back) { listOf(back, SideAction.forward("about", "About", onClick = onAbout)) }
-    val normal = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind)
+    val normal = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
     val undo = if (historyCleared) {
         restoreAction("restoreHistory", "Restore history", "Restore your play history") {
             undoWindow.cancel()

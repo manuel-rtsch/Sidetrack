@@ -53,7 +53,7 @@ internal fun MissingCollectionScreen(
     title: String = "Sidetrack",
     loading: Boolean = false,
     loadingTitle: String = "Loading…",
-    error: String? = null,
+    error: UiText? = null,
     errorTitle: String = "Couldn't load this",
     missingTitle: String = "This collection isn't available",
     onRetry: (() -> Unit)? = null

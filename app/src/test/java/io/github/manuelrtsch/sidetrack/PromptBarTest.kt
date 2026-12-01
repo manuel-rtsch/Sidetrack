@@ -1,5 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.NoticeKind
@@ -8,13 +11,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * Every prompt is one bar — a decision on the left, a close square on the right — so the shapes are
  * pinned in one place: the three tones, the label that states the act, the close square that never
  * changes the world, and the cursor that lands on it.
  */
+@RunWith(AndroidJUnit4::class)
 class PromptBarTest {
+
+    private val resources = ApplicationProvider.getApplicationContext<Context>().resources
 
     private fun offering(label: String = "Restore queue") = restoreAction(
         key = "restoreQueue",
@@ -62,8 +69,8 @@ class PromptBarTest {
     fun `a notice is one message and a square that only shortens the wait`() {
         val normal = listOf(offering())
 
-        assertEquals(normal, noticeBar(null, {}, normal))
-        val actions = noticeBar("Added track to playlist", {}, normal, NoticeKind.Success)
+        assertEquals(normal, noticeBar(null, {}, normal, resources = resources))
+        val actions = noticeBar(UiText.of(R.string.notice_added_track_to_playlist), {}, normal, NoticeKind.Success, resources)
         assertEquals(listOf("notice", PROMPT_CLOSE_KEY), actions.map { it.key })
         assertEquals("Added track to playlist", actions.first().label)
         assertEquals(ActionTone.Muted, actions.first().tone)
@@ -74,12 +81,13 @@ class PromptBarTest {
     fun `a notice outranks a restore, and the restore is still there afterwards`() {
         // The failure is what the user has to read; the offer it hid is not consumed by it.
         val bar = sidetrackActions(
-            chrome = ChromeUiState(notice = "Couldn't reach the service", queueReplaced = true),
+            chrome = ChromeUiState(notice = UiText.of(R.string.service_unreachable), queueReplaced = true),
             onDismissNotice = {},
             onOpenNowPlaying = {},
             onDismissNowPlaying = {},
             actions = listOf(offering()),
-            onUndoQueueReplace = {}
+            onUndoQueueReplace = {},
+            resources = resources
         )
 
         assertEquals(listOf("notice", PROMPT_CLOSE_KEY), bar.map { it.key })

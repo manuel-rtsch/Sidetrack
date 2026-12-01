@@ -57,7 +57,7 @@ class LoadMoreRetryTest {
 
         assertEquals(CATALOG_PAGE_SIZE, vm.state.value.libraryItems.size)
         assertTrue("a page that failed is not the last page", vm.state.value.libraryHasMore)
-        assertEquals("Couldn't reach the service", vm.state.value.library.libraryMoreError)
+        assertEquals(UiText.of(R.string.service_unreachable), vm.state.value.library.libraryMoreError)
 
         // The retry is the same press, and it clears both the failure and the footer's state.
         catalog.failPages = false
@@ -87,7 +87,7 @@ class LoadMoreRetryTest {
         assertEquals(CATALOG_PAGE_SIZE, failed.items.size)
         assertTrue(failed.hasMore)
         // One failure, on this collection's own key: every other footer stays idle.
-        assertEquals("Couldn't reach the service", vm.state.value.library.collectionMoreErrors.values.single())
+        assertEquals(UiText.of(R.string.service_unreachable), vm.state.value.library.collectionMoreErrors.values.single())
 
         catalog.failPages = false
         vm.loadMoreCollection(type, id)
@@ -112,7 +112,7 @@ class LoadMoreRetryTest {
 
         assertEquals(SEARCH_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
         assertTrue("a page that failed is not the last page", scope in vm.state.value.searchHasMore)
-        assertEquals("Couldn't reach the service", vm.state.value.search.searchMoreError(scope))
+        assertEquals(UiText.of(R.string.service_unreachable), vm.state.value.search.searchMoreError(scope))
 
         // The retry is the same press, and it clears both the failure and the footer's state.
         catalog.failPages = false

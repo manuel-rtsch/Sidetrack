@@ -1,5 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
@@ -7,13 +10,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * A collection tap replaces the queue, so the bar offers it back for a few seconds. These tests pin
  * that offer (`ActionBars.kt`, `docs/dev/menus.md`): the named inverse leads, a close square accepts the
  * change, and it only takes the bar when nothing more urgent is asking for it.
  */
+@RunWith(AndroidJUnit4::class)
 class QueueReplacedBarTest {
+
+    private val resources = ApplicationProvider.getApplicationContext<Context>().resources
 
     private fun track(id: String) = Track(
         id = id,
@@ -40,6 +47,7 @@ class QueueReplacedBarTest {
         onDismissNowPlaying = {},
         actions = normal,
         onUndoQueueReplace = onUndo,
+        resources = resources,
         showNowPlayingNotice = showNowPlayingNotice
     )
 
@@ -67,7 +75,8 @@ class QueueReplacedBarTest {
             onOpenNowPlaying = {},
             onDismissNowPlaying = {},
             actions = normal,
-            onUndoQueueReplace = { undone++ }
+            onUndoQueueReplace = { undone++ },
+            resources = resources
         )
 
         actions.first().onClick()
@@ -79,7 +88,7 @@ class QueueReplacedBarTest {
 
     @Test
     fun aNoticeOutranksTheOffer() {
-        val actions = bar(ChromeUiState(notice = "Couldn't reach the service", queueReplaced = true))
+        val actions = bar(ChromeUiState(notice = UiText.of(R.string.service_unreachable), queueReplaced = true))
 
         assertTrue("A failure is news the user has to read", actions.none { it.key == "restoreQueue" })
     }

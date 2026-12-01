@@ -83,13 +83,13 @@ class PlaybackController(
     var transportGeneration: Long = 0L
         private set
 
-    private val _notice = MutableStateFlow<String?>(null)
+    private val _notice = MutableStateFlow<PlaybackNotice?>(null)
 
     /**
      * Transient message the UI should surface about playback upkeep ("Reconnecting…" after a
      * stall). Latest wins; there is nothing to queue.
      */
-    val notice: StateFlow<String?> = _notice.asStateFlow()
+    val notice: StateFlow<PlaybackNotice?> = _notice.asStateFlow()
 
     private val _buffering = MutableStateFlow(false)
 
@@ -221,8 +221,8 @@ class PlaybackController(
     /** Registers once so starting local Music can pause this owner even before the first track. */
     fun register() = registry.register(this)
 
-    fun emitNotice(text: String?) {
-        _notice.value = text
+    fun emitNotice(notice: PlaybackNotice?) {
+        _notice.value = notice
     }
 
     /**
@@ -242,7 +242,7 @@ class PlaybackController(
         if (!playing) return
         playing = false
         publish()
-        emitNotice("Reconnecting…")
+        emitNotice(PlaybackNotice.Reconnecting)
         val recover = onStalled
         if (recover != null) {
             recover(positionMs)
@@ -524,7 +524,7 @@ class PlaybackController(
             // broken control; it is applied at the next moment the sink is silent.
             if (engine.reconfigureDeferred) {
                 SidetrackDebug.log("reconfigure deferred; telling the user")
-                emitNotice(NOTICE_RECONFIGURE_DEFERRED)
+                emitNotice(PlaybackNotice.ReconfigureDeferred)
             }
             return
         }
@@ -593,8 +593,20 @@ class PlaybackController(
          * rebuild can take several seconds to report `playing`; the field log shows 8.5 s.
          */
         const val COMMAND_CONFIRM_TIMEOUT_MS = 12_000L
-
-        /** Said once when an audio setting cannot be applied until playback goes silent. */
-        const val NOTICE_RECONFIGURE_DEFERRED = "Audio settings apply when playback pauses"
     }
+}
+
+/** A transient line about playback upkeep the UI should surface. */
+enum class PlaybackNotice {
+    /** A silent drain was detected and the player is being rebuilt. */
+    Reconnecting,
+
+    /** An audio setting could not be applied until playback goes silent. */
+    ReconfigureDeferred,
+
+    /** The native access point is unreachable and browsing has fallen back to the Web API. */
+    BrowsingDegraded,
+
+    /** Recovery gave up or is waiting for a network; playback is paused, not merely silent. */
+    PlaybackStopped
 }

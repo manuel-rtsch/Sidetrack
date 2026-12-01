@@ -18,6 +18,7 @@ import io.github.manuelrtsch.sidetrack.bridge.NativeBridge
 import io.github.manuelrtsch.sidetrack.bridge.SpotifyNative
 import io.github.manuelrtsch.sidetrack.playback.LibrespotPlaybackEngine
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
+import io.github.manuelrtsch.sidetrack.playback.PlaybackNotice
 import io.github.manuelrtsch.sidetrack.playback.SpotifyAudioSink
 import java.io.File
 import kotlin.coroutines.CoroutineContext
@@ -224,7 +225,7 @@ class SpotifySession(
                     nativeCatalog,
                     webCatalog,
                     onDegrade = {
-                        playback.emitNotice("Browsing via Spotify's Web API — the access point is unreachable")
+                        playback.emitNotice(PlaybackNotice.BrowsingDegraded)
                     },
                     online = { isOnline }
                 )

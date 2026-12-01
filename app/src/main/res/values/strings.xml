@@ -36,6 +36,8 @@
     <string name="library_artists_load_failed">Couldn\'t load artists</string>
     <string name="library_shows_load_failed">Couldn\'t load shows</string>
     <string name="library_liked_songs_more">More liked songs</string>
+    <string name="library_no_top_tracks">No top tracks for this artist</string>
+    <string name="library_no_songs_for_artist">No songs for this artist</string>
 
     <!-- Search categories. -->
     <string name="search_tracks_empty">No tracks for "%1$s"</string>
@@ -89,5 +91,70 @@
     <plurals name="sleep_timer_notification_countdown">
         <item quantity="one">pauses in %1$d min</item>
         <item quantity="other">pauses in %1$d min</item>
+    </plurals>
+
+    <!-- A failed service call, one line. Catalog and playback share them except where a page's
+         readiness and the transport's readiness need different words. -->
+    <string name="service_unavailable_catalog">This service isn\'t available in this build</string>
+    <string name="service_unavailable_playback">Playback unavailable in this build</string>
+    <string name="service_not_ready">Playback isn\'t ready</string>
+    <string name="service_no_connection">No internet connection</string>
+    <string name="service_not_connected">The service isn\'t connected</string>
+    <string name="service_session_expired">Session expired — sign in again</string>
+    <string name="service_unreachable">Couldn\'t reach the service</string>
+    <string name="service_rate_limited">The service is rate-limiting</string>
+    <string name="service_track_unavailable">This track isn\'t available</string>
+    <string name="service_not_allowed">The service won\'t allow that</string>
+    <string name="service_unknown">Something went wrong</string>
+
+    <string name="notice_reconnecting">Reconnecting…</string>
+    <string name="notice_reconfigure_deferred">Audio settings apply when playback pauses</string>
+    <string name="notice_browsing_degraded">Browsing via Spotify\'s Web API — the access point is unreachable</string>
+    <string name="notice_playback_stopped">Playback stopped — check the connection</string>
+
+    <!-- Controller notices: the transient bar line after an edit, a failed start or a guard. -->
+    <string name="notice_start_failed">Couldn\'t start playback</string>
+    <string name="notice_sign_in_unavailable">Sign-in is unavailable in this build</string>
+    <string name="notice_enter_server_and_username">Enter the server and username</string>
+    <string name="notice_sign_in_failed">Sign-in failed</string>
+    <string name="notice_credentials_not_stored">Signed in, but this device couldn\'t store the session</string>
+    <string name="notice_not_on_account">Not available on this account</string>
+    <string name="notice_end_of_queue">End of queue</string>
+    <string name="notice_skipped_unavailable">Skipped — this track isn\'t available</string>
+    <string name="notice_enter_playlist_name">Enter a playlist name</string>
+    <string name="notice_cannot_create_playlists">This service cannot create playlists</string>
+    <string name="notice_playlist_read_only">This playlist is read-only</string>
+    <string name="notice_cannot_edit_playlists">This service cannot edit playlists</string>
+    <string name="notice_cannot_add_to_playlists">This service cannot add to playlists</string>
+    <string name="notice_playlist_cannot_rename">This playlist cannot be renamed</string>
+    <string name="notice_cannot_rename_playlists">This service cannot rename playlists</string>
+    <string name="notice_playlist_cannot_delete">This playlist cannot be deleted</string>
+    <string name="notice_cannot_delete_playlists">This service cannot delete playlists</string>
+    <string name="notice_added_track_to_playlist">Added track to playlist</string>
+    <string name="notice_renamed_playlist">Renamed playlist</string>
+    <string name="notice_deleted_playlist">Deleted playlist</string>
+    <string name="notice_removed_search_term">Removed search term</string>
+    <string name="notice_collection_still_loading">This collection is still loading — try again</string>
+    <string name="notice_collection_load_failed">Couldn\'t load the whole collection — nothing added</string>
+    <string name="notice_no_episodes">No episodes to queue yet</string>
+    <string name="notice_list_still_loading">This %1$s is still loading — try again</string>
+    <string name="notice_nothing_to_queue">Nothing to queue</string>
+    <string name="notice_list_load_failed">Couldn\'t load the whole %1$s — nothing added</string>
+    <string name="notice_playing_loaded">Playing what\'s loaded — %1$s</string>
+    <string name="notice_no_artist_page">This collection has no artist page</string>
+    <string name="notice_nothing_to_clear">Nothing to clear</string>
+    <string name="notice_cache_clear_failed">Couldn\'t clear the cache</string>
+    <string name="notice_radio_nothing_playing">Nothing playing</string>
+    <string name="notice_radio_no_similar">No similar tracks found</string>
+    <string name="notice_radio_track_changed">The track changed</string>
+    <string name="notice_autoplay_no_internet">No internet connection — autoplay stopped</string>
+    <string name="notice_autoplay_stopped">%1$s — autoplay stopped</string>
+    <plurals name="notice_added_tracks_to_queue">
+        <item quantity="one">Added track to queue</item>
+        <item quantity="other">Added %1$d tracks to queue</item>
+    </plurals>
+    <plurals name="notice_added_episodes_to_queue">
+        <item quantity="one">Added episode to queue</item>
+        <item quantity="other">Added %1$d episodes to queue</item>
     </plurals>
 </resources>

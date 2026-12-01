@@ -264,7 +264,7 @@ internal fun NavGraphBuilder.libraryGraph(
                 onSave = { vm.toggleSaved(collection) },
                 onArtist = {
                     collection.artistId.mediaIdOrNull()?.let { nav.navigate(artistRoute(collection.key.with(MediaType.Artist, it))) }
-                        ?: vm.notice("This collection has no artist page")
+                        ?: vm.notice(UiText.of(R.string.notice_no_artist_page))
                 },
                 onAddToQueue = { vm.queueCollection(collection) },
                 onAddItemToQueue = vm::addToQueue,

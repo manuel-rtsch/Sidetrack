@@ -107,8 +107,8 @@ class TaskRegistryTest {
         val registry = TaskRegistry(store, this)
         val key = TaskKey.LibraryMore(LibraryFilter.Albums)
 
-        registry.fail(key, "Couldn't reach the service")
-        assertEquals("Couldn't reach the service", store.value.taskFailures[key])
+        registry.fail(key, UiText.of(R.string.service_unreachable))
+        assertEquals(UiText.of(R.string.service_unreachable), store.value.taskFailures[key])
 
         // A retry is the footer's own press: the retry row becomes the spinner, not both.
         val gate = CompletableDeferred<Unit>()
@@ -118,7 +118,7 @@ class TaskRegistryTest {
 
         gate.complete(Unit)
         advanceUntilIdle()
-        registry.fail(key, "Couldn't reach the service")
+        registry.fail(key, UiText.of(R.string.service_unreachable))
         registry.cancel(key)
         assertTrue(store.value.taskFailures.isEmpty())
     }

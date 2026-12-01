@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
@@ -106,6 +107,7 @@ fun SaveToScreen(
             onOpenNowPlaying = {},
             onDismissNowPlaying = onDismissNowPlaying,
             onUndoQueueReplace = onUndoQueueReplace,
+            resources = LocalContext.current.resources,
             // The picker has nowhere to open Now Playing, so the confirmation's leading button
             // would do nothing while hiding Back. The Queue screen drops it for the same reason.
             showNowPlayingNotice = false,

@@ -88,8 +88,8 @@ data class LibraryUiState(
     val artistSongHasMore: Map<String, Boolean> = emptyMap(),
     val pendingCollections: Set<String> = emptySet(),
     val pendingArtists: Set<String> = emptySet(),
-    val collectionErrors: Map<String, String> = emptyMap(),
-    val artistErrors: Map<String, String> = emptyMap(),
+    val collectionErrors: Map<String, UiText> = emptyMap(),
+    val artistErrors: Map<String, UiText> = emptyMap(),
     val collectionMorePending: Set<String> = emptySet(),
     val artistAlbumHasMore: Map<String, Boolean> = emptyMap(),
     val artistTrackHasMore: Map<String, Boolean> = emptyMap(),
@@ -97,33 +97,33 @@ data class LibraryUiState(
     val pendingArtistSongs: Set<String> = emptySet(),
     val artistSongsMorePending: Set<String> = emptySet(),
     /** Failed "load more" requests: the page kept its rows, so the footer offers the retry. */
-    val libraryMoreErrors: Map<LibraryFilter, String> = emptyMap(),
-    val collectionMoreErrors: Map<String, String> = emptyMap(),
-    val artistMoreErrors: Map<String, String> = emptyMap(),
-    val artistSongsErrors: Map<String, String> = emptyMap(),
-    val artistSongsMoreErrors: Map<String, String> = emptyMap()
+    val libraryMoreErrors: Map<LibraryFilter, UiText> = emptyMap(),
+    val collectionMoreErrors: Map<String, UiText> = emptyMap(),
+    val artistMoreErrors: Map<String, UiText> = emptyMap(),
+    val artistSongsErrors: Map<String, UiText> = emptyMap(),
+    val artistSongsMoreErrors: Map<String, UiText> = emptyMap()
 ) {
     val libraryItems: List<Any> get() = libraryPages[filter]?.items.orEmpty()
     val libraryHasMore: Boolean get() = libraryPages[filter]?.hasMore == true
-    val libraryError: String? get() = libraryPages[filter]?.error
+    val libraryError: UiText? get() = libraryPages[filter]?.error
     val libraryLoading: Boolean get() = filter in libraryPendingPages
     val libraryMorePending: Boolean get() = filter in libraryMorePendingPages
-    val libraryMoreError: String? get() = libraryMoreErrors[filter]
+    val libraryMoreError: UiText? get() = libraryMoreErrors[filter]
 }
 
 data class SearchUiState(
     val searchResults: SearchResults = SearchResults(),
     val searchPending: Boolean = false,
-    val searchError: String? = null,
+    val searchError: UiText? = null,
     val searchHasMore: Set<SearchScope> = emptySet(),
     val searchMorePending: Set<SearchScope> = emptySet(),
     /** Failed "load more" requests: the category kept its rows, so the footer offers the retry. */
-    val searchMoreErrors: Map<SearchScope, String> = emptyMap(),
+    val searchMoreErrors: Map<SearchScope, UiText> = emptyMap(),
     val searchScopes: Set<SearchScope> = SearchScope.entries.toSet(),
     val searchHistory: List<String> = emptyList(),
     val query: String = ""
 ) {
-    fun searchMoreError(scope: SearchScope): String? = searchMoreErrors[scope]
+    fun searchMoreError(scope: SearchScope): UiText? = searchMoreErrors[scope]
 }
 
 data class AccountUiState(
@@ -166,7 +166,7 @@ data class WritesUiState(val actions: Set<TaskKey.Action> = emptySet()) {
  * queue that can still be taken back is news, the confirmation is decoration.
  */
 data class ChromeUiState(
-    val notice: String? = null,
+    val notice: UiText? = null,
     val noticeKind: NoticeKind = NoticeKind.Other,
     val nowPlayingNotice: MediaItem? = null,
     val queueReplaced: Boolean = false
@@ -177,18 +177,18 @@ data class PlaylistUiState(
     val loading: Boolean = false,
     val loaded: Boolean = false,
     val hasMore: Boolean = false,
-    val error: String? = null
+    val error: UiText? = null
 )
 
 data class RadioUiState(
     val radio: Collection? = null,
     val radioSeedId: String? = null,
     val radioPending: Boolean = false,
-    val radioError: String? = null,
+    val radioError: UiText? = null,
     val artistRadio: Collection? = null,
     val artistRadioArtistId: String? = null,
     val artistRadioPending: Boolean = false,
-    val artistRadioError: String? = null
+    val artistRadioError: UiText? = null
 )
 
 /**
@@ -201,7 +201,7 @@ data class RadioUiState(
 internal data class StationScreenState(
     val station: Collection?,
     val loading: Boolean,
-    val error: String?
+    val error: UiText?
 )
 
 /**
@@ -247,7 +247,7 @@ internal fun RadioUiState.artistStation(artistId: String): StationScreenState {
 val SidetrackUiState.playback: PlaybackUiState
     get() = PlaybackUiState(current, upcoming, history, recent, transport, shuffle, repeat, origin)
 
-private inline fun <reified K : TaskKey> Map<TaskKey, String>.byKey(): Map<K, String> = entries.mapNotNull { (key, message) -> (key as? K)?.let { it to message } }.toMap()
+private inline fun <reified K : TaskKey> Map<TaskKey, UiText>.byKey(): Map<K, UiText> = entries.mapNotNull { (key, message) -> (key as? K)?.let { it to message } }.toMap()
 
 val SidetrackUiState.library: LibraryUiState
     get() = LibraryUiState(

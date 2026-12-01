@@ -70,7 +70,7 @@ class AccessibilitySemanticsTest {
                 LoadSurface(
                     loading = false,
                     loadingTitle = "Loading artist",
-                    error = "No internet connection",
+                    error = UiText.of(R.string.service_no_connection),
                     errorTitle = "Couldn't load this artist"
                 )
             }

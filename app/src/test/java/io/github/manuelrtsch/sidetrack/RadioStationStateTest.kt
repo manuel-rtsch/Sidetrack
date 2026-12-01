@@ -55,10 +55,10 @@ class RadioStationStateTest {
 
     @Test
     fun aFailureIsReportedInsteadOfTheLoad() {
-        val state = RadioUiState(radioSeedId = "seed", radioError = "No similar tracks found")
+        val state = RadioUiState(radioSeedId = "seed", radioError = UiText.of(R.string.notice_radio_no_similar))
             .songStation("seed")
 
-        assertEquals("No similar tracks found", state.error)
+        assertEquals(UiText.of(R.string.notice_radio_no_similar), state.error)
         assertFalse(state.loading)
     }
 
@@ -111,7 +111,7 @@ class RadioStationStateTest {
         val state = RadioUiState(
             artistRadio = station,
             artistRadioArtistId = "other",
-            artistRadioError = "Couldn't reach the catalog"
+            artistRadioError = UiText.of(R.string.service_unreachable)
         ).artistStation("artist")
 
         assertNull(state.station)

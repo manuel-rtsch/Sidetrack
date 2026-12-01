@@ -27,7 +27,7 @@ internal class RadioController(
 
     private val service: ServiceId get() = session?.service ?: ServiceId.Local
 
-    private fun catalogNotice(error: Exception): String = catalogMessage(error, online())
+    private fun catalogNotice(error: Exception): UiText = catalogNotice(error, online())
 
     /** Cancels both stations; called when the account changes. */
     fun reset() {
@@ -43,7 +43,7 @@ internal class RadioController(
         if (seed == null) {
             tasks.cancelWhere { it is TaskKey.Radio }
             store.update {
-                it.copy(radio = null, radioSeedId = null, radioError = "Nothing playing")
+                it.copy(radio = null, radioSeedId = null, radioError = UiText.of(R.string.notice_radio_nothing_playing))
             }
             return
         }
@@ -120,7 +120,7 @@ internal class RadioController(
                 if (store.value.artistRadioArtistId != id) return@start
                 if (tracks.isEmpty()) {
                     store.update {
-                        it.copy(artistRadioError = "No similar tracks found")
+                        it.copy(artistRadioError = UiText.of(R.string.notice_radio_no_similar))
                     }
                     return@start
                 }
@@ -173,12 +173,12 @@ internal class RadioController(
                     .distinctBy { it.id }
                 if (store.value.current?.id != seed.id) {
                     store.update {
-                        it.copy(radioError = "The track changed")
+                        it.copy(radioError = UiText.of(R.string.notice_radio_track_changed))
                     }
                     return@start
                 }
                 if (tracks.isEmpty()) {
-                    store.update { it.copy(radioError = "No similar tracks found") }
+                    store.update { it.copy(radioError = UiText.of(R.string.notice_radio_no_similar)) }
                     return@start
                 }
                 val station = Collection(
@@ -225,7 +225,7 @@ internal class RadioController(
                             radioError = if (it.current?.id == seed.id) {
                                 catalogNotice(e)
                             } else {
-                                "The track changed"
+                                UiText.of(R.string.notice_radio_track_changed)
                             }
                         )
                     }

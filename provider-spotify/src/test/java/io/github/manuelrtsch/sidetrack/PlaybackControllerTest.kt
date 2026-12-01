@@ -6,6 +6,7 @@ import io.github.manuelrtsch.sidetrack.data.SpotifyGatewayException
 import io.github.manuelrtsch.sidetrack.playback.MediaSessionOwner
 import io.github.manuelrtsch.sidetrack.playback.MediaSessionRegistry
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
+import io.github.manuelrtsch.sidetrack.playback.PlaybackNotice
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.playback.librespotPlaybackController
 import kotlinx.coroutines.CoroutineScope
@@ -151,7 +152,7 @@ class PlaybackControllerTest {
         playback.reconfigure()
 
         // The audible effect is postponed, so the toggle has to say something or it reads as broken.
-        assertEquals("Audio settings apply when playback pauses", playback.notice.value)
+        assertEquals(PlaybackNotice.ReconfigureDeferred, playback.notice.value)
     }
 
     @Test fun `a deferred reconfigure applies on pause`() = runTest {

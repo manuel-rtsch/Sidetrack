@@ -33,7 +33,7 @@ class ClearCacheFailureTest {
         // the record to settle instead of for the scheduler to run dry.
         store.state.first { it.notice != null && it.cacheSizeBytes == 0L }
 
-        assertEquals("Couldn't clear the cache", store.value.notice)
+        assertEquals(UiText.of(R.string.notice_cache_clear_failed), store.value.notice)
         // The size is re-read either way: a failed clear may still have removed part of it, and
         // the row must not keep a number nobody can vouch for.
         assertEquals(0L, store.value.cacheSizeBytes)

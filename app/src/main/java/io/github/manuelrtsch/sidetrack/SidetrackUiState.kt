@@ -19,7 +19,7 @@ data class SidetrackUiState(
      * would otherwise be dropped on the floor. It lives here, keyed like the work that produced it,
      * and [TaskRegistry] clears it when the page is asked for again.
      */
-    val taskFailures: Map<TaskKey, String> = emptyMap(),
+    val taskFailures: Map<TaskKey, UiText> = emptyMap(),
     /** Every category opened this session, so switching back paints without a fetch. */
     val libraryPages: Map<LibraryFilter, LibraryPage> = emptyMap(),
     val librarySections: Map<LibraryFilter, List<Any>> = emptyMap(),
@@ -28,11 +28,11 @@ data class SidetrackUiState(
      *  pages of the categories it leaves untouched. */
     val searchPages: Map<String, Map<SearchScope, LibraryPage>> = emptyMap(),
     /** Set when a search request failed and there are no results to keep on screen. */
-    val searchError: String? = null,
+    val searchError: UiText? = null,
     /** Failed collection loads, keyed by "type:id", so the screen can offer a retry. */
-    val collectionErrors: Map<String, String> = emptyMap(),
+    val collectionErrors: Map<String, UiText> = emptyMap(),
     /** Failed artist loads, keyed by artist id, so the screen can offer a retry. */
-    val artistErrors: Map<String, String> = emptyMap(),
+    val artistErrors: Map<String, UiText> = emptyMap(),
     val artistAlbumHasMore: Map<String, Boolean> = emptyMap(),
     val artistTrackHasMore: Map<String, Boolean> = emptyMap(),
     /** What the transport is doing; [isPlaying] and [isBuffering] are read-only projections. */
@@ -65,7 +65,7 @@ data class SidetrackUiState(
     val gapless: Boolean = true,
     val autoplay: Boolean = true,
     val cacheSizeBytes: Long = 0L,
-    val notice: String? = null,
+    val notice: UiText? = null,
     /** How long the bar keeps [notice]: a success is short, everything else gets time to be read. */
     val noticeKind: NoticeKind = NoticeKind.Other,
     /** The item that just started, shown briefly in the action bar as a now-playing confirmation. */
@@ -79,17 +79,17 @@ data class SidetrackUiState(
     val radio: Collection? = null,
     /** Which track seeded [radio], so revisiting the same song does not refetch it. */
     val radioSeedId: String? = null,
-    val radioError: String? = null,
+    val radioError: UiText? = null,
     /** The station built from an artist, shown by the Artist radio screen. */
     val artistRadio: Collection? = null,
     /** Which artist seeded [artistRadio], so revisiting the same artist does not refetch it. */
     val artistRadioArtistId: String? = null,
-    val artistRadioError: String? = null,
+    val artistRadioError: UiText? = null,
     /** The playlists the Add-to picker may offer: only ones this account may add to. */
     val playlistChoices: List<Playlist> = emptyList(),
     val playlistChoicesLoaded: Boolean = false,
     val playlistChoicesHasMore: Boolean = false,
-    val playlistChoicesError: String? = null
+    val playlistChoicesError: UiText? = null
 ) {
     /** Audio exists or is on its way; see [Transport]. Kept while screens move to [transport]. */
     val isPlaying: Boolean get() = transport.isPlaying
@@ -101,7 +101,7 @@ data class SidetrackUiState(
     val libraryHasMore: Boolean get() = libraryPages[filter]?.hasMore == true
 
     /** Set when the open category could not load and has no items to show. */
-    val libraryError: String? get() = libraryPages[filter]?.error
+    val libraryError: UiText? get() = libraryPages[filter]?.error
 
     // Search, like the library, keeps its rows in a per-category cache and projects the open view
     // from it. The cache here is keyed by the active query as well, because a search result set has
@@ -112,4 +112,4 @@ data class SidetrackUiState(
 }
 
 /** Sets the transient bar message together with the kind the bar renders it with. */
-internal fun SidetrackUiState.say(text: String, kind: NoticeKind = NoticeKind.Other) = copy(notice = text, noticeKind = kind)
+internal fun SidetrackUiState.say(text: UiText, kind: NoticeKind = NoticeKind.Other) = copy(notice = text, noticeKind = kind)

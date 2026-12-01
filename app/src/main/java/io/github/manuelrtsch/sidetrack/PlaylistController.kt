@@ -38,7 +38,7 @@ internal class PlaylistController(
     private val tasks: TaskRegistry
 ) {
 
-    private fun catalogNotice(error: Exception): String = catalogMessage(error, online())
+    private fun catalogNotice(error: Exception): UiText = catalogNotice(error, online())
 
     private var choicesOffset = 0
 
@@ -56,17 +56,17 @@ internal class PlaylistController(
     private suspend fun createNow(name: String, seed: List<MediaKey>): Playlist? {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) {
-            store.update { it.say("Enter a playlist name") }
+            store.update { it.say(UiText.of(R.string.notice_enter_playlist_name)) }
             return null
         }
         val writer = writer ?: run {
-            store.update { it.say("This service cannot create playlists") }
+            store.update { it.say(UiText.of(R.string.notice_cannot_create_playlists)) }
             return null
         }
         return try {
             val playlist = writer.createPlaylist(trimmed, seed)
             if (playlist == null) {
-                store.update { it.say("This service cannot create playlists") }
+                store.update { it.say(UiText.of(R.string.notice_cannot_create_playlists)) }
             } else {
                 // The new row belongs in the library and in a picker that was already loaded.
                 invalidateChoices()
@@ -180,17 +180,17 @@ internal class PlaylistController(
 
     private suspend fun addNow(playlist: Playlist, item: MediaItem): Int? {
         if (!capabilities().playlistActions(playlist).canAddItems) {
-            store.update { it.say("This playlist is read-only") }
+            store.update { it.say(UiText.of(R.string.notice_playlist_read_only)) }
             return null
         }
         val writer = writer ?: run {
-            store.update { it.say("This service cannot edit playlists") }
+            store.update { it.say(UiText.of(R.string.notice_cannot_edit_playlists)) }
             return null
         }
         return try {
             val index = writer.addToPlaylist(playlist.key, item)
             if (index == null) {
-                store.update { it.say("This service cannot add to playlists") }
+                store.update { it.say(UiText.of(R.string.notice_cannot_add_to_playlists)) }
             } else {
                 store.update { state ->
                     val count = state.playlistTrackCount(playlist.key, playlist.trackCount) + 1
@@ -199,7 +199,7 @@ internal class PlaylistController(
                         .withPlaylistTrackCount(playlist.key, count)
                 }
                 // Keep the confirmation a fixed width: a long track title would stretch the bar.
-                store.update { it.say("Added track to playlist", NoticeKind.Success) }
+                store.update { it.say(UiText.of(R.string.notice_added_track_to_playlist), NoticeKind.Success) }
             }
             index
         } catch (e: CancellationException) {
@@ -221,11 +221,11 @@ internal class PlaylistController(
 
     private suspend fun undoAddNow(playlist: Playlist, item: MediaItem, index: Int): Boolean {
         if (!capabilities().playlistActions(playlist).canRemoveItems) {
-            store.update { it.say("This playlist is read-only") }
+            store.update { it.say(UiText.of(R.string.notice_playlist_read_only)) }
             return false
         }
         val writer = writer ?: run {
-            store.update { it.say("This service cannot edit playlists") }
+            store.update { it.say(UiText.of(R.string.notice_cannot_edit_playlists)) }
             return false
         }
         return try {
@@ -268,26 +268,26 @@ internal class PlaylistController(
         val removals = edits.removals.distinctBy { it.index }
         val actions = capabilities().playlistActions(collection)
         if (renaming && name.isEmpty()) {
-            store.update { it.say("Enter a playlist name") }
+            store.update { it.say(UiText.of(R.string.notice_enter_playlist_name)) }
             return false
         }
         if (renaming && !actions.canRename) {
-            store.update { it.say("This playlist cannot be renamed") }
+            store.update { it.say(UiText.of(R.string.notice_playlist_cannot_rename)) }
             return false
         }
         if (removals.isNotEmpty() && !actions.canRemoveItems) {
-            store.update { it.say("This playlist is read-only") }
+            store.update { it.say(UiText.of(R.string.notice_playlist_read_only)) }
             return false
         }
         if (!renaming && removals.isEmpty()) return true
         val writer = writer ?: run {
-            store.update { it.say(if (renaming) "This service cannot rename playlists" else "This service cannot edit playlists") }
+            store.update { it.say(UiText.of(if (renaming) R.string.notice_cannot_rename_playlists else R.string.notice_cannot_edit_playlists)) }
             return false
         }
         if (renaming) {
             try {
                 if (!writer.renamePlaylist(collection.key, name)) {
-                    store.update { it.say("This service cannot rename playlists") }
+                    store.update { it.say(UiText.of(R.string.notice_cannot_rename_playlists)) }
                     return false
                 }
                 store.update { it.withPlaylistRenamed(collection.key, name) }
@@ -342,25 +342,25 @@ internal class PlaylistController(
     private suspend fun renameNow(collection: Collection, name: String): Boolean {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) {
-            store.update { it.say("Enter a playlist name") }
+            store.update { it.say(UiText.of(R.string.notice_enter_playlist_name)) }
             return false
         }
         if (!capabilities().playlistActions(collection).canRename) {
-            store.update { it.say("This playlist cannot be renamed") }
+            store.update { it.say(UiText.of(R.string.notice_playlist_cannot_rename)) }
             return false
         }
         val writer = writer ?: run {
-            store.update { it.say("This service cannot rename playlists") }
+            store.update { it.say(UiText.of(R.string.notice_cannot_rename_playlists)) }
             return false
         }
         return try {
             if (!writer.renamePlaylist(collection.key, trimmed)) {
-                store.update { it.say("This service cannot rename playlists") }
+                store.update { it.say(UiText.of(R.string.notice_cannot_rename_playlists)) }
                 return false
             }
             // The notice names the kind, never the new title: a rename can carry 100 characters
             // and the bar's label slot is one dense line. The row that changed says the rest.
-            store.update { it.withPlaylistRenamed(collection.key, trimmed).say("Renamed playlist", NoticeKind.Success) }
+            store.update { it.withPlaylistRenamed(collection.key, trimmed).say(UiText.of(R.string.notice_renamed_playlist), NoticeKind.Success) }
             true
         } catch (e: CancellationException) {
             throw e
@@ -380,20 +380,20 @@ internal class PlaylistController(
 
     private suspend fun deleteNow(collection: Collection): Boolean {
         if (!capabilities().playlistActions(collection).canDelete) {
-            store.update { it.say("This playlist cannot be deleted") }
+            store.update { it.say(UiText.of(R.string.notice_playlist_cannot_delete)) }
             return false
         }
         val writer = writer ?: run {
-            store.update { it.say("This service cannot delete playlists") }
+            store.update { it.say(UiText.of(R.string.notice_cannot_delete_playlists)) }
             return false
         }
         return try {
             if (!writer.deletePlaylist(collection.key)) {
-                store.update { it.say("This service cannot delete playlists") }
+                store.update { it.say(UiText.of(R.string.notice_cannot_delete_playlists)) }
                 return false
             }
             // Kind, not title: the same reason the rename notice gives, and the page is gone by now.
-            store.update { it.withPlaylistRemoved(collection.key).say("Deleted playlist", NoticeKind.Success) }
+            store.update { it.withPlaylistRemoved(collection.key).say(UiText.of(R.string.notice_deleted_playlist), NoticeKind.Success) }
             true
         } catch (e: CancellationException) {
             throw e
@@ -415,11 +415,11 @@ internal class PlaylistController(
      */
     fun remove(collection: Collection, item: MediaItem, index: Int) {
         if (!capabilities().playlistActions(collection).canRemoveItems) {
-            store.update { it.say("This playlist is read-only") }
+            store.update { it.say(UiText.of(R.string.notice_playlist_read_only)) }
             return
         }
         val writer = writer ?: run {
-            store.update { it.say("This service cannot edit playlists") }
+            store.update { it.say(UiText.of(R.string.notice_cannot_edit_playlists)) }
             return
         }
         val cacheKey = collection.key.encode()

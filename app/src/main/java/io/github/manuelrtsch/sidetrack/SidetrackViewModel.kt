@@ -336,7 +336,7 @@ class SidetrackViewModel(
     }
 
     /** Shows a transient bar message; [kind] decides how long it stays. */
-    fun notice(text: String, kind: NoticeKind = NoticeKind.Other) = notifier.say(text, kind)
+    fun notice(text: UiText, kind: NoticeKind = NoticeKind.Other) = notifier.say(text, kind)
 
     /** Dismisses the transient now-playing confirmation and returns the normal action bar. */
     fun dismissNowPlayingNotice() = effects.dismissNowPlayingNotice()
@@ -588,5 +588,5 @@ class SidetrackViewModel(
 
     fun refreshCacheSize() = settings.refreshCacheSize()
 
-    private fun playbackNotice(error: Exception): String = serviceMessage(error, session?.isOnline != false)
+    private fun playbackNotice(error: Exception): UiText = playbackNotice(error, session?.isOnline != false)
 }

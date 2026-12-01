@@ -28,10 +28,11 @@ fun sidetrackActions(
     onDismissNowPlaying: () -> Unit,
     actions: List<SideAction>,
     onUndoQueueReplace: () -> Unit,
+    resources: Resources,
     showNowPlayingNotice: Boolean = true
 ): List<SideAction> = when {
     chrome.notice != null ->
-        noticeBar(chrome.notice, onDismissNotice, actions, chrome.noticeKind)
+        noticeBar(chrome.notice, onDismissNotice, actions, chrome.noticeKind, resources)
 
     chrome.queueReplaced -> queueReplacedActions(onDismissNotice, onUndoQueueReplace)
 
@@ -61,6 +62,7 @@ fun sidetrackBar(
     continueWith: SideAction,
     extra: List<SideAction> = emptyList(),
     onUndoQueueReplace: () -> Unit,
+    resources: Resources,
     showNowPlayingNotice: Boolean = true
 ): List<SideAction> = sidetrackActions(
     chrome,
@@ -69,6 +71,7 @@ fun sidetrackBar(
     onDismissNowPlaying,
     listOf(continueWith) + extra,
     onUndoQueueReplace,
+    resources,
     showNowPlayingNotice
 )
 

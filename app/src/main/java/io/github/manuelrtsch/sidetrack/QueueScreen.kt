@@ -22,6 +22,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import hrln.interactive.sidekit.design.action.ActionTone
@@ -355,6 +356,7 @@ fun QueueScreen(
         onDismissNowPlaying,
         listOfNotNull(back, shuffleAction),
         onUndoQueueReplace,
+        resources = LocalContext.current.resources,
         showNowPlayingNotice = false
     )
     // The bar owns the offer, its window and the cursor's way back on every screen that takes an

@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import hrln.interactive.sidekit.design.action.SideAction
@@ -73,6 +74,7 @@ fun CreatePlaylistScreen(
         onOpenNowPlaying = {},
         onDismissNowPlaying = onDismissNowPlaying,
         onUndoQueueReplace = onUndoQueueReplace,
+        resources = LocalContext.current.resources,
         // The form has nowhere to open Now Playing, so the confirmation's leading button would do
         // nothing while hiding Back. The Queue screen drops it for the same reason.
         showNowPlayingNotice = false,

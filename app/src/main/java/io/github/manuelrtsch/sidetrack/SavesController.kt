@@ -22,7 +22,7 @@ internal class SavesController(
     private val tasks: TaskRegistry
 ) {
 
-    private fun catalogNotice(error: Exception): String = catalogMessage(error, online())
+    private fun catalogNotice(error: Exception): UiText = catalogNotice(error, online())
 
     /**
      * The one optimistic write: [apply] renders the new value now, [write] tells the service, and a

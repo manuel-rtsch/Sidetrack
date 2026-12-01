@@ -25,7 +25,7 @@ data class LibraryPage(
      * Set when the last first-page fetch failed. A category that still has cached rows keeps them
      * and reports the failure as a notice instead, so this stays null whenever there is content.
      */
-    val error: String? = null
+    val error: UiText? = null
 ) {
     val isEmpty: Boolean get() = items.isEmpty()
 

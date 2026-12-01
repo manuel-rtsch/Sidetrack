@@ -86,15 +86,16 @@ fun confirmBar(confirm: SideAction, onCancel: () -> Unit): List<SideAction> = li
 
 /** The notice bar: the message is read and dismissed, and the close square only shortens the wait. */
 fun noticeBar(
-    notice: String?,
+    notice: UiText?,
     onDismiss: () -> Unit,
     actions: List<SideAction>,
-    kind: NoticeKind = NoticeKind.Other
+    kind: NoticeKind = NoticeKind.Other,
+    resources: android.content.res.Resources
 ): List<SideAction> = if (notice == null) {
     actions
 } else {
     listOf(
-        SideAction.notice(key = "notice", message = notice, kind = kind, onClick = onDismiss),
+        SideAction.notice(key = "notice", message = notice.resolve(resources), kind = kind, onClick = onDismiss),
         closeSquare("Dismiss the notice", onDismiss)
     )
 }

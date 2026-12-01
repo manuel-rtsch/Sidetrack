@@ -213,7 +213,8 @@ fun SearchScreen(
                     clearHistory != null -> add(clearHistory)
                 }
             },
-            onUndoQueueReplace = onUndoQueueReplace
+            onUndoQueueReplace = onUndoQueueReplace,
+            resources = LocalContext.current.resources
         )
     }
     // One row may be swiped open at a time, like the queue.
@@ -449,7 +450,7 @@ fun SearchResultsScreen(
     }
     val actions = rowActionBarActions(
         rows.bar,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace)
+        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = LocalContext.current.resources)
     )
     val filterFocus = remember { SearchScope.entries.associateWith { FocusRequester() } }
     val moreFocus = rememberLoadMoreFocus()
@@ -665,7 +666,7 @@ fun SearchScopesScreen(
 ) {
     val resources = LocalContext.current.resources
     val baseActions = remember { listOf(sidetrackBack("Search", onBack).first()) }
-    val actions = sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace)
+    val actions = sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = LocalContext.current.resources)
     SidekitScaffold(
         title = "Search in",
         actions = actions,

@@ -127,6 +127,7 @@ fun NowPlayingScreen(
         onOpenNowPlaying = {},
         onDismissNowPlaying = {},
         onUndoQueueReplace = onUndoQueueReplace,
+        resources = resources,
         continueWith = back,
         extra = listOfNotNull(timerButton, save),
         showNowPlayingNotice = false

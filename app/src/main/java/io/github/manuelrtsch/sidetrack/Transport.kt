@@ -19,7 +19,7 @@ sealed interface Transport {
     data object Buffering : Transport
     data object Playing : Transport
     data object Paused : Transport
-    data class Failed(val message: String) : Transport
+    data class Failed(val message: UiText) : Transport
 }
 
 /** Whether audio exists or is on its way. The old `isPlaying` flag, now derivable. */
@@ -51,7 +51,7 @@ internal class TransportState(
             delay(watchdogMs)
             if (store.value.transport == Transport.Starting) {
                 onTimeout()
-                set(Transport.Failed(START_FAILED_MESSAGE))
+                set(Transport.Failed(UiText.of(R.string.notice_start_failed)))
             }
         }
     }
@@ -62,7 +62,7 @@ internal class TransportState(
 
     fun idle() = settle(Transport.Idle)
 
-    fun failed(message: String) = settle(Transport.Failed(message))
+    fun failed(message: UiText) = settle(Transport.Failed(message))
 
     /**
      * A buffering report is only meaningful while an item is being fetched to play. A paused item
@@ -102,6 +102,5 @@ internal class TransportState(
     companion object {
         /** How long a start may take before it is called a failure, not a slow network. */
         const val START_WATCHDOG_MS = 20_000L
-        const val START_FAILED_MESSAGE = "Couldn't start playback"
     }
 }
