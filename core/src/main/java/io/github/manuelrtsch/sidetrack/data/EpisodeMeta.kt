@@ -102,15 +102,16 @@ class EpisodeMetaRepository(
     }
 
     private fun prune(entries: Map<String, EpisodeMeta>): Map<String, EpisodeMeta> {
-        if (entries.size <= MAX_ENTRIES) return entries
+        if (entries.size <= META_CACHE_MAX_ENTRIES) return entries
         return entries.values
             .sortedByDescending { it.updatedAtMs }
-            .take(MAX_ENTRIES)
-            .associateByTo(LinkedHashMap(MAX_ENTRIES * 2)) { it.episodeId }
+            .take(META_CACHE_MAX_ENTRIES)
+            .associateByTo(LinkedHashMap(META_CACHE_MAX_ENTRIES * 2)) { it.episodeId }
     }
 
     private companion object {
-        const val MAX_ENTRIES = 200
+        /** Descriptions are large, so the in-memory cache stays smaller than progress. */
+        const val META_CACHE_MAX_ENTRIES = 200
         const val MAX_DESCRIPTION_CHARS = 8_000
     }
 }
@@ -119,7 +120,7 @@ class EpisodeMetaRepository(
 class FileEpisodeMetaStore(file: File) : EpisodeMetaStore {
     private val file = AtomicFile(file)
 
-    override fun read(): Map<String, EpisodeMeta> = EpisodeFileFrame.read(file, MAGIC, MAX_ENTRIES, "episode metadata") { input, service, id ->
+    override fun read(): Map<String, EpisodeMeta> = EpisodeFileFrame.read(file, MAGIC, EpisodeFileFrame.MAX_ENTRIES, "episode metadata") { input, service, id ->
         EpisodeMeta(
             episodeId = id,
             description = readNullableString(input),
@@ -133,7 +134,7 @@ class FileEpisodeMetaStore(file: File) : EpisodeMetaStore {
     override fun write(entries: Map<String, EpisodeMeta>) = EpisodeFileFrame.write(
         file = file,
         magic = MAGIC,
-        maxEntries = MAX_ENTRIES,
+        maxEntries = EpisodeFileFrame.MAX_ENTRIES,
         entries = entries,
         id = EpisodeMeta::episodeId,
         service = EpisodeMeta::service,
@@ -155,6 +156,5 @@ class FileEpisodeMetaStore(file: File) : EpisodeMetaStore {
 
     private companion object {
         const val MAGIC = 0x534B544D // "SKTM"
-        const val MAX_ENTRIES = 20_000
     }
 }

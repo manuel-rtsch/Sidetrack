@@ -88,7 +88,7 @@ class PlexCatalog(
                 playlistCollection(
                     id = playlist.ratingKey,
                     title = playlist.title,
-                    subtitle = PLEX_PLAYLIST_OWNER,
+                    subtitle = PlexService.DISPLAY_NAME,
                     items = page.items.map { it.toTrack(client) },
                     artUrl = client.artUrl(playlist.composite),
                     totalItems = total,

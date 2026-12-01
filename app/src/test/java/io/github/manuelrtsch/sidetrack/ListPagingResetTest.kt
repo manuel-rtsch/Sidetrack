@@ -105,27 +105,27 @@ class ListPagingResetTest {
 
         vm.openArtist(id)
         advanceUntilIdle()
-        assertEquals(ARTIST_PAGE_SIZE, vm.state.value.artistAlbums[id]!!.size)
-        assertEquals(ARTIST_PAGE_SIZE, vm.state.value.artistTracks[id]!!.size)
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.artistAlbums[id]!!.size)
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.artistTracks[id]!!.size)
 
         // The two lists share one in-flight guard, so a footer is pressed, settles, then the other.
         vm.loadMoreArtistAlbums(vm.artist(id)!!)
         advanceUntilIdle()
         vm.loadMoreArtistTracks(vm.artist(id)!!)
         advanceUntilIdle()
-        assertEquals(ARTIST_PAGE_SIZE * 2, vm.state.value.artistAlbums[id]!!.size)
-        assertEquals(ARTIST_PAGE_SIZE * 2, vm.state.value.artistTracks[id]!!.size)
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.artistAlbums[id]!!.size)
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.artistTracks[id]!!.size)
 
         vm.openArtist(id)
         advanceUntilIdle()
 
-        assertEquals(ARTIST_PAGE_SIZE, vm.state.value.artistAlbums[id]!!.size)
-        assertEquals(ARTIST_PAGE_SIZE, vm.state.value.artistTracks[id]!!.size)
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.artistAlbums[id]!!.size)
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.artistTracks[id]!!.size)
         assertEquals(true, vm.state.value.artistAlbumHasMore[id])
         assertEquals(true, vm.state.value.artistTrackHasMore[id])
         // One fetch for the artist page, one per "Load more": re-entry adds none.
-        assertEquals(listOf(0, ARTIST_PAGE_SIZE), catalog.albumOffsets)
-        assertEquals(listOf(0, ARTIST_PAGE_SIZE), catalog.topTrackOffsets)
+        assertEquals(listOf(0, CATALOG_PAGE_SIZE), catalog.albumOffsets)
+        assertEquals(listOf(0, CATALOG_PAGE_SIZE), catalog.topTrackOffsets)
     }
 
     @Test fun `search results reopen on their first page`() = runTest(dispatcher) {
@@ -135,18 +135,18 @@ class ListPagingResetTest {
         vm.submitSearch(PagingCatalog.QUERY)
         advanceUntilIdle()
         val scope = SearchScope.Tracks
-        assertEquals(SEARCH_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
 
         vm.loadMoreSearch(scope)
         advanceUntilIdle()
-        assertEquals(SEARCH_PAGE_SIZE * 2, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.searchPagesForQuery[scope]!!.items.size)
 
         vm.openSearchResults()
         advanceUntilIdle()
 
-        assertEquals(SEARCH_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
         assertTrue(scope in vm.state.value.searchHasMore)
-        assertEquals(listOf(0, SEARCH_PAGE_SIZE), catalog.searchOffsets)
+        assertEquals(listOf(0, CATALOG_PAGE_SIZE), catalog.searchOffsets)
     }
 
     @Test fun `the library warm-up shares one request with an opened category`() = runTest(dispatcher) {

@@ -543,7 +543,7 @@ class SpotifySession(
     /** Advances the queue from the notification or lock screen when no ViewModel is attached. */
     fun skipNext() = transport.skipNext()
 
-    /** Restarts the current item past the 3 s threshold, otherwise steps back in the history. */
+    /** Restarts the current item past [RESTART_THRESHOLD_MS], otherwise steps back in the history. */
     fun skipPrevious() = transport.skipPrevious()
 
     /** Drops the on-disk audio cache. librespot re-fetches anything it still needs. */

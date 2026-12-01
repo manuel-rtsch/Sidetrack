@@ -28,10 +28,10 @@ internal class SpotifyTransportCommands(
         if (snapshot.current !== before) snapshot.current?.let { startFromTransport(before, it) }
     }
 
-    /** Restarts the current item past the 3 s threshold, otherwise returns to queue history. */
+    /** Restarts the current item past [RESTART_THRESHOLD_MS], otherwise returns to queue history. */
     fun skipPrevious() {
         val current = queue.snapshot.current ?: return
-        if (playback.position > 3_000L) {
+        if (playback.position > RESTART_THRESHOLD_MS) {
             playbackScope.launch { runCatching { playback.seek(0L) } }
             return
         }

@@ -25,6 +25,9 @@ data class EpisodeProgress(
     }
 }
 
+/** An episode resumes from its saved offset only after this much progress. */
+const val EPISODE_MIN_RESUME_MS = 5_000L
+
 /** Persists podcast progress by episode id. */
 interface EpisodeProgressStore {
     fun read(): Map<String, EpisodeProgress>
@@ -88,7 +91,7 @@ class EpisodeProgressRepository(
     fun resumePosition(episodeId: String): Long {
         val entry = entries[episodeId] ?: return 0L
         if (entry.completed) return 0L
-        return entry.positionMs.takeIf { it >= MIN_RESUME_MS } ?: 0L
+        return entry.positionMs.takeIf { it >= EPISODE_MIN_RESUME_MS } ?: 0L
     }
 
     fun isComplete(episodeId: String): Boolean = entries[episodeId]?.completed == true
@@ -119,13 +122,13 @@ class EpisodeProgressRepository(
         if (saver != null) saver.submit(snapshot) else runCatching { save(snapshot) }
     }
 
-    /** Keeps the newest [MAX_ENTRIES] episodes so the file and the map stay bounded. */
+    /** Keeps the newest [PROGRESS_CACHE_MAX_ENTRIES] episodes so the file and the map stay bounded. */
     private fun prune(entries: Map<String, EpisodeProgress>): Map<String, EpisodeProgress> {
-        if (entries.size <= MAX_ENTRIES) return entries
+        if (entries.size <= PROGRESS_CACHE_MAX_ENTRIES) return entries
         return entries.values
             .sortedByDescending { it.updatedAtMs }
-            .take(MAX_ENTRIES)
-            .associateByTo(LinkedHashMap(MAX_ENTRIES * 2)) { it.episodeId }
+            .take(PROGRESS_CACHE_MAX_ENTRIES)
+            .associateByTo(LinkedHashMap(PROGRESS_CACHE_MAX_ENTRIES * 2)) { it.episodeId }
     }
 
     /** The map the UI reads: positions rounded to the display step, completed at the end. */
@@ -145,10 +148,9 @@ class EpisodeProgressRepository(
 
     private companion object {
         const val COMPLETION_SLACK_MS = 30_000L
-        const val MIN_RESUME_MS = 5_000L
 
-        /** Episodes remembered on disk; older ones are dropped rather than growing the file. */
-        const val MAX_ENTRIES = 500
+        /** Progress records are small, so more fit in memory than the metadata cache. */
+        const val PROGRESS_CACHE_MAX_ENTRIES = 500
 
         /** How much the published progress may move before the UI is told about it. */
         const val DISPLAY_STEP_MS = 15_000L
@@ -159,7 +161,7 @@ class EpisodeProgressRepository(
 class FileEpisodeProgressStore(file: File) : EpisodeProgressStore {
     private val file = AtomicFile(file)
 
-    override fun read(): Map<String, EpisodeProgress> = EpisodeFileFrame.read(file, MAGIC, MAX_ENTRIES, "episode progress") { input, service, id ->
+    override fun read(): Map<String, EpisodeProgress> = EpisodeFileFrame.read(file, MAGIC, EpisodeFileFrame.MAX_ENTRIES, "episode progress") { input, service, id ->
         EpisodeProgress(
             episodeId = id,
             positionMs = input.readLong().coerceAtLeast(0L),
@@ -173,7 +175,7 @@ class FileEpisodeProgressStore(file: File) : EpisodeProgressStore {
     override fun write(entries: Map<String, EpisodeProgress>) = EpisodeFileFrame.write(
         file = file,
         magic = MAGIC,
-        maxEntries = MAX_ENTRIES,
+        maxEntries = EpisodeFileFrame.MAX_ENTRIES,
         entries = entries,
         id = EpisodeProgress::episodeId,
         service = EpisodeProgress::service,
@@ -188,6 +190,5 @@ class FileEpisodeProgressStore(file: File) : EpisodeProgressStore {
 
     private companion object {
         const val MAGIC = 0x534B5450 // "SKTP"
-        const val MAX_ENTRIES = 20_000
     }
 }

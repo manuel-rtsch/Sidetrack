@@ -62,7 +62,7 @@ internal fun SidetrackUiState.withLibraryItemAdded(
     val section = listOf(item) + librarySections[filter].orEmpty().filterNot { libraryItemId(it) == id }
     val page = libraryPages[filter]
     return copy(
-        librarySections = librarySections + (filter to section.take(LIBRARY_SECTION_SIZE)),
+        librarySections = librarySections + (filter to section.take(CATALOG_PAGE_SIZE)),
         libraryPages = if (page == null) {
             libraryPages
         } else {

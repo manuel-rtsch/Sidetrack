@@ -108,8 +108,8 @@ fun SidetrackHomeScreen(
 ) {
     // The slice is remembered so an unrelated state change (notice, save, etc.) does not give the
     // recent rows a new list instance and force them to rebuild.
-    val recent = remember(playback.recent) { playback.recent.take(RECENT_PREVIEW_SIZE) }
-    val hasMoreHistory = playback.recent.size > RECENT_PREVIEW_SIZE
+    val recent = remember(playback.recent) { playback.recent.take(CATALOG_PAGE_SIZE) }
+    val hasMoreHistory = playback.recent.size > CATALOG_PAGE_SIZE
     val recentGutters = rememberRowGutterState()
     val rowActions = rememberRowActionBarState()
     // The bar holds the two places a listener starts from, so home is where the collection is

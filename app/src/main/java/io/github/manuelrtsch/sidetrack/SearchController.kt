@@ -55,7 +55,7 @@ internal class SearchController(
             val scopes = store.value.searchScopes
             var failure: String? = null
             val results = try {
-                if (store.value.signedIn) catalog.search(query, scopes, 0, SEARCH_PAGE_SIZE) else SearchResults()
+                if (store.value.signedIn) catalog.search(query, scopes, 0, CATALOG_PAGE_SIZE) else SearchResults()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -73,7 +73,7 @@ internal class SearchController(
                         next = next.withSearchFirstPage(
                             scope = scope,
                             items = results.itemsFor(scope),
-                            hasMore = results.sizeFor(scope) >= SEARCH_PAGE_SIZE,
+                            hasMore = results.sizeFor(scope) >= CATALOG_PAGE_SIZE,
                             error = null
                         )
                     }
@@ -97,14 +97,14 @@ internal class SearchController(
 
     /**
      * Opens the result set on its first page. Every category of this query is cut back to
-     * [SEARCH_PAGE_SIZE] rows and reports more again, so re-entering the results never lands on a
+     * [CATALOG_PAGE_SIZE] rows and reports more again, so re-entering the results never lands on a
      * longer list than the one they opened with, and no request is made for it: the first page of
      * each category is already cached under the query.
      */
     fun openResults() {
         val query = store.value.query
         val pages = store.value.searchPages[query] ?: return
-        val collapsed = pages.mapValues { (_, page) -> page.collapsed(SEARCH_PAGE_SIZE) }
+        val collapsed = pages.mapValues { (_, page) -> page.collapsed(CATALOG_PAGE_SIZE) }
         if (collapsed == pages) return
         store.update { it.copy(searchPages = it.searchPages + (query to collapsed)) }
     }
@@ -116,7 +116,7 @@ internal class SearchController(
         val offset = snapshot.searchPagesForQuery[scope]?.items?.size ?: 0
         tasks.start(TaskKey.SearchMore(scope)) {
             try {
-                val more = catalog.search(query, setOf(scope), offset, SEARCH_PAGE_SIZE)
+                val more = catalog.search(query, setOf(scope), offset, CATALOG_PAGE_SIZE)
                 store.update {
                     if (it.query != query) {
                         it
@@ -124,7 +124,7 @@ internal class SearchController(
                         it.withSearchMorePage(
                             scope = scope,
                             next = more.itemsFor(scope),
-                            hasMore = more.sizeFor(scope) >= SEARCH_PAGE_SIZE
+                            hasMore = more.sizeFor(scope) >= CATALOG_PAGE_SIZE
                         )
                     }
                 }

@@ -288,8 +288,4 @@ class SpotifySessionTest {
         uri = "spotify:track:$id",
         service = ServiceId.Spotify
     )
-
-    private companion object {
-        const val NOW = 1_700_000_000_000L
-    }
 }

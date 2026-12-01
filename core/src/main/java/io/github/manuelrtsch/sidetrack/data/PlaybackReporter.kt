@@ -173,7 +173,7 @@ abstract class PlaybackReporter<A : PlaybackReporter.Active>(
     }
 
     private companion object {
-        /** Clients report roughly every 10 seconds; more only adds requests. */
+        /** Clients report at [PROGRESS_INTERVAL_MS]; more only adds requests. */
         const val PROGRESS_INTERVAL_MS = 10_000L
     }
 }

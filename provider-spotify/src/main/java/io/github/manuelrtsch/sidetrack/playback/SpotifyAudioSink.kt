@@ -212,7 +212,7 @@ class SpotifyAudioSink(
         val policy = DrainPolicy(
             prefillBytes = prefill,
             minStartBytes = audioTrack.minStartBytes(prefill),
-            prefillTimeoutMs = PREPLAY_TIMEOUT_MS,
+            prefillTimeoutMs = SILENCE_NOTICE_MS,
             starveTimeoutMs = STARVE_TIMEOUT_MS,
             playingStarveTimeoutMs = PLAYING_STARVE_TIMEOUT_MS
         ).apply { begin(SystemClock.elapsedRealtime(), playing = !startWhenPrefilled) }
@@ -261,7 +261,7 @@ class SpotifyAudioSink(
                             "audio.play bufferedBytes=$buffered bufferFrames=${audioTrack.bufferBytes / BYTES_PER_FRAME}"
                         )
                     }
-                    if (playing && !buffering && policy.idleFor(now) >= BUFFERING_TIMEOUT_MS) {
+                    if (playing && !buffering && policy.idleFor(now) >= SILENCE_NOTICE_MS) {
                         buffering = true
                         onBuffering(true)
                         SidetrackDebug.log("audio buffering reads=$reads bytes=$bytes")
@@ -362,21 +362,21 @@ class SpotifyAudioSink(
         /** Retry interval for a full AudioTrack buffer. Short enough that cancel stays responsive. */
         const val WRITE_RETRY_MS = 10L
 
-        /** S16LE stereo: 4 bytes per frame. */
-        const val BYTES_PER_FRAME = 4
+        /** Default S16LE stereo frame: two sample bytes per channel. */
+        const val BYTES_PER_FRAME = BYTES_PER_SAMPLE * DEFAULT_CHANNELS
 
-        /** Never keep a track silently unplayed for longer than this waiting for the first PCM. */
-        const val PREPLAY_TIMEOUT_MS = 1_500L
-
-        /** No PCM for this long means the speaker has run dry and the UI must stop the clock. */
-        const val BUFFERING_TIMEOUT_MS = 1_500L
+        /**
+         * No PCM for this long is audible silence, whether a new track is waiting for its first
+         * buffer or a playing one has run dry and the UI must stop the clock.
+         */
+        const val SILENCE_NOTICE_MS = 1_500L
 
         /** No PCM at all for this long means the pipeline is dead, not merely buffering. */
         const val STARVE_TIMEOUT_MS = 15_000L
 
         /**
          * Once audio flows, this much silence is a dead connection: recovering costs a reload, where
-         * waiting for 15 s costs the listener the whole gap.
+         * waiting for [STARVE_TIMEOUT_MS] costs the listener the whole gap.
          */
         const val PLAYING_STARVE_TIMEOUT_MS = 3_000L
 

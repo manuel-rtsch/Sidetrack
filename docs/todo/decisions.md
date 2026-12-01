@@ -56,7 +56,8 @@ decision here is overturned, the commit that overturns it updates this page.
 - Writes run under `TaskKey.Action(kind, target)` and refuse a second press. `SideAction` has no
   disabled state, so the pending label plus that refusal is the guard.
 - `runOptimistic` in `SavesController` owns flip → call → rollback + notice. `Transport` is one
-  state (`Idle | Starting | Buffering | Playing | Paused | Failed`) with a 20 s start watchdog.
+  state (`Idle | Starting | Buffering | Playing | Paused | Failed`) with a start watchdog longer than
+  the slowest provider connect.
 - A status block is one semantics node, loading is a polite live region, an empty page is silent.
 - Not taken: skeletons, per-row artwork failure states, a global connectivity banner.
 

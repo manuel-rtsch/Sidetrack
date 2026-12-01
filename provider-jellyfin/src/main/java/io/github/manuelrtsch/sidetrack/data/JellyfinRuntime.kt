@@ -109,6 +109,9 @@ class JellyfinRuntime(
     }
 }
 
+/** The client name every Jellyfin request identifies itself with. */
+internal const val JELLYFIN_CLIENT_NAME = "Sidetrack"
+
 /** Jellyfin's identity and label, available without building a session or a runtime. */
 object JellyfinService {
     val id: ServiceId get() = ServiceId.Jellyfin

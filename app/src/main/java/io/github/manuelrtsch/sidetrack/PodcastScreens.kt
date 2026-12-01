@@ -42,6 +42,7 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.data.EPISODE_MIN_RESUME_MS
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
@@ -120,7 +121,7 @@ fun ShowScreen(
         }
         val latest = collection.items.firstOrNull() as? Episode
         val latestProgress = latest?.let { episodeProgress[it.id] }
-        val playLabel = if (latestProgress != null && !latestProgress.completed && latestProgress.positionMs >= 30_000L) {
+        val playLabel = if (latestProgress != null && !latestProgress.completed && latestProgress.positionMs >= EPISODE_MIN_RESUME_MS) {
             "Continue latest episode"
         } else {
             "Play latest episode"

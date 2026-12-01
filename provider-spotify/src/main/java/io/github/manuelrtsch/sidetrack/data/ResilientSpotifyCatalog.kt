@@ -224,7 +224,7 @@ class ResilientSpotifyCatalog(
         /** Marks a catalog that still reads from the native transport. */
         const val NEVER = -1L
 
-        /** One look at the access point a minute is cheap next to a process stuck on the Web API. */
+        /** One look at the access point per [DEGRADE_RETRY_MS] is cheap next to a stuck process. */
         const val DEGRADE_RETRY_MS = 60_000L
     }
 }

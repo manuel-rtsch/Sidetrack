@@ -34,6 +34,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** How long a UI slice keeps its upstream after its last collector leaves. */
+private const val UI_STATE_SUBSCRIPTION_MS = 5_000L
+
 /**
  * State holder for the Sidetrack UI. Catalog reads, queue ordering and local history live in
  * their own domain objects; this class only maps them to the single immutable screen state and
@@ -95,48 +98,48 @@ class SidetrackViewModel(
         // and is not worth a state write. Only the row that is playing now collects it.
         .map { it.playback.copy(position = clock.positionMs) }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.playback)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.playback)
 
     val libraryState: StateFlow<LibraryUiState> = state
         .map { it.library }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.library)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.library)
 
     val searchState: StateFlow<SearchUiState> = state
         .map { it.search }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.search)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.search)
 
     val accountState: StateFlow<AccountUiState> = state
         .map { it.account }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.account)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.account)
 
     val savedState: StateFlow<SavedUiState> = state
         .map { it.saved }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.saved)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.saved)
 
     val chromeState: StateFlow<ChromeUiState> = state
         .map { it.chrome }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.chrome)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.chrome)
 
     val radioState: StateFlow<RadioUiState> = state
         .map { it.radioSlice }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.radioSlice)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.radioSlice)
 
     val playlistState: StateFlow<PlaylistUiState> = state
         .map { it.playlistSlice }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.playlistSlice)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.playlistSlice)
 
     /** The writes in flight, so the action that started one can name itself busy. */
     val writesState: StateFlow<WritesUiState> = state
         .map { it.writes }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.writes)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.writes)
 
     /**
      * The seek bar's clock. Kept out of [state] so the position tick does not mutate the screen

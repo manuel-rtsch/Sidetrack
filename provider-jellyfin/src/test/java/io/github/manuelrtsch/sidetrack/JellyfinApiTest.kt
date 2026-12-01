@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.data.JellyfinKind
 import io.github.manuelrtsch.sidetrack.data.PlaylistEntry
-import io.github.manuelrtsch.sidetrack.data.jellyfinBitrateKbps
 import io.github.manuelrtsch.sidetrack.data.jellyfinMusicProfile
 import io.github.manuelrtsch.sidetrack.data.resolvePlaylistEntry
 import io.github.manuelrtsch.sidetrack.data.toHint
@@ -146,9 +145,9 @@ class JellyfinApiTest {
     }
 
     @Test fun `quality maps the way Navidrome's does`() {
-        assertEquals(96, AudioQuality.Normal.jellyfinBitrateKbps())
-        assertNull(AudioQuality.High.jellyfinBitrateKbps())
-        assertEquals(320, AudioQuality.VeryHigh.jellyfinBitrateKbps())
+        assertEquals(AudioQuality.Normal.bitrateKbps, AudioQuality.Normal.serverBitrateKbps)
+        assertNull(AudioQuality.High.serverBitrateKbps)
+        assertEquals(AudioQuality.VeryHigh.bitrateKbps, AudioQuality.VeryHigh.serverBitrateKbps)
     }
 
     /**

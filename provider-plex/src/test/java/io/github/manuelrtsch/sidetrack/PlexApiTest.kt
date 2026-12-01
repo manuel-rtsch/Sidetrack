@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.auth.PlexCredentials
 import io.github.manuelrtsch.sidetrack.data.HttpPlexApi
+import io.github.manuelrtsch.sidetrack.data.PLEX_SAVED_RATING
 import io.github.manuelrtsch.sidetrack.data.PlexKind
 import io.github.manuelrtsch.sidetrack.data.PlexTransport
 import io.github.manuelrtsch.sidetrack.data.normalizePlexServerUrl
@@ -51,7 +52,7 @@ class PlexApiTest {
         assertEquals("/library/parts/1/file.mp3", track.partKey)
         assertEquals("/library/metadata/2/thumb/1", track.artThumb)
         assertEquals(9, page.total)
-        assertTrue(transport.urls.single().contains("userRating%3E=8"))
+        assertTrue(transport.urls.single().contains("userRating%3E=${PLEX_SAVED_RATING.toInt()}"))
         assertEquals("http://plex.test:32400/library/parts/1/file.mp3", api.streamUrl(track.partKey!!))
     }
 

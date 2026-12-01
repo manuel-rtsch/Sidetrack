@@ -94,7 +94,7 @@ class SidetrackActivity : SidetrackKeypadActivity() {
     }
 
     override val stores: SidekitStores.Stores by lazy {
-        val stores = SidekitStores.forHostOrLocal(this, intent, LOCAL_SETTINGS, LOCAL_KEYPAD)
+        val stores = SidekitStores.forHostOrLocal(this, intent, SidetrackLocalSettings.FILE, SidetrackLocalSettings.KEYPAD_FILE)
         // A Sidekit host owns the layout; without one, Sidetrack defaults to compact.
         if (!stores.isHostBacked) SidetrackLocalSettings(this).applyStandaloneThemeDefaults()
         stores
@@ -227,10 +227,5 @@ class SidetrackActivity : SidetrackKeypadActivity() {
             }
         }
         StartupTrace.once("graph attached")
-    }
-
-    private companion object {
-        const val LOCAL_SETTINGS = "sidetrack_settings"
-        const val LOCAL_KEYPAD = "sidetrack_keypad"
     }
 }

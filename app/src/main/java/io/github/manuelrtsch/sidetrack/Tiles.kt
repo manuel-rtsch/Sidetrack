@@ -74,7 +74,7 @@ fun RowScope.RepeatTile(
 }
 
 /**
- * A deliberate text tile for podcast transport (±30 s). It avoids inventing a new icon while
+ * A deliberate text tile for podcast transport (the ±[PODCAST_SKIP_MS] step). It avoids inventing a new icon while
  * keeping the five-tile transport row intact.
  */
 @Composable

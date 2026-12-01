@@ -197,7 +197,7 @@ class SubsonicApiTest {
         )
 
         val source = catalog.resolvePlaybackSource(track)
-        assertTrue(source.uri.contains("maxBitRate=96"))
+        assertTrue(source.uri.contains("maxBitRate=${AudioQuality.Normal.serverBitrateKbps}"))
         assertTrue(source.uri.contains("replayGain=true"))
     }
 

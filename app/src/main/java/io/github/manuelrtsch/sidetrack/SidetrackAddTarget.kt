@@ -11,11 +11,9 @@ import java.util.LinkedHashMap
  * "track is no longer available" hint instead of a stale target.
  */
 internal object SidetrackAddTarget {
-    private const val CAPACITY = 8
-
     private var sequence = 0
-    private val entries = object : LinkedHashMap<String, Track>(CAPACITY, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Track>?): Boolean = size > CAPACITY
+    private val entries = object : LinkedHashMap<String, Track>(ROUTE_TARGET_CAPACITY, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Track>?): Boolean = size > ROUTE_TARGET_CAPACITY
     }
 
     fun remember(track: Track): String {

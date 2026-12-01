@@ -20,7 +20,7 @@ import java.util.UUID
  * is in it. [root] is injectable so the file handling can be tested against a temporary folder.
  */
 class FilePlaylistFiles(
-    private val root: File = File(Environment.getExternalStorageDirectory(), FOLDER)
+    private val root: File = File(Environment.getExternalStorageDirectory(), LocalPlaylistFormat.FOLDER)
 ) : LocalPlaylistFiles {
 
     override fun list(): List<LocalPlaylistFile> = entries().map { it.second }
@@ -62,7 +62,7 @@ class FilePlaylistFiles(
     /** Every readable `.m3u8` directly in the folder, in the order a person would read the list. */
     private fun entries(): List<Pair<File, LocalPlaylistFile>> = runCatching {
         root.listFiles { file ->
-            file.isFile && file.name.endsWith(EXTENSION, ignoreCase = true) && file.canRead()
+            file.isFile && file.name.endsWith(LocalPlaylistFormat.EXTENSION, ignoreCase = true) && file.canRead()
         }?.sortedBy { it.name.lowercase() }
             .orEmpty()
             .mapNotNull { file -> read(file)?.let { file to it } }
@@ -86,10 +86,5 @@ class FilePlaylistFiles(
             .getOrElse {
                 throw ServiceException(ServiceFailure.Unavailable, "The device did not write the playlist file")
             }
-    }
-
-    private companion object {
-        const val FOLDER = "Music/Sidetrack"
-        const val EXTENSION = ".m3u8"
     }
 }

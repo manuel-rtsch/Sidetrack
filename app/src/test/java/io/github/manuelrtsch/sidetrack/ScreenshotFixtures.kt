@@ -24,13 +24,13 @@ internal fun screenshotState(): SidetrackUiState {
             )
         ),
         librarySections = runBlocking {
-            LibraryFilter.entries.associateWith { MockSpotifyDataSource.library(it, 0, LIBRARY_SECTION_SIZE).items }
+            LibraryFilter.entries.associateWith { MockSpotifyDataSource.library(it, 0, CATALOG_PAGE_SIZE).items }
         },
         librarySectionHasMore = LibraryFilter.entries.toSet(),
         searchPages = mapOf(
             "night" to SearchScope.entries.associateWith { scope ->
                 val items = runBlocking { MockSpotifyDataSource.search("night", setOf(scope)) }.itemsFor(scope)
-                LibraryPage(items = items, hasMore = items.size >= SEARCH_PAGE_SIZE)
+                LibraryPage(items = items, hasMore = items.size >= CATALOG_PAGE_SIZE)
             }
         ),
         transport = Transport.Playing,

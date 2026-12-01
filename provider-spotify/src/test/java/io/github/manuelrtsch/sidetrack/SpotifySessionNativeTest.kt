@@ -470,8 +470,4 @@ class SpotifySessionNativeTest {
 
         override suspend fun refresh(clientId: String, refreshToken: String): SpotifyCredentials = error("not used")
     }
-
-    private companion object {
-        const val NOW = 1_700_000_000_000L
-    }
 }

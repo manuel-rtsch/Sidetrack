@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.AuthInput
+import io.github.manuelrtsch.sidetrack.data.JELLYFIN_CLIENT_NAME
 import io.github.manuelrtsch.sidetrack.data.RuntimeAuth
 import io.github.manuelrtsch.sidetrack.data.ServiceAccount
 import io.github.manuelrtsch.sidetrack.data.ServiceException
@@ -118,7 +119,7 @@ class SdkJellyfinAuthenticator(private val context: Context) : JellyfinAuthentic
     private suspend fun signInBlocking(serverUrl: String, username: String, password: String): JellyfinCredentials {
         val jellyfin = createJellyfin {
             context = this@SdkJellyfinAuthenticator.context.applicationContext
-            clientInfo = ClientInfo(name = CLIENT_NAME, version = BuildConfig.VERSION_NAME)
+            clientInfo = ClientInfo(name = JELLYFIN_CLIENT_NAME, version = BuildConfig.VERSION_NAME)
         }
         val api = try {
             jellyfin.createApi(baseUrl = serverUrl)
@@ -157,10 +158,6 @@ class SdkJellyfinAuthenticator(private val context: Context) : JellyfinAuthentic
             userId = user?.id?.toString().orEmpty(),
             userName = user?.name ?: username
         )
-    }
-
-    private companion object {
-        const val CLIENT_NAME = "Sidetrack"
     }
 }
 

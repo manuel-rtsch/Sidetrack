@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /*
  * The podcast Now Playing layout: the show's cover beside the episode's name, then the notes, the
- * sleep-timer record, the seek bar and the 30 s transport.
+ * sleep-timer record, the seek bar and the [PODCAST_SKIP_MS] transport.
  *
  * A separate file for the same reason [NowPlayingBackdrop] is: an adaptation of the screen, not
  * the screen; the shared chrome and widgets stay in [NowPlayingScreen].
@@ -164,7 +164,7 @@ private fun EpisodeNotes(notes: String, onOpenEpisodeNotes: () -> Unit) {
 
 /**
  * Podcasts do not repeat or shuffle. The two outer tiles are the podcast controls a song player
- * does not need: rewind and fast-forward by 30 s.
+ * does not need: rewind and fast-forward by [PODCAST_SKIP_MS].
  */
 @Composable
 private fun EpisodeTransportRow(
@@ -175,8 +175,9 @@ private fun EpisodeTransportRow(
     onSkipBack: () -> Unit,
     onSkipForward: () -> Unit
 ) {
+    val skipSeconds = PODCAST_SKIP_MS / 1_000L
     SidekitItemRow {
-        SkipTile("−30", "Back 30 seconds", onSkipBack)
+        SkipTile("−$skipSeconds", "Back $skipSeconds seconds", onSkipBack)
         IconTile(SidekitIcon.SkipPrevious, "Previous episode", onPrevious, weight = 0.85f)
         if (transport == Transport.Starting) {
             StartingTile(onPlayPause, Modifier.weight(1.2f))
@@ -190,6 +191,6 @@ private fun EpisodeTransportRow(
             )
         }
         IconTile(SidekitIcon.SkipNext, "Next", onNext, weight = 0.85f)
-        SkipTile("+30", "Forward 30 seconds", onSkipForward)
+        SkipTile("+$skipSeconds", "Forward $skipSeconds seconds", onSkipForward)
     }
 }

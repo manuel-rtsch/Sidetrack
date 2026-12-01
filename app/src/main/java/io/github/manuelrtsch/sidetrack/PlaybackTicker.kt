@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
+import io.github.manuelrtsch.sidetrack.playback.POSITION_TICK_MS
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -35,7 +36,7 @@ internal class PlaybackTicker(
                     while (true) {
                         store.state.map { it.isPlaying }.first { it }
                         while (store.value.isPlaying) {
-                            delay(1_000L)
+                            delay(POSITION_TICK_MS)
                             driver.tick()
                         }
                     }
@@ -46,7 +47,7 @@ internal class PlaybackTicker(
                 // Player events only matter while something is playing. Poll tight when active, back
                 // off to a slow heartbeat when idle so this does not run forever on the main path.
                 while (true) {
-                    delay(if (store.value.isPlaying) 300L else 3_000L)
+                    delay(if (store.value.isPlaying) EVENT_POLL_ACTIVE_MS else EVENT_POLL_IDLE_MS)
                     val event = withContext(Dispatchers.IO) { runtime.playback.pollEvent() } ?: continue
                     driver.handlePlaybackEvent(event)
                 }

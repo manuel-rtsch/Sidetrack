@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.data
 
+import io.github.manuelrtsch.sidetrack.ARTWORK_MAX_HEIGHT
 import io.github.manuelrtsch.sidetrack.MediaType as SidetrackMediaType
 import io.github.manuelrtsch.sidetrack.SearchScope
 

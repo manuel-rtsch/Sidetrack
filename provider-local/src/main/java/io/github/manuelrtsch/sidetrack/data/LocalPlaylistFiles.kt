@@ -46,6 +46,8 @@ interface LocalPlaylistFiles {
  */
 internal object LocalPlaylistFormat {
     const val HEADER = "#EXTM3U"
+    internal const val FOLDER = "Music/Sidetrack"
+    internal const val EXTENSION = ".m3u8"
     private const val ID_TAG = "#SIDETRACK-ID:"
 
     fun encode(id: String, entries: List<String>): String = buildString {
@@ -68,8 +70,6 @@ internal object LocalPlaylistFormat {
 
     /** The name a person reads, given the file name it was written under. */
     fun nameFor(displayName: String): String = displayName.removeSuffix(EXTENSION).ifEmpty { displayName }
-
-    private const val EXTENSION = ".m3u8"
 
     /** Parses [text]; [fallbackId] identifies a file that carries no Sidetrack token. */
     fun decode(text: String, fallbackId: String): Pair<String, List<String>> {
@@ -105,7 +105,7 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, LocalPlaylistFormat.fileNameFor(name))
             put(MediaStore.MediaColumns.MIME_TYPE, MIME_TYPE)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "${LocalPlaylistFormat.FOLDER}/")
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = context.contentResolver.insert(collection(), values)
@@ -142,7 +142,7 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
             collection(),
             arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
             "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? AND ${MediaStore.MediaColumns.MIME_TYPE} = ?",
-            arrayOf("$FOLDER%", MIME_TYPE),
+            arrayOf("${LocalPlaylistFormat.FOLDER}/%", MIME_TYPE),
             "${MediaStore.MediaColumns.DISPLAY_NAME} COLLATE NOCASE"
         )?.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
@@ -174,7 +174,6 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
 
     private companion object {
         const val MIME_TYPE = "audio/x-mpegurl"
-        const val FOLDER = "Music/Sidetrack/"
 
         fun collection(): Uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
     }

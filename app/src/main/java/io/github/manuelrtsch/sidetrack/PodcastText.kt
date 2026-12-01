@@ -11,6 +11,9 @@ private val podcastLineBreak = Regex("(?<!\\n)\\n(?!\\n)")
 private val podcastSpaces = Regex("[\\t\\u00A0 ]+")
 private val podcastNumericEntity = Regex("&#(x?[0-9a-fA-F]+);")
 
+/** Progress is worth showing only after this much of the episode, not for every few seconds. */
+private const val PROGRESS_LABEL_MIN_MS = 30_000L
+
 /**
  * Show notes arrive as HTML on both catalog paths. Compose renders text, not markup, so
  * strip the markup, decode the common entities and collapse each line into readable text while
@@ -80,7 +83,7 @@ fun episodeMetaLine(
 /** "Played" or the rounded time left, once there is enough progress to be worth reporting. */
 fun episodeProgressLabel(progress: EpisodeProgress, compact: Boolean = false): String? {
     if (progress.completed) return "Played"
-    if (progress.durationMs <= 0L || progress.positionMs < 30_000L) return null
+    if (progress.durationMs <= 0L || progress.positionMs < PROGRESS_LABEL_MIN_MS) return null
     val remaining = (progress.durationMs - progress.positionMs).coerceAtLeast(0L)
     if (remaining == 0L) return "Played"
     val minutes = ((remaining + 59_999L) / 60_000L).coerceAtLeast(1L)

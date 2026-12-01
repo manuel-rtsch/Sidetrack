@@ -219,18 +219,11 @@ data class Station(
  */
 const val CATALOG_PAGE_SIZE = 32
 
-/** Search reuses the shared page size so every scope fills the same visible batch. */
-const val SEARCH_PAGE_SIZE = CATALOG_PAGE_SIZE
-
-/** Rows cached per category while the Library preloads, and used for saved-state hints. */
-const val LIBRARY_SECTION_SIZE = CATALOG_PAGE_SIZE
-
-/** Recently played rows on Home before "See more history". */
-const val RECENT_PREVIEW_SIZE = CATALOG_PAGE_SIZE
-const val ARTIST_PAGE_SIZE = CATALOG_PAGE_SIZE
-
 /** How many playlist entries a provider scans at a time when it must find one by position. */
 const val PLAYLIST_SCAN_PAGE_SIZE = 200
+
+/** Artwork height providers request for rows; the UI never draws list covers larger than this. */
+const val ARTWORK_MAX_HEIGHT = 600
 
 /** One page of a catalog list. [total] is null when the endpoint doesn't report it. */
 data class Page<T>(
@@ -313,6 +306,16 @@ enum class AudioQuality(val label: String, val bitrateKbps: Int) {
 
     fun next(): AudioQuality = entries[(ordinal + 1) % entries.size]
 }
+
+/**
+ * The ceiling to ask a server for: High leaves the choice to the server so an existing lossless
+ * stream is not capped, while Normal and Max use the enum's ceilings.
+ */
+val AudioQuality.serverBitrateKbps: Int?
+    get() = when (this) {
+        AudioQuality.High -> null
+        else -> bitrateKbps
+    }
 
 /** Playlist subtitle, prefixed with its library folder when the rootlist places it in one. */
 fun playlistSubtitle(item: Playlist): String = buildString {

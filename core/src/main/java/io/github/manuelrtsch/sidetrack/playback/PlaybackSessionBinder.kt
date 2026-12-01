@@ -12,6 +12,12 @@ import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 
 /**
+ * How often the playback position advances: the UI clock and the media-session position share this
+ * step, so the platform and the seek bar never update on different clocks.
+ */
+const val POSITION_TICK_MS = 1_000L
+
+/**
  * Owns the platform [MediaSession]: it is created on first use, its transport callbacks are routed
  * to the controller, and its playback state and metadata are kept in step with the player.
  *
@@ -46,13 +52,13 @@ internal class PlaybackSessionBinder(
     }
 
     /**
-     * Advances the session's position without re-sending metadata. Throttled: the UI clock ticks
-     * several times a second, and each write is a binder call.
+     * Advances the session's position without re-sending metadata. Throttled to
+     * [POSITION_TICK_MS], because each write is a binder call.
      */
     fun publishPosition(positionMs: Long, playing: Boolean) {
         val session = session() ?: return
         val now = SystemClock.elapsedRealtime()
-        if (!playing || now - lastStateAt < POSITION_INTERVAL_MS) return
+        if (!playing || now - lastStateAt < POSITION_TICK_MS) return
         writeState(session, itemPresent, playing, positionMs, now)
     }
 
@@ -222,8 +228,5 @@ internal class PlaybackSessionBinder(
     private companion object {
         /** Minimum gap between metadata writes; the position is published separately. */
         const val METADATA_INTERVAL_MS = 250L
-
-        /** Minimum gap between position-only state writes, which the platform extrapolates. */
-        const val POSITION_INTERVAL_MS = 1_000L
     }
 }

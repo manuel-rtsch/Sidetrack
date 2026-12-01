@@ -17,6 +17,9 @@ import java.io.IOException
  * on one store and miss the other, which is the pair of behaviours most expensive to get wrong.
  */
 internal object EpisodeFileFrame {
+    /** Records one episode cache file may hold; both stores share this frame and its bound. */
+    internal const val MAX_ENTRIES = 20_000
+
     private const val VERSION_1 = 1
     private const val VERSION_2 = 2
 

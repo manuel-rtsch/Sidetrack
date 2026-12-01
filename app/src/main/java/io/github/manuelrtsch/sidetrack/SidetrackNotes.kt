@@ -19,11 +19,9 @@ internal data class SidetrackNote(
  * shows a plain "no longer available" hint rather than a stale body.
  */
 internal object SidetrackNotes {
-    private const val CAPACITY = 8
-
     private var sequence = 0
-    private val entries = object : LinkedHashMap<String, SidetrackNote>(CAPACITY, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SidetrackNote>?): Boolean = size > CAPACITY
+    private val entries = object : LinkedHashMap<String, SidetrackNote>(ROUTE_TARGET_CAPACITY, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SidetrackNote>?): Boolean = size > ROUTE_TARGET_CAPACITY
     }
 
     fun remember(title: String, body: String, label: String): String {

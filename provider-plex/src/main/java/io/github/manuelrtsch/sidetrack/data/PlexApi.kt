@@ -106,7 +106,7 @@ class HttpPlexApi(
             append(limit)
             // Plex's filter language bakes the operator into the parameter name. `%3E` is the
             // encoding the server accepts; a fully encoded `%3D` is rejected.
-            if (likedOnly) append("&userRating%3E=8")
+            if (likedOnly) append("&userRating%3E=${PLEX_SAVED_RATING.toInt()}")
         }
         return page(wire.get(path))
     }
@@ -280,7 +280,7 @@ class HttpPlexApi(
 /** The JVM-backed transport. Every failure is mapped to a [ServiceFailure] the UI can explain. */
 class HttpPlexTransport(
     private val headers: Map<String, String>,
-    private val timeoutMs: Int = 15_000
+    private val timeoutMs: Int = HTTP_TIMEOUT_MS
 ) : PlexTransport {
     override suspend fun get(url: String): String = request("GET", url, null).orEmpty()
 

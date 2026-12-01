@@ -152,7 +152,7 @@ internal class LibraryController(
         taskKey = TaskKey.ArtistMore(artist.id),
         hasMore = store.value.artistAlbumHasMore[artist.id] == true,
         offset = store.value.artistAlbums[artist.id].orEmpty().size,
-        pageSize = ARTIST_PAGE_SIZE,
+        pageSize = CATALOG_PAGE_SIZE,
         fetch = { offset, limit -> catalog.albums(artist.key, offset, limit) },
         merge = { current, items, more ->
             current.copy(
@@ -166,7 +166,7 @@ internal class LibraryController(
         taskKey = TaskKey.ArtistMore(artist.id),
         hasMore = store.value.artistTrackHasMore[artist.id] == true,
         offset = store.value.artistTracks[artist.id].orEmpty().size,
-        pageSize = ARTIST_PAGE_SIZE,
+        pageSize = CATALOG_PAGE_SIZE,
         fetch = { offset, limit -> catalog.topTracks(artist.key, offset, limit) },
         merge = { current, items, more ->
             current.copy(
@@ -290,14 +290,14 @@ internal class LibraryController(
         store.update {
             val albums = it.artistAlbums[id].orEmpty()
             val tracks = it.artistTracks[id].orEmpty()
-            val moreAlbums = albums.size > ARTIST_PAGE_SIZE
-            val moreTracks = tracks.size > ARTIST_PAGE_SIZE
+            val moreAlbums = albums.size > CATALOG_PAGE_SIZE
+            val moreTracks = tracks.size > CATALOG_PAGE_SIZE
             if (!moreAlbums && !moreTracks) {
                 it
             } else {
                 it.copy(
-                    artistAlbums = if (moreAlbums) it.artistAlbums + (id to albums.take(ARTIST_PAGE_SIZE)) else it.artistAlbums,
-                    artistTracks = if (moreTracks) it.artistTracks + (id to tracks.take(ARTIST_PAGE_SIZE)) else it.artistTracks,
+                    artistAlbums = if (moreAlbums) it.artistAlbums + (id to albums.take(CATALOG_PAGE_SIZE)) else it.artistAlbums,
+                    artistTracks = if (moreTracks) it.artistTracks + (id to tracks.take(CATALOG_PAGE_SIZE)) else it.artistTracks,
                     artistAlbumHasMore = if (moreAlbums) it.artistAlbumHasMore + (id to true) else it.artistAlbumHasMore,
                     artistTrackHasMore = if (moreTracks) it.artistTrackHasMore + (id to true) else it.artistTrackHasMore
                 )
@@ -313,8 +313,8 @@ internal class LibraryController(
             try {
                 val artist = catalog.artist(mediaKeys.artist(id))
                 if (artist == null) return@start
-                val albums = catalog.albums(artist.key, 0, ARTIST_PAGE_SIZE)
-                val tracks = catalog.topTracks(artist.key, 0, ARTIST_PAGE_SIZE)
+                val albums = catalog.albums(artist.key, 0, CATALOG_PAGE_SIZE)
+                val tracks = catalog.topTracks(artist.key, 0, CATALOG_PAGE_SIZE)
                 val followed = hints.followedArtist(mediaKeys.artist(id), id)
                 store.update {
                     val ids = it.followedArtistIds.toMutableSet()
@@ -460,7 +460,7 @@ internal class LibraryController(
     suspend fun loadAllArtistTracks(artist: Artist): List<Track> = drainArtistPages<Track>(
         items = topTracks(artist),
         hasMore = store.value.artistTrackHasMore[artist.id] == true,
-        pageSize = ARTIST_PAGE_SIZE,
+        pageSize = CATALOG_PAGE_SIZE,
         fetch = { offset, limit -> catalog.topTracks(artist.key, offset, limit) }
     ) { items, more ->
         store.update {
@@ -632,7 +632,7 @@ internal class LibraryController(
         if (cached != null && cached.error == null) {
             store.update {
                 it.copy(
-                    librarySections = it.librarySections + (filter to cached.items.take(LIBRARY_SECTION_SIZE)),
+                    librarySections = it.librarySections + (filter to cached.items.take(CATALOG_PAGE_SIZE)),
                     librarySectionHasMore = if (cached.hasMore) {
                         it.librarySectionHasMore + filter
                     } else {

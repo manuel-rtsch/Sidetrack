@@ -104,13 +104,13 @@ class LoadMoreRetryTest {
 
         vm.submitSearch(PagingCatalog.QUERY)
         advanceUntilIdle()
-        assertEquals(SEARCH_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
 
         catalog.failPages = true
         vm.loadMoreSearch(scope)
         advanceUntilIdle()
 
-        assertEquals(SEARCH_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
         assertTrue("a page that failed is not the last page", scope in vm.state.value.searchHasMore)
         assertEquals("Couldn't reach the service", vm.state.value.search.searchMoreError(scope))
 
@@ -119,7 +119,7 @@ class LoadMoreRetryTest {
         vm.loadMoreSearch(scope)
         advanceUntilIdle()
 
-        assertEquals(SEARCH_PAGE_SIZE * 2, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.searchPagesForQuery[scope]!!.items.size)
         assertNull(vm.state.value.search.searchMoreError(scope))
         assertTrue(scope in vm.state.value.searchHasMore)
     }

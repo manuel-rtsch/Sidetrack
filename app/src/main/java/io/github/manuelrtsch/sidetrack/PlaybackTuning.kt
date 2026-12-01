@@ -22,12 +22,11 @@ internal const val PODCAST_SKIP_MS = 30_000L
 /** How often a playing episode writes its local resume point. */
 internal const val EPISODE_PROGRESS_INTERVAL_MS = 5_000L
 
-/**
- * How often the seek bar advances while it is on screen. The bar animates between samples, so a
- * one-second step still reads as continuous while waking the main loop once a second instead of
- * five times.
- */
-internal const val POSITION_TICK_MS = 1_000L
+/** How often the player event queue is polled while playback is active. */
+internal const val EVENT_POLL_ACTIVE_MS = 300L
+
+/** How often the player event queue is polled while idle, so a paused app stays quiet. */
+internal const val EVENT_POLL_IDLE_MS = 3_000L
 
 /**
  * A native position event this far from the UI clock is treated as a real seek from another

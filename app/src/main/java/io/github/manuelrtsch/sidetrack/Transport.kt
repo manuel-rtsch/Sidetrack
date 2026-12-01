@@ -100,8 +100,11 @@ internal class TransportState(
     private fun set(phase: Transport) = store.update { it.copy(transport = phase) }
 
     companion object {
-        /** How long a start may take before it is called a failure, not a slow network. */
-        const val START_WATCHDOG_MS = 20_000L
+        /**
+         * How long a start may take before it is called a failure. Longer than the slowest
+         * provider connect (Spotify's native handshake), so that provider's specific error wins.
+         */
+        const val START_WATCHDOG_MS = 30_000L
         const val START_FAILED_MESSAGE = "Couldn't start playback"
     }
 }

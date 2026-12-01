@@ -64,7 +64,8 @@ data class PlexSearchResult(
 val PlexItem.playlistActions: PlaylistActions
     get() = if (smart) PlaylistActions.None else PlaylistActions.All
 
-private const val PLEX_SAVED_RATING = 10.0
+/** Plex stores five stars as 10; the liked filter and the saved toggle both use this threshold. */
+internal const val PLEX_SAVED_RATING = 10.0
 
 internal fun PlexItem.toTrack(api: PlexApi): Track = Track(
     id = ratingKey,
@@ -105,7 +106,7 @@ internal fun PlexItem.toArtist(api: PlexApi): Artist = Artist(
 internal fun PlexItem.toPlaylist(api: PlexApi): Playlist = Playlist(
     id = ratingKey,
     name = title,
-    owner = PLEX_PLAYLIST_OWNER,
+    owner = PlexService.DISPLAY_NAME,
     ownerId = null,
     artRes = 0,
     tracks = emptyList(),
@@ -128,5 +129,3 @@ internal fun PlexKind.toMediaType(): MediaType? = when (this) {
     PlexKind.Playlist -> MediaType.Playlist
     PlexKind.Other -> null
 }
-
-internal const val PLEX_PLAYLIST_OWNER = "Plex"

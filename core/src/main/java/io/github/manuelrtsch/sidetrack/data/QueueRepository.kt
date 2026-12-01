@@ -6,6 +6,12 @@ import io.github.manuelrtsch.sidetrack.RepeatMode
 import kotlin.random.Random
 
 /**
+ * Previous restarts the current item past this offset; before it, Previous moves back in the
+ * queue. The ViewModel, the media-session transport and [QueueRepository] share one threshold.
+ */
+const val RESTART_THRESHOLD_MS = 3_000L
+
+/**
  * The queue is owned by Sidetrack, not librespot: librespot plays one item at a time and this
  * repository decides what comes next. It is authoritative for shuffle and repeat too, because
  * librespot 0.8 reports those events without offering setters; native changes are adopted.
@@ -214,7 +220,7 @@ class QueueRepository(
         }
     }
 
-    /** User pressed Previous. Restarts when past the 3 s threshold. */
+    /** User pressed Previous. Restarts when past [RESTART_THRESHOLD_MS]. */
     fun previous(positionMs: Long): Snapshot {
         if (snapshot.current == null) return snapshot
         if (positionMs > RESTART_THRESHOLD_MS) return snapshot
@@ -350,6 +356,5 @@ class QueueRepository(
 
     private companion object {
         const val HISTORY_LIMIT = 20
-        const val RESTART_THRESHOLD_MS = 3_000L
     }
 }

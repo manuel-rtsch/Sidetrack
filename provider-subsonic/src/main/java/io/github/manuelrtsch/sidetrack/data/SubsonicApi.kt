@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.data
 
 import android.util.Log
+import io.github.manuelrtsch.sidetrack.ARTWORK_MAX_HEIGHT
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.AudioQuality
@@ -23,6 +24,7 @@ import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playlistCollection
+import io.github.manuelrtsch.sidetrack.serverBitrateKbps
 import java.io.IOException
 import java.net.URLEncoder
 import java.security.MessageDigest
@@ -219,7 +221,7 @@ class SubsonicApi(
         return url("stream", *params.toTypedArray())
     }
 
-    fun coverUrl(coverArt: String?, size: Int = 600): String? {
+    fun coverUrl(coverArt: String?, size: Int = ARTWORK_MAX_HEIGHT): String? {
         val id = coverArt.mediaTextOrNull() ?: return null
         return url("getCoverArt", "id" to id, "size" to size.toString())
     }
@@ -374,11 +376,7 @@ class SubsonicCatalog(
         // High is the app default: the server picks its best bitrate, so an existing FLAC stream is not
         // silently capped at 160 kbps. Only an explicit Normal or Max forces a ceiling, and it applies
         // to the next track — the playing one keeps the source it started with.
-        val maxBitRateKbps = when (current.audioQuality) {
-            AudioQuality.Normal -> 96
-            AudioQuality.High -> null
-            AudioQuality.VeryHigh -> 320
-        }
+        val maxBitRateKbps = current.audioQuality.serverBitrateKbps
         return PlaybackSource(
             id = item.key.encode(),
             uri = client().streamUrl(

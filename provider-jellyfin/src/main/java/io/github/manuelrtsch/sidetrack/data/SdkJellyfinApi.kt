@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.data
 
 import android.content.Context
+import io.github.manuelrtsch.sidetrack.ARTWORK_MAX_HEIGHT
 import io.github.manuelrtsch.sidetrack.MediaType as SidetrackMediaType
 import io.github.manuelrtsch.sidetrack.PLAYLIST_SCAN_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.SearchScope
@@ -60,7 +61,7 @@ class SdkJellyfinApi(
 ) : JellyfinApi {
     private val jellyfin = createJellyfin {
         this.context = context.applicationContext
-        clientInfo = ClientInfo(name = CLIENT_NAME, version = BuildConfig.VERSION_NAME)
+        clientInfo = ClientInfo(name = JELLYFIN_CLIENT_NAME, version = BuildConfig.VERSION_NAME)
     }
 
     private val api = jellyfin.createApi(
@@ -460,10 +461,6 @@ class SdkJellyfinApi(
     )
 
     private fun JellyfinPlaybackReport.playMethod(): PlayMethod = if (directPlay) PlayMethod.DIRECT_PLAY else PlayMethod.TRANSCODE
-
-    private companion object {
-        const val CLIENT_NAME = "Sidetrack"
-    }
 }
 
 /** One playlist entry as the removal scan needs it: the id to remove by, and the item it holds. */
@@ -517,8 +514,6 @@ internal fun parseJellyfinId(id: String): UUID? = runCatching {
             "-" + hex.substring(16, 20) + "-" + hex.substring(20)
     )
 }.getOrNull()
-
-internal const val ARTWORK_MAX_HEIGHT = 600
 
 /** The fields every list query asks for; without them artwork, counts and resume data are absent. */
 private val ITEM_FIELDS = listOf(ItemFields.CHILD_COUNT, ItemFields.RECURSIVE_ITEM_COUNT)

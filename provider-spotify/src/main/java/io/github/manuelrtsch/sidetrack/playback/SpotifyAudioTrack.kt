@@ -7,8 +7,18 @@ import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.bridge.SpotifyNative
 import org.json.JSONObject
 
+/** Spotify's default PCM format, used when the bridge has not reported one yet. */
+internal const val DEFAULT_SAMPLE_RATE = 44_100
+internal const val DEFAULT_CHANNELS = 2
+
+/** S16LE: two bytes per sample per channel. */
+internal const val BYTES_PER_SAMPLE = 2
+
 /** The PCM format the native player negotiated. */
-internal data class Format(val sampleRate: Int = 44_100, val channels: Int = 2)
+internal data class Format(
+    val sampleRate: Int = DEFAULT_SAMPLE_RATE,
+    val channels: Int = DEFAULT_CHANNELS
+)
 
 /**
  * Builds the streaming [AudioTrack] the sink writes into, and the buffer figures derived from it.
@@ -35,7 +45,7 @@ internal class AudioTrackBuilder(
         bytesPerSecond = 0
     }
 
-    fun prefillBytes(): Int = (bufferBytes / PREFILL_FRACTION).coerceAtLeast(MIN_PREFILL_BYTES)
+    fun prefillBytes(): Int = (bufferBytes / PREFILL_DIVISOR).coerceAtLeast(MIN_PREFILL_BYTES)
 
     /**
      * The least a track may be started with when the prefill deadline expires first. Enough to
@@ -51,8 +61,8 @@ internal class AudioTrackBuilder(
         return runCatching {
             val json = JSONObject(raw)
             Format(
-                sampleRate = json.optInt("sampleRate", 44_100),
-                channels = json.optInt("channels", 2)
+                sampleRate = json.optInt("sampleRate", DEFAULT_SAMPLE_RATE),
+                channels = json.optInt("channels", DEFAULT_CHANNELS)
             )
         }.getOrDefault(Format())
     }
@@ -103,9 +113,6 @@ internal class AudioTrackBuilder(
     }
 
     private companion object {
-        /** S16LE: two bytes per sample per channel. */
-        const val BYTES_PER_SAMPLE = 2
-
         /**
          * How much PCM the AudioTrack holds. Bigger than the platform minimum on purpose: it is
          * the cushion that turns a stall in decoding into a late buffer instead of an underrun.
@@ -115,8 +122,8 @@ internal class AudioTrackBuilder(
         /** The floor a track may start with once the prefill deadline expired. */
         const val MIN_START_MS = 100L
 
-        /** Start playing once half the track buffer holds audio. */
-        const val PREFILL_FRACTION = 2
+        /** Start playing once the track holds a PREFILL_DIVISORth of its buffer; two means half. */
+        const val PREFILL_DIVISOR = 2
 
         /** Floor for the prefill target, so a small track still starts with something queued. */
         const val MIN_PREFILL_BYTES = 8 * 1024

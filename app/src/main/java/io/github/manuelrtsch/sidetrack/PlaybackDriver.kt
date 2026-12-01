@@ -3,12 +3,14 @@ package io.github.manuelrtsch.sidetrack
 import android.os.SystemClock
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
+import io.github.manuelrtsch.sidetrack.data.RESTART_THRESHOLD_MS
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import io.github.manuelrtsch.sidetrack.data.consumeHaltStop
 import io.github.manuelrtsch.sidetrack.data.halting
 import io.github.manuelrtsch.sidetrack.data.notePlayRequest
+import io.github.manuelrtsch.sidetrack.playback.POSITION_TICK_MS
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
 import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
@@ -212,8 +214,8 @@ internal class PlaybackDriver(
         clearReplacedQueue()
         val s = store.value
         if (s.current == null) return
-        // A podcast's Previous means the previous episode; rewinding belongs to the ±30 s controls,
-        // so the restart-after-three-seconds rule does not apply here.
+        // A podcast's Previous means the previous episode; rewinding belongs to the
+        // [PODCAST_SKIP_MS] controls, so the [RESTART_THRESHOLD_MS] rule does not apply here.
         if (s.current is Episode) {
             val snapshot = queue.previous(0L)
             if (snapshot.current !== s.current) {
@@ -226,7 +228,7 @@ internal class PlaybackDriver(
             }
             return
         }
-        if (clock.value > 3_000L) {
+        if (clock.value > RESTART_THRESHOLD_MS) {
             clock.set(0L)
             if (s.current.service != ServiceId.Local) {
                 session?.let { session ->
@@ -335,7 +337,7 @@ internal class PlaybackDriver(
         val s = store.value
         val current = s.current ?: return
         if (!s.isPlaying) return
-        val nextPosition = clock.value + 1_000L
+        val nextPosition = clock.value + POSITION_TICK_MS
         if (nextPosition < current.durationMs) {
             clock.set(nextPosition)
             effects.recordEpisodeProgress()

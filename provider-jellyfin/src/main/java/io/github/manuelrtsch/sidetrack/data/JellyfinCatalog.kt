@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack.data
 
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
-import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibraryEntry
@@ -20,6 +19,7 @@ import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playlistCollection
+import io.github.manuelrtsch.sidetrack.serverBitrateKbps
 
 /**
  * The read and write side of Jellyfin behind the neutral catalog contracts.
@@ -88,7 +88,7 @@ class JellyfinCatalog(
             playlistCollection(
                 id = playlist.item.id,
                 title = playlist.item.name,
-                subtitle = PLAYLIST_OWNER,
+                subtitle = JellyfinService.DISPLAY_NAME,
                 items = page.items.map { it.toTrack(client()) },
                 artUrl = playlist.item.artUrl(client()),
                 totalItems = total,
@@ -125,7 +125,7 @@ class JellyfinCatalog(
         val client = client()
         val quality = settings().audioQuality
         // Jellyfin states bitrates in bits per second, unlike Subsonic's kbps `maxBitRate`.
-        val info = client.playback(item.id, maxStreamingBitrate = quality.jellyfinBitrateKbps()?.times(1_000))
+        val info = client.playback(item.id, maxStreamingBitrate = quality.serverBitrateKbps?.times(1_000))
         synchronized(playbackByItem) {
             playbackByItem.clear()
             playbackByItem[item.id] = info
@@ -191,18 +191,6 @@ class JellyfinCatalog(
 
     /** Widens a provider page to the entry type the library screen holds. */
     private fun <T : LibraryEntry> Page<T>.asEntries(): Page<LibraryEntry> = Page(items, total, hasMore)
-
-    private companion object {
-        /** Jellyfin has no owner display name for a playlist; Sidetrack shows the service name. */
-        const val PLAYLIST_OWNER = "Jellyfin"
-    }
-}
-
-/** Jellyfin's quality mapping (D4): Normal caps at 96, Max at 320, High leaves it to the server. */
-internal fun AudioQuality.jellyfinBitrateKbps(): Int? = when (this) {
-    AudioQuality.Normal -> 96
-    AudioQuality.High -> null
-    AudioQuality.VeryHigh -> 320
 }
 
 internal fun JellyfinItem.artUrl(client: JellyfinApi): String? = imageTag?.let { client.imageUrl(artItemId, it) }

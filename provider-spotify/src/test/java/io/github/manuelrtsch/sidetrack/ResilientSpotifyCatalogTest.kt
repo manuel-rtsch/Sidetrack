@@ -19,7 +19,7 @@ class ResilientSpotifyCatalogTest {
         web: FakeCatalog = FakeCatalog(),
         onDegrade: (ServiceException) -> Unit = {},
         online: () -> Boolean = { true }
-    ) = ResilientSpotifyCatalog(native, web, onDegrade, online, retryAfterMs = RETRY_MS, clock = { now })
+    ) = ResilientSpotifyCatalog(native, web, onDegrade, online, retryAfterMs = TEST_RETRY_MS, clock = { now })
 
     @Test fun `an unreachable access point moves reads to the web`() = runTest {
         val native = FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "Couldn't reach Spotify"))
@@ -45,7 +45,7 @@ class ResilientSpotifyCatalogTest {
         assertTrue(catalog.degraded)
 
         // Inside the window the Web API keeps serving and the access point is left alone.
-        now += RETRY_MS - 1
+        now += TEST_RETRY_MS - 1
         native.failWith = null
         catalog.library(LibraryFilter.Albums, 0, 20)
         assertEquals(1, native.libraryCalls)
@@ -70,7 +70,7 @@ class ResilientSpotifyCatalogTest {
         val catalog = catalog(native, web)
 
         catalog.library(LibraryFilter.LikedSongs, 0, 20)
-        now += RETRY_MS
+        now += TEST_RETRY_MS
         catalog.library(LibraryFilter.Albums, 0, 20)
         catalog.library(LibraryFilter.Playlists, 0, 20)
 
@@ -86,7 +86,7 @@ class ResilientSpotifyCatalogTest {
         val catalog = catalog(native, web)
 
         catalog.library(LibraryFilter.LikedSongs, 0, 20)
-        now += RETRY_MS
+        now += TEST_RETRY_MS
         native.failWith = ServiceException(ServiceFailure.Unknown, "Spotify returned HTTP 502")
 
         // A probe is a look, not a new decision: a refused look leaves the reader where it was.
@@ -107,7 +107,7 @@ class ResilientSpotifyCatalogTest {
         assertEquals(1, notices)
 
         // Coming back and falling back again is a new degradation, so it says so again.
-        now += RETRY_MS
+        now += TEST_RETRY_MS
         native.failWith = null
         catalog.library(LibraryFilter.Playlists, 0, 20)
         assertFalse(catalog.degraded)
@@ -203,6 +203,6 @@ class ResilientSpotifyCatalogTest {
     }
 
     private companion object {
-        const val RETRY_MS = 60_000L
+        const val TEST_RETRY_MS = 60_000L
     }
 }

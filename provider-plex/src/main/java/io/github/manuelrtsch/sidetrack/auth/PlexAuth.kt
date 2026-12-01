@@ -7,6 +7,7 @@ import android.util.Log
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.AuthInput
+import io.github.manuelrtsch.sidetrack.data.HTTP_TIMEOUT_MS
 import io.github.manuelrtsch.sidetrack.data.HttpPlexApi
 import io.github.manuelrtsch.sidetrack.data.PlexApi
 import io.github.manuelrtsch.sidetrack.data.RuntimeAuth
@@ -292,7 +293,7 @@ fun plexClientIdentifier(context: Context): String {
  */
 class PlexAccountHttpClient(
     private val clientIdentifier: String,
-    private val timeoutMs: Int = 15_000
+    private val timeoutMs: Int = HTTP_TIMEOUT_MS
 ) : PlexAccountClient {
     override suspend fun createPin(clientIdentifier: String): PlexPin {
         val body = request("POST", "https://plex.tv/api/v2/pins?strong=true")
