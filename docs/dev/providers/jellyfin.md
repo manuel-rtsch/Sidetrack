@@ -34,6 +34,12 @@ the only class that touches the SDK.
   collections with pagination; artist detail, albums and top tracks. Artwork URLs are minted per
   call rather than stored.
 - **Search**: `getSearchHints` split by scope; a hint's artwork uses the image item id it points at.
+- **Track artwork**: a track has no picture of its own — `/Items/{trackId}/Images/Primary` answers
+  404 — so it is pointed at its album item via `imageItemId`, and the tag is the album's
+  `AlbumPrimaryImageTag`. A track search hint states neither, only `AlbumId`, so that row asks the
+  album endpoint without a tag. Fixing this is what takes track rows (album pages, artist top
+  tracks, the queue, the notification) off the album placeholder; albums and playlists were never
+  affected, which is why the cover above a broken track list looked fine.
 - **Playlist permissions**: the server's answer is unreliable, so every playlist is
   `PlaylistActions.ServerDecides` (`unconfirmed`): the action is offered, and the server can still
   refuse.

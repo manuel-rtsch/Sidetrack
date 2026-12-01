@@ -207,8 +207,17 @@ internal fun AudioQuality.jellyfinBitrateKbps(): Int? = when (this) {
 
 internal fun JellyfinItem.artUrl(client: JellyfinApi): String? = imageTag?.let { client.imageUrl(artItemId, it) }
 
-/** A hint without a primary image tag names an item whose artwork the server does not have. */
-internal fun JellyfinSearchHint.artUrl(client: JellyfinApi): String? = imageTag?.let { client.imageUrl(imageItemId ?: itemId, it) }
+/**
+ * A hint without an image tag usually names an item whose artwork the server does not have — but a
+ * track hint never states one at all, only the album it belongs to. That row borrows the album
+ * item, whose image endpoint answers without a tag; the URL is then stable across art changes,
+ * which costs a stale cache entry the next time the cover is replaced.
+ */
+internal fun JellyfinSearchHint.artUrl(client: JellyfinApi): String? = when {
+    imageTag != null -> client.imageUrl(imageItemId ?: itemId, imageTag)
+    kind == JellyfinKind.Audio -> albumId?.let { client.imageUrl(it, null) }
+    else -> null
+}
 
 internal fun JellyfinItem.toTrack(client: JellyfinApi): Track = Track(
     id = id,

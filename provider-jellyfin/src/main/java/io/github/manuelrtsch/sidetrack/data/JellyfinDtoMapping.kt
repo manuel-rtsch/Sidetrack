@@ -34,26 +34,34 @@ internal fun SearchHintResult.toSearchResult(): JellyfinSearchResult = JellyfinS
     total = totalRecordCount
 )
 
-internal fun BaseItemDto.toItem(): JellyfinItem = JellyfinItem(
-    id = id.toString(),
-    name = name.orEmpty(),
-    kind = type.toKind(),
-    albumId = albumId?.toString(),
-    album = album,
-    albumArtist = albumArtist,
-    artists = artists.orEmpty(),
-    albumArtistId = albumArtists?.firstOrNull()?.id?.toString(),
-    artistIds = artistItems.orEmpty().map { it.id.toString() },
-    runTimeTicks = runTimeTicks,
-    productionYear = productionYear,
-    childCount = childCount,
-    recursiveItemCount = recursiveItemCount,
-    imageTag = imageTags?.get(ImageType.PRIMARY),
-    imageItemId = null,
-    isFavorite = userData?.isFavorite,
-    playbackPositionTicks = userData?.playbackPositionTicks,
-    playlistItemId = playlistItemId
-)
+internal fun BaseItemDto.toItem(): JellyfinItem {
+    // A track has no picture of its own: `/Items/{trackId}/Images/Primary` answers 404, and the
+    // server states the album's artwork beside the album id instead ("AlbumPrimaryImageTag",
+    // measured on 12.4). Without this the track row, the queue and the notification keep the
+    // album placeholder while the album page above them shows the very same cover.
+    val ownTag = imageTags?.get(ImageType.PRIMARY)
+    val albumTag = albumPrimaryImageTag.takeIf { ownTag == null && type == BaseItemKind.AUDIO }
+    return JellyfinItem(
+        id = id.toString(),
+        name = name.orEmpty(),
+        kind = type.toKind(),
+        albumId = albumId?.toString(),
+        album = album,
+        albumArtist = albumArtist,
+        artists = artists.orEmpty(),
+        albumArtistId = albumArtists?.firstOrNull()?.id?.toString(),
+        artistIds = artistItems.orEmpty().map { it.id.toString() },
+        runTimeTicks = runTimeTicks,
+        productionYear = productionYear,
+        childCount = childCount,
+        recursiveItemCount = recursiveItemCount,
+        imageTag = ownTag ?: albumTag,
+        imageItemId = albumTag?.let { albumId?.toString() },
+        isFavorite = userData?.isFavorite,
+        playbackPositionTicks = userData?.playbackPositionTicks,
+        playlistItemId = playlistItemId
+    )
+}
 
 internal fun SearchHint.toHint(): JellyfinSearchHint = JellyfinSearchHint(
     itemId = id.toString(),
@@ -65,7 +73,8 @@ internal fun SearchHint.toHint(): JellyfinSearchHint = JellyfinSearchHint(
     artists = artists,
     runTimeTicks = runTimeTicks,
     productionYear = productionYear,
-    imageTag = primaryImageTag,
+    // A hint names the tag under `ThumbImageTag` when it points at another item's picture.
+    imageTag = primaryImageTag ?: thumbImageTag,
     imageItemId = thumbImageItemId
 )
 

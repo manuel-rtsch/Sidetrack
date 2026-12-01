@@ -128,6 +128,42 @@ class JellyfinCatalogTest {
         assertTrue(results.playlists.single().actions.unconfirmed)
     }
 
+    /**
+     * The mapping points a track at the album item when it has no picture of its own; the catalog
+     * must mint the URL for that item, or every track row asks the server for `/Items/{trackId}`
+     * and gets a 404 while the album above it shows the cover.
+     */
+    @Test fun `a track row mints its album's artwork URL`() = runTest {
+        api.items["a1"] = album("a1", trackCount = 1)
+        api.albumTracks = JellyfinPage(
+            listOf(track("t1").copy(imageTag = "tag-album", imageItemId = "a1")),
+            total = 1
+        )
+
+        val collection = catalog.collection(MediaKey(ServiceId.Jellyfin, MediaType.Album, "a1"), 0, 10)!!
+
+        assertEquals(
+            "https://jellyfin.example/Items/a1/Images/Primary?tag=tag-album",
+            collection.items.single().artUrl
+        )
+    }
+
+    @Test fun `a track from search borrows the album's artwork without a tag`() = runTest {
+        api.searchResult = JellyfinSearchResult(
+            hints = listOf(
+                JellyfinSearchHint(itemId = "t1", name = "Night Signals", kind = JellyfinKind.Audio, albumId = "a1"),
+                JellyfinSearchHint(itemId = "ar1", name = "Aurora Vale", kind = JellyfinKind.Artist)
+            ),
+            total = 2
+        )
+
+        val results = catalog.search("night", setOf(SearchScope.Tracks, SearchScope.Artists), 0, 10)
+
+        assertEquals("https://jellyfin.example/Items/a1/Images/Primary", results.tracks.single().artUrl)
+        // An artist hint without a tag still points at no artwork at all.
+        assertNull(results.artists.single().artUrl)
+    }
+
     @Test fun `radio asks for offset plus limit and drops the front`() = runTest {
         api.mix = JellyfinPage(listOf(track("t1"), track("t2"), track("t3")), total = 3)
 

@@ -60,6 +60,42 @@ class JellyfinApiTest {
         assertEquals(true, item.isFavorite)
     }
 
+    /**
+     * `GET /Items/{trackId}/Images/Primary` answers 404 on 12.4: a track has no picture of its own
+     * and the server reports the album's tag beside the album id. Pointing the row at its own id
+     * left every track — artist top tracks, album pages, the queue, the notification — on the album
+     * placeholder while the album header above them showed the same cover.
+     */
+    @Test fun `a track without its own image borrows the album's artwork`() {
+        val track = BaseItemDto(
+            id = uuid("11111111-1111-1111-1111-111111111111"),
+            type = BaseItemKind.AUDIO,
+            name = "Night Signals",
+            albumId = uuid("22222222-2222-2222-2222-222222222222"),
+            album = "Signals",
+            imageTags = emptyMap(),
+            albumPrimaryImageTag = "tag-album"
+        ).toItem()
+
+        assertEquals("tag-album", track.imageTag)
+        assertEquals("22222222-2222-2222-2222-222222222222", track.imageItemId)
+        assertEquals("22222222-2222-2222-2222-222222222222", track.artItemId)
+    }
+
+    @Test fun `a track with its own image keeps asking for itself`() {
+        val track = BaseItemDto(
+            id = uuid("11111111-1111-1111-1111-111111111111"),
+            type = BaseItemKind.AUDIO,
+            name = "Night Signals",
+            albumId = uuid("22222222-2222-2222-2222-222222222222"),
+            imageTags = mapOf(ImageType.PRIMARY to "tag-own"),
+            albumPrimaryImageTag = "tag-album"
+        ).toItem()
+
+        assertEquals("tag-own", track.imageTag)
+        assertEquals("11111111-1111-1111-1111-111111111111", track.artItemId)
+    }
+
     @Test fun `a search hint keeps the artwork item id it points at`() {
         val hint = SearchHint(
             itemId = uuid("55555555-5555-5555-5555-555555555555"),
@@ -78,6 +114,21 @@ class JellyfinApiTest {
         assertEquals("hint-tag", hint.imageTag)
         assertEquals("66666666-6666-6666-6666-666666666666", hint.imageItemId)
         assertEquals("22222222-2222-2222-2222-222222222222", hint.albumId)
+    }
+
+    @Test fun `a search hint falls back to the thumbnail tag the server sends`() {
+        val hint = SearchHint(
+            itemId = uuid("55555555-5555-5555-5555-555555555555"),
+            id = uuid("55555555-5555-5555-5555-555555555555"),
+            name = "Night Signals",
+            type = BaseItemKind.AUDIO,
+            artists = listOf("Aurora Vale"),
+            thumbImageTag = "thumb-tag",
+            thumbImageItemId = "66666666-6666-6666-6666-666666666666"
+        ).toHint()
+
+        assertEquals("thumb-tag", hint.imageTag)
+        assertEquals("66666666-6666-6666-6666-666666666666", hint.imageItemId)
     }
 
     @Test fun `the music profile advertises direct play and states a bitrate ceiling`() {
