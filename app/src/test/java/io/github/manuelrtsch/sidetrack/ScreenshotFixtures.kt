@@ -89,7 +89,6 @@ internal fun LibraryShot(state: SidetrackUiState) {
         onAlbum = {},
         onArtist = {},
         onShow = {},
-        onToggleSavedTrack = {},
         onEnsureSavedTrack = {},
         onLoadMore = {},
         onNowPlaying = {},

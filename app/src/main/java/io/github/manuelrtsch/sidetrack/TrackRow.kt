@@ -35,12 +35,7 @@ class TrackRows(
     val onEnsureSaved: (Track) -> Unit,
     val onAddToQueue: (Track) -> Unit,
     /** Opens the Save-to page; null hides the Membership slot on rows where it has no target. */
-    val onSaveTo: ((Track) -> Unit)? = null,
-    /**
-     * Unsave, offered by the Liked Songs list: every row there is already liked, so its Membership
-     * verb is the way out and the bar offers the track back afterwards. Null elsewhere.
-     */
-    val onUnsave: ((Track) -> Unit)? = null
+    val onSaveTo: ((Track) -> Unit)? = null
 ) {
     fun saved(track: Track): Boolean = track.key.encode() in savedIds
 }
@@ -51,8 +46,7 @@ fun rememberTrackRows(
     saved: SavedUiState,
     onEnsureSaved: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
-    onSaveTo: ((Track) -> Unit)? = null,
-    onUnsave: ((Track) -> Unit)? = null
+    onSaveTo: ((Track) -> Unit)? = null
 ): TrackRows {
     val focus = remember { TrackRowFocusState() }
     val bar = rememberRowActionBarState()
@@ -67,8 +61,7 @@ fun rememberTrackRows(
         saved.savedTrackIds,
         onEnsureSaved,
         onAddToQueue,
-        onSaveTo,
-        onUnsave
+        onSaveTo
     ) {
         TrackRows(
             focus,
@@ -76,8 +69,7 @@ fun rememberTrackRows(
             saved.savedTrackIds,
             onEnsureSaved,
             onAddToQueue,
-            onSaveTo,
-            onUnsave
+            onSaveTo
         )
     }
 }
@@ -142,28 +134,12 @@ fun TrackRow(
                 // The Save-to page's Liked target needs the track's current state, and the gutter
                 // opening is the moment the user is about to care about membership.
                 rows.onEnsureSaved(track)
-                val unsave = rows.onUnsave
-                val membership = when {
-                    // Liked Songs is the membership target already, so its rows can only write
-                    // membership one way: out. Save to would list the same target one page on.
-                    unsave != null -> unsaveFromLikedRowAction(track.title) {
-                        unsave(track)
-                        // The row leaves the list, so the bar has to hold the record. Restore is the
-                        // same live toggle, not the ensure-saved read: the membership has already
-                        // flipped, so its next value is "saved", and that is the write Save-to's
-                        // restore of an unlike makes too. Asking the service to confirm the state
-                        // instead would find it unsaved and put nothing back.
-                        rows.bar.showRestore(
-                            PendingRestore(
-                                label = "Restore track",
-                                description = "Restore ${track.title} to Liked Songs",
-                                onClick = { unsave(track) },
-                                returnKey = key
-                            )
-                        )
-                    }
-
-                    else -> rows.onSaveTo?.let { save -> saveToRowAction(track.title, saved = rows.saved(track)) { save(track) } }
+                // Every track list offers the same Membership verb, including Liked Songs: its
+                // rows are all liked, so the page opens with the Liked tile already on, and that
+                // tile is the way out (with the page's own Restore track). A second entry would
+                // need a third slot and a second Membership verb, both of which the bar refuses.
+                val membership = rows.onSaveTo?.let { save ->
+                    saveToRowAction(track.title, saved = rows.saved(track)) { save(track) }
                 }
                 val actions = rowActions(
                     addToQueueRowAction(track.title) { rows.onAddToQueue(track) },

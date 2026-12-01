@@ -41,9 +41,8 @@ data class RowAction(
     val art: (@Composable () -> Unit)? = null,
     /**
      * Writes the user's relationship to the item — liked, saved, followed — rather than doing
-     * something to this list. A row publishes at most one, so [rowActions] refuses two: on the
-     * liked list the only way to write membership is out, and Save to would offer the same target
-     * one page on.
+     * something to this list. A row publishes at most one, so [rowActions] refuses two: a track
+     * has Save to, a list, album, playlist or show has Save, an artist Follow.
      */
     val membership: Boolean = false,
     val onClick: () -> Unit
@@ -113,22 +112,6 @@ fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) 
     // Green when the track is already in Liked Songs: the page opens on a target that is on, and
     // the row says so before the bar closes.
     tone = if (saved) ActionTone.Secondary else ActionTone.Primary,
-    membership = true,
-    onClick = onClick
-)
-
-/**
- * Unsave on the Liked Songs list: every row there is already liked, so the Membership verb can only
- * point one way. The bar offers the track back afterwards, which is why this is not a removal tone.
- */
-fun unsaveFromLikedRowAction(title: String, onClick: () -> Unit) = RowAction(
-    key = "unsave",
-    label = "Unsave",
-    contentDescription = "Remove $title from Liked Songs",
-    icon = likeGlyph,
-    // Removing the track is the removal, not the accent state: the row leaves the list, so the
-    // press is red and the bar offers the track back.
-    tone = ActionTone.Destructive,
     membership = true,
     onClick = onClick
 )

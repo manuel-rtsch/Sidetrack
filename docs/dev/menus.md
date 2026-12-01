@@ -84,8 +84,8 @@ wear the ordinary row surface. The play tile is the one container that shows a r
 the player's commit; it stays green while paused.
 
 The bar keeps one override: outcome beats state. A membership action whose press removes the row
-(`Save`/`Unsave`, `Unsave` on the Liked list) is red even though the state it mirrors is on, because
-the user is choosing the press; green stays for the direction that leaves the row on screen.
+(`Save`/`Unsave` on a collection) is red even though the state it mirrors is on, because the user is
+choosing the press; green stays for the direction that leaves the row on screen.
 
 **Order.** Destinations first, the list-wide control last, Now playing at the end. Destructive
 entries sort last in both menus.
@@ -226,12 +226,13 @@ first target is **Liked Songs**, followed by every playlist whose `PlaylistActio
 true. Liked is a toggle in both directions: picking it on an already-liked track unlikes it, and
 the bar offers that removal back as `Restore track`, like a History row.
 
-The **Liked Songs list** is the one track list whose rows are all members already, so its rows read
-`Queue | Unsave` instead of `Queue | Save to`: Save to would only offer the collection the row is
-already in, and Unsave is the removal, so it is red and last. Unsave raises the same `Restore track` offer, which re-saves the track through the same
-ensure-saved path, and the row returns to the list if it is taken. Adding to a playlist is a
-creation and reports a notice instead. The page replaces both the old Like entry and the old Add to
-playlist action; a track row therefore has exactly one Membership entry, not two.
+Every track list offers the same `Queue | Save to`, the **Liked Songs** list included. Its rows are
+all members already, so the page opens with the Liked tile on, and that tile is the way out: pressing
+it unlikes the track and raises the same `Restore track` offer, which re-saves it through the same
+ensure-saved path, and the row returns to the list if it is taken. A second row verb for that removal
+would need a third slot and a second Membership entry, both of which the bar refuses. Adding to a
+playlist is a creation and reports a notice instead. The page replaces both the old Like entry and
+the old Add to playlist action; a track row therefore has exactly one Membership entry, not two.
 
 **Album, playlist and show rows carry Save, artist rows carry Follow.** The same optimistic toggles
 the page tiles use, so the label cannot disagree with the page: `Queue | Save` when the album or

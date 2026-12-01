@@ -52,7 +52,6 @@ fun ComposeContentTestRule.showLibrary(
                     onAlbum = {},
                     onArtist = {},
                     onShow = {},
-                    onToggleSavedTrack = {},
                     onEnsureSavedTrack = {},
                     onLoadMore = {},
                     onNowPlaying = {},

@@ -60,7 +60,7 @@ production code first, so nothing lost its only witness.
 These are not useless, but the fix is in **production code**, not in a longer test.
 
 **The glyph vocabulary is scattered across seven call sites.** `SidekitIcon.Favorite` appears in
-`SaveToScreen` (tile), `RowActionBar` (`saveTo`, `unsaveFromLiked`) and `ContentFilterRow` (filter);
+`SaveToScreen` (tile), `RowActionBar` (`saveTo`) and `ContentFilterRow` (filter);
 `Bookmark`/`BookmarkBorder` in `RowActionBar` (`save`), `CollectionScreen` and `PodcastScreens`.
 Nothing structural stops one site from wearing the other's glyph — which is exactly the bug the
 last commit fixed (`NowPlayingScreen` used the bookmark for a like). A test per site can only catch
@@ -138,8 +138,8 @@ Found while looking for redundant ones. Each is a plausible bug with no witness:
       `playlistCreateOption`, the rule the screen applies, driven by `ServiceCapabilities.All`
       (Spotify, false) and `.Device` (true), plus `Albums` never offering it.
 - [x] `RowActionBarTest`: the guard now exists in `RowAction.membership` + `rowActions`, and
-      `aLikedSongsRowOffersUnsaveAndNeverASecondMembershipVerb` asserts both the liked row's pair and
-      the refusal of `saveToRowAction` beside `unsaveFromLikedRowAction`.
+      `aRowPublishesOneMembershipVerb` asserts the refusal of `saveToRowAction` beside
+      `saveRowAction`.
 - [x] `MusicServiceTest`: already covered — `LibraryFilterRowTest` and `SearchFilterRowTest`
       drive the muted category from `ServiceCapabilities.Subsonic` itself, so the seven capability
       dumps could go without losing the consequence.

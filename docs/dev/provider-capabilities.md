@@ -87,8 +87,8 @@ never a third entry. An action that does not fit moves to the page or the list's
   the Save-to page: a two-tile header (the track's cover and a Liked Songs toggle) above only the
   playlists whose `canAddItems` is true. The Liked Songs tile toggles both ways, so a saved track
   can be unliked here, then reports that it is liked with a filled green tile; the bar offers the
-  unliked track back as `Restore track`. The Liked Songs list itself offers `Queue | Unsave` per
-  row instead of `Save to`, with the same restore offer. Liked is a real target on every shipped provider because
+  unliked track back as `Restore track`. The Liked Songs list offers the same `Queue | Save to`,
+  with its Liked tile already on, so the page is also where a liked track is unliked. Liked is a real target on every shipped provider because
   every `MediaLibraryWriter` implements `setSaved`; a provider without a like write would have to
   drop the tile rather than fake it. Adding appends and the writer reports the index the service
   placed the row at; the bar says "Added track to playlist" and offers no Undo, because the add is

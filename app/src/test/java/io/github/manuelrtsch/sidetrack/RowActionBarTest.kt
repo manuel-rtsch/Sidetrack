@@ -65,15 +65,6 @@ class RowActionBarTest {
     }
 
     @Test
-    fun likedListUnsaveNamesTheCollectionItLeaves() {
-        val action = unsaveFromLikedRowAction("Sultans of Swing") {}
-        assertEquals("Unsave", action.label)
-        assertEquals("Remove Sultans of Swing from Liked Songs", action.contentDescription)
-        // Removing the track is a removal; the bar offers it back through the undo window.
-        assertEquals(ActionTone.Destructive, action.tone)
-    }
-
-    @Test
     fun openingRowActionsClosesOptions() {
         val chrome = ChromeState()
         lateinit var state: RowActionBarState
@@ -189,18 +180,11 @@ class RowActionBarTest {
     }
 
     @Test
-    fun aLikedSongsRowOffersUnsaveAndNeverASecondMembershipVerb() {
-        // The liked list is the membership target, so its rows can only write membership one way:
-        // out. The rule lives in TrackRow, but only this guard keeps a row from growing both verbs,
-        // which would fit the two-slot bar and pass every other assertion here.
-        val liked = rowActions(
-            addToQueueRowAction("A") {},
-            unsaveFromLikedRowAction("A") {}
-        )
-        assertEquals(listOf("addToQueue", "unsave"), liked.map { it.key })
-
+    fun aRowPublishesOneMembershipVerb() {
+        // The guard keeps a row from growing both track verbs, which would fit the two-slot bar
+        // and pass every other assertion here.
         val error = runCatching {
-            rowActions(saveToRowAction("A") {}, unsaveFromLikedRowAction("A") {})
+            rowActions(saveToRowAction("A") {}, saveRowAction("A", saved = false) {})
         }.exceptionOrNull()
         assertTrue("a row publishes one Membership action", error is IllegalArgumentException)
     }

@@ -46,8 +46,6 @@ fun LibraryScreen(
     onAlbum: (Album) -> Unit,
     onArtist: (Artist) -> Unit,
     onShow: (Show) -> Unit,
-    /** Toggles the track's Liked Songs membership; the Liked list uses it as Unsave. */
-    onToggleSavedTrack: (Track) -> Unit,
     onEnsureSavedTrack: (Track) -> Unit,
     onLoadMore: () -> Unit,
     onNowPlaying: () -> Unit,
@@ -72,10 +70,7 @@ fun LibraryScreen(
         saved,
         onEnsureSavedTrack,
         onAddToQueue,
-        onSaveTo = onSaveTo,
-        // The Liked list is the one track list whose rows are all members already, so its
-        // Membership verb is the way out rather than Save to.
-        onUnsave = if (library.filter == LibraryFilter.LikedSongs) onToggleSavedTrack else null
+        onSaveTo = onSaveTo
     )
     // Artist and album rows own a gutter of their own: follow/radio and save/queue are list
     // verbs here, not destinations. Track rows keep their contextual bar, so the states never mix.

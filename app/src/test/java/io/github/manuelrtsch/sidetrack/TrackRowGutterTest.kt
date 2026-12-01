@@ -50,7 +50,6 @@ class TrackRowGutterTest {
     private fun showRow(
         onPlay: () -> Unit = {},
         onSaveTo: ((Track) -> Unit)? = { },
-        onUnsave: ((Track) -> Unit)? = null,
         onEnsureSaved: (Track) -> Unit = {}
     ): () -> TrackRows {
         compose.mainClock.autoAdvance = false
@@ -61,8 +60,7 @@ class TrackRowGutterTest {
                     SavedUiState(),
                     onEnsureSaved = onEnsureSaved,
                     onAddToQueue = {},
-                    onSaveTo = onSaveTo,
-                    onUnsave = onUnsave
+                    onSaveTo = onSaveTo
                 )
                 rows = state
                 LazyColumn {
@@ -176,53 +174,6 @@ class TrackRowGutterTest {
                 ),
                 rows().bar.selection?.actions?.map { it.contentDescription }
             )
-        }
-    }
-
-    @Test
-    fun theLikedListOffersUnsaveInsteadOfSaveTo() {
-        val rows = showRow(onUnsave = {})
-        compose.runOnIdle { rows().focus.rowFocused(key) }
-        settle()
-        compose.onNodeWithContentDescription(actions).performClick()
-        compose.runOnIdle {
-            assertEquals(
-                listOf(
-                    "Add ${track.title} to queue",
-                    "Remove ${track.title} from Liked Songs"
-                ),
-                rows().bar.selection?.actions?.map { it.contentDescription }
-            )
-        }
-    }
-
-    @Test
-    fun unsavingFromTheLikedListOffersTheTrackBackThroughTheSameToggle() {
-        val toggles = mutableListOf<Track>()
-        val ensured = mutableListOf<Track>()
-        val rows = showRow(onUnsave = { toggles += it }, onEnsureSaved = { ensured += it })
-        compose.runOnIdle { rows().focus.rowFocused(key) }
-        settle()
-        // Opening the gutter is the moment membership is read, so the hint is asked for once here.
-        compose.onNodeWithContentDescription(actions).performClick()
-        // The bar's own buttons live in the screen scaffold, which this harness does not mount;
-        // the selection is the same state those buttons read.
-        val unsave = compose.runOnIdle {
-            requireNotNull(rows().bar.selection?.actions?.firstOrNull { it.key == "unsave" })
-        }
-        compose.runOnIdle { unsave.onClick() }
-        compose.runOnIdle {
-            assertEquals(listOf(track), toggles)
-            // The row leaves the list, so the offer has to carry the way back.
-            assertEquals("Restore track", rows().bar.restore?.label)
-            assertEquals("Restore ${track.title} to Liked Songs", rows().bar.restore?.description)
-        }
-        compose.runOnIdle { rows().bar.restore?.onClick?.invoke() }
-        compose.runOnIdle {
-            // Restore is a write back through the toggle, never the ensure-saved read: that read
-            // finds the track unsaved and puts nothing back.
-            assertEquals(listOf(track, track), toggles)
-            assertEquals(listOf(track), ensured)
         }
     }
 

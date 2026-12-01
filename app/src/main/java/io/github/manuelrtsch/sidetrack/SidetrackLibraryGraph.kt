@@ -85,7 +85,6 @@ internal fun NavGraphBuilder.libraryGraph(
             onArtist = { nav.navigate(artistRoute(it.key)) },
             onShow = { nav.navigate(collectionRoute(it.key)) },
             onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
-            onToggleSavedTrack = { vm.toggleSaved(it) },
             onLoadMore = vm::loadMoreLibrary,
             onNowPlaying = { nav.openNowPlaying(vm) },
             onRetry = vm::retryLibrary,
