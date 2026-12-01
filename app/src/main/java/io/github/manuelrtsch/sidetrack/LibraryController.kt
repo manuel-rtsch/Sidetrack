@@ -71,7 +71,7 @@ internal class LibraryController(
 
     /**
      * Opens a collection page on its first page, then fetches it if it was never opened. A playlist
-     * paged deeper and left comes back as the twenty rows it opened with.
+     * paged deeper and left comes back as the batch of rows it opened with.
      */
     fun openCollection(key: MediaKey) {
         val cacheKey = key.encode()

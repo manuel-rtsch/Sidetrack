@@ -79,8 +79,9 @@ class ArtistSongPagerTest {
     }
 
     @Test
-    fun `a long catalogue pages twenty rows at a time and Load more continues`() = runTest {
-        val albums = (0 until 4).map { album("a$it", 8) }
+    fun `a long catalogue pages one batch at a time and Load more continues`() = runTest {
+        val tracksPerAlbum = 8
+        val albums = (0 until CATALOG_PAGE_SIZE / tracksPerAlbum + 1).map { album("a$it", tracksPerAlbum) }
         val pager = pager(albums)
         val all = albums.flatMap { it.tracks }.map { it.id }
 

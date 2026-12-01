@@ -30,7 +30,7 @@ import org.junit.runner.RunWith
  * reached: the Library kept the rows of a category scrolled far down, a playlist kept every page
  * the user had asked for, and a search result set kept every scope's extra pages. Entry is the one
  * moment a list may shrink, and it costs nothing: the first page is already cached, so the collapse
- * makes no request, and the next "Load more" asks for the page after the first twenty.
+ * makes no request, and the next "Load more" asks for the page after the first batch.
  */
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)

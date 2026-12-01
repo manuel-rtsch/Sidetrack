@@ -32,7 +32,7 @@ reads when the access point is unreachable. The capability matrix is in
   five sections — liked tracks, playlists, albums, artists and shows — and search covers all five
   scopes.
 - The artist page's top tracks are the service's fixed shortlist, with no cursor on the endpoint.
-  `ArtistSongPager` walks the artist's albums in service order, 20 rows at a time, and drops
+  `ArtistSongPager` walks the artist's albums in service order, one page at a time, and drops
   repeated track ids to build the **All songs** page.
 - **A playlist borrows its first track's cover.** Spotify leaves a self-owned playlist's cover
   empty and draws it as a mosaic of its first tracks. The rootlist rows and the playlist page both

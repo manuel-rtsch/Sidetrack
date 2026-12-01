@@ -215,9 +215,9 @@ data class Station(
 
 /**
  * How many rows every catalog request and every on-screen list asks for. One batch size keeps
- * the list, the network and the local history in step: 20 rows, then a Load more button.
+ * the list, the network and the local history in step: one page, then a Load more button.
  */
-const val CATALOG_PAGE_SIZE = 20
+const val CATALOG_PAGE_SIZE = 32
 
 /** Search reuses the shared page size so every scope fills the same visible batch. */
 const val SEARCH_PAGE_SIZE = CATALOG_PAGE_SIZE

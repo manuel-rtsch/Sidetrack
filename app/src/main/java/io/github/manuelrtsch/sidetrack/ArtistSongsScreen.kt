@@ -12,7 +12,7 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 
 /**
- * The artist's whole catalogue, in the same 20-row batches every other list uses.
+ * The artist's whole catalogue, in the same row batches every other list uses.
  *
  * A page rather than a third section on [ArtistScreen]: that screen is a summary (tiles, top
  * tracks, albums), and a catalogue as long as the discography belongs behind its own Back action,

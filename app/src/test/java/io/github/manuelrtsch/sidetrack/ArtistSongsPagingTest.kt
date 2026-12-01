@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The artist's "All songs" page is a paged list like every other: twenty rows on entry, Load more
+ * The artist's "All songs" page is a paged list like every other: one batch on entry, Load more
  * appends, re-entering falls back to the first batch, and Play queues the catalogue rather than the
  * page that happened to be loaded.
  */
@@ -41,7 +41,8 @@ class ArtistSongsPagingTest {
 
     private val artist = MockSpotifyDataSource.artists.first { it.id == "aurora" }
     private val base = MockSpotifyDataSource.playlist("late_night")!!.tracks.first()
-    private val catalogue = (0 until 45).map { base.copy(id = "song$it", title = "Song $it") }
+    private val catalogue = (0 until CATALOG_PAGE_SIZE * 2 + CATALOG_PAGE_SIZE / 2)
+        .map { base.copy(id = "song$it", title = "Song $it") }
 
     private fun viewModel(catalog: SpotifyCatalog) = SidetrackViewModel(SpotifyMediaCatalog(catalog), simulatePlayback = false).also { viewModels += it }
 
@@ -55,7 +56,7 @@ class ArtistSongsPagingTest {
 
     private fun ids(tracks: List<Track>) = tracks.map { it.id }
 
-    @Test fun `the page opens on twenty rows and Load more extends it`() = runTest(dispatcher) {
+    @Test fun `the page opens on one batch and Load more extends it`() = runTest(dispatcher) {
         val vm = viewModel(catalog())
         vm.ensureArtist(artist.id)
         advanceUntilIdle()

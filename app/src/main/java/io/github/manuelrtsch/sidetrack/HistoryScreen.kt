@@ -13,7 +13,7 @@ import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 
 /**
  * The full recently played list. Home previews one page of it; this screen shows the rest in the
- * same 20-row batches and lets the user drop an entry without losing the playable queue.
+ * same batches and lets the user drop an entry without losing the playable queue.
  */
 @Composable
 fun HistoryScreen(

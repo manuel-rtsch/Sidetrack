@@ -481,7 +481,7 @@ class SidetrackViewModel(
 
     fun ensureCollection(key: MediaKey) = library.ensureCollection(key)
 
-    /** Opens a collection page on its first page: a list left paged deeper reopens at twenty. */
+    /** Opens a collection page on its first page: a list left paged deeper reopens at one batch. */
     fun openCollection(type: CollectionType, id: String) = library.openCollection(type, id)
 
     fun openCollection(key: MediaKey) = library.openCollection(key)

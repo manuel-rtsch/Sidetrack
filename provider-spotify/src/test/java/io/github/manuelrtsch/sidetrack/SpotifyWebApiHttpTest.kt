@@ -58,7 +58,7 @@ class SpotifyWebApiHttpTest {
         assertEquals(9, first.trackCount)
         assertEquals("http://img/p.jpg", first.artUrl)
         assertEquals("Spotify", (page.items[1] as Playlist).owner)
-        assertEquals("/me/playlists?limit=20&offset=0", server.requests.single())
+        assertEquals("/me/playlists?limit=$CATALOG_PAGE_SIZE&offset=0", server.requests.single())
     }
 
     @Test fun `saved albums map year tracks and artwork`() = runTest {
@@ -82,7 +82,7 @@ class SpotifyWebApiHttpTest {
         assertEquals(listOf("t1"), album.tracks.map { it.id })
         // The smallest image that is at least 64px wide.
         assertEquals("http://img/64.jpg", album.artUrl)
-        assertEquals("/me/albums?limit=20&offset=0", server.requests.single())
+        assertEquals("/me/albums?limit=$CATALOG_PAGE_SIZE&offset=0", server.requests.single())
     }
 
     @Test fun `followed artists come out of the nested page`() = runTest {
@@ -98,7 +98,7 @@ class SpotifyWebApiHttpTest {
         assertEquals(listOf("ar1"), page.items.map { (it as Artist).id })
         assertEquals(1, page.total)
         assertEquals("http://img/a.jpg", (page.items.single() as Artist).artUrl)
-        assertEquals("/me/following?type=artist&limit=20&offset=0", server.requests.single())
+        assertEquals("/me/following?type=artist&limit=$CATALOG_PAGE_SIZE&offset=0", server.requests.single())
     }
 
     @Test fun `saved shows keep their episodes and publisher`() = runTest {
@@ -121,7 +121,7 @@ class SpotifyWebApiHttpTest {
         assertEquals(2, show.episodeCount)
         assertEquals(listOf("ep1"), show.episodes.map { it.id })
         assertEquals("http://img/s.jpg", show.episodes.single().artUrl)
-        assertEquals("/me/shows?limit=20&offset=0", server.requests.single())
+        assertEquals("/me/shows?limit=$CATALOG_PAGE_SIZE&offset=0", server.requests.single())
     }
 
     // --- collections ---------------------------------------------------------------------------
@@ -167,7 +167,7 @@ class SpotifyWebApiHttpTest {
         assertFalse(collection.hasMore)
         assertEquals(listOf("t1", "t2"), collection.items.map { it.id })
         assertEquals(
-            listOf("/playlists/pl1", "/playlists/pl1/tracks?limit=20&offset=0&market=from_token"),
+            listOf("/playlists/pl1", "/playlists/pl1/tracks?limit=$CATALOG_PAGE_SIZE&offset=0&market=from_token"),
             server.requests
         )
     }
@@ -219,7 +219,7 @@ class SpotifyWebApiHttpTest {
         assertEquals("http://img/s.jpg", episode.artUrl)
         assertFalse(episode.video)
         assertEquals(
-            listOf("/shows/sh1", "/shows/sh1/episodes?limit=20&offset=0&market=from_token"),
+            listOf("/shows/sh1", "/shows/sh1/episodes?limit=$CATALOG_PAGE_SIZE&offset=0&market=from_token"),
             server.requests
         )
     }
