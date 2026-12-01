@@ -102,7 +102,7 @@ fun ArtistScreen(
                             if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
                             if (followed) "Following" else "Follow",
                             onFollow,
-                            tone = if (followed) TileTone.Library else TileTone.Neutral
+                            tone = if (followed) TileTone.Active else TileTone.Neutral
                         )
                     }
                 }

@@ -6,7 +6,10 @@ when the user presses the keypad's Options key (or holds it to focus the bar). T
 Material menus, dropdowns or sheets in the app.
 
 Row gutters publish `RowAction`s into the same action bar. A row has **one** gutter square and
-never two: the square opens the bar, and the bar holds the row's two actions, both labelled.
+never two: the square opens the bar, and the bar holds the row's two actions, both labelled. The
+square itself is `surfaceA4`: a gutter control is the row's affordance, not a state, and the row's
+own `surfaceA3` would swallow it. It is the one place a neutral sits a step *lighter* than its
+surface; the delete square beside a playlist row keeps the destructive red.
 
 ## Three kinds of row action
 
@@ -60,6 +63,30 @@ membership **removal** is red even though the page tile it mirrors stays green: 
 item out of the library and the row leaves the list, and the bar's undo window is what says it can
 come back. Saving again is the accent button; only the direction that removes is red.
 
+**Two classes, one green.** A bar and a container answer different questions, and that split is the
+whole scheme. A bar (the screen bar, a row bar, a prompt) has no shape of its own to say "press
+me", so its colour says what the press **does**: accent while live, green while a toggle is on, red
+when it takes something away, grey when it changes nothing. A container (a tile, a chip, a settings
+row) is already obviously pressable, so its colour says only what it **is**: `TileTone.Neutral`
+while off, `TileTone.Active` (green) while on, selected, saved or followed, `TileTone.Muted` while
+disabled. A container does not use accent: a grey tile reads idle, not dead. That is why an off
+Shuffle in the queue bar is accent while an off Save tile on a page is neutral — different surfaces,
+different question. The one exception is Home's queue square: it is one of the page's three
+anchors, sitting beside the accent Library/Search bar, so it wears the accent (`TileTone.Accent`)
+rather than a state tone. No other container may; a second accent tile would read as a second
+anchor.
+
+Green means one thing on both: the affirmative state, or the press that commits it. The play tile
+(`TileTone.Play`) and an engaged Shuffle or Repeat (`TileTone.Active`) therefore share the same
+green, and a transport toggle never invents a second "on" tone. Green is never a navigation
+colour: `Load more`, a terminal row and Home's queue tile are destinations and wear the ordinary
+row surface. The play tile is the one container that shows a role instead of a state, because it is
+the player's commit; it stays green while paused.
+
+The bar keeps one override: outcome beats state. A membership action whose press removes the row
+(`Save`/`Unsave`, `Unsave` on the Liked list) is red even though the state it mirrors is on, because
+the user is choosing the press; green stays for the direction that leaves the row on screen.
+
 **Order.** Destinations first, the list-wide control last, Now playing at the end. Destructive
 entries sort last in both menus.
 
@@ -110,7 +137,7 @@ and tone cannot drift per screen:
 - Options: `ActionBars.kt` — `sidetrackOptions(...)` plus one factory per entry
   (`nowPlayingOption`, `settingsOption`, `aboutOption`, `newPlaylistOption`, `addToQueueOption`,
   `artistRadioOption`, `openQueueOption`, `songRadioOption`, `episodeNotesOption`,
-  `sleepTimerOption`, `deletePlaylistOption`, `shuffleOption`). The screen bar's controls —
+  `sleepTimerOption`, `deletePlaylistOption`). The screen bar's controls —
   `toggleAction`, `sleepTimerButton` — are squares by design and are not options.
 - Row actions: `RowActionBar.kt` — `rowActions(...)` plus one factory per entry.
 

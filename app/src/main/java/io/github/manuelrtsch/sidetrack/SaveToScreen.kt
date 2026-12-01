@@ -270,7 +270,7 @@ private fun SaveToTiles(
             likeGlyph,
             if (saved) "Liked" else "Add to liked songs",
             onClick,
-            tone = if (saved) TileTone.Library else TileTone.Neutral
+            tone = if (saved) TileTone.Active else TileTone.Neutral
         )
     }
 }

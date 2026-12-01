@@ -164,7 +164,7 @@ internal fun <T> ContentFilterRow(
                         },
                     color = when {
                         !isEnabled -> TileTone.Muted
-                        isSelected -> TileTone.Library
+                        isSelected -> TileTone.Active
                         else -> TileTone.Neutral
                     }.colour(SidekitTheme.colors),
                     iconSize = SidekitTheme.spacing.tileIconSize,

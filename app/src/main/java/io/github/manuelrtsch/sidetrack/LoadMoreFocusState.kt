@@ -24,10 +24,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import hrln.interactive.sidekit.design.components.ItemColour
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTile
-import hrln.interactive.sidekit.design.components.container
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
@@ -70,9 +68,11 @@ fun TerminalRow(
     linkArrow: Boolean = secondary == null && !loading,
     onClick: (() -> Unit)? = null
 ) {
+    // A terminal row is a destination or a status, not a state, so it wears the ordinary row
+    // surface. The green it used to carry made "Load more", "Couldn't load playlists" and
+    // "No playlists you can add to" all look like something had been saved.
     SidekitTile(
         modifier.fillMaxWidth().height(SidekitTheme.spacing.compactRowHeight),
-        color = ItemColour.Success.container(),
         onClick = onClick,
         contentAlignment = Alignment.CenterStart
     ) {

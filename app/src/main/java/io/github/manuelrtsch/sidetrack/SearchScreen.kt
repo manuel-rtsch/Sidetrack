@@ -273,8 +273,6 @@ fun SearchScreen(
                     "Search in",
                     modifier = Modifier.listFade(listState, 0),
                     secondary = scopeSummary,
-                    // The badge is a green success surface; the muted tone disappears on it.
-                    secondaryColor = SidekitTheme.colors.light,
                     onClick = onScopes
                 )
             }

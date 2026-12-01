@@ -163,9 +163,13 @@ private fun DeviceArtwork(
 
 @Composable
 fun QueueTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // The one container that wears the accent: this square is one of Home's three anchors, not a
+    // state, and beside the accent Library/Search bar it is a way in rather than a saved thing.
+    // Green would read as a checked box, and the idle surface would disappear next to the
+    // now-playing tile.
     SidekitTile(
         modifier,
-        color = SidekitTheme.colors.successA1,
+        color = TileTone.Accent.colour(SidekitTheme.colors),
         onClick = onClick,
         onClickLabel = "Open queue"
     ) {

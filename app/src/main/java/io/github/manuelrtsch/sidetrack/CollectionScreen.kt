@@ -162,7 +162,7 @@ fun CollectionScreen(
                             savedCollectionGlyph(savedCollection),
                             if (savedCollection) "Saved" else "Save",
                             onSave,
-                            tone = if (savedCollection) TileTone.Library else TileTone.Neutral
+                            tone = if (savedCollection) TileTone.Active else TileTone.Neutral
                         )
                     }
                 }

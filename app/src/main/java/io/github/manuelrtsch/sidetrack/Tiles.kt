@@ -36,6 +36,13 @@ fun RowScope.IconTile(
 }
 
 /**
+ * A transport toggle is a stateful container, so its background follows the tile rule: neutral
+ * while off, green while engaged. Shuffle and Repeat share this one function; before it, an
+ * engaged shuffle was a lighter grey (`surfaceA5`) than an idle one, which no other control did.
+ */
+internal fun transportToggleTone(active: Boolean): TileTone = if (active) TileTone.Active else TileTone.Neutral
+
+/**
  * Repeat is a three-state cycle (off, context, track), so the two on-states need distinct
  * glyphs: a tone change alone cannot say whether the queue repeats everything or only the
  * current track. The plain repeat glyph in the passive tone is off, plain repeat is the context,
@@ -53,7 +60,7 @@ fun RowScope.RepeatTile(
     val icon = if (repeat == RepeatMode.Track) R.drawable.ic_repeat_one else R.drawable.ic_repeat
     SidekitTile(
         modifier = modifier.weight(weight),
-        color = (if (active) TileTone.On else TileTone.Neutral).colour(colors),
+        color = transportToggleTone(active).colour(colors),
         onClick = onClick,
         onClickLabel = repeat.label
     ) {

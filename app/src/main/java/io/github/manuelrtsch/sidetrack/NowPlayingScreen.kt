@@ -336,7 +336,7 @@ internal fun SongTransportRow(
             SidekitIcon.Shuffle,
             if (playback.shuffle) "Shuffle on" else "Shuffle off",
             onShuffle,
-            tone = if (playback.shuffle) TileTone.On else TileTone.Neutral,
+            tone = transportToggleTone(playback.shuffle),
             weight = 0.85f
         )
         IconTile(SidekitIcon.SkipPrevious, "Previous", onPrevious, weight = 0.85f)
