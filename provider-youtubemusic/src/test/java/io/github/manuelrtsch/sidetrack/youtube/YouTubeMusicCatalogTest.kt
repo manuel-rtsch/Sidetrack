@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.MediaKey
@@ -24,7 +25,7 @@ import org.junit.Test
  * the catalog refuses to claim, and how a request failure reaches the UI.
  *
  * Everything here is the part that would otherwise only be observable on a phone with a network. The
- * paging tests matter most: YouTube Music pages by continuation token, so "offset 20" is not a
+ * paging tests matter most: YouTube Music pages by continuation token, so an offset is not a
  * parameter, it is a walk the catalog has to remember having done.
  */
 class YouTubeMusicCatalogTest {
@@ -169,22 +170,23 @@ class YouTubeMusicCatalogTest {
     }
 
     @Test fun `an offset past the window walks the chain forward`() = runTest {
-        api.searchPages += YouTubePage((1..20).map { YouTubeRow.Song(row.copy(videoId = "row$it")) }, continuation = "page2")
-        api.searchPages += YouTubePage((21..40).map { YouTubeRow.Song(row.copy(videoId = "row$it")) }, continuation = null)
+        val size = CATALOG_PAGE_SIZE
+        api.searchPages += YouTubePage((1..size).map { YouTubeRow.Song(row.copy(videoId = "row$it")) }, continuation = "page2")
+        api.searchPages += YouTubePage((size + 1..size * 2).map { YouTubeRow.Song(row.copy(videoId = "row$it")) }, continuation = null)
 
-        val first = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 20)
-        val second = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 20, limit = 20)
+        val first = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = size)
+        val second = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = size, limit = size)
 
-        assertEquals(20, first.tracks.size)
-        assertEquals("row21", second.tracks.first().id)
+        assertEquals(size, first.tracks.size)
+        assertEquals("row${size + 1}", second.tracks.first().id)
         assertEquals(listOf(null, "page2"), api.searchCalls.map { it.second })
     }
 
     @Test fun `a scope with no continuation stops asking`() = runTest {
         api.searchPages += YouTubePage(listOf(YouTubeRow.Song(row)), continuation = null)
 
-        val page = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = 20)
-        catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 20, limit = 20)
+        val page = catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = 0, limit = CATALOG_PAGE_SIZE)
+        catalog.search("roygbiv", setOf(SearchScope.Tracks), offset = CATALOG_PAGE_SIZE, limit = CATALOG_PAGE_SIZE)
 
         assertEquals(1, page.tracks.size)
         assertEquals(1, api.searchCalls.size)

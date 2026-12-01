@@ -31,11 +31,11 @@ import kotlinx.coroutines.sync.withLock
  * radio. Everything that would need a signed-in user — liked songs, saved playlists, writes — is
  * absent, and [ServiceCapabilities.YouTubeMusic] says so, which is what keeps the UI from offering it.
  *
- * **Paging is a token chain, not an offset.** YouTube Music never answers "rows 20 to 40": it answers
- * the first twenty plus a token that continues them. A [Cursor] therefore keeps the rows fetched so
- * far and the token that follows them, so an offset inside the window is served from memory and an
- * offset past it walks the chain forward. The cursors are dropped when the adapter closes, which is
- * the same moment the session's visitor data stops meaning anything.
+ * **Paging is a token chain, not an offset.** YouTube Music never answers "the rows after this
+ * offset": it answers a page plus a token that continues it. A [Cursor] therefore keeps everything
+ * fetched so far and the token that follows them, so an offset inside the window is served from
+ * memory and an offset past it walks the chain forward. The cursors are dropped when the adapter
+ * closes, which is the same moment the session's visitor data stops meaning anything.
  *
  * Playback is real: a video id resolves to a `PlaybackSource` on every play, so a queue entry whose
  * URL expired an hour ago still starts.
