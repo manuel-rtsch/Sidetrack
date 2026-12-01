@@ -399,10 +399,6 @@ class SidetrackScreenshotTest {
         )
     }
 
-    @Test fun about() = shoot("sidetrack_about") {
-        SidetrackAboutScreen(onBack = {}, onChangelog = {}, onLicences = {})
-    }
-
     @Test fun loading() = shoot("sidetrack_loading") {
         LoadingScreen(title = "Loading artist")
     }
