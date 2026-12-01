@@ -106,6 +106,11 @@ bridge and is using the rate-limited Web API. Install a release APK, or rebuild 
 storage permission; from Android 13 it is audio access only. If the phone's media index is still
 building, wait and reopen the source.
 
+**The playback notification never appears.** Android 13 and later ask for notification access the
+first time something plays. If the answer was no, the music still plays and the lock screen keeps
+its controls, but the shade has nothing: allow notifications for Sidetrack in the phone's app
+settings.
+
 **Nothing plays after the phone reconnects.** Buffered audio is kept across a lost connection; a
 page that failed says what failed and offers a retry. Retry from the screen rather than restarting
 the app.

@@ -143,6 +143,9 @@ internal fun NavBackStackEntry.sidetrackViewModel(nav: NavHostController): Sidet
     // and still takes the key first.
     val chrome by vm.chromeState.collectAsStateWithLifecycle()
     PromptBack(chrome.queueReplaced, onDismiss = vm::dismissQueueReplace)
+    // Every screen resolves its ViewModel here, so the notification permission has one home no
+    // matter which screen starts playback (see AskForNotificationsOnPlayback).
+    AskForNotificationsOnPlayback(vm)
     return vm
 }
 
