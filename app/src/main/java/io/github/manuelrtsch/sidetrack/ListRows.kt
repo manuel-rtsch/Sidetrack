@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,7 +95,10 @@ fun MediaRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (showArt) {
-                Box(Modifier.size(metrics.artworkSize)) {
+                // The cover's own outline, applied to the whole square so the chip below it is
+                // trimmed by the same arc: a chip drawn to the square's edges inherits the
+                // artwork's corner instead of squaring it back off.
+                Box(Modifier.size(metrics.artworkSize).clip(metrics.artworkShape)) {
                     Cover(
                         item.artRes,
                         Modifier.fillMaxSize(),
@@ -110,10 +112,15 @@ fun MediaRow(
                         ExplicitBadge(
                             metrics.explicitBadgeSize,
                             metrics.explicitBadgeStyle,
-                            // Flush with the cover's lower/right edges: the chip fills the
+                            // Flush with the cover's lower-left corner: the chip fills the
                             // rounded corner's cutout and reads as part of the artwork rather
-                            // than a sticker floating inside it.
-                            Modifier.align(Alignment.BottomEnd)
+                            // than a sticker floating inside it. Its outer corner is square and
+                            // left to the parent clip, so the chip's border is the cover's arc.
+                            // Lower-left is also where [PlaybackChip] sits, so both markers share
+                            // one corner: they never meet on a row, because exclusive is a
+                            // track's fact and the playing chip is a collection's.
+                            onCover = true,
+                            modifier = Modifier.align(Alignment.BottomStart)
                         )
                     }
                 }
@@ -202,11 +209,17 @@ private fun String.isHourDuration(): Boolean {
  * semantics so a screen reader still hears "Explicit" after the title and artist are merged.
  */
 @Composable
-private fun ExplicitBadge(size: Dp, style: TextStyle, modifier: Modifier = Modifier) {
+private fun ExplicitBadge(
+    size: Dp,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    /** True when the chip sits in the cover's lower-left corner, where the cover clips it. */
+    onCover: Boolean = false
+) {
     Box(
         modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.3f))
+            .clip(rowBadgeShape(size, onCover = onCover))
             .background(SidekitTheme.colors.surfaceA1.copy(alpha = 0.82f))
             .clearAndSetSemantics { contentDescription = "Explicit" },
         contentAlignment = Alignment.Center
@@ -259,7 +272,7 @@ fun LibraryRow(
             Modifier.fillMaxWidth().padding(start = metrics.horizontalPadding, end = rowLinkArrowInset()),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(metrics.artworkSize)) {
+            Box(Modifier.size(metrics.artworkSize).clip(metrics.artworkShape)) {
                 Cover(artRes, Modifier.fillMaxSize(), shape = metrics.artworkShape, artUrl = artUrl, requestSize = metrics.artworkSize)
                 if (audio != null) PlaybackChip(metrics.explicitBadgeSize, Modifier.align(Alignment.BottomStart))
             }

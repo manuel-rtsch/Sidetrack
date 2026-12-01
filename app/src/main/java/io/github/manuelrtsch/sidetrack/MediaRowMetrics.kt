@@ -43,6 +43,22 @@ internal val ItemCornerRadius = 36.dp
 fun artworkShapeFor(inset: Dp): RoundedCornerShape = RoundedCornerShape((ItemCornerRadius - inset).coerceAtLeast(0.dp))
 
 /**
+ * A row badge's outline. Every badge sits in the cover's lower-left corner, so only that corner
+ * needs a special shape: [onCover] leaves it square and the cover's clip trims it, so the badge's
+ * border follows the artwork's own arc instead of squaring off the corner and making the cover
+ * look larger than it is. False is the badge that stands on its own (the explicit marker beside a
+ * row's artist when there is no cover), which keeps a uniform radius.
+ */
+internal fun rowBadgeShape(size: Dp, onCover: Boolean): RoundedCornerShape {
+    val radius = size * 0.3f
+    return if (onCover) {
+        RoundedCornerShape(topStart = radius, topEnd = radius, bottomEnd = radius, bottomStart = 0.dp)
+    } else {
+        RoundedCornerShape(radius)
+    }
+}
+
+/**
  * A spacious row is 100 dp, not the 104 dp `SidekitTheme.spacing.itemHeight`, because a row's
  * height is a budget question on the fixed 480 x 640 canvas. The body between the header and the
  * action bar is 435 dp in the default compact chrome (640 - 10 pagePadding - 65 header - 10
@@ -171,9 +187,11 @@ fun rememberMediaRowMetrics(): MediaRowMetrics {
                 trackNumberStyle = typography.tiny,
                 trackNumberDenseStyle = typography.tiny.copy(fontSize = 18.sp, lineHeight = 22.sp),
                 explicitBadgeSize = badgeSize(CompactArtworkSize),
+                // One step under the tiny label: the chip is a marker, not text, and the glyph
+                // should sit inside the cover's corner arc rather than fill it.
                 explicitBadgeStyle = typography.tiny.copy(
-                    fontSize = 18.sp,
-                    lineHeight = 21.sp,
+                    fontSize = 17.sp,
+                    lineHeight = 20.sp,
                     fontWeight = FontWeight.Medium
                 )
             )
@@ -195,9 +213,11 @@ fun rememberMediaRowMetrics(): MediaRowMetrics {
                 trackNumberStyle = typography.tiny,
                 trackNumberDenseStyle = typography.tiny.copy(fontSize = 18.sp, lineHeight = 22.sp),
                 explicitBadgeSize = badgeSize(SpaciousArtworkSize),
+                // One step under the tiny label: the chip is a marker, not text, and the glyph
+                // should sit inside the cover's corner arc rather than fill it.
                 explicitBadgeStyle = typography.tiny.copy(
-                    fontSize = 22.sp,
-                    lineHeight = 26.sp,
+                    fontSize = 20.sp,
+                    lineHeight = 24.sp,
                     fontWeight = FontWeight.Medium
                 )
             )

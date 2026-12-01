@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -81,7 +80,10 @@ internal const val ROW_CHIP_TAG = "rowChip"
  *
  * It is drawn rather than iconed because Sidekit has no equaliser glyph; the bars are the same
  * idea as [PlayingBars] on the Now Playing tile, held still. It takes [MediaRowMetrics.explicitBadgeSize],
- * so the marker is two-fifths of the cover wide rather than a speck on it. Silenced for a screen
+ * so the marker is two-fifths of the cover wide rather than a speck on it. It shares the lower-left
+ * corner with the explicit badge: a collection row can never be explicit, and a track row carries
+ * the progress line rather than this chip, so the two never meet. Its lower-left corner is square
+ * and the cover's clip rounds it, so the chip ends on the artwork's own arc. Silenced for a screen
  * reader: the row it sits on says "Playing" in its own state description, and a chip that
  * announced itself too would be read twice.
  */
@@ -91,20 +93,20 @@ fun PlaybackChip(size: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.3f))
+            .clip(rowBadgeShape(size, onCover = true))
             .background(SidekitTheme.colors.surfaceA1.copy(alpha = 0.82f))
             .testTag(ROW_CHIP_TAG)
             .clearAndSetSemantics { }
             .drawBehind {
                 // Three bars in a 2:3:2.4 rhythm, the tallest in the middle: a level meter read at
                 // a glance. Fractions of the chip, so both row sizes share one drawing.
-                val barWidth = this.size.minDimension * 0.13f
+                val barWidth = this.size.minDimension * 0.115f
                 val gap = barWidth * 0.62f
                 val total = barWidth * 3 + gap * 2
                 val left = (this.size.width - total) / 2f
-                val heights = floatArrayOf(0.42f, 0.62f, 0.5f)
+                val heights = floatArrayOf(0.37f, 0.55f, 0.44f)
                 val radius = CornerRadius(barWidth / 2f, barWidth / 2f)
-                val bottom = this.size.height * 0.5f + this.size.height * 0.31f
+                val bottom = this.size.height * 0.5f + this.size.height * 0.28f
                 heights.forEachIndexed { index, fraction ->
                     val height = this.size.height * fraction
                     drawRoundRect(
