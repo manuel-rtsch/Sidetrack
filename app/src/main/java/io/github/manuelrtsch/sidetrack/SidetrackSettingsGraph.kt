@@ -107,7 +107,7 @@ internal fun NavGraphBuilder.settingsGraph(
             account,
             chrome,
             onBack = { nav.popBackStack() },
-            backLabel = settingsBackLabel(nav),
+            backLabel = settingsBackLabel(nav, LocalContext.current.resources),
             onSelect = vm::setAudioQuality,
             onDismissNotice = vm::dismissNotice
         )
@@ -115,14 +115,14 @@ internal fun NavGraphBuilder.settingsGraph(
     composable(APPEARANCE) {
         SidetrackAppearanceScreen(
             hostBacked = hostBacked,
-            backLabel = settingsBackLabel(nav),
+            backLabel = settingsBackLabel(nav, LocalContext.current.resources),
             onBack = { nav.popBackStack() }
         )
     }
     composable(KEYBOARD) {
         SidetrackKeyboardScreen(
             onBack = { nav.popBackStack() },
-            backLabel = settingsBackLabel(nav),
+            backLabel = settingsBackLabel(nav, LocalContext.current.resources),
             keypadAccessAvailable = !hostBacked,
             onOpenModulePicker = { nav.navigate(KEYPAD_MODULE) }
         )
@@ -137,14 +137,15 @@ internal fun NavGraphBuilder.settingsGraph(
             module = keypad?.mapper?.customModule ?: keypad?.module ?: keypadPrefs.module() ?: KeypadModule.T9,
             onBack = { nav.popBackStack() },
             onSelect = { module -> selectKeypadModule(keypad, keypadPrefs, module) },
-            backLabel = keypadModuleBackLabel(nav)
+            backLabel = keypadModuleBackLabel(nav, LocalContext.current.resources)
         )
     }
     composable(ABOUT) {
+        val resources = LocalContext.current.resources
         val backLabel = when (nav.previousBackStackEntry?.destination?.route) {
-            SIGN_IN -> "Sign in"
-            ONBOARDING, HELP -> "Welcome"
-            else -> "Settings"
+            SIGN_IN -> resources.getString(R.string.signin_title)
+            ONBOARDING, HELP -> resources.getString(R.string.welcome_title)
+            else -> resources.getString(R.string.settings_title)
         }
         SidetrackAboutScreen(
             onBack = { nav.popBackStack() },
@@ -284,15 +285,19 @@ private fun onboardingPages(
 }
 
 /** Back returns to the page that opened a settings screen, not always to Settings. */
-private fun settingsBackLabel(nav: NavHostController): String = if (nav.previousBackStackEntry?.destination?.route in setOf(ONBOARDING, HELP)) {
-    "Welcome"
-} else {
-    "Settings"
-}
+private fun settingsBackLabel(nav: NavHostController, resources: android.content.res.Resources): String = resources.getString(
+    if (nav.previousBackStackEntry?.destination?.route in setOf(ONBOARDING, HELP)) {
+        R.string.welcome_title
+    } else {
+        R.string.settings_title
+    }
+)
 
 /** The module picker is reached from setup and from the keypad settings page. */
-private fun keypadModuleBackLabel(nav: NavHostController): String = when (nav.previousBackStackEntry?.destination?.route) {
-    ONBOARDING, HELP -> "Welcome"
-    KEYBOARD -> "Keypad"
-    else -> "Settings"
-}
+private fun keypadModuleBackLabel(nav: NavHostController, resources: android.content.res.Resources): String = resources.getString(
+    when (nav.previousBackStackEntry?.destination?.route) {
+        ONBOARDING, HELP -> R.string.welcome_title
+        KEYBOARD -> R.string.settings_keypad
+        else -> R.string.settings_title
+    }
+)

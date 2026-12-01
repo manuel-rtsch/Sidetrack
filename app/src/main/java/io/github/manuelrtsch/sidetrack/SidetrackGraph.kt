@@ -119,7 +119,8 @@ internal fun NavBackStackEntry.sidetrackViewModel(nav: NavHostController): Sidet
                         openBrowser = openBrowser,
                         clearArtworkCache = { RemoteArtwork.clear(context) },
                         loadSearchHistory = { localSettings.searchHistory },
-                        saveSearchHistory = { localSettings.searchHistory = it }
+                        saveSearchHistory = { localSettings.searchHistory = it },
+                        resources = context.resources
                     )
                 }
             }
@@ -187,16 +188,17 @@ internal fun NavBackStackEntry.sidetrackArtistRoute(nav: NavHostController): Art
 internal fun MissingArtistScreen(
     nav: NavHostController,
     route: ArtistRouteState,
-    title: String = "Sidetrack"
+    title: String? = null
 ) {
+    val resources = LocalContext.current.resources
     MissingCollectionScreen(
         onBack = { nav.popBackStack() },
-        title = title,
+        title = title ?: resources.getString(R.string.app_name),
         loading = route.id in route.library.pendingArtists,
-        loadingTitle = "Loading artist",
+        loadingTitle = resources.getString(R.string.loading_artist),
         error = route.library.artistErrors[route.id],
-        errorTitle = "Couldn't load this artist",
-        missingTitle = "This artist isn't available",
+        errorTitle = resources.getString(R.string.artist_load_failed),
+        missingTitle = resources.getString(R.string.artist_not_available),
         onRetry = { route.vm.retryArtist(route.id) }
     )
 }

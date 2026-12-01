@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -226,7 +227,7 @@ private fun ExplicitBadge(
             .clearAndSetSemantics { contentDescription = explicitLabel },
         contentAlignment = Alignment.Center
     ) {
-        SidekitText("E", style = style, color = SidekitTheme.colors.light)
+        SidekitText(LocalContext.current.resources.getString(R.string.list_explicit_badge), style = style, color = SidekitTheme.colors.light)
     }
 }
 

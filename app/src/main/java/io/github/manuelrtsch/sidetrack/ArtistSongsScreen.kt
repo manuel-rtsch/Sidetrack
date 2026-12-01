@@ -60,6 +60,7 @@ fun ArtistSongsScreen(
         onDismissNowPlaying,
         onUndoQueueReplace
     )
+    val resources = LocalContext.current.resources
     SidekitScaffold(
         title = artist.name,
         modifier = Modifier.dismissRowActionsOnVerticalKey(rows.bar),
@@ -81,7 +82,7 @@ fun ArtistSongsScreen(
             }
             rowIndex += 1
             item(key = "songsLabel") {
-                SectionLabel("All songs")
+                SectionLabel(resources.getString(R.string.artist_all_songs))
             }
             rowIndex += 1
             itemsIndexed(
@@ -103,7 +104,7 @@ fun ArtistSongsScreen(
                 val moreIndex = rowIndex
                 item(key = "songsMore") {
                     LoadMoreRow(
-                        "More songs",
+                        resources.getString(R.string.artist_more_songs),
                         loadingMore,
                         onLoadMore = {
                             songsFocus.onLoadMore(songs.size)

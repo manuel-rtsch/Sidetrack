@@ -64,30 +64,39 @@ fun plainPodcastText(value: String): String {
  */
 fun episodeMetaLine(
     episode: Episode,
+    resources: android.content.res.Resources,
     progress: EpisodeProgress? = null,
     compactProgress: Boolean = false
 ): String = buildList {
-    episode.episodeNumber?.takeIf { it > 0 }?.let { add("Ep. $it") }
+    episode.episodeNumber?.takeIf { it > 0 }?.let { add(resources.getString(R.string.podcast_episode_number, it)) }
     formatPublishedDate(episode.published)
-        .takeIf { it.isNotBlank() && it != "Podcast episode" }
+        .takeIf { it.isNotBlank() && it != resources.getString(R.string.podcast_episode) }
         ?.let(::add)
-    val progressLabel = progress?.let { episodeProgressLabel(it, compactProgress) }
+    val progressLabel = progress?.let { episodeProgressLabel(it, resources, compactProgress) }
     if (progressLabel != null) {
         add(progressLabel)
     } else {
         formatDuration(episode.durationMs).takeIf { it.isNotBlank() }?.let(::add)
     }
-    if (episode.explicit) add("E")
+    if (episode.explicit) add(resources.getString(R.string.list_explicit_badge))
 }.joinToString(" · ")
 
 /** "Played" or the rounded time left, once there is enough progress to be worth reporting. */
-fun episodeProgressLabel(progress: EpisodeProgress, compact: Boolean = false): String? {
-    if (progress.completed) return "Played"
+fun episodeProgressLabel(
+    progress: EpisodeProgress,
+    resources: android.content.res.Resources,
+    compact: Boolean = false
+): String? {
+    if (progress.completed) return resources.getString(R.string.podcast_played)
     if (progress.durationMs <= 0L || progress.positionMs < 30_000L) return null
     val remaining = (progress.durationMs - progress.positionMs).coerceAtLeast(0L)
-    if (remaining == 0L) return "Played"
+    if (remaining == 0L) return resources.getString(R.string.podcast_played)
     val minutes = ((remaining + 59_999L) / 60_000L).coerceAtLeast(1L)
-    return if (compact) "${minutes}m" else "${minutes}m left"
+    return if (compact) {
+        resources.getString(R.string.podcast_minutes_compact, minutes)
+    } else {
+        resources.getString(R.string.podcast_minutes_left, minutes)
+    }
 }
 
 /** Service metadata dates are ISO calendar dates; show them the way Sidekit shows release dates. */

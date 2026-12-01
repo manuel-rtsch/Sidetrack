@@ -331,7 +331,7 @@ private fun EpisodeRow(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         SidekitText(episode.title, style = SidekitTheme.typography.bodySmall, maxLines = 2)
                         SidekitText(
-                            episodeMetaLine(episode, progress, compactProgress = true),
+                            episodeMetaLine(episode, resources, progress, compactProgress = true),
                             style = SidekitTheme.typography.caption,
                             color = colors.surfaceA6,
                             maxLines = 1

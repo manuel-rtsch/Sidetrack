@@ -3,7 +3,9 @@ package io.github.manuelrtsch.sidetrack
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
 class PodcastTextTest {
     @Test
     fun stripsMarkupAndKeepsParagraphs() {
@@ -52,7 +54,7 @@ class PodcastTextTest {
             episodeNumber = 42,
             explicit = true
         )
-        assertEquals("Ep. 42 · 9 Apr 2025 · 42:09 · E", episodeMetaLine(episode))
+        assertEquals("Ep. 42 · 9 Apr 2025 · 42:09 · E", episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources))
     }
 
     @Test
@@ -69,7 +71,7 @@ class PodcastTextTest {
         )
         val progress = EpisodeProgress("e1", 1_200_000L, 2_529_000L, 0L, completed = false)
 
-        assertEquals("Ep. 42 · 9 Apr 2025 · 23m left", episodeMetaLine(episode, progress))
-        assertEquals("Ep. 42 · 9 Apr 2025 · Played", episodeMetaLine(episode, progress.copy(completed = true)))
+        assertEquals("Ep. 42 · 9 Apr 2025 · 23m left", episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources, progress))
+        assertEquals("Ep. 42 · 9 Apr 2025 · Played", episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources, progress.copy(completed = true)))
     }
 }

@@ -150,10 +150,11 @@ internal fun ArtworkBackdrop(
                     if (onOpenAlbum == null) {
                         Modifier
                     } else {
+                        val openAlbumLabel = LocalContext.current.resources.getString(R.string.action_open_album)
                         Modifier
                             .pointerInput(item.id) { detectTapGestures { open?.invoke() } }
                             .semantics {
-                                onClick(label = "Open album") {
+                                onClick(label = openAlbumLabel) {
                                     open?.invoke()
                                     open != null
                                 }
@@ -261,7 +262,7 @@ internal fun BackdroppedNowPlayingBody(
                     current.creator,
                     Modifier.fillMaxWidth().clickable(
                         enabled = artistAction != null,
-                        onClickLabel = "Open artist",
+                        onClickLabel = LocalContext.current.resources.getString(R.string.action_open_artist),
                         role = Role.Button,
                         onClick = { artistAction?.invoke() }
                     ),
@@ -307,16 +308,17 @@ internal fun BackdroppedNowPlayingBody(
 private fun AlbumRow(albumId: String, onOpenAlbum: () -> Unit) {
     if (albumId.isBlank()) return
     val colors = SidekitTheme.colors
+    val resources = LocalContext.current.resources
     Row(
         Modifier
             .heightIn(min = 48.dp)
             .clip(SidekitTheme.shapes.control)
-            .clickable(onClickLabel = "Open album", role = Role.Button, onClick = onOpenAlbum)
+            .clickable(onClickLabel = resources.getString(R.string.action_open_album), role = Role.Button, onClick = onOpenAlbum)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         SidekitIconImage(SidekitIcon.Album, size = 24.dp, tint = colors.light)
-        SidekitText("Album", style = SidekitTheme.typography.small, color = colors.light)
+        SidekitText(resources.getString(R.string.category_album), style = SidekitTheme.typography.small, color = colors.light)
     }
 }

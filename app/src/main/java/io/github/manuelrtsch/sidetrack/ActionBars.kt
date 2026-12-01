@@ -44,7 +44,7 @@ fun sidetrackActions(
     chrome.queueReplaced -> queueReplacedActions(onDismissNotice, onUndoQueueReplace, resources)
 
     showNowPlayingNotice && chrome.nowPlayingNotice != null ->
-        nowPlayingNoticeActions(chrome.nowPlayingNotice, onOpenNowPlaying, onDismissNowPlaying)
+        nowPlayingNoticeActions(chrome.nowPlayingNotice, onOpenNowPlaying, onDismissNowPlaying, resources)
 
     else -> actions
 }

@@ -210,7 +210,7 @@ fun SearchScreen(
                 add(back)
                 when {
                     canSearch -> add(
-                        SideAction("search", "Search", SidekitIcon.Search, motion = ActionMotion.Forward) {
+                        SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward) {
                             submit()
                         }
                     )
@@ -260,7 +260,7 @@ fun SearchScreen(
                             }
                         },
                     textStyle = SidekitTheme.typography.title,
-                    placeholder = "Search",
+                    placeholder = resources.getString(R.string.action_search),
                     // This screen already gives the keyboard the whole page and keeps the category
                     // row; let it own that layout instead of stacking the keyboard focus bar on it.
                     keyboardFocusBar = false,
@@ -281,7 +281,7 @@ fun SearchScreen(
         SidekitList(padding, state = listState) {
             item(key = "scopes") {
                 TerminalRow(
-                    "Search in",
+                    resources.getString(R.string.search_in),
                     modifier = Modifier.listFade(listState, 0),
                     secondary = scopeSummary,
                     // The remembered searches below are Sidekit compact items, indented 30 dp; this
@@ -470,12 +470,12 @@ fun SearchResultsScreen(
     // as a page that just arrived.
     LaunchedEffect(failed) { if (failed) moreFocus.reset() }
     SidekitScaffold(
-        title = query.ifBlank { "Search" },
+        title = query.ifBlank { resources.getString(R.string.action_search) },
         modifier = Modifier
             .dismissRowActionsOnVerticalKey(rows.bar)
             .consumeCategoryHoldRepeats(holdGate),
         actions = actions,
-        options = sidetrackOptions(resources, searchInOption(onScopes), onNowPlaying = onNowPlaying)
+        options = sidetrackOptions(resources, searchInOption(onScopes, resources), onNowPlaying = onNowPlaying)
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
@@ -650,9 +650,9 @@ private val SearchScope.icon: SidekitIcon
     }
 
 /** Opens the category chooser from the results page without giving up the term being read. */
-private fun searchInOption(onClick: () -> Unit) = SideAction(
+private fun searchInOption(onClick: () -> Unit, resources: android.content.res.Resources) = SideAction(
     key = "searchIn",
-    label = "Search in",
+    label = resources.getString(R.string.search_in),
     icon = SidekitIcon.Search,
     onClick = onClick
 )

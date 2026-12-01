@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -34,16 +35,6 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
-
-/** What a screen reader hears where a footer is drawing its spinner. */
-private const val LOADING_DESCRIPTION = "Loading…"
-
-/**
- * What a footer says when the page it asked for did not arrive. The label keeps the row's shape —
- * one line, one press — and the list keeps its rows and its footer, so a dead endpoint costs a
- * retry rather than the rest of the list.
- */
-private const val LOAD_MORE_FAILED = "Couldn't show more · Try again"
 
 /**
  * A compact navigation row for list-level actions such as "See more", "Search in" and the
@@ -112,7 +103,7 @@ fun TerminalRow(
             if (loading) {
                 // The label above carries the weight while loading, so the spinner is pushed to the
                 // end of the row: the arrow's slot, held by the thing that is actually happening.
-                VinylSpinner(describeAs = LOADING_DESCRIPTION)
+                VinylSpinner(describeAs = stringResource(R.string.status_loading))
             } else if (secondary != null) {
                 SidekitText(
                     secondary,
@@ -245,7 +236,7 @@ fun LoadMoreRow(
     Column(modifier.fillMaxWidth()) {
         TerminalRow(
             // While the retry runs the row is the plain footer again: the spinner carries the state.
-            if (failed && !loading) LOAD_MORE_FAILED else label,
+            if (failed && !loading) stringResource(R.string.list_load_more_failed) else label,
             modifier = focusModifier,
             loading = loading,
             // The arrow is only for the idle row; TerminalRow swaps the spinner into its slot while

@@ -53,7 +53,7 @@ internal fun artistRadioRoute(key: MediaKey) = "$ROOT/artist-radio/${Uri.encode(
 internal fun artistSongsRoute(key: MediaKey) = "$ROOT/artist-songs/${Uri.encode(key.encode())}"
 internal fun MediaKey.with(type: MediaType, id: String) = MediaKey(service, type, id)
 internal fun artworkRoute(artRes: Int, artUrl: String?, label: String, ratio: Float = 1f): String {
-    val safeLabel = label.mediaTextOrNull() ?: "Artwork"
+    val safeLabel = label.mediaTextOrNull() ?: "artwork"
     return "$ROOT/artwork/$artRes?url=${Uri.encode(artUrl.mediaTextOrNull().orEmpty())}&label=${Uri.encode(safeLabel)}&ratio=$ratio"
 }
 internal fun notesRoute(key: String) = "$ROOT/notes/${Uri.encode(key)}"
@@ -136,7 +136,7 @@ internal val artworkArgs = listOf(
     },
     navArgument("label") {
         type = NavType.StringType
-        defaultValue = "Artwork"
+        defaultValue = ""
     },
     navArgument("ratio") {
         type = NavType.FloatType

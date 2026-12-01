@@ -220,7 +220,8 @@ private fun NowPlayingOverline(
 fun nowPlayingNoticeActions(
     item: MediaItem,
     onOpen: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    resources: android.content.res.Resources
 ): List<SideAction> = listOf(
     SideAction(
         key = "nowPlayingNotice:${item.id}",
@@ -229,7 +230,7 @@ fun nowPlayingNoticeActions(
         // floating. No trailing arrow: the accent surface, dismiss square and description already say it opens Now Playing.
         tone = ActionTone.Primary,
         motion = ActionMotion.Up,
-        contentDescription = "Playing ${item.title}. Open Now Playing",
+        contentDescription = resources.getString(R.string.now_playing_notice_description, item.title),
         artKey = item.id,
         art = { NowPlayingNoticeContent(item) },
         onClick = onOpen
@@ -237,7 +238,7 @@ fun nowPlayingNoticeActions(
     SideAction.square(
         key = "nowPlayingNoticeDismiss",
         icon = SidekitIcon.Close,
-        contentDescription = "Dismiss now playing notice",
+        contentDescription = resources.getString(R.string.action_dismiss_now_playing_notice),
         onClick = onDismiss,
         tone = ActionTone.Muted,
         motion = ActionMotion.Up

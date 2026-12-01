@@ -22,7 +22,8 @@ internal class RadioController(
     private val hints: SavedHints,
     private val session: ServiceRuntime?,
     private val online: () -> Boolean,
-    private val tasks: TaskRegistry
+    private val tasks: TaskRegistry,
+    private val resources: android.content.res.Resources? = null
 ) {
 
     private val service: ServiceId get() = session?.service ?: ServiceId.Local
@@ -127,8 +128,8 @@ internal class RadioController(
                 val station = Collection(
                     type = CollectionType.Playlist,
                     id = result.playlistId ?: "artistradio:$id",
-                    title = "${artist.name} radio",
-                    subtitle = "Based on ${artist.name} · ${tracks.size} tracks",
+                    title = resources?.getString(R.string.radio_artist_title, artist.name).orEmpty(),
+                    subtitle = resources?.getString(R.string.radio_based_on, artist.name, tracks.size).orEmpty(),
                     artRes = artist.artRes,
                     items = tracks,
                     artUrl = artist.artUrl,
@@ -184,8 +185,8 @@ internal class RadioController(
                 val station = Collection(
                     type = CollectionType.Playlist,
                     id = result.playlistId ?: "radio:${seed.id}",
-                    title = "Song radio",
-                    subtitle = "Based on ${seed.title} · ${tracks.size} tracks",
+                    title = resources?.getString(R.string.option_song_radio).orEmpty(),
+                    subtitle = resources?.getString(R.string.radio_based_on, seed.title, tracks.size).orEmpty(),
                     artRes = seed.artRes,
                     items = tracks,
                     artUrl = seed.artUrl,

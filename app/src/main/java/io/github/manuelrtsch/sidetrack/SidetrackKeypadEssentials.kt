@@ -115,26 +115,26 @@ internal fun keypadEssentials(module: KeypadModule, resources: android.content.r
     val item = KeypadEssential("•••", resources.getString(R.string.keypad_item_detail), KeypadHabit.RowMenu)
     return when (module) {
         KeypadModule.T9, KeypadModule.Qwerty -> listOf(
-            back("Back"),
-            options("Options"),
+            back(resources.getString(R.string.action_back)),
+            options(resources.getString(R.string.keypad_key_options)),
             item
         )
 
         KeypadModule.Sundial -> listOf(
-            KeypadEssential("Centre", resources.getString(R.string.keypad_centre_detail), KeypadHabit.Centre),
+            KeypadEssential(resources.getString(R.string.keypad_key_centre), resources.getString(R.string.keypad_centre_detail), KeypadHabit.Centre),
             KeypadEssential(
-                "Edges",
+                resources.getString(R.string.keypad_key_edges),
                 resources.getString(R.string.keypad_edges_detail),
                 KeypadHabit.Edges
             ),
-            back("Tab", resources.getString(R.string.keypad_tab_back)),
-            options("Enter", resources.getString(R.string.keypad_enter_options)),
+            back(resources.getString(R.string.keypad_key_tab), resources.getString(R.string.keypad_tab_back)),
+            options(resources.getString(R.string.keypad_key_enter), resources.getString(R.string.keypad_enter_options)),
             item
         )
 
         KeypadModule.GamePad -> listOf(
-            back("Back"),
-            options("X"),
+            back(resources.getString(R.string.action_back)),
+            options(resources.getString(R.string.keypad_key_x)),
             item
         )
     }
