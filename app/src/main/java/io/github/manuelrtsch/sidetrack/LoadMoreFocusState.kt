@@ -3,8 +3,10 @@ package io.github.manuelrtsch.sidetrack
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,11 +26,14 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
+import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
 
 /** What a screen reader hears where a footer is drawing its spinner. */
 private const val LOADING_DESCRIPTION = "Loading…"
@@ -38,7 +43,7 @@ private const val LOADING_DESCRIPTION = "Loading…"
  * one line, one press — and the list keeps its rows and its footer, so a dead endpoint costs a
  * retry rather than the rest of the list.
  */
-private const val LOAD_MORE_FAILED = "Couldn't load more · Try again"
+private const val LOAD_MORE_FAILED = "Couldn't show more · Try again"
 
 /**
  * A compact navigation row for list-level actions such as "See more", "Search in" and the
@@ -49,6 +54,12 @@ private const val LOAD_MORE_FAILED = "Couldn't load more · Try again"
  * a row that already shows something on the right ("Search in" with its scope) reads as a value,
  * not as a link. A footer that reports a status in [secondary] passes `true` to keep its arrow.
  * A row that cannot be pressed never shows one.
+ *
+ * The row keeps Sidekit's item inset on the leading edge, where these labels have always sat. Its
+ * trailing inset is [rowLinkArrowInset], the gap that leaves the loading record equal space above,
+ * right and below in a compact row; content rows use the same value, so arrows and the spinner
+ * form one column down the screen. Rows that live among Sidekit items (Search's "Search in") pass
+ * [endPadding] instead.
  *
  * [loading] puts the record spinner where the arrow sits and takes the arrow away for the duration.
  * A footer that says "Loading…" in words has a title of unknown length beside it, so the words
@@ -66,6 +77,10 @@ fun TerminalRow(
     secondaryColor: Color? = null,
     loading: Boolean = false,
     linkArrow: Boolean = secondary == null && !loading,
+    /** Leading inset; Sidekit's item padding, where a footer's label has always sat. */
+    startPadding: Dp = SidekitTheme.spacing.itemPadding,
+    /** Trailing inset; the arrow slot's square inset, shared with the content rows. */
+    endPadding: Dp = rowLinkArrowInset(),
     onClick: (() -> Unit)? = null
 ) {
     // A terminal row is a destination or a status, not a state, so it wears the ordinary row
@@ -77,16 +92,20 @@ fun TerminalRow(
         contentAlignment = Alignment.CenterStart
     ) {
         Row(
-            Modifier.padding(horizontal = SidekitTheme.spacing.itemPadding),
+            Modifier.fillMaxHeight().padding(start = startPadding, end = endPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SidekitTheme.spacing.itemContentGap)
+            // No gap before an arrow: the chevron's cropped box is already only its ink, and the
+            // title is weighted below, so the row never spends width on empty space it could use
+            // for the label. A value beside the label keeps the ordinary gap.
+            horizontalArrangement = Arrangement.spacedBy(
+                if (secondary == null && !loading) 0.dp else SidekitTheme.spacing.itemContentGap
+            )
         ) {
             SidekitText(
                 label,
-                // While loading the spinner keeps its size beside the label, so the label is the
-                // part that gives way. Left unweighted it would take the whole row, and the fixed
-                // square after it would measure to nothing.
-                if (loading) Modifier.weight(1f) else Modifier,
+                // While loading, or with nothing on the right to pair with, the label takes the
+                // slack. With a value beside it the value is the part that needs the width.
+                if (secondary == null || loading) Modifier.weight(1f) else Modifier,
                 style = SidekitTheme.typography.bodySmall,
                 maxLines = 1
             )
@@ -107,12 +126,9 @@ fun TerminalRow(
                 )
             }
             if (linkArrow && !loading && onClick != null) {
-                // Without a value beside it the arrow takes the slack and sits at the end; with one
-                // it keeps its own width so the value is not squeezed into half the row.
-                Box(
-                    if (secondary == null) Modifier.weight(1f) else Modifier,
-                    contentAlignment = Alignment.CenterEnd
-                ) { LinkArrow() }
+                // The cropped chevron is its own slot: no flexible Box around it, so the title
+                // keeps the width the old 30 dp box reserved.
+                LinkArrow()
             }
         }
     }
@@ -218,24 +234,33 @@ fun LoadMoreRow(
     focusState: LoadMoreFocusState? = null,
     failed: Boolean = false
 ) {
-    val rowModifier = if (focusState != null) {
-        modifier.focusRequester(focusState.moreFocus)
+    // The caller's modifier (the list fade) belongs to the whole footer, including the space
+    // below it; the focus requester belongs to the tile, which is the focusable element. A
+    // requester on the wrapper would have nothing to attach to.
+    val focusModifier = if (focusState != null) {
+        Modifier.focusRequester(focusState.moreFocus)
     } else {
-        modifier
+        Modifier
     }
-    TerminalRow(
-        // While the retry runs the row is the plain footer again: the spinner carries the state.
-        if (failed && !loading) LOAD_MORE_FAILED else label,
-        modifier = rowModifier,
-        loading = loading,
-        // The arrow is only for the idle row; TerminalRow swaps the spinner into its slot while the
-        // page is in flight, so the footer never shows both.
-        linkArrow = true,
-        // Keep the row clickable while the page is in flight. A non-clickable row is not
-        // focusable, so turning it off would drop the keypad and let focus search land up the
-        // list. The view model ignores a second press; the local pages simply load another page.
-        onClick = if (loading) ({}) else onLoadMore
-    )
+    Column(modifier.fillMaxWidth()) {
+        TerminalRow(
+            // While the retry runs the row is the plain footer again: the spinner carries the state.
+            if (failed && !loading) LOAD_MORE_FAILED else label,
+            modifier = focusModifier,
+            loading = loading,
+            // The arrow is only for the idle row; TerminalRow swaps the spinner into its slot while
+            // the page is in flight, so the footer never shows both.
+            linkArrow = true,
+            // Keep the row clickable while the page is in flight. A non-clickable row is not
+            // focusable, so turning it off would drop the keypad and let focus search land up the
+            // list. The view model ignores a second press; the local pages simply load another
+            // page.
+            onClick = if (loading) ({}) else onLoadMore
+        )
+        // Half a row of air under the footer. At the end of a list the footer otherwise sits hard
+        // against the action bar's cover, where the list fade has already taken most of it away.
+        Spacer(Modifier.height(SidekitTheme.spacing.compactRowHeight / 2))
+    }
 }
 
 /** A shallow terminal row that loads the next page only when the user presses it. */

@@ -273,6 +273,10 @@ fun SearchScreen(
                     "Search in",
                     modifier = Modifier.listFade(listState, 0),
                     secondary = scopeSummary,
+                    // The remembered searches below are Sidekit compact items, indented 30 dp; this
+                    // row is their label/value peer, not a media row, so its value keeps that inset
+                    // on the trailing edge too.
+                    endPadding = SidekitTheme.spacing.itemPadding,
                     onClick = onScopes
                 )
             }
@@ -612,7 +616,7 @@ fun SearchResultsScreen(
                 if (hasMore) {
                     item(key = "more") {
                         LoadMoreRow(
-                            "Load more ${scope.label.lowercase()}",
+                            "More ${scope.label.lowercase()}",
                             morePending,
                             onLoadMore = {
                                 moreFocus.onLoadMore(items.size)

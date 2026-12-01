@@ -79,8 +79,8 @@ anchor.
 Green means one thing on both: the affirmative state, or the press that commits it. The play tile
 (`TileTone.Play`) and an engaged Shuffle or Repeat (`TileTone.Active`) therefore share the same
 green, and a transport toggle never invents a second "on" tone. Green is never a navigation
-colour: `Load more`, a terminal row and Home's queue tile are destinations and wear the ordinary
-row surface. The play tile is the one container that shows a role instead of a state, because it is
+colour: the pagination footer (`More …`), a terminal row and Home's queue tile are destinations and
+wear the ordinary row surface. The play tile is the one container that shows a role instead of a state, because it is
 the player's commit; it stays green while paused.
 
 The bar keeps one override: outcome beats state. A membership action whose press removes the row

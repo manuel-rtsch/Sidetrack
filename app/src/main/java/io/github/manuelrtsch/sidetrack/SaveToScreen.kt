@@ -229,7 +229,7 @@ fun SaveToScreen(
                 val moreIndex = choices.size + FIRST_PLAYLIST_INDEX
                 item(key = "more") {
                     LoadMoreRow(
-                        "Load more playlists",
+                        "More playlists",
                         playlists.loading,
                         onLoadMore = {
                             moreFocus.onLoadMore(choices.size)

@@ -76,7 +76,7 @@ fun HistoryScreen(
                 val moreIndex = visible.size
                 item(key = "moreHistory") {
                     LoadMoreRow(
-                        "Load more history",
+                        "More history",
                         loading = false,
                         onLoadMore = {
                             moreFocus.onLoadMore(visible.size)

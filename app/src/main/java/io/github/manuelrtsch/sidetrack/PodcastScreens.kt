@@ -240,7 +240,7 @@ fun ShowScreen(
                 val moreIndex = rowIndex
                 item(key = "more") {
                     LoadMoreRow(
-                        "Load more episodes",
+                        "More episodes",
                         loadingMore,
                         onLoadMore = {
                             moreFocus.onLoadMore(collection.items.size)

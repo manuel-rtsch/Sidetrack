@@ -237,7 +237,7 @@ fun CollectionScreen(
                 val moreIndex = rowIndex
                 item(key = "more") {
                     LoadMoreRow(
-                        if (collection.type == CollectionType.Show) "Load more episodes" else "Load more tracks",
+                        if (collection.type == CollectionType.Show) "More episodes" else "More tracks",
                         loadingMore,
                         onLoadMore = {
                             moreFocus.onLoadMore(collection.items.size)

@@ -337,7 +337,7 @@ fun EditPlaylistScreen(
                 if (collection.hasMore) {
                     item(key = "more") {
                         LoadMoreRow(
-                            "Load more tracks",
+                            "More tracks",
                             loadingMore,
                             onLoadMore = {
                                 moreFocus.onLoadMore(collection.items.size)

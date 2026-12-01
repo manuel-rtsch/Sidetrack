@@ -102,7 +102,7 @@ fun ArtistSongsScreen(
                 val moreIndex = rowIndex
                 item(key = "songsMore") {
                     LoadMoreRow(
-                        "Load more songs",
+                        "More songs",
                         loadingMore,
                         onLoadMore = {
                             songsFocus.onLoadMore(songs.size)

@@ -530,7 +530,7 @@ fun QueueScreen(
                 if (playback.upcoming.size > visibleUpcoming.size) {
                     item(key = "queueMore") {
                         LoadMoreRow(
-                            "Load more",
+                            "More upcoming",
                             loading = false,
                             onLoadMore = {
                                 moreFocus.onLoadMore(visibleUpcoming.size)

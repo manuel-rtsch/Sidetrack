@@ -75,7 +75,7 @@ class PaginationFooterTest {
 
         // The footer keeps the list's shape: one line, one press. The rows above it are still
         // there, so the failure is a retry rather than an ending.
-        compose.onNodeWithText("Couldn't load more · Try again").assertExists().assertHasClickAction()
+        compose.onNodeWithText("Couldn't show more · Try again").assertExists().assertHasClickAction()
         compose.onNodeWithText("Load more tracks").assertDoesNotExist()
         compose.onNodeWithContentDescription("Loading…", useUnmergedTree = true).assertDoesNotExist()
     }
@@ -91,7 +91,56 @@ class PaginationFooterTest {
         // A press clears the failure before the request starts, so the two states never overlap;
         // if they did, the spinner is the one that wins.
         compose.onNodeWithContentDescription("Loading…", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Couldn't load more · Try again").assertDoesNotExist()
+        compose.onNodeWithText("Couldn't show more · Try again").assertDoesNotExist()
+    }
+
+    @Test
+    fun theFooterKeepsItsLabelAtTheSidekitInset() {
+        compose.setContent {
+            SidekitPreviewFrame {
+                Column {
+                    LibraryRow(
+                        artRes = 0,
+                        title = "Night Signals",
+                        secondary = "Aurora Vale · 2024",
+                        onClick = {}
+                    )
+                    LoadMoreRow("More tracks", loading = false, onLoadMore = {})
+                }
+            }
+        }
+
+        // The label stays where Sidekit item text has always sat: 30 dp in. Only the trailing edge
+        // follows the media rows' artwork inset, so the footer keeps its own left margin instead of
+        // moving under the covers' edge.
+        val label = compose.onNodeWithText("More tracks", useUnmergedTree = true).getBoundsInRoot()
+        assertEquals(30f, label.left.value, 0.5f)
+    }
+
+    @Test
+    fun theFooterSpinnerHasEqualSpaceAboveRightAndBelow() {
+        compose.setContent {
+            SidekitPreviewFrame {
+                Column {
+                    LibraryRow(
+                        artRes = 0,
+                        title = "Night Signals",
+                        secondary = "Aurora Vale · 2024",
+                        onClick = {}
+                    )
+                    LoadMoreRow("More tracks", loading = true, onLoadMore = {})
+                }
+            }
+        }
+
+        // The arrow slot is a square: in a 74 dp row the 30 dp spinner sits 22 dp from the top,
+        // the right edge and the bottom. Moving the arrow in to that slot is what puts the spinner
+        // there, and the content rows use the same trailing inset.
+        val row = compose.onNodeWithText("More tracks").getBoundsInRoot()
+        val spinner = compose.onNodeWithContentDescription("Loading…", useUnmergedTree = true).getBoundsInRoot()
+        assertEquals(22f, (spinner.top - row.top).value, 0.5f)
+        assertEquals(22f, (row.bottom - spinner.bottom).value, 0.5f)
+        assertEquals(22f, (row.right - spinner.right).value, 0.5f)
     }
 
     @Test

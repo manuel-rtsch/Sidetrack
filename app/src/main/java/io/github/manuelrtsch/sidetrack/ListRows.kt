@@ -34,7 +34,9 @@ import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
+import io.github.manuelrtsch.sidetrack.ui.LinkArrowGap
 import io.github.manuelrtsch.sidetrack.ui.LocalSwipeActionRevealed
+import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
@@ -251,21 +253,28 @@ fun LibraryRow(
         onClick = onClick
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = metrics.horizontalPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(metrics.contentGap)
+            // The trailing edge is the arrow column, not the artwork inset: the chevron ends at
+            // the same x as a footer's spinner. Only the arrow is that tight; the left edge keeps
+            // the artwork's inset.
+            Modifier.fillMaxWidth().padding(start = metrics.horizontalPadding, end = rowLinkArrowInset()),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.size(metrics.artworkSize)) {
                 Cover(artRes, Modifier.fillMaxSize(), shape = metrics.artworkShape, artUrl = artUrl, requestSize = metrics.artworkSize)
                 if (audio != null) PlaybackChip(metrics.explicitBadgeSize, Modifier.align(Alignment.BottomStart))
             }
+            Spacer(Modifier.width(metrics.contentGap))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(metrics.textGap)) {
                 SidekitText(title, style = metrics.titleStyle, maxLines = 1)
                 SidekitText(secondary, style = metrics.secondaryStyle, color = colors.surfaceA6, maxLines = 1)
             }
             if (trailingContent != null) {
+                Spacer(Modifier.width(metrics.contentGap))
                 trailingContent()
             } else if (showArrow) {
+                // The chevron is cropped to its ink, so the title only needs a stroke's worth of
+                // air before it instead of a quarter-inch gap plus a transparent icon box.
+                Spacer(Modifier.width(LinkArrowGap))
                 LinkArrow()
             }
         }

@@ -234,7 +234,7 @@ fun LibraryScreen(
                 if (library.libraryHasMore) {
                     item(key = "more") {
                         LoadMoreRow(
-                            "Load more ${filter.label.lowercase()}",
+                            "More ${filter.label.lowercase()}",
                             library.libraryMorePending,
                             onLoadMore = {
                                 moreFocus.onLoadMore(items.size)
