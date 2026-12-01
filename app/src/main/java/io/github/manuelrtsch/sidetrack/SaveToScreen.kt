@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 private const val PLAYLISTS_HEADER_INDEX = 1
 
 /** The first playlist in the list, after the header tiles and the heading. */
-private const val FIRST_PLAYLIST_INDEX = 2
+private const val FIRST_PLAYLIST_INDEX = PLAYLISTS_HEADER_INDEX + 1
 
 /**
  * Picks where a track should go: Liked Songs, or one of the playlists that accept items.

@@ -267,7 +267,6 @@ class SubsonicApi(
     private companion object {
         const val API_VERSION = "1.16.1"
         const val CLIENT_NAME = "Sidetrack"
-        const val TIMEOUT_MS = 15_000
 
         fun defaultSalt(): () -> String = {
             val bytes = ByteArray(8)

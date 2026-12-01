@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.auth
 
+import io.github.manuelrtsch.sidetrack.data.HTTP_TIMEOUT_MS
 import io.github.manuelrtsch.sidetrack.data.httpFetch
 import java.io.IOException
 import java.net.URLEncoder
@@ -70,7 +71,7 @@ class HttpSpotifyTokenClient(private val tokenUrl: String = TOKEN_URL) : Spotify
             method = "POST",
             headers = mapOf("Accept" to "application/json", "Content-Type" to FORM_CONTENT_TYPE),
             body = form,
-            timeoutMs = REQUEST_TIMEOUT_MS
+            timeoutMs = HTTP_TIMEOUT_MS
         )
         // Readability before status: Spotify's error bodies are JSON, and only JSON can explain a
         // refusal. An HTML body (a proxy, a captive portal) has nothing to quote but the status, so
@@ -105,7 +106,5 @@ class HttpSpotifyTokenClient(private val tokenUrl: String = TOKEN_URL) : Spotify
         const val TOKEN_URL = "https://accounts.spotify.com/api/token"
 
         private const val FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
-
-        private const val REQUEST_TIMEOUT_MS = 15_000
     }
 }

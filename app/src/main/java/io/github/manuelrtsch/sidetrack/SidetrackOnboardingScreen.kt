@@ -41,10 +41,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
  * The three setup pages, in order: the keypad, the guide that answers what its keys do, then the
  * few personal choices.
  */
-private const val ONBOARDING_STEPS = 3
 private const val STEP_KEYPAD = 0
 private const val STEP_GUIDE = 1
 private const val STEP_PERSONALIZE = 2
+private const val ONBOARDING_STEPS = STEP_PERSONALIZE + 1
 
 /**
  * The first-run setup, after sign-in: three short pages — the keypad, its guide, then the handful

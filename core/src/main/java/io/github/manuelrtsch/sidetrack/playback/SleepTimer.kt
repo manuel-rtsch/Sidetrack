@@ -3,7 +3,7 @@ package io.github.manuelrtsch.sidetrack.playback
 /** The durations the Sleep timer picker offers, in minutes. */
 val SleepTimerDurations = listOf(5, 15, 30, 45, 60, 90)
 
-private const val MINUTE_MS = 60_000L
+internal const val MINUTE_MS = 60_000L
 
 /**
  * The process-wide sleep timer. It is deliberately a small, pure state model: the deadline is an

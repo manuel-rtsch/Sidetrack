@@ -94,7 +94,7 @@ internal class SidetrackExtraKeys(
         !device.isVirtual && device.hasKeys(KeyEvent.KEYCODE_DEL, CAT_MIC_MUTE).all { it }
     }
 
-    private companion object {
+    companion object {
         /** Android's `KEYCODE_DEMO_APP_1`, which the Cat uses for its mic-mute key. */
         const val CAT_MIC_MUTE = 301
 

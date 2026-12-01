@@ -432,7 +432,7 @@ class SpotifyWebApi(
                     "Authorization" to "Bearer $token",
                     "Accept" to "application/json"
                 ),
-                timeoutMs = TIMEOUT_MS
+                timeoutMs = HTTP_TIMEOUT_MS
             )
         } catch (e: IOException) {
             throw SpotifyGatewayException(SpotifyFailure.Network, "Couldn't reach Spotify", e)
@@ -473,6 +473,5 @@ class SpotifyWebApi(
         const val PLAYLISTS = "/playlists"
         const val SHOWS = "/shows"
         const val RECOMMENDATIONS = "/recommendations"
-        const val TIMEOUT_MS = 15_000
     }
 }

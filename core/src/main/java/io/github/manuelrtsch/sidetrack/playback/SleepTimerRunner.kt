@@ -151,8 +151,6 @@ internal class SleepTimerRunner(
     }
 
     private companion object {
-        const val MINUTE_MS = 60_000L
-
         /** Guards against a zero-delay spin when the clock lands exactly on a minute edge. */
         const val MIN_DELAY_MS = 1_000L
     }
