@@ -25,6 +25,10 @@ reads when the access point is unreachable. The capability matrix is in
   could be refused as reused.
 - `hasCredentials()` treats a store it cannot read as signed out, so a device that lost its keystore
   key still opens and offers sign-in.
+- The package is an independent implementation of [`../spotify-auth.md`](../spotify-auth.md), the
+  clean-room specification that states the flow from RFC 6749/7636/8252 and Spotify's public
+  documentation. That document is the provenance record: it is why the code is MIT-licensed, so a
+  change to the auth path is written against it rather than against an older version of the code.
 
 ## Catalog and search
 

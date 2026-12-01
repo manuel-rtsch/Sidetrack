@@ -70,6 +70,7 @@ playback log from the phone.
 | [`architecture.md`](architecture.md) | module boundaries, contracts, persistence, adding a provider |
 | [`testing.md`](testing.md) | suites, coverage floors, device logs, where a test belongs |
 | [`menus.md`](menus.md) | the one menu primitive, row actions, tones, focus order |
+| [`spotify-auth.md`](spotify-auth.md) | the clean-room specification the Spotify sign-in package was written from, and its provenance |
 | [`provider-capabilities.md`](provider-capabilities.md) | what each service implements, and what it deliberately does not |
 | [`providers/`](providers/) | sign-in, catalog, playback and reporting for each service, in one template |
 | [`releasing.md`](releasing.md) | the release workflow, the mandatory bridge, the app pack |
