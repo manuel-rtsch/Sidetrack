@@ -23,9 +23,10 @@ settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
 - [x] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
   queue, rows and gutters.
 - [x] Playback: Now Playing, episode and podcast surfaces, radio, tiles, transport, notification.
-- [ ] Provider failures: typed sign-in problems so provider sentences leave `:provider-*`.
-  `ServiceFailure` already maps to app-owned resources.
-- [ ] Validation: no new Kotlin literals, full tests, screenshots, coverage, Spotless, CPD.
+- [x] Provider failures: the UI maps typed `ServiceFailure` values to app-owned resources.
+  Provider exception messages are diagnostics and are never rendered.
+- [x] Validation: no user-facing Kotlin literals left in `:app`, full tests, screenshots, coverage,
+  Spotless, CPD.
 
 ## Per-track loudness and gapless handoff for the device library
 

@@ -21,6 +21,9 @@ If a provider currently assembles a sentence from service data (for example
 `"${playlist.owner} · ${playlist.trackCount} tracks"`), the provider should expose the parts and the
 UI should format them. A translated string must never be parsed with `split(" · ")`.
 
+Provider exception messages are diagnostics, not copy: the app maps `ServiceFailure` to its own
+resources and never renders the provider's sentence.
+
 ## Keys
 
 Keys are `snake_case` and read `area_subject`, where `area` is the screen or shared surface:
