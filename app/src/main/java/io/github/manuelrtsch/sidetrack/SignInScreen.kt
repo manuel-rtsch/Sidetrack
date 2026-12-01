@@ -118,7 +118,7 @@ fun SignInScreen(
     val primaryLabel = resources.getString(
         when {
             deviceAuth -> R.string.signin_allow_access
-            anonymousAuth -> R.string.signin_continue
+            anonymousAuth -> R.string.onboarding_continue
             else -> R.string.signin_title
         }
     )
@@ -168,8 +168,10 @@ fun SignInScreen(
                         SidekitText(
                             when {
                                 deviceAuth -> resources.getString(R.string.signin_device_subtitle)
+
                                 anonymousAuth ->
                                     resources.getString(R.string.signin_anonymous_subtitle, serviceName)
+
                                 else -> resources.getString(R.string.signin_connect_account, serviceName)
                             },
                             style = SidekitTheme.typography.bodySmall,
