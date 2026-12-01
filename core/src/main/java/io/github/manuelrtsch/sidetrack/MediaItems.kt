@@ -317,6 +317,24 @@ fun playlistSubtitle(item: Playlist): String = buildString {
     append(item.owner).append(" · ").append(item.trackCount).append(" tracks")
 }
 
+private val SUBTITLE_TRACK_COUNT = Regex("""\d+ tracks?""")
+
+/**
+ * The same playlist page with [count] as its total, and the count its subtitle prints kept in step.
+ * Providers disagree about the subtitle: Spotify writes "You · 12 tracks", the others name the owner
+ * alone, so only a trailing count is rewritten. A row is patched to the same end with
+ * `Playlist.trackCount` instead, which is what the library and the picker render.
+ */
+fun Collection.withTrackCount(count: Int): Collection = copy(
+    totalItems = count,
+    // A subtitle that is only a count has no owner to keep, so the delimiter is part of the match.
+    subtitle = if (SUBTITLE_TRACK_COUNT.matches(subtitle.substringAfterLast(" · ", missingDelimiterValue = ""))) {
+        subtitle.substringBeforeLast(" · ") + " · $count tracks"
+    } else {
+        subtitle
+    }
+)
+
 /** Service metadata dates are ISO calendar dates; show them the way Sidekit shows release dates. */
 fun formatPublishedDate(value: String): String {
     val date = value.substringBefore('T').substringBefore(' ')

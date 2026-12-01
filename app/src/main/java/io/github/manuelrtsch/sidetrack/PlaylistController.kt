@@ -237,10 +237,8 @@ internal class PlaylistController(
                 val at = index.takeIf { items.getOrNull(it)?.id == item.id }
                     ?: items.indexOfFirst { it.id == item.id }.takeIf { it >= 0 }
                 if (at != null) items.removeAt(at)
-                val next = current?.copy(
-                    items = items,
-                    totalItems = (current.totalItems - if (at != null) 1 else 0).coerceAtLeast(items.size)
-                )
+                val next = current?.copy(items = items)
+                    ?.withTrackCount((current.totalItems - if (at != null) 1 else 0).coerceAtLeast(items.size))
                 val count = (state.playlistTrackCount(playlist.key, playlist.trackCount) - 1).coerceAtLeast(0)
                 state.copy(collections = if (next != null) state.collections + (cacheKey to next) else state.collections)
                     .withPlaylistTrackCount(playlist.key, count)
@@ -326,10 +324,8 @@ internal class PlaylistController(
         store.update { state ->
             val current = state.collections[cacheKey] ?: collection
             val items = current.items.filterIndexed { index, _ -> index !in indexes }
-            val next = current.copy(
-                items = items,
-                totalItems = (current.totalItems - indexes.size).coerceAtLeast(items.size)
-            )
+            val next = current.copy(items = items)
+                .withTrackCount((current.totalItems - indexes.size).coerceAtLeast(items.size))
             state.copy(collections = state.collections + (cacheKey to next))
                 .withPlaylistTrackCount(collection.key, next.totalItems)
         }
@@ -436,10 +432,8 @@ internal class PlaylistController(
                     val at = index.takeIf { items.getOrNull(it)?.id == item.id }
                         ?: items.indexOfFirst { it.id == item.id }.takeIf { it >= 0 }
                     if (at != null) items.removeAt(at)
-                    val next = current.copy(
-                        items = items,
-                        totalItems = (current.totalItems - if (at != null) 1 else 0).coerceAtLeast(items.size)
-                    )
+                    val next = current.copy(items = items)
+                        .withTrackCount((current.totalItems - if (at != null) 1 else 0).coerceAtLeast(items.size))
                     // No notice: the confirmation named the act and the row leaves the list in
                     // front of the user. A failure is the only outcome that needs words.
                     state.copy(collections = state.collections + (cacheKey to next))

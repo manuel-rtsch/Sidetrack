@@ -144,6 +144,47 @@ class PlaylistControllerTest {
     }
 
     @Test
+    fun `a removal patches the count the playlist page prints`() = runTest {
+        val cached = cachedTarget(listOf(first, second, third), subtitle = "You · 3 tracks")
+        val cacheKey = cached.collection.key.encode()
+
+        cached.controller.remove(cached.collection, second, 1)
+        advanceUntilIdle()
+
+        // Providers print the count in the subtitle (Spotify: "You · 3 tracks"); the page renders
+        // that string, so dropping rows without rewriting it left the header stale until a reload.
+        assertEquals("You · 2 tracks", cached.store.value.collections.getValue(cacheKey).subtitle)
+    }
+
+    @Test
+    fun `the editor's removals patch the count the playlist page prints`() = runTest {
+        val cached = cachedTarget(listOf(first, second, third), subtitle = "Chill · You · 3 tracks")
+        val cacheKey = cached.collection.key.encode()
+
+        assertTrue(
+            cached.controller.saveEdits(
+                cached.collection,
+                PlaylistEdits("Chill", listOf(PlaylistRemoval(first, 0), PlaylistRemoval(third, 2)))
+            )
+        )
+
+        // Only the trailing count is rewritten: the folder prefix the rootlist adds stays put.
+        assertEquals("Chill · You · 1 tracks", cached.store.value.collections.getValue(cacheKey).subtitle)
+    }
+
+    @Test
+    fun `a subtitle without a printed count is left alone`() = runTest {
+        val cached = cachedTarget(listOf(first, second), subtitle = "You")
+        val cacheKey = cached.collection.key.encode()
+
+        cached.controller.remove(cached.collection, first, 0)
+        advanceUntilIdle()
+
+        // Jellyfin, Plex, Subsonic and the device library name the owner alone.
+        assertEquals("You", cached.store.value.collections.getValue(cacheKey).subtitle)
+    }
+
+    @Test
     fun `save edits writes from the end and drops exactly the staged rows`() = runTest {
         val cached = cachedTarget(listOf(first, second, third))
         val target = cached.target
@@ -302,10 +343,11 @@ class PlaylistControllerTest {
      */
     private fun TestScope.cachedTarget(
         items: List<Track> = listOf(first),
-        writer: FakeWriter = FakeWriter()
+        writer: FakeWriter = FakeWriter(),
+        subtitle: String = "You"
     ): CachedTarget {
         val target = playlist("target", PlaylistActions.All).copy(trackCount = items.size)
-        val cached = collection("target", items, PlaylistActions.All)
+        val cached = collection("target", items, PlaylistActions.All, subtitle)
         val store = store(
             collections = mapOf(target.key.encode() to cached),
             libraryPages = mapOf(LibraryFilter.Playlists to LibraryPage(listOf(target)))
@@ -356,11 +398,11 @@ class PlaylistControllerTest {
         actions = actions
     )
 
-    private fun collection(id: String, items: List<Track>, actions: PlaylistActions) = Collection(
+    private fun collection(id: String, items: List<Track>, actions: PlaylistActions, subtitle: String = "You") = Collection(
         type = CollectionType.Playlist,
         id = id,
         title = id.replaceFirstChar { it.uppercase() },
-        subtitle = "You",
+        subtitle = subtitle,
         artRes = 0,
         items = items,
         playlistActions = actions
