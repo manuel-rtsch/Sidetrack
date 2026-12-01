@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
@@ -24,14 +25,16 @@ fun AudioQualityScreen(
     onBack: () -> Unit,
     onSelect: (AudioQuality) -> Unit,
     onDismissNotice: () -> Unit,
-    backLabel: String = "Settings"
+    backLabel: String = ""
 ) {
-    val baseActions = remember(backLabel, onBack) {
-        listOf(SideAction.back("back", backLabel, onBack))
+    val resources = LocalContext.current.resources
+    val label = backLabel.ifEmpty { resources.getString(R.string.settings_title) }
+    val baseActions = remember(label, onBack) {
+        listOf(SideAction.back("back", label, onBack))
     }
-    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind)
+    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
     SidekitScaffold(
-        title = "Audio quality",
+        title = resources.getString(R.string.settings_audio_quality),
         actions = actions
     ) { padding ->
         val listState = rememberLazyListState()
@@ -42,7 +45,7 @@ fun AudioQualityScreen(
                 val selected = quality == account.audioQuality
                 item(key = quality.name) {
                     SidetrackItem(
-                        quality.label,
+                        quality.label.asString(),
                         Modifier.listFade(listState, index).then(
                             if (index == 0) Modifier.focusRequester(first) else Modifier
                         ),

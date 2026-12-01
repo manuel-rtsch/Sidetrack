@@ -39,7 +39,7 @@ internal class AccountController(
     fun signIn() {
         val openBrowser = openBrowser
         if (session == null || openBrowser == null) {
-            store.update { it.say("Sign-in is unavailable in this build") }
+            store.update { it.say(UiText.of(R.string.notice_sign_in_unavailable)) }
             return
         }
         startSignIn(AuthInput.Browser(openBrowser))
@@ -54,7 +54,7 @@ internal class AccountController(
     /** A self-hosted flow: server URL, username and password instead of a browser. */
     fun signIn(serverUrl: String, username: String, password: String) {
         if (serverUrl.isBlank() || username.isBlank()) {
-            store.update { it.say("Enter the server and username") }
+            store.update { it.say(UiText.of(R.string.notice_enter_server_and_username)) }
             return
         }
         // The password stays out of this check: a service can have accounts without one (the
@@ -65,7 +65,7 @@ internal class AccountController(
 
     fun startSignIn(input: AuthInput) {
         val session = session ?: run {
-            store.update { it.say("Sign-in is unavailable in this build") }
+            store.update { it.say(UiText.of(R.string.notice_sign_in_unavailable)) }
             return
         }
         store.update { it.copy(notice = null) }
@@ -81,13 +81,13 @@ internal class AccountController(
                 throw e
             } catch (e: CredentialPersistenceException) {
                 // The session is live for this run; only keeping it for the next launch failed.
-                store.update { it.copy(signedIn = true).say(e.message ?: "Sign-in failed") }
+                store.update { it.copy(signedIn = true).say(UiText.of(R.string.notice_credentials_not_stored)) }
                 load()
             } catch (e: Throwable) {
                 // Sign-in runs on the main thread and touches the keystore, the browser and the
                 // network. Anything that escapes here used to kill the process; report it instead.
                 Log.e("SidetrackSignIn", "sign-in threw ${e::class.java.name}", e)
-                store.update { it.say(e.message ?: "Sign-in failed") }
+                store.update { it.say(UiText.of(R.string.notice_sign_in_failed)) }
             }
         }
     }

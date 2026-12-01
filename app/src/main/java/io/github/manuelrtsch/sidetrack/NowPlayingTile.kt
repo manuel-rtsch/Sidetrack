@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,7 +52,6 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.design.theme.contentColorFor
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
-import io.github.manuelrtsch.sidetrack.playback.tileText
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 import kotlin.math.PI
 import kotlin.math.sin
@@ -76,7 +76,8 @@ fun NowPlayingTile(
     modifier: Modifier = Modifier
 ) {
     val colors = SidekitTheme.colors
-    SidekitTile(modifier, onClick = onClick, onClickLabel = "Now playing") {
+    val resources = LocalContext.current.resources
+    SidekitTile(modifier, onClick = onClick, onClickLabel = resources.getString(R.string.option_now_playing)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = TileContentInset),
             verticalAlignment = Alignment.CenterVertically,
@@ -94,7 +95,7 @@ fun NowPlayingTile(
                 // competes with a trailing label.
                 NowPlayingOverline(hasCurrent = current != null, transport, sleepTimer)
                 SidekitText(
-                    current?.title ?: "Pick a track",
+                    current?.title ?: resources.getString(R.string.tile_pick_track),
                     style = SidekitTheme.typography.bodySmall,
                     maxLines = 2
                 )
@@ -120,8 +121,9 @@ private fun NowPlayingOverline(
     sleepTimer: StateFlow<SleepTimerState>
 ) {
     val colors = SidekitTheme.colors
+    val resources = LocalContext.current.resources
     val timer by sleepTimer.collectAsStateWithLifecycle()
-    val timerLabel = timer.tileText()
+    val timerLabel = timer.tileText()?.asString()
     val countdown = timer as? SleepTimerState.Countdown
     // One overline slot, ranked: the sleep timer's outcome explains the pause, a frozen or live
     // timer replaces the playing label, and the icon beside the text carries playback state so the
@@ -137,20 +139,20 @@ private fun NowPlayingOverline(
     when {
         !hasCurrent -> {
             overlineIcon = null
-            overlineLabel = "NOTHING PLAYING"
+            overlineLabel = resources.getString(R.string.tile_state_nothing_playing)
         }
 
         // The source is still resolving, so there is no pause to offer and nothing is playing
         // yet: the record's arc says "working" where a play or pause icon would lie.
         starting -> {
             overlineIcon = null
-            overlineLabel = "STARTING"
+            overlineLabel = resources.getString(R.string.tile_state_starting)
         }
 
         // A start that ended without audio must not fall back to "PAUSED": nothing was paused.
         transport is Transport.Failed -> {
             overlineIcon = null
-            overlineLabel = "COULDN'T PLAY"
+            overlineLabel = resources.getString(R.string.tile_state_failed)
         }
 
         timer == SleepTimerState.Finished && timerLabel != null -> {
@@ -162,7 +164,7 @@ private fun NowPlayingOverline(
             // The pause icon already says "PAUSED", so the text is the timer itself: at 11
             // characters it sits well inside the slot that "NOTHING PLAYING" sets.
             overlineIcon = SidekitIcon.Pause
-            overlineLabel = "${countdown.remainingMinutes} MIN LEFT"
+            overlineLabel = resources.getString(R.string.tile_state_minutes_left, countdown.remainingMinutes)
         }
 
         paused && timerLabel != null -> {
@@ -173,7 +175,7 @@ private fun NowPlayingOverline(
 
         paused -> {
             overlineIcon = SidekitIcon.Pause
-            overlineLabel = "PAUSED"
+            overlineLabel = resources.getString(R.string.tile_state_paused)
         }
 
         timerLabel != null -> {
@@ -183,7 +185,7 @@ private fun NowPlayingOverline(
 
         else -> {
             overlineIcon = null
-            overlineLabel = "NOW PLAYING"
+            overlineLabel = resources.getString(R.string.tile_state_now_playing)
         }
     }
     Row(
@@ -192,7 +194,7 @@ private fun NowPlayingOverline(
     ) {
         if (starting) {
             VinylSpinner(
-                describeAs = "Starting playback",
+                describeAs = resources.getString(R.string.starting_playback),
                 diameter = 24.dp,
                 color = colors.surfaceA6
             )
@@ -218,7 +220,8 @@ private fun NowPlayingOverline(
 fun nowPlayingNoticeActions(
     item: MediaItem,
     onOpen: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    resources: android.content.res.Resources
 ): List<SideAction> = listOf(
     SideAction(
         key = "nowPlayingNotice:${item.id}",
@@ -227,7 +230,7 @@ fun nowPlayingNoticeActions(
         // floating. No trailing arrow: the accent surface, dismiss square and description already say it opens Now Playing.
         tone = ActionTone.Primary,
         motion = ActionMotion.Up,
-        contentDescription = "Playing ${item.title}. Open Now Playing",
+        contentDescription = resources.getString(R.string.now_playing_notice_description, item.title),
         artKey = item.id,
         art = { NowPlayingNoticeContent(item) },
         onClick = onOpen
@@ -235,7 +238,7 @@ fun nowPlayingNoticeActions(
     SideAction.square(
         key = "nowPlayingNoticeDismiss",
         icon = SidekitIcon.Close,
-        contentDescription = "Dismiss now playing notice",
+        contentDescription = resources.getString(R.string.action_dismiss_now_playing_notice),
         onClick = onDismiss,
         tone = ActionTone.Muted,
         motion = ActionMotion.Up

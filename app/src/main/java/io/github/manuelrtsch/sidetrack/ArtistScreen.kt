@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
@@ -51,6 +52,7 @@ fun ArtistScreen(
     onAllSongs: (() -> Unit)? = null,
     onUndoQueueReplace: () -> Unit = {}
 ) {
+    val resources = LocalContext.current.resources
     val followed = artist.key.encode() in saved.followedArtistIds
     val (rows, actions) = artistPageChrome(
         saved,
@@ -69,7 +71,8 @@ fun ArtistScreen(
         modifier = Modifier.dismissRowActionsOnVerticalKey(rows.bar),
         actions = actions,
         options = sidetrackOptions(
-            if (canRadio) artistRadioOption(onRadio) else null,
+            LocalContext.current.resources,
+            if (canRadio) artistRadioOption(LocalContext.current.resources, onRadio) else null,
             onNowPlaying = onNowPlaying
         )
     ) { padding ->
@@ -100,7 +103,7 @@ fun ArtistScreen(
                     if (canFollow) {
                         IconTile(
                             if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
-                            if (followed) "Following" else "Follow",
+                            if (followed) resources.getString(R.string.following) else resources.getString(R.string.action_follow),
                             onFollow,
                             tone = if (followed) TileTone.Active else TileTone.Neutral
                         )
@@ -109,7 +112,7 @@ fun ArtistScreen(
             }
             rowIndex += 1
             item(key = "topLabel") {
-                SectionLabel("Top tracks")
+                SectionLabel(resources.getString(R.string.artist_top_tracks))
             }
             rowIndex += 1
             itemsIndexed(
@@ -132,7 +135,7 @@ fun ArtistScreen(
                 val moreIndex = rowIndex
                 item(key = "tracksMore") {
                     LoadMoreRow(
-                        "More tracks",
+                        resources.getString(R.string.more_tracks),
                         loadingMore,
                         onLoadMore = {
                             tracksFocus.onLoadMore(tracks.size)
@@ -149,7 +152,7 @@ fun ArtistScreen(
                 val allSongsIndex = rowIndex
                 item(key = "allSongs") {
                     SeeMoreRow(
-                        "All songs",
+                        resources.getString(R.string.artist_all_songs),
                         loading = false,
                         onClick = onAllSongs,
                         modifier = Modifier.listFade(listState, allSongsIndex)
@@ -158,7 +161,7 @@ fun ArtistScreen(
                 rowIndex += 1
             }
             item(key = "albumsLabel") {
-                SectionLabel("Albums")
+                SectionLabel(resources.getString(R.string.category_albums))
             }
             rowIndex += 1
             itemsIndexed(
@@ -181,7 +184,7 @@ fun ArtistScreen(
                 val moreIndex = rowIndex
                 item(key = "albumsMore") {
                     LoadMoreRow(
-                        "More albums",
+                        resources.getString(R.string.more_albums),
                         loadingMore,
                         onLoadMore = {
                             albumsFocus.onLoadMore(albums.size)

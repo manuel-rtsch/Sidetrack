@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
@@ -26,12 +27,13 @@ internal fun SidetrackKeypadModuleScreen(
     module: KeypadModule,
     onBack: () -> Unit,
     onSelect: (KeypadModule) -> Unit,
-    backLabel: String = "Back"
+    backLabel: String? = null
 ) {
     SidekitScaffold(
-        title = "Keypad layout",
-        actions = listOf(SideAction.back("back", backLabel, onBack))
+        title = stringResource(R.string.keyboard_layout_title),
+        actions = listOf(SideAction.back("back", backLabel ?: stringResource(R.string.action_back), onBack))
     ) { padding ->
+        val resources = androidx.compose.ui.platform.LocalContext.current.resources
         val listState = rememberLazyListState()
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
@@ -40,7 +42,7 @@ internal fun SidetrackKeypadModuleScreen(
                 val selected = option == module
                 item(key = option.name) {
                     SidetrackItem(
-                        keypadModuleLabel(option),
+                        keypadModuleLabel(option, resources),
                         Modifier.listFade(listState, index).then(
                             if (index == 0) Modifier.focusRequester(first) else Modifier
                         ),

@@ -30,7 +30,7 @@ class TransportStateTest {
         advanceTimeBy(TransportState.START_WATCHDOG_MS + 1)
         runCurrent()
         assertEquals(1, timedOut)
-        assertEquals(Transport.Failed(TransportState.START_FAILED_MESSAGE), store.value.transport)
+        assertEquals(Transport.Failed(UiText.of(R.string.notice_start_failed)), store.value.transport)
     }
 
     @Test

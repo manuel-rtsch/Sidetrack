@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import hrln.interactive.sidekit.design.components.SidekitIconItem
 import hrln.interactive.sidekit.design.components.SidekitText
@@ -62,11 +64,11 @@ fun RowScope.RepeatTile(
         modifier = modifier.weight(weight),
         color = transportToggleTone(active).colour(colors),
         onClick = onClick,
-        onClickLabel = repeat.label
+        onClickLabel = repeat.label.asString()
     ) {
         Image(
             painter = painterResource(icon),
-            contentDescription = repeat.label,
+            contentDescription = repeat.label.asString(),
             modifier = Modifier.size(SidekitTheme.spacing.tileIconSize),
             colorFilter = ColorFilter.tint(colors.light)
         )
@@ -109,14 +111,15 @@ fun StartingTile(
     modifier: Modifier = Modifier
 ) {
     val colors = SidekitTheme.colors
+    val resources = LocalContext.current.resources
     SidekitTile(
         modifier = modifier,
         color = TileTone.Play.colour(colors),
         onClick = onClick,
-        onClickLabel = "Cancel starting playback"
+        onClickLabel = resources.getString(R.string.action_cancel_starting)
     ) {
         VinylSpinner(
-            describeAs = "Starting playback",
+            describeAs = resources.getString(R.string.starting_playback),
             diameter = SidekitTheme.spacing.tileIconSize,
             color = colors.light
         )
@@ -128,8 +131,8 @@ fun PlayTile(
     playing: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    playLabel: String = "Play",
-    pauseLabel: String = "Pause"
+    playLabel: String = stringResource(R.string.action_play),
+    pauseLabel: String = stringResource(R.string.action_pause)
 ) {
     SidekitIconItem(
         if (playing) SidekitIcon.Pause else SidekitIcon.PlayArrow,
@@ -156,8 +159,8 @@ fun ContextPlayTile(
     onPlay: () -> Unit,
     onPlayPause: () -> Unit,
     modifier: Modifier = Modifier,
-    playLabel: String = "Play",
-    pauseLabel: String = "Pause"
+    playLabel: String = stringResource(R.string.action_play),
+    pauseLabel: String = stringResource(R.string.action_pause)
 ) {
     // Whether this page is where the queue came from. The old test asked whether the item playing
     // now happened to be on this page, which forgot the page as soon as another screen started

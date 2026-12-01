@@ -31,7 +31,7 @@ internal class SearchController(
     private val focusDismissed = MutableStateFlow(false)
     val searchFocusDismissed: StateFlow<Boolean> = focusDismissed.asStateFlow()
 
-    private fun catalogNotice(error: Exception): String = catalogMessage(error, online())
+    private fun catalogNotice(error: Exception): UiText = catalogNotice(error, online())
 
     /**
      * Runs the search for the state's current query. Nothing types into it: the landing screen
@@ -53,7 +53,7 @@ internal class SearchController(
         store.update { it.copy(searchError = null) }
         tasks.restart(TaskKey.Search(query)) {
             val scopes = store.value.searchScopes
-            var failure: String? = null
+            var failure: UiText? = null
             val results = try {
                 if (store.value.signedIn) catalog.search(query, scopes, 0, CATALOG_PAGE_SIZE) else SearchResults()
             } catch (e: CancellationException) {
@@ -209,7 +209,7 @@ internal class SearchController(
         val next = removedSearchHistory(current, query)
         if (next == current) return
         // Kind, not the term: a query has no length limit, and a notice's message is its visible label.
-        store.update { it.copy(searchHistory = next).say("Removed search term", NoticeKind.Success) }
+        store.update { it.copy(searchHistory = next).say(UiText.of(R.string.notice_removed_search_term), NoticeKind.Success) }
         saveSearchHistory(next)
     }
 

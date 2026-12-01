@@ -36,7 +36,7 @@ private enum class KeyboardPage { Main, Mapping, Capture, Tester }
 @Composable
 fun SidetrackKeyboardScreen(
     onBack: () -> Unit,
-    backLabel: String = "Settings",
+    backLabel: String? = null,
     keypadAccessAvailable: Boolean = true,
     onOpenModulePicker: (() -> Unit)? = null
 ) {
@@ -104,7 +104,7 @@ private fun KeyboardSettings(
     custom: KeypadModule?,
     inputMode: T9Mode,
     onBack: () -> Unit,
-    backLabel: String,
+    backLabel: String?,
     keypadAccessAvailable: Boolean,
     keypadBackEnabled: Boolean,
     onEnableKeypadBack: () -> Unit,
@@ -114,13 +114,17 @@ private fun KeyboardSettings(
 ) {
     val list = rememberLazyListState()
     var showGuide by remember { mutableStateOf(false) }
-    SidekitScaffold("Keypad settings", actions = listOf(SideAction.back("back", backLabel, onBack))) { padding ->
+    val resources = LocalContext.current.resources
+    SidekitScaffold(
+        resources.getString(R.string.keyboard_title),
+        actions = listOf(SideAction.back("back", backLabel ?: resources.getString(R.string.settings_title), onBack))
+    ) { padding ->
         SidekitList(padding, state = list) {
             if (keypadAccessAvailable) {
                 item(key = "keypadBack") {
                     SidetrackItem(
-                        "Back key",
-                        secondary = if (keypadBackEnabled) "On" else "Off · Enable",
+                        resources.getString(R.string.keypad_back_key),
+                        secondary = if (keypadBackEnabled) resources.getString(R.string.toggle_on) else resources.getString(R.string.keypad_back_off_enable),
                         secondaryToEnd = true,
                         onClick = onEnableKeypadBack
                     )
@@ -128,8 +132,8 @@ private fun KeyboardSettings(
             }
             item(key = "keypad") {
                 SidetrackItem(
-                    "Layout",
-                    secondary = custom?.let { "${keypadModuleLabel(it)} · custom" } ?: keypadModuleLabel(module),
+                    resources.getString(R.string.keyboard_layout),
+                    secondary = custom?.let { "${keypadModuleLabel(it, resources)}${resources.getString(R.string.keypad_custom_suffix)}" } ?: keypadModuleLabel(module, resources),
                     secondaryToEnd = true,
                     showLinkArrow = true,
                     showLinkArrowWithSecondary = true,
@@ -138,24 +142,24 @@ private fun KeyboardSettings(
             }
             item(key = "inputMode") {
                 SidetrackItem(
-                    "Input mode",
-                    secondary = if (inputMode == T9Mode.Numeric) "Numbers" else "Letters",
+                    resources.getString(R.string.keyboard_input_mode),
+                    secondary = resources.getString(if (inputMode == T9Mode.Numeric) R.string.keyboard_numbers else R.string.keyboard_letters),
                     secondaryToEnd = true,
                     onClick = { onInputMode(T9Mode.entries[(inputMode.ordinal + 1) % T9Mode.entries.size]) }
                 )
             }
             item(key = "mapping") {
                 SidetrackItem(
-                    "Key mapping",
-                    secondary = "Customise",
+                    resources.getString(R.string.keyboard_key_mapping),
+                    secondary = resources.getString(R.string.keyboard_customise),
                     secondaryToEnd = true,
                     onClick = onMapping
                 )
             }
             item(key = "guideRow") {
                 SidetrackItem(
-                    "Keypad guide",
-                    secondary = if (showGuide) "Hide" else "Show",
+                    resources.getString(R.string.onboarding_keypad_guide),
+                    secondary = resources.getString(if (showGuide) R.string.keyboard_hide else R.string.keyboard_show),
                     secondaryToEnd = true,
                     onClick = { showGuide = !showGuide }
                 )
@@ -164,7 +168,7 @@ private fun KeyboardSettings(
                 if (custom != null) {
                     item(key = "guideCustom") {
                         SidekitText(
-                            "A custom mapping is active; the guide shows the module’s default labels.",
+                            resources.getString(R.string.onboarding_guide_custom),
                             Modifier.padding(horizontal = 18.dp),
                             style = SidekitTheme.typography.small,
                             color = SidekitTheme.colors.surfaceA6,

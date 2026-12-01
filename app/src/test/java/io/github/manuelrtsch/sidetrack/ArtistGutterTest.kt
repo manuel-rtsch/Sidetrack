@@ -1,7 +1,9 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import org.junit.Assert.assertEquals
@@ -19,6 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [RecordingHapticShadow::class])
 class ArtistGutterTest : GutterTestBase() {
+
     private val artist = MockSpotifyDataSource.artists.first()
     private val actions = "Actions for ${artist.name}"
 
@@ -59,7 +62,7 @@ class ArtistGutterTest : GutterTestBase() {
         compose.runOnIdle {
             assertEquals(
                 listOf("Follow ${artist.name}"),
-                barState().selection?.actions?.map { it.contentDescription }
+                barState().selection?.actions?.map { it.contentDescription.resolve(resources) }
             )
         }
     }
@@ -85,8 +88,8 @@ class ArtistGutterTest : GutterTestBase() {
         compose.onNodeWithContentDescription(actions).performClick()
         compose.runOnIdle {
             val action = barState().selection?.actions?.single()
-            assertEquals("Unfollow ${artist.name}", action?.contentDescription)
-            assertEquals("Unfollow", action?.label)
+            assertEquals("Unfollow ${artist.name}", action?.contentDescription?.resolve(resources))
+            assertEquals("Unfollow", action?.label?.resolve(resources))
             assertEquals(ActionTone.Secondary, action?.tone)
         }
     }

@@ -1,8 +1,12 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * The hint under "Search in" explains why Done does nothing yet. With the on-screen keyboard up the
@@ -10,7 +14,10 @@ import org.junit.Test
  * half by the keyboard; with the keyboard up the hint is now not drawn at all, and the same rule is
  * carried by the field's own state description instead.
  */
+@RunWith(AndroidJUnit4::class)
 class SearchHintPolicyTest {
+    private val resources = ApplicationProvider.getApplicationContext<Context>().resources
+
     @Test
     fun `the hint is not drawn under the on-screen keyboard`() {
         assertNull(searchHint(typed = "", keyboardVisible = true))
@@ -20,26 +27,26 @@ class SearchHintPolicyTest {
 
     @Test
     fun `an empty field asks for two letters`() {
-        assertEquals("Type at least two letters", searchHint(typed = "", keyboardVisible = false))
-        assertEquals("Type at least two letters", searchHint(typed = "   ", keyboardVisible = false))
+        assertEquals("Type at least two letters", searchHint(typed = "", keyboardVisible = false)?.resolve(resources))
+        assertEquals("Type at least two letters", searchHint(typed = "   ", keyboardVisible = false)?.resolve(resources))
     }
 
     @Test
     fun `one letter asks for more`() {
-        assertEquals("Keep typing", searchHint(typed = "b", keyboardVisible = false))
-        assertEquals("Keep typing", searchHint(typed = " b ", keyboardVisible = false))
+        assertEquals("Keep typing", searchHint(typed = "b", keyboardVisible = false)?.resolve(resources))
+        assertEquals("Keep typing", searchHint(typed = " b ", keyboardVisible = false)?.resolve(resources))
     }
 
     @Test
     fun `a searchable term points at Done`() {
-        assertEquals("Press Done to search", searchHint(typed = "bo", keyboardVisible = false))
-        assertEquals("Press Done to search", searchHint(typed = "bowie", keyboardVisible = false))
+        assertEquals("Press Done to search", searchHint(typed = "bo", keyboardVisible = false)?.resolve(resources))
+        assertEquals("Press Done to search", searchHint(typed = "bowie", keyboardVisible = false)?.resolve(resources))
     }
 
     @Test
     fun `a term too short is announced on the field`() {
-        assertEquals("Keep typing, at least two letters", searchFieldStateDescription("b"))
-        assertEquals("Keep typing, at least two letters", searchFieldStateDescription(" b "))
+        assertEquals("Keep typing, at least two letters", searchFieldStateDescription("b")?.resolve(resources))
+        assertEquals("Keep typing, at least two letters", searchFieldStateDescription(" b ")?.resolve(resources))
     }
 
     @Test

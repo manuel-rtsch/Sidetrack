@@ -34,7 +34,7 @@ internal fun SidetrackUiState.withSearchFirstPage(
     // Wall-clock, unlike the library's monotonic stamp: a result set is never revalidated behind
     // the list, so this only records when the page arrived for anyone reading the cache later.
     fetchedAt: Long = System.currentTimeMillis(),
-    error: String? = null
+    error: UiText? = null
 ): SidetrackUiState {
     val existing = searchPagesForQuery[scope]
     if (existing != null && existing.isExpanded) return this

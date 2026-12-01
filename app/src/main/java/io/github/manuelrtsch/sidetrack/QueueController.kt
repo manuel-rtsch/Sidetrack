@@ -25,7 +25,7 @@ internal class QueueController(
     private val tasks: TaskRegistry
 ) {
 
-    private fun catalogNotice(error: Exception): String = catalogMessage(error, online())
+    private fun catalogNotice(error: Exception): UiText = catalogNotice(error, online())
 
     /**
      * Removes one upcoming occurrence by index and returns where it was, so the caller can offer
@@ -77,14 +77,14 @@ internal class QueueController(
         val key = mediaKeys.collection(collection.type, collection.id)
         val task = TaskKey.CollectionMore(key)
         if (tasks.isRunning(task)) {
-            store.update { it.say("This collection is still loading — try again") }
+            store.update { it.say(UiText.of(R.string.notice_collection_still_loading)) }
             return
         }
         tasks.start(task) {
             try {
                 val complete = library.loadAll(collection)
                 if (complete.hasMore) {
-                    store.update { it.say("Couldn't load the whole collection — nothing added") }
+                    store.update { it.say(UiText.of(R.string.notice_collection_load_failed)) }
                     return@start
                 }
                 addToQueue(complete.items)
@@ -109,7 +109,7 @@ internal class QueueController(
     fun queueLatestEpisode(show: Show) {
         val latest = show.episodes.firstOrNull()
         if (latest == null) {
-            store.update { it.say("No episodes to queue yet") }
+            store.update { it.say(UiText.of(R.string.notice_no_episodes)) }
             return
         }
         addToQueue(latest)
@@ -123,19 +123,19 @@ internal class QueueController(
         }
         val task = TaskKey.CollectionMore(cacheKey)
         if (tasks.isRunning(task)) {
-            store.update { it.say("This $noun is still loading — try again") }
+            store.update { it.say(UiText.of(R.string.notice_list_still_loading, noun)) }
             return
         }
         tasks.start(task) {
             try {
                 val first = catalog.collection(key, 0, CATALOG_PAGE_SIZE)
                 if (first == null) {
-                    store.update { it.say("Nothing to queue") }
+                    store.update { it.say(UiText.of(R.string.notice_nothing_to_queue)) }
                     return@start
                 }
                 val complete = library.loadAll(first)
                 if (complete.hasMore) {
-                    store.update { it.say("Couldn't load the whole $noun — nothing added") }
+                    store.update { it.say(UiText.of(R.string.notice_list_load_failed, noun)) }
                     return@start
                 }
                 addToQueue(complete.items)
@@ -154,7 +154,7 @@ internal class QueueController(
      */
     fun addToQueue(items: List<MediaItem>) {
         if (items.isEmpty()) {
-            store.update { it.say("Nothing to queue") }
+            store.update { it.say(UiText.of(R.string.notice_nothing_to_queue)) }
             return
         }
         effects.applyQueue(queue.addToQueue(items), syncNowPlaying = false)
@@ -162,13 +162,12 @@ internal class QueueController(
     }
 
     /** A show queues its latest episode, so the count alone would call an episode a track. */
-    private fun queuedNotice(items: List<MediaItem>): String {
-        val noun = if (items.all { it is Episode }) "episode" else "track"
-        return if (items.size == 1) {
-            "Added $noun to queue"
-        } else {
-            "Added ${items.size} ${noun}s to queue"
-        }
+    private fun queuedNotice(items: List<MediaItem>): UiText {
+        val episodes = items.all { it is Episode }
+        return UiText.quantity(
+            if (episodes) R.plurals.notice_added_episodes_to_queue else R.plurals.notice_added_tracks_to_queue,
+            items.size
+        )
     }
 
     fun clearUpcoming(): List<MediaItem> {

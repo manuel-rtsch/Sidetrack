@@ -1,7 +1,9 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import org.junit.Assert.assertEquals
@@ -19,6 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [RecordingHapticShadow::class])
 class AlbumGutterTest : GutterTestBase() {
+
     private val album = MockSpotifyDataSource.albums.first()
     private val actions = "Actions for ${album.title}"
 
@@ -43,7 +46,7 @@ class AlbumGutterTest : GutterTestBase() {
                     "Add ${album.title} to queue",
                     "Save ${album.title} to your library"
                 ),
-                barState().selection?.actions?.map { it.contentDescription }
+                barState().selection?.actions?.map { it.contentDescription.resolve(resources) }
             )
         }
     }

@@ -22,7 +22,7 @@ class SidetrackGraphTest {
         val route = artworkRoute(0, "null", "null")
         assertTrue(route.contains("url=&"))
         assertFalse(route.contains("url=null"))
-        assertTrue(route.contains("label=Artwork"))
+        assertTrue(route.contains("label=artwork"))
         assertFalse(route.contains("label=null"))
     }
 

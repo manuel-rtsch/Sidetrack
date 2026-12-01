@@ -29,9 +29,10 @@ import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
 fun SidetrackAppearanceScreen(
     hostBacked: Boolean,
     onBack: () -> Unit,
-    backLabel: String = "Settings"
+    backLabel: String? = null
 ) {
     val context = LocalContext.current.applicationContext
+    val resources = context.resources
     val compactRows = rememberCompactRows()
     val backdrop = rememberNowPlayingBackdropSetting()
     val list = rememberLazyListState()
@@ -46,13 +47,16 @@ fun SidetrackAppearanceScreen(
     // keeps the write path (`store.writeCompact`) off the screen entirely in that case.
     val theme = rememberSidekitThemeConfig(store)
 
-    SidekitScaffold("Appearance", actions = listOf(SideAction.back("back", backLabel, onBack))) { padding ->
+    SidekitScaffold(
+        resources.getString(R.string.settings_appearance),
+        actions = listOf(SideAction.back("back", backLabel ?: resources.getString(R.string.settings_title), onBack))
+    ) { padding ->
         SidekitList(padding, state = list) {
             if (!hostBacked) {
                 item {
                     SidetrackItem(
-                        "Compact layout",
-                        secondary = if (theme.compact) "On" else "Off",
+                        resources.getString(R.string.appearance_compact_layout),
+                        secondary = resources.getString(if (theme.compact) R.string.toggle_on else R.string.toggle_off),
                         secondaryToEnd = true,
                         toggleable = theme.compact,
                         onClick = { store.writeCompact(!theme.compact) }
@@ -61,8 +65,8 @@ fun SidetrackAppearanceScreen(
             }
             item {
                 SidetrackItem(
-                    "Compact rows",
-                    secondary = if (compactRows) "On" else "Off",
+                    resources.getString(R.string.appearance_compact_rows),
+                    secondary = resources.getString(if (compactRows) R.string.toggle_on else R.string.toggle_off),
                     secondaryToEnd = true,
                     toggleable = compactRows,
                     onClick = { SidetrackLocalSettings(context).compactRows = !compactRows }
@@ -72,8 +76,8 @@ fun SidetrackAppearanceScreen(
                 SidetrackItem(
                     // Short on purpose: the Sidephone's row has room for a label and its On/Off,
                     // and "Now Playing backdrop" pushed the value off the edge.
-                    "Backdrop",
-                    secondary = if (backdrop.enabled) "On" else "Off",
+                    resources.getString(R.string.appearance_backdrop),
+                    secondary = resources.getString(if (backdrop.enabled) R.string.toggle_on else R.string.toggle_off),
                     secondaryToEnd = true,
                     toggleable = backdrop.enabled,
                     onClick = backdrop::toggle

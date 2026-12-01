@@ -52,7 +52,7 @@ class AboutVersionTest {
         }
         compose.waitForIdle()
 
-        val buildDetails = "Build $versionCode · $spotifyEngineLabel"
+        val buildDetails = "Build $versionCode · ${spotifyEngineLabel(RuntimeEnvironment.getApplication().resources)}"
 
         compose.onNodeWithText("Sidetrack $versionName").assertExists()
         compose.onNodeWithText(buildDetails).assertDoesNotExist()
@@ -122,7 +122,7 @@ class AboutVersionTest {
     fun `the engine label names the bridge only when the build packaged it`() {
         assertEquals(
             if (BuildConfig.NATIVE_SPOTIFY) "Native Spotify engine" else "Spotify Web API, no native bridge",
-            spotifyEngineLabel
+            spotifyEngineLabel(RuntimeEnvironment.getApplication().resources)
         )
     }
 }

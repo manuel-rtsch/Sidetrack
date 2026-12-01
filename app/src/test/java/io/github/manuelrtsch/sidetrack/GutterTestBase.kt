@@ -1,11 +1,13 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
 import android.os.Looper
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import hrln.interactive.sidekit.design.action.ActionTone
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
@@ -25,6 +27,8 @@ import org.robolectric.Shadows.shadowOf
  */
 abstract class GutterTestBase {
     @get:Rule val compose = createComposeRule()
+
+    protected val resources = ApplicationProvider.getApplicationContext<Context>().resources
 
     /** The row's key: what the gutter publishes and the action bar is addressed by. */
     protected abstract var key: String
@@ -83,14 +87,14 @@ abstract class GutterTestBase {
         val action = compose.runOnIdle {
             requireNotNull(barState().selection?.actions?.lastOrNull { it.key == "save" })
         }
-        assertEquals("Unsave", action.label)
+        assertEquals("Unsave", action.label.resolve(resources))
         assertEquals(ActionTone.Destructive, action.tone)
 
         compose.runOnIdle { action.onClick() }
         compose.runOnIdle {
             val restore = requireNotNull(barState().restore)
-            assertEquals(restoreLabel, restore.label)
-            assertEquals(restoreDescription, restore.description)
+            assertEquals(restoreLabel, restore.label.resolve(resources))
+            assertEquals(restoreDescription, restore.description.resolve(resources))
             assertEquals(1, saves())
         }
     }

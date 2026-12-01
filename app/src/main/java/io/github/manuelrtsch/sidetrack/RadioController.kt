@@ -22,12 +22,13 @@ internal class RadioController(
     private val hints: SavedHints,
     private val session: ServiceRuntime?,
     private val online: () -> Boolean,
-    private val tasks: TaskRegistry
+    private val tasks: TaskRegistry,
+    private val resources: android.content.res.Resources? = null
 ) {
 
     private val service: ServiceId get() = session?.service ?: ServiceId.Local
 
-    private fun catalogNotice(error: Exception): String = catalogMessage(error, online())
+    private fun catalogNotice(error: Exception): UiText = catalogNotice(error, online())
 
     /** Cancels both stations; called when the account changes. */
     fun reset() {
@@ -43,7 +44,7 @@ internal class RadioController(
         if (seed == null) {
             tasks.cancelWhere { it is TaskKey.Radio }
             store.update {
-                it.copy(radio = null, radioSeedId = null, radioError = "Nothing playing")
+                it.copy(radio = null, radioSeedId = null, radioError = UiText.of(R.string.notice_radio_nothing_playing))
             }
             return
         }
@@ -120,15 +121,15 @@ internal class RadioController(
                 if (store.value.artistRadioArtistId != id) return@start
                 if (tracks.isEmpty()) {
                     store.update {
-                        it.copy(artistRadioError = "No similar tracks found")
+                        it.copy(artistRadioError = UiText.of(R.string.notice_radio_no_similar))
                     }
                     return@start
                 }
                 val station = Collection(
                     type = CollectionType.Playlist,
                     id = result.playlistId ?: "artistradio:$id",
-                    title = "${artist.name} radio",
-                    subtitle = "Based on ${artist.name} · ${tracks.size} tracks",
+                    title = resources?.getString(R.string.radio_artist_title, artist.name).orEmpty(),
+                    subtitle = resources?.getString(R.string.radio_based_on, artist.name, tracks.size).orEmpty(),
                     artRes = artist.artRes,
                     items = tracks,
                     artUrl = artist.artUrl,
@@ -173,19 +174,19 @@ internal class RadioController(
                     .distinctBy { it.id }
                 if (store.value.current?.id != seed.id) {
                     store.update {
-                        it.copy(radioError = "The track changed")
+                        it.copy(radioError = UiText.of(R.string.notice_radio_track_changed))
                     }
                     return@start
                 }
                 if (tracks.isEmpty()) {
-                    store.update { it.copy(radioError = "No similar tracks found") }
+                    store.update { it.copy(radioError = UiText.of(R.string.notice_radio_no_similar)) }
                     return@start
                 }
                 val station = Collection(
                     type = CollectionType.Playlist,
                     id = result.playlistId ?: "radio:${seed.id}",
-                    title = "Song radio",
-                    subtitle = "Based on ${seed.title} · ${tracks.size} tracks",
+                    title = resources?.getString(R.string.option_song_radio).orEmpty(),
+                    subtitle = resources?.getString(R.string.radio_based_on, seed.title, tracks.size).orEmpty(),
                     artRes = seed.artRes,
                     items = tracks,
                     artUrl = seed.artUrl,
@@ -225,7 +226,7 @@ internal class RadioController(
                             radioError = if (it.current?.id == seed.id) {
                                 catalogNotice(e)
                             } else {
-                                "The track changed"
+                                UiText.of(R.string.notice_radio_track_changed)
                             }
                         )
                     }

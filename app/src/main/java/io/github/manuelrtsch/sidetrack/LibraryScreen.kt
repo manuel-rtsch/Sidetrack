@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
@@ -75,34 +76,37 @@ fun LibraryScreen(
     // Artist and album rows own a gutter of their own: follow/radio and save/queue are list
     // verbs here, not destinations. Track rows keep their contextual bar, so the states never mix.
     val libraryGutters = rememberRowGutterState()
+    val resources = LocalContext.current.resources
     val retryable = library.libraryItems.isEmpty() && library.libraryError != null
     val baseActions = remember(retryable, onRetry) {
         buildList {
-            add(sidetrackBack("Home", onBack).first())
+            add(sidetrackBack(resources.getString(R.string.action_home), onBack).first())
             // Try again is the second button on a failed page; Search keeps its usual place after
             // it, so the bar reads Back, retry, then the screen's normal action.
-            if (retryable) add(retryAction(onRetry))
-            add(SideAction("search", "Search", SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch))
+            if (retryable) add(retryAction(onRetry, resources))
+            add(SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch))
         }
     }
     val actions = rowActionBarActions(
         rows.bar,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace)
+        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        resources = resources
     )
     // The gate outlives any one row: after a hold switches category, the list may rebuild and move
     // focus before the physical key comes up. The screen root uses the same gate to swallow the
     // repeats and the release so the category row cannot walk sideways through every category.
     val holdGate = remember { CategoryHoldGate() }
     SidekitScaffold(
-        title = library.filter.label,
+        title = library.filter.label.asString(),
         modifier = Modifier
             .dismissRowActionsOnVerticalKey(rows.bar)
             .consumeCategoryHoldRepeats(holdGate),
         actions = actions,
         options = sidetrackOptions(
+            resources,
             // Creating a playlist is a per-service capability, and it only belongs on the
             // playlists category where the result would appear.
-            playlistCreateOption(canCreatePlaylist, library.filter, onCreatePlaylist),
+            playlistCreateOption(canCreatePlaylist, library.filter, resources, onCreatePlaylist),
             onNowPlaying = onNowPlaying
         )
     ) { padding ->
@@ -150,11 +154,11 @@ fun LibraryScreen(
                 ) {
                     LoadSurface(
                         loading = loading,
-                        loadingTitle = "Loading ${filter.label.lowercase()}…",
+                        loadingTitle = filter.loading.asString(),
                         error = library.libraryError,
-                        errorTitle = "Couldn't load ${filter.label.lowercase()}",
-                        emptyTitle = filter.empty,
-                        emptyHint = "Search to find something to save"
+                        errorTitle = filter.loadFailed.asString(),
+                        emptyTitle = filter.empty.asString(),
+                        emptyHint = resources.getString(R.string.library_search_hint)
                     )
                 }
             }
@@ -229,7 +233,7 @@ fun LibraryScreen(
                 if (library.libraryHasMore) {
                     item(key = "more") {
                         LoadMoreRow(
-                            "More ${filter.label.lowercase()}",
+                            filter.more.asString(),
                             library.libraryMorePending,
                             onLoadMore = {
                                 moreFocus.onLoadMore(items.size)

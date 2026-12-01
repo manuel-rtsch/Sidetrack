@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
@@ -79,9 +80,10 @@ fun SaveToScreen(
     // a second press removes, and the count updates from both writes.
     var added by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     val choices = playlists.choices
+    val resources = LocalContext.current.resources
     val loadFailed = playlists.error != null && choices.isEmpty()
     val baseActions = remember(loadFailed, onRetry) {
-        sidetrackBack("Back", onBack) + if (loadFailed) listOf(retryAction(onRetry)) else emptyList()
+        sidetrackBack(resources.getString(R.string.action_back), onBack) + if (loadFailed) listOf(retryAction(onRetry, resources)) else emptyList()
     }
     val dismissUnlike = {
         unlikeWindow.cancel()
@@ -89,7 +91,12 @@ fun SaveToScreen(
     }
     PromptBack(live = pendingUnlike, onDismiss = dismissUnlike)
     val restore = if (pendingUnlike && track != null) {
-        restoreAction("restoreTrack", "Restore track", "Restore ${track.title} to Liked Songs") {
+        restoreAction(
+            "restoreTrack",
+            UiText.of(R.string.action_restore_track),
+            UiText.of(R.string.action_restore_track_liked, track.title),
+            LocalContext.current.resources
+        ) {
             unlikeWindow.cancel()
             pendingUnlike = false
             onLike()
@@ -98,7 +105,7 @@ fun SaveToScreen(
         null
     }
     val actions = if (restore != null) {
-        restoreBar(restore, dismissUnlike)
+        restoreBar(restore, LocalContext.current.resources, dismissUnlike)
     } else {
         sidetrackActions(
             chrome,
@@ -106,18 +113,19 @@ fun SaveToScreen(
             onOpenNowPlaying = {},
             onDismissNowPlaying = onDismissNowPlaying,
             onUndoQueueReplace = onUndoQueueReplace,
+            resources = LocalContext.current.resources,
             // The picker has nowhere to open Now Playing, so the confirmation's leading button
             // would do nothing while hiding Back. The Queue screen drops it for the same reason.
             showNowPlayingNotice = false,
             actions = baseActions
         )
     }
-    SidekitScaffold(title = "Save track to…", actions = actions) { padding ->
+    SidekitScaffold(title = resources.getString(R.string.save_to_title), actions = actions) { padding ->
         if (track == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 StatusScreen(
-                    "This track is no longer available",
-                    hint = "Go back and open it again"
+                    resources.getString(R.string.save_to_track_gone),
+                    hint = resources.getString(R.string.save_to_track_gone_hint)
                 )
             }
             return@SidekitScaffold
@@ -150,14 +158,14 @@ fun SaveToScreen(
             }
             item(key = "playlistsHeader") {
                 SectionLabel(
-                    "Add to playlist",
+                    resources.getString(R.string.save_to_playlists_header),
                     Modifier.listFade(listState, PLAYLISTS_HEADER_INDEX)
                 )
             }
             when {
                 loading -> item(key = "loading") {
                     TerminalRow(
-                        "Loading playlists…",
+                        resources.getString(R.string.library_playlists_loading),
                         Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
                         loading = true
                     )
@@ -165,7 +173,7 @@ fun SaveToScreen(
 
                 loadFailed -> item(key = "error") {
                     TerminalRow(
-                        "Couldn't load playlists · Try again",
+                        resources.getString(R.string.save_to_load_failed),
                         Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
                         linkArrow = true,
                         onClick = onRetry
@@ -174,9 +182,9 @@ fun SaveToScreen(
 
                 nothingToShow -> item(key = "empty") {
                     TerminalRow(
-                        "No playlists you can add to",
+                        resources.getString(R.string.save_to_no_playlists),
                         Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
-                        secondary = "Create one in Library"
+                        secondary = resources.getString(R.string.save_to_no_playlists_hint)
                     )
                 }
             }
@@ -193,9 +201,9 @@ fun SaveToScreen(
                     playlist.artRes,
                     playlist.name,
                     when {
-                        pending -> "Adding…"
-                        undoing -> "Removing…"
-                        addedAt != null -> "Added"
+                        pending -> resources.getString(R.string.save_to_adding)
+                        undoing -> resources.getString(R.string.save_to_removing)
+                        addedAt != null -> resources.getString(R.string.save_to_added)
                         else -> playlistSubtitle(playlist)
                     },
                     Modifier.listFade(listState, index + FIRST_PLAYLIST_INDEX)
@@ -229,7 +237,7 @@ fun SaveToScreen(
                 val moreIndex = choices.size + FIRST_PLAYLIST_INDEX
                 item(key = "more") {
                     LoadMoreRow(
-                        "More playlists",
+                        resources.getString(R.string.more_playlists),
                         playlists.loading,
                         onLoadMore = {
                             moreFocus.onLoadMore(choices.size)
@@ -259,6 +267,7 @@ private fun SaveToTiles(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val resources = LocalContext.current.resources
     SidekitItemRow(modifier) {
         ArtworkTile(
             track.artRes,
@@ -268,7 +277,7 @@ private fun SaveToTiles(
         )
         IconTile(
             likeGlyph,
-            if (saved) "Liked" else "Add to liked songs",
+            if (saved) resources.getString(R.string.save_to_liked) else resources.getString(R.string.save_to_like),
             onClick,
             tone = if (saved) TileTone.Active else TileTone.Neutral
         )

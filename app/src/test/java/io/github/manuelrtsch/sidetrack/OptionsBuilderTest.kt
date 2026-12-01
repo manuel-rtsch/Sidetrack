@@ -1,5 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
@@ -9,6 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * The Options menu is assembled in one place (`ActionBars.kt`). These tests pin the two rules in
@@ -19,11 +23,14 @@ import org.junit.Test
  * (accent for every live option, as Sidekit's own apps paint their Options bars; green for a toggle
  * that is on; red for destroy).
  */
+@RunWith(AndroidJUnit4::class)
 class OptionsBuilderTest {
+
+    private val resources = ApplicationProvider.getApplicationContext<Context>().resources
 
     @Test
     fun nowPlayingIsLastAndAccented() {
-        val options = sidetrackOptions(sleepTimerOption(active = false, onClick = {}), onNowPlaying = {})
+        val options = sidetrackOptions(resources, sleepTimerOption(active = false, resources, onClick = {}), onNowPlaying = {})
 
         assertEquals(listOf("sleepTimer", "nowPlaying"), options.map { it.key })
         assertEquals("Now playing", options.last().label)
@@ -46,12 +53,12 @@ class OptionsBuilderTest {
         // playlist transport yet, Device writes locally, and only the playlists category could show
         // the result. A missing entry is absent from the bar, not a dead button or an empty slot.
         val playlistPage = { caps: ServiceCapabilities ->
-            sidetrackOptions(playlistCreateOption(caps.supportsPlaylistCreate, LibraryFilter.Playlists) {}, onNowPlaying = {})
+            sidetrackOptions(resources, playlistCreateOption(caps.supportsPlaylistCreate, LibraryFilter.Playlists, resources) {}, onNowPlaying = {})
         }
 
         assertEquals(listOf("nowPlaying"), playlistPage(ServiceCapabilities.All).map { it.key })
         assertEquals(listOf("createPlaylist", "nowPlaying"), playlistPage(ServiceCapabilities.Device).map { it.key })
-        assertNull("Albums would create a playlist nowhere in sight", playlistCreateOption(true, LibraryFilter.Albums) {})
+        assertNull("Albums would create a playlist nowhere in sight", playlistCreateOption(true, LibraryFilter.Albums, resources) {})
         assertTrue(
             "Creating a playlist writes something, so it is the accent action",
             playlistPage(ServiceCapabilities.Device).first().tone == ActionTone.Primary
@@ -61,13 +68,13 @@ class OptionsBuilderTest {
     @Test
     fun destinationsAreWideAndLabeled() {
         val destinations = listOf(
-            nowPlayingOption {},
-            settingsOption {},
-            aboutOption {},
-            newPlaylistOption {},
-            addToQueueOption {},
-            artistRadioOption {},
-            sleepTimerOption(active = false) {}
+            nowPlayingOption(resources) {},
+            settingsOption(resources) {},
+            aboutOption(resources) {},
+            newPlaylistOption(resources) {},
+            addToQueueOption(resources) {},
+            artistRadioOption(resources) {},
+            sleepTimerOption(active = false, resources) {}
         )
 
         destinations.forEach { option ->
@@ -79,11 +86,12 @@ class OptionsBuilderTest {
 
     @Test
     fun sleepTimerSaysItsStateInWordsAndColorOnEveryScreen() {
-        val idle = sleepTimerOption(active = false, onClick = {})
-        val armed = sleepTimerOption(active = true, onClick = {})
+        val idle = sleepTimerOption(active = false, resources, onClick = {})
+        val armed = sleepTimerOption(active = true, resources, onClick = {})
         val queue = sidetrackOptions(
-            openQueueOption({}),
-            sleepTimerOption(active = true, onClick = {})
+            resources,
+            openQueueOption(resources, {}),
+            sleepTimerOption(active = true, resources, onClick = {})
         )
 
         assertEquals("Sleep timer", idle.label)
@@ -99,8 +107,8 @@ class OptionsBuilderTest {
         // The timer used to be a third square here, because three squares and the close square left
         // no width for a label. It is a control beside Back now, so the bar holds the queue and the
         // item's own shortcut — both labelled, like every other screen's Options.
-        val song = sidetrackOptions(openQueueOption({}), songRadioOption({}))
-        val episode = sidetrackOptions(openQueueOption({}), episodeNotesOption({}))
+        val song = sidetrackOptions(resources, openQueueOption(resources, {}), songRadioOption(resources, {}))
+        val episode = sidetrackOptions(resources, openQueueOption(resources, {}), episodeNotesOption(resources, {}))
 
         assertEquals(listOf("queue", "songRadio"), song.map { it.key })
         assertEquals(listOf("queue", "notes"), episode.map { it.key })
@@ -114,11 +122,11 @@ class OptionsBuilderTest {
         // The page is a playback surface: Queue and Now playing fit, so nothing trades the label
         // any more. The name, the rows and the deletion moved to the playlist editor, whose bar
         // holds that one destructive entry.
-        val page = sidetrackOptions(addToQueueOption {}, onNowPlaying = {})
+        val page = sidetrackOptions(resources, addToQueueOption(resources) {}, onNowPlaying = {})
         assertEquals(listOf("addToQueue", "nowPlaying"), page.map { it.key })
         assertFalse("Queue keeps its label", page[0].square)
 
-        val editor = sidetrackOptions(deletePlaylistOption("Road trip") {})
+        val editor = sidetrackOptions(resources, deletePlaylistOption("Road trip", resources) {})
         assertEquals(listOf("deletePlaylist"), editor.map { it.key })
         assertEquals("Delete playlist", editor.single().label)
         assertEquals("Delete Road trip", editor.single().contentDescription)
@@ -128,8 +136,9 @@ class OptionsBuilderTest {
     @Test
     fun aDestructiveOptionIsAlwaysLast() {
         val options = sidetrackOptions(
-            artistRadioOption {},
-            sleepTimerOption(active = false) {},
+            resources,
+            artistRadioOption(resources) {},
+            sleepTimerOption(active = false, resources) {},
             SideAction("clearUpcoming", "Clear", SidekitIcon.DeleteForever, tone = ActionTone.Destructive) {}
         )
 
@@ -143,20 +152,20 @@ class OptionsBuilderTest {
         // Sidetrack: an option is live wherever it leads, so tone says what it does, not how far it
         // travels. Grey is left to the close square, notices and undo.
         val live = listOf(
-            nowPlayingOption {},
-            settingsOption {},
-            aboutOption {},
-            newPlaylistOption {},
-            addToQueueOption {},
-            artistRadioOption {},
-            openQueueOption {},
-            songRadioOption {},
-            episodeNotesOption {},
-            sleepTimerOption(active = false) {}
+            nowPlayingOption(resources) {},
+            settingsOption(resources) {},
+            aboutOption(resources) {},
+            newPlaylistOption(resources) {},
+            addToQueueOption(resources) {},
+            artistRadioOption(resources) {},
+            openQueueOption(resources) {},
+            songRadioOption(resources) {},
+            episodeNotesOption(resources) {},
+            sleepTimerOption(active = false, resources) {}
         )
 
         live.forEach { assertEquals("${it.key} is a live option", ActionTone.Primary, it.tone) }
-        assertEquals(ActionTone.Secondary, sleepTimerOption(active = true) {}.tone)
+        assertEquals(ActionTone.Secondary, sleepTimerOption(active = true, resources) {}.tone)
     }
 
     @Test
@@ -175,13 +184,14 @@ class OptionsBuilderTest {
                 onClick = {}
             ),
             toggleAction("shuffle", SidekitIcon.Shuffle, "Shuffle off", "Shuffle on", on = false, onClick = {}),
-            sleepTimerButton(SleepTimerState.Off) {},
-            sleepTimerButton(SleepTimerState.Countdown(30, 1_800_000L, 23)) {}
+            sleepTimerButton(SleepTimerState.Off, resources) {},
+            sleepTimerButton(SleepTimerState.Countdown(30, 1_800_000L, 23), resources) {}
         )
         val options = sidetrackOptions(
-            openQueueOption {},
-            songRadioOption {},
-            sleepTimerOption(active = false) {},
+            resources,
+            openQueueOption(resources) {},
+            songRadioOption(resources) {},
+            sleepTimerOption(active = false, resources) {},
             onNowPlaying = {}
         )
 

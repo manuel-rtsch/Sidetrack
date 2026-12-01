@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
+import io.github.manuelrtsch.sidetrack.playback.PlaybackNotice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -21,7 +22,7 @@ internal class SidetrackSessionWiring(
     private val driver: PlaybackDriver,
     private val account: AccountController,
     private val library: LibraryController,
-    private val onNotice: (String) -> Unit
+    private val onNotice: (UiText) -> Unit
 ) {
     private val nextHandler = { driver.next() }
     private val previousHandler = { driver.previous() }
@@ -70,9 +71,16 @@ internal class SidetrackSessionWiring(
         // Playback upkeep (a stall that had to reconnect) has to reach the user: from the
         // outside it looked like the player was running while nothing was audible.
         scope.launch {
-            runtime.playback.notice.collect { text ->
-                if (text != null) {
-                    onNotice(text)
+            runtime.playback.notice.collect { notice ->
+                if (notice != null) {
+                    onNotice(
+                        when (notice) {
+                            PlaybackNotice.Reconnecting -> UiText.of(R.string.notice_reconnecting)
+                            PlaybackNotice.ReconfigureDeferred -> UiText.of(R.string.notice_reconfigure_deferred)
+                            PlaybackNotice.BrowsingDegraded -> UiText.of(R.string.notice_browsing_degraded)
+                            PlaybackNotice.PlaybackStopped -> UiText.of(R.string.notice_playback_stopped)
+                        }
+                    )
                     runtime.playback.emitNotice(null)
                 }
             }

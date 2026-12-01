@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
 import android.os.Looper
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Duration
 import org.junit.Assert.assertEquals
@@ -38,6 +40,9 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [RecordingHapticShadow::class])
 class TrackRowGutterTest {
+
+    private val resources = ApplicationProvider.getApplicationContext<Context>().resources
+
     @get:Rule val compose = createComposeRule()
 
     private val track = MockSpotifyDataSource.albums.first().tracks.first()
@@ -172,7 +177,7 @@ class TrackRowGutterTest {
                     "Add ${track.title} to queue",
                     "Save ${track.title} to Liked Songs or a playlist"
                 ),
-                rows().bar.selection?.actions?.map { it.contentDescription }
+                rows().bar.selection?.actions?.map { it.contentDescription.resolve(resources) }
             )
         }
     }

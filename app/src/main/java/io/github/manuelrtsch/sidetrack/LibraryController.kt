@@ -23,7 +23,7 @@ internal class LibraryController(
     private val supportedFilters: () -> Set<LibraryFilter>,
     private val online: () -> Boolean,
     private val hints: SavedHints,
-    private val notify: (String) -> Unit,
+    private val notify: (UiText) -> Unit,
     private val now: () -> Long = { SystemClock.elapsedRealtime() },
     private val tasks: TaskRegistry,
     private val scope: CoroutineScope
@@ -31,7 +31,7 @@ internal class LibraryController(
 
     private var librarySectionsJob: Job? = null
 
-    private fun catalogNotice(error: Exception): String = catalogMessage(error, online())
+    private fun catalogNotice(error: Exception): UiText = catalogNotice(error, online())
 
     /** Every page this controller can have in flight, for sign-out. */
     private fun isPage(key: TaskKey): Boolean = when (key) {
@@ -386,7 +386,7 @@ internal class LibraryController(
                 throw e
             } catch (e: Exception) {
                 SidetrackDebug.log("viewModel.playCollection key=$key failed", e)
-                store.update { it.say("Playing what's loaded — ${catalogNotice(e)}") }
+                store.update { it.say(UiText.of(R.string.notice_playing_loaded, catalogNotice(e))) }
             }
         }
     }
@@ -401,7 +401,7 @@ internal class LibraryController(
         val page = topTracks(artist)
         val hasMore = store.value.artistTrackHasMore[id] == true
         if (page.isEmpty()) {
-            notify("No top tracks for this artist")
+            notify(UiText.of(R.string.library_no_top_tracks))
             return
         }
         driver.play(page, 0, artist.key)
@@ -413,7 +413,7 @@ internal class LibraryController(
                 throw e
             } catch (e: Exception) {
                 SidetrackDebug.log("viewModel.playArtist id=$id failed", e)
-                store.update { it.say("Playing what's loaded — ${catalogNotice(e)}") }
+                store.update { it.say(UiText.of(R.string.notice_playing_loaded, catalogNotice(e))) }
             }
         }
     }
@@ -426,7 +426,7 @@ internal class LibraryController(
         val id = artist.id
         val page = artistSongs(artist)
         if (page.isEmpty()) {
-            notify("No songs for this artist")
+            notify(UiText.of(R.string.library_no_songs_for_artist))
             return
         }
         driver.play(page, 0, artist.key)
@@ -438,7 +438,7 @@ internal class LibraryController(
                 throw e
             } catch (e: Exception) {
                 SidetrackDebug.log("viewModel.playArtistSongs id=$id failed", e)
-                store.update { it.say("Playing what's loaded — ${catalogNotice(e)}") }
+                store.update { it.say(UiText.of(R.string.notice_playing_loaded, catalogNotice(e))) }
             }
         }
     }

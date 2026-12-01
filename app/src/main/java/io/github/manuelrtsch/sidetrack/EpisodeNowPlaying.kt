@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.action.LocalHeaderOptionsInset
@@ -94,6 +95,7 @@ internal fun EpisodeNowPlayingBody(
  */
 @Composable
 private fun EpisodeHeader(episode: Episode, onOpenShow: () -> Unit) {
+    val resources = LocalContext.current.resources
     Row(
         // The card sits under the shared header, sharing its row with the touch Options button.
         // Now Playing publishes no title, so the button's space is not reserved for it: Sidekit
@@ -110,7 +112,7 @@ private fun EpisodeHeader(episode: Episode, onOpenShow: () -> Unit) {
             contentDescription = "${episode.title} artwork",
             artUrl = episode.artUrl,
             onClick = onOpenShow,
-            onClickLabel = "Open show",
+            onClickLabel = resources.getString(R.string.action_open_show),
             requestSize = EpisodeCoverSize
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -124,7 +126,7 @@ private fun EpisodeHeader(episode: Episode, onOpenShow: () -> Unit) {
                 SidekitText(
                     episode.show,
                     Modifier.fillMaxWidth().clickable(
-                        onClickLabel = "Open show",
+                        onClickLabel = resources.getString(R.string.action_open_show),
                         role = Role.Button,
                         onClick = onOpenShow
                     ),
@@ -152,7 +154,7 @@ private fun EpisodeNotes(notes: String, onOpenEpisodeNotes: () -> Unit) {
             // what keeps them from reading as one paragraph.
             .padding(top = 4.dp)
             .clickable(
-                onClickLabel = "Read full episode notes",
+                onClickLabel = LocalContext.current.resources.getString(R.string.podcast_read_episode_notes),
                 role = Role.Button,
                 onClick = onOpenEpisodeNotes
             ),
@@ -175,22 +177,23 @@ private fun EpisodeTransportRow(
     onSkipBack: () -> Unit,
     onSkipForward: () -> Unit
 ) {
+    val resources = LocalContext.current.resources
     val skipSeconds = PODCAST_SKIP_MS / 1_000L
     SidekitItemRow {
-        SkipTile("−$skipSeconds", "Back $skipSeconds seconds", onSkipBack)
-        IconTile(SidekitIcon.SkipPrevious, "Previous episode", onPrevious, weight = 0.85f)
+        SkipTile("−$skipSeconds", resources.getString(R.string.episode_skip_back, skipSeconds), onSkipBack)
+        IconTile(SidekitIcon.SkipPrevious, resources.getString(R.string.episode_previous), onPrevious, weight = 0.85f)
         if (transport == Transport.Starting) {
             StartingTile(onPlayPause, Modifier.weight(1.2f))
         } else {
             IconTile(
                 if (transport.isPlaying) SidekitIcon.Pause else SidekitIcon.PlayArrow,
-                if (transport.isPlaying) "Pause" else "Play",
+                resources.getString(if (transport.isPlaying) R.string.action_pause else R.string.action_play),
                 onPlayPause,
                 tone = TileTone.Play,
                 weight = 1.2f
             )
         }
-        IconTile(SidekitIcon.SkipNext, "Next", onNext, weight = 0.85f)
-        SkipTile("+$skipSeconds", "Forward $skipSeconds seconds", onSkipForward)
+        IconTile(SidekitIcon.SkipNext, resources.getString(R.string.action_next), onNext, weight = 0.85f)
+        SkipTile("+$skipSeconds", resources.getString(R.string.episode_skip_forward, skipSeconds), onSkipForward)
     }
 }

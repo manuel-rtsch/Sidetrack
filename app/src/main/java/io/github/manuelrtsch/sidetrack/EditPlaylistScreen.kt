@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -137,7 +138,12 @@ fun EditPlaylistScreen(
         }
     }
     val undoDelete = if (pendingDelete) {
-        restoreAction("restorePlaylist", "Restore playlist", "Keep ${collection.title} and cancel the deletion") {
+        restoreAction(
+            "restorePlaylist",
+            UiText.of(R.string.action_restore_playlist),
+            UiText.of(R.string.action_restore_playlist_description, collection.title),
+            LocalContext.current.resources
+        ) {
             deleteWindow.cancel()
             pendingDelete = false
         }
@@ -158,31 +164,34 @@ fun EditPlaylistScreen(
     PromptBack(live = pendingDelete, onDismiss = dismissDelete)
     val cancelRemove = { removing = null }
     PromptBack(live = removing != null, onDismiss = cancelRemove)
+    val resources = LocalContext.current.resources
     val normalActions = sidetrackActions(
         chrome,
         onDismissNotice,
         onOpenNowPlaying = {},
         onDismissNowPlaying = onDismissNowPlaying,
         onUndoQueueReplace = onUndoQueueReplace,
+        resources = LocalContext.current.resources,
         // The editor has nowhere to open Now Playing, so the confirmation's leading button would
         // do nothing while hiding Back. The Queue screen drops it for the same reason.
         showNowPlayingNotice = false,
         actions = buildList {
-            add(SideAction.back("back", "Back", onBack))
+            add(SideAction.back("back", resources.getString(R.string.action_back), onBack))
             if (dirty) {
-                add(SideAction.forward("save", if (saving) "Saving…" else "Save", save))
+                add(SideAction.forward("save", if (saving) resources.getString(R.string.playlist_saving) else resources.getString(R.string.action_save), save))
             }
         }
     )
     val actions = when {
-        undoDelete != null -> restoreBar(undoDelete, dismissDelete)
+        undoDelete != null -> restoreBar(undoDelete, LocalContext.current.resources, dismissDelete)
 
         removing != null -> confirmBar(
             confirmAction(
                 key = "removeEntry",
-                label = "Remove",
-                description = "Remove ${removing?.item?.title} from this playlist",
+                label = UiText.of(R.string.action_remove),
+                description = UiText.of(R.string.action_remove_from_playlist, removing?.item?.title.orEmpty()),
                 icon = SidekitIcon.DeleteForever,
+                resources = LocalContext.current.resources,
                 onClick = {
                     val target = removing ?: return@confirmAction
                     removing = null
@@ -195,6 +204,7 @@ fun EditPlaylistScreen(
                     }
                 }
             ),
+            resources = LocalContext.current.resources,
             onCancel = cancelRemove
         )
 
@@ -206,7 +216,8 @@ fun EditPlaylistScreen(
         emptyList()
     } else {
         sidetrackOptions(
-            deletePlaylistOption(collection.title) {
+            LocalContext.current.resources,
+            deletePlaylistOption(collection.title, LocalContext.current.resources) {
                 pendingDelete = true
                 deleteWindow.start()
             }
@@ -220,7 +231,7 @@ fun EditPlaylistScreen(
     }
     val remainingTotal = (collection.totalItems - removed.size).coerceAtLeast(visible.size)
     SidekitScaffold(
-        title = "Edit playlist",
+        title = resources.getString(R.string.playlist_edit_title),
         actions = actions,
         options = options
     ) { padding ->
@@ -240,32 +251,20 @@ fun EditPlaylistScreen(
                         maxLines = 2
                     )
                 } else {
-                    FormField(
+                    PlaylistNameField(
                         name,
                         { typed -> name = typed },
-                        label = "Playlist name",
-                        placeholder = "e.g. Sunday morning",
-                        modifier = Modifier.listFade(listState, 0),
-                        fieldDescription = "Playlist name",
-                        // The editor's reason to exist is the rows, so a letter must not pull focus
-                        // back into the name once Up / Down has started the walk.
-                        focusOnKeypad = false,
-                        autoFocus = true,
-                        imeAction = ImeAction.Done,
-                        // Done finishes the name, it does not save it: Save is the bar's button,
-                        // pressed deliberately once the name and rows read right.
-                        onDone = { focusManager.clearFocus() },
-                        maxLength = PLAYLIST_NAME_MAX
-                    )
+                        Modifier.listFade(listState, 0)
+                    ) { focusManager.clearFocus() }
                 }
             }
             if (canRemove) {
                 item(key = "tracks") {
                     SectionLabel(
                         if (remainingTotal == visible.size) {
-                            "Tracks · ${visible.size}"
+                            resources.getString(R.string.playlist_tracks, visible.size)
                         } else {
-                            "Tracks · ${visible.size} of $remainingTotal"
+                            resources.getString(R.string.playlist_tracks_of, visible.size, remainingTotal)
                         },
                         Modifier.listFade(listState, 1)
                     )
@@ -273,7 +272,7 @@ fun EditPlaylistScreen(
                 if (visible.isEmpty()) {
                     item(key = "empty") {
                         SidekitText(
-                            "This playlist is empty.",
+                            resources.getString(R.string.playlist_empty),
                             Modifier
                                 .listFade(listState, 2)
                                 .padding(horizontal = 18.dp, vertical = 12.dp),
@@ -318,7 +317,7 @@ fun EditPlaylistScreen(
                     ) {
                         RowActionSquare(
                             color = SidekitTheme.colors.dangerA1,
-                            label = "Remove ${item.title}",
+                            label = resources.getString(R.string.action_remove_noun, item.title),
                             icon = SidekitIcon.DeleteForever,
                             modifier = Modifier.gutterSquareFocus(key, gutter),
                             onClick = {
@@ -337,7 +336,7 @@ fun EditPlaylistScreen(
                 if (collection.hasMore) {
                     item(key = "more") {
                         LoadMoreRow(
-                            "More tracks",
+                            resources.getString(R.string.more_tracks),
                             loadingMore,
                             onLoadMore = {
                                 moreFocus.onLoadMore(collection.items.size)

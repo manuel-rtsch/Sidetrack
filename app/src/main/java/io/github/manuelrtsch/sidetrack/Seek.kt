@@ -36,6 +36,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -78,6 +79,7 @@ fun Seek(
     buffering: Boolean = false,
     middle: (@Composable () -> Unit)? = null
 ) {
+    val resources = LocalContext.current.resources
     val seekable = durationMs > 0
     // Seek once, on release: a seek per drag delta floods the native player and makes the bar take
     // seconds to settle on the final position.
@@ -202,7 +204,7 @@ fun Seek(
             // Centred with the slot when there is one: the times and the chip read as one line.
             val timeAlignment = if (middle == null) Alignment.TopStart else Alignment.CenterStart
             SidekitText(
-                if (buffering) "Buffering…" else formatDuration(shownPositionMs),
+                if (buffering) resources.getString(R.string.seek_buffering) else formatDuration(shownPositionMs),
                 Modifier.align(timeAlignment),
                 style = timeStyle
             )
@@ -265,10 +267,10 @@ fun Seek(
                 .focusable(interactionSource = interaction)
                 .semantics {
                     if (seekable) {
-                        contentDescription = "Seek"
+                        contentDescription = resources.getString(R.string.seek)
                         // A buffering bar says so in its state, not just in the label above it.
                         stateDescription = if (buffering) {
-                            "Buffering"
+                            resources.getString(R.string.seek_buffering_state)
                         } else {
                             "${formatDuration(shownPositionMs)} of ${formatDuration(durationMs)}"
                         }

@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -57,18 +58,15 @@ data class RowAudio(
     val position: StateFlow<Long>
 )
 
-/** What a screen reader hears about a row's playback; see [playbackState]. */
-private const val PLAYING_STATE = "Playing"
-private const val PAUSED_STATE = "Paused"
-
 /**
  * The row's own report of its playback, for a screen reader. The chip on the cover is silenced
  * (it would otherwise be read twice), so the state has to be announced by the row that carries it.
  */
-fun Modifier.playbackState(audio: RowAudio?): Modifier = if (audio == null) {
-    this
-} else {
-    semantics { stateDescription = if (audio.playing) PLAYING_STATE else PAUSED_STATE }
+@Composable
+fun Modifier.playbackState(audio: RowAudio?): Modifier {
+    if (audio == null) return this
+    val label = stringResource(if (audio.playing) R.string.playback_playing else R.string.playback_paused)
+    return semantics { stateDescription = label }
 }
 
 /** The chip's node, so a test can tell a marked collection from an unmarked one. */

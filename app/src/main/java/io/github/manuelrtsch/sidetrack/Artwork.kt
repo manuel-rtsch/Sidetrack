@@ -171,12 +171,12 @@ fun QueueTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier,
         color = TileTone.Accent.colour(SidekitTheme.colors),
         onClick = onClick,
-        onClickLabel = "Open queue"
+        onClickLabel = LocalContext.current.resources.getString(R.string.option_open_queue)
     ) {
         SidekitIconImage(
             SidekitIcon.QueueMusic,
             size = SidekitTheme.spacing.tileIconSize,
-            contentDescription = "Queue"
+            contentDescription = LocalContext.current.resources.getString(R.string.action_queue)
         )
     }
 }
@@ -189,7 +189,7 @@ fun ArtworkTile(
     artUrl: String? = null,
     onClick: (() -> Unit)? = null
 ) {
-    SidekitTile(modifier, onClick = onClick, onClickLabel = if (onClick != null) "View artwork" else null) {
+    SidekitTile(modifier, onClick = onClick, onClickLabel = if (onClick != null) LocalContext.current.resources.getString(R.string.action_view_artwork) else null) {
         Cover(artRes, Modifier.fillMaxSize(), shape = SidekitTheme.shapes.item, contentDescription = label, artUrl = artUrl)
     }
 }

@@ -6,6 +6,7 @@ import io.github.manuelrtsch.sidetrack.data.SpotifyGateway
 import io.github.manuelrtsch.sidetrack.data.SpotifyGatewayException
 import io.github.manuelrtsch.sidetrack.data.SpotifyStallRecovery
 import io.github.manuelrtsch.sidetrack.playback.MediaSessionRegistry
+import io.github.manuelrtsch.sidetrack.playback.PlaybackNotice
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playback.librespotPlaybackController
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +35,7 @@ class SpotifyStallRecoveryTest {
         // No attempt at all: the connect would only walk every access point to report DNS.
         assertEquals(0, harness.attempts)
         assertFalse(harness.playback.isPlaying)
-        assertEquals("Playback stopped — check the connection", harness.playback.notice.value)
+        assertEquals(PlaybackNotice.PlaybackStopped, harness.playback.notice.value)
 
         online.value = true
         advanceUntilIdle()

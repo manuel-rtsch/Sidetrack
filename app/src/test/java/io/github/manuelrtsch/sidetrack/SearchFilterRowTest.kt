@@ -107,7 +107,7 @@ class SearchFilterRowTest {
     @Test
     fun aCategoryTheServiceCannotAnswerIsMutedInTheRow() {
         show(scopes = navidromeScopes, supportedScopes = navidromeScopes)
-        compose.onNodeWithContentDescription("Shows, not available").assertExists()
+        compose.onNodeWithContentDescription("Shows, Not available").assertExists()
         // Left/Right walk only the answerable categories, so Shows is never selected.
         compose.onNodeWithContentDescription("Playlists").requestFocus()
         compose.waitForIdle()

@@ -70,7 +70,7 @@ internal class TaskRegistry(
     }
 
     /** Records why [key]'s last run failed, for a surface that has nowhere else to keep it. */
-    fun fail(key: TaskKey, message: String) {
+    fun fail(key: TaskKey, message: UiText) {
         store.update { it.copy(taskFailures = it.taskFailures + (key to message)) }
     }
 

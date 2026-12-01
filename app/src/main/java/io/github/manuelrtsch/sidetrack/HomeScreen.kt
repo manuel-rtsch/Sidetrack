@@ -18,6 +18,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.SideAction
@@ -82,7 +83,7 @@ internal fun HomeArrival(
                         }
                     }
             ) {
-                LoadingScreen(title = "Sidetrack", hint = null)
+                LoadingScreen(title = LocalContext.current.resources.getString(R.string.app_name), hint = null)
             }
         }
     }
@@ -116,21 +117,23 @@ fun SidetrackHomeScreen(
     // entered: Library leads, and it is the one destination with no keypad key of its own (Sidekit
     // gives Home, Search and Now Playing one, and nothing else). The queue keeps its established
     // glyph in the tile beside Now Playing, where the landing page shows state rather than places.
+    val resources = LocalContext.current.resources
     val baseActions = remember {
         listOf(
-            SideAction("library", "Library", SidekitIcon.Album, motion = ActionMotion.Forward, onClick = onLibrary),
-            SideAction("search", "Search", SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch)
+            SideAction("library", resources.getString(R.string.action_library), SidekitIcon.Album, motion = ActionMotion.Forward, onClick = onLibrary),
+            SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch)
         )
     }
     val bar = rowActionBarActions(
         rowActions,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace)
+        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        resources = resources
     )
     SidekitScaffold(
-        title = "Sidetrack",
+        title = resources.getString(R.string.app_name),
         modifier = Modifier.dismissRowActionsOnVerticalKey(rowActions),
         actions = bar,
-        options = sidetrackOptions(settingsOption(onSettings))
+        options = sidetrackOptions(resources, settingsOption(resources, onSettings))
     ) { padding ->
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)
@@ -142,13 +145,13 @@ fun SidetrackHomeScreen(
                     QueueTile(onOpenQueue, Modifier.width(SidekitTheme.spacing.itemHeight))
                 }
             }
-            item(key = "recentLabel") { SectionLabel("Recently played") }
+            item(key = "recentLabel") { SectionLabel(resources.getString(R.string.home_recently_played)) }
             if (recent.isEmpty()) {
                 item(key = "empty") {
                     StatusScreen(
-                        "Nothing played yet",
+                        resources.getString(R.string.home_nothing_played),
                         Modifier.listFade(listState, 1),
-                        hint = "Search to find your first track"
+                        hint = resources.getString(R.string.home_nothing_played_hint)
                     )
                 }
             } else {
@@ -175,7 +178,7 @@ fun SidetrackHomeScreen(
                 val moreIndex = recent.size + 2
                 item(key = "moreHistory") {
                     SeeMoreRow(
-                        "See more history",
+                        resources.getString(R.string.home_see_more_history),
                         loading = false,
                         onClick = onHistory,
                         modifier = Modifier.listFade(listState, moreIndex)

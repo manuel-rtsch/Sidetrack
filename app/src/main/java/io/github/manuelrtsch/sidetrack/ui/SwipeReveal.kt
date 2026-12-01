@@ -43,6 +43,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -55,6 +56,7 @@ import androidx.compose.ui.util.lerp
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.motion.SidekitMotion
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.rememberMediaRowMetrics
 import kotlin.math.min
 import kotlinx.coroutines.Job
@@ -116,7 +118,7 @@ fun SidekitSwipeRow(
     group: SwipeRevealGroup,
     modifier: Modifier = Modifier,
     onDelete: () -> Unit = {},
-    deleteLabel: String = "Delete",
+    deleteLabel: String = stringResource(R.string.action_delete),
     action: SwipeAction? = null,
     revealOnFocus: Boolean = true,
     onLongPress: (() -> Unit)? = null,

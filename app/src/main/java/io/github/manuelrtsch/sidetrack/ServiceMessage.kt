@@ -11,34 +11,37 @@ import io.github.manuelrtsch.sidetrack.data.ServiceFailure
  * way.
  *
  * Catalog and playback share the mapping except where the words would be wrong: a page that could
- * not be read has nothing to do with the transport's readiness, so [catalogMessage] does not say
+ * not be read has nothing to do with the transport's readiness, so [catalogNotice] does not say
  * "playback" for [ServiceFailure.NotConnected].
  */
-internal fun catalogMessage(error: Exception, online: Boolean): String = message(error, online, playback = false)
+internal fun catalogNotice(error: Exception, online: Boolean): UiText = message(error, online, playback = false)
 
-internal fun serviceMessage(error: Exception, online: Boolean): String = message(error, online, playback = true)
+internal fun playbackNotice(error: Exception, online: Boolean): UiText = message(error, online, playback = true)
 
-private fun message(error: Exception, online: Boolean, playback: Boolean): String = when ((error as? ServiceException)?.failure) {
+private fun message(error: Exception, online: Boolean, playback: Boolean): UiText = when ((error as? ServiceException)?.failure) {
     ServiceFailure.Unavailable ->
-        if (playback) "Playback unavailable in this build" else "This service isn't available in this build"
+        UiText.of(if (playback) R.string.service_unavailable_playback else R.string.service_unavailable_catalog)
 
     ServiceFailure.NotConnected ->
-        when {
-            playback -> "Playback isn't ready"
-            !online -> "No internet connection"
-            else -> "The service isn't connected"
-        }
+        UiText.of(
+            when {
+                playback -> R.string.service_not_ready
+                !online -> R.string.service_no_connection
+                else -> R.string.service_not_connected
+            }
+        )
 
-    ServiceFailure.AuthenticationExpired -> "Session expired — sign in again"
+    ServiceFailure.AuthenticationExpired -> UiText.of(R.string.service_session_expired)
 
-    ServiceFailure.Network -> if (!online) "No internet connection" else "Couldn't reach the service"
+    ServiceFailure.Network ->
+        UiText.of(if (!online) R.string.service_no_connection else R.string.service_unreachable)
 
-    ServiceFailure.RateLimited -> "The service is rate-limiting"
+    ServiceFailure.RateLimited -> UiText.of(R.string.service_rate_limited)
 
-    ServiceFailure.TrackUnavailable -> "This track isn't available"
+    ServiceFailure.TrackUnavailable -> UiText.of(R.string.service_track_unavailable)
 
-    ServiceFailure.NotAllowed -> "The service won't allow that"
+    ServiceFailure.NotAllowed -> UiText.of(R.string.service_not_allowed)
 
     // Keep the status subtitle to one line; the full exception is already logged by callers.
-    ServiceFailure.Unknown, null -> "Something went wrong"
+    ServiceFailure.Unknown, null -> UiText.of(R.string.service_unknown)
 }

@@ -11,7 +11,7 @@ import hrln.interactive.sidekit.design.action.NoticeKind
  */
 internal class Notifier(private val store: UiStateStore) {
 
-    fun say(text: String, kind: NoticeKind = NoticeKind.Other) = store.update { it.copy(notice = text, noticeKind = kind) }
+    fun say(text: UiText, kind: NoticeKind = NoticeKind.Other) = store.update { it.copy(notice = text, noticeKind = kind) }
 
     /** Clears the message and answers whether there was one to clear. */
     fun dismiss(): Boolean {

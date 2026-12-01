@@ -54,7 +54,8 @@ class SidetrackViewModel(
     private val clearArtworkCache: () -> Unit = {},
     private val simulatePlayback: Boolean = true,
     private val loadSearchHistory: () -> List<String> = { emptyList() },
-    private val saveSearchHistory: (List<String>) -> Unit = {}
+    private val saveSearchHistory: (List<String>) -> Unit = {},
+    private val resources: android.content.res.Resources? = null
 ) : ViewModel() {
     /** The active service's identity; fixtures without a runtime use the local service. */
     private val service: ServiceId get() = session?.service ?: ServiceId.Local
@@ -243,7 +244,8 @@ class SidetrackViewModel(
         hints = hints,
         session = session,
         online = { session?.isOnline != false },
-        tasks = tasks
+        tasks = tasks,
+        resources = resources
     )
 
     private val queueEditor = QueueController(
@@ -339,7 +341,7 @@ class SidetrackViewModel(
     }
 
     /** Shows a transient bar message; [kind] decides how long it stays. */
-    fun notice(text: String, kind: NoticeKind = NoticeKind.Other) = notifier.say(text, kind)
+    fun notice(text: UiText, kind: NoticeKind = NoticeKind.Other) = notifier.say(text, kind)
 
     /** Dismisses the transient now-playing confirmation and returns the normal action bar. */
     fun dismissNowPlayingNotice() = effects.dismissNowPlayingNotice()
@@ -591,5 +593,5 @@ class SidetrackViewModel(
 
     fun refreshCacheSize() = settings.refreshCacheSize()
 
-    private fun playbackNotice(error: Exception): String = serviceMessage(error, session?.isOnline != false)
+    private fun playbackNotice(error: Exception): UiText = playbackNotice(error, session?.isOnline != false)
 }

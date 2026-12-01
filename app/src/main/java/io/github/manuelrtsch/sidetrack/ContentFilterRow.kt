@@ -13,6 +13,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -66,11 +67,12 @@ internal fun LibraryFilterRow(
     supportedFilters: Set<LibraryFilter> = LibraryFilter.entries.toSet(),
     acceptsFocus: Boolean = true
 ) {
+    val resources = LocalContext.current.resources
     ContentFilterRow(
         filters = LibraryFilter.entries,
         selected = selected,
         icon = { it.icon },
-        label = { it.label },
+        label = { it.label.resolve(resources) },
         onSelect = onFilter,
         focusRequesters = focusRequesters,
         modifier = modifier,
@@ -81,7 +83,7 @@ internal fun LibraryFilterRow(
         acceptsFocus = acceptsFocus,
         // Unlike a search category that is merely switched off, this one cannot be switched on
         // anywhere: it is a fact about the service, not a setting.
-        disabledLabel = { "not available" }
+        disabledLabel = { resources.getString(R.string.filter_not_available) }
     )
 }
 
@@ -103,8 +105,10 @@ internal fun <T> ContentFilterRow(
     /** False while another surface (a row action bar) owns the focus. */
     acceptsFocus: Boolean = true,
     /** How a disabled button is announced: "off" when it could be switched on, otherwise why not. */
-    disabledLabel: (T) -> String = { "off" }
+    disabledLabel: ((T) -> String)? = null
 ) {
+    val resources = LocalContext.current.resources
+    val offLabel = resources.getString(R.string.filter_off)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = filters.size
         val cell = categoryCell(maxWidth, columns, SidekitTheme.spacing.itemOuterGap)
@@ -116,7 +120,11 @@ internal fun <T> ContentFilterRow(
                     icon = icon(filter),
                     // An excluded category keeps its slot so the row never reflows; it only loses
                     // its click, its muted colour says why.
-                    contentDescription = if (isEnabled) label(filter) else "${label(filter)}, ${disabledLabel(filter)}",
+                    contentDescription = if (isEnabled) {
+                        label(filter)
+                    } else {
+                        "${label(filter)}, ${disabledLabel?.invoke(filter) ?: offLabel}"
+                    },
                     modifier = Modifier
                         .weight(1f)
                         .height(cell)

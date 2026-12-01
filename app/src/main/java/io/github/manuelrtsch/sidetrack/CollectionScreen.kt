@@ -17,6 +17,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -81,7 +83,8 @@ fun CollectionScreen(
         onSaveTo = onSaveTo
     )
     val savedCollection = collection.key.encode() in saved.savedCollectionKeys
-    val back = remember { sidetrackBack("Back", onBack).first() }
+    val resources = LocalContext.current.resources
+    val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val actions = rowActionBarActions(
         rows.bar,
         sidetrackBar(
@@ -90,8 +93,10 @@ fun CollectionScreen(
             onNowPlaying,
             onDismissNowPlaying,
             back,
-            onUndoQueueReplace = onUndoQueueReplace
-        )
+            onUndoQueueReplace = onUndoQueueReplace,
+            resources = LocalContext.current.resources
+        ),
+        resources = LocalContext.current.resources
     )
     // The header keeps the three primary actions: play, artwork and save-or-edit. The artist lives
     // in the metadata line below it, so collections keep the same triage layout without a third
@@ -102,7 +107,8 @@ fun CollectionScreen(
     // belongs to the edit page. Options therefore keeps its two entries (Queue, Now playing), which
     // is what a bar of three labels beside the close square could not do.
     val options = sidetrackOptions(
-        collection.items.firstOrNull()?.let { addToQueueOption(onClick = onAddToQueue) },
+        resources,
+        collection.items.firstOrNull()?.let { addToQueueOption(resources, onClick = onAddToQueue) },
         onNowPlaying = onNowPlaying.takeIf { keepsNowPlayingOption(oneTapAway = !showNowPlayingOption) }
     )
     val artist = if (collection.type == CollectionType.Album) {
@@ -156,11 +162,11 @@ fun CollectionScreen(
                         // The editor owns the name, the rows and the deletion, so the page offers
                         // the way in rather than a membership toggle it no longer needs: the
                         // playlist is in the library as an object the account owns.
-                        IconTile(SidekitIcon.Edit, "Edit", onEdit)
+                        IconTile(SidekitIcon.Edit, resources.getString(R.string.action_edit), onEdit)
                     } else if (showSave) {
                         IconTile(
                             savedCollectionGlyph(savedCollection),
-                            if (savedCollection) "Saved" else "Save",
+                            if (savedCollection) resources.getString(R.string.saved) else resources.getString(R.string.action_save),
                             onSave,
                             tone = if (savedCollection) TileTone.Active else TileTone.Neutral
                         )
@@ -237,7 +243,7 @@ fun CollectionScreen(
                 val moreIndex = rowIndex
                 item(key = "more") {
                     LoadMoreRow(
-                        if (collection.type == CollectionType.Show) "More episodes" else "More tracks",
+                        if (collection.type == CollectionType.Show) resources.getString(R.string.more_episodes) else resources.getString(R.string.more_tracks),
                         loadingMore,
                         onLoadMore = {
                             moreFocus.onLoadMore(collection.items.size)
@@ -269,7 +275,7 @@ private fun CollectionArtistLine(
         modifier
             .fillMaxWidth()
             .clip(SidekitTheme.shapes.control)
-            .clickable(onClickLabel = "Open artist", role = Role.Button, onClick = onArtist)
+            .clickable(onClickLabel = stringResource(R.string.action_open_artist), role = Role.Button, onClick = onArtist)
             .padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

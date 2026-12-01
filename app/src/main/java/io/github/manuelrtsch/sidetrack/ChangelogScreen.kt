@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
@@ -27,14 +28,14 @@ internal fun ChangelogScreen(
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     SidekitScaffold(
-        title = "Changelog",
-        actions = sidetrackBack("About", onBack)
+        title = stringResource(R.string.about_changelog),
+        actions = sidetrackBack(stringResource(R.string.about_title), onBack)
     ) { padding ->
         SidekitList(padding, state = listState) {
             entries.forEachIndexed { index, entry ->
                 item(key = entry.version) {
                     SidetrackItem(
-                        "Version ${entry.version}",
+                        stringResource(R.string.about_version_of, entry.version),
                         Modifier
                             .listFade(listState, index)
                             .then(if (index == 0) Modifier.focusRequester(first) else Modifier),
@@ -51,11 +52,11 @@ internal fun ChangelogScreen(
 @Composable
 internal fun ChangelogEntryScreen(entry: ChangelogEntry?, onBack: () -> Unit) {
     ReadingScreen(
-        title = entry?.let { "Sidetrack ${it.version}" }.orEmpty(),
+        title = entry?.let { stringResource(R.string.about_version_name, it.version) }.orEmpty(),
         body = entry?.body.orEmpty(),
-        label = "Changelog",
-        missingHint = "This release is no longer in the changelog. Open the list again to read another.",
+        label = stringResource(R.string.about_changelog),
+        missingHint = stringResource(R.string.changelog_missing),
         onBack = onBack,
-        backLabel = "Changelog"
+        backLabel = stringResource(R.string.about_changelog)
     )
 }

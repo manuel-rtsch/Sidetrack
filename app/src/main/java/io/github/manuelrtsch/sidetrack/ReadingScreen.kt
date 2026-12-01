@@ -21,6 +21,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -47,7 +48,7 @@ fun ReadingScreen(
     label: String,
     missingHint: String,
     onBack: () -> Unit,
-    backLabel: String = "Back"
+    backLabel: String = stringResource(R.string.action_back)
 ) {
     val listState = rememberLazyListState()
     val paragraphs = remember(body) {

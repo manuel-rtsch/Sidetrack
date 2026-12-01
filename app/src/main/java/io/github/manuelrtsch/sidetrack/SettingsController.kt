@@ -71,7 +71,7 @@ internal class SettingsController(
         // A real clear is confirmed by the Undo offer and the dropping count; an empty list would
         // otherwise look like a dead key.
         store.update {
-            if (cleared) it.copy(recent = emptyList()) else it.say("Nothing to clear")
+            if (cleared) it.copy(recent = emptyList()) else it.say(UiText.of(R.string.notice_nothing_to_clear))
         }
         return cleared
     }
@@ -103,7 +103,7 @@ internal class SettingsController(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                store.update { it.say("Couldn't clear the cache") }
+                store.update { it.say(UiText.of(R.string.notice_cache_clear_failed)) }
             } finally {
                 refreshCacheSize()
             }

@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -102,25 +103,26 @@ fun SignInScreen(
     } else {
         onSignIn
     }
+    val resources = LocalContext.current.resources
     val primary = if (deviceAuth) onDeviceSignIn else submit
-    val primaryLabel = if (deviceAuth) "Allow access" else "Sign in"
+    val primaryLabel = resources.getString(if (deviceAuth) R.string.signin_allow_access else R.string.signin_title)
     val pendingTitle = when {
-        deviceAuth -> "Waiting for access…"
-        passwordAuth -> "Signing in…"
-        else -> "Waiting for $serviceName…"
+        deviceAuth -> resources.getString(R.string.signin_waiting_access)
+        passwordAuth -> resources.getString(R.string.signin_signing_in)
+        else -> resources.getString(R.string.signin_waiting_for, serviceName)
     }
-    val pendingHint = if (deviceAuth || passwordAuth) null else "Finish in the browser"
+    val pendingHint = if (deviceAuth || passwordAuth) null else resources.getString(R.string.signin_finish_browser)
     val baseActions = remember(passwordAuth, deviceAuth, onBack, primary) {
         listOf(
             // Back, not About: the picker is the step behind this screen, so the left action is the
             // way to a different service and the bar needs no second, overlapping affordance.
-            SideAction.back("back", "Back", onBack),
+            SideAction.back("back", resources.getString(R.string.action_back), onBack),
             SideAction.forward("signIn", primaryLabel, primary)
         )
     }
-    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind)
+    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
     SidekitScaffold(
-        title = "Sign in",
+        title = resources.getString(R.string.signin_title),
         actions = actions
     ) { padding ->
         if (pending) {
@@ -143,7 +145,11 @@ fun SignInScreen(
                 SidekitCard(modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SidekitText(
-                            if (deviceAuth) "Play the music already on this phone" else "Connect your $serviceName account",
+                            if (deviceAuth) {
+                                resources.getString(R.string.signin_device_subtitle)
+                            } else {
+                                resources.getString(R.string.signin_connect_account, serviceName)
+                            },
                             style = SidekitTheme.typography.bodySmall,
                             maxLines = DESCRIPTION_MAX_LINES
                         )
@@ -151,9 +157,9 @@ fun SignInScreen(
                         // A demo needs no mention here — its values sit in the placeholders.
                         SidekitText(
                             when {
-                                deviceAuth -> "Sidetrack reads your music library and nothing else."
-                                passwordAuth -> "The password is stored encrypted on this device."
-                                else -> "Sidetrack never sees your password."
+                                deviceAuth -> resources.getString(R.string.signin_device_privacy)
+                                passwordAuth -> resources.getString(R.string.signin_password_privacy)
+                                else -> resources.getString(R.string.signin_browser_privacy)
                             },
                             style = SidekitTheme.typography.caption,
                             color = colors.surfaceA6,
@@ -167,8 +173,8 @@ fun SignInScreen(
                     FormField(
                         serverUrl,
                         { serverUrl = it },
-                        label = "Server",
-                        placeholder = defaults?.serverUrl ?: "host:port",
+                        label = resources.getString(R.string.signin_server),
+                        placeholder = defaults?.serverUrl ?: resources.getString(R.string.signin_server_placeholder),
                         modifier = modifier,
                         focusOnKeypad = keypadTarget == 0,
                         keyboardType = KeyboardType.Uri,
@@ -181,7 +187,7 @@ fun SignInScreen(
                     FormField(
                         username,
                         { username = it },
-                        label = "Username",
+                        label = resources.getString(R.string.signin_username),
                         placeholder = defaults?.username,
                         modifier = modifier,
                         focusOnKeypad = keypadTarget == 1,
@@ -195,7 +201,7 @@ fun SignInScreen(
                     FormField(
                         password,
                         { password = it },
-                        label = "Password",
+                        label = resources.getString(R.string.signin_password),
                         placeholder = defaults?.password,
                         modifier = modifier,
                         focusOnKeypad = keypadTarget == 2,

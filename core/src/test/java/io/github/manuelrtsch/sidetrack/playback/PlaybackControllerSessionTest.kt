@@ -419,7 +419,7 @@ class PlaybackControllerSessionTest : PlaybackControllerTestBase() {
 
         assertEquals(5_000L, recoveredAt)
         assertFalse(controller.isActive)
-        assertEquals("Reconnecting…", controller.notice.value)
+        assertEquals(PlaybackNotice.Reconnecting, controller.notice.value)
     }
 
     @Test fun `a stall with no recovery path stops the engine`() = runTest {
@@ -431,7 +431,7 @@ class PlaybackControllerSessionTest : PlaybackControllerTestBase() {
         runCurrent()
 
         assertEquals(1, engine.stops)
-        assertEquals("Reconnecting…", controller.notice.value)
+        assertEquals(PlaybackNotice.Reconnecting, controller.notice.value)
     }
 
     @Test fun `a stall while already paused changes nothing`() = runTest {

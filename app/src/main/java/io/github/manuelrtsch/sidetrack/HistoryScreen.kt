@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
@@ -28,17 +29,19 @@ fun HistoryScreen(
     onDismissNowPlaying: () -> Unit,
     onUndoQueueReplace: () -> Unit = {}
 ) {
-    val baseActions = remember { listOf(sidetrackBack("Home", onBack).first()) }
+    val resources = LocalContext.current.resources
+    val baseActions = remember { listOf(sidetrackBack(resources.getString(R.string.action_home), onBack).first()) }
     val rowActions = rememberRowActionBarState()
     val actions = rowActionBarActions(
         rowActions,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace)
+        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        resources = resources
     )
     SidekitScaffold(
-        title = "History",
+        title = resources.getString(R.string.history_title),
         modifier = Modifier.dismissRowActionsOnVerticalKey(rowActions),
         actions = actions,
-        options = sidetrackOptions(onNowPlaying = onNowPlaying)
+        options = sidetrackOptions(resources, onNowPlaying = onNowPlaying)
     ) { padding ->
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)
@@ -76,7 +79,7 @@ fun HistoryScreen(
                 val moreIndex = visible.size
                 item(key = "moreHistory") {
                     LoadMoreRow(
-                        "More history",
+                        resources.getString(R.string.more_history),
                         loading = false,
                         onLoadMore = {
                             moreFocus.onLoadMore(visible.size)

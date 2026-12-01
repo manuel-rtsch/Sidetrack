@@ -166,7 +166,7 @@ internal class PlaybackEffects(
         store.update { if (it.queueReplaced) it.copy(queueReplaced = false) else it }
     }
 
-    fun stopAtQueueEnd(notice: String? = null) {
+    fun stopAtQueueEnd(notice: UiText? = null) {
         // The native player is parked at the end of the item. Left playing, the drain keeps
         // polling an empty source until the stall watchdog fires and reloads the finished track;
         // left at its duration, the next play ends again immediately. Pause it and rewind.

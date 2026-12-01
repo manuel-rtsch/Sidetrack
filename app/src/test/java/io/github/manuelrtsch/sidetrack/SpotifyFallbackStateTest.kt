@@ -1,6 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
 import androidx.lifecycle.viewModelScope
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.manuelrtsch.sidetrack.data.SpotifyCatalog
 import io.github.manuelrtsch.sidetrack.data.SpotifyFailure
@@ -45,9 +47,9 @@ class SpotifyFallbackStateTest {
     @Test fun `a catalog connection failure never blames playback`() {
         val error = SpotifyGatewayException(SpotifyFailure.NotConnected, "session lost")
 
-        assertEquals("The service isn't connected", catalogMessage(error, online = true))
-        assertEquals("No internet connection", catalogMessage(error, online = false))
-        assertEquals("Playback isn't ready", serviceMessage(error, online = true))
+        assertEquals(UiText.of(R.string.service_not_connected), catalogNotice(error, online = true))
+        assertEquals(UiText.of(R.string.service_no_connection), catalogNotice(error, online = false))
+        assertEquals(UiText.of(R.string.service_not_ready), playbackNotice(error, online = true))
     }
 
     @Test fun `a failed collection load is retryable`() = runTest(dispatcher) {
@@ -59,7 +61,7 @@ class SpotifyFallbackStateTest {
         vm.ensureCollection(type, id)
         advanceUntilIdle()
 
-        assertEquals("Couldn't reach the service", vm.state.value.collectionErrors["local:${type.route}:$id"])
+        assertEquals(UiText.of(R.string.service_unreachable), vm.state.value.collectionErrors["local:${type.route}:$id"])
         assertNull(vm.collection(type, id))
 
         catalog.failing = false
@@ -78,7 +80,7 @@ class SpotifyFallbackStateTest {
         vm.ensureArtist(id)
         advanceUntilIdle()
 
-        assertEquals("Couldn't reach the service", vm.state.value.artistErrors[id])
+        assertEquals(UiText.of(R.string.service_unreachable), vm.state.value.artistErrors[id])
         assertNull(vm.artist(id))
 
         catalog.failing = false
@@ -148,7 +150,7 @@ class SpotifyFallbackStateTest {
 
         assertNull(vm.state.value.current)
         assertEquals(listOf(track.id), vm.state.value.upcoming.map { it.id })
-        assertEquals("Added track to queue", vm.state.value.notice)
+        assertEquals(UiText.quantity(R.plurals.notice_added_tracks_to_queue, 1), vm.state.value.notice)
     }
 
     @Test fun `queueing a collection appends every track as one batch`() = runTest(dispatcher) {
@@ -166,7 +168,7 @@ class SpotifyFallbackStateTest {
         vm.queueCollection(collection)
 
         assertEquals(playlist.tracks.map { it.id }, vm.state.value.upcoming.map { it.id })
-        assertEquals("Added ${playlist.tracks.size} tracks to queue", vm.state.value.notice)
+        assertEquals(UiText.quantity(R.plurals.notice_added_tracks_to_queue, playlist.tracks.size), vm.state.value.notice)
     }
 
     @Test fun `queueing a paged collection loads every page first`() = runTest(dispatcher) {
@@ -186,7 +188,7 @@ class SpotifyFallbackStateTest {
 
         assertEquals(all.map { it.id }, vm.state.value.upcoming.map { it.id })
         assertFalse(vm.libraryState.value.collectionMorePending.contains("spotify:${type.route}:$id"))
-        assertEquals("Added ${all.size} tracks to queue", vm.state.value.notice)
+        assertEquals(UiText.quantity(R.plurals.notice_added_tracks_to_queue, all.size), vm.state.value.notice)
     }
 
     @Test fun `a failed page load queues nothing`() = runTest(dispatcher) {
@@ -202,7 +204,7 @@ class SpotifyFallbackStateTest {
         advanceUntilIdle()
 
         assertTrue(vm.state.value.upcoming.isEmpty())
-        assertEquals("Couldn't reach the service", vm.state.value.notice)
+        assertEquals(UiText.of(R.string.service_unreachable), vm.state.value.notice)
         assertFalse(vm.libraryState.value.collectionMorePending.contains("spotify:${type.route}:$id"))
     }
 
@@ -285,7 +287,7 @@ class SpotifyFallbackStateTest {
         advanceUntilIdle()
 
         assertNull(vm.state.value.current)
-        assertEquals("No top tracks for this artist", vm.state.value.notice)
+        assertEquals(UiText.of(R.string.library_no_top_tracks), vm.state.value.notice)
     }
 
     @Test fun `artist radio builds a station without touching the queue`() = runTest(dispatcher) {
@@ -354,7 +356,7 @@ class SpotifyFallbackStateTest {
 
         assertEquals(page.items.first().id, vm.state.value.current?.id)
         assertEquals(page.items.drop(1).map { it.id }, vm.state.value.upcoming.map { it.id })
-        assertTrue(vm.state.value.notice.orEmpty().startsWith("Playing what's loaded"))
+        assertTrue(vm.state.value.notice?.resolve(ApplicationProvider.getApplicationContext<Context>().resources).orEmpty().startsWith("Playing what's loaded"))
     }
 
     /** A radio seed and the station it asks for: the first track of a playlist and the next three. */

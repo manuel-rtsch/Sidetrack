@@ -250,12 +250,12 @@ data class SearchResults(
     val isEmpty: Boolean get() = tracks.isEmpty() && artists.isEmpty() && albums.isEmpty() && playlists.isEmpty() && shows.isEmpty()
 }
 
-enum class LibraryFilter(val label: String, val empty: String) {
-    LikedSongs("Liked songs", "No liked songs"),
-    Playlists("Playlists", "No saved playlists"),
-    Albums("Albums", "No saved albums"),
-    Artists("Followed artists", "No followed artists"),
-    Shows("Shows", "No saved shows")
+enum class LibraryFilter {
+    LikedSongs,
+    Playlists,
+    Albums,
+    Artists,
+    Shows
 }
 
 /** The provider-side section a library category reads from. */
@@ -267,12 +267,12 @@ fun LibraryFilter.section(): LibrarySection = when (this) {
     LibraryFilter.Shows -> LibrarySection.Shows
 }
 
-enum class SearchScope(val label: String) {
-    Tracks("Tracks"),
-    Artists("Artists"),
-    Albums("Albums"),
-    Playlists("Playlists"),
-    Shows("Shows")
+enum class SearchScope {
+    Tracks,
+    Artists,
+    Albums,
+    Playlists,
+    Shows
 }
 
 /**
@@ -285,10 +285,10 @@ fun toggledSearchScopes(current: Set<SearchScope>, scope: SearchScope): Set<Sear
     else -> current
 }
 
-enum class RepeatMode(val label: String) {
-    Off("Repeat: off"),
-    Context("Repeat: context"),
-    Track("Repeat: track")
+enum class RepeatMode {
+    Off,
+    Context,
+    Track
     ;
 
     fun next(): RepeatMode = when (this) {
@@ -298,10 +298,10 @@ enum class RepeatMode(val label: String) {
     }
 }
 
-enum class AudioQuality(val label: String, val bitrateKbps: Int) {
-    Normal("Normal", 96),
-    High("High", 160),
-    VeryHigh("Max", 320)
+enum class AudioQuality(val bitrateKbps: Int) {
+    Normal(96),
+    High(160),
+    VeryHigh(320)
     ;
 
     fun next(): AudioQuality = entries[(ordinal + 1) % entries.size]
@@ -340,12 +340,3 @@ fun Collection.withTrackCount(count: Int): Collection = copy(
         subtitle
     }
 )
-
-/** Service metadata dates are ISO calendar dates; show them the way Sidekit shows release dates. */
-fun formatPublishedDate(value: String): String {
-    val date = value.substringBefore('T').substringBefore(' ')
-    if (date.length != 10 || date[4] != '-' || date[7] != '-') return value
-    return runCatching {
-        java.time.LocalDate.parse(date).format(java.time.format.DateTimeFormatter.ofPattern("d MMM uuuu"))
-    }.getOrDefault(value)
-}

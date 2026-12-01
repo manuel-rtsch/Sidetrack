@@ -104,7 +104,7 @@ class PlaylistControllerTest {
         assertEquals(second, cached.writer.addedItem)
         assertTrue(cacheKey !in cached.store.value.collections)
         assertEquals(2, cached.store.value.playlistRow("target").trackCount)
-        assertEquals("Added track to playlist", cached.store.value.notice)
+        assertEquals(UiText.of(R.string.notice_added_track_to_playlist), cached.store.value.notice)
         assertEquals(NoticeKind.Success, cached.store.value.noticeKind)
     }
 
@@ -252,7 +252,7 @@ class PlaylistControllerTest {
         assertEquals("New name", cached.writer.renamedName)
         assertEquals("New name", cached.store.value.collections.getValue(cacheKey).title)
         assertEquals("New name", cached.store.value.playlistRow("target").name)
-        assertEquals("Renamed playlist", cached.store.value.notice)
+        assertEquals(UiText.of(R.string.notice_renamed_playlist), cached.store.value.notice)
         assertEquals(NoticeKind.Success, cached.store.value.noticeKind)
     }
 
@@ -279,7 +279,7 @@ class PlaylistControllerTest {
         assertEquals(target.key, cached.writer.deletedPlaylist)
         assertTrue(cacheKey !in cached.store.value.collections)
         assertTrue(cached.store.value.libraryPages.getValue(LibraryFilter.Playlists).items.isEmpty())
-        assertEquals("Deleted playlist", cached.store.value.notice)
+        assertEquals(UiText.of(R.string.notice_deleted_playlist), cached.store.value.notice)
         assertEquals(NoticeKind.Success, cached.store.value.noticeKind)
     }
 

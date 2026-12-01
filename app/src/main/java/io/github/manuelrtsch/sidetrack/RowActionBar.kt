@@ -33,10 +33,10 @@ import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
  */
 data class RowAction(
     val key: String,
-    val label: String,
+    val label: UiText,
     val icon: SidekitIcon,
     val tone: ActionTone = ActionTone.Primary,
-    val contentDescription: String = label,
+    val contentDescription: UiText = label,
     /** Custom glyph drawn instead of [icon], for actions that need more than one symbol. */
     val art: (@Composable () -> Unit)? = null,
     /**
@@ -89,8 +89,8 @@ fun addToQueueRowAction(
     key = "addToQueue",
     // "Queue" is the shortest verb that still names the destination; the glyph and the path already
     // say the item goes behind what is playing, so the label does not have to repeat "add".
-    label = "Queue",
-    contentDescription = "Add $title to queue",
+    label = UiText.of(R.string.action_queue),
+    contentDescription = UiText.of(R.string.action_add_to_queue, title),
     // The queue glyph, not the playlist one: they sit side by side on album and radio rows, where
     // two identical squares read as the same action offered twice.
     icon = SidekitIcon.QueueMusic,
@@ -104,8 +104,8 @@ fun addToQueueRowAction(
  */
 fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) = RowAction(
     key = "saveTo",
-    label = "Save to",
-    contentDescription = "Save $title to Liked Songs or a playlist",
+    label = UiText.of(R.string.action_save_to),
+    contentDescription = UiText.of(R.string.action_save_to_description, title),
     // The heart, because Liked Songs is a target: PlaylistAdd is reserved for playlist membership
     // and cannot describe a page that may only save the track.
     icon = likeGlyph,
@@ -119,8 +119,8 @@ fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) 
 /** Save/Unsave on a collection row: membership of the user's library, not of this list. */
 fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowAction(
     key = "save",
-    label = if (saved) "Unsave" else "Save",
-    contentDescription = if (saved) "Remove $title from your library" else "Save $title to your library",
+    label = UiText.of(if (saved) R.string.action_unsave else R.string.action_save),
+    contentDescription = UiText.of(if (saved) R.string.action_remove_from_library else R.string.action_save_to_library, title),
     icon = savedCollectionGlyph(saved),
     // The press removes the item from the user's library and the row disappears from the list, so
     // it reads as the removal it is. The caller offers it back through the bar's undo window.
@@ -132,8 +132,8 @@ fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowActio
 /** Follow/Unfollow on an artist row: membership of the followed-artist set. */
 fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowAction(
     key = "follow",
-    label = if (followed) "Unfollow" else "Follow",
-    contentDescription = if (followed) "Unfollow $name" else "Follow $name",
+    label = UiText.of(if (followed) R.string.action_unfollow else R.string.action_follow),
+    contentDescription = UiText.of(if (followed) R.string.action_unfollow_name else R.string.action_follow_name, name),
     icon = if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
     tone = if (followed) ActionTone.Secondary else ActionTone.Primary,
     membership = true,
@@ -142,8 +142,8 @@ fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowA
 
 fun removeFromQueueRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "remove",
-    label = "Remove",
-    contentDescription = "Remove $title from queue",
+    label = UiText.of(R.string.action_remove),
+    contentDescription = UiText.of(R.string.action_remove_from_queue, title),
     icon = SidekitIcon.DeleteForever,
     tone = ActionTone.Destructive,
     onClick = onClick
@@ -151,8 +151,8 @@ fun removeFromQueueRowAction(title: String, onClick: () -> Unit) = RowAction(
 
 fun removeFromHistoryRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "remove",
-    label = "Remove",
-    contentDescription = "Remove $title from history",
+    label = UiText.of(R.string.action_remove),
+    contentDescription = UiText.of(R.string.action_remove_from_history, title),
     icon = SidekitIcon.DeleteForever,
     tone = ActionTone.Destructive,
     onClick = onClick
@@ -160,24 +160,24 @@ fun removeFromHistoryRowAction(title: String, onClick: () -> Unit) = RowAction(
 
 fun moveRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "move",
-    label = "Move",
-    contentDescription = "Move $title",
+    label = UiText.of(R.string.action_move),
+    contentDescription = UiText.of(R.string.action_move_title, title),
     icon = SidekitIcon.SwapVert,
     onClick = onClick
 )
 
 fun artistRadioRowAction(artist: String, onClick: () -> Unit) = RowAction(
     key = "artistRadio",
-    label = "Artist radio",
-    contentDescription = "Artist radio for $artist",
+    label = UiText.of(R.string.action_artist_radio),
+    contentDescription = UiText.of(R.string.action_artist_radio_for, artist),
     icon = SidekitIcon.Explore,
     onClick = onClick
 )
 
 fun episodeNotesRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "notes",
-    label = "Notes",
-    contentDescription = "Read notes for $title",
+    label = UiText.of(R.string.action_notes),
+    contentDescription = UiText.of(R.string.action_read_notes, title),
     icon = SidekitIcon.Docs,
     onClick = onClick
 )
@@ -190,8 +190,8 @@ fun episodeNotesRowAction(title: String, onClick: () -> Unit) = RowAction(
  * refused or its window runs out.
  */
 data class PendingRestore(
-    val label: String,
-    val description: String,
+    val label: UiText,
+    val description: UiText,
     val onClick: () -> Unit,
     val returnKey: Any? = null,
     val neighbourKey: Any? = null
@@ -372,14 +372,15 @@ fun rememberRowActionBarState(): RowActionBarState {
  */
 fun rowActionBarActions(
     state: RowActionBarState,
-    normal: List<SideAction>
+    normal: List<SideAction>,
+    resources: android.content.res.Resources
 ): List<SideAction> {
     state.restore?.let { pending ->
-        val restore = restoreAction("restoreTrack", pending.label, pending.description) {
+        val restore = restoreAction("restoreTrack", pending.label, pending.description, resources) {
             state.clearRestore()
             pending.onClick()
         }
-        return restoreBar(restore) { state.clearRestore() }
+        return restoreBar(restore, resources) { state.clearRestore() }
     }
     val selection = state.selection ?: return normal
     // A row bar is always labelled: at most two actions, so there is room for both words.
@@ -387,9 +388,9 @@ fun rowActionBarActions(
         val icon = action.icon.takeIf { action.art == null }
         SideAction(
             key = "rowAction:${action.key}",
-            label = action.label,
+            label = action.label.resolve(resources),
             icon = icon,
-            contentDescription = action.contentDescription,
+            contentDescription = action.contentDescription.resolve(resources),
             tone = action.tone,
             dense = true,
             artKey = action.key.takeIf { action.art != null },
@@ -403,7 +404,7 @@ fun rowActionBarActions(
     val close = SideAction.square(
         key = PROMPT_CLOSE_KEY,
         icon = SidekitIcon.Close,
-        contentDescription = "Close actions for ${selection.title}",
+        contentDescription = UiText.of(R.string.action_close_actions_for, selection.title).resolve(resources),
         tone = ActionTone.Muted,
         onClick = state::close
     )

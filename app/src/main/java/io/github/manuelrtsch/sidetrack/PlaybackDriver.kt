@@ -68,7 +68,7 @@ internal class PlaybackDriver(
 
     private var replacedQueue: ReplacedQueue? = null
 
-    private fun playbackNotice(error: Exception): String = serviceMessage(error, session?.isOnline != false)
+    private fun playbackNotice(error: Exception): UiText = playbackNotice(error, session?.isOnline != false)
 
     /**
      * Play from here: the page's Play tile, and the only gesture that replaces what is queued.
@@ -137,7 +137,7 @@ internal class PlaybackDriver(
                 "play refused: playable=false service=${item.service} id=${item.id} " +
                     "title=${item.title} creator=${item.creator} uri=${item.uri}"
             )
-            notifier.say("Not available on this account")
+            notifier.say(UiText.of(R.string.notice_not_on_account))
             return false
         }
         return true
@@ -200,7 +200,7 @@ internal class PlaybackDriver(
             // queue is still a request for the next track.
             if (before != null) {
                 SidetrackDebug.log("next refused: end of queue id=${before.id}")
-                notifier.say("End of queue")
+                notifier.say(UiText.of(R.string.notice_end_of_queue))
             }
             return
         }
@@ -319,7 +319,7 @@ internal class PlaybackDriver(
         // Announced after the advance, which clears the notice on its way in, and only when the
         // queue really moved: the end-of-queue and autoplay messages must not be overwritten.
         if (store.value.current !== skipped) {
-            store.update { it.say("Skipped — this track isn't available") }
+            store.update { it.say(UiText.of(R.string.notice_skipped_unavailable)) }
         }
     }
 
@@ -390,7 +390,7 @@ internal class PlaybackDriver(
     fun autoplaySimilar(current: MediaItem) {
         if (autoplayJob?.isActive == true) return
         if (session?.isOnline == false) {
-            effects.stopAtQueueEnd("No internet connection — autoplay stopped")
+            effects.stopAtQueueEnd(UiText.of(R.string.notice_autoplay_no_internet))
             return
         }
         val track = current as? Track
@@ -422,11 +422,11 @@ internal class PlaybackDriver(
             } catch (e: Exception) {
                 if (store.value.current?.id == track.id) {
                     val reason = when {
-                        session?.isOnline == false -> "No internet connection"
-                        (e as? ServiceException)?.failure == ServiceFailure.Network -> "Couldn't reach the service"
+                        session?.isOnline == false -> UiText.of(R.string.service_no_connection)
+                        (e as? ServiceException)?.failure == ServiceFailure.Network -> UiText.of(R.string.service_unreachable)
                         else -> playbackNotice(e)
                     }
-                    effects.stopAtQueueEnd("$reason — autoplay stopped")
+                    effects.stopAtQueueEnd(UiText.of(R.string.notice_autoplay_stopped, reason))
                 }
             }
         }
@@ -531,7 +531,7 @@ internal class PlaybackDriver(
         // neither must not leave the now-playing UI claiming to play forever.
         transport.starting {
             clock.endStart()
-            store.update { it.copy(nowPlayingNotice = null).say(TransportState.START_FAILED_MESSAGE) }
+            store.update { it.copy(nowPlayingNotice = null).say(UiText.of(R.string.notice_start_failed)) }
         }
         clock.beginStart(positionMs, resumeFor = item.id.takeIf { resuming })
         session.playback.setNowPlaying(item, positionMs)

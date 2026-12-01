@@ -286,10 +286,10 @@ happened yet; in a notice it only goes away. That is why one glyph accepts in on
 the next: it always means "take this bar away". The cursor lands on it in all three, so Enter is
 always the press that changes nothing, and Left is the one step to the decision — no walking the
 list again. The Back key does the same and stays on the page; it never performs the prompt and never
-leaves the screen. Labels stay English on purpose: every string in this app is, and taking Sidekit's
-localised default would make one button change language under a screen that is not translated.
-`androidResources.localeFilters` pins the packaged locales to English, so a Sidekit default cannot
-change language on its own; see [`decisions.md`](../todo/decisions.md), "Copy is English literals".
+leaves the screen. Labels come from Sidetrack's own resources, like every other sentence in the app,
+so a Sidekit `SideAction` never supplies a default that could change language on its own. Adding a
+`values-<language>` file translates the bar with the screen; see [`copy.md`](copy.md) and
+[`decisions.md`](../todo/decisions.md), "Copy lives in resources".
 
 **A confirmation answers itself.** The question already named the act and the list or the number
 changes in front of the user, so nothing follows a confirmed red press: no `Cache cleared`, no

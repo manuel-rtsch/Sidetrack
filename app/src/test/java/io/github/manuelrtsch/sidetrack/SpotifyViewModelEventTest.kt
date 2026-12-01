@@ -66,7 +66,7 @@ class SpotifyViewModelEventTest {
         vm.handlePlaybackEvent(event("""{"type":"unavailable"}"""))
 
         assertEquals(items[1].id, vm.state.value.current?.id)
-        assertEquals("Skipped — this track isn't available", vm.state.value.notice)
+        assertEquals(UiText.of(R.string.notice_skipped_unavailable), vm.state.value.notice)
     }
 
     @Test fun `an episode resumes at its saved local offset`() = runTest(dispatcher) {
@@ -472,7 +472,7 @@ class SpotifyViewModelEventTest {
         vm.next()
 
         assertEquals(track.id, vm.state.value.current?.id)
-        assertEquals("End of queue", vm.state.value.notice)
+        assertEquals(UiText.of(R.string.notice_end_of_queue), vm.state.value.notice)
     }
 
     private fun event(raw: String): PlaybackEvent = PlaybackEvent.fromJson(raw)

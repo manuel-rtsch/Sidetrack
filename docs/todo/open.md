@@ -4,6 +4,30 @@ Only actionable, unfinished work lives here. A settled choice and the route not 
 [`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
 names the files it touches, so the item can be picked up without re-deriving the context.
 
+## Extract user-facing copy into translation files
+
+**Where:** `app/src/main/res/values/strings.xml`, `UiText.kt`, `:core` display vocabulary, provider
+sign-in failures, `UiCopyPolicyTest`. The conventions live in [`copy.md`](../dev/copy.md); the
+settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
+
+- [x] Infrastructure: `UiText`, resource file, locale pin removed, policy tests, docs.
+- [x] Core display vocabulary: `LibraryFilter`, `SearchScope`, `RepeatMode`, `AudioQuality`,
+  sleep-timer wording; move the text tests to `:app`. Playlist/collection subtitles move with the
+  structured collection metadata chunk.
+- [x] Shared chrome: notices, `ServiceMessage`, playback notices, action/row builders, prompt
+  bars, status screens.
+- [x] Settings and About: Settings, audio quality, appearance, About, licences, changelog and the
+  sleep-timer picker.
+- [x] Navigation and account: service picker, sign-in, onboarding, keypad, artwork, routes and the
+  remaining back labels.
+- [x] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
+  queue, rows and gutters.
+- [x] Playback: Now Playing, episode and podcast surfaces, radio, tiles, transport, notification.
+- [x] Provider failures: the UI maps typed `ServiceFailure` values to app-owned resources.
+  Provider exception messages are diagnostics and are never rendered.
+- [x] Validation: no user-facing Kotlin literals left in `:app`, full tests, screenshots, coverage,
+  Spotless, CPD.
+
 ## Per-track loudness and gapless handoff for the device library
 
 **Where:** `playback/ExoPlayerMedia3Player.kt`, `Media3ServiceRuntime`, `LocalCatalog`, `:core`

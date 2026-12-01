@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -50,18 +51,18 @@ fun NavGraphBuilder.sidetrackGraph(
 @Composable
 internal fun MissingCollectionScreen(
     onBack: () -> Unit,
-    title: String = "Sidetrack",
+    title: String? = null,
     loading: Boolean = false,
-    loadingTitle: String = "Loading…",
-    error: String? = null,
-    errorTitle: String = "Couldn't load this",
-    missingTitle: String = "This collection isn't available",
+    loadingTitle: String? = null,
+    error: UiText? = null,
+    errorTitle: String? = null,
+    missingTitle: String? = null,
     onRetry: (() -> Unit)? = null
 ) {
     val retry = onRetry.takeIf { !loading }
     SidekitScaffold(
-        title = title,
-        actions = sidetrackBack("Back", onBack) + listOfNotNull(retry?.let(::retryAction))
+        title = title ?: stringResource(R.string.app_name),
+        actions = sidetrackBack(stringResource(R.string.action_back), onBack) + listOfNotNull(retry?.let { retryAction(it, LocalContext.current.resources) })
     ) { padding ->
         androidx.compose.foundation.layout.Box(
             androidx.compose.ui.Modifier.fillMaxSize().padding(padding),
@@ -69,11 +70,11 @@ internal fun MissingCollectionScreen(
         ) {
             LoadSurface(
                 loading = loading,
-                loadingTitle = loadingTitle,
+                loadingTitle = loadingTitle ?: stringResource(R.string.status_loading),
                 error = error,
-                errorTitle = errorTitle,
-                emptyTitle = missingTitle,
-                emptyHint = "Go back and choose another item"
+                errorTitle = errorTitle ?: stringResource(R.string.status_load_failed),
+                emptyTitle = missingTitle ?: stringResource(R.string.status_not_available),
+                emptyHint = stringResource(R.string.status_go_back)
             )
         }
     }
@@ -118,7 +119,8 @@ internal fun NavBackStackEntry.sidetrackViewModel(nav: NavHostController): Sidet
                         openBrowser = openBrowser,
                         clearArtworkCache = { RemoteArtwork.clear(context) },
                         loadSearchHistory = { localSettings.searchHistory },
-                        saveSearchHistory = { localSettings.searchHistory = it }
+                        saveSearchHistory = { localSettings.searchHistory = it },
+                        resources = context.resources
                     )
                 }
             }
@@ -186,16 +188,17 @@ internal fun NavBackStackEntry.sidetrackArtistRoute(nav: NavHostController): Art
 internal fun MissingArtistScreen(
     nav: NavHostController,
     route: ArtistRouteState,
-    title: String = "Sidetrack"
+    title: String? = null
 ) {
+    val resources = LocalContext.current.resources
     MissingCollectionScreen(
         onBack = { nav.popBackStack() },
-        title = title,
+        title = title ?: resources.getString(R.string.app_name),
         loading = route.id in route.library.pendingArtists,
-        loadingTitle = "Loading artist",
+        loadingTitle = resources.getString(R.string.loading_artist),
         error = route.library.artistErrors[route.id],
-        errorTitle = "Couldn't load this artist",
-        missingTitle = "This artist isn't available",
+        errorTitle = resources.getString(R.string.artist_load_failed),
+        missingTitle = resources.getString(R.string.artist_not_available),
         onRetry = { route.vm.retryArtist(route.id) }
     )
 }

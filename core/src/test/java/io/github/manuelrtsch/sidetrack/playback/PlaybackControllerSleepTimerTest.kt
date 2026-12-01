@@ -162,8 +162,8 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
     @Test fun `a notice can be set and cleared`() = runTest {
         controller = newController(FakeEngine())
 
-        controller.emitNotice("Reconnecting…")
-        assertEquals("Reconnecting…", controller.notice.value)
+        controller.emitNotice(PlaybackNotice.Reconnecting)
+        assertEquals(PlaybackNotice.Reconnecting, controller.notice.value)
 
         controller.emitNotice(null)
         assertNull(controller.notice.value)

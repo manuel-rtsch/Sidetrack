@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -99,10 +100,11 @@ private fun Modifier.statusBlock(title: String, hint: String?, live: Boolean): M
 @Composable
 fun LoadingScreen(
     modifier: Modifier = Modifier,
-    title: String = "Loading…",
-    hint: String? = "Fetching"
+    title: String? = null,
+    hint: String? = null
 ) {
     val colors = SidekitTheme.colors
+    val shownTitle = title ?: stringResource(R.string.status_loading)
     val transition = rememberInfiniteTransition(label = "record")
     val angle by transition.animateFloat(
         initialValue = 0f,
@@ -114,13 +116,13 @@ fun LoadingScreen(
         label = "recordAngle"
     )
     Column(
-        modifier.fillMaxSize().padding(24.dp).statusBlock(title, hint, live = true),
+        modifier.fillMaxSize().padding(24.dp).statusBlock(shownTitle, hint, live = true),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         VinylRecord(angle, Modifier.size(132.dp))
         Spacer(Modifier.height(20.dp))
-        SidekitText(title, style = SidekitTheme.typography.bodySmall, color = colors.light)
+        SidekitText(shownTitle, style = SidekitTheme.typography.bodySmall, color = colors.light)
         if (hint != null) {
             Spacer(Modifier.height(4.dp))
             SidekitText(
@@ -227,8 +229,8 @@ internal fun LoadSurface(
     loadingTitle: String,
     modifier: Modifier = Modifier,
     loadingHint: String? = null,
-    error: String? = null,
-    errorTitle: String = "Couldn't load this",
+    error: UiText? = null,
+    errorTitle: String? = null,
     emptyTitle: String? = null,
     emptyHint: String? = null
 ) {
@@ -246,10 +248,10 @@ internal fun LoadSurface(
         loading -> LoadingScreen(
             modifier,
             title = loadingTitle,
-            hint = if (slow) "Still loading…" else loadingHint
+            hint = if (slow) stringResource(R.string.status_still_loading) else loadingHint
         )
 
-        error != null -> StatusScreen(errorTitle, modifier, hint = error, announce = true)
+        error != null -> StatusScreen(errorTitle ?: stringResource(R.string.status_load_failed), modifier, hint = error.asString(), announce = true)
 
         emptyTitle != null -> StatusScreen(emptyTitle, modifier, hint = emptyHint)
     }
