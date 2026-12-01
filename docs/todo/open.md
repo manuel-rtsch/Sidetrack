@@ -16,8 +16,10 @@ settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
   structured collection metadata chunk.
 - [x] Shared chrome: notices, `ServiceMessage`, playback notices, action/row builders, prompt
   bars, status screens.
-- [ ] Settings and navigation: picker, sign-in, onboarding, Settings and its sub-pages, About,
-  licences, changelog, artwork, keypad, appearance, audio quality, sleep timer.
+- [x] Settings and About: Settings, audio quality, appearance, About, licences, changelog and the
+  sleep-timer picker.
+- [ ] Navigation and account: service picker, sign-in, onboarding, keypad, artwork, routes and the
+  remaining back labels.
 - [ ] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
   queue, rows and gutters.
 - [ ] Playback: Now Playing, episode and podcast surfaces, radio, tiles, transport, notification.

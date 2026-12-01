@@ -83,12 +83,7 @@ internal fun plainVersionName(versionName: String): String = versionName
  * falls back to the public Web API, which rate-limits the desktop client ID and stalls. The
  * version row names the engine so a tester's bug report does not have to be guessed at.
  */
-internal val spotifyEngineLabel: String
-    get() = if (BuildConfig.NATIVE_SPOTIFY) {
-        "Native Spotify engine"
-    } else {
-        "Spotify Web API, no native bridge"
-    }
+internal fun spotifyEngineLabel(resources: android.content.res.Resources): String = resources.getString(if (BuildConfig.NATIVE_SPOTIFY) R.string.about_engine_native else R.string.about_engine_web)
 
 /**
  * Version, what changed, author, the Sidekit SDK Sidetrack is built on, and the licences of
@@ -97,11 +92,12 @@ internal val spotifyEngineLabel: String
 @Composable
 fun SidetrackAboutScreen(
     onBack: () -> Unit,
-    backLabel: String = "Settings",
+    backLabel: String? = null,
     onChangelog: () -> Unit,
     onLicences: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = context.resources
     val packageInfo = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0) }
     val versionName = packageInfo.versionName.orEmpty()
     val versionCode = packageInfo.longVersionCode
@@ -115,8 +111,8 @@ fun SidetrackAboutScreen(
     var showBuild by rememberSaveable { mutableStateOf(false) }
 
     SidekitScaffold(
-        title = "About",
-        actions = sidetrackBack(backLabel, onBack)
+        title = resources.getString(R.string.about_title),
+        actions = sidetrackBack(backLabel ?: resources.getString(R.string.settings_title), onBack)
     ) { padding ->
         SidekitList(padding, state = listState) {
             // The conditional build line shifts the fade slot, so count rows as they register.
@@ -128,9 +124,9 @@ fun SidetrackAboutScreen(
 
             row("version") { modifier ->
                 SidetrackItem(
-                    "Version",
+                    resources.getString(R.string.about_version),
                     modifier.focusRequester(first),
-                    secondary = "Sidetrack ${plainVersionName(versionName)}",
+                    secondary = resources.getString(R.string.about_version_name, plainVersionName(versionName)),
                     secondaryToEnd = true,
                     onClick = { showBuild = !showBuild }
                 )
@@ -138,7 +134,7 @@ fun SidetrackAboutScreen(
             if (showBuild) {
                 row("build") { modifier ->
                     SidekitText(
-                        "Build $versionCode · $spotifyEngineLabel",
+                        resources.getString(R.string.about_build, versionCode, spotifyEngineLabel(resources)),
                         modifier.padding(horizontal = 18.dp),
                         style = SidekitTheme.typography.caption,
                         color = SidekitTheme.colors.surfaceA6,
@@ -150,7 +146,7 @@ fun SidetrackAboutScreen(
                 // What changed, from 0.4.0 on: the version row says which build this is, and this
                 // row says what that build brought.
                 SidetrackItem(
-                    "Changelog",
+                    resources.getString(R.string.about_changelog),
                     modifier,
                     showLinkArrow = true,
                     onClick = onChangelog
@@ -158,7 +154,7 @@ fun SidetrackAboutScreen(
             }
             row("source") { modifier ->
                 SidetrackItem(
-                    "Source code",
+                    resources.getString(R.string.about_source),
                     modifier,
                     showLinkArrow = true,
                     onClick = { openSourceCode(context) }
@@ -166,7 +162,7 @@ fun SidetrackAboutScreen(
             }
             row("author") { modifier ->
                 AboutCard(
-                    "Author",
+                    resources.getString(R.string.about_author),
                     modifier,
                     onClick = { openPage(context, AUTHOR_URL) }
                 ) {
@@ -185,18 +181,18 @@ fun SidetrackAboutScreen(
             }
             row("sidekit") { modifier ->
                 AboutCard(
-                    "Built with Sidekit",
+                    resources.getString(R.string.about_sidekit),
                     modifier,
                     onClick = { openPage(context, SIDEKIT_URL) }
                 ) {
                     SidekitText(
                         // 1.12.0 is this fork's version, not Harlen Postill's upstream release.
-                        "Sidekit SDK ${BuildConfig.SIDEKIT_VERSION}",
+                        resources.getString(R.string.about_sidekit_sdk, BuildConfig.SIDEKIT_VERSION),
                         style = SidekitTheme.typography.label,
                         maxLines = Int.MAX_VALUE
                     )
                     SidekitText(
-                        "Fork of Harlen Postill's Sidekit",
+                        resources.getString(R.string.about_sidekit_fork),
                         style = SidekitTheme.typography.label,
                         maxLines = Int.MAX_VALUE
                     )
@@ -213,7 +209,7 @@ fun SidetrackAboutScreen(
                 // one item the list fade could not dim. Each licence now has its own box on its
                 // own page, where it fades like a row.
                 SidetrackItem(
-                    "Licenses",
+                    resources.getString(R.string.about_licenses),
                     modifier,
                     showLinkArrow = true,
                     onClick = onLicences

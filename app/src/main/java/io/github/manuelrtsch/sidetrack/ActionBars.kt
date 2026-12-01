@@ -126,7 +126,7 @@ fun nowPlayingOption(resources: android.content.res.Resources, onClick: () -> Un
  */
 internal fun keepsNowPlayingOption(oneTapAway: Boolean = false): Boolean = !oneTapAway
 
-fun settingsOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("settings", UiText.of(R.string.option_settings).resolve(resources), SidekitIcon.Settings, onClick = onClick)
+fun settingsOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("settings", UiText.of(R.string.settings_title).resolve(resources), SidekitIcon.Settings, onClick = onClick)
 
 fun aboutOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("about", UiText.of(R.string.option_about).resolve(resources), SidekitIcon.BrandAwareness, onClick = onClick)
 

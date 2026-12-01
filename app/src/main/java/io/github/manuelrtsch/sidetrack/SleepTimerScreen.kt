@@ -9,6 +9,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hrln.interactive.sidekit.design.action.SideAction
@@ -35,8 +37,8 @@ fun SleepTimerScreen(
 ) {
     val timer by sleepTimer.collectAsStateWithLifecycle()
     SidekitScaffold(
-        title = "Sleep timer",
-        actions = listOf(SideAction.back("back", "Now playing", onBack))
+        title = stringResource(R.string.sleep_timer),
+        actions = listOf(SideAction.back("back", stringResource(R.string.option_now_playing), onBack))
     ) { padding ->
         val listState = rememberLazyListState()
         val first = remember { FocusRequester() }
@@ -46,7 +48,7 @@ fun SleepTimerScreen(
                 // Finished is not an armed timer either, so the Off row owns that state.
                 val selected = !timer.active
                 SidetrackItem(
-                    "Off",
+                    stringResource(R.string.toggle_off),
                     Modifier.listFade(listState, 0).then(Modifier.focusRequester(first)),
                     icon = if (selected) SidekitIcon.Check else null,
                     containerColor = if (selected) SidekitTheme.colors.successA1 else null,
@@ -61,9 +63,9 @@ fun SleepTimerScreen(
                         ?.takeIf { it.minutes == minutes }
                     val selected = active != null
                     SidetrackItem(
-                        "$minutes minutes",
+                        pluralStringResource(R.plurals.sleep_timer_minutes, minutes, minutes),
                         Modifier.listFade(listState, index + 1),
-                        secondary = active?.let { "${it.remainingMinutes} min" },
+                        secondary = active?.let { pluralStringResource(R.plurals.sleep_timer_remaining, it.remainingMinutes, it.remainingMinutes) },
                         secondaryToEnd = true,
                         secondaryNoEllipsis = true,
                         icon = if (selected) SidekitIcon.Check else null,
@@ -78,7 +80,7 @@ fun SleepTimerScreen(
             item(key = "end-of-track") {
                 val selected = timer == SleepTimerState.EndOfTrack
                 SidetrackItem(
-                    "End of track",
+                    stringResource(R.string.sleep_timer_end_of_track),
                     Modifier.listFade(listState, SleepTimerDurations.size + 1),
                     icon = if (selected) SidekitIcon.Check else null,
                     containerColor = if (selected) SidekitTheme.colors.successA1 else null,

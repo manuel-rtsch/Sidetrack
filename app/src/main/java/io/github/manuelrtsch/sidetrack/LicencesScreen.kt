@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitCard
@@ -34,8 +35,8 @@ internal fun LicencesScreen(onBack: () -> Unit) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     SidekitScaffold(
-        title = "Licenses",
-        actions = sidetrackBack("About", onBack)
+        title = stringResource(R.string.about_licenses),
+        actions = sidetrackBack(stringResource(R.string.about_title), onBack)
     ) { padding ->
         SidekitList(padding, state = listState) {
             licences.forEachIndexed { index, entry ->

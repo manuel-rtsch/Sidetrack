@@ -55,8 +55,9 @@ fun SettingsScreen(
     val undoWindow = rememberUndoWindow { historyCleared = false }
     UndoWindowLifecycle(undoWindow) { historyCleared = false }
     val context = LocalContext.current
-    val back = remember { sidetrackBack("Back", onBack).first() }
-    val baseActions = remember(back) { listOf(back, SideAction.forward("about", "About", onClick = onAbout)) }
+    val resources = LocalContext.current.resources
+    val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
+    val baseActions = remember(back) { listOf(back, SideAction.forward("about", resources.getString(R.string.about_title), onClick = onAbout)) }
     val normal = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
     val undo = if (historyCleared) {
         restoreAction(
@@ -114,7 +115,7 @@ fun SettingsScreen(
         else -> normal
     }
     SidekitScaffold(
-        title = "Settings",
+        title = resources.getString(R.string.settings_title),
         actions = actions
     ) { padding ->
         val listState = rememberLazyListState()
@@ -135,12 +136,12 @@ fun SettingsScreen(
                 // to. A service is chosen once, before sign-in, so there is nothing to switch here;
                 // naming it on the account row says which one signing out would leave.
                 SidetrackItem(
-                    "Account",
+                    resources.getString(R.string.settings_account),
                     modifier.focusRequester(first),
                     secondary = if (account.signedIn) {
-                        serviceName.ifEmpty { "Signed in" }
+                        serviceName.ifEmpty { resources.getString(R.string.settings_signed_in) }
                     } else {
-                        "Not signed in"
+                        resources.getString(R.string.settings_not_signed_in)
                     },
                     secondaryToEnd = true,
                     onClick = if (account.signedIn) {
@@ -153,7 +154,7 @@ fun SettingsScreen(
             if (capabilities.supportsQualitySelection) {
                 row("quality") { modifier ->
                     SidetrackItem(
-                        "Audio quality",
+                        resources.getString(R.string.settings_audio_quality),
                         modifier,
                         secondary = account.audioQuality.label.asString(),
                         secondaryToEnd = true,
@@ -165,9 +166,9 @@ fun SettingsScreen(
             }
             row("autoplay") { modifier ->
                 SidetrackItem(
-                    "Autoplay",
+                    resources.getString(R.string.settings_autoplay),
                     modifier,
-                    secondary = if (account.autoplay) "On" else "Off",
+                    secondary = resources.getString(if (account.autoplay) R.string.toggle_on else R.string.toggle_off),
                     secondaryToEnd = true,
                     toggleable = account.autoplay,
                     onClick = onAutoplay
@@ -176,9 +177,9 @@ fun SettingsScreen(
             if (capabilities.supportsNormalization) {
                 row("normalization") { modifier ->
                     SidetrackItem(
-                        "Normalize volume",
+                        resources.getString(R.string.settings_normalize_volume),
                         modifier,
-                        secondary = if (account.normalization) "On" else "Off",
+                        secondary = resources.getString(if (account.normalization) R.string.toggle_on else R.string.toggle_off),
                         secondaryToEnd = true,
                         toggleable = account.normalization,
                         onClick = onNormalization
@@ -188,9 +189,9 @@ fun SettingsScreen(
             if (capabilities.supportsGapless) {
                 row("gapless") { modifier ->
                     SidetrackItem(
-                        "Gapless playback",
+                        resources.getString(R.string.settings_gapless),
                         modifier,
-                        secondary = if (account.gapless) "On" else "Off",
+                        secondary = resources.getString(if (account.gapless) R.string.toggle_on else R.string.toggle_off),
                         secondaryToEnd = true,
                         toggleable = account.gapless,
                         onClick = onGapless
@@ -199,10 +200,10 @@ fun SettingsScreen(
             }
             row("cache") { modifier ->
                 SidetrackItem(
-                    "Clear cache",
+                    resources.getString(R.string.settings_clear_cache),
                     modifier,
                     secondary = if (clearingCache) {
-                        "Clearing…"
+                        resources.getString(R.string.settings_clearing)
                     } else {
                         Formatter.formatShortFileSize(context, account.cacheSizeBytes)
                     },
@@ -212,7 +213,7 @@ fun SettingsScreen(
             }
             row("history") { modifier ->
                 SidetrackItem(
-                    "Clear history",
+                    resources.getString(R.string.settings_clear_history),
                     modifier,
                     secondary = recentCount.toString(),
                     secondaryToEnd = true,
@@ -224,7 +225,7 @@ fun SettingsScreen(
             }
             row("appearance") { modifier ->
                 SidetrackItem(
-                    "Appearance",
+                    resources.getString(R.string.settings_appearance),
                     modifier,
                     showLinkArrow = true,
                     showLinkArrowWithSecondary = true,
@@ -234,7 +235,7 @@ fun SettingsScreen(
             if (onKeyboard != null) {
                 row("keyboard") { modifier ->
                     SidetrackItem(
-                        "Keypad",
+                        resources.getString(R.string.settings_keypad),
                         modifier,
                         showLinkArrow = true,
                         showLinkArrowWithSecondary = true,
@@ -246,7 +247,7 @@ fun SettingsScreen(
             // keypad and lets a listener revise the module without clearing app data.
             row("tutorial") { modifier ->
                 SidetrackItem(
-                    "Tutorial",
+                    resources.getString(R.string.settings_tutorial),
                     modifier,
                     showLinkArrow = true,
                     showLinkArrowWithSecondary = true,

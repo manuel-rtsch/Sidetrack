@@ -25,14 +25,16 @@ fun AudioQualityScreen(
     onBack: () -> Unit,
     onSelect: (AudioQuality) -> Unit,
     onDismissNotice: () -> Unit,
-    backLabel: String = "Settings"
+    backLabel: String = ""
 ) {
-    val baseActions = remember(backLabel, onBack) {
-        listOf(SideAction.back("back", backLabel, onBack))
+    val resources = LocalContext.current.resources
+    val label = backLabel.ifEmpty { resources.getString(R.string.settings_title) }
+    val baseActions = remember(label, onBack) {
+        listOf(SideAction.back("back", label, onBack))
     }
     val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
     SidekitScaffold(
-        title = "Audio quality",
+        title = resources.getString(R.string.settings_audio_quality),
         actions = actions
     ) { padding ->
         val listState = rememberLazyListState()
