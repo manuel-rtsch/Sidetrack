@@ -83,7 +83,7 @@ internal fun HomeArrival(
                         }
                     }
             ) {
-                LoadingScreen(title = "Sidetrack", hint = null)
+                LoadingScreen(title = LocalContext.current.resources.getString(R.string.app_name), hint = null)
             }
         }
     }
@@ -120,8 +120,8 @@ fun SidetrackHomeScreen(
     val resources = LocalContext.current.resources
     val baseActions = remember {
         listOf(
-            SideAction("library", "Library", SidekitIcon.Album, motion = ActionMotion.Forward, onClick = onLibrary),
-            SideAction("search", "Search", SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch)
+            SideAction("library", resources.getString(R.string.action_library), SidekitIcon.Album, motion = ActionMotion.Forward, onClick = onLibrary),
+            SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch)
         )
     }
     val bar = rowActionBarActions(
@@ -130,7 +130,7 @@ fun SidetrackHomeScreen(
         resources = resources
     )
     SidekitScaffold(
-        title = "Sidetrack",
+        title = resources.getString(R.string.app_name),
         modifier = Modifier.dismissRowActionsOnVerticalKey(rowActions),
         actions = bar,
         options = sidetrackOptions(resources, settingsOption(resources, onSettings))
@@ -145,13 +145,13 @@ fun SidetrackHomeScreen(
                     QueueTile(onOpenQueue, Modifier.width(SidekitTheme.spacing.itemHeight))
                 }
             }
-            item(key = "recentLabel") { SectionLabel("Recently played") }
+            item(key = "recentLabel") { SectionLabel(resources.getString(R.string.home_recently_played)) }
             if (recent.isEmpty()) {
                 item(key = "empty") {
                     StatusScreen(
-                        "Nothing played yet",
+                        resources.getString(R.string.home_nothing_played),
                         Modifier.listFade(listState, 1),
-                        hint = "Search to find your first track"
+                        hint = resources.getString(R.string.home_nothing_played_hint)
                     )
                 }
             } else {
@@ -178,7 +178,7 @@ fun SidetrackHomeScreen(
                 val moreIndex = recent.size + 2
                 item(key = "moreHistory") {
                     SeeMoreRow(
-                        "See more history",
+                        resources.getString(R.string.home_see_more_history),
                         loading = false,
                         onClick = onHistory,
                         modifier = Modifier.listFade(listState, moreIndex)

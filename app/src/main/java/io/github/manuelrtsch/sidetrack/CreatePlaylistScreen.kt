@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitIconImage
@@ -28,6 +29,35 @@ internal const val PLAYLIST_NAME_MAX = 100
 
 /** How many recently played tracks the form offers as seeds; enough to build a short playlist. */
 internal const val RECENT_SEED_LIMIT = 10
+
+/**
+ * The name box shared by the create and edit forms. Both pages label it the same way, so the copy
+ * and the keypad rules live in one place instead of two identical forms.
+ */
+@Composable
+internal fun PlaylistNameField(
+    name: String,
+    onNameChange: (String) -> Unit,
+    modifier: Modifier,
+    onDone: () -> Unit
+) {
+    FormField(
+        name,
+        onNameChange,
+        label = stringResource(R.string.playlist_name),
+        placeholder = stringResource(R.string.playlist_name_placeholder),
+        modifier = modifier,
+        fieldDescription = stringResource(R.string.playlist_name),
+        // autoFocus gives the field the keypad on entry; after Up / Down the keypad navigates
+        // the form and a letter must not pull focus back into the name.
+        focusOnKeypad = false,
+        autoFocus = true,
+        imeAction = ImeAction.Done,
+        // Done finishes the name, it does not submit: the bar's button does that deliberately.
+        onDone = onDone,
+        maxLength = PLAYLIST_NAME_MAX
+    )
+}
 
 /**
  * Names a new playlist for the active service and optionally seeds it from [recentTracks]. The
@@ -81,38 +111,26 @@ fun CreatePlaylistScreen(
         showNowPlayingNotice = false,
         actions = buildList {
             add(SideAction.back("back", resources.getString(R.string.action_library), onBack))
-            if (canCreate) add(SideAction.forward("create", if (creating) "Creating…" else "Create", submit))
+            if (canCreate) add(SideAction.forward("create", if (creating) resources.getString(R.string.playlist_creating) else resources.getString(R.string.action_create), submit))
         }
     )
     SidekitScaffold(
-        title = "New playlist",
+        title = resources.getString(R.string.option_new_playlist),
         actions = actions
     ) { padding ->
         val listState = rememberLazyListState()
         SidekitList(padding, state = listState) {
             item(key = "name") {
-                FormField(
+                PlaylistNameField(
                     name,
                     { typed -> name = typed },
-                    label = "Playlist name",
-                    placeholder = "e.g. Sunday morning",
-                    modifier = Modifier.listFade(listState, 0),
-                    fieldDescription = "Playlist name",
-                    // autoFocus gives the field the keypad on entry; after Up / Down the keypad
-                    // navigates the form and a letter must not pull focus back into the name.
-                    focusOnKeypad = false,
-                    autoFocus = true,
-                    imeAction = ImeAction.Done,
-                    // Done finishes the name, it does not create: creating is the bar's button,
-                    // pressed deliberately once the name and seeds read right.
-                    onDone = { focusManager.clearFocus() },
-                    maxLength = PLAYLIST_NAME_MAX
-                )
+                    Modifier.listFade(listState, 0)
+                ) { focusManager.clearFocus() }
             }
             if (seeds.isNotEmpty()) {
                 item(key = "seedHeader") {
                     SectionLabel(
-                        if (selected.isEmpty()) "Start with" else "Start with · ${selected.size} selected",
+                        if (selected.isEmpty()) resources.getString(R.string.playlist_start_with) else resources.getString(R.string.playlist_start_with_selected, selected.size),
                         Modifier.listFade(listState, 1)
                     )
                 }

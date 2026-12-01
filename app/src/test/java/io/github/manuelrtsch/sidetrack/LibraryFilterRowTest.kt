@@ -48,7 +48,7 @@ class LibraryFilterRowTest {
         var picked: LibraryFilter? = null
         show(LibraryFilter.Artists, navidromeFilters) { picked = it }
         // Navidrome has no Shows section: the button keeps its slot but says why it is dead.
-        compose.onNodeWithContentDescription("Shows, not available").assertExists()
+        compose.onNodeWithContentDescription("Shows, Not available").assertExists()
         compose.onNodeWithContentDescription("Shows").assertDoesNotExist()
         // Right from the last available category has nowhere to go: the muted button is skipped
         // instead of taking focus, so no press can select a category that would load nothing.

@@ -118,7 +118,7 @@ fun SearchScreen(
     val tooShort = searchFieldStateDescription(typed)
     // Spelled out only once the placeholder is gone: the empty field's placeholder already reads as
     // "Search", and labelling it too made TalkBack say the word twice.
-    val fieldLabel = if (typed.isEmpty()) null else "Search"
+    val fieldLabel = if (typed.isEmpty()) null else resources.getString(R.string.action_search)
     // Keep an abandoned draft, so returning to change categories shows the typed text, not the
     // last submitted term.
     LaunchedEffect(typed) { onDraftQuery(typed) }
@@ -144,10 +144,10 @@ fun SearchScreen(
     val clearHistory = if (typed.isEmpty() && !keyboardVisible && !notice && search.searchHistory.isNotEmpty()) {
         SideAction(
             "clearHistory",
-            "Clear",
+            resources.getString(R.string.action_clear),
             SidekitIcon.DeleteForever,
             tone = ActionTone.Destructive,
-            contentDescription = "Clear search history",
+            contentDescription = resources.getString(R.string.action_clear_search_history),
             onClick = {
                 clearedHistory = search.searchHistory
                 undoWindow.start()
@@ -238,7 +238,7 @@ fun SearchScreen(
                     field,
                     Modifier.fillMaxWidth().semantics {
                         if (fieldLabel != null) contentDescription = fieldLabel
-                        if (tooShort != null) stateDescription = tooShort
+                        if (tooShort != null) stateDescription = tooShort.resolve(resources)
                     }
                         // Coming back to the field asks for the keyboard; leaving it puts it away.
                         .onFocusChanged { focus ->
@@ -294,7 +294,7 @@ fun SearchScreen(
             if (history.isNotEmpty()) {
                 if (!keyboardVisible) {
                     item(key = "historyLabel") {
-                        SectionLabel("Recent searches", Modifier.listFade(listState, 1))
+                        SectionLabel(resources.getString(R.string.search_recent), Modifier.listFade(listState, 1))
                     }
                     itemsIndexed(history, key = { _, term -> "history:$term" }) { index, term ->
                         SearchHistoryRow(
@@ -317,7 +317,7 @@ fun SearchScreen(
             } else {
                 val hint = searchHint(typed, keyboardVisible)
                 if (hint != null) {
-                    item(key = "hint") { EmptyMessage(hint, Modifier.listFade(listState, 1)) }
+                    item(key = "hint") { EmptyMessage(hint.resolve(resources), Modifier.listFade(listState, 1)) }
                 }
             }
         }
@@ -329,11 +329,11 @@ fun SearchScreen(
  * say. With the on-screen keyboard up the hint would sit under the IME, cut in half: the body is
  * only as tall as the keyboard leaves it. A keypad never puts the keyboard over the page.
  */
-internal fun searchHint(typed: String, keyboardVisible: Boolean): String? = when {
+internal fun searchHint(typed: String, keyboardVisible: Boolean): UiText? = when {
     keyboardVisible -> null
-    typed.isBlank() -> "Type at least two letters"
-    typed.trim().length < 2 -> "Keep typing"
-    else -> "Press Done to search"
+    typed.isBlank() -> UiText.of(R.string.search_hint_minimum)
+    typed.trim().length < 2 -> UiText.of(R.string.search_hint_keep_typing)
+    else -> UiText.of(R.string.search_hint_done)
 }
 
 /**
@@ -347,7 +347,7 @@ internal fun includedSearchScopes(supported: Set<SearchScope>, chosen: Set<Searc
  * the field because the drawn hint is not read with the text, and is absent behind the keyboard.
  * Only while violated: an empty field keeps the placeholder's plain "Search".
  */
-internal fun searchFieldStateDescription(typed: String): String? = if (typed.isNotBlank() && typed.trim().length < 2) "Keep typing, at least two letters" else null
+internal fun searchFieldStateDescription(typed: String): UiText? = if (typed.isNotBlank() && typed.trim().length < 2) UiText.of(R.string.search_hint_too_short) else null
 
 /**
  * Whether the landing field takes the keyboard on entry: a term worth refining, or a keypad that
@@ -386,7 +386,7 @@ private fun SearchHistoryRow(
         group = group,
         modifier = modifier,
         onDelete = onRemove,
-        deleteLabel = "Remove",
+        deleteLabel = LocalContext.current.resources.getString(R.string.action_remove),
         rowHeight = SidekitTheme.spacing.compactRowHeight
     ) {
         SidekitCompactItem(term, icon = SidekitIcon.Search, onClick = onOpen)
@@ -507,8 +507,8 @@ fun SearchResultsScreen(
         if (!hasQuery) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 EmptyMessage(
-                    "Type at least two letters",
-                    hint = "Go back to the search field"
+                    resources.getString(R.string.search_hint_minimum),
+                    hint = resources.getString(R.string.search_go_back)
                 )
             }
             return@SidekitScaffold
@@ -517,9 +517,9 @@ fun SearchResultsScreen(
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 LoadSurface(
                     loading = loading,
-                    loadingTitle = "Searching for \"$query\"…",
+                    loadingTitle = resources.getString(R.string.search_searching, query),
                     error = if (failed) search.searchError else null,
-                    errorTitle = "Couldn't search"
+                    errorTitle = resources.getString(R.string.search_failed)
                 )
             }
             return@SidekitScaffold
@@ -558,7 +558,7 @@ fun SearchResultsScreen(
                     EmptyMessage(
                         scope.noResults(query).asString(),
                         Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX),
-                        hint = "Try another spelling or keyword"
+                        hint = resources.getString(R.string.search_try_another)
                     )
                 }
             } else {
@@ -674,14 +674,14 @@ fun SearchScopesScreen(
     val baseActions = remember { listOf(sidetrackBack(resources.getString(R.string.action_search), onBack).first()) }
     val actions = sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = LocalContext.current.resources)
     SidekitScaffold(
-        title = "Search in",
+        title = resources.getString(R.string.search_in),
         actions = actions,
         options = sidetrackOptions(resources, onNowPlaying = onNowPlaying)
     ) { padding ->
         val listState = rememberLazyListState()
         SidekitList(padding, state = listState) {
             item(key = "label") {
-                SectionLabel("Categories")
+                SectionLabel(resources.getString(R.string.search_categories))
             }
             SearchScope.entries.forEachIndexed { index, scope ->
                 item(key = scope.name) {
@@ -698,10 +698,10 @@ fun SearchScopesScreen(
                         modifier = Modifier.listFade(listState, index + 1)
                             .semantics { if (locked || !available) disabled() },
                         secondary = when {
-                            !available -> "Not available"
-                            locked -> "On, required"
-                            included -> "On"
-                            else -> "Off"
+                            !available -> resources.getString(R.string.filter_not_available)
+                            locked -> resources.getString(R.string.search_scope_required)
+                            included -> resources.getString(R.string.toggle_on)
+                            else -> resources.getString(R.string.toggle_off)
                         },
                         secondaryToEnd = true,
                         icon = if (included) SidekitIcon.Check else null,

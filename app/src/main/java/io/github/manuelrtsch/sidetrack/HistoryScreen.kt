@@ -38,7 +38,7 @@ fun HistoryScreen(
         resources = resources
     )
     SidekitScaffold(
-        title = "History",
+        title = resources.getString(R.string.history_title),
         modifier = Modifier.dismissRowActionsOnVerticalKey(rowActions),
         actions = actions,
         options = sidetrackOptions(resources, onNowPlaying = onNowPlaying)
@@ -79,7 +79,7 @@ fun HistoryScreen(
                 val moreIndex = visible.size
                 item(key = "moreHistory") {
                     LoadMoreRow(
-                        "More history",
+                        resources.getString(R.string.more_history),
                         loading = false,
                         onLoadMore = {
                             moreFocus.onLoadMore(visible.size)

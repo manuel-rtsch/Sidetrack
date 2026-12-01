@@ -66,8 +66,9 @@ fun QueueScreen(
     onKeypadBackOverride: ((() -> Boolean)?) -> Unit = {},
     onUndoQueueReplace: () -> Unit = {}
 ) {
+    val resources = LocalContext.current.resources
     var reorderMode by remember { mutableStateOf(false) }
-    // "Restore upcoming" brings back rows that did not exist a moment ago, so their keys are only
+    // resources.getString(R.string.action_restore_upcoming) brings back rows that did not exist a moment ago, so their keys are only
     // known once they are composed. Park the cursor on the first of them then.
     var focusRestoredTail by remember { mutableStateOf(false) }
     // What the keypad lift started against. If it no longer holds, the slot it names has another
@@ -90,7 +91,7 @@ fun QueueScreen(
         playback.upcoming.take(shownUpcoming.intValue)
     }
     val canReorder = visibleUpcoming.size > 1
-    // Current row, then the "Up next" header when there is a tail. The header is the visible home of
+    // Current row, then the resources.getString(R.string.queue_up_next) header when there is a tail. The header is the visible home of
     // shuffle state, and its own top padding is the separation from the now-playing row.
     val currentRow = if (hasCurrent) 1 else 0
     val queueHeader = if (hasUpcoming) 1 else 0
@@ -100,7 +101,7 @@ fun QueueScreen(
     // when one crosses the other.
     val entryKeys = remember { StableRowKeys() }
     val upcomingKeys = remember(visibleUpcoming) { entryKeys.keys(visibleUpcoming) }
-    // An append only adds keys past the slots the lift works in, so "Load more" is transparent to a
+    // An append only adds keys past the slots the lift works in, so resources.getString(R.string.queue_load_more) is transparent to a
     // reorder in progress; a removal or an insert above them moves a slot and ends the mode.
     val liftIsIntact: () -> Boolean = { lift?.stillHolds(playback.current?.id, upcomingKeys) == true }
     // The rows' identities move with the rows, so a duplicate crossing its twin does not rename
@@ -251,7 +252,6 @@ fun QueueScreen(
             withFrameNanos { }
         }
     }
-    val resources = LocalContext.current.resources
     val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     // Removing offers Undo in the bar but drops the focus: the list must not choose a neighbour for
     // the user. The index identifies the occurrence, so duplicates are safe.

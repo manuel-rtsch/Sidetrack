@@ -20,7 +20,7 @@ settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
   sleep-timer picker.
 - [x] Navigation and account: service picker, sign-in, onboarding, keypad, artwork, routes and the
   remaining back labels.
-- [ ] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
+- [x] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
   queue, rows and gutters.
 - [ ] Playback: Now Playing, episode and podcast surfaces, radio, tiles, transport, notification.
 - [ ] Provider failures: typed sign-in problems so provider sentences leave `:provider-*`.

@@ -120,12 +120,12 @@ fun SaveToScreen(
             actions = baseActions
         )
     }
-    SidekitScaffold(title = "Save track to…", actions = actions) { padding ->
+    SidekitScaffold(title = resources.getString(R.string.save_to_title), actions = actions) { padding ->
         if (track == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 StatusScreen(
-                    "This track is no longer available",
-                    hint = "Go back and open it again"
+                    resources.getString(R.string.save_to_track_gone),
+                    hint = resources.getString(R.string.save_to_track_gone_hint)
                 )
             }
             return@SidekitScaffold
@@ -158,14 +158,14 @@ fun SaveToScreen(
             }
             item(key = "playlistsHeader") {
                 SectionLabel(
-                    "Add to playlist",
+                    resources.getString(R.string.save_to_playlists_header),
                     Modifier.listFade(listState, PLAYLISTS_HEADER_INDEX)
                 )
             }
             when {
                 loading -> item(key = "loading") {
                     TerminalRow(
-                        "Loading playlists…",
+                        resources.getString(R.string.library_playlists_loading),
                         Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
                         loading = true
                     )
@@ -173,7 +173,7 @@ fun SaveToScreen(
 
                 loadFailed -> item(key = "error") {
                     TerminalRow(
-                        "Couldn't load playlists · Try again",
+                        resources.getString(R.string.save_to_load_failed),
                         Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
                         linkArrow = true,
                         onClick = onRetry
@@ -182,9 +182,9 @@ fun SaveToScreen(
 
                 nothingToShow -> item(key = "empty") {
                     TerminalRow(
-                        "No playlists you can add to",
+                        resources.getString(R.string.save_to_no_playlists),
                         Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
-                        secondary = "Create one in Library"
+                        secondary = resources.getString(R.string.save_to_no_playlists_hint)
                     )
                 }
             }
@@ -201,9 +201,9 @@ fun SaveToScreen(
                     playlist.artRes,
                     playlist.name,
                     when {
-                        pending -> "Adding…"
-                        undoing -> "Removing…"
-                        addedAt != null -> "Added"
+                        pending -> resources.getString(R.string.save_to_adding)
+                        undoing -> resources.getString(R.string.save_to_removing)
+                        addedAt != null -> resources.getString(R.string.save_to_added)
                         else -> playlistSubtitle(playlist)
                     },
                     Modifier.listFade(listState, index + FIRST_PLAYLIST_INDEX)
@@ -237,7 +237,7 @@ fun SaveToScreen(
                 val moreIndex = choices.size + FIRST_PLAYLIST_INDEX
                 item(key = "more") {
                     LoadMoreRow(
-                        "More playlists",
+                        resources.getString(R.string.more_playlists),
                         playlists.loading,
                         onLoadMore = {
                             moreFocus.onLoadMore(choices.size)
@@ -267,6 +267,7 @@ private fun SaveToTiles(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val resources = LocalContext.current.resources
     SidekitItemRow(modifier) {
         ArtworkTile(
             track.artRes,
@@ -276,7 +277,7 @@ private fun SaveToTiles(
         )
         IconTile(
             likeGlyph,
-            if (saved) "Liked" else "Add to liked songs",
+            if (saved) resources.getString(R.string.save_to_liked) else resources.getString(R.string.save_to_like),
             onClick,
             tone = if (saved) TileTone.Active else TileTone.Neutral
         )

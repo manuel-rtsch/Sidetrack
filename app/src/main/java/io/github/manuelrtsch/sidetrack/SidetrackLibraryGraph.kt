@@ -4,6 +4,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -169,6 +170,7 @@ internal fun NavGraphBuilder.libraryGraph(
         val type = mediaKey?.type?.toCollectionType()
         val id = mediaKey?.id.orEmpty()
         LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it) } }
+        val resources = LocalContext.current.resources
         val collection = mediaKey?.let { vm.collection(it) }
         if (collection == null) {
             val key = mediaKey?.encode()
@@ -176,19 +178,19 @@ internal fun NavGraphBuilder.libraryGraph(
                 onBack = { nav.popBackStack() },
                 loading = key != null && key in library.pendingCollections,
                 loadingTitle = when (type) {
-                    CollectionType.Album -> "Loading album"
-                    CollectionType.Playlist -> "Loading playlist"
-                    CollectionType.Show -> "Loading show"
-                    null -> "Loading…"
+                    CollectionType.Album -> resources.getString(R.string.loading_album)
+                    CollectionType.Playlist -> resources.getString(R.string.loading_playlist)
+                    CollectionType.Show -> resources.getString(R.string.loading_show)
+                    null -> resources.getString(R.string.status_loading)
                 },
                 error = key?.let(library.collectionErrors::get),
                 errorTitle = when (type) {
-                    CollectionType.Album -> "Couldn't load this album"
-                    CollectionType.Playlist -> "Couldn't load this playlist"
-                    CollectionType.Show -> "Couldn't load this show"
-                    null -> "Couldn't load this collection"
+                    CollectionType.Album -> resources.getString(R.string.collection_load_failed_album)
+                    CollectionType.Playlist -> resources.getString(R.string.collection_load_failed_playlist)
+                    CollectionType.Show -> resources.getString(R.string.collection_load_failed_show)
+                    null -> resources.getString(R.string.collection_load_failed)
                 },
-                missingTitle = "This collection isn't available",
+                missingTitle = resources.getString(R.string.status_not_available),
                 onRetry = { mediaKey?.let { vm.retryCollection(it) } }
             )
         } else if (collection.type == CollectionType.Show) {
@@ -225,7 +227,7 @@ internal fun NavGraphBuilder.libraryGraph(
                             SidetrackNotes.remember(
                                 collection.title,
                                 plainPodcastText(collection.description),
-                                "Show notes"
+                                resources.getString(R.string.notes_show)
                             )
                         )
                     )
@@ -236,7 +238,7 @@ internal fun NavGraphBuilder.libraryGraph(
                             SidetrackNotes.remember(
                                 episode.title,
                                 plainPodcastText(episode.description),
-                                "Episode notes"
+                                resources.getString(R.string.option_episode_notes)
                             )
                         )
                     )
@@ -274,7 +276,7 @@ internal fun NavGraphBuilder.libraryGraph(
                             SidetrackNotes.remember(
                                 episode.title,
                                 plainPodcastText(episode.description),
-                                "Episode notes"
+                                resources.getString(R.string.option_episode_notes)
                             )
                         )
                     )
@@ -310,16 +312,17 @@ internal fun NavGraphBuilder.libraryGraph(
         val writes by vm.writesState.collectAsStateWithLifecycle()
         val mediaKey = MediaKey.decode(entry.arguments?.getString("key").orEmpty())
         LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it) } }
+        val resources = LocalContext.current.resources
         val collection = mediaKey?.takeIf { it.type == MediaType.Playlist }?.let { vm.collection(it) }
         if (collection == null) {
             val key = mediaKey?.encode()
             MissingCollectionScreen(
                 onBack = { nav.popBackStack() },
                 loading = key != null && key in library.pendingCollections,
-                loadingTitle = "Loading playlist",
+                loadingTitle = resources.getString(R.string.loading_playlist),
                 error = key?.let(library.collectionErrors::get),
-                errorTitle = "Couldn't load this playlist",
-                missingTitle = "This playlist isn't available",
+                errorTitle = resources.getString(R.string.collection_load_failed_playlist),
+                missingTitle = resources.getString(R.string.playlist_not_available),
                 onRetry = { mediaKey?.let { vm.retryCollection(it) } }
             )
         } else {
@@ -414,7 +417,7 @@ internal fun NavGraphBuilder.libraryGraph(
         val route = entry.sidetrackArtistRoute(nav)
         val artist = route.artist
         if (artist == null) {
-            MissingArtistScreen(nav, route, title = "All songs")
+            MissingArtistScreen(nav, route, title = LocalContext.current.resources.getString(R.string.artist_all_songs))
         } else {
             val vm = route.vm
             val library = route.library
@@ -423,12 +426,12 @@ internal fun NavGraphBuilder.libraryGraph(
             if (songs.isEmpty()) {
                 MissingCollectionScreen(
                     onBack = { nav.popBackStack() },
-                    title = "All songs",
+                    title = LocalContext.current.resources.getString(R.string.artist_all_songs),
                     loading = artist.id in library.pendingArtistSongs,
-                    loadingTitle = "Loading songs",
+                    loadingTitle = LocalContext.current.resources.getString(R.string.loading_songs),
                     error = library.artistSongsErrors[artist.id],
-                    errorTitle = "Couldn't load this artist's songs",
-                    missingTitle = "No songs for this artist",
+                    errorTitle = LocalContext.current.resources.getString(R.string.artist_songs_load_failed),
+                    missingTitle = LocalContext.current.resources.getString(R.string.library_no_songs_for_artist),
                     onRetry = { vm.retryArtistSongs(artist) }
                 )
             } else {
@@ -550,7 +553,7 @@ internal fun NavGraphBuilder.libraryGraph(
         SidetrackArtworkScreen(
             artRes = args?.getInt("artRes") ?: 0,
             artUrl = args?.getString("url")?.takeIf { it.isNotBlank() },
-            label = args?.getString("label").orEmpty().ifBlank { "Artwork" },
+            label = args?.getString("label").orEmpty().ifBlank { LocalContext.current.resources.getString(R.string.artwork_title) },
             onBack = { nav.popBackStack() },
             aspectRatio = args?.getFloat("ratio") ?: 1f
         )
@@ -562,8 +565,8 @@ internal fun NavGraphBuilder.libraryGraph(
         ReadingScreen(
             title = note?.title.orEmpty(),
             body = note?.body.orEmpty(),
-            label = note?.label.orEmpty().ifBlank { "Notes" },
-            missingHint = "These notes are no longer available. Open the show again to read them.",
+            label = note?.label.orEmpty().ifBlank { LocalContext.current.resources.getString(R.string.action_notes) },
+            missingHint = LocalContext.current.resources.getString(R.string.notes_missing),
             onBack = { nav.popBackStack() }
         )
     }

@@ -84,7 +84,7 @@ fun LibraryScreen(
             // Try again is the second button on a failed page; Search keeps its usual place after
             // it, so the bar reads Back, retry, then the screen's normal action.
             if (retryable) add(retryAction(onRetry, resources))
-            add(SideAction("search", "Search", SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch))
+            add(SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch))
         }
     }
     val actions = rowActionBarActions(
@@ -158,7 +158,7 @@ fun LibraryScreen(
                         error = library.libraryError,
                         errorTitle = filter.loadFailed.asString(),
                         emptyTitle = filter.empty.asString(),
-                        emptyHint = "Search to find something to save"
+                        emptyHint = resources.getString(R.string.library_search_hint)
                     )
                 }
             }

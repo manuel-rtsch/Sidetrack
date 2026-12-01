@@ -178,7 +178,7 @@ fun EditPlaylistScreen(
         actions = buildList {
             add(SideAction.back("back", resources.getString(R.string.action_back), onBack))
             if (dirty) {
-                add(SideAction.forward("save", if (saving) "Saving…" else "Save", save))
+                add(SideAction.forward("save", if (saving) resources.getString(R.string.playlist_saving) else resources.getString(R.string.action_save), save))
             }
         }
     )
@@ -231,7 +231,7 @@ fun EditPlaylistScreen(
     }
     val remainingTotal = (collection.totalItems - removed.size).coerceAtLeast(visible.size)
     SidekitScaffold(
-        title = "Edit playlist",
+        title = resources.getString(R.string.playlist_edit_title),
         actions = actions,
         options = options
     ) { padding ->
@@ -251,32 +251,20 @@ fun EditPlaylistScreen(
                         maxLines = 2
                     )
                 } else {
-                    FormField(
+                    PlaylistNameField(
                         name,
                         { typed -> name = typed },
-                        label = "Playlist name",
-                        placeholder = "e.g. Sunday morning",
-                        modifier = Modifier.listFade(listState, 0),
-                        fieldDescription = "Playlist name",
-                        // The editor's reason to exist is the rows, so a letter must not pull focus
-                        // back into the name once Up / Down has started the walk.
-                        focusOnKeypad = false,
-                        autoFocus = true,
-                        imeAction = ImeAction.Done,
-                        // Done finishes the name, it does not save it: Save is the bar's button,
-                        // pressed deliberately once the name and rows read right.
-                        onDone = { focusManager.clearFocus() },
-                        maxLength = PLAYLIST_NAME_MAX
-                    )
+                        Modifier.listFade(listState, 0)
+                    ) { focusManager.clearFocus() }
                 }
             }
             if (canRemove) {
                 item(key = "tracks") {
                     SectionLabel(
                         if (remainingTotal == visible.size) {
-                            "Tracks · ${visible.size}"
+                            resources.getString(R.string.playlist_tracks, visible.size)
                         } else {
-                            "Tracks · ${visible.size} of $remainingTotal"
+                            resources.getString(R.string.playlist_tracks_of, visible.size, remainingTotal)
                         },
                         Modifier.listFade(listState, 1)
                     )
@@ -284,7 +272,7 @@ fun EditPlaylistScreen(
                 if (visible.isEmpty()) {
                     item(key = "empty") {
                         SidekitText(
-                            "This playlist is empty.",
+                            resources.getString(R.string.playlist_empty),
                             Modifier
                                 .listFade(listState, 2)
                                 .padding(horizontal = 18.dp, vertical = 12.dp),
@@ -329,7 +317,7 @@ fun EditPlaylistScreen(
                     ) {
                         RowActionSquare(
                             color = SidekitTheme.colors.dangerA1,
-                            label = "Remove ${item.title}",
+                            label = resources.getString(R.string.action_remove_noun, item.title),
                             icon = SidekitIcon.DeleteForever,
                             modifier = Modifier.gutterSquareFocus(key, gutter),
                             onClick = {
@@ -348,7 +336,7 @@ fun EditPlaylistScreen(
                 if (collection.hasMore) {
                     item(key = "more") {
                         LoadMoreRow(
-                            "More tracks",
+                            resources.getString(R.string.more_tracks),
                             loadingMore,
                             onLoadMore = {
                                 moreFocus.onLoadMore(collection.items.size)

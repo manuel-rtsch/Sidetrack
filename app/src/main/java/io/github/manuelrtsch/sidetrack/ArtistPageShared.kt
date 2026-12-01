@@ -11,7 +11,7 @@ import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.listFade
 
 /**
- * The chrome shared by an artist page and its "All songs" page: the contextual row actions sit on
+ * The chrome shared by an artist page and its resources.getString(R.string.artist_all_songs) page: the contextual row actions sit on
  * the [rememberTrackRows] bar, and the top bar is the standard sidetrack one with Back on the left.
  * Returns the row state the caller feeds to the list, and the actions for the scaffold.
  */
