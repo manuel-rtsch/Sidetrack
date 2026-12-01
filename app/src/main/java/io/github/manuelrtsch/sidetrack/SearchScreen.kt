@@ -195,7 +195,7 @@ fun SearchScreen(
     } else {
         null
     }
-    val back = sidetrackBack("Back", onBack).first()
+    val back = sidetrackBack(resources.getString(R.string.action_back), onBack).first()
     val actions = when {
         keyboardVisible -> emptyList()
 
@@ -450,7 +450,7 @@ fun SearchResultsScreen(
     val loading = hasQuery && search.searchPending && results.isEmpty
     val failed = hasQuery && !search.searchPending && search.searchError != null && results.isEmpty
     val baseActions = remember(failed, onRetry) {
-        listOf(sidetrackBack("Back", onBack).first()) +
+        listOf(sidetrackBack(resources.getString(R.string.action_back), onBack).first()) +
             if (failed) listOf(retryAction(onRetry, resources)) else emptyList()
     }
     val actions = rowActionBarActions(
@@ -671,7 +671,7 @@ fun SearchScopesScreen(
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val resources = LocalContext.current.resources
-    val baseActions = remember { listOf(sidetrackBack("Search", onBack).first()) }
+    val baseActions = remember { listOf(sidetrackBack(resources.getString(R.string.action_search), onBack).first()) }
     val actions = sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = LocalContext.current.resources)
     SidekitScaffold(
         title = "Search in",

@@ -76,7 +76,7 @@ fun SidetrackArtworkScreen(
     val unavailable = knownNoArtwork || load.failed
     val actions = remember(load.failed, onBack) {
         buildList {
-            addAll(sidetrackBack("Back", onBack))
+            addAll(sidetrackBack(resources.getString(R.string.action_back), onBack))
             // A missing cover is a settled fact, not a failed fetch: only a fetch can be retried.
             if (load.failed) add(retryAction({ load.retry() }, resources))
         }
@@ -88,8 +88,8 @@ fun SidetrackArtworkScreen(
         if (unavailable) {
             Box(Modifier.fillMaxSize().padding(padding)) {
                 StatusScreen(
-                    "No artwork available",
-                    hint = "There is no cover art to show for this item."
+                    resources.getString(R.string.artwork_none),
+                    hint = resources.getString(R.string.artwork_none_hint)
                 )
             }
         } else {

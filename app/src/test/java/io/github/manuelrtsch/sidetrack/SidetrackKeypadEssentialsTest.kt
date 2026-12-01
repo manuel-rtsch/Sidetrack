@@ -1,16 +1,20 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.view.KeyEvent
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.input.KeypadModule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 
+@RunWith(AndroidJUnit4::class)
 class SidetrackKeypadEssentialsTest {
     @Test
     fun theSundialTeachesNavigationAndPlayback() {
-        val essentials = keypadEssentials(KeypadModule.Sundial)
+        val essentials = keypadEssentials(KeypadModule.Sundial, RuntimeEnvironment.getApplication().resources)
 
         assertEquals(listOf("Centre", "Edges", "Tab", "Enter", "•••"), essentials.map { it.key })
         assertTrue(essentials.any { it.detail == "Tap to play or pause. Hold to confirm." })
@@ -20,7 +24,7 @@ class SidetrackKeypadEssentialsTest {
     @Test
     fun everyModuleKeepsItsBackOptionsAndRowMenu() {
         KeypadModule.entries.forEach { module ->
-            val essentials = keypadEssentials(module)
+            val essentials = keypadEssentials(module, RuntimeEnvironment.getApplication().resources)
 
             assertTrue("$module should teach Back", essentials.any { it.detail.contains("back a screen") })
             assertTrue("$module should teach Options", essentials.any { it.detail.contains("actions") })
@@ -32,15 +36,15 @@ class SidetrackKeypadEssentialsTest {
     fun everyRowCarriesTheHabitItTeaches() {
         assertEquals(
             listOf(KeypadHabit.Back, KeypadHabit.Options, KeypadHabit.RowMenu),
-            keypadEssentials(KeypadModule.T9).map { it.habit }
+            keypadEssentials(KeypadModule.T9, RuntimeEnvironment.getApplication().resources).map { it.habit }
         )
         assertEquals(
             listOf(KeypadHabit.Centre, KeypadHabit.Edges, KeypadHabit.Back, KeypadHabit.Options, KeypadHabit.RowMenu),
-            keypadEssentials(KeypadModule.Sundial).map { it.habit }
+            keypadEssentials(KeypadModule.Sundial, RuntimeEnvironment.getApplication().resources).map { it.habit }
         )
         assertEquals(
             listOf(KeypadHabit.Back, KeypadHabit.Options, KeypadHabit.RowMenu),
-            keypadEssentials(KeypadModule.GamePad).map { it.habit }
+            keypadEssentials(KeypadModule.GamePad, RuntimeEnvironment.getApplication().resources).map { it.habit }
         )
     }
 
@@ -67,9 +71,9 @@ class SidetrackKeypadEssentialsTest {
 
     @Test
     fun theControllerReadsAsAGamepad() {
-        assertEquals("Gamepad", keypadModuleLabel(KeypadModule.GamePad))
+        assertEquals("Gamepad", keypadModuleLabel(KeypadModule.GamePad, RuntimeEnvironment.getApplication().resources))
         KeypadModule.entries.filter { it != KeypadModule.GamePad }.forEach { module ->
-            assertEquals(module.label, keypadModuleLabel(module))
+            assertEquals(module.label, keypadModuleLabel(module, RuntimeEnvironment.getApplication().resources))
         }
     }
 

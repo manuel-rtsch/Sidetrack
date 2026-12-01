@@ -164,6 +164,7 @@ fun EditPlaylistScreen(
     PromptBack(live = pendingDelete, onDismiss = dismissDelete)
     val cancelRemove = { removing = null }
     PromptBack(live = removing != null, onDismiss = cancelRemove)
+    val resources = LocalContext.current.resources
     val normalActions = sidetrackActions(
         chrome,
         onDismissNotice,
@@ -175,7 +176,7 @@ fun EditPlaylistScreen(
         // do nothing while hiding Back. The Queue screen drops it for the same reason.
         showNowPlayingNotice = false,
         actions = buildList {
-            add(SideAction.back("back", "Back", onBack))
+            add(SideAction.back("back", resources.getString(R.string.action_back), onBack))
             if (dirty) {
                 add(SideAction.forward("save", if (saving) "Saving…" else "Save", save))
             }

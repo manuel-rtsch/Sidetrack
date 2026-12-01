@@ -30,7 +30,7 @@ fun HistoryScreen(
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val resources = LocalContext.current.resources
-    val baseActions = remember { listOf(sidetrackBack("Home", onBack).first()) }
+    val baseActions = remember { listOf(sidetrackBack(resources.getString(R.string.action_home), onBack).first()) }
     val rowActions = rememberRowActionBarState()
     val actions = rowActionBarActions(
         rowActions,

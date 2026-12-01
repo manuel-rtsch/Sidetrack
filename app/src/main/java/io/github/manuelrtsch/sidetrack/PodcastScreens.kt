@@ -84,7 +84,8 @@ fun ShowScreen(
 ) {
     val colors = SidekitTheme.colors
     val savedCollection = collection.key.encode() in saved.savedCollectionKeys
-    val back = remember { sidetrackBack("Back", onBack).first() }
+    val resources = LocalContext.current.resources
+    val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val rowActions = rememberRowActionBarState()
     val actions = rowActionBarActions(
         rowActions,
@@ -102,7 +103,6 @@ fun ShowScreen(
     val showNotes = remember(collection.description) { plainPodcastText(collection.description) }
     // Show notes already have their own terminal row below the header. Keeping a second text
     // entry in the options menu made this the only screen with three item options.
-    val resources = LocalContext.current.resources
     val options = sidetrackOptions(
         resources,
         collection.items.firstOrNull()?.let { addToQueueOption(resources, onClick = onAddLatestToQueue) },

@@ -82,7 +82,8 @@ fun CollectionScreen(
         onSaveTo = onSaveTo
     )
     val savedCollection = collection.key.encode() in saved.savedCollectionKeys
-    val back = remember { sidetrackBack("Back", onBack).first() }
+    val resources = LocalContext.current.resources
+    val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val actions = rowActionBarActions(
         rows.bar,
         sidetrackBar(
@@ -104,7 +105,6 @@ fun CollectionScreen(
     // as an object it owns, and everything else about it — the name, the rows, the deletion — now
     // belongs to the edit page. Options therefore keeps its two entries (Queue, Now playing), which
     // is what a bar of three labels beside the close square could not do.
-    val resources = LocalContext.current.resources
     val options = sidetrackOptions(
         resources,
         collection.items.firstOrNull()?.let { addToQueueOption(resources, onClick = onAddToQueue) },

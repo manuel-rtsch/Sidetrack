@@ -80,7 +80,7 @@ fun LibraryScreen(
     val retryable = library.libraryItems.isEmpty() && library.libraryError != null
     val baseActions = remember(retryable, onRetry) {
         buildList {
-            add(sidetrackBack("Home", onBack).first())
+            add(sidetrackBack(resources.getString(R.string.action_home), onBack).first())
             // Try again is the second button on a failed page; Search keeps its usual place after
             // it, so the bar reads Back, retry, then the screen's normal action.
             if (retryable) add(retryAction(onRetry, resources))

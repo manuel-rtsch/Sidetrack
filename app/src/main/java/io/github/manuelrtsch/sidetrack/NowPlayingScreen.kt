@@ -120,7 +120,7 @@ fun NowPlayingScreen(
     val timer by sleepTimer.collectAsStateWithLifecycle()
     val resources = LocalContext.current.resources
     val timerButton = remember(timer, resources) { sleepTimerButton(timer, resources, onSleepTimer) }
-    val back = remember { sidetrackBack("Back", onBack).first() }
+    val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val actions = sidetrackBar(
         chrome,
         onDismissNotice,

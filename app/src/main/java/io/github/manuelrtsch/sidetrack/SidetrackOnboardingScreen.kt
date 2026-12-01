@@ -20,6 +20,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import hrln.interactive.sidekit.design.action.ActionTone
@@ -85,6 +86,7 @@ fun SidetrackOnboardingScreen(
     val module = manual ?: attached
 
     // A first run resumes where it left off; Help always starts at the first page.
+    val resources = LocalContext.current.resources
     val firstRun = onBack == null
     var step by rememberSaveable(firstRun) {
         mutableStateOf(
@@ -176,7 +178,7 @@ fun SidetrackOnboardingScreen(
     SidetrackOnboardingContent(
         step = step,
         module = module,
-        keypadLabel = custom?.let { "${keypadModuleLabel(it)} · custom" } ?: keypadModuleLabel(module),
+        keypadLabel = custom?.let { "${keypadModuleLabel(it, LocalContext.current.resources)}${LocalContext.current.resources.getString(R.string.keypad_custom_suffix)}" } ?: keypadModuleLabel(module, LocalContext.current.resources),
         customMapping = custom != null,
         showKeypadBack = !hostBacked,
         keypadBackEnabled = keypadBackEnabled,
@@ -203,7 +205,7 @@ fun SidetrackOnboardingScreen(
 internal fun SidetrackOnboardingContent(
     module: KeypadModule,
     step: Int = STEP_KEYPAD,
-    keypadLabel: String = keypadModuleLabel(module),
+    keypadLabel: String? = null,
     customMapping: Boolean = false,
     showKeypadBack: Boolean = false,
     keypadBackEnabled: Boolean = false,
@@ -220,35 +222,37 @@ internal fun SidetrackOnboardingContent(
     onBack: (() -> Unit)? = null,
     onSkip: (() -> Unit)? = null
 ) {
+    val resources = LocalContext.current.resources
+    val shownKeypadLabel = keypadLabel ?: keypadModuleLabel(module, resources)
     val firstRun = onBack == null
     val last = step >= STEP_PERSONALIZE
     val keys = rememberWelcomeKeys(module)
     val optionsOpen = LocalChrome.current?.optionsOpen == true
     val actions = buildList {
         if (step > STEP_KEYPAD) {
-            add(SideAction.back("back", "Back", onStepBack))
+            add(SideAction.back("back", resources.getString(R.string.action_back), onStepBack))
         } else if (onBack != null) {
-            add(SideAction.back("back", "Back", onBack))
+            add(SideAction.back("back", resources.getString(R.string.action_back), onBack))
         }
         if (last) {
-            add(SideAction.forward("done", if (firstRun) "Get started" else "Done", onDone))
+            add(SideAction.forward("done", resources.getString(if (firstRun) R.string.onboarding_get_started else R.string.action_done), onDone))
         } else {
-            add(SideAction.forward("continue", "Continue", onStepForward))
+            add(SideAction.forward("continue", resources.getString(R.string.onboarding_continue), onStepForward))
         }
     }
 
     SidekitScaffold(
         title = when (step) {
-            STEP_PERSONALIZE -> "Make it yours"
-            STEP_GUIDE -> "Keypad guide"
-            else -> "Welcome"
+            STEP_PERSONALIZE -> resources.getString(R.string.onboarding_make_it_yours)
+            STEP_GUIDE -> resources.getString(R.string.onboarding_keypad_guide)
+            else -> resources.getString(R.string.welcome_title)
         },
         actions = actions,
         options = sidetrackOptions(
             LocalContext.current.resources,
             aboutOption(LocalContext.current.resources, onAbout),
             onSkip?.let {
-                SideAction("skipSetup", "Skip setup", tone = ActionTone.Muted, onClick = it)
+                SideAction("skipSetup", resources.getString(R.string.onboarding_skip_setup), tone = ActionTone.Muted, onClick = it)
             }
         )
     ) { padding ->
@@ -270,7 +274,7 @@ internal fun SidetrackOnboardingContent(
                 padding = padding,
                 modifier = keys.modifier,
                 module = module,
-                keypadLabel = keypadLabel,
+                keypadLabel = shownKeypadLabel,
                 customMapping = customMapping,
                 showKeypadBack = showKeypadBack,
                 keypadBackEnabled = keypadBackEnabled,
@@ -314,7 +318,7 @@ private fun rememberWelcomeKeys(module: KeypadModule): WelcomeKeys {
 @Composable
 private fun SetupProgress(step: Int) {
     SidekitText(
-        "Step ${step + 1} of $ONBOARDING_STEPS",
+        stringResource(R.string.onboarding_step, step + 1, ONBOARDING_STEPS),
         Modifier.padding(horizontal = 18.dp, vertical = SidekitTheme.spacing.pageGap),
         style = SidekitTheme.typography.caption,
         color = SidekitTheme.colors.surfaceA6,
@@ -345,6 +349,7 @@ private fun KeypadSetupPage(
     // focus target: focus has to sit on a row so D-pad moves through the page instead of stopping
     // on the container.
     val first = remember { FocusRequester() }
+    val resources = LocalContext.current.resources
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     SidekitList(padding, modifier = modifier, state = list) {
         item(key = "progress") { SetupProgress(STEP_KEYPAD) }
@@ -353,7 +358,7 @@ private fun KeypadSetupPage(
         // it. The row stays a link so setup does not grow a fourth mini-page inline.
         item(key = "keypad") {
             SidetrackItem(
-                "Keypad",
+                resources.getString(R.string.settings_keypad),
                 Modifier.focusRequester(first),
                 secondary = keypadLabel,
                 secondaryToEnd = true,
@@ -365,8 +370,8 @@ private fun KeypadSetupPage(
         if (showKeypadBack) {
             item(key = "keypadBack") {
                 SidetrackItem(
-                    "Back key",
-                    secondary = if (keypadBackEnabled) "On" else "Off · Enable",
+                    resources.getString(R.string.keypad_back_key),
+                    secondary = if (keypadBackEnabled) resources.getString(R.string.toggle_on) else resources.getString(R.string.keypad_back_off_enable),
                     secondaryToEnd = true,
                     onClick = onOpenKeypadAccess
                 )
@@ -399,11 +404,12 @@ private fun KeypadGuidePage(
     customMapping: Boolean
 ) {
     val list = rememberLazyListState()
+    val resources = LocalContext.current.resources
     SidekitList(padding, state = list) {
         item(key = "progress") { SetupProgress(STEP_GUIDE) }
         item(key = "intro") {
             SidekitText(
-                "Tap a key to see what it does on a tap and a hold.",
+                resources.getString(R.string.onboarding_guide_intro),
                 Modifier.padding(horizontal = 18.dp),
                 style = SidekitTheme.typography.caption,
                 color = SidekitTheme.colors.surfaceA6,
@@ -413,7 +419,7 @@ private fun KeypadGuidePage(
         if (customMapping) {
             item(key = "guideCustom") {
                 SidekitText(
-                    "A custom mapping is active; the guide shows the module’s default labels.",
+                    resources.getString(R.string.onboarding_guide_custom),
                     Modifier.padding(horizontal = 18.dp),
                     style = SidekitTheme.typography.tiny,
                     color = SidekitTheme.colors.surfaceA6,
@@ -434,12 +440,13 @@ private fun MakeItYoursPage(
 ) {
     val list = rememberLazyListState()
     val first = remember { FocusRequester() }
+    val resources = LocalContext.current.resources
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     SidekitList(padding, state = list) {
         item(key = "progress") { SetupProgress(STEP_PERSONALIZE) }
         item(key = "intro") {
             SidekitText(
-                "Change these later in Settings.",
+                resources.getString(R.string.onboarding_change_later),
                 Modifier.padding(start = 18.dp, end = 18.dp, bottom = SidekitTheme.spacing.pageGap),
                 style = SidekitTheme.typography.caption,
                 color = SidekitTheme.colors.surfaceA6,
@@ -448,7 +455,7 @@ private fun MakeItYoursPage(
         }
         item(key = "appearance") {
             SidetrackItem(
-                "Appearance",
+                resources.getString(R.string.settings_appearance),
                 Modifier.focusRequester(first),
                 showLinkArrow = true,
                 showLinkArrowWithSecondary = true,
@@ -458,7 +465,7 @@ private fun MakeItYoursPage(
         if (canSetQuality) {
             item(key = "quality") {
                 SidetrackItem(
-                    "Audio quality",
+                    resources.getString(R.string.settings_audio_quality),
                     showLinkArrow = true,
                     showLinkArrowWithSecondary = true,
                     onClick = onAudioQuality

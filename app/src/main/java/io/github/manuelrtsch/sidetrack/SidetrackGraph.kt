@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -50,18 +51,18 @@ fun NavGraphBuilder.sidetrackGraph(
 @Composable
 internal fun MissingCollectionScreen(
     onBack: () -> Unit,
-    title: String = "Sidetrack",
+    title: String? = null,
     loading: Boolean = false,
-    loadingTitle: String = "Loading…",
+    loadingTitle: String? = null,
     error: UiText? = null,
-    errorTitle: String = "Couldn't load this",
-    missingTitle: String = "This collection isn't available",
+    errorTitle: String? = null,
+    missingTitle: String? = null,
     onRetry: (() -> Unit)? = null
 ) {
     val retry = onRetry.takeIf { !loading }
     SidekitScaffold(
-        title = title,
-        actions = sidetrackBack("Back", onBack) + listOfNotNull(retry?.let { retryAction(it, LocalContext.current.resources) })
+        title = title ?: stringResource(R.string.app_name),
+        actions = sidetrackBack(stringResource(R.string.action_back), onBack) + listOfNotNull(retry?.let { retryAction(it, LocalContext.current.resources) })
     ) { padding ->
         androidx.compose.foundation.layout.Box(
             androidx.compose.ui.Modifier.fillMaxSize().padding(padding),
@@ -69,11 +70,11 @@ internal fun MissingCollectionScreen(
         ) {
             LoadSurface(
                 loading = loading,
-                loadingTitle = loadingTitle,
+                loadingTitle = loadingTitle ?: stringResource(R.string.status_loading),
                 error = error,
-                errorTitle = errorTitle,
-                emptyTitle = missingTitle,
-                emptyHint = "Go back and choose another item"
+                errorTitle = errorTitle ?: stringResource(R.string.status_load_failed),
+                emptyTitle = missingTitle ?: stringResource(R.string.status_not_available),
+                emptyHint = stringResource(R.string.status_go_back)
             )
         }
     }

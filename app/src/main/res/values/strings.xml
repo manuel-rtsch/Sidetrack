@@ -290,4 +290,66 @@
     </plurals>
     <string name="about_version_of">Version %1$s</string>
     <string name="changelog_missing">This release is no longer in the changelog. Open the list again to read another.</string>
+
+    <!-- Welcome and sign-in. Service names and provider display names are content. -->
+    <string name="welcome_title">Welcome</string>
+    <string name="welcome_help">Help</string>
+    <string name="welcome_select_instance">Select an instance to get started</string>
+    <string name="service_unavailable">Unavailable</string>
+    <string name="signin_title">Sign in</string>
+    <string name="signin_allow_access">Allow access</string>
+    <string name="signin_waiting_access">Waiting for access…</string>
+    <string name="signin_signing_in">Signing in…</string>
+    <string name="signin_waiting_for">Waiting for %1$s…</string>
+    <string name="signin_finish_browser">Finish in the browser</string>
+    <string name="signin_device_subtitle">Play the music already on this phone</string>
+    <string name="signin_connect_account">Connect your %1$s account</string>
+    <string name="signin_device_privacy">Sidetrack reads your music library and nothing else.</string>
+    <string name="signin_password_privacy">The password is stored encrypted on this device.</string>
+    <string name="signin_browser_privacy">Sidetrack never sees your password.</string>
+    <string name="signin_server">Server</string>
+    <string name="signin_server_placeholder">host:port</string>
+    <string name="signin_username">Username</string>
+    <string name="signin_password">Password</string>
+
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_skip_setup">Skip setup</string>
+    <string name="onboarding_make_it_yours">Make it yours</string>
+    <string name="onboarding_keypad_guide">Keypad guide</string>
+    <string name="onboarding_step">Step %1$d of %2$d</string>
+    <string name="onboarding_guide_intro">Tap a key to see what it does on a tap and a hold.</string>
+    <string name="onboarding_guide_custom">A custom mapping is active; the guide shows the module’s default labels.</string>
+    <string name="onboarding_change_later">Change these later in Settings.</string>
+    <string name="keypad_back_key">Back key</string>
+    <string name="keypad_back_off_enable">Off · Enable</string>
+    <string name="keyboard_title">Keypad settings</string>
+    <string name="keyboard_layout">Layout</string>
+    <string name="keyboard_input_mode">Input mode</string>
+    <string name="keyboard_numbers">Numbers</string>
+    <string name="keyboard_letters">Letters</string>
+    <string name="keyboard_key_mapping">Key mapping</string>
+    <string name="keyboard_customise">Customise</string>
+    <string name="keyboard_hide">Hide</string>
+    <string name="keyboard_show">Show</string>
+    <string name="keyboard_layout_title">Keypad layout</string>
+
+    <string name="keypad_gamepad">Gamepad</string>
+    <string name="keypad_custom_suffix"> · custom</string>
+    <string name="keypad_go_back">Go back a screen.</string>
+    <string name="keypad_options_detail">Tap for this page’s actions.</string>
+    <string name="keypad_item_detail">Press ••• for item actions.</string>
+    <string name="keypad_centre_detail">Tap to play or pause. Hold to confirm.</string>
+    <string name="keypad_edges_detail">Tap the left edge for the previous track, the right edge for the next.</string>
+    <string name="keypad_tab_back">Hold Tab to go back a screen.</string>
+    <string name="keypad_enter_options">Hold Enter for this page’s actions.</string>
+    <string name="keypad_custom_warning">A custom mapping is active, so the printed labels may differ.</string>
+
+    <string name="artwork_none">No artwork available</string>
+    <string name="artwork_none_hint">There is no cover art to show for this item.</string>
+    <string name="status_go_back">Go back and choose another item</string>
+
+    <string name="action_home">Home</string>
+    <string name="action_library">Library</string>
+    <string name="action_search">Search</string>
 </resources>

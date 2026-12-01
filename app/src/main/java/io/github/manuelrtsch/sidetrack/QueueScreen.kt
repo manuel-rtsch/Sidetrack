@@ -251,7 +251,8 @@ fun QueueScreen(
             withFrameNanos { }
         }
     }
-    val back = remember { sidetrackBack("Back", onBack).first() }
+    val resources = LocalContext.current.resources
+    val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     // Removing offers Undo in the bar but drops the focus: the list must not choose a neighbour for
     // the user. The index identifies the occurrence, so duplicates are safe.
     val removeFromQueue: (Int, MediaItem) -> Unit = { index, item ->
@@ -335,7 +336,6 @@ fun QueueScreen(
     }
     // The bar keeps the screen's own controls, Back and the Shuffle toggle; everything that leads
     // elsewhere, including the destructive action, lives in Options, so no button sits in two places.
-    val resources = LocalContext.current.resources
     val shuffleAction = if (playback.upcoming.size > 1 && !reorderMode) {
         toggleAction(
             key = "shuffle",

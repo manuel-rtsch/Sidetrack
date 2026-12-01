@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -71,7 +72,7 @@ internal fun keypadHabitForKey(module: KeypadModule, keyCode: Int): KeypadHabit?
  * The module's name as Sidetrack prints it. Sidekit calls the controller a "Game controller";
  * Sidetrack says "Gamepad", which fits the layout row and reads as one word next to the others.
  */
-internal fun keypadModuleLabel(module: KeypadModule): String = if (module == KeypadModule.GamePad) "Gamepad" else module.label
+internal fun keypadModuleLabel(module: KeypadModule, resources: android.content.res.Resources): String = if (module == KeypadModule.GamePad) resources.getString(R.string.keypad_gamepad) else module.label
 
 /** The module after [current] in the order the modules are printed, wrapping at the end. */
 internal fun nextKeypadModule(current: KeypadModule): KeypadModule {
@@ -106,12 +107,12 @@ internal fun selectKeypadModule(
  * other keys into the same controls. Keeping the translation here means Welcome and the Keypad settings
  * cannot drift into giving different instructions for the same module.
  */
-internal fun keypadEssentials(module: KeypadModule): List<KeypadEssential> {
-    fun back(key: String, detail: String = "Go back a screen.") = KeypadEssential(key, detail, KeypadHabit.Back)
+internal fun keypadEssentials(module: KeypadModule, resources: android.content.res.Resources): List<KeypadEssential> {
+    fun back(key: String, detail: String = resources.getString(R.string.keypad_go_back)) = KeypadEssential(key, detail, KeypadHabit.Back)
 
-    fun options(key: String, detail: String = "Tap for this page’s actions.") = KeypadEssential(key, detail, KeypadHabit.Options)
+    fun options(key: String, detail: String = resources.getString(R.string.keypad_options_detail)) = KeypadEssential(key, detail, KeypadHabit.Options)
 
-    val item = KeypadEssential("•••", "Press ••• for item actions.", KeypadHabit.RowMenu)
+    val item = KeypadEssential("•••", resources.getString(R.string.keypad_item_detail), KeypadHabit.RowMenu)
     return when (module) {
         KeypadModule.T9, KeypadModule.Qwerty -> listOf(
             back("Back"),
@@ -120,14 +121,14 @@ internal fun keypadEssentials(module: KeypadModule): List<KeypadEssential> {
         )
 
         KeypadModule.Sundial -> listOf(
-            KeypadEssential("Centre", "Tap to play or pause. Hold to confirm.", KeypadHabit.Centre),
+            KeypadEssential("Centre", resources.getString(R.string.keypad_centre_detail), KeypadHabit.Centre),
             KeypadEssential(
                 "Edges",
-                "Tap the left edge for the previous track, the right edge for the next.",
+                resources.getString(R.string.keypad_edges_detail),
                 KeypadHabit.Edges
             ),
-            back("Tab", "Hold Tab to go back a screen."),
-            options("Enter", "Hold Enter for this page’s actions."),
+            back("Tab", resources.getString(R.string.keypad_tab_back)),
+            options("Enter", resources.getString(R.string.keypad_enter_options)),
             item
         )
 
@@ -156,7 +157,8 @@ internal fun KeypadEssentials(
     /** When set, the card is a focus target and activates like a row. */
     onClick: (() -> Unit)? = null
 ) {
-    val essentials = remember(module) { keypadEssentials(module) }
+    val resources = LocalContext.current.resources
+    val essentials = remember(module, resources) { keypadEssentials(module, resources) }
     val surface = SidekitTheme.colors.surfaceA3
     val contentColor = SidekitTheme.colors.contentColorFor(surface)
     // The symbols share one column, measured from the widest of them, so every sentence to their
@@ -200,7 +202,7 @@ internal fun KeypadEssentials(
         }
         if (customMapping) {
             SidekitText(
-                "A custom mapping is active, so the printed labels may differ.",
+                resources.getString(R.string.keypad_custom_warning),
                 Modifier.padding(horizontal = 18.dp),
                 style = SidekitTheme.typography.tiny,
                 color = SidekitTheme.colors.surfaceA6,

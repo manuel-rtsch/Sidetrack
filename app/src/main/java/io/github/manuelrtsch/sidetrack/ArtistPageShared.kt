@@ -34,7 +34,8 @@ internal fun artistPageChrome(
         onAddToQueue,
         onSaveTo = onSaveTo
     )
-    val back = remember { sidetrackBack("Back", onBack).first() }
+    val resources = LocalContext.current.resources
+    val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val actions = rowActionBarActions(
         rows.bar,
         sidetrackBar(

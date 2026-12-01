@@ -68,6 +68,7 @@ fun CreatePlaylistScreen(
             onSubmit(name.trim(), seed)
         }
     }
+    val resources = LocalContext.current.resources
     val actions = sidetrackActions(
         chrome,
         onDismissNotice,
@@ -79,7 +80,7 @@ fun CreatePlaylistScreen(
         // nothing while hiding Back. The Queue screen drops it for the same reason.
         showNowPlayingNotice = false,
         actions = buildList {
-            add(SideAction.back("back", "Library", onBack))
+            add(SideAction.back("back", resources.getString(R.string.action_library), onBack))
             if (canCreate) add(SideAction.forward("create", if (creating) "Creating…" else "Create", submit))
         }
     )

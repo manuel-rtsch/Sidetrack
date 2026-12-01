@@ -18,7 +18,7 @@ settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
   bars, status screens.
 - [x] Settings and About: Settings, audio quality, appearance, About, licences, changelog and the
   sleep-timer picker.
-- [ ] Navigation and account: service picker, sign-in, onboarding, keypad, artwork, routes and the
+- [x] Navigation and account: service picker, sign-in, onboarding, keypad, artwork, routes and the
   remaining back labels.
 - [ ] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
   queue, rows and gutters.

@@ -83,7 +83,7 @@ fun SaveToScreen(
     val resources = LocalContext.current.resources
     val loadFailed = playlists.error != null && choices.isEmpty()
     val baseActions = remember(loadFailed, onRetry) {
-        sidetrackBack("Back", onBack) + if (loadFailed) listOf(retryAction(onRetry, resources)) else emptyList()
+        sidetrackBack(resources.getString(R.string.action_back), onBack) + if (loadFailed) listOf(retryAction(onRetry, resources)) else emptyList()
     }
     val dismissUnlike = {
         unlikeWindow.cancel()
