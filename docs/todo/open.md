@@ -91,8 +91,9 @@ keep current; this entry only tracks that the slices are open.
 
 - [ ] Slice B's leftovers: the library browse ids belong to Slice C, and artist "All songs" needs the
       artist's own `VLOLAK5uy…` playlist before `supportsArtistSongs` can turn on.
-- [ ] Slice C: a sign-in for YouTube Music (cookie capture or device code), then library sections
-      and the playlist writes.
+- [ ] Slice C: the web sign-in and its encrypted session record are in; what is left is connecting
+      an account from Settings after skipping, cookie expiry, then library sections and the playlist
+      writes.
 - [ ] Slice D: SABR, PoToken, bounded range and HLS, each live-checked before the transport is
       called done.
 - [ ] The licence answer. Nothing in Slice B–D changes it, and no amount of feature work does.

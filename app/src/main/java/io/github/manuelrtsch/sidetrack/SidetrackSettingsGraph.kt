@@ -238,6 +238,8 @@ internal fun NavGraphBuilder.settingsGraph(
         val passwordAuth = signInKind is SignInKind.Password
         val deviceAuth = signInKind is SignInKind.Device
         val anonymousAuth = signInKind is SignInKind.Anonymous
+        // A web sign-in is a page, not a form: the screen below hands it over when it is one.
+        val webSignIn = signInKind as? SignInKind.Web
         val defaults = (signInKind as? SignInKind.Password)?.defaults?.let {
             PasswordSignInDefaults(it.serverUrl, it.username, it.password)
         }
@@ -261,8 +263,10 @@ internal fun NavGraphBuilder.settingsGraph(
             defaults = defaults,
             deviceAuth = deviceAuth,
             anonymousAuth = anonymousAuth,
+            webSignIn = webSignIn,
             onDeviceSignIn = { permission.launch(LocalAudioPermission) },
             onAnonymousSignIn = vm::signInAnonymous,
+            onWebSignIn = vm::signInWeb,
             onPasswordSignIn = vm::signIn,
             pending = account.authPending
         )

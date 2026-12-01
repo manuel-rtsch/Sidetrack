@@ -59,9 +59,10 @@ neither can be treated as text.
 
 These were true when the spike was written; the provider note says which are still open.
 
-- **Sign-in.** No auth existed then either. `SignInKind` has no mode for a YouTube session: there is
-  no OAuth PKCE flow to reuse, so it is either a TV device-code flow or WebView cookie capture, plus
-  a `:core` change and a new sign-in screen mode. The provider starts anonymous, which needs neither.
+- **Sign-in.** No auth existed when the spike was written. It does now: `SignInKind.Web` puts
+  YouTube's own page in an in-app web view and keeps the cookies, verified against
+  `account/accounts_list` (see [the provider note](providers/youtubemusic.md#sign-in-and-storage)).
+  The spike's guess between a TV device-code flow and WebView cookie capture went the second way.
 - **Library, playlists, writes.** `InnerTube.browse` and the playlist bodies are there, but no
   renderer walk for albums, artists or playlists has been written. This is the largest unknown, and
   the spike says the walk itself is cheap per renderer but there are many.

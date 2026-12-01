@@ -96,10 +96,15 @@ same commit that lands a deduplication.
   cannot answer whether YouTube Music is cheap or expensive. They are not a promise to ship:
   InnerTubeX and `quackjs` are GPL-3.0-only and Sidetrack is MIT, so this is a licence question
   before it is a feature question.
-- **Sign-in is anonymous, and the service is the only one without an account.** Search and playback
-  work signed out, so a `SignInKind` for "no credentials" is smaller and more honest than pretending
-  a password form or a browser flow exists. The library sections turn on with the account
-  (Slice C), not before.
+- **Sign-in is the service's own page, and the account is optional.** YouTube Music has no OAuth
+  redirect to reuse, so `SignInKind.Web` puts YouTube's normal login in the app's web view and keeps
+  the cookies it leaves; `account/accounts_list` proves them before anything is stored. The screen
+  also offers *Use without account*, because search and playback answer anonymously and a service
+  that cannot be used without Google is a worse product than one that can. Skipping is a decision,
+  not a failure: it starts the same session a visitor gets, and connecting later is Slice C.
+- **The app never interprets what it captures.** The provider names the page, the cookie page and
+  the values to read; the screen reads them and hands them over. A second cookie service adds a
+  `SignInKind.Web`, not a second screen.
 - **A search scope is on only when its rows can be opened.** `Tracks` shipped alone; `Artists`,
   `Albums` and `Playlists` are filter parameters the API already accepts, and each turned on in
   Slice B together with the page its rows open. This is the "no button leads to an empty page" rule

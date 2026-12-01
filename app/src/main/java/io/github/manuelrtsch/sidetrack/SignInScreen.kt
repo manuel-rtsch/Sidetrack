@@ -29,6 +29,7 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.data.SignInKind
 
 /**
  * The values a password form shows as placeholders, and submits when the user presses Sign in
@@ -77,8 +78,14 @@ fun SignInScreen(
      * what will be used and the primary action starts the session.
      */
     anonymousAuth: Boolean = false,
+    /**
+     * The service signs in on its own page inside the app: the screen is the page, and the only
+     * thing it hands back is the session the page left behind.
+     */
+    webSignIn: SignInKind.Web? = null,
     onDeviceSignIn: () -> Unit = {},
     onAnonymousSignIn: () -> Unit = {},
+    onWebSignIn: (cookie: String, values: Map<String, String>) -> Unit = { _, _ -> },
     onPasswordSignIn: (serverUrl: String, username: String, password: String) -> Unit = { _, _, _ -> },
     /**
      * The provider is still working: the browser is waiting for its redirect, the password call is
@@ -87,6 +94,18 @@ fun SignInScreen(
      */
     pending: Boolean = false
 ) {
+    if (webSignIn != null) {
+        WebSignInScreen(
+            chrome = chrome,
+            signIn = webSignIn,
+            pending = pending,
+            onWebSignIn = onWebSignIn,
+            onSkip = onAnonymousSignIn,
+            onBack = onBack,
+            onDismissNotice = onDismissNotice
+        )
+        return
+    }
     val colors = SidekitTheme.colors
     val focusManager = LocalFocusManager.current
     var serverUrl by remember { mutableStateOf("") }

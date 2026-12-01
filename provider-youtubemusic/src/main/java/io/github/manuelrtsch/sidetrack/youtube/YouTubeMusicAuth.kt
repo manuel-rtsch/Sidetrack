@@ -12,36 +12,60 @@ import io.github.manuelrtsch.sidetrack.storage.JsonStore
 import org.json.JSONObject
 
 /**
- * Signing in to YouTube Music is saying "use it": there is no account, no server, no browser and no
- * secret. Search and playback answer anonymously, so the session is a marker rather than a
- * credential — but it is still a marker worth keeping, because a service that asks to be chosen
- * again on every cold start reads as broken.
+ * The YouTube Music session, with or without an account.
  *
- * The marker lives in the same encrypted store the other providers keep their tokens in. Losing it
- * costs one keypress, which is why [clear] is the only failure-tolerant path and a write that did
- * not land is still reported.
+ * There are two ways in and they store different things:
+ * - **Anonymous** is saying "use it": search and playback answer without a Google account, so the
+ *   session is a marker rather than a credential.
+ * - **An account** arrives as the cookies an in-app web sign-in left on `music.youtube.com`. Those
+ *   are a credential, so they are verified against YouTube before they are written and they are
+ *   only ever kept in the encrypted store.
+ *
+ * Both are one [YouTubeSession] afterwards: an anonymous one simply carries no cookie, which is
+ * what lets the runtime build a client the same way either way.
+ *
+ * Losing the store costs the account and one keypress back into the anonymous session, so [clear]
+ * is still the failure-tolerant path; a write that did not land is reported, because pretending to
+ * have kept an account is worse than saying it will ask again.
  */
-class YouTubeMusicAuth(private val store: JsonStore) : RuntimeAuth {
+class YouTubeMusicAuth(
+    private val store: JsonStore,
+    private val check: YouTubeAccountCheck = InnerTubeAccountCheck()
+) : RuntimeAuth {
 
     @Volatile
     private var signedOut = false
 
-    override fun hasCredentials(): Boolean = !signedOut && read()
+    override fun hasCredentials(): Boolean = !signedOut && stored() != null
+
+    /** The session this device holds, or null while signed out. Never logged. */
+    fun session(): YouTubeSession? = if (signedOut) null else stored()
+
+    /** True when the session carries cookies rather than the anonymous visitor. */
+    fun hasAccount(): Boolean = session()?.hasAccount == true
 
     override suspend fun signIn(input: AuthInput): ServiceAccount {
-        if (input !is AuthInput.Anonymous) {
-            throw ServiceException(ServiceFailure.NotConnected, "YouTube Music needs no account to start")
+        val captured = when (input) {
+            is AuthInput.Anonymous -> YouTubeSession()
+
+            is AuthInput.Web -> sessionOf(input)
+                ?: throw ServiceException(ServiceFailure.NotConnected, NO_COOKIE)
+
+            else -> throw ServiceException(ServiceFailure.NotConnected, NEEDS_PAGE)
         }
-        try {
-            store.write(JSONObject().put(SIGNED_IN, true))
-        } catch (e: Exception) {
-            throw CredentialPersistenceException(SAVE_FAILED, e)
+        // Anonymous needs no proof, but an account is only stored once YouTube agrees it opens one.
+        val account = if (captured.hasAccount) {
+            check.accountOf(captured) ?: throw ServiceException(ServiceFailure.AuthenticationExpired, REFUSED)
+        } else {
+            null
         }
+        val session = captured.copy(accountId = account?.id, accountName = account?.name)
+        write(session)
         signedOut = false
-        return account()
+        return accountOf(session)
     }
 
-    override suspend fun restore(): ServiceAccount? = account().takeIf { hasCredentials() }
+    override suspend fun restore(): ServiceAccount? = session()?.let(::accountOf)
 
     override suspend fun signOut() = clear()
 
@@ -50,21 +74,65 @@ class YouTubeMusicAuth(private val store: JsonStore) : RuntimeAuth {
         runCatching { store.clear() }
     }
 
-    private fun read(): Boolean = runCatching { store.read().optBoolean(SIGNED_IN, false) }.getOrDefault(false)
+    /** What the store holds, or null when it is empty, unreadable or was written as signed out. */
+    private fun stored(): YouTubeSession? {
+        val json = runCatching { store.read() }.getOrNull() ?: return null
+        if (!json.optBoolean(SIGNED_IN, false)) return null
+        val session = json.optJSONObject(SESSION) ?: return null
+        val cookie = session.optString(COOKIE).takeIf { it.isNotBlank() } ?: return YouTubeSession()
+        return YouTubeSession(
+            cookie = cookie,
+            authUser = session.optString(AUTH_USER, DEFAULT_ACCOUNT_INDEX),
+            dataSyncId = session.optString(DATA_SYNC_ID).takeIf { it.isNotBlank() },
+            visitorData = session.optString(VISITOR_DATA).takeIf { it.isNotBlank() },
+            accountName = session.optString(ACCOUNT_NAME).takeIf { it.isNotBlank() },
+            accountId = session.optString(ACCOUNT_ID).takeIf { it.isNotBlank() }
+        )
+    }
 
-    private fun account() = ServiceAccount(
+    private fun write(session: YouTubeSession) {
+        val fields = JSONObject().put(AUTH_USER, session.authUser)
+        session.cookie?.let { fields.put(COOKIE, it) }
+        session.dataSyncId?.let { fields.put(DATA_SYNC_ID, it) }
+        session.visitorData?.let { fields.put(VISITOR_DATA, it) }
+        session.accountName?.let { fields.put(ACCOUNT_NAME, it) }
+        session.accountId?.let { fields.put(ACCOUNT_ID, it) }
+        val value = JSONObject().put(SIGNED_IN, true).put(SESSION, fields)
+        try {
+            store.write(value)
+        } catch (e: Exception) {
+            throw CredentialPersistenceException(SAVE_FAILED, e)
+        }
+    }
+
+    private fun accountOf(session: YouTubeSession) = ServiceAccount(
         service = YouTubeMusicServiceId,
-        userId = USER_ID,
-        displayName = YouTubeMusicProvider.DISPLAY_NAME
+        userId = session.accountId ?: ANONYMOUS,
+        displayName = session.accountName ?: YouTubeMusicProvider.DISPLAY_NAME
     )
 
     private companion object {
         const val SIGNED_IN = "signedIn"
-        const val USER_ID = "anonymous"
+        const val SESSION = "session"
+        const val COOKIE = "cookie"
+        const val AUTH_USER = "authUser"
+        const val DATA_SYNC_ID = "dataSyncId"
+        const val VISITOR_DATA = "visitorData"
+        const val ACCOUNT_NAME = "accountName"
+        const val ACCOUNT_ID = "accountId"
+        const val ANONYMOUS = "anonymous"
+        const val DEFAULT_ACCOUNT_INDEX = "0"
+
+        const val NO_COOKIE =
+            "YouTube Music did not hand back a session. Try signing in again."
+        const val REFUSED =
+            "YouTube Music did not accept that sign-in. Try again, or use it without an account."
+        const val NEEDS_PAGE = "YouTube Music signs in on its own sign-in page."
+
         const val SAVE_FAILED =
-            "Started, but this device could not keep the session: YouTube Music will ask again next time."
+            "Signed in, but this device could not keep the session: YouTube Music will ask again next time."
     }
 }
 
-/** The store this provider keeps its marker in; named for the service, like every other session. */
+/** The store this provider keeps its session in; named for the service, like every other session. */
 fun defaultYouTubeMusicAuth(context: Context): YouTubeMusicAuth = YouTubeMusicAuth(GuardedEncryptedStore(context.applicationContext, "sidetracks_youtube_music"))

@@ -57,6 +57,12 @@ internal class AccountController(
      */
     fun signInAnonymous() = startSignIn(AuthInput.Anonymous)
 
+    /**
+     * A service that signs in on its own page: the screen already completed the login and read the
+     * session the page left. The provider verifies it before anything is stored.
+     */
+    fun signInWeb(cookie: String, values: Map<String, String>) = startSignIn(AuthInput.Web(cookie, values))
+
     /** A self-hosted flow: server URL, username and password instead of a browser. */
     fun signIn(serverUrl: String, username: String, password: String) {
         if (serverUrl.isBlank() || username.isBlank()) {

@@ -14,18 +14,43 @@ taken: see [`../../todo/decisions.md`](../../todo/decisions.md). Everything belo
 
 ## Sign-in and storage
 
-- Sign-in is `SignInKind.Anonymous`: there is no account, no browser, no field and no secret. The
-  screen's primary action reads *Continue*, the provider answers with a `ServiceAccount` named
-  "YouTube Music", and the session is remembered across launches.
-- What is stored is one marker, in the encrypted store the other providers keep their credentials
-  in. It is a flag, not a credential: losing it costs one keypress, which is why
-  `CredentialPersistenceException` is not in the path.
+- **Two ways in, one session type.** `SignInKind.Web` opens YouTube's own sign-in page in the app's
+  web view; the screen also offers *Use without account*, because search and playback answer without
+  one. Both end as one `YouTubeSession`: the account carries the cookies, the anonymous session
+  carries none, and the runtime builds its client the same way either way.
+- **The cookies are the credential.** There is no OAuth redirect to reuse, so the login is YouTube's
+  normal web login — password, second factor, passkeys, whatever the account has — and what Sidetrack
+  keeps is the cookie header the page left on `music.youtube.com`. `SAPISID` (or `__Secure-3PAPISID`)
+  is what turns it into an authenticated request: InnerTubeX hashes it per request, and
+  `hasSapCookieAuth()` is the only test of whether a session is real.
+- **A captured session is verified before it is stored.** `InnerTubeAccountCheck` applies the cookies
+  to a throwaway client and asks `account/accounts_list`, the endpoint the web player itself uses to
+  switch channels. That answers both questions at once: whether YouTube accepts the cookies, and
+  which account (personal or brand) they belong to. A refused cookie is `AuthenticationExpired` and
+  nothing is written; a session that looks signed in and fails on the first library call is worse.
+- **The page values are the provider's, not the app's.** `SignInKind.Web.pageValues` names three
+  expressions the app evaluates on the signed-in page — `VISITOR_DATA`, `DATASYNC_ID` and
+  `SESSION_INDEX` — because the API wants them beside the cookie. `SESSION_INDEX` becomes the
+  `X-Goog-AuthUser` index, and `DATASYNC_ID` is what attributes a request to a brand account; both
+  default (`"0"`, absent) when the page publishes neither. The app reads and passes them, and never
+  interprets them.
+- **What is stored** is one `{signedIn, session}` record in the encrypted store the other providers
+  keep their credentials in: the cookie, the account index and tokens, and the account's display name
+  for the label. A session is never printed or logged (`YouTubeSession.toString()` names only whether
+  it carries an account), and `CredentialPersistenceException` is in the account path because losing
+  a cookie costs a full sign-in, not one keypress.
+- **An anonymous session is a marker, not a credential.** Skipping the page stores the signed-in flag
+  and no cookie, so a keystore that refuses the write costs one keypress rather than an account.
 - Store names come from `ServiceId.YouTubeMusic`, so the queue, history, resume point and settings
   files do not mix with another service's.
-- **A real library needs a session**, and that is the open design question: InnerTubeX can carry one
-  (`sapisid` resolution, `appendDelegatedSession`, and the like/subscribe/playlist bodies), but the
-  only non-OAuth way in is capturing YouTube's cookies from a WebView, which no existing
-  `SignInKind` describes. See [Remaining work](#remaining-work).
+- **What the user sees.** The page is Google's, typed on the phone's own keyboard — on the SP-01 the
+  keypad is the keyboard — and Google decides whether it will accept an embedded viewer at all. That
+  is why *Use without account* sits beside the page rather than behind it: a refused sign-in must
+  never be a screen a user cannot leave.
+- **Still open:** connecting an account after skipping (the Settings → Account row has no action for
+  it yet), and cookie expiry. A session is proved once at sign-in; when YouTube later refuses it the
+  failure surfaces as the provider's `AuthenticationExpired` and the user signs in again. There is no
+  refresh, because YouTube publishes no refresh flow for cookies. See [Remaining work](#remaining-work).
 
 ## Catalog and search
 
@@ -163,8 +188,14 @@ The spike measured the two halves it was written for — the renderer walk and a
 
 ### Slice C — the account
 
-- [ ] A `SignInKind` for cookie capture (or a TV device-code flow) and the credential store behind
-      it: `sapisid`, expiry, refresh, and a signed-out shell that keeps search working.
+- [x] `SignInKind.Web`, the in-app sign-in page, cookie capture, verification against
+      `account/accounts_list`, and the encrypted session record behind it.
+- [x] *Use without account* beside the page, so a signed-out shell keeps search, playback and radio
+      working — the session is a marker, not a missing one.
+- [ ] Settings → Account: connect (or replace) an account after skipping. Needs a route that is not
+      the picker's sign-in gate and a `hasAccount` signal on the runtime.
+- [ ] Cookie expiry: today a refused session surfaces as `AuthenticationExpired` on the first call
+      that needs the account. Decide whether the catalog clears the credential and says so once.
 - [ ] Then library sections: liked songs, saved playlists, saved albums, followed artists.
 - [ ] Writes: `MediaLibraryWriter` + `PlaylistTransport` (like/unlike, create, add, remove, rename,
       delete) with the per-playlist permissions the service can actually report — it reports none,

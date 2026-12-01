@@ -70,6 +70,25 @@ sealed interface SignInKind {
      * means "stop using this service now".
      */
     data object Anonymous : SignInKind
+
+    /**
+     * The service has no OAuth redirect to hand to a browser, so it signs in on its own web page
+     * inside the app: the user completes the service's normal login in [startUrl], and the cookies
+     * left on [cookieUrl] are the credential.
+     *
+     * [pageValues] are the values the page publishes that the service's API needs beside the
+     * cookies, each named for the provider and given as a JavaScript expression evaluated on the
+     * signed-in page. A provider that needs only cookies passes none. The app reads them, never
+     * interprets them: what they mean is the provider's business.
+     *
+     * A [Web] service may still be usable without an account; the screen offers
+     * [AuthInput.Anonymous] beside the page so "search works signed out" survives.
+     */
+    data class Web(
+        val startUrl: String,
+        val cookieUrl: String,
+        val pageValues: Map<String, String> = emptyMap()
+    ) : SignInKind
 }
 
 /** The values a public demo prefills on a password sign-in form. */
@@ -101,6 +120,13 @@ sealed interface AuthInput {
 
     /** A service with no account behind it: nothing is asked for and nothing is handed over. */
     data object Anonymous : AuthInput
+
+    /**
+     * What an in-app web sign-in left behind: the cookie header the service's page holds, and the
+     * [SignInKind.Web.pageValues] the provider asked for by name. Both are credentials and neither
+     * may be logged.
+     */
+    data class Web(val cookie: String, val values: Map<String, String> = emptyMap()) : AuthInput
 }
 
 /** Provider-owned authentication. The registry never sees tokens or passwords. */

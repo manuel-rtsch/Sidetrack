@@ -139,9 +139,23 @@ class InnerTubeMusicApi private constructor(
             followRedirects = false
         }
 
-        fun create(): InnerTubeMusicApi {
+        /**
+         * One client for one session: a cookie session carries its account into every request,
+         * and an anonymous one keeps the visitor YouTube hands out. The session is applied before
+         * the extractor is built, so a player request cannot run against the previous identity.
+         */
+        fun create(session: YouTubeSession? = null): InnerTubeMusicApi {
             val http = client()
             val tube = InnerTube(http)
+            if (session != null) {
+                tube.replaceSession(
+                    cookie = session.cookie,
+                    visitorData = session.visitorData,
+                    dataSyncId = session.dataSyncId,
+                    authUser = session.authUser,
+                    useLoginForBrowse = session.hasAccount
+                )
+            }
             val cipher = YouTubeCipherService(http)
             val extractor = InnerTubeExtractor(
                 configParser = YtConfigParserImpl(http, tube, cipherService = cipher),

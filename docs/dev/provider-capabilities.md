@@ -333,7 +333,7 @@ row describes the branch, not a shippable service. The reason each ❌ is off is
 | Quality selection | ❌ (fixed on the extractor's `HIGH`) |
 | Progress reporting (resume) | ❌ |
 | Scrobbling | ❌ |
-| Sign-in | Anonymous — no account, no secret |
+| Sign-in | YouTube's own page in an in-app web view; *Use without account* starts the anonymous session |
 
 What is on, and what it means:
 
@@ -347,4 +347,8 @@ What is on, and what it means:
   notification, audio focus, queue, history and resume point behave as they do for every other
   service. A SABR-only extraction is refused as `TrackUnavailable` rather than offered and failed.
 - **The Library row keeps all five categories and mutes them.** `librarySections` is empty, so
-  `availableLibraryFilters` is empty, and the row does not reflow between services.
+  `availableLibraryFilters` is empty, and the row does not reflow between services. Sections arrive
+  with Slice C, after the account is connected.
+- **Sign-in is account-optional.** The web sign-in carries cookies; the anonymous session carries a
+  marker and is what makes search, playback and radio work with no Google account. Nothing in the
+  catalog requires the account yet — that is what Slice C turns on.

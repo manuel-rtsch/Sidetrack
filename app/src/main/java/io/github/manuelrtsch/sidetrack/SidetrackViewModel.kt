@@ -466,6 +466,8 @@ class SidetrackViewModel(
 
     fun signInAnonymous() = account.signInAnonymous()
 
+    fun signInWeb(cookie: String, values: Map<String, String>) = account.signInWeb(cookie, values)
+
     fun signIn(serverUrl: String, username: String, password: String) = account.signIn(serverUrl, username, password)
 
     fun signOut() = account.signOut()

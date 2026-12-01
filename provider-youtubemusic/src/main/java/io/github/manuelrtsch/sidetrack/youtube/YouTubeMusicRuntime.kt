@@ -26,7 +26,7 @@ val YouTubeMusicServiceId: ServiceId = ServiceId.YouTubeMusic
 class YouTubeMusicRuntime(
     context: Context,
     val auth: YouTubeMusicAuth = defaultYouTubeMusicAuth(context),
-    private val createApi: () -> MusicApi = { InnerTubeMusicApi.create() }
+    private val createApi: (YouTubeSession?) -> MusicApi = { InnerTubeMusicApi.create(it) }
 ) : Media3ServiceRuntime(
     context = context,
     service = YouTubeMusicServiceId,
@@ -42,7 +42,7 @@ class YouTubeMusicRuntime(
         if (!signedIn.value) return null
         musicApi?.let { return it }
         return synchronized(this) {
-            musicApi ?: runCatching { createApi() }.getOrNull()?.also { musicApi = it }
+            musicApi ?: runCatching { createApi(auth.session()) }.getOrNull()?.also { musicApi = it }
         }
     }
 
@@ -66,19 +66,37 @@ class YouTubeMusicRuntime(
 /**
  * YouTube Music as a registered service.
  *
- * Sign-in is [SignInKind.Anonymous], so the sign-in screen has nothing to ask for and the picker
- * shows one more row. Identity and label live here so the picker and the running session cannot
- * disagree about what was selected.
+ * Sign-in is [SignInKind.Web]: the service has no OAuth redirect to hand to a browser, so the
+ * screen shows YouTube's own sign-in page and keeps the cookies it leaves behind. The screen also
+ * offers the anonymous session, because search and playback answer without an account — the
+ * account is what the library sections will open (Slice C), not a toll gate.
+ *
+ * Identity and label live here so the picker and the running session cannot disagree about what
+ * was selected.
  */
 class YouTubeMusicProvider(private val session: YouTubeMusicRuntime) : MusicServiceProvider {
     override val id: ServiceId = YouTubeMusicServiceId
     override val displayName: String = DISPLAY_NAME
     override val capabilities: ServiceCapabilities = ServiceCapabilities.YouTubeMusic
-    override val signInKind: SignInKind = SignInKind.Anonymous
+    override val signInKind: SignInKind = SignInKind.Web(
+        startUrl = SIGN_IN_URL,
+        cookieUrl = COOKIE_URL,
+        pageValues = YouTubePageValues.expressions
+    )
 
     override fun createAuth(): ServiceAuth = session.auth
 
     companion object {
         const val DISPLAY_NAME = "YouTube Music"
+
+        /**
+         * Google's own sign-in page, told to come back to YouTube Music when it is done. Starting
+         * here saves the user a tap through the service's menu on a keypad, and a viewer that is
+         * already signed in redirects straight back.
+         */
+        const val SIGN_IN_URL = "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com"
+
+        /** The page whose cookies are the session; the signed-in one, whichever account is active. */
+        const val COOKIE_URL = "https://music.youtube.com"
     }
 }
