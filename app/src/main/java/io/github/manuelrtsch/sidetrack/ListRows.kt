@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -216,12 +217,13 @@ private fun ExplicitBadge(
     /** True when the chip sits in the cover's lower-left corner, where the cover clips it. */
     onCover: Boolean = false
 ) {
+    val explicitLabel = stringResource(R.string.list_explicit)
     Box(
         modifier
             .size(size)
             .clip(rowBadgeShape(size, onCover = onCover))
             .background(SidekitTheme.colors.surfaceA1.copy(alpha = 0.82f))
-            .clearAndSetSemantics { contentDescription = "Explicit" },
+            .clearAndSetSemantics { contentDescription = explicitLabel },
         contentAlignment = Alignment.Center
     ) {
         SidekitText("E", style = style, color = SidekitTheme.colors.light)

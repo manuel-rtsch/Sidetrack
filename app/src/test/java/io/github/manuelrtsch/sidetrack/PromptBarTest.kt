@@ -23,10 +23,11 @@ class PromptBarTest {
 
     private val resources = ApplicationProvider.getApplicationContext<Context>().resources
 
-    private fun offering(label: String = "Restore queue") = restoreAction(
+    private fun offering(label: UiText = UiText.of(R.string.prompt_restore_queue)) = restoreAction(
         key = "restoreQueue",
         label = label,
-        description = "Restore the queue this tap replaced",
+        description = UiText.of(R.string.prompt_restore_queue_description),
+        resources = resources,
         onClick = {}
     )
 
@@ -43,7 +44,7 @@ class PromptBarTest {
 
     @Test
     fun `the restore bar leads with the restore and closes with a square`() {
-        val actions = restoreBar(offering()) {}
+        val actions = restoreBar(offering(), resources) {}
 
         assertEquals(listOf("restoreQueue", PROMPT_CLOSE_KEY), actions.map { it.key })
         assertEquals(SidekitIcon.Close, actions.last().icon)
@@ -54,7 +55,8 @@ class PromptBarTest {
     @Test
     fun `a confirmation is red, asks a question, and its square cancels`() {
         val actions = confirmBar(
-            confirm = confirmAction("clearCache", "Clear cache?", "Clear cache? This cannot be undone") {},
+            confirm = confirmAction("clearCache", UiText.of(R.string.prompt_clear_cache), UiText.of(R.string.prompt_clear_cache_description), resources) {},
+            resources = resources,
             onCancel = {}
         )
 

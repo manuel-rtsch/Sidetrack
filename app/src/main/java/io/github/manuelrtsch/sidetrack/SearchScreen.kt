@@ -158,7 +158,12 @@ fun SearchScreen(
         null
     }
     val undo = clearedHistory?.let { previous ->
-        restoreAction("restoreSearchHistory", "Restore search history", "Restore your search history") {
+        restoreAction(
+            "restoreSearchHistory",
+            UiText.of(R.string.action_restore_search_history),
+            UiText.of(R.string.action_restore_search_history_description),
+            LocalContext.current.resources
+        ) {
             undoWindow.cancel()
             clearedHistory = null
             onRestoreHistory(previous)
@@ -178,10 +183,10 @@ fun SearchScreen(
     val clearQuery = if (typed.isNotEmpty() && !notice) {
         SideAction(
             key = "clearQuery",
-            label = "Clear query",
+            label = UiText.of(R.string.action_clear_query).asString(),
             icon = SidekitIcon.Backspace,
             tone = ActionTone.Destructive,
-            contentDescription = "Clear the search field",
+            contentDescription = UiText.of(R.string.action_clear_search_field).asString(),
             onClick = {
                 field.setTextAndPlaceCursorAtEnd("")
                 onClear()
@@ -194,7 +199,7 @@ fun SearchScreen(
     val actions = when {
         keyboardVisible -> emptyList()
 
-        undo != null -> restoreBar(undo, dismissUndo)
+        undo != null -> restoreBar(undo, LocalContext.current.resources, dismissUndo)
 
         else -> sidetrackActions(
             chrome,
@@ -223,7 +228,7 @@ fun SearchScreen(
         title = null,
         actions = actions,
         // Destructive sorts last, so the clear sits after Now playing rather than beside it.
-        options = if (keyboardVisible) emptyList() else sidetrackOptions(clearQuery, onNowPlaying = onNowPlaying),
+        options = if (keyboardVisible) emptyList() else sidetrackOptions(resources, clearQuery, onNowPlaying = onNowPlaying),
         header = {
             Box(
                 Modifier.fillMaxWidth().height(SidekitTheme.spacing.headerHeight)
@@ -446,11 +451,12 @@ fun SearchResultsScreen(
     val failed = hasQuery && !search.searchPending && search.searchError != null && results.isEmpty
     val baseActions = remember(failed, onRetry) {
         listOf(sidetrackBack("Back", onBack).first()) +
-            if (failed) listOf(retryAction(onRetry)) else emptyList()
+            if (failed) listOf(retryAction(onRetry, resources)) else emptyList()
     }
     val actions = rowActionBarActions(
         rows.bar,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = LocalContext.current.resources)
+        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        resources = resources
     )
     val filterFocus = remember { SearchScope.entries.associateWith { FocusRequester() } }
     val moreFocus = rememberLoadMoreFocus()
@@ -469,7 +475,7 @@ fun SearchResultsScreen(
             .dismissRowActionsOnVerticalKey(rows.bar)
             .consumeCategoryHoldRepeats(holdGate),
         actions = actions,
-        options = sidetrackOptions(searchInOption(onScopes), onNowPlaying = onNowPlaying)
+        options = sidetrackOptions(resources, searchInOption(onScopes), onNowPlaying = onNowPlaying)
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
@@ -670,7 +676,7 @@ fun SearchScopesScreen(
     SidekitScaffold(
         title = "Search in",
         actions = actions,
-        options = sidetrackOptions(onNowPlaying = onNowPlaying)
+        options = sidetrackOptions(resources, onNowPlaying = onNowPlaying)
     ) { padding ->
         val listState = rememberLazyListState()
         SidekitList(padding, state = listState) {

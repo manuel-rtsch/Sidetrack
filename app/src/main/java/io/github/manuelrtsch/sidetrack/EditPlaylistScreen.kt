@@ -138,7 +138,12 @@ fun EditPlaylistScreen(
         }
     }
     val undoDelete = if (pendingDelete) {
-        restoreAction("restorePlaylist", "Restore playlist", "Keep ${collection.title} and cancel the deletion") {
+        restoreAction(
+            "restorePlaylist",
+            UiText.of(R.string.action_restore_playlist),
+            UiText.of(R.string.action_restore_playlist_description, collection.title),
+            LocalContext.current.resources
+        ) {
             deleteWindow.cancel()
             pendingDelete = false
         }
@@ -177,14 +182,15 @@ fun EditPlaylistScreen(
         }
     )
     val actions = when {
-        undoDelete != null -> restoreBar(undoDelete, dismissDelete)
+        undoDelete != null -> restoreBar(undoDelete, LocalContext.current.resources, dismissDelete)
 
         removing != null -> confirmBar(
             confirmAction(
                 key = "removeEntry",
-                label = "Remove",
-                description = "Remove ${removing?.item?.title} from this playlist",
+                label = UiText.of(R.string.action_remove),
+                description = UiText.of(R.string.action_remove_from_playlist, removing?.item?.title.orEmpty()),
                 icon = SidekitIcon.DeleteForever,
+                resources = LocalContext.current.resources,
                 onClick = {
                     val target = removing ?: return@confirmAction
                     removing = null
@@ -197,6 +203,7 @@ fun EditPlaylistScreen(
                     }
                 }
             ),
+            resources = LocalContext.current.resources,
             onCancel = cancelRemove
         )
 
@@ -208,7 +215,8 @@ fun EditPlaylistScreen(
         emptyList()
     } else {
         sidetrackOptions(
-            deletePlaylistOption(collection.title) {
+            LocalContext.current.resources,
+            deletePlaylistOption(collection.title, LocalContext.current.resources) {
                 pendingDelete = true
                 deleteWindow.start()
             }

@@ -117,6 +117,7 @@ fun SidetrackHomeScreen(
     // entered: Library leads, and it is the one destination with no keypad key of its own (Sidekit
     // gives Home, Search and Now Playing one, and nothing else). The queue keeps its established
     // glyph in the tile beside Now Playing, where the landing page shows state rather than places.
+    val resources = LocalContext.current.resources
     val baseActions = remember {
         listOf(
             SideAction("library", "Library", SidekitIcon.Album, motion = ActionMotion.Forward, onClick = onLibrary),
@@ -125,13 +126,14 @@ fun SidetrackHomeScreen(
     }
     val bar = rowActionBarActions(
         rowActions,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = LocalContext.current.resources)
+        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        resources = resources
     )
     SidekitScaffold(
         title = "Sidetrack",
         modifier = Modifier.dismissRowActionsOnVerticalKey(rowActions),
         actions = bar,
-        options = sidetrackOptions(settingsOption(onSettings))
+        options = sidetrackOptions(resources, settingsOption(resources, onSettings))
     ) { padding ->
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)

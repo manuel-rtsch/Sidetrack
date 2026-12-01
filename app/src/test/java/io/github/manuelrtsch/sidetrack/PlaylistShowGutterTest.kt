@@ -1,7 +1,9 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import org.junit.Assert.assertEquals
@@ -19,6 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(shadows = [RecordingHapticShadow::class])
 class PlaylistShowGutterTest : GutterTestBase() {
+
     private val playlist = MockSpotifyDataSource.playlists.first()
     private val show = MockSpotifyDataSource.shows.first()
 
@@ -51,7 +54,7 @@ class PlaylistShowGutterTest : GutterTestBase() {
                     "Add ${playlist.name} to queue",
                     "Save ${playlist.name} to your library"
                 ),
-                barState().selection?.actions?.map { it.contentDescription }
+                barState().selection?.actions?.map { it.contentDescription.resolve(resources) }
             )
         }
     }
@@ -68,13 +71,13 @@ class PlaylistShowGutterTest : GutterTestBase() {
                     "Add latest episode of ${show.name} to queue",
                     "Save ${show.name} to your library"
                 ),
-                barState().selection?.actions?.map { it.contentDescription }
+                barState().selection?.actions?.map { it.contentDescription.resolve(resources) }
             )
             // A show queues its latest episode, and still says `Queue` like every other row: what
             // the entry appends is in the description, not in a second verb.
             assertEquals(
                 listOf("Queue", "Save"),
-                barState().selection?.actions?.map { it.label }
+                barState().selection?.actions?.map { it.label.resolve(resources) }
             )
         }
     }

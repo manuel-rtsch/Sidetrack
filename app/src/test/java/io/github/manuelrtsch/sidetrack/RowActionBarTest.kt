@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.ChromeState
@@ -39,13 +41,15 @@ import org.robolectric.annotation.GraphicsMode
 class RowActionBarTest {
     @get:Rule val compose = createComposeRule()
 
+    private val resources = ApplicationProvider.getApplicationContext<Context>().resources
+
     private val selection = RowActionSelection(
         key = "row",
         title = "Row",
         actions = listOf(
             RowAction(
                 key = "addToQueue",
-                label = "Queue",
+                label = UiText.of(R.string.action_queue),
                 icon = SidekitIcon.QueueMusic,
                 onClick = {}
             )
@@ -90,15 +94,15 @@ class RowActionBarTest {
         compose.runOnIdle {
             state.showRestore(
                 PendingRestore(
-                    label = "Restore Night Signals",
-                    description = "Restore Night Signals to Liked Songs",
+                    label = UiText.of(R.string.action_restore_noun, "Night Signals"),
+                    description = UiText.of(R.string.action_restore_title_to_library, "Night Signals"),
                     onClick = {}
                 )
             )
         }
         compose.waitForIdle()
 
-        compose.onNodeWithContentDescription("Restore Night Signals to Liked Songs").assertExists()
+        compose.onNodeWithContentDescription("Restore Night Signals to your library").assertExists()
         compose.onNodeWithText("Restore Night Signals").assertExists()
     }
 
@@ -116,7 +120,7 @@ class RowActionBarTest {
         )
 
         // The question lands on the shared close square, so Enter cancels.
-        assertEquals(PROMPT_CLOSE_KEY, rowActionBarActions(state, emptyList()).last().key)
+        assertEquals(PROMPT_CLOSE_KEY, rowActionBarActions(state, emptyList(), resources).last().key)
 
         state.close()
         // The row is gone once the answer is yes: the neighbour is what the cursor can reach.
@@ -128,8 +132,8 @@ class RowActionBarTest {
         val state = RowActionBarState()
         state.showRestore(
             PendingRestore(
-                label = "Restore track",
-                description = "Restore Night Signals to history",
+                label = UiText.of(R.string.action_restore_track),
+                description = UiText.of(R.string.action_restore_title_to_history, "Night Signals"),
                 onClick = {},
                 returnKey = "night",
                 neighbourKey = "aurora"
@@ -218,7 +222,7 @@ class RowActionBarTest {
             )
         )
 
-        val bar = rowActionBarActions(state, emptyList())
+        val bar = rowActionBarActions(state, emptyList(), resources)
         // Two destinations plus the close square; neither destination may become an icon.
         assertTrue(bar.dropLast(1).all { !it.square && it.label != null })
         assertEquals(listOf("Save to", "Queue"), bar.dropLast(1).map { it.label })
@@ -228,8 +232,8 @@ class RowActionBarTest {
     fun saveToIsTheTracksOneMembershipEntry() {
         val saveTo = saveToRowAction("Night Signals") {}
 
-        assertEquals("Save to", saveTo.label)
-        assertEquals("Save Night Signals to Liked Songs or a playlist", saveTo.contentDescription)
+        assertEquals("Save to", saveTo.label.resolve(resources))
+        assertEquals("Save Night Signals to Liked Songs or a playlist", saveTo.contentDescription.resolve(resources))
     }
 
     @Test
@@ -239,11 +243,11 @@ class RowActionBarTest {
         val followed = followRowAction("A", followed = true) {}
         val unfollowed = followRowAction("A", followed = false) {}
 
-        assertEquals(listOf("Unsave", "Save"), listOf(saved.label, unsaved.label))
+        assertEquals(listOf("Unsave", "Save"), listOf(saved.label.resolve(resources), unsaved.label.resolve(resources)))
         // Unsave removes the item from the library, so it is the removal, not the on-state.
         assertEquals(ActionTone.Destructive, saved.tone)
         assertEquals(ActionTone.Primary, unsaved.tone)
-        assertEquals(listOf("Unfollow", "Follow"), listOf(followed.label, unfollowed.label))
+        assertEquals(listOf("Unfollow", "Follow"), listOf(followed.label.resolve(resources), unfollowed.label.resolve(resources)))
         assertEquals(ActionTone.Secondary, followed.tone)
         assertEquals(ActionTone.Primary, unfollowed.tone)
     }
@@ -323,7 +327,8 @@ private fun Host(onState: (RowActionBarState) -> Unit) {
         title = "Test",
         actions = rowActionBarActions(
             state,
-            listOf(SideAction("normal", "Normal", onClick = {}))
+            listOf(SideAction("normal", "Normal", onClick = {})),
+            androidx.compose.ui.platform.LocalContext.current.resources
         ),
         options = listOf(SideAction("option", "Option", onClick = {}))
     ) { padding ->
@@ -334,8 +339,8 @@ private fun Host(onState: (RowActionBarState) -> Unit) {
 /** The row bar's red question, with the label every removal uses. */
 private fun removeQuestion(title: String) = RowAction(
     key = "confirmRemove",
-    label = "Remove",
-    contentDescription = "Remove $title from this playlist",
+    label = UiText.of(R.string.action_remove),
+    contentDescription = UiText.of(R.string.action_remove_from_playlist, title),
     icon = SidekitIcon.DeleteForever,
     tone = ActionTone.Destructive
 ) {}

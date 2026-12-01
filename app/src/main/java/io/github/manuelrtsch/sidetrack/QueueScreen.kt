@@ -266,8 +266,8 @@ fun QueueScreen(
             val id = entryKeys.take(removed)
             rowActions.showRestore(
                 PendingRestore(
-                    label = "Restore track",
-                    description = "Restore ${item.title} to the queue",
+                    label = UiText.of(R.string.action_restore_track),
+                    description = UiText.of(R.string.action_restore_title_to_queue, item.title),
                     returnKey = key,
                     neighbourKey = neighbour,
                     onClick = {
@@ -285,8 +285,8 @@ fun QueueScreen(
         val cleared = onClearUpcoming()
         rowActions.showRestore(
             PendingRestore(
-                label = "Restore upcoming",
-                description = "Restore the upcoming tracks",
+                label = UiText.of(R.string.action_restore_upcoming),
+                description = UiText.of(R.string.action_restore_upcoming_tracks),
                 onClick = {
                     // The rows come back without keys yet, so the effect above picks the first one
                     // up once they are composed.
@@ -335,12 +335,13 @@ fun QueueScreen(
     }
     // The bar keeps the screen's own controls, Back and the Shuffle toggle; everything that leads
     // elsewhere, including the destructive action, lives in Options, so no button sits in two places.
+    val resources = LocalContext.current.resources
     val shuffleAction = if (playback.upcoming.size > 1 && !reorderMode) {
         toggleAction(
             key = "shuffle",
             icon = SidekitIcon.Shuffle,
-            offLabel = "Shuffle off",
-            onLabel = "Shuffle on",
+            offLabel = resources.getString(R.string.action_shuffle_off),
+            onLabel = resources.getString(R.string.action_shuffle_on),
             on = playback.shuffle,
             onClick = onShuffle
         )
@@ -363,26 +364,26 @@ fun QueueScreen(
     // edit back, so the queue only says what came off and how it returns.
     val actions = if (reorderMode) {
         listOf(
-            SideAction.cancel("cancelReorder", "Cancel", onClick = cancelReorder),
+            SideAction.cancel("cancelReorder", resources.getString(R.string.action_cancel), onClick = cancelReorder),
             SideAction(
                 "doneReorder",
-                "Done",
-                contentDescription = "Finish reordering",
+                resources.getString(R.string.action_done),
+                contentDescription = resources.getString(R.string.action_finish_reordering),
                 onClick = finishReorder
             )
         )
     } else {
-        rowActionBarActions(rowActions, normal)
+        rowActionBarActions(rowActions, normal, resources)
     }
     // Reordering is a list mode, not a row menu: Options holds the destinations and the clear action,
     // while the toggle it would otherwise hold sits in the bar itself.
     val clearOption = if (hasUpcoming && !reorderMode) {
         SideAction(
             key = "clearUpcoming",
-            label = "Clear",
+            label = resources.getString(R.string.action_clear),
             icon = SidekitIcon.DeleteForever,
             tone = ActionTone.Destructive,
-            contentDescription = "Clear upcoming",
+            contentDescription = resources.getString(R.string.action_clear_upcoming),
             onClick = clearUpcoming
         )
     } else {
@@ -392,12 +393,13 @@ fun QueueScreen(
         emptyList()
     } else {
         sidetrackOptions(
-            sleepTimerOption(sleepTimerActive, onSleepTimer),
+            resources,
+            sleepTimerOption(sleepTimerActive, resources, onSleepTimer),
             clearOption
         )
     }
     SidekitScaffold(
-        title = "Queue",
+        title = resources.getString(R.string.action_queue),
         // While reordering, Up/Down nudge the drop slot and Confirm drops. Left/Right are swallowed
         // so focus cannot wander off the lifted row and leave it stranded; Back cancels through the
         // BackHandler below.
@@ -444,8 +446,8 @@ fun QueueScreen(
         if (!hasCurrent && !hasUpcoming) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 StatusScreen(
-                    "Nothing queued",
-                    hint = "Search to find something to play"
+                    resources.getString(R.string.queue_empty),
+                    hint = resources.getString(R.string.queue_empty_hint)
                 )
             }
             return@SidekitScaffold
@@ -504,7 +506,7 @@ fun QueueScreen(
                             .listFade(listState, 0)
                             .focusRequester(currentFocus)
                             .onFocusChanged { if (it.isFocused) gutters.focusedKey = null },
-                        secondary = "Now playing",
+                        secondary = resources.getString(R.string.option_now_playing),
                         audio = playback.audioFor(current),
                         onClick = onNowPlaying
                     )
@@ -532,7 +534,7 @@ fun QueueScreen(
                 if (playback.upcoming.size > visibleUpcoming.size) {
                     item(key = "queueMore") {
                         LoadMoreRow(
-                            "More upcoming",
+                            resources.getString(R.string.queue_more_upcoming),
                             loading = false,
                             onLoadMore = {
                                 moreFocus.onLoadMore(visibleUpcoming.size)

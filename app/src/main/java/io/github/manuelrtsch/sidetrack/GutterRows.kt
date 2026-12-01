@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
@@ -48,7 +49,7 @@ fun ArtistGutterRow(
         LibraryRow(
             artist.artRes,
             artist.name,
-            "Artist",
+            stringResource(R.string.category_artist),
             plainModifier,
             artUrl = artist.artUrl,
             audio = audio,
@@ -65,7 +66,7 @@ fun ArtistGutterRow(
             LibraryRow(
                 artist.artRes,
                 artist.name,
-                "Artist",
+                stringResource(R.string.category_artist),
                 gutterRowModifier(key, selected, focus, rowFocus, focusRequester, bodyModifier),
                 artUrl = artist.artUrl,
                 showArrow = !gutterVisible,
@@ -97,8 +98,8 @@ private fun RowActionBarState.membershipAction(
     if (saved) {
         showRestore(
             PendingRestore(
-                label = "Restore $noun",
-                description = "Restore $title to your library",
+                label = UiText.of(R.string.action_restore_noun, noun),
+                description = UiText.of(R.string.action_restore_title_to_library, title),
                 onClick = onSave,
                 returnKey = key
             )
@@ -326,8 +327,8 @@ fun HistoryRow(
                     if (undo != null) {
                         bar.showRestore(
                             PendingRestore(
-                                label = "Restore track",
-                                description = "Restore ${item.title} to history",
+                                label = UiText.of(R.string.action_restore_track),
+                                description = UiText.of(R.string.action_restore_title_to_history, item.title),
                                 onClick = undo,
                                 returnKey = key,
                                 neighbourKey = neighbourKey

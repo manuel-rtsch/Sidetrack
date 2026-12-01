@@ -96,13 +96,16 @@ fun ShowScreen(
             back,
             onUndoQueueReplace = onUndoQueueReplace,
             resources = LocalContext.current.resources
-        )
+        ),
+        resources = LocalContext.current.resources
     )
     val showNotes = remember(collection.description) { plainPodcastText(collection.description) }
     // Show notes already have their own terminal row below the header. Keeping a second text
     // entry in the options menu made this the only screen with three item options.
+    val resources = LocalContext.current.resources
     val options = sidetrackOptions(
-        collection.items.firstOrNull()?.let { addToQueueOption(onAddLatestToQueue) },
+        resources,
+        collection.items.firstOrNull()?.let { addToQueueOption(resources, onClick = onAddLatestToQueue) },
         onNowPlaying = onNowPlaying
     )
     SidekitScaffold(

@@ -80,9 +80,10 @@ fun SaveToScreen(
     // a second press removes, and the count updates from both writes.
     var added by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     val choices = playlists.choices
+    val resources = LocalContext.current.resources
     val loadFailed = playlists.error != null && choices.isEmpty()
     val baseActions = remember(loadFailed, onRetry) {
-        sidetrackBack("Back", onBack) + if (loadFailed) listOf(retryAction(onRetry)) else emptyList()
+        sidetrackBack("Back", onBack) + if (loadFailed) listOf(retryAction(onRetry, resources)) else emptyList()
     }
     val dismissUnlike = {
         unlikeWindow.cancel()
@@ -90,7 +91,12 @@ fun SaveToScreen(
     }
     PromptBack(live = pendingUnlike, onDismiss = dismissUnlike)
     val restore = if (pendingUnlike && track != null) {
-        restoreAction("restoreTrack", "Restore track", "Restore ${track.title} to Liked Songs") {
+        restoreAction(
+            "restoreTrack",
+            UiText.of(R.string.action_restore_track),
+            UiText.of(R.string.action_restore_track_liked, track.title),
+            LocalContext.current.resources
+        ) {
             unlikeWindow.cancel()
             pendingUnlike = false
             onLike()
@@ -99,7 +105,7 @@ fun SaveToScreen(
         null
     }
     val actions = if (restore != null) {
-        restoreBar(restore, dismissUnlike)
+        restoreBar(restore, LocalContext.current.resources, dismissUnlike)
     } else {
         sidetrackActions(
             chrome,

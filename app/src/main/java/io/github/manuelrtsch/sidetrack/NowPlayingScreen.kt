@@ -139,10 +139,11 @@ fun NowPlayingScreen(
         emptyList()
     } else {
         sidetrackOptions(
-            openQueueOption(onOpenQueue),
+            resources,
+            openQueueOption(resources, onOpenQueue),
             when (current) {
-                is Track -> songRadioOption(onRadio)
-                is Episode -> episodeNotesOption(onEpisodeNotes)
+                is Track -> songRadioOption(resources, onRadio)
+                is Episode -> episodeNotesOption(resources, onEpisodeNotes)
             }
         )
     }

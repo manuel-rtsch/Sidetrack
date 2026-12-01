@@ -14,8 +14,8 @@ settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
 - [x] Core display vocabulary: `LibraryFilter`, `SearchScope`, `RepeatMode`, `AudioQuality`,
   sleep-timer wording; move the text tests to `:app`. Playlist/collection subtitles move with the
   structured collection metadata chunk.
-- [ ] Shared chrome: action/row builders, prompt bars, status screens. Notices, `ServiceMessage`
-  and playback notices now carry `UiText`.
+- [x] Shared chrome: notices, `ServiceMessage`, playback notices, action/row builders, prompt
+  bars, status screens.
 - [ ] Settings and navigation: picker, sign-in, onboarding, Settings and its sub-pages, About,
   licences, changelog, artwork, keypad, appearance, audio quality, sleep timer.
 - [ ] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,

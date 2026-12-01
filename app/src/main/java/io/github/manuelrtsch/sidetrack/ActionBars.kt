@@ -11,8 +11,15 @@ import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
  * inverse leads and a close square accepts the change, because the replaced queue is nowhere on
  * screen to name itself.
  */
-fun queueReplacedActions(onDismiss: () -> Unit, onUndo: () -> Unit): List<SideAction> = restoreBar(
-    restore = restoreAction("restoreQueue", "Restore queue", "Restore the queue this tap replaced", onUndo),
+fun queueReplacedActions(onDismiss: () -> Unit, onUndo: () -> Unit, resources: Resources): List<SideAction> = restoreBar(
+    restore = restoreAction(
+        "restoreQueue",
+        UiText.of(R.string.prompt_restore_queue),
+        UiText.of(R.string.prompt_restore_queue_description),
+        resources,
+        onUndo
+    ),
+    resources = resources,
     onDismiss = onDismiss
 )
 
@@ -34,7 +41,7 @@ fun sidetrackActions(
     chrome.notice != null ->
         noticeBar(chrome.notice, onDismissNotice, actions, chrome.noticeKind, resources)
 
-    chrome.queueReplaced -> queueReplacedActions(onDismissNotice, onUndoQueueReplace)
+    chrome.queueReplaced -> queueReplacedActions(onDismissNotice, onUndoQueueReplace, resources)
 
     showNowPlayingNotice && chrome.nowPlayingNotice != null ->
         nowPlayingNoticeActions(chrome.nowPlayingNotice, onOpenNowPlaying, onDismissNowPlaying)
@@ -45,9 +52,9 @@ fun sidetrackActions(
 fun sidetrackBack(label: String, onBack: () -> Unit) = listOf(SideAction.back("back", label, onBack))
 
 /** The second action on a failed page: the screen keeps its Back, and the retry sits beside it. */
-fun retryAction(onRetry: () -> Unit) = SideAction(
+fun retryAction(onRetry: () -> Unit, resources: android.content.res.Resources) = SideAction(
     key = "retry",
-    label = "Try again",
+    label = UiText.of(R.string.action_try_again).resolve(resources),
     icon = SidekitIcon.Undo,
     tone = ActionTone.Primary,
     onClick = onRetry
@@ -91,11 +98,12 @@ fun sidetrackBar(
  * Whether Now playing belongs at all is [keepsNowPlayingOption]'s question, not each screen's.
  */
 fun sidetrackOptions(
+    resources: android.content.res.Resources,
     vararg entries: SideAction?,
     onNowPlaying: (() -> Unit)? = null
 ): List<SideAction> = buildList {
     entries.forEach { entry -> if (entry != null) add(entry) }
-    if (onNowPlaying != null) add(nowPlayingOption(onNowPlaying))
+    if (onNowPlaying != null) add(nowPlayingOption(resources, onNowPlaying))
     // Destructive last whatever order the caller gave: the bar must never open on that button.
     sortBy { if (it.tone == ActionTone.Destructive) 1 else 0 }
 }
@@ -104,7 +112,7 @@ fun sidetrackOptions(
  * A destination on this screen: wide, labelled and in the theme accent. Tone marks what an option
  * does to the world (nothing here), never how far it travels.
  */
-fun nowPlayingOption(onClick: () -> Unit) = SideAction("nowPlaying", "Now playing", SidekitIcon.MusicNote2, onClick = onClick)
+fun nowPlayingOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("nowPlaying", UiText.of(R.string.option_now_playing).resolve(resources), SidekitIcon.MusicNote2, onClick = onClick)
 
 /**
  * Whether a screen's Options bar keeps the Now playing destination.
@@ -118,12 +126,12 @@ fun nowPlayingOption(onClick: () -> Unit) = SideAction("nowPlaying", "Now playin
  */
 internal fun keepsNowPlayingOption(oneTapAway: Boolean = false): Boolean = !oneTapAway
 
-fun settingsOption(onClick: () -> Unit) = SideAction("settings", "Settings", SidekitIcon.Settings, onClick = onClick)
+fun settingsOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("settings", UiText.of(R.string.option_settings).resolve(resources), SidekitIcon.Settings, onClick = onClick)
 
-fun aboutOption(onClick: () -> Unit) = SideAction("about", "About Sidetrack", SidekitIcon.BrandAwareness, onClick = onClick)
+fun aboutOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("about", UiText.of(R.string.option_about).resolve(resources), SidekitIcon.BrandAwareness, onClick = onClick)
 
 /** Creating a playlist writes something new, so it is stated (and coloured) like the other actions. */
-fun newPlaylistOption(onClick: () -> Unit) = SideAction("createPlaylist", "New playlist", SidekitIcon.PlaylistAdd, tone = ActionTone.Primary, onClick = onClick)
+fun newPlaylistOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("createPlaylist", UiText.of(R.string.option_new_playlist).resolve(resources), SidekitIcon.PlaylistAdd, tone = ActionTone.Primary, onClick = onClick)
 
 /**
  * The playlists page's create entry, or null where the service cannot write and on every other
@@ -131,27 +139,27 @@ fun newPlaylistOption(onClick: () -> Unit) = SideAction("createPlaylist", "New p
  * playlist transport yet, so the entry is *absent* rather than dead or a gap in the bar — while on
  * Albums it would create a playlist nowhere in sight.
  */
-internal fun playlistCreateOption(canCreate: Boolean, filter: LibraryFilter, onClick: () -> Unit): SideAction? = if (canCreate && filter == LibraryFilter.Playlists) newPlaylistOption(onClick) else null
+internal fun playlistCreateOption(canCreate: Boolean, filter: LibraryFilter, resources: android.content.res.Resources, onClick: () -> Unit): SideAction? = if (canCreate && filter == LibraryFilter.Playlists) newPlaylistOption(resources, onClick) else null
 
 /**
  * Queue what this page holds: the whole page, or the one episode a show holds. The entry reads
  * `Queue` on every page, and the notice says what landed: "Added 12 tracks to queue", "Added
  * episode to queue". A second verb for the show case only asked the reader to learn it.
  */
-fun addToQueueOption(onClick: () -> Unit) = SideAction("addToQueue", "Queue", SidekitIcon.QueueMusic, tone = ActionTone.Primary, onClick = onClick)
+fun addToQueueOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("addToQueue", UiText.of(R.string.action_queue).resolve(resources), SidekitIcon.QueueMusic, tone = ActionTone.Primary, onClick = onClick)
 
-fun artistRadioOption(onClick: () -> Unit) = SideAction("artistRadio", "Artist radio", SidekitIcon.Explore, tone = ActionTone.Primary, onClick = onClick)
+fun artistRadioOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("artistRadio", UiText.of(R.string.action_artist_radio).resolve(resources), SidekitIcon.Explore, tone = ActionTone.Primary, onClick = onClick)
 
 /**
  * The playlist editor's one entry. It needs no square: the editor publishes nothing else, so the
  * bar holds this label and Sidekit's close square. Delete stays in the destructive red and sorts
  * last, as every delete in the app does.
  */
-fun deletePlaylistOption(title: String, onClick: () -> Unit) = SideAction(
+fun deletePlaylistOption(title: String, resources: android.content.res.Resources, onClick: () -> Unit) = SideAction(
     key = "deletePlaylist",
-    label = "Delete playlist",
+    label = UiText.of(R.string.option_delete_playlist).resolve(resources),
     icon = SidekitIcon.DeleteForever,
-    contentDescription = "Delete $title",
+    contentDescription = UiText.of(R.string.option_delete_title, title).resolve(resources),
     onClick = onClick,
     tone = ActionTone.Destructive
 )
@@ -161,19 +169,19 @@ fun deletePlaylistOption(title: String, onClick: () -> Unit) = SideAction(
  * same destination every content screen labels "Queue", but here it opens the queue instead of
  * appending to it, so it says which verb it is.
  */
-fun openQueueOption(onClick: () -> Unit) = SideAction("queue", "Open queue", SidekitIcon.QueueMusic, onClick = onClick)
+fun openQueueOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("queue", UiText.of(R.string.option_open_queue).resolve(resources), SidekitIcon.QueueMusic, onClick = onClick)
 
-fun songRadioOption(onClick: () -> Unit) = SideAction("songRadio", "Song radio", SidekitIcon.Explore, onClick = onClick)
+fun songRadioOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("songRadio", UiText.of(R.string.option_song_radio).resolve(resources), SidekitIcon.Explore, onClick = onClick)
 
-fun episodeNotesOption(onClick: () -> Unit) = SideAction("notes", "Episode notes", SidekitIcon.Docs, onClick = onClick)
+fun episodeNotesOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("notes", UiText.of(R.string.option_episode_notes).resolve(resources), SidekitIcon.Docs, onClick = onClick)
 
 /**
  * The sleep timer is a destination with a state, so it keeps its label where there is room: the armed
  * state is written into the words as well as the colour.
  */
-fun sleepTimerOption(active: Boolean, onClick: () -> Unit) = SideAction(
+fun sleepTimerOption(active: Boolean, resources: android.content.res.Resources, onClick: () -> Unit) = SideAction(
     key = "sleepTimer",
-    label = if (active) "Sleep timer on" else "Sleep timer",
+    label = UiText.of(if (active) R.string.option_sleep_timer_on else R.string.sleep_timer).resolve(resources),
     icon = SidekitIcon.Bedtime,
     tone = if (active) ActionTone.Secondary else ActionTone.Primary,
     onClick = onClick

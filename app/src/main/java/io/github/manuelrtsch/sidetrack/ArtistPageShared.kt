@@ -45,7 +45,8 @@ internal fun artistPageChrome(
             back,
             onUndoQueueReplace = onUndoQueueReplace,
             resources = LocalContext.current.resources
-        )
+        ),
+        resources = LocalContext.current.resources
     )
     return rows to actions
 }

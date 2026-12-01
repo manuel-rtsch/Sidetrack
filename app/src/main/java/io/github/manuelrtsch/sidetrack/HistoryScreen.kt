@@ -29,17 +29,19 @@ fun HistoryScreen(
     onDismissNowPlaying: () -> Unit,
     onUndoQueueReplace: () -> Unit = {}
 ) {
+    val resources = LocalContext.current.resources
     val baseActions = remember { listOf(sidetrackBack("Home", onBack).first()) }
     val rowActions = rememberRowActionBarState()
     val actions = rowActionBarActions(
         rowActions,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = LocalContext.current.resources)
+        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        resources = resources
     )
     SidekitScaffold(
         title = "History",
         modifier = Modifier.dismissRowActionsOnVerticalKey(rowActions),
         actions = actions,
-        options = sidetrackOptions(onNowPlaying = onNowPlaying)
+        options = sidetrackOptions(resources, onNowPlaying = onNowPlaying)
     ) { padding ->
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)

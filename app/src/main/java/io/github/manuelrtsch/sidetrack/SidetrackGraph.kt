@@ -61,7 +61,7 @@ internal fun MissingCollectionScreen(
     val retry = onRetry.takeIf { !loading }
     SidekitScaffold(
         title = title,
-        actions = sidetrackBack("Back", onBack) + listOfNotNull(retry?.let(::retryAction))
+        actions = sidetrackBack("Back", onBack) + listOfNotNull(retry?.let { retryAction(it, LocalContext.current.resources) })
     ) { padding ->
         androidx.compose.foundation.layout.Box(
             androidx.compose.ui.Modifier.fillMaxSize().padding(padding),

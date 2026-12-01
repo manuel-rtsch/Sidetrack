@@ -72,12 +72,13 @@ fun SidetrackArtworkScreen(
     val knownNoArtwork = remoteUrl == null && painter == null
     // A new address is a new question, so the outcome starts over with it.
     val load = remember(remoteUrl, artRes) { ArtworkLoadState() }
+    val resources = LocalContext.current.resources
     val unavailable = knownNoArtwork || load.failed
     val actions = remember(load.failed, onBack) {
         buildList {
             addAll(sidetrackBack("Back", onBack))
             // A missing cover is a settled fact, not a failed fetch: only a fetch can be retried.
-            if (load.failed) add(retryAction { load.retry() })
+            if (load.failed) add(retryAction({ load.retry() }, resources))
         }
     }
 

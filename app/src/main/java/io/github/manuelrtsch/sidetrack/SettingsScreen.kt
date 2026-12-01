@@ -59,7 +59,12 @@ fun SettingsScreen(
     val baseActions = remember(back) { listOf(back, SideAction.forward("about", "About", onClick = onAbout)) }
     val normal = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
     val undo = if (historyCleared) {
-        restoreAction("restoreHistory", "Restore history", "Restore your play history") {
+        restoreAction(
+            "restoreHistory",
+            UiText.of(R.string.action_restore_history),
+            UiText.of(R.string.action_restore_history_description),
+            LocalContext.current.resources
+        ) {
             undoWindow.cancel()
             historyCleared = false
             onUndoClearHistory()
@@ -77,22 +82,34 @@ fun SettingsScreen(
     PromptBack(live = confirmation != null, onDismiss = { confirmation = null })
     val actions = when {
         confirmation == SettingsConfirmation.ClearCache -> confirmBar(
-            confirm = confirmAction("confirmClearCache", "Clear cache?", "Clear the cache? Nothing can be brought back") {
+            confirm = confirmAction(
+                "confirmClearCache",
+                UiText.of(R.string.prompt_clear_cache),
+                UiText.of(R.string.prompt_clear_cache_description),
+                LocalContext.current.resources
+            ) {
                 confirmation = null
                 onClearCache()
             },
+            resources = LocalContext.current.resources,
             onCancel = { confirmation = null }
         )
 
         confirmation == SettingsConfirmation.SignOut -> confirmBar(
-            confirm = confirmAction("confirmSignOut", "Sign out?", "Sign out of your account") {
+            confirm = confirmAction(
+                "confirmSignOut",
+                UiText.of(R.string.prompt_sign_out),
+                UiText.of(R.string.prompt_sign_out_description),
+                LocalContext.current.resources
+            ) {
                 confirmation = null
                 onSignOut()
             },
+            resources = LocalContext.current.resources,
             onCancel = { confirmation = null }
         )
 
-        undo != null -> restoreBar(undo, dismissUndo)
+        undo != null -> restoreBar(undo, LocalContext.current.resources, dismissUndo)
 
         else -> normal
     }

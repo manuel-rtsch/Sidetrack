@@ -76,19 +76,21 @@ fun LibraryScreen(
     // Artist and album rows own a gutter of their own: follow/radio and save/queue are list
     // verbs here, not destinations. Track rows keep their contextual bar, so the states never mix.
     val libraryGutters = rememberRowGutterState()
+    val resources = LocalContext.current.resources
     val retryable = library.libraryItems.isEmpty() && library.libraryError != null
     val baseActions = remember(retryable, onRetry) {
         buildList {
             add(sidetrackBack("Home", onBack).first())
             // Try again is the second button on a failed page; Search keeps its usual place after
             // it, so the bar reads Back, retry, then the screen's normal action.
-            if (retryable) add(retryAction(onRetry))
+            if (retryable) add(retryAction(onRetry, resources))
             add(SideAction("search", "Search", SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch))
         }
     }
     val actions = rowActionBarActions(
         rows.bar,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = LocalContext.current.resources)
+        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        resources = resources
     )
     // The gate outlives any one row: after a hold switches category, the list may rebuild and move
     // focus before the physical key comes up. The screen root uses the same gate to swallow the
@@ -101,9 +103,10 @@ fun LibraryScreen(
             .consumeCategoryHoldRepeats(holdGate),
         actions = actions,
         options = sidetrackOptions(
+            resources,
             // Creating a playlist is a per-service capability, and it only belongs on the
             // playlists category where the result would appear.
-            playlistCreateOption(canCreatePlaylist, library.filter, onCreatePlaylist),
+            playlistCreateOption(canCreatePlaylist, library.filter, resources, onCreatePlaylist),
             onNowPlaying = onNowPlaying
         )
     ) { padding ->

@@ -38,9 +38,6 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
  * accept in one bar and cancel in the next: it always means "take this bar away". The Back key does
  * the same thing and stays on the page. The cursor lands on the square in all three, so Enter is
  * always the press that changes nothing.
- *
- * Labels stay English on purpose: every string in this app is, and taking Sidekit's localised
- * default would make one button change language under a screen that is not translated.
  */
 
 /**
@@ -52,37 +49,38 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 const val PROMPT_CLOSE_KEY = "promptClose"
 
 /** The leading slot of a restore: the bar's one action, with the glyph of the edit's way back. */
-fun restoreAction(key: String, label: String, description: String, onClick: () -> Unit): SideAction = SideAction(
+fun restoreAction(key: String, label: UiText, description: UiText, resources: android.content.res.Resources, onClick: () -> Unit): SideAction = SideAction(
     key = key,
-    label = label,
+    label = label.resolve(resources),
     icon = SidekitIcon.Undo,
     tone = ActionTone.Primary,
     motion = ActionMotion.Up,
-    contentDescription = description,
+    contentDescription = description.resolve(resources),
     onClick = onClick
 )
 
 /** The offer bar: the named inverse takes the leading slot, a close square accepts the change. */
-fun restoreBar(restore: SideAction, onDismiss: () -> Unit): List<SideAction> = listOf(restore, closeSquare("Dismiss", onDismiss))
+fun restoreBar(restore: SideAction, resources: android.content.res.Resources, onDismiss: () -> Unit): List<SideAction> = listOf(restore, closeSquare(resources.getString(R.string.action_dismiss), onDismiss))
 
 /** The leading slot of a confirmation: red, because the edit cannot be taken back afterwards. */
 fun confirmAction(
     key: String,
-    label: String,
-    description: String,
+    label: UiText,
+    description: UiText,
+    resources: android.content.res.Resources,
     icon: SidekitIcon? = null,
     onClick: () -> Unit
 ): SideAction = SideAction(
     key = key,
-    label = label,
+    label = label.resolve(resources),
     icon = icon,
-    contentDescription = description,
+    contentDescription = description.resolve(resources),
     tone = ActionTone.Destructive,
     onClick = onClick
 )
 
 /** The confirmation bar: the destructive action takes the leading slot, the close square cancels. */
-fun confirmBar(confirm: SideAction, onCancel: () -> Unit): List<SideAction> = listOf(confirm, closeSquare("Cancel", onCancel))
+fun confirmBar(confirm: SideAction, resources: android.content.res.Resources, onCancel: () -> Unit): List<SideAction> = listOf(confirm, closeSquare(resources.getString(R.string.action_cancel), onCancel))
 
 /** The notice bar: the message is read and dismissed, and the close square only shortens the wait. */
 fun noticeBar(
@@ -96,7 +94,7 @@ fun noticeBar(
 } else {
     listOf(
         SideAction.notice(key = "notice", message = notice.resolve(resources), kind = kind, onClick = onDismiss),
-        closeSquare("Dismiss the notice", onDismiss)
+        closeSquare(resources.getString(R.string.action_dismiss_notice), onDismiss)
     )
 }
 

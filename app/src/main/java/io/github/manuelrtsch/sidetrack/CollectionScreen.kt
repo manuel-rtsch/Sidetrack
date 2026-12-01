@@ -93,7 +93,8 @@ fun CollectionScreen(
             back,
             onUndoQueueReplace = onUndoQueueReplace,
             resources = LocalContext.current.resources
-        )
+        ),
+        resources = LocalContext.current.resources
     )
     // The header keeps the three primary actions: play, artwork and save-or-edit. The artist lives
     // in the metadata line below it, so collections keep the same triage layout without a third
@@ -103,8 +104,10 @@ fun CollectionScreen(
     // as an object it owns, and everything else about it — the name, the rows, the deletion — now
     // belongs to the edit page. Options therefore keeps its two entries (Queue, Now playing), which
     // is what a bar of three labels beside the close square could not do.
+    val resources = LocalContext.current.resources
     val options = sidetrackOptions(
-        collection.items.firstOrNull()?.let { addToQueueOption(onClick = onAddToQueue) },
+        resources,
+        collection.items.firstOrNull()?.let { addToQueueOption(resources, onClick = onAddToQueue) },
         onNowPlaying = onNowPlaying.takeIf { keepsNowPlayingOption(oneTapAway = !showNowPlayingOption) }
     )
     val artist = if (collection.type == CollectionType.Album) {

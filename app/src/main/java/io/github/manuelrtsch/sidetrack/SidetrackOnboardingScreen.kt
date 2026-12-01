@@ -245,7 +245,8 @@ internal fun SidetrackOnboardingContent(
         },
         actions = actions,
         options = sidetrackOptions(
-            aboutOption(onAbout),
+            LocalContext.current.resources,
+            aboutOption(LocalContext.current.resources, onAbout),
             onSkip?.let {
                 SideAction("skipSetup", "Skip setup", tone = ActionTone.Muted, onClick = it)
             }

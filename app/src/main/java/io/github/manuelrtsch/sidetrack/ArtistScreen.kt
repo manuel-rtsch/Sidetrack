@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
@@ -69,7 +70,8 @@ fun ArtistScreen(
         modifier = Modifier.dismissRowActionsOnVerticalKey(rows.bar),
         actions = actions,
         options = sidetrackOptions(
-            if (canRadio) artistRadioOption(onRadio) else null,
+            LocalContext.current.resources,
+            if (canRadio) artistRadioOption(LocalContext.current.resources, onRadio) else null,
             onNowPlaying = onNowPlaying
         )
     ) { padding ->
