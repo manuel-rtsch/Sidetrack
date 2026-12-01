@@ -109,6 +109,7 @@ internal fun FormField(
                 Modifier.fillMaxWidth()
                     .then(if (fieldDescription != null) Modifier.semantics { contentDescription = fieldDescription } else Modifier),
                 placeholder = placeholder,
+                label = label,
                 focusOnKeypad = focusOnKeypad,
                 singleLine = true,
                 autoFocus = autoFocus,

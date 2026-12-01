@@ -253,6 +253,9 @@ fun SearchScreen(
                         },
                     textStyle = SidekitTheme.typography.title,
                     placeholder = "Search",
+                    // This screen already gives the keyboard the whole page and keeps the category
+                    // row; let it own that layout instead of stacking the keyboard focus bar on it.
+                    keyboardFocusBar = false,
                     focusRequester = searchFocus,
                     // Only while focused: after Up / Down the keypad navigates the page, so typing
                     // must not take focus back.
