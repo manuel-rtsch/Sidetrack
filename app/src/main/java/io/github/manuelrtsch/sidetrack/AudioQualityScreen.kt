@@ -42,7 +42,7 @@ fun AudioQualityScreen(
                 val selected = quality == account.audioQuality
                 item(key = quality.name) {
                     SidetrackItem(
-                        quality.label,
+                        quality.label.asString(),
                         Modifier.listFade(listState, index).then(
                             if (index == 0) Modifier.focusRequester(first) else Modifier
                         ),

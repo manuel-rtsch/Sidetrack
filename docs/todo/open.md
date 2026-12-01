@@ -11,8 +11,9 @@ sign-in failures, `UiCopyPolicyTest`. The conventions live in [`copy.md`](../dev
 settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
 
 - [x] Infrastructure: `UiText`, resource file, locale pin removed, policy tests, docs.
-- [ ] Core display vocabulary: `LibraryFilter`, `SearchScope`, `RepeatMode`, `AudioQuality`,
-  sleep-timer wording, playlist/collection subtitles; move the text tests to `:app`.
+- [x] Core display vocabulary: `LibraryFilter`, `SearchScope`, `RepeatMode`, `AudioQuality`,
+  sleep-timer wording; move the text tests to `:app`. Playlist/collection subtitles move with the
+  structured collection metadata chunk.
 - [ ] Shared chrome: notices, `ServiceMessage`, action/row builders, prompt bars, status screens.
 - [ ] Settings and navigation: picker, sign-in, onboarding, Settings and its sub-pages, About,
   licences, changelog, artwork, keypad, appearance, audio quality, sleep timer.

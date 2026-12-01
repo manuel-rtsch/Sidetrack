@@ -94,7 +94,7 @@ fun LibraryScreen(
     // repeats and the release so the category row cannot walk sideways through every category.
     val holdGate = remember { CategoryHoldGate() }
     SidekitScaffold(
-        title = library.filter.label,
+        title = library.filter.label.asString(),
         modifier = Modifier
             .dismissRowActionsOnVerticalKey(rows.bar)
             .consumeCategoryHoldRepeats(holdGate),
@@ -150,10 +150,10 @@ fun LibraryScreen(
                 ) {
                     LoadSurface(
                         loading = loading,
-                        loadingTitle = "Loading ${filter.label.lowercase()}…",
+                        loadingTitle = filter.loading.asString(),
                         error = library.libraryError,
-                        errorTitle = "Couldn't load ${filter.label.lowercase()}",
-                        emptyTitle = filter.empty,
+                        errorTitle = filter.loadFailed.asString(),
+                        emptyTitle = filter.empty.asString(),
                         emptyHint = "Search to find something to save"
                     )
                 }
@@ -229,7 +229,7 @@ fun LibraryScreen(
                 if (library.libraryHasMore) {
                     item(key = "more") {
                         LoadMoreRow(
-                            "More ${filter.label.lowercase()}",
+                            filter.more.asString(),
                             library.libraryMorePending,
                             onLoadMore = {
                                 moreFocus.onLoadMore(items.size)

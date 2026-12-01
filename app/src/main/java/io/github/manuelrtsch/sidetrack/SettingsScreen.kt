@@ -138,7 +138,7 @@ fun SettingsScreen(
                     SidetrackItem(
                         "Audio quality",
                         modifier,
-                        secondary = account.audioQuality.label,
+                        secondary = account.audioQuality.label.asString(),
                         secondaryToEnd = true,
                         showLinkArrow = true,
                         showLinkArrowWithSecondary = true,

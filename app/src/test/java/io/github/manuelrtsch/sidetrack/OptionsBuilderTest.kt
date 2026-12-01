@@ -1,5 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
@@ -9,6 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /**
  * The Options menu is assembled in one place (`ActionBars.kt`). These tests pin the two rules in
@@ -19,7 +23,10 @@ import org.junit.Test
  * (accent for every live option, as Sidekit's own apps paint their Options bars; green for a toggle
  * that is on; red for destroy).
  */
+@RunWith(AndroidJUnit4::class)
 class OptionsBuilderTest {
+
+    private val resources = ApplicationProvider.getApplicationContext<Context>().resources
 
     @Test
     fun nowPlayingIsLastAndAccented() {
@@ -175,8 +182,8 @@ class OptionsBuilderTest {
                 onClick = {}
             ),
             toggleAction("shuffle", SidekitIcon.Shuffle, "Shuffle off", "Shuffle on", on = false, onClick = {}),
-            sleepTimerButton(SleepTimerState.Off) {},
-            sleepTimerButton(SleepTimerState.Countdown(30, 1_800_000L, 23)) {}
+            sleepTimerButton(SleepTimerState.Off, resources) {},
+            sleepTimerButton(SleepTimerState.Countdown(30, 1_800_000L, 23), resources) {}
         )
         val options = sidetrackOptions(
             openQueueOption {},

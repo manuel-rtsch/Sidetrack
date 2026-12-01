@@ -6,4 +6,88 @@
     <string name="keypad_service_label">Sidetrack keypad</string>
     <string name="keypad_service_description">Turns the Sidephone keypad\'s top-left key into Back system-wide.</string>
     <string name="keypad_service_summary">Short press Back; hold to open the dialer.</string>
+
+    <!-- Kinds of thing. Shared by the library category row and the search scope list. -->
+    <string name="category_tracks">Tracks</string>
+    <string name="category_artists">Artists</string>
+    <string name="category_albums">Albums</string>
+    <string name="category_playlists">Playlists</string>
+    <string name="category_shows">Shows</string>
+    <string name="category_liked_songs">Liked songs</string>
+    <string name="category_followed_artists">Followed artists</string>
+    <!-- Appended to a disabled category button's spoken label: "Albums, not available". -->
+    <string name="filter_not_available">not available</string>
+    <string name="filter_off">off</string>
+
+    <!-- Library category pages. One sentence per category so a translator can inflect it. -->
+    <string name="library_liked_songs_empty">No liked songs</string>
+    <string name="library_playlists_empty">No saved playlists</string>
+    <string name="library_albums_empty">No saved albums</string>
+    <string name="library_artists_empty">No followed artists</string>
+    <string name="library_shows_empty">No saved shows</string>
+    <string name="library_liked_songs_loading">Loading liked songs…</string>
+    <string name="library_playlists_loading">Loading playlists…</string>
+    <string name="library_albums_loading">Loading albums…</string>
+    <string name="library_artists_loading">Loading artists…</string>
+    <string name="library_shows_loading">Loading shows…</string>
+    <string name="library_liked_songs_load_failed">Couldn\'t load liked songs</string>
+    <string name="library_playlists_load_failed">Couldn\'t load playlists</string>
+    <string name="library_albums_load_failed">Couldn\'t load albums</string>
+    <string name="library_artists_load_failed">Couldn\'t load artists</string>
+    <string name="library_shows_load_failed">Couldn\'t load shows</string>
+    <string name="library_liked_songs_more">More liked songs</string>
+
+    <!-- Search categories. -->
+    <string name="search_tracks_empty">No tracks for "%1$s"</string>
+    <string name="search_artists_empty">No artists for "%1$s"</string>
+    <string name="search_albums_empty">No albums for "%1$s"</string>
+    <string name="search_playlists_empty">No playlists for "%1$s"</string>
+    <string name="search_shows_empty">No shows for "%1$s"</string>
+    <string name="more_tracks">More tracks</string>
+    <string name="more_artists">More artists</string>
+    <string name="more_albums">More albums</string>
+    <string name="more_playlists">More playlists</string>
+    <string name="more_shows">More shows</string>
+    <string name="search_scope_nothing">Nothing</string>
+    <string name="search_scope_everything">Everything</string>
+    <string name="search_scope_all_but">All but %1$s</string>
+    <string name="list_separator">, </string>
+
+    <!-- Playback modes. -->
+    <string name="repeat_off">Repeat: off</string>
+    <string name="repeat_context">Repeat: context</string>
+    <string name="repeat_track">Repeat: track</string>
+
+    <!-- Audio quality. "Max" is the value Spotify calls VeryHigh. -->
+    <string name="audio_quality_normal">Normal</string>
+    <string name="audio_quality_high">High</string>
+    <string name="audio_quality_max">Max</string>
+
+    <!-- Sleep timer: the row on Now Playing, its accessibility sentence, the Home overline
+         and the notification suffix. Each surface has its own length budget. -->
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_row_end_of_track">Sleep timer · after this track</string>
+    <string name="sleep_timer_row_paused">Sleep timer · playback paused</string>
+    <string name="sleep_timer_status_off">Sleep timer, not set</string>
+    <string name="sleep_timer_status_end_of_track">Sleep timer, pauses after this track</string>
+    <string name="sleep_timer_status_finished">Sleep timer finished, playback paused</string>
+    <string name="sleep_timer_tile_end_of_track">END OF TRACK</string>
+    <string name="sleep_timer_tile_done">TIMER DONE</string>
+    <string name="sleep_timer_notification_end_of_track">pauses after this track</string>
+    <plurals name="sleep_timer_row_countdown">
+        <item quantity="one">Sleep timer · %1$d min left</item>
+        <item quantity="other">Sleep timer · %1$d min left</item>
+    </plurals>
+    <plurals name="sleep_timer_status_countdown">
+        <item quantity="one">Sleep timer, pauses in %1$d minute</item>
+        <item quantity="other">Sleep timer, pauses in %1$d minutes</item>
+    </plurals>
+    <plurals name="sleep_timer_tile_countdown">
+        <item quantity="one">%1$d MIN LEFT</item>
+        <item quantity="other">%1$d MIN LEFT</item>
+    </plurals>
+    <plurals name="sleep_timer_notification_countdown">
+        <item quantity="one">pauses in %1$d min</item>
+        <item quantity="other">pauses in %1$d min</item>
+    </plurals>
 </resources>

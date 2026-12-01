@@ -2,6 +2,9 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
 import io.github.manuelrtsch.sidetrack.playback.formatDuration
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Block-level tags become a paragraph break so the reading screen can lay the text out lazily. */
 private val podcastBlockTag = Regex("(?i)<(br|/p|/div|/li|/h[1-6])\\s*/?>")
@@ -85,4 +88,13 @@ fun episodeProgressLabel(progress: EpisodeProgress, compact: Boolean = false): S
     if (remaining == 0L) return "Played"
     val minutes = ((remaining + 59_999L) / 60_000L).coerceAtLeast(1L)
     return if (compact) "${minutes}m" else "${minutes}m left"
+}
+
+/** Service metadata dates are ISO calendar dates; show them the way Sidekit shows release dates. */
+fun formatPublishedDate(value: String): String {
+    val date = value.substringBefore('T').substringBefore(' ')
+    if (date.length != 10 || date[4] != '-' || date[7] != '-') return value
+    return runCatching {
+        LocalDate.parse(date).format(DateTimeFormatter.ofPattern("d MMM uuuu", Locale.getDefault()))
+    }.getOrDefault(value)
 }

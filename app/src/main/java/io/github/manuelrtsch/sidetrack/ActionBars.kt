@@ -1,10 +1,10 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.res.Resources
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
-import io.github.manuelrtsch.sidetrack.playback.statusDescription
 
 /**
  * The bar while a replaced queue can still be taken back. It is the offer's usual shape: the
@@ -183,10 +183,10 @@ fun sleepTimerOption(active: Boolean, onClick: () -> Unit) = SideAction(
  * use. The countdown itself is on the timer screen and on Home's overline; the player only has to say
  * that one is running.
  */
-fun sleepTimerButton(timer: SleepTimerState, onClick: () -> Unit) = SideAction.square(
+fun sleepTimerButton(timer: SleepTimerState, resources: Resources, onClick: () -> Unit) = SideAction.square(
     key = "sleepTimer",
     icon = SidekitIcon.Bedtime,
-    contentDescription = timer.statusDescription(),
+    contentDescription = timer.statusDescription().resolve(resources),
     onClick = onClick,
     tone = if (timer.active) ActionTone.Secondary else ActionTone.Primary
 )

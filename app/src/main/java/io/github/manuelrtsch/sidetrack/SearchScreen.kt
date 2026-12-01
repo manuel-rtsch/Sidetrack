@@ -29,6 +29,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -95,6 +96,7 @@ fun SearchScreen(
      */
     playback: PlaybackUiState = PlaybackUiState()
 ) {
+    val resources = LocalContext.current.resources
     val field = rememberTextFieldState(search.query)
     val typed = field.text.toString()
     val keypad = LocalKeypad.current
@@ -134,8 +136,8 @@ fun SearchScreen(
     PauseUndoWhileHidden(undoWindow, shown = !keyboardVisible, pending = clearedHistory != null)
     // One line, rebuilt only when the answer changes: typing into the field recomposes this whole
     // body on every character, and the categories it reads are not what the keystroke changed.
-    val scopeSummary = remember(supportedScopes, search.searchScopes) {
-        searchScopeSummary(supportedScopes, search.searchScopes)
+    val scopeSummary = remember(supportedScopes, search.searchScopes, resources) {
+        searchScopeSummary(supportedScopes, search.searchScopes, resources) { it.label.resolve(resources) }
     }
     // Clear belongs to the screen's own bar, and steps aside with it when a notice owns the bar.
     val notice = chrome.notice != null || chrome.nowPlayingNotice != null || chrome.queueReplaced
@@ -335,24 +337,6 @@ internal fun searchHint(typed: String, keyboardVisible: Boolean): String? = when
 internal fun includedSearchScopes(supported: Set<SearchScope>, chosen: Set<SearchScope>): List<SearchScope> = SearchScope.entries.filter { it in supported && it in chosen }
 
 /**
- * The line under "Search in", naming what the next search reads: every answerable category in is
- * "Everything", and a single omission is named rather than listed, because the right side holds one
- * line.
- */
-internal fun searchScopeSummary(supported: Set<SearchScope>, chosen: Set<SearchScope>): String {
-    val picked = includedSearchScopes(supported, chosen)
-    val leftOut = SearchScope.entries.filter { it in supported && it !in chosen }
-    return when {
-        supported.isEmpty() -> "Nothing"
-        picked.size == supported.size -> "Everything"
-        picked.isEmpty() -> "Nothing"
-        picked.size == 1 -> picked.single().label
-        leftOut.size == 1 -> "All but " + leftOut.single().label
-        else -> picked.joinToString(", ") { it.label }
-    }
-}
-
-/**
  * What the field says about a term that is not searchable yet, or null when it is. The rule lives on
  * the field because the drawn hint is not read with the text, and is absent behind the keyboard.
  * Only while violated: an empty field keeps the placeholder's plain "Search".
@@ -441,6 +425,7 @@ fun SearchResultsScreen(
     /** Warms a focused row's detail page; see [prefetchOnFocus]. */
     onPrefetch: (LibraryEntry) -> Unit = {}
 ) {
+    val resources = LocalContext.current.resources
     val results = search.searchResults
     val rows = rememberTrackRows(
         saved,
@@ -545,7 +530,7 @@ fun SearchResultsScreen(
                     filters = SearchScope.entries,
                     selected = scope,
                     icon = { it.icon },
-                    label = { it.label },
+                    label = { it.label.resolve(resources) },
                     onSelect = viewport.switchScope,
                     focusRequesters = filterFocus,
                     // A row action bar owns the focus while it is open: leaving the category
@@ -554,7 +539,9 @@ fun SearchResultsScreen(
                     // An unanswerable category stays for the row's shape but takes no click and no
                     // focus: it would only ever show an empty list.
                     enabled = { it in supportedScopes && it in search.searchScopes },
-                    disabledLabel = { if (it in supportedScopes) "off" else "not available" },
+                    disabledLabel = {
+                        resources.getString(if (it in supportedScopes) R.string.filter_off else R.string.filter_not_available)
+                    },
                     modifier = Modifier.listFade(listState, CATEGORY_ROW_LIST_INDEX)
                         .padding(bottom = SidekitTheme.spacing.pageGap)
                 )
@@ -562,7 +549,7 @@ fun SearchResultsScreen(
             if (items.isEmpty()) {
                 item(key = "empty") {
                     EmptyMessage(
-                        "No ${scope.label.lowercase()} for \"$query\"",
+                        scope.noResults(query).asString(),
                         Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX),
                         hint = "Try another spelling or keyword"
                     )
@@ -619,7 +606,7 @@ fun SearchResultsScreen(
                 if (hasMore) {
                     item(key = "more") {
                         LoadMoreRow(
-                            "More ${scope.label.lowercase()}",
+                            scope.more.asString(),
                             morePending,
                             onLoadMore = {
                                 moreFocus.onLoadMore(items.size)
@@ -676,6 +663,7 @@ fun SearchScopesScreen(
     onDismissNowPlaying: () -> Unit,
     onUndoQueueReplace: () -> Unit = {}
 ) {
+    val resources = LocalContext.current.resources
     val baseActions = remember { listOf(sidetrackBack("Search", onBack).first()) }
     val actions = sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace)
     SidekitScaffold(
@@ -699,7 +687,7 @@ fun SearchScopesScreen(
                     val locked = included &&
                         search.searchScopes.count { it in supportedScopes } == 1
                     SidetrackItem(
-                        scope.label,
+                        scope.label.asString(),
                         modifier = Modifier.listFade(listState, index + 1)
                             .semantics { if (locked || !available) disabled() },
                         secondary = when {

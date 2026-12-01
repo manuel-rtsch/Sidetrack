@@ -62,11 +62,11 @@ fun RowScope.RepeatTile(
         modifier = modifier.weight(weight),
         color = transportToggleTone(active).colour(colors),
         onClick = onClick,
-        onClickLabel = repeat.label
+        onClickLabel = repeat.label.asString()
     ) {
         Image(
             painter = painterResource(icon),
-            contentDescription = repeat.label,
+            contentDescription = repeat.label.asString(),
             modifier = Modifier.size(SidekitTheme.spacing.tileIconSize),
             colorFilter = ColorFilter.tint(colors.light)
         )

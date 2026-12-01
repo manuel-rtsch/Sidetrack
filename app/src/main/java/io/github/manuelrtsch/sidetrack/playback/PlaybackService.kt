@@ -12,9 +12,12 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.IBinder
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackActivity
 import io.github.manuelrtsch.sidetrack.SidetrackLinks
 import io.github.manuelrtsch.sidetrack.data.AppSessions
+import io.github.manuelrtsch.sidetrack.notificationSuffix
+import io.github.manuelrtsch.sidetrack.resolve
 
 /**
  * Keeps Sidetrack playing when SideKit is not in front. It mirrors [PlaybackController]'s media
@@ -148,7 +151,7 @@ class PlaybackService : Service() {
 
     private fun notification(playback: PlaybackController, playing: Boolean): Notification {
         val timer = playback.sleepTimer.value
-        val timerSuffix = timer.notificationSuffix()
+        val timerSuffix = timer.notificationSuffix()?.resolve(resources)
         val creator = playback.current?.creator.orEmpty()
         val contentText = buildString {
             append(creator)
@@ -165,9 +168,9 @@ class PlaybackService : Service() {
         }
         return Notification.Builder(this, playback.notificationChannelId)
             .setSmallIcon(SidekitIcon.MusicNote2.drawable)
-            .setContentTitle(playback.current?.title ?: "Sidetrack")
+            .setContentTitle(playback.current?.title ?: getString(R.string.app_name))
             .setContentText(contentText)
-            .setSubText(if (timerSuffix != null) "Sleep timer" else null)
+            .setSubText(if (timerSuffix != null) getString(R.string.sleep_timer) else null)
             .setLargeIcon(playback.notificationArt)
             .setContentIntent(openIntent())
             .setDeleteIntent(action(ACTION_STOP))

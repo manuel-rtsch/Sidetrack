@@ -51,7 +51,6 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.design.theme.contentColorFor
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
-import io.github.manuelrtsch.sidetrack.playback.tileText
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 import kotlin.math.PI
 import kotlin.math.sin
@@ -121,7 +120,7 @@ private fun NowPlayingOverline(
 ) {
     val colors = SidekitTheme.colors
     val timer by sleepTimer.collectAsStateWithLifecycle()
-    val timerLabel = timer.tileText()
+    val timerLabel = timer.tileText()?.asString()
     val countdown = timer as? SleepTimerState.Countdown
     // One overline slot, ranked: the sleep timer's outcome explains the pause, a frozen or live
     // timer replaces the playing label, and the icon beside the text carries playback state so the

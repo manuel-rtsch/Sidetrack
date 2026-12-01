@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -117,7 +118,8 @@ fun NowPlayingScreen(
     // its tint says on or off and its description says how long is left. On the screen it had to be
     // a line of small coloured text, which nobody reads and which fights the two times for width.
     val timer by sleepTimer.collectAsStateWithLifecycle()
-    val timerButton = remember(timer) { sleepTimerButton(timer, onSleepTimer) }
+    val resources = LocalContext.current.resources
+    val timerButton = remember(timer, resources) { sleepTimerButton(timer, resources, onSleepTimer) }
     val back = remember { sidetrackBack("Back", onBack).first() }
     val actions = sidetrackBar(
         chrome,
