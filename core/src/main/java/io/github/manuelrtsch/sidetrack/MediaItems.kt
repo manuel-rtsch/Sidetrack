@@ -229,6 +229,9 @@ const val LIBRARY_SECTION_SIZE = CATALOG_PAGE_SIZE
 const val RECENT_PREVIEW_SIZE = CATALOG_PAGE_SIZE
 const val ARTIST_PAGE_SIZE = CATALOG_PAGE_SIZE
 
+/** How many playlist entries a provider scans at a time when it must find one by position. */
+const val PLAYLIST_SCAN_PAGE_SIZE = 200
+
 /** One page of a catalog list. [total] is null when the endpoint doesn't report it. */
 data class Page<T>(
     val items: List<T> = emptyList(),

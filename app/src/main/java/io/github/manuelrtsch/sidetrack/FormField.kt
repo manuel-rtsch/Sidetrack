@@ -31,6 +31,7 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTextField
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.design.theme.drawFocusRing
+import io.github.manuelrtsch.sidetrack.ui.FOCUS_ANIM_MS
 
 /**
  * The list rows' focus feedback for a field card: a white ring and a slight lift while the field
@@ -43,7 +44,7 @@ private fun Modifier.fieldFocus(): Modifier {
     var focused by remember { mutableStateOf(false) }
     val ring by animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
-        animationSpec = tween(FOCUS_RING_MS),
+        animationSpec = tween(FOCUS_ANIM_MS),
         label = "fieldFocusRing"
     )
     return this
@@ -64,8 +65,6 @@ private fun Modifier.fieldFocus(): Modifier {
             if (ring > 0f) drawFocusRing(ring)
         }
 }
-
-private const val FOCUS_RING_MS = 120
 
 /**
  * A labelled one-line Sidekit field in an item card, the boxed form used across Sidekit's apps.

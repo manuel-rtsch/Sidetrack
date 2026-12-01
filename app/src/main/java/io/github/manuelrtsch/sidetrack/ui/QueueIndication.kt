@@ -45,7 +45,7 @@ object QueueIndication : IndicationNodeFactory {
 
                         is FocusInteraction.Focus -> {
                             focusJob?.cancel()
-                            focusJob = launch { focus.animateTo(1f, tween(FOCUS_MS)) { invalidateDraw() } }
+                            focusJob = launch { focus.animateTo(1f, tween(FOCUS_ANIM_MS)) { invalidateDraw() } }
                         }
 
                         is FocusInteraction.Unfocus -> {
@@ -67,6 +67,4 @@ object QueueIndication : IndicationNodeFactory {
             if (pressed) drawRect(Color.White.copy(alpha = 0.12f))
         }
     }
-
-    private const val FOCUS_MS = 120
 }

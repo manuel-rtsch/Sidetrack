@@ -214,7 +214,7 @@ internal fun RowGutterState.Settle() {
         }
         // Close the previous row's gutter as soon as the focus border moves.
         if (openKey != target) openKey = null
-        delay(GUTTER_DELAY_MS)
+        delay(ROW_FOCUS_DELAY_MS)
         openKey = target
     }
 }

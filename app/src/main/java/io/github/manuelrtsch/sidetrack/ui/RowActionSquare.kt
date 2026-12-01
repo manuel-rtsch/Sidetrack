@@ -22,9 +22,6 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.rememberMediaRowMetrics
 
-/** How long a row must hold the focus before its gutter appears. */
-const val GUTTER_DELAY_MS = 250L
-
 /** How long the gutter takes to open or close. */
 const val GUTTER_ANIM_MS = 160
 

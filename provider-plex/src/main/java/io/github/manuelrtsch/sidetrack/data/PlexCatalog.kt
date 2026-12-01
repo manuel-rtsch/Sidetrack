@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack.data
 
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
-import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibraryEntry
@@ -10,6 +9,7 @@ import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.MediaType
+import io.github.manuelrtsch.sidetrack.PLAYLIST_SCAN_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Page
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.SearchResults
@@ -204,13 +204,13 @@ internal suspend fun PlexApi.findPlaylistEntry(
     var start = 0
     var lastMatch: PlexItem? = null
     while (true) {
-        val page = playlistItems(playlistKey, start, CATALOG_PAGE_SIZE)
+        val page = playlistItems(playlistKey, start, PLAYLIST_SCAN_PAGE_SIZE)
         for ((offset, entry) in page.items.withIndex()) {
             if (entry.ratingKey != itemId) continue
             if (index == start + offset) return entry
             lastMatch = entry
         }
-        if (page.items.size < CATALOG_PAGE_SIZE) return lastMatch
+        if (page.items.size < PLAYLIST_SCAN_PAGE_SIZE) return lastMatch
         start += page.items.size
     }
 }

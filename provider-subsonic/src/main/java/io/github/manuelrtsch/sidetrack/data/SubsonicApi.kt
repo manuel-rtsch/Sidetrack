@@ -4,6 +4,7 @@ import android.util.Log
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.AudioQuality
+import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibraryEntry
@@ -419,6 +420,7 @@ class SubsonicCatalog(
     }.getOrNull()
 
     private companion object {
-        const val MAX_ARTIST_ALBUMS = 25
+        /** Albums walked for one top-tracks page, enough for two pages of one-track albums. */
+        const val MAX_ARTIST_ALBUMS = CATALOG_PAGE_SIZE * 2
     }
 }

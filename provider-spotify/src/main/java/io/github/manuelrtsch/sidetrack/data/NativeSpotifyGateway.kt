@@ -384,6 +384,6 @@ class NativeSpotifyGateway(
         const val CONNECT_BACKOFF_MS = 1_000L
 
         /** Ceiling for the backoff, so a long outage does not delay the recovery after it. */
-        const val CONNECT_BACKOFF_MAX_MS = 8_000L
+        const val CONNECT_BACKOFF_MAX_MS = CONNECT_BACKOFF_MS shl 3
     }
 }

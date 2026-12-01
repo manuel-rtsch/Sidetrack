@@ -2,12 +2,13 @@ package io.github.manuelrtsch.sidetrack.data
 
 import android.content.Context
 import io.github.manuelrtsch.sidetrack.MediaType as SidetrackMediaType
+import io.github.manuelrtsch.sidetrack.PLAYLIST_SCAN_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.auth.JellyfinCredentials
 import io.github.manuelrtsch.sidetrack.auth.jellyfinFailure
 import io.github.manuelrtsch.sidetrack.jellyfin.BuildConfig
 import java.util.UUID
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.HttpClientOptions
@@ -65,11 +66,10 @@ class SdkJellyfinApi(
     private val api = jellyfin.createApi(
         baseUrl = credentials.serverUrl,
         accessToken = credentials.accessToken,
-        // 30 s is long for a search on a self-hosted box; the SDK defaults are otherwise kept.
         httpClientOptions = HttpClientOptions(
-            requestTimeout = 30.seconds,
-            connectTimeout = 6.seconds,
-            socketTimeout = 30.seconds
+            requestTimeout = HTTP_TIMEOUT_MS.milliseconds,
+            connectTimeout = HTTP_TIMEOUT_MS.milliseconds,
+            socketTimeout = HTTP_TIMEOUT_MS.milliseconds
         )
     )
 
@@ -320,7 +320,7 @@ class SdkJellyfinApi(
     /** The id the server removes this entry by, or null when the item is no longer there. */
     private suspend fun playlistEntryId(playlistId: String, itemId: String, index: Int?): String? {
         val playlist = uuid(playlistId)
-        return resolvePlaylistEntry(itemId, index, PLAYLIST_ENTRY_PAGE) { start, limit ->
+        return resolvePlaylistEntry(itemId, index, PLAYLIST_SCAN_PAGE_SIZE) { start, limit ->
             api.playlistApi.getPlaylistItems(
                 playlistId = playlist,
                 userId = userId,
@@ -463,9 +463,6 @@ class SdkJellyfinApi(
 
     private companion object {
         const val CLIENT_NAME = "Sidetrack"
-
-        /** Entries per request when resolving a playlist entry id; the scan itself has no cap. */
-        const val PLAYLIST_ENTRY_PAGE = 200
     }
 }
 

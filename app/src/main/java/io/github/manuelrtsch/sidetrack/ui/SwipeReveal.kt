@@ -193,7 +193,7 @@ fun SidekitSwipeRow(
             focused == true -> {
                 // The queue's gutter waits for the focus to settle; a list that is being
                 // scrubbed with Up/Down must not flash a button on every row it passes.
-                delay(FOCUS_REVEAL_DELAY_MS)
+                delay(ROW_FOCUS_DELAY_MS)
                 if (!dragging) {
                     group.openKey = key
                     settle(openOffset)
@@ -342,9 +342,6 @@ fun SidekitSwipeRow(
 
 /** Fraction of the row width past which releasing deletes outright. */
 const val FULL_SWIPE_FRACTION = 0.6f
-
-/** How long a row must hold the focus before its action button appears. */
-private const val FOCUS_REVEAL_DELAY_MS = 250L
 
 private const val RESISTANCE = 0.3f
 private const val FLING_VELOCITY = 900f
