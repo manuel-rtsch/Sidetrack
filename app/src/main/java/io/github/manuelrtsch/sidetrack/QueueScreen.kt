@@ -241,7 +241,12 @@ fun QueueScreen(
             if (cursor == home.key) return@LaunchedEffect
             // A cursor that has arrived on another row is the user's: leave it where they put it.
             if (cursor != null) return@LaunchedEffect
-            rowActions.rows.request(home.key)
+            if (rowActions.rows.request(home.key)) {
+                // A row that kept the focus through the mode reports no change, so the request's
+                // success is what says the cursor is on it: publish it for the gutter to settle on.
+                gutters.rowFocused(home.key)
+                return@LaunchedEffect
+            }
             withFrameNanos { }
         }
     }

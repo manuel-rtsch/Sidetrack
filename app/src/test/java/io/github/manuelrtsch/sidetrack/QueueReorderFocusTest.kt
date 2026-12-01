@@ -127,6 +127,24 @@ class QueueReorderFocusTest {
     }
 
     @Test
+    fun placingTheRowOpensItsGutter() {
+        queue()
+        val title = startMovingTheFirstUpcomingRow()
+        compose.onNodeWithText(title).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+
+        // The click leaves the cursor on the row it was on; the row keeps the focus through the
+        // mode, so it reports no new focus event for the gutter to settle on.
+        compose.onNodeWithText("Done").performClick()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(600)
+        compose.waitForIdle()
+
+        compose.onNodeWithText(title).assertIsFocused()
+        compose.onNodeWithContentDescription("Actions for $title").assertExists()
+    }
+
+    @Test
     fun cancellingPutsTheRowBackAndTheCursorWithIt() {
         queue()
         val title = startMovingTheFirstUpcomingRow()
