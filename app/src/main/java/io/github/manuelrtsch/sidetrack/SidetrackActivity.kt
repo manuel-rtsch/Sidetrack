@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import hrln.interactive.sidekit.design.components.LocalListHeaderFade
 import hrln.interactive.sidekit.design.input.Keypad
 import hrln.interactive.sidekit.sdk.SidekitStores
 import hrln.interactive.sidekit.sdk.config.SidekitConfigClient
@@ -210,9 +211,11 @@ class SidetrackActivity : SidetrackKeypadActivity() {
         // One read for the whole graph: every list row follows the same density, and switching
         // the setting recomposes the graph rather than each list re-reading the preference.
         val compactRows = rememberCompactRows()
+        val headerFade = rememberHeaderFade()
         StartupTrace.once("graph dependencies ready")
         CompositionLocalProvider(
             LocalCompactRows provides compactRows,
+            LocalListHeaderFade provides headerFade,
             LocalPromptBack provides ::pushPromptBack
         ) {
             NavHost(navController = nav, startDestination = SIDE_PLAY_ROOT) {

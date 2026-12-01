@@ -46,6 +46,18 @@ internal class SidetrackLocalSettings(context: Context) {
     fun observeCompactRows(onChange: () -> Unit): () -> Unit = observe(KEY_COMPACT_ROWS, onChange)
 
     /**
+     * Fades the top of a scrolled list into the header. On by default: the shade keeps a list from
+     * meeting the title at a hard edge.
+     */
+    var headerFade: Boolean
+        get() = prefs.getBoolean(KEY_HEADER_FADE, true)
+        set(value) {
+            prefs.edit { putBoolean(KEY_HEADER_FADE, value) }
+        }
+
+    fun observeHeaderFade(onChange: () -> Unit): () -> Unit = observe(KEY_HEADER_FADE, onChange)
+
+    /**
      * Recent search terms, newest first. Stored as one string because SharedPreferences' string
      * set has no order, and a search history is only useful in the order it was searched.
      */
@@ -112,6 +124,7 @@ internal class SidetrackLocalSettings(context: Context) {
         // screen, so an install that already turned it on still finds its choice.
         private const val KEY_NOW_PLAYING_BACKDROP = "artwork_backdrop"
         private const val KEY_COMPACT_ROWS = "compact_rows"
+        private const val KEY_HEADER_FADE = "header_fade"
         private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
         private const val KEY_ONBOARDING_STEP = "onboarding_step"
         private const val KEY_SEARCH_HISTORY = "search_history"

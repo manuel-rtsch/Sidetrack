@@ -278,6 +278,7 @@
 
     <string name="appearance_compact_layout">Compact layout</string>
     <string name="appearance_compact_rows">Compact rows</string>
+    <string name="appearance_header_fade">Header fade</string>
     <string name="appearance_backdrop">Backdrop</string>
     <string name="sleep_timer_end_of_track">End of track</string>
     <plurals name="sleep_timer_minutes">

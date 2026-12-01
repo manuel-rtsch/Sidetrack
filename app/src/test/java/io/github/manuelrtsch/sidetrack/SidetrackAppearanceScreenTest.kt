@@ -47,6 +47,7 @@ class SidetrackAppearanceScreenTest {
 
         compose.onNodeWithText("Compact layout").assertExists()
         compose.onNodeWithText("Compact rows").assertExists()
+        compose.onNodeWithText("Header fade").assertExists()
         compose.onNodeWithText("Backdrop").assertExists()
         compose.onNodeWithText("Match your Sidephone case").assertExists()
     }
@@ -64,12 +65,30 @@ class SidetrackAppearanceScreenTest {
         show(hostBacked = true)
 
         compose.onNodeWithText("Compact rows").assertExists()
+        compose.onNodeWithText("Header fade").assertExists()
         compose.onNodeWithText("Backdrop").assertExists()
 
         compose.onNodeWithText("Compact rows").performClick()
         compose.waitForIdle()
 
         assertTrue(settings.compactRows)
+    }
+
+    @Test
+    fun `the header fade row toggles its setting`() {
+        show(hostBacked = true)
+
+        assertTrue(settings.headerFade)
+
+        compose.onNodeWithText("Header fade").performClick()
+        compose.waitForIdle()
+
+        assertFalse(settings.headerFade)
+
+        compose.onNodeWithText("Header fade").performClick()
+        compose.waitForIdle()
+
+        assertTrue(settings.headerFade)
     }
 
     @Test

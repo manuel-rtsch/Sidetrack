@@ -2,7 +2,11 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
@@ -17,7 +21,8 @@ import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
  * With no compatible Sidekit host installed it is the whole screen: the case colour, the compact
  * layout and Sidetrack's own rows. With a host installed Sidekit owns the theme — it reads
  * `sidekit_settings` and a host-backed theme store ignores writes — so those rows disappear and
- * what remains is what no host can hold: the media-row density and the Now Playing backdrop.
+ * what remains is what no host can hold: the media-row density, the header fade and the Now
+ * Playing backdrop.
  *
  * The two variants are one screen on purpose. They differ only in which rows exist, and the shell
  * they share (the scaffold, the back action, the list and its focus) is the part a second screen
@@ -34,6 +39,7 @@ fun SidetrackAppearanceScreen(
     val context = LocalContext.current.applicationContext
     val resources = context.resources
     val compactRows = rememberCompactRows()
+    val headerFade = rememberHeaderFade()
     val backdrop = rememberNowPlayingBackdropSetting()
     val list = rememberLazyListState()
     // The store is Sidetrack's local copy either way; only a standalone install edits it, and only
@@ -74,6 +80,15 @@ fun SidetrackAppearanceScreen(
             }
             item {
                 SidetrackItem(
+                    resources.getString(R.string.appearance_header_fade),
+                    secondary = resources.getString(if (headerFade) R.string.toggle_on else R.string.toggle_off),
+                    secondaryToEnd = true,
+                    toggleable = headerFade,
+                    onClick = { SidetrackLocalSettings(context).headerFade = !headerFade }
+                )
+            }
+            item {
+                SidetrackItem(
                     // Short on purpose: the Sidephone's row has room for a label and its On/Off,
                     // and "Now Playing backdrop" pushed the value off the edge.
                     resources.getString(R.string.appearance_backdrop),
@@ -88,4 +103,17 @@ fun SidetrackAppearanceScreen(
             }
         }
     }
+}
+
+/** Reads the saved header-fade choice and observes later changes. */
+@Composable
+internal fun rememberHeaderFade(): Boolean {
+    val context = LocalContext.current.applicationContext
+    val settings = remember(context) { SidetrackLocalSettings(context) }
+    var enabled by remember(settings) { mutableStateOf(settings.headerFade) }
+    DisposableEffect(settings) {
+        val stop = settings.observeHeaderFade { enabled = settings.headerFade }
+        onDispose(stop)
+    }
+    return enabled
 }
