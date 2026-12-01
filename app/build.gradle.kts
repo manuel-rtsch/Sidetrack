@@ -102,13 +102,11 @@ android {
         }
     }
 
-    // Sidetrack ships English only: every string it draws is a Kotlin literal (see
-    // docs/todo/decisions.md, "Copy is English literals"). Sidekit does carry translations of its
-    // own defaults, so without this filter a German device would render Sidekit's copy in German
-    // under English Sidetrack copy. Pinning the packaged locales keeps the one language honest.
-    androidResources {
-        localeFilters += "en"
-    }
+    // Copy lives in res/values/strings.xml (see docs/dev/copy.md). English is the default
+    // locale; adding values-<lang>/strings.xml is the only step needed to translate a screen.
+    // The locale pin that used to keep Sidekit's own translations out is gone on purpose: once a
+    // locale exists here, Sidekit's defaults should follow the same language, and while only
+    // English exists the system falls back to the default resources.
 
     signingConfigs {
         if (releaseKeystorePropertiesFile.isFile) {

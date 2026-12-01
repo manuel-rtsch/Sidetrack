@@ -23,7 +23,7 @@ changing it.
 
 Providers point at `:core` and never the reverse. `:core` names a service only through `ServiceId`.
 [`architecture.md`](architecture.md) has the contracts and the rules for moving code across those
-boundaries.
+boundaries. [`copy.md`](copy.md) says where user-facing copy lives and how it is resolved.
 
 ## Build
 

@@ -23,16 +23,21 @@ decision here is overturned, the commit that overturns it updates this page.
 - **One shared factory per entry** in `ActionBars.kt` / `RowActionBar.kt`, so label, glyph, shape
   and tone cannot drift. Rules and glyph vocabulary: [`menus.md`](../dev/menus.md).
 
-## Copy is English literals
+## Copy lives in resources
 
-- Every string is a Kotlin literal. `strings.xml` holds only `app_name`, `keypad_service_label`,
-  `keypad_service_description`, `keypad_service_summary` — what the manifest and the keypad
-  service config ask for by name.
-- `androidResources.localeFilters` is pinned to `en`, so Sidekit's own translations cannot appear
-  under English Sidetrack copy. No translation pipeline exists.
+- Every user-facing sentence is in `app/src/main/res/values/strings.xml`. English is the default
+  locale; a translation is a `values-<language>/strings.xml` with the same keys. Conventions and
+  the content-vs-copy split are in [`copy.md`](../dev/copy.md).
+- `androidResources.localeFilters` is gone. The old pin kept Sidekit's own translations from
+  appearing under English Sidetrack copy; once a locale exists here both should speak it, and
+  while only English exists the system falls back to the default resources.
 - A label names the kind, never the item; names travel in `contentDescription`/`onClickLabel`,
   where they cost no width.
-- `UiCopyPolicyTest` guards the four names, the locale pin and the interpolation allow-lists.
+- One English sentence has one resource. `UiCopyPolicyTest` guards the naming rule, the
+  one-sentence-one-key rule, the brand-name opt-outs and the manifest's four names.
+- Not taken: keep English Kotlin literals and add a translation layer on top. Core carried display
+  text in enums and pure functions, providers carried sign-in sentences, and neither could resolve
+  a resource without leaking the UI into `:core` or duplicating every sentence.
 
 ## Audio settings are applied by rebuilding the player
 
