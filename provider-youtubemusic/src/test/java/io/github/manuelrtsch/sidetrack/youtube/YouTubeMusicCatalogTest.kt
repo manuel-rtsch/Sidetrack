@@ -33,6 +33,9 @@ class YouTubeMusicCatalogTest {
     private val api = FakeMusicApi()
     private val catalog = YouTubeMusicCatalog { api }
 
+    /** The same fake, read as a session that carries an account: the library needs one. */
+    private val accountLibrary = YouTubeMusicCatalog(hasAccount = { true }, api = { api })
+
     private val row = YouTubeTrack(
         videoId = "dQw4w9WgXcQ",
         title = "ROYGBIV",
@@ -44,20 +47,63 @@ class YouTubeMusicCatalogTest {
         albumBrowseId = "MPREbroys"
     )
 
-    @Test fun `advertises the four search scopes and radio, and no library`() {
+    @Test fun `advertises the four search scopes, radio and the account's library`() {
         val caps = catalog.capabilities
 
         assertEquals(
             setOf(SearchScope.Tracks, SearchScope.Albums, SearchScope.Artists, SearchScope.Playlists),
             caps.searchScopes
         )
-        assertTrue(caps.librarySections.isEmpty())
-        // Nothing that needs an account or a page the walk cannot fill.
+        assertEquals(
+            setOf(LibrarySection.Liked, LibrarySection.Playlists, LibrarySection.Albums, LibrarySection.Artists),
+            caps.librarySections
+        )
+        // Nothing the walk cannot fill or the provider cannot write.
         assertFalse(caps.supportsPodcasts)
         assertFalse(caps.supportsFollowArtist)
         assertFalse(caps.supportsPlaylistEdit)
         assertFalse(caps.supportsProgressReporting)
         assertFalse(caps.supportsScrobbling)
+    }
+
+    @Test fun `the library reads its own section and walks that section's token chain`() = runTest {
+        val shelf = (1..CATALOG_PAGE_SIZE).map { YouTubeRow.Song(row.copy(videoId = "liked$it")) }
+        api.libraryPages += YouTubePage(shelf, continuation = "liked-2")
+        api.libraryPages += YouTubePage(listOf(YouTubeRow.Song(row.copy(videoId = "olson"))))
+
+        val first = accountLibrary.library(LibrarySection.Liked, offset = 0, limit = CATALOG_PAGE_SIZE)
+        val second = accountLibrary.library(LibrarySection.Liked, offset = CATALOG_PAGE_SIZE, limit = CATALOG_PAGE_SIZE)
+
+        assertEquals(CATALOG_PAGE_SIZE, first.items.size)
+        assertEquals(listOf("olson"), second.items.map { (it as Track).id })
+        assertEquals(
+            listOf(LibrarySection.Liked to null, LibrarySection.Liked to "liked-2"),
+            api.libraryCalls
+        )
+    }
+
+    @Test fun `every library section maps its rows onto the item the UI opens`() = runTest {
+        val album = YouTubeAlbum(browseId = "MPREb_library", title = "Geogaddi")
+        val artist = YouTubeArtist(browseId = "UC_library", name = "Boards of Canada")
+        val playlist = YouTubePlaylist(browseId = "VLPL_library", title = "Late night", owner = "Manuel")
+        api.libraryPages += YouTubePage(
+            listOf(YouTubeRow.AlbumRow(album), YouTubeRow.ArtistRow(artist), YouTubeRow.PlaylistRow(playlist))
+        )
+
+        val items = accountLibrary.library(LibrarySection.Albums, offset = 0, limit = 10).items
+
+        assertEquals(listOf("MPREb_library", "UC_library", "VLPL_library"), items.map { it.key.id })
+        assertEquals(ServiceId.YouTubeMusic, (items[0] as io.github.manuelrtsch.sidetrack.Album).service)
+        assertEquals("Late night", (items[2] as io.github.manuelrtsch.sidetrack.Playlist).name)
+    }
+
+    @Test fun `a session without an account never asks YouTube for a library`() = runTest {
+        val anonymous = YouTubeMusicCatalog(api = { api })
+
+        val page = anonymous.library(LibrarySection.Liked, offset = 0, limit = 10)
+
+        assertTrue(page.items.isEmpty())
+        assertTrue("an anonymous session has no library to ask for", api.libraryCalls.isEmpty())
     }
 
     @Test fun `maps a song row onto a track with the links the row carried`() = runTest {
@@ -434,6 +480,7 @@ internal class FakeMusicApi : MusicApi {
     val searchPages = mutableListOf<YouTubePage<YouTubeRow>>()
     val collectionPages = mutableListOf<YouTubeCollectionPage>()
     val radioPages = mutableListOf<YouTubePage<YouTubeTrack>>()
+    val libraryPages = mutableListOf<YouTubePage<YouTubeRow>>()
     var artistPage: YouTubeArtistPage? = null
     var stream: YouTubeStream? = null
     var failure: Exception? = null
@@ -442,6 +489,7 @@ internal class FakeMusicApi : MusicApi {
     val searchCalls = mutableListOf<Pair<SearchScope, String?>>()
     val collectionCalls = mutableListOf<Pair<String, String?>>()
     val radioCalls = mutableListOf<YouTubeStation>()
+    val libraryCalls = mutableListOf<Pair<LibrarySection, String?>>()
     var artistCalls: Int = 0
         private set
 
@@ -467,6 +515,12 @@ internal class FakeMusicApi : MusicApi {
         failure?.let { throw it }
         radioCalls += station
         return radioPages.removeFirstOrNull() ?: YouTubePage()
+    }
+
+    override suspend fun library(section: LibrarySection, continuation: String?): YouTubePage<YouTubeRow> {
+        failure?.let { throw it }
+        libraryCalls += section to continuation
+        return libraryPages.removeFirstOrNull() ?: YouTubePage()
     }
 
     override suspend fun resolve(videoId: String): YouTubeStream {

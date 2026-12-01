@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import android.util.Log
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.cipher.YouTubeCipherService
 import com.metrolist.innertubex.extraction.AudioQuality
@@ -8,6 +9,7 @@ import com.metrolist.innertubex.extraction.ExtractedStream
 import com.metrolist.innertubex.extraction.InnerTubeExtractor
 import com.metrolist.innertubex.extraction.YtConfigParserImpl
 import com.metrolist.innertubex.models.YouTubeClient
+import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.ktor.client.HttpClient
@@ -81,7 +83,46 @@ class InnerTubeMusicApi private constructor(
 
     override suspend fun collection(browseId: String, continuation: String?): YouTubeCollectionPage = MusicBrowseTree.collectionPage(json.parseToJsonElement(browse(browseId, continuation)))
 
-    override suspend fun artist(browseId: String): YouTubeArtistPage? = MusicBrowseTree.artistPage(json.parseToJsonElement(browse(browseId, null)), browseId)
+    override suspend fun library(section: LibrarySection, continuation: String?): YouTubePage<YouTubeRow> {
+        val browseId = MusicLibraryTree.browseIdOf(section) ?: return YouTubePage()
+        val body = try {
+            tube.browse(
+                client = YouTubeClient.WEB_REMIX,
+                browseId = browseId.takeIf { continuation == null },
+                continuation = continuation
+            ).bodyAsText()
+        } catch (transport: Throwable) {
+            Log.w(
+                TAG,
+                "library ${section.name.lowercase()} browse failed: " +
+                    "${transport::class.simpleName}: ${transport.message}"
+            )
+            throw transport
+        }
+        val page = MusicLibraryTree.page(json.parseToJsonElement(body), section)
+        // An empty section is a fact about the account; a section whose container was not found is a
+        // shape that moved. The two are told apart here, because a stale walk looks exactly like an
+        // empty library in the UI.
+        if (page.items.isEmpty()) {
+            Log.d(
+                TAG,
+                "library ${section.name.lowercase()} answered ${body.length} chars," +
+                    " shelf=${body.contains("musicShelf")} grid=${body.contains("grid")}"
+            )
+        }
+        return page
+    }
+
+    override suspend fun artist(browseId: String): YouTubeArtistPage? {
+        val body = browse(browseId, null)
+        val page = MusicBrowseTree.artistPage(json.parseToJsonElement(body), browseId)
+        if (page == null) {
+            // An artist page names the artist in its header; an answer without one is a shape that
+            // moved, which reads in the UI exactly like an artist that does not exist.
+            Log.w(TAG, "artist $browseId answered no artist header in ${body.length} chars")
+        }
+        return page
+    }
 
     override suspend fun radio(station: YouTubeStation, continuation: String?): YouTubePage<YouTubeTrack> {
         // A continuation carries the station already; only the first request has to name it.
@@ -124,6 +165,8 @@ class InnerTubeMusicApi private constructor(
     }
 
     companion object {
+        private const val TAG = "SidetrackYouTube"
+
         private val json = Json { ignoreUnknownKeys = true }
 
         /** The client InnerTubeX expects the host to own; one pool for browse, player and media. */

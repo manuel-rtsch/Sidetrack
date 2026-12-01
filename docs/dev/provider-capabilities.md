@@ -319,7 +319,7 @@ row describes the branch, not a shippable service. The reason each ❌ is off is
 
 | Capability | YouTube Music |
 | --- | :---: |
-| Library sections | ❌ none until an account exists |
+| Library sections | Liked, Playlists, Albums, Artists (an account; anonymous sessions see none) |
 | Search scopes | Tracks, Artists, Albums, Playlists |
 | Podcasts / shows | ❌ |
 | Song radio | ✅ the queue around a track, and the one an artist page names |

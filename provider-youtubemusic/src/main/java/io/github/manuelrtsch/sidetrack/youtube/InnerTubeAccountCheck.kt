@@ -1,11 +1,12 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import android.util.Log
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.models.YouTubeClient
-import com.metrolist.innertubex.models.response.AccountsListResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 
 /**
  * Proves a captured session against YouTube before it is stored.
@@ -39,35 +40,93 @@ class InnerTubeAccountCheck(
                 useLoginForBrowse = true
             )
             // A refused cookie surfaces as an HTTP failure here; "no account" is the honest answer.
-            val body = runCatching { tube.accountsList(YouTubeClient.WEB_REMIX).bodyAsText() }.getOrNull()
-            body?.let(YouTubeAccounts::parse)
+            val response = runCatching { tube.accountsList(CHANNEL_SWITCHER_CLIENT) }.getOrNull()
+                ?: return refuse("no answer", null)
+            val body = runCatching { response.bodyAsText() }.getOrNull()
+                ?: return refuse("HTTP ${response.status}, unreadable body", null)
+            YouTubeAccounts.parse(body) ?: refuse(
+                "HTTP ${response.status}, ${body.length} chars, cookies ${cookie.length}" +
+                    " sapisid=${cookie.contains("SAPISID=")}",
+                body
+            )
         } finally {
             runCatching { tube.close() }
             runCatching { http.close() }
         }
+    }
+
+    /**
+     * Why a session was refused, as far as it can be said without printing the cookies. An error
+     * answer's own words are the useful part — "UNAUTHENTICATED" and "INVALID_ARGUMENT" need
+     * different fixes — and they name no credential, so a short excerpt travels with the log.
+     */
+    private fun refuse(reason: String, answer: String?): YouTubeAccount? {
+        val excerpt = answer?.replace(WHITESPACE, " ")?.replace(EMAIL, "<email>")?.take(240)
+        Log.w(TAG, "accounts_list refused: $reason${excerpt?.let { " — $it" }.orEmpty()}")
+        return null
+    }
+
+    private companion object {
+        const val TAG = "SidetrackYouTube"
+
+        /**
+         * The client the channel switcher is called as. This endpoint is not scoped to YouTube
+         * Music: asked as `WEB_REMIX` it answers `200 OK` with `selectText: "OK"` and no accounts,
+         * which reads exactly like a refused cookie. The plain web client is what the browser uses
+         * to switch channels, and what the SAPISIDHASH origin is computed for.
+         */
+        val CHANNEL_SWITCHER_CLIENT = YouTubeClient.WEB
+
+        val WHITESPACE = Regex("""\s+""")
+
+        val EMAIL = Regex("""[\w.+-]+@[\w-]+\.[a-zA-Z.]+""")
     }
 }
 
 /**
  * The accounts an `accounts_list` answer carries, reduced to the one a session was signed in as.
  *
- * The selected channel is the one the page was showing, so it wins; a page with no selection (a
+ * The endpoint answers in two shapes depending on which renderer the response preloads: a popup
+ * menu of `accountItem`s and a channel switcher page of `accountItemRenderer`s. Both are walked by
+ * name rather than through a typed model, because the library's model is strict about every field a
+ * newer answer may have changed — and a strict decode that fails is indistinguishable from "no
+ * account", which is exactly the failure this check exists to avoid.
+ *
+ * The selected channel is the one the page was showing, so it wins; an answer with no selection (a
  * menu that only enumerated channels) falls back to the first. Both readings are YouTube's own
  * order, never a guess at the cookie.
  */
 internal object YouTubeAccounts {
-    private val json = Json { ignoreUnknownKeys = true }
+    private const val POPUP_ITEM = "accountItem"
+    private const val PAGE_ITEM = "accountItemRenderer"
+    private const val FALLBACK_ID = "youtube"
 
     fun parse(body: String): YouTubeAccount? {
-        val accounts = runCatching { json.decodeFromString<AccountsListResponse>(body).extractAccounts() }
-            .getOrDefault(emptyList())
+        val root = runCatching { Json.parseToJsonElement(body) }.getOrNull() ?: return null
+        val accounts = (MusicJson.objectsAt(root, POPUP_ITEM) + MusicJson.objectsAt(root, PAGE_ITEM))
+            .mapNotNull { it.toAccount() }
             // A menu item with no name of any kind is a renderer the walk could not read, not an
             // account: storing it would show "Account" as if that were the user's channel.
-            .filter { it.name.isNotBlank() || !it.channelHandle.isNullOrBlank() || !it.byline.isNullOrBlank() }
-        val account = accounts.firstOrNull { it.isSelected } ?: accounts.firstOrNull() ?: return null
-        return YouTubeAccount(
-            id = account.pageId?.takeIf { it.isNotBlank() } ?: account.dataSyncId?.takeIf { it.isNotBlank() } ?: "youtube",
-            name = account.displayName
+            .distinctBy { it.name }
+        val account = accounts.firstOrNull { it.selected } ?: accounts.firstOrNull() ?: return null
+        return YouTubeAccount(id = account.id, name = account.name)
+    }
+
+    private data class Parsed(val id: String, val name: String, val selected: Boolean)
+
+    private fun JsonObject.toAccount(): Parsed? {
+        val name = MusicJson.textOf(this["accountName"])
+            .ifEmpty { MusicJson.textOf(this["channelHandle"]) }
+            .ifEmpty { MusicJson.textOf(this["accountByline"]) }
+        if (name.isEmpty()) return null
+        val pageId = MusicJson.objectsAt(this, "pageIdToken")
+            .firstNotNullOfOrNull { it["pageId"].asText()?.takeIf(String::isNotBlank) }
+        val dataSyncId = MusicJson.objectsAt(this, "datasyncIdToken")
+            .firstNotNullOfOrNull { it["datasyncIdToken"].asText()?.takeIf(String::isNotBlank) }
+        return Parsed(
+            id = pageId ?: dataSyncId ?: FALLBACK_ID,
+            name = name,
+            selected = this["isSelected"].asText() == "true"
         )
     }
 }

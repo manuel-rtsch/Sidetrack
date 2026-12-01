@@ -259,16 +259,24 @@ data class ServiceCapabilities(
         )
 
         /**
-         * YouTube Music, the reads with no account behind them. The section list is empty because
-         * there is nothing to list: an empty page behind a live button is worse than a muted one.
-         * All four search scopes are on, each with the page its rows open — songs play, albums and
-         * playlists open their tracklists, artists open a discography — and radio is the queue the
-         * service builds around a track. Playback goes through the shared Media3 path. Every other
-         * flag needs either an account (library, playlist writes) or work the service has not
-         * answered for yet (SABR, normalization, scrobbling).
+         * YouTube Music, the reads an account opens. All four search scopes are on, each with the
+         * page its rows open — songs play, albums and playlists open their tracklists, artists open
+         * a discography — and radio is the queue the service builds around a track. The four library
+         * sections read the signed-in account's own lists; an anonymous session never reaches them,
+         * because the catalog answers an empty page rather than asking YouTube for a visitor's
+         * "library".
+         *
+         * Playback goes through the shared Media3 path. Every other flag needs work the service has
+         * not answered for yet: writes, save state and the artist's full song list (SABR,
+         * normalization and scrobbling are Slice D).
          */
         val YouTubeMusic = ServiceCapabilities(
-            librarySections = emptySet(),
+            librarySections = setOf(
+                LibrarySection.Liked,
+                LibrarySection.Playlists,
+                LibrarySection.Albums,
+                LibrarySection.Artists
+            ),
             searchScopes = setOf(SearchScope.Tracks, SearchScope.Albums, SearchScope.Artists, SearchScope.Playlists),
             supportsRadio = true
         )

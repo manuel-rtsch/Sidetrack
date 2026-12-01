@@ -46,7 +46,7 @@ class YouTubeMusicRuntime(
         }
     }
 
-    override val catalog: YouTubeMusicCatalog = YouTubeMusicCatalog(::api)
+    override val catalog: YouTubeMusicCatalog = YouTubeMusicCatalog(hasAccount = auth::hasAccount, api = ::api)
 
     /** A new session gets a new client: the old one carries the previous visitor data. */
     override suspend fun onSignedIn() {

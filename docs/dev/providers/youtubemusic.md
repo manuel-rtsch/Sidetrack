@@ -3,8 +3,8 @@
 `:provider-youtubemusic` serves YouTube Music through [InnerTubeX](https://github.com/MetrolistGroup/innertubex),
 a Kotlin reimplementation of the InnerTube web client. There is **no public or documented API**: every
 read walks the renderer tree a web response happens to carry, and every playback URL comes from a
-player extraction the library performs for us. Sign-in is anonymous today — search and playback need
-no account — so this is the only service Sidetrack speaks to without one. The capability answer is in
+player extraction the library performs for us. Search, playback and radio need no account; the
+account is what opens the user's own library (see [Sign-in and storage](#sign-in-and-storage)). The capability answer is in
 [`../provider-capabilities.md`](../provider-capabilities.md#youtube-music-branch-only).
 
 **Licence, unresolved.** InnerTubeX and its `quackjs` dependency are GPL-3.0-only. Sidetrack is MIT
@@ -25,7 +25,11 @@ taken: see [`../../todo/decisions.md`](../../todo/decisions.md). Everything belo
   `hasSapCookieAuth()` is the only test of whether a session is real.
 - **A captured session is verified before it is stored.** `InnerTubeAccountCheck` applies the cookies
   to a throwaway client and asks `account/accounts_list`, the endpoint the web player itself uses to
-  switch channels. That answers both questions at once: whether YouTube accepts the cookies, and
+  switch channels — as the plain `WEB` client, because asked as `WEB_REMIX` the same call answers
+  `200` with `selectText: "OK"` and no accounts, which is indistinguishable from a refused cookie.
+  The answer that works arrives as a `channelSwitcherPageRenderer`: its `accountItemRenderer`s name the
+  account in `simpleText` (the popup menu that lists the same account uses `runs`), and its selected
+  channel usually offers only a `datasyncIdToken`, so that is the identity the session records. That answers both questions at once: whether YouTube accepts the cookies, and
   which account (personal or brand) they belong to. A refused cookie is `AuthenticationExpired` and
   nothing is written; a session that looks signed in and fails on the first library call is worse.
 - **The page values are the provider's, not the app's.** `SignInKind.Web.pageValues` names three
@@ -51,6 +55,27 @@ taken: see [`../../todo/decisions.md`](../../todo/decisions.md). Everything belo
   it yet), and cookie expiry. A session is proved once at sign-in; when YouTube later refuses it the
   failure surfaces as the provider's `AuthenticationExpired` and the user signs in again. There is no
   refresh, because YouTube publishes no refresh flow for cookies. See [Remaining work](#remaining-work).
+
+## The library
+
+- **One address per section.** `FEmusic_liked_videos` (liked songs), `FEmusic_liked_playlists`,
+  `FEmusic_liked_albums` and `FEmusic_library_corpus_track_artists` (the artists of the songs in the
+  library) are the addresses the web player itself uses. `MusicLibraryTree.browseIdOf` is the one
+  place they are written down; a section without an address answers an empty page.
+- **The container follows the section.** Liked songs and artists answer a `musicShelfRenderer` of
+  list rows — the same renderer a search shelf uses, read by the same `MusicRows`. Saved albums and
+  playlists answer a `gridRenderer` of `musicTwoRowItemRenderer` cards, and their continuation is a
+  `gridContinuation` of the same cards. The section decides which walk runs, so a page that carries
+  both kinds cannot be read as the wrong one.
+- **A playlist card's page id is on its title run.** The card-level navigation is the play action; the
+  `VL…` page address sits on the title's browse endpoint. When only a `watchEndpoint.playlistId`
+  exists, the `VL` prefix is what turns it into a page address.
+- **Anonymous sessions never ask.** The catalog answers an empty page without a request, because
+  YouTube would answer a visitor's empty "library" and the UI would print that as if the account had
+  nothing in it. The capability set is what decides whether the sections appear at all.
+- **Not here yet:** save state (heart), playlist writes, and the artist's full song list. The catalog
+  marks collections and playlists `saveable = false` and `PlaylistActions.None` until a writer
+  exists.
 
 ## Catalog and search
 
@@ -180,8 +205,9 @@ The spike measured the two halves it was written for — the renderer walk and a
       with `musicTwoRowItemRenderer`, and `playlistPanelRenderer` for the queue.
 - [x] Browse ids: `MPREb…` (album), `VLPL…` (playlist), `UC…` (artist), `RDAMVM…`/`RDEM…` (stations).
 - [x] `Artists`, `Albums` and `Playlists` search scopes and `supportsRadio`, each with its page.
-- [ ] The library browse ids (`FEmusic_liked_videos`, `FEmusic_library_albums`,
-      `FEmusic_liked_playlists`) — they are the Library sections, so they belong to Slice C.
+- [x] The library browse ids (`FEmusic_liked_videos`, `FEmusic_liked_playlists`,
+      `FEmusic_liked_albums`, `FEmusic_library_corpus_track_artists`) — the four sections, read by
+      `MusicLibraryTree` in Slice C.
 - [ ] `supportsArtistSongs`: the artist page prints a five-song shortlist, and the rest of the
       catalogue is behind its own `VLOLAK5uy…` playlist. Wiring that would turn the flag on; until
       then the artist page offers top songs only.
@@ -196,7 +222,11 @@ The spike measured the two halves it was written for — the renderer walk and a
       the picker's sign-in gate and a `hasAccount` signal on the runtime.
 - [ ] Cookie expiry: today a refused session surfaces as `AuthenticationExpired` on the first call
       that needs the account. Decide whether the catalog clears the credential and says so once.
-- [ ] Then library sections: liked songs, saved playlists, saved albums, followed artists.
+- [x] Library sections: liked songs, saved playlists, saved albums, library artists — one browse
+      address and one container shape each, paged on the same token chain as everything else.
+- [ ] Followed artists: `FEmusic_liked_artists` is the subscription list, which is a different
+      section from the artists of the library's songs; the UI has one "Artists" row, so this waits
+      on deciding which of the two it means.
 - [ ] Writes: `MediaLibraryWriter` + `PlaylistTransport` (like/unlike, create, add, remove, rename,
       delete) with the per-playlist permissions the service can actually report — it reports none,
       so `PlaylistActions.ServerDecides` is the honest default.

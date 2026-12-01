@@ -70,10 +70,20 @@ internal object MusicJson {
     fun runs(text: JsonElement?): List<JsonObject> = (text?.path("runs") as? JsonArray).orEmpty()
         .mapNotNull { it as? JsonObject }
 
-    /** The plain text of a text object, joined. */
-    fun textOf(text: JsonElement?): String = runs(text)
-        .joinToString("") { run -> run["text"].asText()?.let(::unescape).orEmpty() }
-        .trim()
+    /**
+     * The plain text of a text object: the single string when the answer sent one, otherwise the
+     * runs joined. YouTube mixes the two freely — an account's name arrives as `simpleText` from the
+     * channel switcher and as `runs` from the popup menu that lists the same account.
+     */
+    fun textOf(text: JsonElement?): String {
+        val single = (text as? JsonPrimitive)?.takeIf { it.isString }?.content
+        if (!single.isNullOrBlank()) return unescape(single).trim()
+        val simple = text?.path("simpleText").asText()
+        if (!simple.isNullOrBlank()) return unescape(simple).trim()
+        return runs(text)
+            .joinToString("") { run -> run["text"].asText()?.let(::unescape).orEmpty() }
+            .trim()
+    }
 
     /**
      * The meaningful runs of a detail line: separators dropped, so `artist • album • 4:56` reads as
@@ -90,6 +100,10 @@ internal object MusicJson {
 
     /** The `browseId` a run, a row or a two-row card navigates to. */
     fun browseIdOf(node: JsonElement?): String? = node.path("navigationEndpoint", "browseEndpoint", "browseId").asText()
+
+    /** The bare playlist id a card navigates to, before the `VL` prefix a page address needs. */
+    fun watchPlaylistIdOf(node: JsonElement?): String? = node.path("navigationEndpoint", "watchEndpoint", "playlistId").asText()
+        ?: node.path("navigationEndpoint", "watchPlaylistEndpoint", "playlistId").asText()
 
     /** The video id a row plays, from its item data or from the play button's overlay. */
     fun videoIdOf(row: JsonObject): String? = row.path("playlistItemData", "videoId").asText()

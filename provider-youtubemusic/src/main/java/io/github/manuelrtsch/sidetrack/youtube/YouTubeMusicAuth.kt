@@ -83,7 +83,8 @@ class YouTubeMusicAuth(
         return YouTubeSession(
             cookie = cookie,
             authUser = session.optString(AUTH_USER, DEFAULT_ACCOUNT_INDEX),
-            dataSyncId = session.optString(DATA_SYNC_ID).takeIf { it.isNotBlank() },
+            // Normalised on read too: a store written before the split holds the compound token.
+            dataSyncId = pageIdOf(session.optString(DATA_SYNC_ID)),
             visitorData = session.optString(VISITOR_DATA).takeIf { it.isNotBlank() },
             accountName = session.optString(ACCOUNT_NAME).takeIf { it.isNotBlank() },
             accountId = session.optString(ACCOUNT_ID).takeIf { it.isNotBlank() }

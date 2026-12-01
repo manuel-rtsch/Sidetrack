@@ -34,6 +34,19 @@ class InnerTubeAccountCheckTest {
         assertTrue(request.headers["Cookie"].orEmpty().contains("SAPISID=sapisid-secret"))
         assertTrue(request.headers["Authorization"].orEmpty().startsWith("SAPISIDHASH"))
         assertEquals("1", request.headers["X-Goog-AuthUser"])
+        // The channel switcher is not a YouTube Music endpoint: as WEB_REMIX it answers "OK" with no
+        // accounts, which the check would read as a refused cookie. WEB is the client that works.
+        assertEquals("www.youtube.com", request.url.host)
+        assertEquals("1", request.headers["X-YouTube-Client-Name"])
+    }
+
+    @Test fun `an acknowledgement instead of a list is no account`() = runTest {
+        // What WEB_REMIX answers: a 200 whose only body is "OK". Reading it as success would store
+        // a session YouTube just declined to describe.
+        val engine = MockEngine { respond(ACK, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")) }
+        val check = InnerTubeAccountCheck { client(engine) }
+
+        assertNull(check.accountOf(YouTubeSession(cookie = COOKIE)))
     }
 
     @Test fun `a refused answer is no account, not an exception`() = runTest {
@@ -59,6 +72,8 @@ class InnerTubeAccountCheckTest {
 
     private companion object {
         const val COOKIE = "SID=abc; SAPISID=sapisid-secret; __Secure-3PAPISID=secure"
+
+        const val ACK = """{"responseContext":{"serviceTrackingParams":[]},"selectText":{"runs":[{"text":"OK"}]}}"""
 
         val ACCOUNTS = """
             {"actions":[{"getMultiPageMenuAction":{"menu":{"multiPageMenuRenderer":{"sections":[

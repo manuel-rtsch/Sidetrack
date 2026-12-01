@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 
@@ -136,6 +137,13 @@ interface MusicApi : AutoCloseable {
 
     /** One page of a station's queue, which is what the app calls radio. */
     suspend fun radio(station: YouTubeStation, continuation: String? = null): YouTubePage<YouTubeTrack>
+
+    /**
+     * One page of the signed-in account's own library. The section decides what the rows are — songs,
+     * albums, artists or playlists — and [continuation] follows the same token chain as every other
+     * read. A section the service does not have answers emptily.
+     */
+    suspend fun library(section: LibrarySection, continuation: String? = null): YouTubePage<YouTubeRow>
 
     suspend fun resolve(videoId: String): YouTubeStream
 

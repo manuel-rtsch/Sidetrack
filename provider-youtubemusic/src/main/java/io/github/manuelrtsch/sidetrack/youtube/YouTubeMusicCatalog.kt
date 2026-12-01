@@ -5,6 +5,8 @@ import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.CollectionType
+import io.github.manuelrtsch.sidetrack.LibraryEntry
+import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.MediaType
@@ -41,6 +43,12 @@ import kotlinx.coroutines.sync.withLock
  * URL expired an hour ago still starts.
  */
 class YouTubeMusicCatalog(
+    /**
+     * Whether this session carries an account. The library is the one read that only means
+     * something for a signed-in user: an anonymous session asks YouTube for "my library" and would
+     * get a visitor's empty answer, which the UI would print as if the account had nothing in it.
+     */
+    private val hasAccount: () -> Boolean = { false },
     private val api: () -> MusicApi?
 ) : MediaCatalog {
     override val capabilities: ServiceCapabilities = ServiceCapabilities.YouTubeMusic
@@ -57,6 +65,9 @@ class YouTubeMusicCatalog(
     private val artists = Lru<String, YouTubeArtistPage>(ARTIST_PAGES)
 
     private val stations = Lru<String, Cursor<YouTubeTrack>>(STATION_CURSORS)
+
+    /** One chain per library section: liked songs, playlists, albums and artists page apart. */
+    private val librarySections = Lru<LibrarySection, Cursor<YouTubeRow>>(LIBRARY_CURSORS)
 
     /** The session this build has, or the failure the caller should report. */
     private fun client(): MusicApi = api()
@@ -110,6 +121,26 @@ class YouTubeMusicCatalog(
             saveable = false,
             playlistActions = PlaylistActions.None.takeIf { type == CollectionType.Playlist }
         )
+    }
+
+    override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> {
+        if (!hasAccount()) return Page()
+        val size = maxOf(limit, CATALOG_PAGE_SIZE)
+        val cursor = cursorFor(librarySections, section) { Cursor(::rowId) }
+        val rows = cursor.mutex.withLock {
+            cursor.page(offset, size) { token ->
+                call("Couldn't open your library") { client().library(section, token) }
+            }
+        }
+        val items = rows.mapNotNull { row ->
+            when (row) {
+                is YouTubeRow.Song -> toTrack(row.track)
+                is YouTubeRow.AlbumRow -> toAlbum(row.album)
+                is YouTubeRow.ArtistRow -> toArtist(row.artist)
+                is YouTubeRow.PlaylistRow -> toPlaylist(row.playlist)
+            }
+        }
+        return Page(items = items, hasMore = cursor.hasMore(rows.size, offset, size))
     }
 
     override suspend fun artist(key: MediaKey): Artist? {
@@ -321,6 +352,7 @@ class YouTubeMusicCatalog(
         const val COLLECTION_CURSORS = 4
         const val ARTIST_PAGES = 8
         const val STATION_CURSORS = 4
+        const val LIBRARY_CURSORS = 4
 
         /** A single call never walks the chain further than this, however far an offset asks. */
         const val MAX_PAGES_PER_CALL = 4
