@@ -148,13 +148,16 @@ fun TrackRow(
                     // membership one way: out. Save to would list the same target one page on.
                     unsave != null -> unsaveFromLikedRowAction(track.title) {
                         unsave(track)
-                        // The row leaves the list, so the bar has to hold the record; it puts the
-                        // track back through the same ensure-saved path Save to uses.
+                        // The row leaves the list, so the bar has to hold the record. Restore is the
+                        // same live toggle, not the ensure-saved read: the membership has already
+                        // flipped, so its next value is "saved", and that is the write Save-to's
+                        // restore of an unlike makes too. Asking the service to confirm the state
+                        // instead would find it unsaved and put nothing back.
                         rows.bar.showRestore(
                             PendingRestore(
                                 label = "Restore track",
                                 description = "Restore ${track.title} to Liked Songs",
-                                onClick = { rows.onEnsureSaved(track) },
+                                onClick = { unsave(track) },
                                 returnKey = key
                             )
                         )
