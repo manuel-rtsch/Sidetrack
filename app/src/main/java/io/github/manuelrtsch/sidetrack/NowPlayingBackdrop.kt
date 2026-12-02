@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +34,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -52,12 +54,11 @@ import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
-import hrln.interactive.sidekit.sdk.media.RemoteArtwork
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
+import io.github.manuelrtsch.sidetrack.data.SidetrackLocalSettings
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.StateFlow
 
 /*
  * The song Now Playing layout: the cover fills the screen as a blurred backdrop, so it spends none of
@@ -70,9 +71,6 @@ import kotlinx.coroutines.flow.StateFlow
  * row under the artist instead, which is the one thing this layout would otherwise lose with the
  * cover.
  */
-
-/** How much the cover is softened behind the controls. Enough to read type over it, not a glass. */
-private val BackdropBlur = 11.dp
 
 /**
  * The Now Playing backdrop setting, shared by the screen and Appearance. It persists in
@@ -108,15 +106,60 @@ internal fun rememberNowPlayingBackdropSetting(): NowPlayingBackdropSetting {
     return setting
 }
 
+/** How much the cover is softened behind the controls. Enough to read type over it, not a glass. */
+private val BackdropBlur = 11.dp
+
+/** API level where [Modifier.blur] is supported (Android 12 / API 31). */
+private val BlurApiLevel = 31
+
 /**
- * The cover, scaled to cover the panel's width (cropped at the long axis, never letterboxed) and
- * blurred. The square grows past the width and the sides run off the edge, down to the action bar's
- * top edge, where the transport scrim is solid black.
- *
- * The bitmap is awaited before the layer composes: a [Modifier.blur] layer records its content once,
- * so the artwork placeholder would be what it kept — a blurred dot instead of a cover. Keying the
- * layer on the bitmap gives the next track a fresh one, and the stable boundary keeps the sleep
- * timer's once-a-second recomposition from re-recording the blur.
+ * Base scrim applied on all Android versions to ensure text readability over bright artwork.
+ * Stronger than the original scrim to work without blur on older versions.
+ */
+@Composable
+private fun BaseScrim(): Brush = Brush.verticalGradient(
+    0f to Color.Black.copy(alpha = 0.25f),
+    0.4f to Color.Black.copy(alpha = 0.45f),
+    1f to Color.Black.copy(alpha = 0.65f)
+)
+
+/**
+ * Additional text-area overlay: a semi-transparent dark rounded rectangle behind the title/artist
+ * text to guarantee contrast on very bright artwork. Used on all versions.
+ */
+@Composable
+private fun TextAreaOverlay(
+    maxHeight: Dp,
+    spacing: hrln.interactive.sidekit.design.theme.SidekitSpacing,
+    modifier: Modifier = Modifier
+) {
+    val actionBarTop = maxHeight - spacing.pagePadding - spacing.actionBarHeight
+    val transportTop = actionBarTop - spacing.pageGap - spacing.itemHeight
+    // The text area starts around 1/3 from top and extends to transportTop
+    val textAreaTop = maxHeight * 0.3f
+    val textAreaHeight = (transportTop - textAreaTop).coerceAtLeast(0.dp)
+    Box(
+        modifier
+            .align(Alignment.TopCenter)
+            .fillMaxWidth()
+            .height(textAreaHeight)
+            .offset(y = textAreaTop)
+            .background(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.15f to Color.Black.copy(alpha = 0.35f),
+                    0.85f to Color.Black.copy(alpha = 0.45f),
+                    1f to Color.Transparent
+                )
+            )
+            .clip(hrln.interactive.sidekit.design.theme.SidekitTheme.shapes.item)
+    )
+}
+
+/**
+ * The cover, scaled to cover the panel's width (cropped at the long axis, never letterboxed).
+ * On Android 12+ it's blurred; on older versions a stronger base scrim ensures readability.
+ * A text-area overlay adds extra contrast for the title/artist on all versions.
  */
 @Composable
 internal fun ArtworkBackdrop(
@@ -124,28 +167,21 @@ internal fun ArtworkBackdrop(
     onOpenAlbum: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
-    val dark = SidekitTheme.colors.dark
-    val scrim = remember(dark) {
-        Brush.verticalGradient(
-            0f to dark.copy(alpha = 0.12f),
-            0.45f to dark.copy(alpha = 0.24f),
-            1f to dark.copy(alpha = 0.36f)
-        )
-    }
+    val spacing = SidekitTheme.spacing
     BoxWithConstraints(modifier.clipToBounds()) {
-        // Down to the action bar's top edge, where the transport scrim is solid black, so its bottom
-        // edge is never visible; stopping higher leaves a hard line under a half-black scrim.
-        val spacing = SidekitTheme.spacing
         val actionBarTop = maxHeight - spacing.pagePadding - spacing.actionBarHeight
         val side = maxOf(maxWidth, actionBarTop)
+        // Artwork image (blurred on API 31+)
         BackdropImage(item.artRes, item.artUrl, side, Modifier.align(Alignment.TopCenter))
-        // Pointer input rather than clickable, so the 480 dp area never becomes a focus target. The
-        // keypad reaches the album through the row under the title.
+        // Base scrim for all versions — stronger on older Android where blur is unavailable
+        Box(Modifier.matchParentSize().background(BaseScrim()))
+        // Text-area overlay for additional contrast on bright artwork
+        TextAreaOverlay(maxHeight, spacing)
+        // Tap handling
         val open by rememberUpdatedState(onOpenAlbum)
         Box(
             Modifier
                 .matchParentSize()
-                .background(scrim)
                 .then(
                     if (onOpenAlbum == null) {
                         Modifier
@@ -168,16 +204,15 @@ internal fun ArtworkBackdrop(
 @Composable
 private fun BackdropImage(artRes: Int, artUrl: String?, side: Dp, modifier: Modifier = Modifier) {
     val remoteUrl = artUrl.mediaTextOrNull()
+    val blurSupported = Build.VERSION.SDK_INT >= BlurApiLevel
     Box(modifier.size(side)) {
         when {
-            // The demo pack (and the screenshot tests) ship their covers as drawables, which are
-            // available on the first frame, so they can go straight into the blur layer.
-            remoteUrl != null -> RemoteBackdrop(remoteUrl, side)
+            remoteUrl != null -> RemoteBackdrop(remoteUrl, side, blurSupported)
 
             artRes != 0 -> Image(
                 painterResource(artRes),
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize().blur(BackdropBlur),
+                modifier = Modifier.fillMaxSize().then(if (blurSupported) Modifier.blur(BackdropBlur) else Modifier),
                 contentScale = ContentScale.Crop
             )
         }
@@ -185,7 +220,7 @@ private fun BackdropImage(artRes: Int, artUrl: String?, side: Dp, modifier: Modi
 }
 
 @Composable
-private fun RemoteBackdrop(url: String, side: Dp) {
+private fun RemoteBackdrop(url: String, side: Dp, blurSupported: Boolean) {
     val context = LocalContext.current.applicationContext
     // Less than the drawn size: the blur removes the detail anyway, and a 640 px cover costs three
     // times the bytes for a picture nobody sees sharply.
@@ -204,7 +239,7 @@ private fun RemoteBackdrop(url: String, side: Dp) {
             Image(
                 image,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize().blur(BackdropBlur),
+                modifier = Modifier.fillMaxSize().then(if (blurSupported) Modifier.blur(BackdropBlur) else Modifier),
                 contentScale = ContentScale.FillBounds,
                 filterQuality = FilterQuality.Medium
             )

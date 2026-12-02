@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -152,30 +150,6 @@ fun NowPlayingScreen(
             // The artwork is the screen: behind the scaffold, so it can run under the chrome,
             // which the canvas paints after the screens. The body has no cover tile of its own.
             ArtworkBackdrop(current, onOpenAlbum = onAlbum, modifier = Modifier.matchParentSize())
-            // Full-bleed scrim anchored to the real chrome, not a fraction of the screen: black from
-            // the bottom edge to the action bar's top, then a fade to transparent where the transport
-            // row starts, since the body's transport is the last thing in the content. Measured here
-            // instead of on the whole screen, which keeps the scaffold out of this subcomposition.
-            BoxWithConstraints(Modifier.matchParentSize()) {
-                val spacing = SidekitTheme.spacing
-                val actionBarTop = maxHeight - spacing.pagePadding - spacing.actionBarHeight
-                val transportTop = actionBarTop - spacing.pageGap - spacing.itemHeight
-                val scrimHeight = maxHeight - transportTop
-                val blackAt = ((actionBarTop - transportTop) / scrimHeight).coerceIn(0f, 1f)
-                Box(
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .height(scrimHeight)
-                        .background(
-                            Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                blackAt to Color.Black,
-                                1f to Color.Black
-                            )
-                        )
-                )
-            }
         }
         SidekitScaffold(title = null, actions = actions, options = options) { padding ->
             if (current == null) {
