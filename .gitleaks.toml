@@ -1,0 +1,28 @@
+# gitleaks: names that only look like credentials.
+#
+# The YouTube Music provider keeps recorded InnerTube answers as fixtures, so those files carry
+# the opaque keys YouTube emits with them. They are base64 of a public renderer string —
+# `music_sort_option_command_entity_key_…` — and name a sort option, not an account. The
+# generic-api-key rule reads their entropy as a credential, which is the one false positive this
+# config silences.
+#
+# The allowlist matches the encoded payload, not the file or the rule: a real secret pasted into
+# the same fixture, or anywhere else in the repository, is still reported.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "YouTube sort-option entity keys in the recorded InnerTube fixtures"
+regexTarget = "match"
+regexes = [
+  '''dXNpY19zb3J0X29wdGlvbl9jb21tYW5kX2VudGl0eV9rZXlf''',
+  '''music_sort_option_command_entity_key''',
+]
+
+[[allowlists]]
+description = "A cipher transformation name, which the key rule reads as a key"
+regexTarget = "match"
+regexes = [
+  '''AES/GCM/NoPadding''',
+]
