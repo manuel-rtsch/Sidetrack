@@ -2,6 +2,9 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -299,13 +302,14 @@ class PlaybackRowMarkersTest {
     fun `the line begins and ends where the corner arc swallows it`() {
         // A full-bleed line was hidden under the tile's 36 dp bottom corners: its first seconds
         // fell under the left arc and its last under the right one. Inset by the whole radius it
-        // regained the first pixel but showed its square ends. Inset by the arc's crossing at the
-        // line's own height, the ends are hidden and the fill starts and stops on the curve.
+        // regained the first pixel but showed its square ends. Inset by the crossing where the arc
+        // has left one pixel of the line visible, the end is under the curve and the bar starts
+        // where it can actually be seen.
         assertTrue(RowProgressInset < ItemCornerRadius)
-        // The arc crosses the line's upper edge at 19.51 dp; floored to the pixel grid so the end
-        // stays under the curve rather than peeking out of it.
+        // The arc reaches one pixel below the line's top edge at 21.61 dp; rounded up to the pixel
+        // grid so the first visible pixel is guaranteed rather than rounded away.
         assertEquals(
-            kotlin.math.floor(36f - kotlin.math.sqrt(2f * 36f * 4f - 4f * 4f)),
+            kotlin.math.ceil(36f - kotlin.math.sqrt(2f * 36f * 3f - 3f * 3f)),
             RowProgressInset.value,
             0.01f
         )
@@ -322,16 +326,38 @@ class PlaybackRowMarkersTest {
         }
         compose.waitForIdle()
         val row = compose.onNodeWithTag("row").getBoundsInRoot()
+        val activeInset = rowProgressInset(RowProgressActiveHeight)
 
         flow.value = track.durationMs / 2
         compose.waitForIdle()
         val half = compose.onNodeWithTag(ROW_PROGRESS_FILL_TAG, useUnmergedTree = true).getBoundsInRoot()
-        assertEquals(row.left.value + RowProgressInset.value, half.left.value, 0.01f)
+        assertEquals(row.left.value + activeInset.value, half.left.value, 0.01f)
 
         flow.value = track.durationMs
         compose.waitForIdle()
         val full = compose.onNodeWithTag(ROW_PROGRESS_FILL_TAG, useUnmergedTree = true).getBoundsInRoot()
-        assertEquals(row.right.value - RowProgressInset.value, full.right.value, 0.01f)
+        assertEquals(row.right.value - activeInset.value, full.right.value, 0.01f)
+    }
+
+    @Test
+    fun `the playing line is taller than a paused or resume line`() {
+        val flow = MutableStateFlow(0L)
+        var playing by mutableStateOf(true)
+        compose.setContent {
+            SidekitPreviewFrame {
+                MediaRow(track, audio = RowAudio(playing = playing, position = flow), onClick = {})
+            }
+        }
+        compose.waitForIdle()
+
+        fun lineHeight() = compose.onNodeWithTag(ROW_PROGRESS_TAG, useUnmergedTree = true)
+            .getBoundsInRoot().let { it.bottom - it.top }
+
+        // The playing row takes the taller line; the row's own height does not move with it.
+        assertEquals(RowProgressActiveHeight.value, lineHeight().value, 0.01f)
+
+        compose.runOnIdle { playing = false }
+        assertEquals(RowProgressHeight.value, lineHeight().value, 0.01f)
     }
 
     @Test

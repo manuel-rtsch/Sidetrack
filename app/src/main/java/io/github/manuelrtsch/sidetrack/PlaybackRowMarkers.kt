@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hrln.interactive.sidekit.design.theme.SidekitTheme
-import kotlin.math.floor
+import kotlin.math.ceil
 import kotlin.math.sqrt
 import kotlinx.coroutines.flow.StateFlow
 
@@ -122,43 +122,58 @@ fun PlaybackChip(size: Dp, modifier: Modifier = Modifier) {
 internal const val ROW_PROGRESS_TAG = "rowProgress"
 internal const val ROW_PROGRESS_FILL_TAG = "rowProgressFill"
 
-/** The line's thickness, and the depth the tile's corner arc has to clear to swallow an end. */
+/**
+ * The line's thickness while the audio plays, and the depth the tile's corner arc has to clear to
+ * swallow its ends. One step above [RowProgressHeight]: the playing row is the one live line on the
+ * list, and the extra 1 dp still leaves 5 dp of air under the 80 dp artwork. The line is drawn over
+ * the row's own lower inset, so this does not move the content or the row's pitch.
+ */
+internal val RowProgressActiveHeight = 5.dp
+
+/** The line's thickness when it marks a paused track or a podcast resume point. */
 internal val RowProgressHeight = 4.dp
 
+/** How much of the line has to be inside the tile at its first visible column. */
+private val RowProgressVisibleDepth = 1.dp
+
 /**
- * How far inside the tile's edge the line starts: the point where the bottom corner's
- * [ItemCornerRadius] arc has climbed the line's full [RowProgressHeight].
+ * How far inside the tile's edge a line of [height] starts: the point where the bottom corner's
+ * [ItemCornerRadius] arc has climbed all but [RowProgressVisibleDepth] of the line.
+ *
+ * The first version of this used the arc's crossing at the line's **top** edge. At that inset the
+ * line's first column has zero visible height, so the bar appeared a few dp later, creeping out
+ * from under the corner. Using the crossing one pixel below the top gives the first column a real
+ * pixel of the line: the bar starts where it is first visible, not where its outline would be.
  *
  * The arc is the full radius wide across the row's height, but the line only occupies the bottom
- * few dp, so the arc has already moved this far in by the time it reaches the line's top. Inset by
- * the radius instead, the line's square end sat in the flat stretch and showed its hard corner.
- * Inset by this, the end is under the arc: the curve swallows it, the fill's first pixel appears on
- * the arc rather than after it, and a full line ends exactly on the visible edge.
- *
- * Derived in dp, not px: dp-to-px is linear, so the same number holds at every density. Floored to
- * the whole dp because padding lands on whole pixels: rounded up, the end would peek back out from
- * under the arc and show a sliver of its square corner.
+ * few dp, so the arc has already moved this far in by the time it reaches this height. Derived in
+ * dp, not px: dp-to-px is linear, so the same number holds at every density. Rounded up so the
+ * first pixel is guaranteed rather than rounded away.
  */
-internal val RowProgressInset = run {
+internal fun rowProgressInset(height: Dp): Dp {
     val radius = ItemCornerRadius.value
-    val height = RowProgressHeight.value
-    floor(radius - sqrt(2f * radius * height - height * height)).dp
+    val visibleTop = (height - RowProgressVisibleDepth).value.coerceAtLeast(0f)
+    return ceil(radius - sqrt(2f * radius * visibleTop - visibleTop * visibleTop)).dp
 }
+
+/** The inset for the default [RowProgressHeight]. Taller lines derive their own. */
+internal val RowProgressInset = rowProgressInset(RowProgressHeight)
 
 /**
  * The current row's own lower edge, from 0 to [durationMs]: how far the audio has come, read in
  * the row instead of on Now Playing.
  *
  * This is the same language as a podcast row's resume line (four dp, muted track, accent fill,
- * part of the row and not a control). It is the only thing on a list that subscribes to the seek
- * clock, and it recomposes alone.
+ * part of the row and not a control). While it plays it takes [RowProgressActiveHeight], one dp
+ * above the paused and resume line: enough to read as the live row without reaching the artwork.
+ * It is the only thing on a list that subscribes to the seek clock, and it recomposes alone.
  *
  * The line runs wider than the flat part of the lower edge and lets the tile's own rounding swallow
- * its ends: inset by [RowProgressInset] at both ends, each square end sits exactly where the corner
- * arc has climbed the line's full height, so the curve hides it and the fill appears from the very
- * first pixel. Inset by the whole [ItemCornerRadius] instead, the ends landed in the flat stretch
- * and their hard corners read as cut off; drawn full-bleed, the line was hidden for the first and
- * last seconds of a track.
+ * its ends: inset by [rowProgressInset] at both ends, each square end sits just past the point where
+ * the corner arc has left its first visible pixel, so the curve hides the hard corner and the fill
+ * appears from the very first pixel. Inset by the whole [ItemCornerRadius] instead, the ends landed
+ * in the flat stretch and their hard corners read as cut off; drawn full-bleed, the line was hidden
+ * for the first and last seconds of a track.
  *
  * The track is drawn from the first frame rather than only once there is something to fill: this is
  * the row's one mark, so a row playing from the top still has to look different from its
@@ -174,25 +189,30 @@ fun RowPlaybackLine(audio: RowAudio, durationMs: Long, modifier: Modifier = Modi
     ProgressLine(
         fraction,
         if (audio.playing) SidekitTheme.colors.emphasisA1 else SidekitTheme.colors.surfaceA6,
-        modifier
+        modifier,
+        height = if (audio.playing) RowProgressActiveHeight else RowProgressHeight
     )
 }
 
 /**
  * The line itself, shared by everything that draws one along a row's lower edge: the item playing
  * now and a podcast episode's resume point. Both sit under the same [ItemCornerRadius] tile, so
- * both take the same [RowProgressInset] and let the corner arc swallow their ends.
+ * both derive their inset from their own height and let the corner arc swallow their ends.
  */
 @Composable
-internal fun ProgressLine(fraction: Float, fillColor: Color, modifier: Modifier = Modifier) {
+internal fun ProgressLine(
+    fraction: Float,
+    fillColor: Color,
+    modifier: Modifier = Modifier,
+    height: Dp = RowProgressHeight
+) {
     Box(
         modifier
             .fillMaxWidth()
-            .height(RowProgressHeight)
-            // Not the radius: only the top of the line has to clear the arc. At this inset the
-            // arc meets the line's upper edge, so the curve, not a square corner, is where the
-            // fill starts and stops.
-            .padding(horizontal = RowProgressInset)
+            .height(height)
+            // One pixel of the line is already inside the arc at this inset, so the first visible
+            // column is the first column of the bar rather than a hidden sliver.
+            .padding(horizontal = rowProgressInset(height))
             .testTag(ROW_PROGRESS_TAG)
     ) {
         Box(Modifier.fillMaxSize().background(SidekitTheme.colors.surfaceA5))
