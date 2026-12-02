@@ -300,7 +300,7 @@
     <string name="signin_title">Sign in</string>
     <string name="signin_allow_access">Allow access</string>
     <string name="signin_starting">Starting…</string>
-    <string name="signin_without_account">Use without account</string>
+    <string name="signin_without_account">No account</string>
     <string name="signin_waiting_access">Waiting for access…</string>
     <string name="signin_signing_in">Signing in…</string>
     <string name="signin_waiting_for">Waiting for %1$s…</string>

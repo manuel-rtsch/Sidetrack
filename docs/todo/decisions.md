@@ -99,7 +99,7 @@ same commit that lands a deduplication.
 - **Sign-in is the service's own page, and the account is optional.** YouTube Music has no OAuth
   redirect to reuse, so `SignInKind.Web` puts YouTube's normal login in the app's web view and keeps
   the cookies it leaves; `account/accounts_list` proves them before anything is stored. The screen
-  also offers *Use without account*, because search and playback answer anonymously and a service
+  also offers *No account*, because search and playback answer anonymously and a service
   that cannot be used without Google is a worse product than one that can. Skipping is a decision,
   not a failure: it starts the same session a visitor gets, and connecting later is Slice C.
 - **The app never interprets what it captures.** The provider names the page, the cookie page and

@@ -333,7 +333,7 @@ row describes the branch, not a shippable service. The reason each ❌ is off is
 | Quality selection | ❌ (fixed on the extractor's `HIGH`) |
 | Progress reporting (resume) | ❌ |
 | Scrobbling | ❌ |
-| Sign-in | YouTube's own page in an in-app web view; *Use without account* starts the anonymous session |
+| Sign-in | YouTube's own page in an in-app web view; *No account* starts the anonymous session |
 
 What is on, and what it means:
 

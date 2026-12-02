@@ -15,7 +15,7 @@ taken: see [`../../todo/decisions.md`](../../todo/decisions.md). Everything belo
 ## Sign-in and storage
 
 - **Two ways in, one session type.** `SignInKind.Web` opens YouTube's own sign-in page in the app's
-  web view; the screen also offers *Use without account*, because search and playback answer without
+  web view; the screen also offers *No account*, because search and playback answer without
   one. Both end as one `YouTubeSession`: the account carries the cookies, the anonymous session
   carries none, and the runtime builds its client the same way either way.
 - **The cookies are the credential.** There is no OAuth redirect to reuse, so the login is YouTube's
@@ -49,7 +49,7 @@ taken: see [`../../todo/decisions.md`](../../todo/decisions.md). Everything belo
   files do not mix with another service's.
 - **What the user sees.** The page is Google's, typed on the phone's own keyboard — on the SP-01 the
   keypad is the keyboard — and Google decides whether it will accept an embedded viewer at all. That
-  is why *Use without account* sits beside the page rather than behind it: a refused sign-in must
+  is why *No account* sits beside the page rather than behind it: a refused sign-in must
   never be a screen a user cannot leave.
 - **Still open:** connecting an account after skipping (the Settings → Account row has no action for
   it yet), and cookie expiry. A session is proved once at sign-in; when YouTube later refuses it the
@@ -216,7 +216,7 @@ The spike measured the two halves it was written for — the renderer walk and a
 
 - [x] `SignInKind.Web`, the in-app sign-in page, cookie capture, verification against
       `account/accounts_list`, and the encrypted session record behind it.
-- [x] *Use without account* beside the page, so a signed-out shell keeps search, playback and radio
+- [x] *No account* beside the page, so a signed-out shell keeps search, playback and radio
       working — the session is a marker, not a missing one.
 - [ ] Settings → Account: connect (or replace) an account after skipping. Needs a route that is not
       the picker's sign-in gate and a `hasAccount` signal on the runtime.
