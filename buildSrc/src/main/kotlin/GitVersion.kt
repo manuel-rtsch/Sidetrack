@@ -17,11 +17,13 @@ object GitVersion {
 
     /** `v0.4.2-3-gabc1234` becomes `0.4.2-3-gabc1234`; anything not starting with a version falls back. */
     fun nameFrom(project: Project): String =
-        runCatching { name(project).get() }.getOrDefault(FALLBACK_NAME)
+        project.providers.gradleProperty("sidetrackVersionName").orNull
+            ?: runCatching { name(project).get() }.getOrDefault(FALLBACK_NAME)
 
     /** The commit count, which only ever grows, so an upgrade is never refused. */
     fun codeFrom(project: Project): Int =
-        runCatching { code(project).get() }.getOrDefault(FALLBACK_CODE)
+        project.providers.gradleProperty("sidetrackVersionCode").orNull?.toIntOrNull()
+            ?: runCatching { code(project).get() }.getOrDefault(FALLBACK_CODE)
 
     private fun name(project: Project): Provider<String> =
         git(project, "describe", "--tags", "--match", "v[0-9]*", "--dirty").map { described ->

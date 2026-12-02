@@ -11,8 +11,8 @@ plugins {
 
 // The version the git checkout describes; see buildSrc/GitVersion.kt. Overridable so a CI run
 // can stamp a build without a tag.
-val gitVersionName = providers.gradleProperty("sidetrackVersionName").getOrElse(GitVersion.nameFrom(project))
-val gitVersionCode = providers.gradleProperty("sidetrackVersionCode").map(String::toInt).getOrElse(GitVersion.codeFrom(project))
+val gitVersionName = GitVersion.nameFrom(project)
+val gitVersionCode = GitVersion.codeFrom(project)
 
 // Release signing is configured locally: keystore.properties is gitignored and points at the
 // dedicated Sidetrack release certificate. Without it, release stays unsigned so CI can sign.
@@ -140,6 +140,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
         }
+        create("fdroid") {
+            initWith(getByName("release"))
+            signingConfig = null
+            matchingFallbacks += listOf("release")
+        }
         // Installs next to the release app, so it has to be labelled apart from it: both packages
         // declare the same `sidetrack://auth` redirect, and the OAuth hand-off opens a chooser in
         // which two entries reading "Sidetrack" would be indistinguishable.
@@ -186,6 +191,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     packaging {
