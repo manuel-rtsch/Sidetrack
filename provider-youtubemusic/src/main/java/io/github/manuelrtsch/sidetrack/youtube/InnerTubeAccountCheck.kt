@@ -3,8 +3,11 @@ package io.github.manuelrtsch.sidetrack.youtube
 import android.util.Log
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.models.YouTubeClient
+import io.github.manuelrtsch.sidetrack.data.ServiceException
+import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import io.ktor.client.HttpClient
 import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
@@ -15,6 +18,10 @@ import kotlinx.serialization.json.JsonObject
  * both questions at once: whether the cookies are still good, and which Google account (or brand
  * account) they belong to. A cookie that YouTube refuses comes back null and the sign-in screen
  * says so, rather than a session that looks signed in and fails on the first library call.
+ *
+ * A call that never got an answer is not a refusal: the device may have had no route at all. That
+ * case is thrown as [ServiceFailure.Network] so the screen can name the connection instead of
+ * telling a user with working cookies to sign in again.
  *
  * The client is its own and short-lived: verification happens once, before a session exists, and
  * a failed attempt should not leave a connection pool behind.
@@ -40,8 +47,19 @@ class InnerTubeAccountCheck(
                 useLoginForBrowse = true
             )
             // A refused cookie surfaces as an HTTP failure here; "no account" is the honest answer.
-            val response = runCatching { tube.accountsList(CHANNEL_SWITCHER_CLIENT) }.getOrNull()
-                ?: return refuse("no answer", null)
+            // Anything else — no route, a timeout, a body the library cannot encode — is named in the
+            // log with its cause, because "no answer" alone cannot tell a refused cookie apart from a
+            // network the device never had.
+            val response = try {
+                tube.accountsList(CHANNEL_SWITCHER_CLIENT)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // Anything that escapes the call itself — no route, a timeout, a TLS failure — says
+                // nothing about the cookies, so it is reported as the transport failure it is.
+                Log.w(TAG, "accounts_list threw ${e::class.java.name}: ${e.message}", e)
+                throw ServiceException(ServiceFailure.Network, UNREACHABLE, e)
+            }
             val body = runCatching { response.bodyAsText() }.getOrNull()
                 ?: return refuse("HTTP ${response.status}, unreadable body", null)
             YouTubeAccounts.parse(body) ?: refuse(
@@ -68,6 +86,9 @@ class InnerTubeAccountCheck(
 
     private companion object {
         const val TAG = "SidetrackYouTube"
+
+        const val UNREACHABLE =
+            "YouTube Music could not be reached to check that sign-in. Check the connection and try again."
 
         /**
          * The client the channel switcher is called as. This endpoint is not scoped to YouTube

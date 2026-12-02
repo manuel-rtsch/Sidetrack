@@ -5,6 +5,7 @@ import io.github.manuelrtsch.sidetrack.auth.CredentialPersistenceException
 import io.github.manuelrtsch.sidetrack.data.AuthInput
 import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
+import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import kotlinx.coroutines.CancellationException
 
@@ -99,7 +100,14 @@ internal class AccountController(
                 // Sign-in runs on the main thread and touches the keystore, the browser and the
                 // network. Anything that escapes here used to kill the process; report it instead.
                 Log.e("SidetrackSignIn", "sign-in threw ${e::class.java.name}", e)
-                store.update { it.say(UiText.of(R.string.notice_sign_in_failed)) }
+                // A service that named its failure is phrased like every other service failure: a
+                // connection that never reached YouTube must not read as a rejected account.
+                val notice = if (e is ServiceException) {
+                    catalogNotice(e, session?.isOnline != false)
+                } else {
+                    UiText.of(R.string.notice_sign_in_failed)
+                }
+                store.update { it.say(notice) }
             }
         }
     }
