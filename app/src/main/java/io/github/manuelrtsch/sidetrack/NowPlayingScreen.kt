@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,11 +15,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -145,11 +148,19 @@ fun NowPlayingScreen(
             }
         )
     }
+    // Where the title and artist actually sit, in root coordinates. The body measures it because
+    // its spacers are weights: the backdrop cannot predict the block from the panel's height.
+    var textBlock by remember { mutableStateOf<Rect?>(null) }
     Box(Modifier.fillMaxSize()) {
         if (backdropped) {
             // The artwork is the screen: behind the scaffold, so it can run under the chrome,
             // which the canvas paints after the screens. The body has no cover tile of its own.
-            ArtworkBackdrop(current, onOpenAlbum = onAlbum, modifier = Modifier.matchParentSize())
+            ArtworkBackdrop(
+                current,
+                onOpenAlbum = onAlbum,
+                modifier = Modifier.matchParentSize(),
+                textBlock = textBlock
+            )
         }
         SidekitScaffold(title = null, actions = actions, options = options) { padding ->
             if (current == null) {
@@ -177,7 +188,8 @@ fun NowPlayingScreen(
                             onShuffle = onShuffle,
                             onRepeat = onRepeat,
                             onAlbum = onAlbum,
-                            onArtist = onArtist
+                            onArtist = onArtist,
+                            onTextBlock = { textBlock = it }
                         )
                     } else {
                         SongNowPlayingBody(

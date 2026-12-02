@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -40,6 +43,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -53,12 +58,13 @@ import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
-import io.github.manuelrtsch.sidetrack.data.SidetrackLocalSettings
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.StateFlow
 
 /*
  * The song Now Playing layout: the cover fills the screen as a blurred backdrop, so it spends none of
@@ -116,67 +122,129 @@ private val BlurApiLevel = 31
  * Base scrim applied on all Android versions to ensure text readability over bright artwork.
  * Stronger than the original scrim to work without blur on older versions.
  */
-@Composable
-private fun BaseScrim(): Brush = Brush.verticalGradient(
+private val BaseScrim = Brush.verticalGradient(
     0f to Color.Black.copy(alpha = 0.25f),
     0.4f to Color.Black.copy(alpha = 0.45f),
     1f to Color.Black.copy(alpha = 0.65f)
 )
 
+/** How far above the title the shade starts, and how far below the artist it has faded out again. */
+private val TextShadeFadeIn = 80.dp
+private val TextShadeFadeOut = 96.dp
+
+/** The shade's colour where it is strongest: over the words, not across the whole panel. */
+private val TextShadeColor = Color.Black.copy(alpha = 0.24f)
+
 /**
- * Additional text-area overlay: a semi-transparent dark rounded rectangle behind the title/artist
- * text to guarantee contrast on very bright artwork. Used on all versions.
+ * Eased trapezoid: flat between [rise] and [fall], easing to nothing at both ends. A two-stop ramp
+ * still has a visible corner where it meets the flat part; this has none.
+ */
+private fun trapezoid(rise: Float, fall: Float, color: Color): Brush {
+    val steps = 24
+    val stops = (0..steps).map { index ->
+        val t = index / steps.toFloat()
+        val weight = when {
+            t < rise -> smoothstep(t / rise)
+            t > fall -> smoothstep((1f - t) / (1f - fall))
+            else -> 1f
+        }
+        t to color.copy(alpha = color.alpha * weight)
+    }
+    return Brush.verticalGradient(*stops.toTypedArray())
+}
+
+private fun smoothstep(value: Float): Float {
+    val t = value.coerceIn(0f, 1f)
+    return t * t * (3f - 2f * t)
+}
+
+/**
+ * The shade behind the title and artist, placed on the block those two lines actually occupy rather
+ * than on a fraction of the panel: the body's spacers above and below the type are weights, so where
+ * the words land depends on how many lines the title takes. [block] is the measured text area in
+ * root coordinates, [backdropTop] this layer's own root origin, so the band follows the type as it
+ * reflows and fades out below the artist instead of running down to the transport.
+ *
+ * The band is full-bleed, so its sides are the panel's own edges and only the top and bottom need a
+ * ramp; both are eased, so there is no corner where the fade meets the flat part.
  */
 @Composable
-private fun TextAreaOverlay(
-    maxHeight: Dp,
-    spacing: hrln.interactive.sidekit.design.theme.SidekitSpacing,
-    modifier: Modifier = Modifier
-) {
-    val actionBarTop = maxHeight - spacing.pagePadding - spacing.actionBarHeight
-    val transportTop = actionBarTop - spacing.pageGap - spacing.itemHeight
-    // The text area starts around 1/3 from top and extends to transportTop
-    val textAreaTop = maxHeight * 0.3f
-    val textAreaHeight = (transportTop - textAreaTop).coerceAtLeast(0.dp)
+private fun BoxScope.TextShade(block: Rect?, backdropTop: Float?) {
+    if (block == null || backdropTop == null) return
+    val density = LocalDensity.current
+    val blockTop = with(density) { (block.top - backdropTop).toDp() }
+    val blockHeight = with(density) { block.height.toDp() }
+    val top = blockTop - TextShadeFadeIn
+    val height = blockHeight + TextShadeFadeIn + TextShadeFadeOut
+    if (height <= 0.dp) return
+    val rise = (TextShadeFadeIn / height).coerceIn(0f, 1f)
+    val fall = (1f - TextShadeFadeOut / height).coerceIn(0f, 1f)
     Box(
-        modifier
+        Modifier
             .align(Alignment.TopCenter)
             .fillMaxWidth()
-            .height(textAreaHeight)
-            .offset(y = textAreaTop)
+            .offset(y = top)
+            .height(height)
+            .background(trapezoid(rise, fall, TextShadeColor))
+    )
+}
+
+/**
+ * The fade from the bottom chrome up: solid black behind the action bar, reaching transparent at
+ * the transport row's top edge. Anchored to the real chrome, not a fraction of the screen, so the
+ * bar has no seam and the artwork never meets it directly.
+ */
+@Composable
+private fun BoxScope.ChromeScrim(maxHeight: Dp, spacing: SidekitSpacing) {
+    val actionBarTop = maxHeight - spacing.pagePadding - spacing.actionBarHeight
+    val transportTop = actionBarTop - spacing.pageGap - spacing.itemHeight
+    val scrimHeight = maxHeight - transportTop
+    if (scrimHeight <= 0.dp) return
+    val blackAt = ((actionBarTop - transportTop) / scrimHeight).coerceIn(0f, 1f)
+    Box(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .height(scrimHeight)
             .background(
                 Brush.verticalGradient(
                     0f to Color.Transparent,
-                    0.15f to Color.Black.copy(alpha = 0.35f),
-                    0.85f to Color.Black.copy(alpha = 0.45f),
-                    1f to Color.Transparent
+                    blackAt to Color.Black,
+                    1f to Color.Black
                 )
             )
-            .clip(hrln.interactive.sidekit.design.theme.SidekitTheme.shapes.item)
     )
 }
 
 /**
  * The cover, scaled to cover the panel's width (cropped at the long axis, never letterboxed).
  * On Android 12+ it's blurred; on older versions a stronger base scrim ensures readability.
- * A text-area overlay adds extra contrast for the title/artist on all versions.
+ * A shade measured to the title and artist adds contrast for them on all versions.
  */
 @Composable
 internal fun ArtworkBackdrop(
     item: MediaItem,
     onOpenAlbum: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    textBlock: Rect? = null
 ) {
     val spacing = SidekitTheme.spacing
-    BoxWithConstraints(modifier.clipToBounds()) {
+    var backdropTop by remember { mutableStateOf<Float?>(null) }
+    BoxWithConstraints(
+        modifier
+            .clipToBounds()
+            .onGloballyPositioned { backdropTop = it.boundsInRoot().top }
+    ) {
         val actionBarTop = maxHeight - spacing.pagePadding - spacing.actionBarHeight
         val side = maxOf(maxWidth, actionBarTop)
         // Artwork image (blurred on API 31+)
         BackdropImage(item.artRes, item.artUrl, side, Modifier.align(Alignment.TopCenter))
         // Base scrim for all versions — stronger on older Android where blur is unavailable
-        Box(Modifier.matchParentSize().background(BaseScrim()))
-        // Text-area overlay for additional contrast on bright artwork
-        TextAreaOverlay(maxHeight, spacing)
+        Box(Modifier.matchParentSize().background(BaseScrim))
+        // The contrast band follows the words the body measured.
+        TextShade(textBlock, backdropTop)
+        // The chrome's own fade, back where it was: the action bar sits on solid black.
+        ChromeScrim(maxHeight, spacing)
         // Tap handling
         val open by rememberUpdatedState(onOpenAlbum)
         Box(
@@ -267,7 +335,8 @@ internal fun BackdroppedNowPlayingBody(
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
     onAlbum: () -> Unit,
-    onArtist: () -> Unit
+    onArtist: () -> Unit,
+    onTextBlock: (Rect) -> Unit = {}
 ) {
     val colors = SidekitTheme.colors
     val typography = SidekitTheme.typography
@@ -280,8 +349,13 @@ internal fun BackdroppedNowPlayingBody(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.weight(1f))
+        // The typesetter reports where the words land: the shade on the backdrop is measured from
+        // this block instead of guessed from a fraction of the panel.
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp)
+                .onGloballyPositioned { onTextBlock(it.boundsInRoot()) },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             SidekitText(
