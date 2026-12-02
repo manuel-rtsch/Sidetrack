@@ -2,6 +2,9 @@ package io.github.manuelrtsch.sidetrack
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Outline
+import android.view.View
+import android.view.ViewOutlineProvider
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -15,10 +18,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline as ComposeOutline
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.viewinterop.AndroidView
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitScaffold
+import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.data.SignInKind
 import org.json.JSONTokener
 
@@ -99,6 +110,11 @@ internal fun WebSignInScreen(
         }
     }
     val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, resources)
+    // The page is a box like the rest of the app: it sits in the scaffold's content padding and is
+    // cut to the item shape, so a square web page cannot square off the screen.
+    val shape = SidekitTheme.shapes.item
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
 
     SidekitScaffold(
         title = resources.getString(R.string.signin_title),
@@ -107,7 +123,9 @@ internal fun WebSignInScreen(
         AndroidView(
             modifier = Modifier.fillMaxSize().padding(padding),
             factory = { context ->
-                signInWebView(context, signIn) { captured = it }.also { page = it }
+                signInWebView(context, signIn) { captured = it }
+                    .also { page = it }
+                    .also { it.clipToShape(shape, density, layoutDirection) }
             }
         )
     }
@@ -115,6 +133,31 @@ internal fun WebSignInScreen(
 
 /** One captured session: the cookie header and the values the provider named. */
 private data class CapturedSession(val cookie: String, val values: Map<String, String>)
+
+/**
+ * Cuts the web view to [shape], the way the compose content around it is cut.
+ *
+ * A `Modifier.clip` never reaches this view: the page is a real Android view inside the compose
+ * tree, drawn by the view system rather than by compose, so the only clip it honours is its own.
+ * The outline is built from the same shape the rest of the app uses, so the page keeps following
+ * the item corners if they ever change — and a shape that cannot be expressed as an outline leaves
+ * the page square rather than crashing it.
+ */
+private fun WebView.clipToShape(shape: Shape, density: Density, layoutDirection: LayoutDirection) {
+    clipToOutline = true
+    outlineProvider = object : ViewOutlineProvider() {
+        override fun getOutline(view: View, outline: Outline) {
+            val size = Size(view.width.toFloat(), view.height.toFloat())
+            val drawn = runCatching { shape.createOutline(size, layoutDirection, density) }.getOrNull()
+            if (drawn is ComposeOutline.Rounded) {
+                // One radius for every corner: the item shape is a rounded rectangle, and the
+                // platform outline can only carry a uniform one.
+                val radius = drawn.roundRect.topLeftCornerRadius.x
+                outline.setRoundRect(0, 0, view.width, view.height, radius)
+            }
+        }
+    }
+}
 
 /**
  * The web view, configured for exactly one job: load the provider's page, and report the session
