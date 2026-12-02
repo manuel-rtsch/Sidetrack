@@ -1,0 +1,16 @@
+Sidetrack is a music player for Android 9 and later, built around the keypad of the Sidephone SP-01. Every action works from the keypad, and touch works equally well.
+
+Play from:
+- Spotify
+- Plex
+- Jellyfin
+- Subsonic-compatible servers such as Navidrome
+- Music already on the phone
+
+Sidetrack includes a queue and history, search across services, playlists and favourites, a sleep timer, gapless playback and an optional native Spotify engine built from librespot.
+
+If Sidekit, a launcher for the SP-01, is installed, Sidetrack follows its theme, accent, input mode and key mappings.
+
+Sidetrack is an independent project, not made by or affiliated with Sidephone, Spotify, Plex, Jellyfin or any other service it connects to.
+
+Sidetrack is free software under the MIT licence. It contains no ads, no trackers and no proprietary analytics.

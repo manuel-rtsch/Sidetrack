@@ -1,0 +1,70 @@
+# fdroiddata recipe for Sidetrack.
+#
+# The build entry targets the first tag that carries the F-Droid compliance
+# fixes in this tree (the `dependenciesInfo` block and the unsigned `fdroid`
+# variant). If the next release is named differently, update `commit`,
+# `versionName`, `versionCode`, `CurrentVersion` and `CurrentVersionCode`.
+#
+# The `fdroid` variant is the release configuration without a signing config and
+# without the native-bridge release gate, so F-Droid signs the APK itself.
+# The native Spotify bridge needs Rust, cargo-ndk and NDK 27.1.12297006, which
+# are not part of the F-Droid build server; this variant omits the bridge and
+# Spotify falls back to the public Web API.
+
+Categories:
+  - Music
+
+License: MIT
+
+AuthorName: Manuel Rottschäfer
+
+WebSite: https://github.com/manuel-rtsch/Sidetrack
+SourceCode: https://github.com/manuel-rtsch/Sidetrack
+IssueTracker: https://github.com/manuel-rtsch/Sidetrack/issues
+Changelog: https://github.com/manuel-rtsch/Sidetrack/releases
+
+AutoName: Sidetrack
+Summary: Keypad-first music player for Spotify, Plex, Jellyfin and Subsonic.
+Description: |
+  Sidetrack is a music player for Android 9 and later, built around the keypad of
+  the Sidephone SP-01. Every action works from the keypad, and touch works equally
+  well.
+
+  Play from:
+  - Spotify
+  - Plex
+  - Jellyfin
+  - Subsonic-compatible servers such as Navidrome
+  - Music already on the phone
+
+  Sidetrack includes a queue and history, search across services, playlists and
+  favourites, a sleep timer, gapless playback and an optional native Spotify
+  engine built from librespot.
+
+  If Sidekit, a launcher for the SP-01, is installed, Sidetrack follows its theme,
+  accent, input mode and key mappings.
+
+  Sidetrack is an independent project, not made by or affiliated with Sidephone,
+  Spotify, Plex, Jellyfin or any other service it connects to.
+
+  Sidetrack is free software under the MIT licence. It contains no ads, no
+  trackers and no proprietary analytics.
+
+RepoType: git
+Repo: https://github.com/manuel-rtsch/Sidetrack.git
+
+Builds:
+  - versionName: 0.4.7
+    versionCode: 574
+    commit: v0.4.7
+    gradle:
+      - -PsidetrackVersionName=@version@
+      - -PsidetrackVersionCode=@vercode@
+      - -PsidetrackSkipLintVital=true
+      - :app:assembleFdroid
+    output: app/build/outputs/apk/fdroid/app-fdroid-unsigned.apk
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.4.7
+CurrentVersionCode: 574
