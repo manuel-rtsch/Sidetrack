@@ -148,12 +148,13 @@ internal class LibraryController(
         }
     }
 
-    fun loadMoreArtistAlbums(artist: Artist) = loadMoreArtistPage<Album>(
+    fun loadMoreArtistAlbums(artist: Artist) = tasks.loadMorePage(
+        store = store,
         taskKey = TaskKey.ArtistMore(artist.id),
         hasMore = store.value.artistAlbumHasMore[artist.id] == true,
         offset = store.value.artistAlbums[artist.id].orEmpty().size,
-        pageSize = CATALOG_PAGE_SIZE,
         fetch = { offset, limit -> catalog.albums(artist.key, offset, limit) },
+        notice = ::catalogNotice,
         merge = { current, items, more ->
             current.copy(
                 artistAlbums = current.artistAlbums + (artist.id to (current.artistAlbums[artist.id].orEmpty() + items).distinctBy { mediaRowKey(it) }),
@@ -162,12 +163,13 @@ internal class LibraryController(
         }
     )
 
-    fun loadMoreArtistTracks(artist: Artist) = loadMoreArtistPage<Track>(
+    fun loadMoreArtistTracks(artist: Artist) = tasks.loadMorePage(
+        store = store,
         taskKey = TaskKey.ArtistMore(artist.id),
         hasMore = store.value.artistTrackHasMore[artist.id] == true,
         offset = store.value.artistTracks[artist.id].orEmpty().size,
-        pageSize = CATALOG_PAGE_SIZE,
         fetch = { offset, limit -> catalog.topTracks(artist.key, offset, limit) },
+        notice = ::catalogNotice,
         merge = { current, items, more ->
             current.copy(
                 artistTracks = current.artistTracks + (artist.id to (current.artistTracks[artist.id].orEmpty() + items).distinctBy { mediaRowKey(it) }),
@@ -175,34 +177,6 @@ internal class LibraryController(
             )
         }
     )
-
-    /**
-     * One page of an artist's list, appended and recorded under the artist. The footer's own key is
-     * the task key: a failed page keeps the rows it had and turns that footer into the retry, so a
-     * dropped request cannot hide the rest of the list.
-     */
-    private fun <T> loadMoreArtistPage(
-        taskKey: TaskKey,
-        hasMore: Boolean,
-        offset: Int,
-        pageSize: Int,
-        fetch: suspend (offset: Int, limit: Int) -> Page<T>,
-        merge: (SidetrackUiState, List<T>, Boolean) -> SidetrackUiState
-    ) {
-        if (!hasMore) return
-        tasks.start(taskKey) {
-            try {
-                val page = fetch(offset, pageSize)
-                store.update { merge(it, page.items, page.hasMore) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                val message = catalogNotice(e)
-                tasks.fail(taskKey, message)
-                store.update { it.say(message) }
-            }
-        }
-    }
 
     /**
      * Opens the artist's "All songs" page on its first page: a catalogue paged deeper and left
@@ -256,12 +230,13 @@ internal class LibraryController(
         ensureArtistSongs(artist)
     }
 
-    fun loadMoreArtistSongs(artist: Artist) = loadMoreArtistPage<Track>(
+    fun loadMoreArtistSongs(artist: Artist) = tasks.loadMorePage(
+        store = store,
         taskKey = TaskKey.ArtistSongsMore(artist.id),
         hasMore = store.value.artistSongHasMore[artist.id] == true,
         offset = store.value.artistSongs[artist.id].orEmpty().size,
-        pageSize = CATALOG_PAGE_SIZE,
         fetch = { offset, limit -> catalog.artistSongs(artist.key, offset, limit) },
+        notice = ::catalogNotice,
         merge = { current, items, more ->
             current.copy(
                 artistSongs = current.artistSongs + (artist.id to (current.artistSongs[artist.id].orEmpty() + items).distinctBy { mediaRowKey(it) }),
@@ -678,30 +653,26 @@ internal class LibraryController(
     fun loadMoreLibrary() {
         val filter = store.value.filter
         val page = store.value.libraryPages[filter] ?: return
-        if (!page.hasMore || tasks.isRunning(TaskKey.LibraryMore(filter))) return
-        // A page cannot extend a list whose first page has not arrived.
-        if (tasks.isRunning(TaskKey.Library(filter))) return
-        val offset = page.items.size
-        tasks.start(TaskKey.LibraryMore(filter)) {
-            try {
-                val next = catalog.library(filter.section(), offset, CATALOG_PAGE_SIZE)
-                store.update {
-                    val current = it.libraryPages[filter] ?: return@update it
-                    val merged = (current.items + next.items).distinctBy(::mediaRowKey)
-                    it.withLibrarySaved(filter, merged, mediaKeys).copy(
-                        libraryPages = it.libraryPages + (filter to current.copy(items = merged, hasMore = next.hasMore))
+        tasks.loadMorePage(
+            store = store,
+            taskKey = TaskKey.LibraryMore(filter),
+            // A page cannot extend a list whose first page has not arrived.
+            hasMore = page.hasMore && !tasks.isRunning(TaskKey.Library(filter)),
+            offset = page.items.size,
+            fetch = { offset, limit -> catalog.library(filter.section(), offset, limit) },
+            notice = ::catalogNotice,
+            merge = { state, next, more ->
+                val current = state.libraryPages[filter]
+                if (current == null) {
+                    state
+                } else {
+                    val merged = (current.items + next).distinctBy(::mediaRowKey)
+                    state.withLibrarySaved(filter, merged, mediaKeys).copy(
+                        libraryPages = state.libraryPages + (filter to current.copy(items = merged, hasMore = more))
                     )
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // The rows stay and so does the footer: the page did not arrive, which is not the
-                // same as the list ending. The retry row owns the next attempt.
-                val message = catalogNotice(e)
-                tasks.fail(TaskKey.LibraryMore(filter), message)
-                store.update { it.say(message) }
             }
-        }
+        )
     }
 
     /** Revalidates the open category, for the error page's retry action. */

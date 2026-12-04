@@ -112,35 +112,30 @@ internal class SearchController(
     fun loadMoreSearch(scope: SearchScope) {
         val snapshot = store.value
         val query = snapshot.query
-        if (scope !in snapshot.searchHasMore || tasks.isRunning(TaskKey.SearchMore(scope))) return
-        val offset = snapshot.searchPagesForQuery[scope]?.items?.size ?: 0
-        tasks.start(TaskKey.SearchMore(scope)) {
-            try {
-                val more = catalog.search(query, setOf(scope), offset, CATALOG_PAGE_SIZE)
-                store.update {
-                    if (it.query != query) {
-                        it
-                    } else {
-                        it.withSearchMorePage(
-                            scope = scope,
-                            next = more.itemsFor(scope),
-                            hasMore = more.sizeFor(scope) >= CATALOG_PAGE_SIZE
-                        )
-                    }
+        tasks.loadMorePage(
+            store = store,
+            taskKey = TaskKey.SearchMore(scope),
+            hasMore = scope in snapshot.searchHasMore,
+            offset = snapshot.searchPagesForQuery[scope]?.items?.size ?: 0,
+            // One scope of a result set is a page like any other; the scope's own slice is what the
+            // list appends, and a short slice is where the list ends.
+            fetch = { offset, limit ->
+                val more = catalog.search(query, setOf(scope), offset, limit)
+                Page(items = more.itemsFor(scope), hasMore = more.sizeFor(scope) >= limit)
+            },
+            // The rows stay and so does the footer: the page did not arrive, which is not the same
+            // as the list ending. The footer owns the next attempt, as it does in the library. A
+            // page that belongs to a query the user has left has nothing to report, and says so by
+            // having no message.
+            notice = { e -> if (store.value.query == query) catalogNotice(e) else null },
+            merge = { state, next, more ->
+                if (state.query != query) {
+                    state
+                } else {
+                    state.withSearchMorePage(scope = scope, next = next, hasMore = more)
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // The rows stay and so does the footer: the page did not arrive, which is not the
-                // same as the list ending. The footer owns the next attempt, as it does in the
-                // library, so the failure is recorded rather than only announced. A page that
-                // belongs to a query the user has left has nothing to report.
-                if (store.value.query != query) return@start
-                val message = catalogNotice(e)
-                tasks.fail(TaskKey.SearchMore(scope), message)
-                store.update { it.say(message) }
             }
-        }
+        )
     }
 
     /** The user left the landing field: do not open the keyboard over the history on return. */
