@@ -55,13 +55,21 @@ class SpotifyViewModelEventTest {
     }
 
     /**
-     * The service rejected the item, so nothing can be gained by staying on it: the queue has to
-     * move on, or the stall detector recovers a track that can never load.
+     * A refusal buys the item one reload, because the refusal that reaches the player is usually a
+     * failed fetch rather than an unplayable item. Staying on a second refusal is what would let
+     * the stall detector recover a track that can never load, so that one moves the queue on.
      */
-    @Test fun `unavailable event skips to the next queued track`() = runTest(dispatcher) {
+    @Test fun `unavailable event reloads once before skipping`() = runTest(dispatcher) {
         val vm = viewModel()
         val items = MockSpotifyDataSource.recentlyPlayed.take(2)
         vm.play(items, 0)
+
+        vm.handlePlaybackEvent(event("""{"type":"unavailable"}"""))
+
+        // The reload attempt: still the refused item, and nothing announced, because the user did
+        // not lose the track.
+        assertEquals(items[0].id, vm.state.value.current?.id)
+        assertNull(vm.state.value.notice)
 
         vm.handlePlaybackEvent(event("""{"type":"unavailable"}"""))
 

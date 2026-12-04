@@ -40,6 +40,9 @@ internal class PlaybackDriver(
     private val scope: CoroutineScope
 ) {
 
+    /** The one reload each attempt gets when the service refuses its item; see [onPlaybackUnavailable]. */
+    private val unavailableRetries = UnavailableRetries()
+
     private val events = PlaybackEvents(
         clock = clock,
         transport = transport,
@@ -49,7 +52,8 @@ internal class PlaybackDriver(
         store = store,
         matchesCurrent = ::matchesCurrent,
         onEnded = ::onPlaybackEnded,
-        onUnavailable = ::onPlaybackUnavailable
+        onUnavailable = ::onPlaybackUnavailable,
+        onStarted = unavailableRetries::reset
     )
 
     private val service: ServiceId get() = session?.service ?: ServiceId.Local
@@ -306,15 +310,26 @@ internal class PlaybackDriver(
     }
 
     /**
-     * The service refused this item, so it is not playable at all: Spotify answers a regional or
-     * removed track this way. Treat it like a finished track and move on, autoplay included.
+     * The service refused this item: Spotify answers a regional or removed track this way, and so
+     * does a fetch or a decrypt that failed on the way. The two are indistinguishable from the
+     * event, and only the first is permanent, so the refusal buys the item one reload.
      *
-     * Retrying only lets the stall detector read the rejection as a dead connection and reload the
-     * same item until playback gives up. Repeat-track deliberately does not apply.
+     * A second refusal for the same attempt is treated like a finished track — skip, autoplay
+     * included — because by then the item really is not playable, or the service is. Retrying
+     * again is what would let the stall detector read the refusal as a dead connection and reload
+     * the same item until playback gives up. [UnavailableRetries] is released by the first
+     * confirmed start, so a retry that works leaves the next refusal to play out normally.
+     * Repeat-track deliberately does not apply.
      */
     fun onPlaybackUnavailable() {
         val skipped = store.value.current
-        SidetrackDebug.log("unavailable: skipping on from ${skipped?.key?.encode()}")
+        val key = skipped?.key?.encode()
+        if (skipped != null && unavailableRetries.claim(key)) {
+            SidetrackDebug.log("unavailable: reloading $key once before skipping")
+            startRemote(skipped, 0L)
+            return
+        }
+        SidetrackDebug.log("unavailable: skipping on from $key")
         advance(auto = true, forceContextLoop = false)
         // Announced after the advance, which clears the notice on its way in, and only when the
         // queue really moved: the end-of-queue and autoplay messages must not be overwritten.

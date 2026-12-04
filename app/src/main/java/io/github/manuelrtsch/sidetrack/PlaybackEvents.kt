@@ -22,7 +22,8 @@ internal class PlaybackEvents(
     private val store: UiStateStore,
     private val matchesCurrent: (String?) -> Boolean,
     private val onEnded: () -> Unit,
-    private val onUnavailable: () -> Unit
+    private val onUnavailable: () -> Unit,
+    private val onStarted: () -> Unit = {}
 ) {
     fun handle(event: PlaybackEvent) {
         val position = when (event) {
@@ -65,6 +66,9 @@ internal class PlaybackEvents(
                     clock.anchor(current)
                     playback?.updateState(true, current)
                     transport.playing()
+                    // The player confirmed this item: whatever refusal came before is over, so a
+                    // later one is a new problem and gets its own reload.
+                    onStarted()
                 }
             }
 
@@ -79,6 +83,8 @@ internal class PlaybackEvents(
                     playback?.updateState(false, current)
                     transport.paused()
                     effects.recordEpisodeProgress(force = true)
+                    // A paused item still started: the reload worked and cannot be spent again.
+                    onStarted()
                 }
             }
 
