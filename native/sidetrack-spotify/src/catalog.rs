@@ -5,6 +5,7 @@
 //! Sidetrack reads its library, search, artist and collection data through them instead.
 
 use std::collections::{HashMap, HashSet};
+use std::future::Future;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -610,15 +611,12 @@ async fn metadata_bytes(
 /// One extended-metadata POST for several entities. The endpoint is batched even though every
 /// caller used to send a single entity; the response repeats each entity's URI, so map it back
 /// by URI instead of trusting response order.
-async fn metadata_map(
+async fn metadata_map_chunk(
     session: &Session,
     token: &str,
     kind: ExtensionKind,
     uris: &[SpotifyUri],
 ) -> Result<HashMap<String, Bytes>, String> {
-    if uris.is_empty() {
-        return Ok(HashMap::new());
-    }
     let mut entity_request = Vec::with_capacity(uris.len());
     for uri in uris {
         entity_request.push(EntityRequest {
@@ -657,9 +655,109 @@ async fn metadata_map(
     Ok(found)
 }
 
+/// Keep requests modest: a failed chunk only costs one individual retry per missing row, and a
+/// successful chunk is still far cheaper than one POST per entity.
+const METADATA_BATCH: usize = 50;
+
+async fn metadata_map(
+    session: &Session,
+    token: &str,
+    kind: ExtensionKind,
+    uris: &[SpotifyUri],
+) -> Result<HashMap<String, Bytes>, String> {
+    if uris.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let mut found = HashMap::new();
+    let mut last_error = None;
+    for chunk in uris.chunks(METADATA_BATCH) {
+        match metadata_map_chunk(session, token, kind, chunk).await {
+            Ok(metadata) => found.extend(metadata),
+            Err(error) => {
+                log::warn!("extended metadata batch failed: {error}");
+                last_error = Some(error);
+            }
+        }
+    }
+    if found.is_empty() {
+        if let Some(error) = last_error {
+            return Err(error);
+        }
+    }
+    Ok(found)
+}
+
+async fn metadata_map_retry(
+    session: &Session,
+    token: &str,
+    kind: ExtensionKind,
+    uris: &[SpotifyUri],
+) -> Result<HashMap<String, Bytes>, String> {
+    match metadata_map(session, token, kind, uris).await {
+        Ok(metadata) => Ok(metadata),
+        Err(first) => {
+            // Podcast endpoints occasionally answer the first request with a 502.
+            log::warn!("metadata batch failed, retrying: {first}");
+            metadata_map(session, token, kind, uris).await
+        }
+    }
+}
+
+/// Resolve as many entities as possible from batched metadata, then fetch only the rows the
+/// batch did not return. Both paths are ordered like `uris` and drop entities that fail to parse.
+async fn batched_entities<T, P, F, Fut>(
+    session: &Session,
+    token: &str,
+    kind: ExtensionKind,
+    retry: bool,
+    uris: &[SpotifyUri],
+    parse: P,
+    fetch_one: F,
+) -> Vec<T>
+where
+    P: Fn(&[u8], &SpotifyUri) -> Option<T>,
+    F: Fn(Session, String, SpotifyUri) -> Fut,
+    Fut: Future<Output = Option<T>>,
+{
+    let metadata = if retry {
+        metadata_map_retry(session, token, kind, uris).await
+    } else {
+        metadata_map(session, token, kind, uris).await
+    };
+    let mut values: Vec<Option<T>> = match metadata {
+        Ok(metadata) => uris
+            .iter()
+            .map(|uri| {
+                let key = uri.to_uri().ok()?;
+                metadata.get(&key).and_then(|bytes| parse(bytes, uri))
+            })
+            .collect(),
+        Err(error) => {
+            log::warn!("batched metadata request failed, falling back: {error}");
+            (0..uris.len()).map(|_| None).collect()
+        }
+    };
+    let missing: Vec<usize> = values
+        .iter()
+        .enumerate()
+        .filter_map(|(index, value)| value.is_none().then_some(index))
+        .collect();
+    if !missing.is_empty() {
+        let fetched = {
+            let futures = missing.iter().map(|&index| {
+                fetch_one(session.clone(), token.to_string(), uris[index].clone())
+            });
+            join_all(futures).await
+        };
+        for (index, value) in missing.into_iter().zip(fetched) {
+            values[index] = value;
+        }
+    }
+    values.into_iter().flatten().collect()
+}
+
 fn artist_from_bytes(bytes: &[u8], uri: &SpotifyUri) -> Option<Artist> {
-    let message =
-        librespot_protocol::metadata::Artist::parse_from_bytes(bytes).ok()?;
+    let message = librespot_protocol::metadata::Artist::parse_from_bytes(bytes).ok()?;
     Artist::parse(&message, uri).ok()
 }
 
@@ -675,70 +773,25 @@ fn artist_json_for_list(artist: &Artist) -> ArtistJson {
 }
 
 async fn artist_jsons(session: &Session, token: &str, uris: &[SpotifyUri]) -> Vec<ArtistJson> {
-    match metadata_map(session, token, ExtensionKind::ARTIST_V4, uris).await {
-        Ok(metadata) => {
-            let mut artists: Vec<Option<Artist>> = uris
-                .iter()
-                .map(|uri| {
-                    let key = uri.to_uri().ok()?;
-                    metadata
-                        .get(&key)
-                        .and_then(|bytes| artist_from_bytes(bytes, uri))
-                })
-                .collect();
-            // A partial answer is possible; fetch only the missing entities one by one rather
-            // than dropping rows the batch did not include.
-            let missing: Vec<usize> = artists
-                .iter()
-                .enumerate()
-                .filter_map(|(index, artist)| artist.is_none().then_some(index))
-                .collect();
-            if !missing.is_empty() {
-                let fetched = {
-                    let futures = missing.iter().map(|&index| {
-                        let session = session.clone();
-                        let token = token.to_string();
-                        let uri = uris[index].clone();
-                        async move { artist_get(&session, &token, &uri).await.ok() }
-                    });
-                    join_all(futures).await
-                };
-                for (index, artist) in missing.into_iter().zip(fetched) {
-                    artists[index] = artist;
-                }
-            }
-            artists
-                .into_iter()
-                .flatten()
+    batched_entities(
+        session,
+        token,
+        ExtensionKind::ARTIST_V4,
+        false,
+        uris,
+        |bytes, uri| artist_from_bytes(bytes, uri).map(|artist| artist_json_for_list(&artist)),
+        |session, token, uri| async move {
+            artist_get(&session, &token, &uri)
+                .await
+                .ok()
                 .map(|artist| artist_json_for_list(&artist))
-                .collect()
-        }
-        Err(error) => {
-            log::warn!("batched artist metadata failed, falling back: {error}");
-            let futures = uris.iter().map(|uri| {
-                let session = session.clone();
-                let token = token.to_string();
-                let uri = uri.clone();
-                async move {
-                    artist_get(&session, &token, &uri)
-                        .await
-                        .ok()
-                        .map(|artist| artist_json_for_list(&artist))
-                }
-            });
-            join_all(futures).await.into_iter().flatten().collect()
-        }
-    }
+        },
+    )
+    .await
 }
 
-async fn track_get(
-    session: &Session,
-    token: &str,
-    uri: &SpotifyUri,
-) -> Result<(Track, Option<String>), String> {
-    let bytes = metadata_bytes(session, token, ExtensionKind::TRACK_V4, uri).await?;
-    let message =
-        librespot_protocol::metadata::Track::parse_from_bytes(&bytes).map_err(|e| e.to_string())?;
+fn track_from_bytes(bytes: &[u8], uri: &SpotifyUri) -> Option<(Track, Option<String>)> {
+    let message = librespot_protocol::metadata::Track::parse_from_bytes(bytes).ok()?;
     // A track whose `file` list is empty is a dead catalogue entry: Spotify keeps the metadata
     // for playlist items that point at a released-and-replaced gid. `canonical_uri` is the
     // playable replacement, and librespot 0.8 never reads it, so carry it to [track_json].
@@ -747,36 +800,101 @@ async fn track_get(
     } else {
         None
     };
-    let track = Track::parse(&message, uri).map_err(|e| e.to_string())?;
-    Ok((track, canonical))
+    let track = Track::parse(&message, uri).ok()?;
+    Some((track, canonical))
+}
+
+async fn track_get(
+    session: &Session,
+    token: &str,
+    uri: &SpotifyUri,
+) -> Result<(Track, Option<String>), String> {
+    let bytes = metadata_bytes(session, token, ExtensionKind::TRACK_V4, uri).await?;
+    track_from_bytes(&bytes, uri).ok_or_else(|| "track metadata parse failed".to_string())
+}
+
+fn album_from_bytes(bytes: &[u8], uri: &SpotifyUri) -> Option<Album> {
+    let message = librespot_protocol::metadata::Album::parse_from_bytes(bytes).ok()?;
+    Album::parse(&message, uri).ok()
 }
 
 async fn album_get(session: &Session, token: &str, uri: &SpotifyUri) -> Result<Album, String> {
     let bytes = metadata_bytes(session, token, ExtensionKind::ALBUM_V4, uri).await?;
-    let message =
-        librespot_protocol::metadata::Album::parse_from_bytes(&bytes).map_err(|e| e.to_string())?;
-    Album::parse(&message, uri).map_err(|e| e.to_string())
+    album_from_bytes(&bytes, uri).ok_or_else(|| "album metadata parse failed".to_string())
 }
 
 async fn artist_get(session: &Session, token: &str, uri: &SpotifyUri) -> Result<Artist, String> {
     let bytes = metadata_bytes(session, token, ExtensionKind::ARTIST_V4, uri).await?;
-    let message = librespot_protocol::metadata::Artist::parse_from_bytes(&bytes)
-        .map_err(|e| e.to_string())?;
-    Artist::parse(&message, uri).map_err(|e| e.to_string())
+    artist_from_bytes(&bytes, uri).ok_or_else(|| "artist metadata parse failed".to_string())
+}
+
+fn show_from_bytes(bytes: &[u8], uri: &SpotifyUri) -> Option<Show> {
+    let message = librespot_protocol::metadata::Show::parse_from_bytes(bytes).ok()?;
+    Show::parse(&message, uri).ok()
 }
 
 async fn show_get(session: &Session, token: &str, uri: &SpotifyUri) -> Result<Show, String> {
     let bytes = metadata_bytes_retry(session, token, ExtensionKind::SHOW_V4, uri).await?;
-    let message =
-        librespot_protocol::metadata::Show::parse_from_bytes(&bytes).map_err(|e| e.to_string())?;
-    Show::parse(&message, uri).map_err(|e| e.to_string())
+    show_from_bytes(&bytes, uri).ok_or_else(|| "show metadata parse failed".to_string())
+}
+
+fn episode_from_bytes(bytes: &[u8], uri: &SpotifyUri) -> Option<Episode> {
+    let message = librespot_protocol::metadata::Episode::parse_from_bytes(bytes).ok()?;
+    Episode::parse(&message, uri).ok()
 }
 
 async fn episode_get(session: &Session, token: &str, uri: &SpotifyUri) -> Result<Episode, String> {
     let bytes = metadata_bytes_retry(session, token, ExtensionKind::EPISODE_V4, uri).await?;
-    let message = librespot_protocol::metadata::Episode::parse_from_bytes(&bytes)
-        .map_err(|e| e.to_string())?;
-    Episode::parse(&message, uri).map_err(|e| e.to_string())
+    episode_from_bytes(&bytes, uri).ok_or_else(|| "episode metadata parse failed".to_string())
+}
+
+async fn show_jsons(session: &Session, token: &str, uris: &[SpotifyUri]) -> Vec<ShowJson> {
+    batched_entities(
+        session,
+        token,
+        ExtensionKind::SHOW_V4,
+        true,
+        uris,
+        |bytes, uri| show_from_bytes(bytes, uri).map(|show| show_json(&show, Vec::new())),
+        |session, token, uri| async move {
+            show_get(&session, &token, &uri)
+                .await
+                .ok()
+                .map(|show| show_json(&show, Vec::new()))
+        },
+    )
+    .await
+}
+
+async fn episode_jsons(
+    session: &Session,
+    token: &str,
+    uris: &[SpotifyUri],
+    show_name: &str,
+    show_id: &str,
+    show_art_url: &Option<String>,
+) -> Vec<EpisodeJson> {
+    batched_entities(
+        session,
+        token,
+        ExtensionKind::EPISODE_V4,
+        true,
+        uris,
+        |bytes, uri| {
+            episode_from_bytes(bytes, uri).map(|episode| {
+                episode_json_with(&episode, show_name, show_id, show_art_url.clone())
+            })
+        },
+        |session, token, uri| async move {
+            episode_get(&session, &token, &uri)
+                .await
+                .ok()
+                .map(|episode| {
+                    episode_json_with(&episode, show_name, show_id, show_art_url.clone())
+                })
+        },
+    )
+    .await
 }
 
 async fn playlist_get(
@@ -837,18 +955,25 @@ async fn fetch_tracks(
     uris: &[SpotifyUri],
     limit: usize,
 ) -> Vec<TrackJson> {
-    let futures = uris.iter().take(limit).map(|uri| {
-        let session = session.clone();
-        let token = token.to_string();
-        let uri = uri.clone();
-        async move {
+    let uris: Vec<SpotifyUri> = uris.iter().take(limit).cloned().collect();
+    batched_entities(
+        session,
+        token,
+        ExtensionKind::TRACK_V4,
+        false,
+        &uris,
+        |bytes, uri| {
+            track_from_bytes(bytes, uri)
+                .map(|(track, canonical)| track_json(&track, canonical.as_deref()))
+        },
+        |session, token, uri| async move {
             track_get(&session, &token, &uri)
                 .await
                 .ok()
                 .map(|(track, canonical)| track_json(&track, canonical.as_deref()))
-        }
-    });
-    join_all(futures).await.into_iter().flatten().collect()
+        },
+    )
+    .await
 }
 
 /// The inspired-by endpoint returns a media list of radio playlists, not tracks. Pick the first
@@ -895,24 +1020,27 @@ async fn fetch_albums(
     uris: &[SpotifyUri],
     with_tracks: bool,
 ) -> Vec<AlbumJson> {
-    let futures = uris.iter().map(|uri| {
-        let session = session.clone();
-        let token = token.to_string();
-        let uri = uri.clone();
-        async move { album_get(&session, &token, &uri).await.ok() }
-    });
-    let mut albums = Vec::new();
-    for album in join_all(futures).await.into_iter().flatten() {
+    let albums = batched_entities(
+        session,
+        token,
+        ExtensionKind::ALBUM_V4,
+        false,
+        uris,
+        album_from_bytes,
+        |session, token, uri| async move { album_get(&session, &token, &uri).await.ok() },
+    )
+    .await;
+    let mut result = Vec::new();
+    for album in albums {
         let tracks = if with_tracks {
             let uris: Vec<SpotifyUri> = album.tracks().cloned().collect();
-            let fetched = fetch_tracks(session, token, &uris, 100).await;
-            fetched.into_iter().collect()
+            fetch_tracks(session, token, &uris, 100).await
         } else {
             Vec::new()
         };
-        albums.push(album_json(&album, tracks));
+        result.push(album_json(&album, tracks));
     }
-    albums
+    result
 }
 
 fn encode(input: &str) -> String {
@@ -2275,17 +2403,7 @@ pub async fn library(
             let (items, total) =
                 collection_page(session, token, "show", "spotify:show:", offset, limit).await?;
             let uris = collection_uris(&items, "spotify:show:");
-            let futures = uris.iter().map(|uri| {
-                let session = session.clone();
-                let uri = uri.clone();
-                async move {
-                    Show::get(&session, &uri)
-                        .await
-                        .ok()
-                        .map(|show| show_json(&show, Vec::new()))
-                }
-            });
-            let shows: Vec<ShowJson> = join_all(futures).await.into_iter().flatten().collect();
+            let shows = show_jsons(session, token, &uris).await;
             library_page(shows, Some(total))
         }
         other => Err(format!("unknown library filter: {other}")),
@@ -2429,22 +2547,7 @@ pub async fn collection(
             };
             let total = all_uris.len();
             let uris: Vec<SpotifyUri> = all_uris.into_iter().skip(offset).take(limit).collect();
-            let futures = uris.iter().map(|uri| {
-                let session = session.clone();
-                let token = token.to_string();
-                let uri = uri.clone();
-                let title = title.clone();
-                let show_id = id.to_string();
-                let art_url = art_url.clone();
-                async move {
-                    episode_get(&session, &token, &uri)
-                        .await
-                        .ok()
-                        .map(|episode| episode_json_with(&episode, &title, &show_id, art_url))
-                }
-            });
-            let episodes: Vec<EpisodeJson> =
-                join_all(futures).await.into_iter().flatten().collect();
+            let episodes = episode_jsons(session, token, &uris, &title, id, &art_url).await;
             let subtitle = format!("{publisher} · {total} episodes");
             let collection = CollectionJson {
                 kind: "Show".to_string(),
