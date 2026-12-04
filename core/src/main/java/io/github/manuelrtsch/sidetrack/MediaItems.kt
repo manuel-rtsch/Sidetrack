@@ -250,6 +250,14 @@ data class SearchResults(
     val isEmpty: Boolean get() = tracks.isEmpty() && artists.isEmpty() && albums.isEmpty() && playlists.isEmpty() && shows.isEmpty()
 }
 
+/**
+ * The library's five categories, in the order the category row draws them.
+ *
+ * The order is the app's, not the provider's: the first cell is always the flat list of tracks
+ * (Liked Songs here, Tracks in search), then the shelves a listener uses every day. Search's row
+ * follows it cell for cell, so stepping between the two screens never moves a category under the
+ * user's cursor.
+ */
 enum class LibraryFilter {
     LikedSongs,
     Playlists,
@@ -267,11 +275,16 @@ fun LibraryFilter.section(): LibrarySection = when (this) {
     LibraryFilter.Shows -> LibrarySection.Shows
 }
 
+/**
+ * Search's five categories, in the same order as [LibraryFilter]: the flat result set, playlists,
+ * albums, artists, shows. Both rows are drawn in declaration order, so the two lists are one
+ * decision and `CategoryOrderTest` keeps them from drifting apart.
+ */
 enum class SearchScope {
     Tracks,
-    Artists,
-    Albums,
     Playlists,
+    Albums,
+    Artists,
     Shows
 }
 

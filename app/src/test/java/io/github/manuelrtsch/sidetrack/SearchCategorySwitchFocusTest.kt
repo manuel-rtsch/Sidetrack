@@ -37,15 +37,15 @@ class SearchCategorySwitchFocusTest {
     @Test
     fun selectingACategoryKeepsTheCursorOnTheRow() {
         show()
-        // Right from Artists moves to the adjacent answerable category, Albums, which for "night"
-        // has a single result: Night Signals.
-        compose.onNodeWithContentDescription("Artists").requestFocus()
+        // Tracks leads the row and Playlists is its neighbour (the order is Tracks, Playlists,
+        // Albums, Artists, Shows); "night" finds Late Night Drive there.
+        compose.onNodeWithContentDescription("Tracks").requestFocus()
         compose.waitForIdle()
         compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) }
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Albums").assertIsSelected()
-        compose.onNodeWithContentDescription("Albums").assertIsFocused()
-        compose.onNodeWithText("Night Signals").assertExists()
+        compose.onNodeWithContentDescription("Playlists").assertIsSelected()
+        compose.onNodeWithContentDescription("Playlists").assertIsFocused()
+        compose.onNodeWithText("Late Night Drive").assertExists()
     }
 
     /** Up from the first result returns to the selected category row. */
@@ -64,8 +64,10 @@ class SearchCategorySwitchFocusTest {
     /** A category dropped from the queried set moves the selection (and the cursor) with it. */
     @Test
     fun aCategoryNoLongerIncludedMovesTheSelectionAndCursor() {
-        // Tracks and Artists are no longer queried, so the only answerable result is Albums.
-        val scopes = SearchScope.entries.toSet() - setOf(SearchScope.Tracks, SearchScope.Artists)
+        // Tracks, Playlists and Artists are no longer queried, so the only answerable result is
+        // Albums.
+        val scopes = SearchScope.entries.toSet() -
+            setOf(SearchScope.Tracks, SearchScope.Playlists, SearchScope.Artists)
         show(scopes = scopes)
         // The selection leaves its default (Tracks) for the first included category that can
         // answer, and the cursor follows it onto the row rather than leaving it behind.
@@ -88,21 +90,24 @@ class SearchCategorySwitchFocusTest {
     /** A held Right on a result row switches to the next queryable scope. */
     @Test
     fun holdingRightOnAResultRowSwitchesToTheAdjacentScope() {
-        show(query = "aurora")
-        // "aurora" finds tracks by Aurora Vale, then the (single) artist and the two albums.
-        hold(Key.DirectionRight, "Afterglow")
-        compose.onNodeWithContentDescription("Artists").assertIsSelected()
+        show(query = "night")
+        // A held Right on a track row moves to the category beside Tracks, which is Playlists, and
+        // "night" finds Late Night Drive there.
+        hold(Key.DirectionRight, "Midnight Radio")
+        compose.onNodeWithContentDescription("Playlists").assertIsSelected()
         // A category never visited has no position to restore, so the cursor stays on its row.
-        compose.onNodeWithContentDescription("Artists").assertIsFocused()
-        compose.onNodeWithText("Aurora Vale").assertExists()
+        compose.onNodeWithContentDescription("Playlists").assertIsFocused()
+        compose.onNodeWithText("Late Night Drive").assertExists()
     }
 
     /** A held Right skips a category that the user turned off, landing on the next queryable one. */
     @Test
     fun holdingRightSkipsScopesThatAreNotQueried() {
-        val scopes = SearchScope.entries.toSet() - SearchScope.Artists
-        show(query = "aurora", scopes = scopes)
-        hold(Key.DirectionRight, "Afterglow")
+        // Turning Playlists off makes the row's second cell dead, so a held Right from Tracks has to
+        // walk past it to Albums.
+        val scopes = SearchScope.entries.toSet() - SearchScope.Playlists
+        show(query = "night", scopes = scopes)
+        hold(Key.DirectionRight, "Midnight Radio")
         compose.onNodeWithContentDescription("Albums").assertIsSelected()
         compose.onNodeWithContentDescription("Albums").assertIsFocused()
         compose.onNodeWithText("Night Signals").assertExists()
@@ -111,7 +116,9 @@ class SearchCategorySwitchFocusTest {
     /** A held arrow back into a visited scope restores its deeper position rather than its row. */
     @Test
     fun heldArrowRestoresTheSettledListPositionOfTheReturnedScope() {
-        show(query = "aurora")
+        // Only Tracks and Artists answer, so the held Right lands on the artist row even though
+        // Artists sits two cells further along the row than it used to.
+        show(query = "aurora", scopes = setOf(SearchScope.Tracks, SearchScope.Artists))
         // Settle Tracks partway down its list so the category keeps a deeper viewport.
         // The search field above the list also scrolls, so target the lazy list by its
         // scroll-to-index action rather than any scrollable node.

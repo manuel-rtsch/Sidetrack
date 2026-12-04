@@ -243,6 +243,12 @@ row, which disappears, carries the undo. Artist radio moved to the artist page a
 artist row carries Follow alone, and Unfollow keeps the same green-`Follow` shape its page tile
 uses rather than borrowing the collection rows' red.
 
+**Category rows are the same five cells in the same order.** The Library and Search rows share
+`ContentFilterRow` and draw their enums in declaration order, so the two orders are one decision:
+flat track list first (`Liked songs`, `Tracks`), then `Playlists`, `Albums`, `Artists`, `Shows`.
+The first cell is also each screen's default category, which is why the flat list leads.
+`CategoryOrderTest` pins both orders against one another; a cell may not move on one screen alone.
+
 **A queue row tap fast-forwards without losing the queue.** The picked track starts now and the
 tracks the jump passed stay in Up next, in order, right behind it; only the track that was playing
 becomes history, because it did play. Skipping is a way through a list the user built, not an edit

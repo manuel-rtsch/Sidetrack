@@ -108,12 +108,14 @@ class SearchFilterRowTest {
     fun aCategoryTheServiceCannotAnswerIsMutedInTheRow() {
         show(scopes = navidromeScopes, supportedScopes = navidromeScopes)
         compose.onNodeWithContentDescription("Shows, Not available").assertExists()
-        // Left/Right walk only the answerable categories, so Shows is never selected.
-        compose.onNodeWithContentDescription("Playlists").requestFocus()
+        // Left/Right walk only the answerable categories, so Shows is never selected. Artists is
+        // the last one Navidrome can answer (the row's order is Tracks, Playlists, Albums,
+        // Artists, Shows), so a Right from it has nowhere to go.
+        compose.onNodeWithContentDescription("Artists").requestFocus()
         compose.waitForIdle()
         compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) }
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Playlists").assertIsFocused()
+        compose.onNodeWithContentDescription("Artists").assertIsFocused()
     }
 
     @Test

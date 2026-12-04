@@ -27,7 +27,7 @@ leads to an empty page.
 | Capability | Spotify | Subsonic family | Jellyfin | Plex | Local library |
 | --- | :---: | :---: | :---: | :---: | :---: |
 | Library sections | Liked, Playlists, Albums, Artists, Shows | Liked, Playlists, Albums, Artists | Liked, Playlists, Albums, Artists | Liked, Playlists, Albums, Artists | Liked, Playlists, Albums, Artists |
-| Search scopes | Tracks, Artists, Albums, Playlists, Shows | Tracks, Artists, Albums, Playlists | Tracks, Artists, Albums, Playlists | Tracks, Artists, Albums, Playlists | Tracks, Artists, Albums, Playlists |
+| Search scopes | Tracks, Playlists, Albums, Artists, Shows | Tracks, Playlists, Albums, Artists | Tracks, Playlists, Albums, Artists | Tracks, Playlists, Albums, Artists | Tracks, Playlists, Albums, Artists |
 | Podcasts / shows | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Song radio | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Follow artist | ✅ | ❌ | ✅ | ❌ | ❌ |
@@ -320,7 +320,7 @@ row describes the branch, not a shippable service. The reason each ❌ is off is
 | Capability | YouTube Music |
 | --- | :---: |
 | Library sections | Liked, Playlists, Albums, Artists (an account; anonymous sessions see none) |
-| Search scopes | Tracks, Artists, Albums, Playlists |
+| Search scopes | Tracks, Playlists, Albums, Artists |
 | Podcasts / shows | ❌ |
 | Song radio | ✅ the queue around a track, and the one an artist page names |
 | Follow artist | ❌ |
