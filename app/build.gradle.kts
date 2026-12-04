@@ -425,14 +425,6 @@ tasks.matching { it.name == "assembleRelease" }.configureEach {
     dependsOn(verifyReleaseApk)
 }
 
-// What the About screen reports, so an installed APK states which Spotify engine it carries
-// instead of leaving it to be inferred from a rate-limit notice.
-android.defaultConfig.buildConfigField(
-    "boolean",
-    "NATIVE_SPOTIFY",
-    (nativeEnabled && cargo != null && ndk != null).toString()
-)
-
 dependencies {
     implementation(project(":core"))
     implementation(project(":provider-local"))

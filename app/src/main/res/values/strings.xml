@@ -265,9 +265,7 @@
     <string name="about_title">About</string>
     <string name="about_version">Version</string>
     <string name="about_version_name">Sidetrack %1$s</string>
-    <string name="about_build">Build %1$d · %2$s</string>
-    <string name="about_engine_native">Native Spotify engine</string>
-    <string name="about_engine_web">Spotify Web API, no native bridge</string>
+    <string name="about_build">Build %1$d</string>
     <string name="about_changelog">Changelog</string>
     <string name="about_source">Source code</string>
     <string name="about_author">Author</string>

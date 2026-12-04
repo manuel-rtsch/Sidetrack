@@ -78,14 +78,6 @@ internal fun plainVersionName(versionName: String): String = versionName
     .ifBlank { versionName }
 
 /**
- * Which Spotify path this APK was built for. The native bridge needs a Rust toolchain and the
- * NDK at build time, so building without it is legitimate for local iteration — but such a build
- * falls back to the public Web API, which rate-limits the desktop client ID and stalls. The
- * version row names the engine so a tester's bug report does not have to be guessed at.
- */
-internal fun spotifyEngineLabel(resources: android.content.res.Resources): String = resources.getString(if (BuildConfig.NATIVE_SPOTIFY) R.string.about_engine_native else R.string.about_engine_web)
-
-/**
  * Version, what changed, author, the Sidekit SDK Sidetrack is built on, and the licences of
  * everything it ships. Reached from Settings rather than crowding the settings list itself.
  */
@@ -134,7 +126,7 @@ fun SidetrackAboutScreen(
             if (showBuild) {
                 row("build") { modifier ->
                     SidekitText(
-                        resources.getString(R.string.about_build, versionCode, spotifyEngineLabel(resources)),
+                        resources.getString(R.string.about_build, versionCode),
                         modifier.padding(horizontal = 18.dp),
                         style = SidekitTheme.typography.caption,
                         color = SidekitTheme.colors.surfaceA6,

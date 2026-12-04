@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         A report is only actionable if it says **which build**, **which service** and **which keypad**.
-        Settings → About names the version and whether the APK carries the native Spotify engine.
+        Settings → About names the version.
 
   - type: textarea
     id: what-happened
@@ -73,18 +73,6 @@ body:
       label: Sidetrack version
       description: Settings → About, or the APK file name. A report against an older release may already be fixed.
       placeholder: 0.4.5
-    validations:
-      required: true
-
-  - type: dropdown
-    id: engine
-    attributes:
-      label: Spotify engine
-      description: The version row in Settings → About says which one the installed APK carries.
-      options:
-        - Native Spotify engine
-        - Spotify Web API, no native bridge
-        - Not sure — nothing Spotify-related
     validations:
       required: true
 

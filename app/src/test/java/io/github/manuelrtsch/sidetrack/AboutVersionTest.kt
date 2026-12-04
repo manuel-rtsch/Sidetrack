@@ -52,14 +52,12 @@ class AboutVersionTest {
         }
         compose.waitForIdle()
 
-        val buildDetails = "Build $versionCode · ${spotifyEngineLabel(RuntimeEnvironment.getApplication().resources)}"
+        val buildDetails = "Build $versionCode"
 
         compose.onNodeWithText("Sidetrack $versionName").assertExists()
         compose.onNodeWithText(buildDetails).assertDoesNotExist()
         compose.onNodeWithText("Sidetrack $versionName").performClick()
         compose.waitForIdle()
-        // The engine is part of the same reveal: a tester's screenshot then says whether the APK
-        // carries the native bridge or the rate-limited Web API fallback.
         compose.onNodeWithText(buildDetails).assertExists()
 
         // The row toggles: a second press puts the plain version back.
@@ -116,13 +114,5 @@ class AboutVersionTest {
         compose.waitForIdle()
 
         assertTrue(opened)
-    }
-
-    @Test
-    fun `the engine label names the bridge only when the build packaged it`() {
-        assertEquals(
-            if (BuildConfig.NATIVE_SPOTIFY) "Native Spotify engine" else "Spotify Web API, no native bridge",
-            spotifyEngineLabel(RuntimeEnvironment.getApplication().resources)
-        )
     }
 }

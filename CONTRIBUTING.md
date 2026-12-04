@@ -9,9 +9,8 @@ file covers the code side.
 
 ## Before you start
 
-- **A bug** goes in the bug form. It asks for the version, the service, the keypad module and the
-  About screen's Spotify-engine row, because a report missing any of those usually cannot be
-  reproduced.
+- **A bug** goes in the bug form. It asks for the version, the service and the keypad module,
+  because a report missing any of those usually cannot be reproduced.
 - **A feature** starts in the feature form, and in [TODO.md](TODO.md). TODO records what is
   deliberately deferred; a PR that flips a capability flag before the engine work behind it exists
   will be asked to turn it back off.
