@@ -81,6 +81,25 @@ PMD CPD at 80 tokens, `--ignore-identifiers --ignore-literals`, budget
 report; CI runs `cpdCheck`. A new group means a helper, not a budget bump; lower the budget in the
 same commit that lands a deduplication.
 
+- **Two category lists, one body.** The Library's category page and a search result set draw
+  `CategoryMediaList`. What differs is data or a slot, never a copy: the items, the pagination
+  (`CategoryPageState`, which names has-more/pending/failed without the cache shape behind it), the
+  category row, the in-list empty row, and `showDuration`. Row verbs travel as one `MediaRowActions`
+  bundle from the graph through `MediaListRow`; the state those rows read stays separate because it
+  changes on every tick.
+- **Not taken: one screen with a `isSearch` flag.** Five result lists at once, the Library's status
+  block above the list against Search's empty row inside it, and the query-change scroll reset would
+  all return as parameters and branches; each screen keeps its policy and its own early returns.
+- **Reading positions have one choreography and two policies.** `rememberCategoryViewport` records
+  the category being left, restores the one entered, and returns the cursor to the row. The screens
+  supply only the policy: `rememberLibraryViewport` saves positions across process death,
+  `rememberSearchViewport` drops them per query and corrects the selection. Both hand back the same
+  `CategoryViewportState<T>`, so there is one state class, not one per screen.
+- **Paged lists share `TaskRegistry.loadMorePage`.** A list that may not page passes `hasMore =
+  false` instead of growing a guard (the library's first page still in flight is exactly that), and
+  a page whose list is gone answers with a null notice, which is how a stale search page stays
+  silent. The private `loadMoreArtistPage` this generalises from is gone with it.
+
 ## Build and tooling
 
 - **Sidekit comes from the published GitHub Pages Maven.** The sibling checkout is opt-in with

@@ -203,28 +203,3 @@ no-`alternative` records.
   before `alternatives`. Test against a retired id.
 - [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from
   Sidetrack's own parser, so a playback-only patch would leave listings lying.
-
-## Fold the category viewport wrappers and the page-loading helpers together
-
-**Where:** `LibraryViewportState.kt`, `SearchViewportState.kt`, `CategoryViewports.kt`,
-`LibraryController.kt` (`loadMoreLibrary`), `SearchController.kt` (`loadMoreSearch`)
-
-The Library and a result set already share the list body (`CategoryMediaList`), the row verbs
-(`MediaRowActions`) and the reading-position choreography (`CategoryViewports`). Two copies of the
-same shape are left, both small enough that a third caller should decide whether they are worth
-folding:
-
-- `LibraryViewportState` and `SearchViewportState` are the same five fields around the same
-  `rememberCategoryViewport` call. Only two things differ: the branch computation the screen feeds
-  it, and the lifetime of the `viewports` map (saved across process death on the Library, dropped
-  when the query changes on Search). One `rememberCategoryListViewport(...)` returning
-  `CategoryViewportState<T>` would remove both wrappers.
-- `loadMoreLibrary` and `loadMoreSearch` are the same guard → `tasks.start` → merge → `tasks.fail`
-  plus a notice body around a different fetch and a different cache shape; `loadMoreArtistPage`
-  already proves the generic version of it.
-
-- [ ] Merge the two viewport wrappers, keeping the Search-only scope correction (a category with no
-      rows or a switched-off category moves the selection) as a parameter of the merged call.
-- [ ] Give the library and search page loads the same `loadMorePage(taskKey, hasMore, offset,
-      fetch, merge)` helper the artist pages use, so a third paged list does not copy the retry
-      shape again.
