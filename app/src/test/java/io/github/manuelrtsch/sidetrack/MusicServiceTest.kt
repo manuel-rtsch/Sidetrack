@@ -17,13 +17,13 @@ class MusicServiceTest {
     @Test fun `the picker offers every service this build can provision`() {
         assertEquals(
             listOf(
-                ServiceId.Jellyfin,
                 ServiceId.Device,
+                ServiceId.Jellyfin,
                 ServiceId.Navidrome,
                 ServiceId.NextcloudMusic,
                 ServiceId.Plex,
-                ServiceId.Spotify,
                 ServiceId.Subsonic,
+                ServiceId.Spotify,
                 ServiceId.YouTubeMusic
             ),
             KnownServices.map { it.id }
@@ -36,11 +36,23 @@ class MusicServiceTest {
         assertEquals("Jellyfin", KnownServices.first { it.id == ServiceId.Jellyfin }.displayName)
         assertEquals("Local library", KnownServices.first { it.id == ServiceId.Device }.displayName)
         assertEquals("YouTube Music", KnownServices.first { it.id == ServiceId.YouTubeMusic }.displayName)
-        // The picker sorts by the label it renders, so the welcome list reads A–Z.
-        assertEquals(
-            KnownServices.map { it.displayName }.sortedBy { it.lowercase() },
-            KnownServices.map { it.displayName }
+        // The picker groups by where the music lives — device, self-hosted, managed — and each
+        // group reads A–Z. Within a group the labels sort by what the row renders.
+        val groups = listOf(
+            listOf(ServiceId.Device),
+            listOf(
+                ServiceId.Jellyfin,
+                ServiceId.Navidrome,
+                ServiceId.NextcloudMusic,
+                ServiceId.Plex,
+                ServiceId.Subsonic
+            ),
+            listOf(ServiceId.Spotify, ServiceId.YouTubeMusic)
         )
+        groups.forEach { group ->
+            val labels = KnownServices.filter { it.id in group }.map { it.displayName }
+            assertEquals(labels.sortedBy { it.lowercase() }, labels)
+        }
         assertNull(serviceChoice(ServiceId("unknown")))
     }
 

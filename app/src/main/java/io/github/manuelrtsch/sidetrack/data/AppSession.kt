@@ -19,19 +19,30 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Every service this build can provision. The Subsonic family is listed once per server product even
- * though one adapter serves them all, because the entry is what a user recognises, while the id keeps
- * their credentials and stores apart. The picker sorts alphabetically by label.
+ * Every service this build can provision, in the order the picker shows them. The order follows
+ * where the music lives: the device's own files first, then a server the user runs, then a managed
+ * streaming service. Each group is alphabetical by label. The Subsonic family is listed once per
+ * server product even though one adapter serves them all, because the entry is what a user
+ * recognises, while the id keeps their credentials and stores apart.
  */
 val KnownServices: List<ServiceChoice> = buildList {
-    add(ServiceChoice(SpotifyService.id, SpotifyService.DISPLAY_NAME))
-    SubsonicFamily.entries.forEach { add(ServiceChoice(it.id, it.displayName)) }
-    add(ServiceChoice(JellyfinService.id, JellyfinService.DISPLAY_NAME))
-    add(ServiceChoice(PlexService.id, PlexService.DISPLAY_NAME))
     add(ServiceChoice(LocalServiceId, LocalAuth.DISPLAY_NAME))
+
+    // Self-hosted: a library the user owns, reached over the network. The family's own order is
+    // not the picker's, so the group is sorted once here rather than in the screen.
+    addAll(
+        buildList {
+            add(ServiceChoice(JellyfinService.id, JellyfinService.DISPLAY_NAME))
+            SubsonicFamily.entries.forEach { add(ServiceChoice(it.id, it.displayName)) }
+            add(ServiceChoice(PlexService.id, PlexService.DISPLAY_NAME))
+        }.sortedBy { it.displayName.lowercase() }
+    )
+
+    // Managed: the catalog belongs to a streaming service.
+    add(ServiceChoice(SpotifyService.id, SpotifyService.DISPLAY_NAME))
     // Branch only: the module's dependency is GPL-3.0-only (docs/dev/providers/youtubemusic.md).
     add(ServiceChoice(YouTubeMusicServiceId, YouTubeMusicProvider.DISPLAY_NAME))
-}.sortedBy { it.displayName.lowercase() }
+}
 
 /** The picker's view of [id], or null when this build does not know the service. */
 fun serviceChoice(id: ServiceId): ServiceChoice? = KnownServices.firstOrNull { it.id == id }

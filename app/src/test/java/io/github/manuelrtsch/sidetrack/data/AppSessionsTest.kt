@@ -43,13 +43,13 @@ class AppSessionsTest {
     @Test fun `the picker lists every known service in order and rejects the rest`() {
         assertEquals(
             listOf(
-                ServiceId.Jellyfin,
                 ServiceId.Device,
+                ServiceId.Jellyfin,
                 ServiceId.Navidrome,
                 ServiceId.NextcloudMusic,
                 ServiceId.Plex,
-                ServiceId.Spotify,
                 ServiceId.Subsonic,
+                ServiceId.Spotify,
                 ServiceId.YouTubeMusic
             ),
             KnownServices.map { it.id }
