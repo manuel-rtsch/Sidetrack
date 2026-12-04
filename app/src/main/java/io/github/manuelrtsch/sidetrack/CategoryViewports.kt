@@ -207,7 +207,8 @@ internal class CategoryViewportState<T>(
  *
  * The screen supplies the policy: its [viewports] map (saved or thrown away when the query
  * changes), the [CATEGORY_BRANCH_LIST]-style name of what it is drawing, and the one thing only it
- * knows how to do — move to another category.
+ * knows how to do — move to another category. What both screens decide the same way is decided
+ * here: the category buttons take no focus while a row action bar owns it.
  */
 @Composable
 internal fun <T> rememberCategoryViewport(
@@ -222,8 +223,7 @@ internal fun <T> rememberCategoryViewport(
     gutters: RowGutterState,
     moreFocus: LoadMoreFocusState,
     gate: CategoryHoldGate,
-    enabled: Boolean,
-    focusRequesterFor: (T) -> FocusRequester,
+    focusRequesters: Map<T, FocusRequester>,
     onSwitch: (T) -> Unit
 ): CategoryViewportState<T> {
     val lastFocusedRowKey = rememberLastFocusedRowKey(rows, gutters)
@@ -270,7 +270,10 @@ internal fun <T> rememberCategoryViewport(
         current = category,
         entries = entries,
         supported = supported,
-        enabled = enabled,
+        // A row action bar owns the focus while it is open: leaving the category buttons focusable
+        // let Android's exit from touch mode land on the first one, select it, and dispose the row
+        // whose contextual bar had just opened.
+        enabled = rows.bar.selection == null,
         gate = gate,
         onSwitch = { switch(it, false) }
     )
@@ -305,7 +308,7 @@ internal fun <T> rememberCategoryViewport(
     CategoryRowFocusEffect(
         pending = rowFocusRequest.value,
         listState = listState,
-        requester = { focusRequesterFor(category) },
+        requester = { focusRequesters.getValue(category) },
         onSettled = { rowFocusRequest.value = false }
     )
 

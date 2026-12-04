@@ -118,7 +118,7 @@ internal fun LibraryScreen(
             gate = holdGate,
             onFilter = onFilter
         )
-        val switchFilter = viewport.switchFilter
+        val switchFilter = viewport.switch
         if (items.isEmpty()) {
             // The filter row stays above the status block, and the block centres in what is left
             // of the page. It shrinks its record to fit; a full-size one would push the text off

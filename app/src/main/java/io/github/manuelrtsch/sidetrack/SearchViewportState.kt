@@ -8,27 +8,13 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 
 // The search page's reading-position policy: positions are dropped when the query changes, the
 // selection is corrected when a category has nothing to show, and a page that opens on cached
 // results hands the cursor to the category row. The choreography is shared with the library in
-// CategoryViewports.
-
-/**
- * What [rememberSearchViewport] hands back to the screen: the category-row switch, the held-arrow
- * switch modifier, the restore pieces the list needs while composing rows, and the first-row
- * modifier that returns Up to the category row.
- */
-internal class SearchViewportState(
-    val restoreFocusIndex: Int?,
-    val restoreFocus: FocusRequester,
-    val switchScope: (SearchScope) -> Unit,
-    val holdSwitch: Modifier,
-    val firstRowModifier: Modifier
-)
+// CategoryViewports, which also hands both screens the same shape back.
 
 /**
  * Remembers one reading position per category, discarded whenever the query changes because a new
@@ -54,7 +40,7 @@ internal fun rememberSearchViewport(
     moreFocus: LoadMoreFocusState,
     scopeFocus: Map<SearchScope, FocusRequester>,
     gate: CategoryHoldGate
-): SearchViewportState {
+): CategoryViewportState<SearchScope> {
     val viewports = remember(query) { mutableStateMapOf<SearchScope, CategoryViewport>() }
     // The results page has no search field to hand the cursor down from. When the first page
     // arrives (or the page opens with results already cached), the category row takes it instead.
@@ -78,9 +64,7 @@ internal fun rememberSearchViewport(
         gutters = searchGutters,
         moreFocus = moreFocus,
         gate = gate,
-        // A row action bar owns the focus while it is open.
-        enabled = rows.bar.selection == null,
-        focusRequesterFor = { scopeFocus.getValue(it) },
+        focusRequesters = scopeFocus,
         onSwitch = setScope
     )
 
@@ -104,11 +88,5 @@ internal fun rememberSearchViewport(
         chrome.requestRowFocus()
     }
 
-    return SearchViewportState(
-        restoreFocusIndex = chrome.restoreFocusIndex,
-        restoreFocus = chrome.restoreFocus,
-        switchScope = chrome.switch,
-        holdSwitch = chrome.holdSwitch,
-        firstRowModifier = chrome.firstRowModifier
-    )
+    return chrome
 }

@@ -4,25 +4,12 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 
 // The library's reading-position policy: which category is open, which branch it is drawing, and
 // that its positions survive process death. The choreography itself is shared with Search in
-// CategoryViewports.
-
-/**
- * What [rememberLibraryViewport] hands back to the screen: the focus pieces the list needs while
- * composing rows, and the two input modifiers the filter row and the first row attach.
- */
-internal class LibraryViewportState(
-    val restoreFocusIndex: Int?,
-    val restoreFocus: FocusRequester,
-    val switchFilter: (LibraryFilter) -> Unit,
-    val holdSwitch: Modifier,
-    val firstRowModifier: Modifier
-)
+// CategoryViewports, and both screens hand it back in the same shape.
 
 /**
  * Remembers one viewport per category across a switch and across process death.
@@ -43,7 +30,7 @@ internal fun rememberLibraryViewport(
     supportedFilters: Set<LibraryFilter>,
     gate: CategoryHoldGate,
     onFilter: (LibraryFilter) -> Unit
-): LibraryViewportState {
+): CategoryViewportState<LibraryFilter> {
     val filter = library.filter
     val items = library.libraryItems
     val loading = items.isEmpty() && library.libraryLoading
@@ -58,7 +45,7 @@ internal fun rememberLibraryViewport(
         items.isEmpty() -> CATEGORY_BRANCH_EMPTY
         else -> CATEGORY_BRANCH_LIST
     }
-    val chrome = rememberCategoryViewport(
+    return rememberCategoryViewport(
         category = filter,
         branch = branch,
         items = items,
@@ -70,17 +57,8 @@ internal fun rememberLibraryViewport(
         gutters = libraryGutters,
         moreFocus = moreFocus,
         gate = gate,
-        // A row action bar owns the focus while it is open.
-        enabled = rows.bar.selection == null,
-        focusRequesterFor = { filterFocus.getValue(it) },
+        focusRequesters = filterFocus,
         onSwitch = onFilter
-    )
-    return LibraryViewportState(
-        restoreFocusIndex = chrome.restoreFocusIndex,
-        restoreFocus = chrome.restoreFocus,
-        switchFilter = chrome.switch,
-        holdSwitch = chrome.holdSwitch,
-        firstRowModifier = chrome.firstRowModifier
     )
 }
 

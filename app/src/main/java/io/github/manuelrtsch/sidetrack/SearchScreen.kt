@@ -538,7 +538,7 @@ internal fun SearchResultsScreen(
                     selected = scope,
                     icon = { it.icon },
                     label = { it.label.resolve(resources) },
-                    onSelect = viewport.switchScope,
+                    onSelect = viewport.switch,
                     focusRequesters = filterFocus,
                     // A row action bar owns the focus while it is open: leaving the category
                     // buttons focusable let touch-mode exit select one and dispose that very row.
