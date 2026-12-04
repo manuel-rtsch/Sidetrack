@@ -398,18 +398,13 @@ private fun SearchHistoryRow(
  * returns to the field holding it. Options changes the categories, and toggling one searches again.
  */
 @Composable
-fun SearchResultsScreen(
+internal fun SearchResultsScreen(
     search: SearchUiState,
     saved: SavedUiState,
     chrome: ChromeUiState,
     supportedScopes: Set<SearchScope> = SearchScope.entries.toSet(),
     onBack: () -> Unit,
-    onTrack: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
-    onArtist: (Artist) -> Unit,
-    onAlbum: (Album) -> Unit,
-    onPlaylist: (Playlist) -> Unit,
-    onShow: (Show) -> Unit,
     onEnsureSavedTrack: (Track) -> Unit,
     onLoadMore: (SearchScope) -> Unit,
     onRetry: () -> Unit,
@@ -418,21 +413,11 @@ fun SearchResultsScreen(
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
     onSaveTo: ((Track) -> Unit)? = null,
-    /** Offered where the service can build a station from an artist; null hides the row gutter. */
-    canFollow: Boolean = true,
-    /** Offered where the service can build a station from an artist; see [MediaListRow]. */
-    canRadio: Boolean = true,
-    onSaveCollection: (LibraryEntry) -> Unit = {},
-    onFollow: (Artist) -> Unit = {},
-    onArtistRadio: (Artist) -> Unit = {},
-    onQueueAlbum: (Album) -> Unit = {},
-    onQueuePlaylist: (Playlist) -> Unit = {},
-    onAddLatestShowToQueue: (Show) -> Unit = {},
     onUndoQueueReplace: () -> Unit = {},
     /** What the result rows say about playback; see [SearchScreen]. */
     playback: PlaybackUiState = PlaybackUiState(),
-    /** Warms a focused row's detail page; see [prefetchOnFocus]. */
-    onPrefetch: (LibraryEntry) -> Unit = {}
+    /** The verbs a result row offers; see [MediaRowActions]. */
+    rowActions: MediaRowActions = MediaRowActions()
 ) {
     val resources = LocalContext.current.resources
     val results = search.searchResults
@@ -585,7 +570,7 @@ fun SearchResultsScreen(
                         key = rowKeys[index],
                         enabled = entry is Album || entry is Playlist || entry is Show
                     ) {
-                        if (entry != null) onPrefetch(entry)
+                        if (entry != null) rowActions.onPrefetch(entry)
                     }
                     MediaListRow(
                         key = rowKeys[index],
@@ -600,19 +585,7 @@ fun SearchResultsScreen(
                         // decision and costs the title a large part of the row.
                         showDuration = false,
                         saved = saved,
-                        onSaveCollection = onSaveCollection,
-                        canFollow = canFollow,
-                        onFollow = onFollow,
-                        canRadio = canRadio,
-                        onRadio = onArtistRadio,
-                        onQueueAlbum = onQueueAlbum,
-                        onQueuePlaylist = onQueuePlaylist,
-                        onAddLatestShowToQueue = onAddLatestShowToQueue,
-                        onTrack = onTrack,
-                        onPlaylist = onPlaylist,
-                        onAlbum = onAlbum,
-                        onArtist = onArtist,
-                        onShow = onShow
+                        actions = rowActions
                     )
                 }
                 if (hasMore) {

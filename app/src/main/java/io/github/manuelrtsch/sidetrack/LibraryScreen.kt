@@ -33,7 +33,7 @@ import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
  */
 
 @Composable
-fun LibraryScreen(
+internal fun LibraryScreen(
     library: LibraryUiState,
     saved: SavedUiState,
     playback: PlaybackUiState,
@@ -41,12 +41,7 @@ fun LibraryScreen(
     onBack: () -> Unit,
     onSearch: () -> Unit,
     onFilter: (LibraryFilter) -> Unit,
-    onTrack: (Track) -> Unit,
     onAddToQueue: (Track) -> Unit,
-    onPlaylist: (Playlist) -> Unit,
-    onAlbum: (Album) -> Unit,
-    onArtist: (Artist) -> Unit,
-    onShow: (Show) -> Unit,
     onEnsureSavedTrack: (Track) -> Unit,
     onLoadMore: () -> Unit,
     onNowPlaying: () -> Unit,
@@ -54,20 +49,12 @@ fun LibraryScreen(
     onCreatePlaylist: () -> Unit,
     canCreatePlaylist: Boolean,
     supportedFilters: Set<LibraryFilter> = LibraryFilter.entries.toSet(),
-    onSaveCollection: (LibraryEntry) -> Unit = {},
-    onFollow: (Artist) -> Unit = {},
-    canFollow: Boolean = true,
-    onArtistRadio: (Artist) -> Unit = {},
-    canRadio: Boolean = true,
-    onQueueAlbum: (Album) -> Unit = {},
-    onQueuePlaylist: (Playlist) -> Unit = {},
-    onAddLatestShowToQueue: (Show) -> Unit = {},
+    /** The verbs a category row offers; see [MediaRowActions]. */
+    rowActions: MediaRowActions = MediaRowActions(),
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
     onSaveTo: ((Track) -> Unit)? = null,
-    onUndoQueueReplace: () -> Unit = {},
-    /** Warms a focused row's detail page; see [prefetchOnFocus]. */
-    onPrefetch: (LibraryEntry) -> Unit = {}
+    onUndoQueueReplace: () -> Unit = {}
 ) {
     val rows = rememberTrackRows(
         saved,
@@ -207,7 +194,7 @@ fun LibraryScreen(
                         key = rowKeys[index],
                         enabled = entry is Album || entry is Playlist || entry is Show
                     ) {
-                        if (entry != null) onPrefetch(entry)
+                        if (entry != null) rowActions.onPrefetch(entry)
                     }
                     MediaListRow(
                         key = rowKeys[index],
@@ -223,19 +210,7 @@ fun LibraryScreen(
                             moreFocus.requesterFor(index)
                         },
                         saved = saved,
-                        onSaveCollection = onSaveCollection,
-                        canFollow = canFollow,
-                        onFollow = onFollow,
-                        canRadio = canRadio,
-                        onRadio = onArtistRadio,
-                        onQueueAlbum = onQueueAlbum,
-                        onQueuePlaylist = onQueuePlaylist,
-                        onAddLatestShowToQueue = onAddLatestShowToQueue,
-                        onTrack = onTrack,
-                        onPlaylist = onPlaylist,
-                        onAlbum = onAlbum,
-                        onArtist = onArtist,
-                        onShow = onShow
+                        actions = rowActions
                     )
                 }
                 if (library.libraryHasMore) {

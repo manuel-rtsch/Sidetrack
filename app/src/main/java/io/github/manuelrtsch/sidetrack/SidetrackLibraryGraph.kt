@@ -79,12 +79,7 @@ internal fun NavGraphBuilder.libraryGraph(
             onBack = { nav.popBackStack() },
             onSearch = { nav.navigate(SEARCH) },
             onFilter = vm::setFilter,
-            onTrack = { track -> nav.openTrack(vm, track) { vm.playNow(track) } },
             onAddToQueue = vm::addToQueue,
-            onPlaylist = { nav.navigate(collectionRoute(it.key)) },
-            onAlbum = { nav.navigate(collectionRoute(it.key)) },
-            onArtist = { nav.navigate(artistRoute(it.key)) },
-            onShow = { nav.navigate(collectionRoute(it.key)) },
             onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
             onLoadMore = vm::loadMoreLibrary,
             onNowPlaying = { nav.openNowPlaying(vm) },
@@ -92,19 +87,11 @@ internal fun NavGraphBuilder.libraryGraph(
             onCreatePlaylist = { nav.navigate(createPlaylistRoute()) },
             canCreatePlaylist = vm.capabilities.supportsPlaylistCreate,
             supportedFilters = vm.supportedFilters,
-            onSaveCollection = { vm.toggleSaved(it) },
-            onFollow = { vm.toggleFollow(it) },
-            canFollow = vm.capabilities.supportsFollowArtist,
-            onArtistRadio = { nav.navigate(artistRadioRoute(it.key)) },
-            canRadio = vm.capabilities.supportsRadio,
-            onQueueAlbum = { vm.queueAlbum(it) },
-            onQueuePlaylist = { vm.queuePlaylist(it) },
-            onAddLatestShowToQueue = { vm.queueLatestEpisode(it) },
+            rowActions = mediaRowActions(vm, nav),
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
-            onPrefetch = vm::prefetch
+            onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit)
         )
     }
     composable(CREATE_PLAYLIST, arguments = createPlaylistArgs) { entry ->
@@ -527,12 +514,7 @@ internal fun NavGraphBuilder.libraryGraph(
             chrome,
             supportedScopes = vm.supportedScopes,
             onBack = { nav.popBackStack() },
-            onTrack = { track -> nav.openTrack(vm, track) { vm.playNow(track) } },
             onAddToQueue = vm::addToQueue,
-            onArtist = { nav.navigate(artistRoute(it.key)) },
-            onAlbum = { nav.navigate(collectionRoute(it.key)) },
-            onPlaylist = { nav.navigate(collectionRoute(it.key)) },
-            onShow = { nav.navigate(collectionRoute(it.key)) },
             onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
             onLoadMore = vm::loadMoreSearch,
             onRetry = vm::retrySearch,
@@ -542,16 +524,8 @@ internal fun NavGraphBuilder.libraryGraph(
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
             onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
-            canFollow = vm.capabilities.supportsFollowArtist,
-            onSaveCollection = { vm.toggleSaved(it) },
-            onFollow = { vm.toggleFollow(it) },
-            onArtistRadio = { nav.navigate(artistRadioRoute(it.key)) },
-            canRadio = vm.capabilities.supportsRadio,
-            onQueueAlbum = { vm.queueAlbum(it) },
-            onQueuePlaylist = { vm.queuePlaylist(it) },
-            onAddLatestShowToQueue = { vm.queueLatestEpisode(it) },
             playback = playback,
-            onPrefetch = vm::prefetch
+            rowActions = mediaRowActions(vm, nav)
         )
     }
     composable(SEARCH_SCOPES) { entry ->
@@ -593,3 +567,27 @@ internal fun NavGraphBuilder.libraryGraph(
         )
     }
 }
+
+/**
+ * The verbs a media row offers, built once for both lists that draw rows.
+ *
+ * The Library and a result set are the same destinations with the same capabilities, and a row's
+ * menu is the same menu in both: typing the wiring twice is how one of the two drifts. What
+ * differs between the screens stays on the screen (its categories, its paging, its own actions).
+ */
+private fun mediaRowActions(vm: SidetrackViewModel, nav: NavHostController): MediaRowActions = MediaRowActions(
+    onSaveCollection = { vm.toggleSaved(it) },
+    canFollow = vm.capabilities.supportsFollowArtist,
+    onFollow = { vm.toggleFollow(it) },
+    canRadio = vm.capabilities.supportsRadio,
+    onRadio = { nav.navigate(artistRadioRoute(it.key)) },
+    onQueueAlbum = { vm.queueAlbum(it) },
+    onQueuePlaylist = { vm.queuePlaylist(it) },
+    onAddLatestShowToQueue = { vm.queueLatestEpisode(it) },
+    onTrack = { track -> nav.openTrack(vm, track) { vm.playNow(track) } },
+    onPlaylist = { nav.navigate(collectionRoute(it.key)) },
+    onAlbum = { nav.navigate(collectionRoute(it.key)) },
+    onArtist = { nav.navigate(artistRoute(it.key)) },
+    onShow = { nav.navigate(collectionRoute(it.key)) },
+    onPrefetch = vm::prefetch
+)

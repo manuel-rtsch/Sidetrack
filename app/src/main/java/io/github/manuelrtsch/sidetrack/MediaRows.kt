@@ -12,7 +12,7 @@ import io.github.manuelrtsch.sidetrack.ui.RowGutterState
  * Library and Search draw the same item types in the same lists, so they draw them through this
  * one dispatcher. Only what is genuinely per screen stays a parameter: the key (a category can
  * repeat a row, search ranks duplicates), the duration (search is about finding a result, not how
- * long it is) and which verbs the service offers.
+ * long it is) and the verbs the service offers, which arrive as one [MediaRowActions] bundle.
  *
  * The [key] comes from the screen's `mediaRowKeys` pass rather than being derived here: the lazy
  * list's key, the gutter's identity and the viewport's remembered row must be the same string, and
@@ -33,22 +33,8 @@ internal fun MediaListRow(
     showDuration: Boolean = true,
     /** The saved and followed sets, so a collection row can show its membership toggle's state. */
     saved: SavedUiState,
-    /** Saving an album, playlist or show from its row: the same optimistic write the page tile uses. */
-    onSaveCollection: (LibraryEntry) -> Unit,
-    /** Follow/Unfollow from an artist row; only offered where the service supports it. */
-    canFollow: Boolean,
-    onFollow: (Artist) -> Unit,
-    /** Artist radio from an artist row's first slot; only offered where the service supports it. */
-    canRadio: Boolean,
-    onRadio: (Artist) -> Unit,
-    onQueueAlbum: (Album) -> Unit,
-    onQueuePlaylist: (Playlist) -> Unit,
-    onAddLatestShowToQueue: (Show) -> Unit,
-    onTrack: (Track) -> Unit,
-    onPlaylist: (Playlist) -> Unit,
-    onAlbum: (Album) -> Unit,
-    onArtist: (Artist) -> Unit,
-    onShow: (Show) -> Unit
+    /** The verbs this row offers: what the service can do, and what the row does with them. */
+    actions: MediaRowActions
 ) {
     when (item) {
         is Track -> TrackRow(
@@ -60,7 +46,7 @@ internal fun MediaListRow(
             showDuration = showDuration,
             audio = playback.audioFor(item),
             focusRequester = focusRequester
-        ) { onTrack(item) }
+        ) { actions.onTrack(item) }
 
         is Playlist -> PlaylistGutterRow(
             key = key,
@@ -72,9 +58,9 @@ internal fun MediaListRow(
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
             saved = item.key.encode() in saved.savedCollectionKeys,
-            onSave = { onSaveCollection(item) },
-            onAddToQueue = { onQueuePlaylist(item) },
-            onClick = { onPlaylist(item) }
+            onSave = { actions.onSaveCollection(item) },
+            onAddToQueue = { actions.onQueuePlaylist(item) },
+            onClick = { actions.onPlaylist(item) }
         )
 
         is Album -> AlbumGutterRow(
@@ -87,9 +73,9 @@ internal fun MediaListRow(
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
             saved = item.key.encode() in saved.savedCollectionKeys,
-            onSave = { onSaveCollection(item) },
-            onAddToQueue = { onQueueAlbum(item) },
-            onClick = { onAlbum(item) }
+            onSave = { actions.onSaveCollection(item) },
+            onAddToQueue = { actions.onQueueAlbum(item) },
+            onClick = { actions.onAlbum(item) }
         )
 
         is Artist -> ArtistGutterRow(
@@ -101,12 +87,12 @@ internal fun MediaListRow(
             bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
-            canFollow = canFollow,
-            canRadio = canRadio,
+            canFollow = actions.canFollow,
+            canRadio = actions.canRadio,
             followed = item.key.encode() in saved.followedArtistIds,
-            onFollow = { onFollow(item) },
-            onRadio = { onRadio(item) },
-            onClick = { onArtist(item) }
+            onFollow = { actions.onFollow(item) },
+            onRadio = { actions.onRadio(item) },
+            onClick = { actions.onArtist(item) }
         )
 
         is Show -> ShowGutterRow(
@@ -119,9 +105,9 @@ internal fun MediaListRow(
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
             saved = item.key.encode() in saved.savedCollectionKeys,
-            onSave = { onSaveCollection(item) },
-            onAddLatestToQueue = { onAddLatestShowToQueue(item) },
-            onClick = { onShow(item) }
+            onSave = { actions.onSaveCollection(item) },
+            onAddLatestToQueue = { actions.onAddLatestShowToQueue(item) },
+            onClick = { actions.onShow(item) }
         )
     }
 }
