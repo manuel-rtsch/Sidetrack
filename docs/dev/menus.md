@@ -153,7 +153,10 @@ and tone cannot drift per screen:
 
 **Glyph.** No two entries in the same bar share an icon. `Queue` carries the queue glyph
 (`QueueMusic`), so `PlaylistAdd` only ever means a playlist (`New playlist`); the queue and the
-track's `Save to` never borrow it. The two glyphs name **what is saved**, not which screen is
+track's `Save to` never borrow it. The category row is the one noun that reuses the queue glyph:
+a playlist *is* a list of tracks, and `PlaylistAdd`'s plus reads as "create" — a verb the cell does
+not perform. `Shows` wears `Mic`, not the screen-with-a-play square: a show is heard, and
+`SmartDisplay` read as a video player. The two glyphs name **what is saved**, not which screen is
 showing: the heart (`Favorite`) is Liked Songs — the Save-to tile, a track's `Save to`, the Liked
 list's `Unsave`, Now Playing's Save square and the `Liked songs` filter — and the bookmark
 (`Bookmark`/`BookmarkBorder`) is a saved collection — an album, a playlist, a show, on their rows

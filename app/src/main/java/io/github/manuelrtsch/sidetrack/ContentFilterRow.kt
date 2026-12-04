@@ -207,11 +207,13 @@ private fun <T> focusAdjacent(
     return null
 }
 
+/** The glyphs of the five library cells. Shows wear the microphone, not the display: a show is
+ *  heard, and the wide screen-with-play square read as a video player. */
 private val LibraryFilter.icon: SidekitIcon
     get() = when (this) {
         LibraryFilter.LikedSongs -> likeGlyph
         LibraryFilter.Playlists -> SidekitIcon.QueueMusic
         LibraryFilter.Albums -> SidekitIcon.Album
         LibraryFilter.Artists -> SidekitIcon.Artist
-        LibraryFilter.Shows -> SidekitIcon.SmartDisplay
+        LibraryFilter.Shows -> SidekitIcon.Mic
     }

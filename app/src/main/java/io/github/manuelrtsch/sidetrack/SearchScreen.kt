@@ -645,13 +645,14 @@ internal fun SearchResults.itemsFor(scope: SearchScope): List<Any> = when (scope
 
 internal fun SearchResults.sizeFor(scope: SearchScope): Int = itemsFor(scope).size
 
+/** The same five glyphs as the Library row: the two rows are one decision. */
 private val SearchScope.icon: SidekitIcon
     get() = when (this) {
         SearchScope.Tracks -> SidekitIcon.MusicNote2
-        SearchScope.Artists -> SidekitIcon.Artist
-        SearchScope.Albums -> SidekitIcon.Album
         SearchScope.Playlists -> SidekitIcon.QueueMusic
-        SearchScope.Shows -> SidekitIcon.SmartDisplay
+        SearchScope.Albums -> SidekitIcon.Album
+        SearchScope.Artists -> SidekitIcon.Artist
+        SearchScope.Shows -> SidekitIcon.Mic
     }
 
 /** Opens the category chooser from the results page without giving up the term being read. */
