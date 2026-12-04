@@ -329,7 +329,7 @@ class SpotifyWebApi(
         return Playlist(
             id = id,
             name = json.optString("name", "Unknown playlist"),
-            owner = owner?.optString("display_name").orEmpty().ifEmpty { "Spotify" },
+            owner = spotifyOwnerName(owner?.optString("display_name").orEmpty().ifEmpty { "Spotify" }),
             ownerId = owner?.optString("id").mediaIdOrNull(),
             artRes = 0,
             tracks = emptyList(),

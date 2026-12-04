@@ -419,7 +419,7 @@ private fun playlistFromNative(json: JSONObject): Playlist? {
     return Playlist(
         id = id,
         name = json.optString("name", "Unknown playlist"),
-        owner = json.optString("owner", "Spotify"),
+        owner = spotifyOwnerName(json.optString("owner", "Spotify")),
         ownerId = json.optString("ownerId").mediaIdOrNull(),
         artRes = 0,
         tracks = json.optJSONArray("tracks").tracks(),

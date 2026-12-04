@@ -392,7 +392,7 @@ fn playlist_owner(playlist: &Playlist) -> (String, Option<String>) {
 }
 
 fn owner_display(owner: &str, current_user: &str) -> String {
-    if owner.is_empty() {
+    if owner.is_empty() || owner.eq_ignore_ascii_case("spotify") {
         "Spotify".to_string()
     } else if owner == current_user {
         "You".to_string()
@@ -2754,6 +2754,7 @@ mod tests {
         assert_eq!(owner_display("alice", "alice"), "You");
         assert_eq!(owner_display("bob", "alice"), "bob");
         assert_eq!(owner_display("", "alice"), "Spotify");
+        assert_eq!(owner_display("spotify", "alice"), "Spotify");
     }
 
     #[test]

@@ -162,6 +162,9 @@ class SpotifyServiceAuth(
     )
 }
 
+/** Spotify's editorial playlists are owned by the account `spotify`; show the brand instead. */
+internal fun spotifyOwnerName(owner: String): String = if (owner.equals("spotify", ignoreCase = true)) "Spotify" else owner
+
 /** Spotify's identity and label, available without building a session or a runtime. */
 object SpotifyService {
     val id: ServiceId get() = ServiceId.Spotify
