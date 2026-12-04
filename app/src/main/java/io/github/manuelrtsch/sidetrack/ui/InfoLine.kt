@@ -82,7 +82,10 @@ internal fun infoLineStacks(creditWidth: Int, detailsWidth: Int, availableWidth:
 
 /** How much room the gap and the link arrow keep from the two labels. */
 private val InfoLineGap = 8.dp
-private val InfoLineArrowSlot = 14.dp
+private val InfoLineArrowSlot = 16.dp
+
+/** Slightly larger than the inline arrow elsewhere: this line is a destination in its own right. */
+private val InfoLineArrowSize = 22.dp
 
 /**
  * The line under a page's tiles: the credit on the left, the facts right-aligned, and the link
@@ -139,12 +142,12 @@ internal fun InfoLine(
                     SidekitText(text.credit, style = creditStyle, maxLines = 1)
                     SidekitText(text.details, style = detailsStyle, color = SidekitTheme.colors.surfaceA6, maxLines = 1)
                 }
-                if (onClick != null) LinkArrow(Modifier.padding(start = 8.dp), size = InlineLinkArrowSize)
+                if (onClick != null) LinkArrow(Modifier.padding(start = 8.dp), size = InfoLineArrowSize)
             }
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (text.credit.isNotBlank()) {
-                    SidekitText(text.credit, Modifier.weight(1f, fill = false), style = creditStyle, maxLines = 1)
+                    SidekitText(text.credit, Modifier.weight(1f), style = creditStyle, maxLines = 1)
                     if (text.details.isNotBlank()) Spacer(Modifier.width(InfoLineGap))
                 }
                 if (text.details.isNotBlank()) {
@@ -157,7 +160,7 @@ internal fun InfoLine(
                         textAlign = TextAlign.End
                     )
                 }
-                if (onClick != null) LinkArrow(Modifier.padding(start = 8.dp), size = InlineLinkArrowSize)
+                if (onClick != null) LinkArrow(Modifier.padding(start = 8.dp), size = InfoLineArrowSize)
             }
         }
     }
