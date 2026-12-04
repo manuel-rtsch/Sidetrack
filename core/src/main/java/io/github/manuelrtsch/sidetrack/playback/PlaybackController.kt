@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.session.MediaSession
 import android.os.SystemClock
+import io.github.manuelrtsch.sidetrack.ARTWORK_CACHE_PX
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
@@ -282,7 +283,7 @@ class PlaybackController(
         if (artUrl != null && context != null) {
             artJob = scope.launch {
                 val bitmap = try {
-                    ArtworkImages.load(context, artUrl, ART_PX, ART_PX, ArtworkAccess.current())
+                    ArtworkImages.load(context, artUrl, ARTWORK_CACHE_PX, ARTWORK_CACHE_PX, ArtworkAccess.current())
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
@@ -582,8 +583,6 @@ class PlaybackController(
     }
 
     private companion object {
-        const val ART_PX = 256
-
         /** How long after a command a contradicting native event is treated as stale. */
         const val COMMAND_EVENT_WINDOW_MS = 2_000L
 

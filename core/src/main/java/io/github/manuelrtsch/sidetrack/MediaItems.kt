@@ -225,6 +225,15 @@ const val PLAYLIST_SCAN_PAGE_SIZE = 200
 /** Artwork height providers request for rows; the UI never draws list covers larger than this. */
 const val ARTWORK_MAX_HEIGHT = 600
 
+/**
+ * The square px size the artwork cache is asked for when the picture is not drawn as its own
+ * row: the media session's large icon and the now-playing backdrop.
+ *
+ * One shared size means one fetch, one decode and one disk entry serve both — the backdrop is
+ * blurred on API 31+, so it needs no more detail than the notification does.
+ */
+const val ARTWORK_CACHE_PX = 256
+
 /** One page of a catalog list. [total] is null when the endpoint doesn't report it. */
 data class Page<T>(
     val items: List<T> = emptyList(),

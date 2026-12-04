@@ -21,7 +21,10 @@ object ArtworkImages {
     /** True for artwork the device holds, which must never be fetched over the network. */
     fun isContentUri(url: String): Boolean = url.startsWith("content://")
 
-    /** Loads [url] cropped to [w] x [h] px, or null when it has no artwork or cannot be read. */
+    /**
+     * Loads [url] cropped to exactly [w] x [h] px, or null when it has no artwork or cannot be
+     * read. Callers may draw the result filling their box without measuring or cropping it.
+     */
     suspend fun load(
         context: Context,
         url: String,
@@ -51,9 +54,12 @@ object ArtworkImages {
                 inSampleSize = sample
                 inPreferredConfig = Bitmap.Config.RGB_565
             }
-            runCatching {
+            val decoded = runCatching {
                 context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-            }.getOrNull()
+            }.getOrNull() ?: return@withContext null
+            // The power-of-two sample still leaves up to twice the requested size per axis. Crop so
+            // every bitmap this object returns is exactly w x h, like the thumbnail path.
+            Thumbnails.cropTo(decoded, w, h)
         }
     }
 }

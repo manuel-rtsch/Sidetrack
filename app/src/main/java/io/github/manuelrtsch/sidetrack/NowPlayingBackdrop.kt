@@ -62,7 +62,6 @@ import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
-import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 
@@ -290,9 +289,15 @@ private fun BackdropImage(artRes: Int, artUrl: String?, side: Dp, modifier: Modi
 @Composable
 private fun RemoteBackdrop(url: String, side: Dp, blurSupported: Boolean) {
     val context = LocalContext.current.applicationContext
-    // Less than the drawn size: the blur removes the detail anyway, and a 640 px cover costs three
-    // times the bytes for a picture nobody sees sharply.
-    val px = with(LocalDensity.current) { (side * 0.6f).roundToPx() }.coerceIn(96, 768)
+    // With blur (API 31+) the detail is destroyed anyway, so ask for the square the media session
+    // already fetched: one download, decode and disk entry serve the notification, the lock screen
+    // and this backdrop. Without blur the cover is drawn sharply, so it needs the panel's own size
+    // and is the one case where the two requests diverge.
+    val px = if (blurSupported) {
+        ARTWORK_CACHE_PX
+    } else {
+        with(LocalDensity.current) { side.roundToPx() }.coerceIn(96, ARTWORK_CACHE_PX * 4)
+    }
     val bitmap by produceState<ImageBitmap?>(null, url, px) {
         value = try {
             ArtworkImages.load(context, url, px, px, ArtworkAccess.current())?.asImageBitmap()

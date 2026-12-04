@@ -106,7 +106,7 @@ fun MediaRow(
                         Modifier.fillMaxSize(),
                         shape = metrics.artworkShape,
                         artUrl = item.artUrl,
-                        requestSize = metrics.artworkSize
+                        requestSquare = metrics.artworkSize
                     )
                     // Over the artwork rather than beside the artist: the marker costs the text
                     // block no width and reads as a sticker on the cover.
@@ -276,7 +276,7 @@ fun LibraryRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.size(metrics.artworkSize).clip(metrics.artworkShape)) {
-                Cover(artRes, Modifier.fillMaxSize(), shape = metrics.artworkShape, artUrl = artUrl, requestSize = metrics.artworkSize)
+                Cover(artRes, Modifier.fillMaxSize(), shape = metrics.artworkShape, artUrl = artUrl, requestSquare = metrics.artworkSize)
                 if (audio != null) PlaybackChip(metrics.explicitBadgeSize, Modifier.align(Alignment.BottomStart))
             }
             Spacer(Modifier.width(metrics.contentGap))

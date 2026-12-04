@@ -54,7 +54,10 @@ fun Cover(
     // When the caller already knows the square's size, request exactly that bitmap instead of
     // letting RemoteArtworkImage measure itself with a BoxWithConstraints subcomposition. Long
     // lists pay that subcomposition once per row, so the list rows pass their fixed size.
-    requestSize: Dp? = null
+    // Square only: the bitmap is fetched at this width and height, so a box of another shape
+    // would crop or scale it against the wrong aspect. A caller drawing a wider or taller box
+    // passes null and lets the loader measure the box itself.
+    requestSquare: Dp? = null
 ) {
     val colors = SidekitTheme.colors
     val remoteUrl = artUrl.mediaTextOrNull()
@@ -76,8 +79,8 @@ fun Cover(
                     Modifier.align(Alignment.Center),
                     contentDescription = null
                 )
-                if (requestSize != null) {
-                    DeviceArtwork(remoteUrl, requestSize, requestSize, contentDescription, Modifier.fillMaxSize())
+                if (requestSquare != null) {
+                    DeviceArtwork(remoteUrl, requestSquare, requestSquare, contentDescription, Modifier.fillMaxSize())
                 } else {
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                         DeviceArtwork(remoteUrl, maxWidth, maxHeight, contentDescription, Modifier.fillMaxSize())
@@ -85,10 +88,10 @@ fun Cover(
                 }
             }
 
-            remoteUrl != null && requestSize != null -> RemoteArtworkImage(
+            remoteUrl != null && requestSquare != null -> RemoteArtworkImage(
                 remoteUrl,
-                width = requestSize,
-                height = requestSize,
+                width = requestSquare,
+                height = requestSquare,
                 modifier = Modifier.fillMaxSize(),
                 placeholder = SidekitIcon.Album,
                 contentDescription = contentDescription,

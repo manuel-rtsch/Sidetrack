@@ -113,7 +113,7 @@ private fun EpisodeHeader(episode: Episode, onOpenShow: () -> Unit) {
             artUrl = episode.artUrl,
             onClick = onOpenShow,
             onClickLabel = resources.getString(R.string.action_open_show),
-            requestSize = EpisodeCoverSize
+            requestSquare = EpisodeCoverSize
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             SidekitText(

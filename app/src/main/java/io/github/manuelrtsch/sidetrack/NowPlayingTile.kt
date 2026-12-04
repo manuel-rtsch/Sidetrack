@@ -88,7 +88,7 @@ fun NowPlayingTile(
                     SidekitIconImage(SidekitIcon.MusicNote2, size = 36.dp)
                 }
             } else {
-                Cover(current.artRes, Modifier.size(TileArtworkSize), shape = artworkShapeFor(TileContentInset), artUrl = current.artUrl, requestSize = TileArtworkSize)
+                Cover(current.artRes, Modifier.size(TileArtworkSize), shape = artworkShapeFor(TileContentInset), artUrl = current.artUrl, requestSquare = TileArtworkSize)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 // The overline carries the state, so the title keeps the full width and never
@@ -309,7 +309,7 @@ private fun NowPlayingNoticeContent(item: MediaItem) {
                 artUrl = item.artUrl,
                 // The size is known: skip RemoteArtworkImage's BoxWithConstraints subcomposition and
                 // ask the loader for exactly this square instead of whatever it would measure.
-                requestSize = NoticeArtSize
+                requestSquare = NoticeArtSize
             )
             PlayingBars(
                 Modifier
