@@ -27,7 +27,7 @@ kover = "0.9.11"
 # :core hold "bitmap size == drawn size" without copying the crop math (ArtworkImages).
 # Releases come from SidekitPages, which is resolved before mavenLocal so a same-version staging
 # cannot shadow the published files.
-sidekit = "1.13.7"
+sidekit = "1.14.0"
 # YouTube Music only. Both InnerTubeX and its cipher backend (quackjs) are GPL-3.0-only; pin the
 # exact version, as YouTube changes the private APIs the library tracks without notice.
 innertubex = "v0.13.2"
