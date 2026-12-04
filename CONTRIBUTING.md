@@ -129,9 +129,10 @@ tag, and the workflow refuses to publish without them.
 ## Licence
 
 Sidetrack is MIT-licensed, and contributions are accepted under the same terms; there is no CLA.
-The Spotify native bridge links librespot and ships its licence and notice with the build. Note the
-one exception recorded in the [README](README.md#licence): the Spotify auth package is currently a
-derivative of the GPLv3 Sidespot auth path and is pending a clean-room rewrite or a GPLv3 notice.
+The Spotify native bridge links librespot and ships its licence and notice with the build. The
+Spotify auth package was rewritten from the clean-room specification in
+[`docs/dev/spotify-auth.md`](docs/dev/spotify-auth.md), so it is an independent MIT work rather than
+a derivative of the GPLv3 Sidespot implementation.
 
 ## Code of Conduct
 
