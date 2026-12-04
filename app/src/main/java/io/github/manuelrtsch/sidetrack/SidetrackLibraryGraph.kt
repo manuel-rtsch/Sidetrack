@@ -462,6 +462,8 @@ internal fun NavGraphBuilder.libraryGraph(
                     onArtwork = {
                         nav.navigate(artworkRoute(artist.artRes, artist.artUrl, artist.name))
                     },
+                    onRadio = { nav.navigate(artistRadioRoute(artist.key)) },
+                    canRadio = vm.capabilities.supportsRadio,
                     onDismissNotice = vm::dismissNotice,
                     onUndoQueueReplace = vm::undoQueueReplace,
                     onDismissNowPlaying = vm::dismissNowPlayingNotice,
@@ -519,6 +521,9 @@ internal fun NavGraphBuilder.libraryGraph(
             onLoadMore = vm::loadMoreSearch,
             onRetry = vm::retrySearch,
             onScopes = { nav.navigate(SEARCH_SCOPES) },
+            // The field holds the term and takes the keyboard again on return, so this is "edit the
+            // query" rather than a second Back: the search page autofocuses a non-empty term.
+            onEditSearch = { nav.popBackStack() },
             onNowPlaying = { nav.openNowPlaying(vm) },
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,

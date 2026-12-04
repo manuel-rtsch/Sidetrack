@@ -88,6 +88,12 @@ fun ShowScreen(
     val resources = LocalContext.current.resources
     val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val rowActions = rememberRowActionBarState()
+    val showNotes = remember(collection.description) { plainPodcastText(collection.description) }
+    // The notes preview stays at the top of the list; the reader is the bar's second button, so it
+    // is one press away from anywhere in an episode list that can run for hundreds of rows.
+    val notes = remember(showNotes, resources, onShowNotes) {
+        if (showNotes.isBlank()) null else showNotesAction(resources, onShowNotes)
+    }
     val actions = rowActionBarActions(
         rowActions,
         sidetrackBar(
@@ -96,14 +102,12 @@ fun ShowScreen(
             onNowPlaying,
             onDismissNowPlaying,
             back,
+            extra = listOfNotNull(notes),
             onUndoQueueReplace = onUndoQueueReplace,
             resources = LocalContext.current.resources
         ),
         resources = LocalContext.current.resources
     )
-    val showNotes = remember(collection.description) { plainPodcastText(collection.description) }
-    // Show notes already have their own terminal row below the header. Keeping a second text
-    // entry in the options menu made this the only screen with three item options.
     val options = sidetrackOptions(
         resources,
         collection.items.firstOrNull()?.let { addToQueueOption(resources, onClick = onAddLatestToQueue) },
@@ -132,8 +136,8 @@ fun ShowScreen(
         } else {
             resources.getString(R.string.podcast_play_latest)
         }
-        // Tiles and the metadata line, then the optional show-notes block, then the episodes.
-        val itemsBase = 2 + (if (showNotes.isNotBlank()) 2 else 0)
+        // Tiles and the metadata line, then the optional show-notes preview, then the episodes.
+        val itemsBase = 2 + (if (showNotes.isNotBlank()) 1 else 0)
         LoadMoreFocus(
             moreFocus,
             listState,
@@ -184,6 +188,9 @@ fun ShowScreen(
             if (showNotes.isNotBlank()) {
                 val notesIndex = rowIndex
                 item(key = "showNotes") {
+                    // Three lines, not two: the "Read full show notes" row that used to sit below
+                    // the preview is the bar's button now, and its slot buys the third line, so
+                    // the page shows more of the notes without growing any taller.
                     SidekitText(
                         showNotes,
                         Modifier
@@ -192,16 +199,7 @@ fun ShowScreen(
                             .listFade(listState, notesIndex),
                         style = SidekitTheme.typography.caption,
                         color = colors.surfaceA6,
-                        maxLines = 2
-                    )
-                }
-                rowIndex += 1
-                val moreIndex = rowIndex
-                item(key = "showNotesMore") {
-                    TerminalRow(
-                        resources.getString(R.string.podcast_read_show_notes),
-                        Modifier.listFade(listState, moreIndex),
-                        onClick = onShowNotes
+                        maxLines = 3
                     )
                 }
                 rowIndex += 1

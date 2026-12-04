@@ -21,19 +21,30 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 /**
  * The four keypad layouts Sidekit understands, as a one-list picker: choosing a row applies it and
  * leaves the page open so the check mark moves where the press landed.
+ *
+ * The guide is the bar's second button: a listener who has just chosen a layout is one press from
+ * what its keys do, and the picker itself has no guide of its own to read.
  */
 @Composable
 internal fun SidetrackKeypadModuleScreen(
     module: KeypadModule,
     onBack: () -> Unit,
     onSelect: (KeypadModule) -> Unit,
-    backLabel: String? = null
+    backLabel: String? = null,
+    onGuide: (() -> Unit)? = null
 ) {
+    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val back = stringResource(R.string.action_back)
+    val actions = remember(backLabel, resources, onBack, onGuide) {
+        buildList {
+            add(SideAction.back("back", backLabel ?: back, onBack))
+            if (onGuide != null) add(keypadGuideAction(resources, onGuide))
+        }
+    }
     SidekitScaffold(
         title = stringResource(R.string.keyboard_layout_title),
-        actions = listOf(SideAction.back("back", backLabel ?: stringResource(R.string.action_back), onBack))
+        actions = actions
     ) { padding ->
-        val resources = androidx.compose.ui.platform.LocalContext.current.resources
         val listState = rememberLazyListState()
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }

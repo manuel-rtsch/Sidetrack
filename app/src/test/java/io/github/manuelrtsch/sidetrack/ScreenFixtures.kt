@@ -120,6 +120,7 @@ fun ComposeContentTestRule.showSearchResults(
                     onLoadMore = {},
                     onRetry = {},
                     onScopes = {},
+                    onEditSearch = {},
                     onNowPlaying = {},
                     onDismissNotice = {},
                     onDismissNowPlaying = {}

@@ -98,12 +98,32 @@ in place while the value changes; the row bar asks "what happens if I press this
 **Order.** Destinations first, the list-wide control last, Now playing at the end. Destructive
 entries sort last in both menus.
 
+**One destination may sit beside Back.** A screen whose own next step is a *place* — Library's
+`Search`, Settings' `About`, the artist pages' `Artist radio`, Search results' `Edit search`, the
+podcast page's `Read full show notes`, the layout picker's `Keypad guide` — puts that destination
+in the bar, wide and labelled, not in Options. The keypad then reaches the page's own step in one
+press instead of two, which is the whole reason the button exists. Two rules keep it honest: it is
+**one** destination, never a row of them (a bar of destinations is a menu, and menus are Options),
+and it never displaces Back. A screen with no such step keeps Back alone rather than inventing a
+second button: a deep settings page (Audio quality, Appearance, Keyboard, Keypad layout, About,
+Licences, Changelog, the sleep timer) is a leaf, and a leaf's only true action is the way out.
+`artistRadioAction`, `keypadGuideAction`, `showNotesAction` and `editSearchAction` are factories for
+this bar, next to the Options ones. The button steps aside while a row bar is showing, because a
+row bar replaces the screen bar rather than sharing it.
+
 **Two buttons on a page that failed.** A screen showing a load failure keeps Back and swaps its own
 action for `Try again`; it does not keep both. Three buttons would put a second dead end beside the
 one being read — Search on a Library whose category did not load leads to an empty search — and the
 keypad would have one more place to land that cannot help. The action returns with the page, so a
 retry that works leaves the bar as it was. In-flight and empty are not failures: they keep their
 normal bar, since both still have somewhere to go.
+
+**The case colour is a page, not a row.** Nine swatches in a grid pushed every setting below them
+off Appearance's first screen, so the grid is `SidetrackThemeScreen`, reached from the first row,
+which names the active colour as its value (`Theme — Backdrop`) and is the only row a host-backed
+install drops along with the write path. Side-by-side values are how Appearance names a choice of
+two: the Now Playing layout row reads `Now Playing — Classic` or `Now Playing — Backdrop` instead of
+an On/Off that leaves the reader to guess what "On" is.
 
 **Now playing is the touch stand-in for the Y key.** The keypad opens Now Playing from every screen
 with Y; a touch user has no such key, so a content screen offers the entry, and Options then the
@@ -270,6 +290,10 @@ A membership toggle reads and colours the same way on all three: `Save`/`Follow`
 The page tile stays a green `Saved`/`Following` toggle, because it changes in place; only the row,
 whose offer has a deadline, carries the undo. A row that leaves the list is not the reason for the
 red — a search result row stays on screen while its press unsaves — the press is.
+
+The artist page carries `Artist radio` in its own bar (see "One destination may sit beside
+Back"), and the catalogue page beside it does the same, so the artist row's `Artist radio` slot and
+the page's button name the same station.
 
 The artist row lost its first slot for a while, when artist radio was said to belong only to the
 artist page. That left the one row whose bar was a single button wide, and radio was one destination

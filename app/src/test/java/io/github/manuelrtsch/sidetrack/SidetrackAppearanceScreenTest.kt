@@ -35,7 +35,13 @@ class SidetrackAppearanceScreenTest {
     private fun show(hostBacked: Boolean) {
         compose.setContent {
             SidekitPreviewFrame {
-                SidetrackAppearanceScreen(hostBacked = hostBacked, onBack = {})
+                // The graph hands the row its destination only on a standalone install, which is
+                // also the only case in which the row is composed.
+                SidetrackAppearanceScreen(
+                    hostBacked = hostBacked,
+                    onBack = {},
+                    onTheme = if (hostBacked) null else ({})
+                )
             }
         }
         compose.waitForIdle()
@@ -45,19 +51,43 @@ class SidetrackAppearanceScreenTest {
     fun `standalone shows every appearance row`() {
         show(hostBacked = false)
 
+        compose.onNodeWithText("Theme").assertExists()
         compose.onNodeWithText("Compact layout").assertExists()
         compose.onNodeWithText("Compact rows").assertExists()
         compose.onNodeWithText("Header fade").assertExists()
-        compose.onNodeWithText("Backdrop").assertExists()
-        compose.onNodeWithText("Match your Sidephone case").assertExists()
+        compose.onNodeWithText("Now Playing").assertExists()
+        // The 3x3 swatch grid is a page of its own now: the row above names the choice instead of
+        // pushing every setting below it off the first screen.
+        compose.onNodeWithText("Match your Sidephone case").assertDoesNotExist()
     }
 
     @Test
     fun `a host keeps the rows it owns off the screen`() {
         show(hostBacked = true)
 
+        compose.onNodeWithText("Theme").assertDoesNotExist()
         compose.onNodeWithText("Compact layout").assertDoesNotExist()
         compose.onNodeWithText("Match your Sidephone case").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the theme row names the active colour and opens the swatches`() {
+        show(hostBacked = false)
+
+        compose.onNodeWithText("Theme").assertExists()
+        compose.onNodeWithText("Original").assertExists()
+    }
+
+    @Test
+    fun `the theme page is where the swatches live`() {
+        compose.setContent {
+            SidekitPreviewFrame {
+                SidetrackThemeScreen(hostBacked = false, onBack = {})
+            }
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Match your Sidephone case").assertExists()
     }
 
     @Test
@@ -66,7 +96,7 @@ class SidetrackAppearanceScreenTest {
 
         compose.onNodeWithText("Compact rows").assertExists()
         compose.onNodeWithText("Header fade").assertExists()
-        compose.onNodeWithText("Backdrop").assertExists()
+        compose.onNodeWithText("Now Playing").assertExists()
 
         compose.onNodeWithText("Compact rows").performClick()
         compose.waitForIdle()
@@ -92,18 +122,22 @@ class SidetrackAppearanceScreenTest {
     }
 
     @Test
-    fun `the backdrop row toggles the now playing setting`() {
+    fun `the now playing row switches between the classic and backdrop layouts`() {
         show(hostBacked = true)
 
-        compose.onNodeWithText("Backdrop").performClick()
+        compose.onNodeWithText("Classic").assertExists()
+
+        compose.onNodeWithText("Now Playing").performClick()
         compose.waitForIdle()
 
         assertTrue(settings.nowPlayingBackdrop)
+        compose.onNodeWithText("Backdrop").assertExists()
 
-        compose.onNodeWithText("Backdrop").performClick()
+        compose.onNodeWithText("Now Playing").performClick()
         compose.waitForIdle()
 
         assertFalse(settings.nowPlayingBackdrop)
+        compose.onNodeWithText("Classic").assertExists()
     }
 
     @Test

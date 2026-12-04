@@ -409,6 +409,7 @@ internal fun SearchResultsScreen(
     onLoadMore: (SearchScope) -> Unit,
     onRetry: () -> Unit,
     onScopes: () -> Unit,
+    onEditSearch: () -> Unit,
     onNowPlaying: () -> Unit,
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
@@ -437,9 +438,12 @@ internal fun SearchResultsScreen(
     val hasQuery = query.length >= 2
     val loading = hasQuery && search.searchPending && results.isEmpty
     val failed = hasQuery && !search.searchPending && search.searchError != null && results.isEmpty
-    val baseActions = remember(failed, onRetry) {
+    // The results are read-only, so the page's own verb is the term: the bar carries the way back to
+    // the field. A failed page keeps the two-button rule instead — Back and Try again — because a
+    // third dead end beside the failure is exactly what that rule forbids.
+    val baseActions = remember(failed, onRetry, onEditSearch) {
         listOf(sidetrackBack(resources.getString(R.string.action_back), onBack).first()) +
-            if (failed) listOf(retryAction(onRetry, resources)) else emptyList()
+            if (failed) listOf(retryAction(onRetry, resources)) else listOf(editSearchAction(resources, onEditSearch))
     }
     val actions = rowActionBarActions(
         rows.bar,

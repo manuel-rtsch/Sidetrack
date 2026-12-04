@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
@@ -73,7 +74,6 @@ class OptionsBuilderTest {
             aboutOption(resources) {},
             newPlaylistOption(resources) {},
             addToQueueOption(resources) {},
-            artistRadioOption(resources) {},
             sleepTimerOption(active = false, resources) {}
         )
 
@@ -137,7 +137,7 @@ class OptionsBuilderTest {
     fun aDestructiveOptionIsAlwaysLast() {
         val options = sidetrackOptions(
             resources,
-            artistRadioOption(resources) {},
+            songRadioOption(resources) {},
             sleepTimerOption(active = false, resources) {},
             SideAction("clearUpcoming", "Clear", SidekitIcon.DeleteForever, tone = ActionTone.Destructive) {}
         )
@@ -157,7 +157,6 @@ class OptionsBuilderTest {
             aboutOption(resources) {},
             newPlaylistOption(resources) {},
             addToQueueOption(resources) {},
-            artistRadioOption(resources) {},
             openQueueOption(resources) {},
             songRadioOption(resources) {},
             episodeNotesOption(resources) {},
@@ -166,6 +165,27 @@ class OptionsBuilderTest {
 
         live.forEach { assertEquals("${it.key} is a live option", ActionTone.Primary, it.tone) }
         assertEquals(ActionTone.Secondary, sleepTimerOption(active = true, resources) {}.tone)
+    }
+
+    @Test
+    fun aBarDestinationIsWideLabelledAndLeadsForward() {
+        // The destinations a screen carries in its own bar (rather than in Options) share one shape:
+        // a wide labelled button that enters from the right, so the bar reads as "this goes on"
+        // beside the Back button that goes off.
+        val destinations = listOf(
+            artistRadioAction(resources) {},
+            keypadGuideAction(resources) {},
+            showNotesAction(resources) {},
+            editSearchAction(resources) {}
+        )
+
+        destinations.forEach { option ->
+            assertFalse("${option.key} must not be a square", option.square)
+            assertTrue("${option.key} needs a label", option.label != null)
+            assertTrue("${option.key} needs a glyph", option.icon != null)
+            assertEquals("${option.key} is a live destination", ActionTone.Primary, option.tone)
+            assertEquals("${option.key} leads deeper", ActionMotion.Forward, option.motion)
+        }
     }
 
     @Test

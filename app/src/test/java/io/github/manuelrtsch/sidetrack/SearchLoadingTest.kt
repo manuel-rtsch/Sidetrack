@@ -31,6 +31,7 @@ class SearchLoadingTest {
                     onLoadMore = {},
                     onRetry = {},
                     onScopes = {},
+                    onEditSearch = {},
                     onNowPlaying = {},
                     onDismissNotice = {},
                     onDismissNowPlaying = {}

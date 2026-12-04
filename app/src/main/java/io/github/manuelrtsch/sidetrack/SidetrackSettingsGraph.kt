@@ -116,6 +116,16 @@ internal fun NavGraphBuilder.settingsGraph(
         SidetrackAppearanceScreen(
             hostBacked = hostBacked,
             backLabel = settingsBackLabel(nav, LocalContext.current.resources),
+            onBack = { nav.popBackStack() },
+            // A host owns the case colour, so the row that leads to the swatches is not composed
+            // and there is nothing to open.
+            onTheme = if (hostBacked) null else ({ nav.navigate(APPEARANCE_THEME) })
+        )
+    }
+    composable(APPEARANCE_THEME) {
+        // Only Appearance opens the swatches, so Back names it whichever page opened Appearance.
+        SidetrackThemeScreen(
+            hostBacked = hostBacked,
             onBack = { nav.popBackStack() }
         )
     }
@@ -137,7 +147,10 @@ internal fun NavGraphBuilder.settingsGraph(
             module = keypad?.mapper?.customModule ?: keypad?.module ?: keypadPrefs.module() ?: KeypadModule.T9,
             onBack = { nav.popBackStack() },
             onSelect = { module -> selectKeypadModule(keypad, keypadPrefs, module) },
-            backLabel = keypadModuleBackLabel(nav, LocalContext.current.resources)
+            backLabel = keypadModuleBackLabel(nav, LocalContext.current.resources),
+            // The guide lives on the keypad page: the picker hands the listener to it directly,
+            // instead of making them walk back through Settings to find it.
+            onGuide = { nav.navigate(KEYBOARD) }
         )
     }
     composable(ABOUT) {
@@ -293,10 +306,13 @@ private fun onboardingPages(
 
 /** Back returns to the page that opened a settings screen, not always to Settings. */
 private fun settingsBackLabel(nav: NavHostController, resources: android.content.res.Resources): String = resources.getString(
-    if (nav.previousBackStackEntry?.destination?.route in setOf(ONBOARDING, HELP)) {
-        R.string.welcome_title
-    } else {
-        R.string.settings_title
+    when (nav.previousBackStackEntry?.destination?.route) {
+        ONBOARDING, HELP -> R.string.welcome_title
+
+        // Reached from the layout picker's guide button, so Back names that page, not Settings.
+        KEYPAD_MODULE -> R.string.keyboard_layout_title
+
+        else -> R.string.settings_title
     }
 )
 

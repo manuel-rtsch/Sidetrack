@@ -64,17 +64,16 @@ fun ArtistScreen(
         onDismissNotice,
         onNowPlaying,
         onDismissNowPlaying,
-        onUndoQueueReplace
+        onUndoQueueReplace,
+        // The radio is the page's own next step, so it sits in the bar rather than behind
+        // Options: one press reaches it, on this page and on the catalogue beside it.
+        radio = if (canRadio) artistRadioAction(resources, onRadio) else null
     )
     SidekitScaffold(
         title = artist.name,
         modifier = Modifier.dismissRowActionsOnVerticalKey(rows.bar),
         actions = actions,
-        options = sidetrackOptions(
-            LocalContext.current.resources,
-            if (canRadio) artistRadioOption(LocalContext.current.resources, onRadio) else null,
-            onNowPlaying = onNowPlaying
-        )
+        options = sidetrackOptions(LocalContext.current.resources, onNowPlaying = onNowPlaying)
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)

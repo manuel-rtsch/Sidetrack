@@ -45,9 +45,12 @@ fun ArtistSongsScreen(
     onArtwork: () -> Unit,
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
+    onRadio: () -> Unit = {},
+    canRadio: Boolean = false,
     onSaveTo: ((Track) -> Unit)? = null,
     onUndoQueueReplace: () -> Unit = {}
 ) {
+    val resources = LocalContext.current.resources
     val (rows, actions) = artistPageChrome(
         saved,
         onBack,
@@ -58,9 +61,11 @@ fun ArtistSongsScreen(
         onDismissNotice,
         onNowPlaying,
         onDismissNowPlaying,
-        onUndoQueueReplace
+        onUndoQueueReplace,
+        // The catalogue page offers the same radio as the summary above it: a listener browsing
+        // an artist's songs is one press from hearing the artist as a station.
+        radio = if (canRadio) artistRadioAction(resources, onRadio) else null
     )
-    val resources = LocalContext.current.resources
     SidekitScaffold(
         title = artist.name,
         modifier = Modifier.dismissRowActionsOnVerticalKey(rows.bar),

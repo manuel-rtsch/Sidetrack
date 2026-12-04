@@ -11,8 +11,9 @@ import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.listFade
 
 /**
- * The chrome shared by an artist page and its resources.getString(R.string.artist_all_songs) page: the contextual row actions sit on
- * the [rememberTrackRows] bar, and the top bar is the standard sidetrack one with Back on the left.
+ * The chrome shared by an artist page and its "All songs" page: the contextual row actions sit on
+ * the [rememberTrackRows] bar, and the top bar is the standard sidetrack one with Back on the left
+ * and the artist's radio beside it when the service can offer one.
  * Returns the row state the caller feeds to the list, and the actions for the scaffold.
  */
 @Composable
@@ -26,7 +27,9 @@ internal fun artistPageChrome(
     onDismissNotice: () -> Unit,
     onNowPlaying: () -> Unit,
     onDismissNowPlaying: () -> Unit,
-    onUndoQueueReplace: () -> Unit
+    onUndoQueueReplace: () -> Unit,
+    /** Both artist pages offer the same radio; null when the service has none. */
+    radio: SideAction? = null
 ): Pair<TrackRows, List<SideAction>> {
     val rows = rememberTrackRows(
         saved,
@@ -44,6 +47,7 @@ internal fun artistPageChrome(
             onNowPlaying,
             onDismissNowPlaying,
             back,
+            extra = listOfNotNull(radio),
             onUndoQueueReplace = onUndoQueueReplace,
             resources = LocalContext.current.resources
         ),

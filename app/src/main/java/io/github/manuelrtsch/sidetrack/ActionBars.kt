@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.content.res.Resources
+import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
@@ -148,7 +149,53 @@ internal fun playlistCreateOption(canCreate: Boolean, filter: LibraryFilter, res
  */
 fun addToQueueOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("addToQueue", UiText.of(R.string.action_queue).resolve(resources), SidekitIcon.QueueMusic, tone = ActionTone.Primary, onClick = onClick)
 
-fun artistRadioOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("artistRadio", UiText.of(R.string.action_artist_radio).resolve(resources), SidekitIcon.Explore, tone = ActionTone.Primary, onClick = onClick)
+/**
+ * The artist's radio, in the screen's own bar rather than in Options: both artist pages offer it
+ * in one press, so the keypad reaches the common next step without opening a menu.
+ */
+fun artistRadioAction(resources: Resources, onClick: () -> Unit) = SideAction(
+    "artistRadio",
+    UiText.of(R.string.action_artist_radio).resolve(resources),
+    SidekitIcon.Explore,
+    motion = ActionMotion.Forward,
+    onClick = onClick
+)
+
+/**
+ * The keypad's key reference, beside Back on the layout picker: a listener who has just changed
+ * the module is one press from what its keys do, without walking back through Settings.
+ */
+fun keypadGuideAction(resources: Resources, onClick: () -> Unit) = SideAction(
+    "keypadGuide",
+    UiText.of(R.string.onboarding_keypad_guide).resolve(resources),
+    SidekitIcon.Checklist,
+    motion = ActionMotion.Forward,
+    onClick = onClick
+)
+
+/**
+ * The show's whole notes, beside Back on the podcast page: the notes preview sits at the top of a
+ * long episode list, and this is the one press that reaches the reader from anywhere in it.
+ */
+fun showNotesAction(resources: Resources, onClick: () -> Unit) = SideAction(
+    "showNotes",
+    UiText.of(R.string.podcast_read_show_notes).resolve(resources),
+    SidekitIcon.Docs,
+    motion = ActionMotion.Forward,
+    onClick = onClick
+)
+
+/**
+ * Back to the field that holds the query, from the results page: the results are read-only, so the
+ * one thing a listener changes here is the term itself.
+ */
+fun editSearchAction(resources: Resources, onClick: () -> Unit) = SideAction(
+    "editSearch",
+    UiText.of(R.string.action_edit_search).resolve(resources),
+    SidekitIcon.Search,
+    motion = ActionMotion.Forward,
+    onClick = onClick
+)
 
 /**
  * The playlist editor's one entry. It needs no square: the editor publishes nothing else, so the

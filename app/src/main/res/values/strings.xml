@@ -281,10 +281,14 @@
     <string name="about_sidekit_fork">Fork of Harlen Postill\'s Sidekit</string>
     <string name="about_licenses">Licenses</string>
 
+    <string name="appearance_theme">Theme</string>
+    <string name="appearance_theme_original">Original</string>
     <string name="appearance_compact_layout">Compact layout</string>
     <string name="appearance_compact_rows">Compact rows</string>
     <string name="appearance_header_fade">Header fade</string>
-    <string name="appearance_backdrop">Backdrop</string>
+    <string name="appearance_now_playing">Now Playing</string>
+    <string name="appearance_now_playing_classic">Classic</string>
+    <string name="appearance_now_playing_backdrop">Backdrop</string>
     <string name="sleep_timer_end_of_track">End of track</string>
     <plurals name="sleep_timer_minutes">
         <item quantity="one">%1$d minute</item>
@@ -360,6 +364,7 @@
     <string name="status_go_back">Go back and choose another item</string>
 
     <string name="action_home">Home</string>
+    <string name="action_edit_search">Edit search</string>
     <string name="action_library">Library</string>
     <string name="action_search">Search</string>
 
