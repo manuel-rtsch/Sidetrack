@@ -28,6 +28,8 @@ class SaveToScreenTest {
             choices = listOf(playlist),
             loaded = true
         ),
+        canCreate: Boolean = false,
+        onCreate: () -> Unit = {},
         onLike: () -> Unit = {},
         onAdd: suspend (Playlist) -> Int? = { null },
         onRemove: suspend (Playlist, Int) -> Boolean = { _, _ -> false }
@@ -40,10 +42,12 @@ class SaveToScreenTest {
                         playlists,
                         saved,
                         ChromeUiState(),
+                        canCreatePlaylist = canCreate,
                         onBack = {},
                         onLoadMore = {},
                         onRetry = {},
                         onLike = onLike,
+                        onCreatePlaylist = onCreate,
                         onAdd = onAdd,
                         onRemove = onRemove,
                         onDismissNotice = {},
@@ -138,5 +142,33 @@ class SaveToScreenTest {
 
         compose.onNodeWithContentDescription("Add to liked songs").assertExists()
         compose.onNodeWithText("No playlists you can add to").assertExists()
+    }
+
+    @Test
+    fun `an account that can create gets a New playlist row above its playlists`() {
+        var creates = 0
+        show(canCreate = true, onCreate = { creates++ })
+
+        compose.onNodeWithText("New playlist").assertExists()
+        compose.onNodeWithText("New playlist").performClick()
+        compose.waitForIdle()
+
+        assertEquals(1, creates)
+    }
+
+    @Test
+    fun `an empty page offers to create the first playlist`() {
+        show(playlists = PlaylistUiState(loaded = true), canCreate = true)
+
+        compose.onNodeWithText("New playlist").assertExists()
+        compose.onNodeWithText("Create one with New playlist").assertExists()
+    }
+
+    @Test
+    fun `an account that cannot create points at the Library instead`() {
+        show(playlists = PlaylistUiState(loaded = true))
+
+        compose.onNodeWithText("New playlist").assertDoesNotExist()
+        compose.onNodeWithText("Create one in Library").assertExists()
     }
 }

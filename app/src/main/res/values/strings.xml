@@ -387,6 +387,7 @@
     <string name="save_to_load_failed">Couldn\'t load playlists · Try again</string>
     <string name="save_to_no_playlists">No playlists you can add to</string>
     <string name="save_to_no_playlists_hint">Create one in Library</string>
+    <string name="save_to_no_playlists_create_hint">Create one with New playlist</string>
     <string name="save_to_adding">Adding…</string>
     <string name="save_to_removing">Removing…</string>
     <string name="save_to_added">Added</string>

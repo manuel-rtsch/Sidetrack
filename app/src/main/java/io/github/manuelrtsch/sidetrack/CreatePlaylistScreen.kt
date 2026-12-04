@@ -65,6 +65,10 @@ internal fun PlaylistNameField(
  * a row toggles its membership and the checkmark takes the place of the duration, so a selected
  * track stays visibly selected even after the list scrolls.
  *
+ * [seedTracks] are the tracks the caller insists on: the Save-to picker opens this form with the
+ * track it is adding, already selected and pinned to the top of the list, so creating from there
+ * puts it in the new playlist without a second trip. They count against nothing but themselves.
+ *
  * [onSubmit] receives the trimmed name and the seed keys in the order the tracks are shown. The
  * name is the boxed FormField the sign-in form uses. Create lives in the action bar next to Back
  * and only joins it once a name is typed; Done leaves the field without creating.
@@ -76,6 +80,7 @@ internal fun PlaylistNameField(
 fun CreatePlaylistScreen(
     chrome: ChromeUiState,
     recentTracks: List<Track> = emptyList(),
+    seedTracks: List<Track> = emptyList(),
     creating: Boolean = false,
     onBack: () -> Unit,
     onSubmit: (String, List<MediaKey>) -> Unit,
@@ -85,12 +90,14 @@ fun CreatePlaylistScreen(
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     // Keys, not indices: the recent list can change while the form is open, and a key is what the
-    // writer needs anyway.
-    var selected by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    // writer needs anyway. The caller's seeds start selected; the list stays a toggle, so one of
+    // them can be taken back out before the playlist is made.
+    var selected by rememberSaveable { mutableStateOf(seedTracks.map { it.key.encode() }) }
     val focusManager = LocalFocusManager.current
     val canCreate = name.trim().isNotEmpty()
-    val seeds = remember(recentTracks) {
-        recentTracks.distinctBy { it.key.encode() }.take(RECENT_SEED_LIMIT)
+    val seeds = remember(recentTracks, seedTracks) {
+        // The caller's seeds come first and are never squeezed out by the recent cap.
+        (seedTracks + recentTracks).distinctBy { it.key.encode() }.take(RECENT_SEED_LIMIT + seedTracks.size)
     }
     val submit = {
         if (canCreate && !creating) {

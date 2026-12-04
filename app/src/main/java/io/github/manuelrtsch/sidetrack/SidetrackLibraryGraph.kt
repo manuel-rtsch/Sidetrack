@@ -89,7 +89,7 @@ internal fun NavGraphBuilder.libraryGraph(
             onLoadMore = vm::loadMoreLibrary,
             onNowPlaying = { nav.openNowPlaying(vm) },
             onRetry = vm::retryLibrary,
-            onCreatePlaylist = { nav.navigate(CREATE_PLAYLIST) },
+            onCreatePlaylist = { nav.navigate(createPlaylistRoute()) },
             canCreatePlaylist = vm.capabilities.supportsPlaylistCreate,
             supportedFilters = vm.supportedFilters,
             onSaveCollection = { vm.toggleSaved(it) },
@@ -107,24 +107,35 @@ internal fun NavGraphBuilder.libraryGraph(
             onPrefetch = vm::prefetch
         )
     }
-    composable(CREATE_PLAYLIST) { entry ->
+    composable(CREATE_PLAYLIST, arguments = createPlaylistArgs) { entry ->
         val vm = entry.sidetrackViewModel(nav)
         val playback by vm.playbackState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
         val writes by vm.writesState.collectAsStateWithLifecycle()
         val scope = rememberCoroutineScope()
+        // The Save-to picker opens the form with the track it was adding already in it; without a
+        // seed (the Library's own New playlist) the form offers the recent tracks as before.
+        val seed = SidetrackAddTarget.get(entry.arguments?.getString("seed"))
         CreatePlaylistScreen(
             chrome,
             recentTracks = playback.recent.filterIsInstance<Track>(),
+            seedTracks = listOfNotNull(seed),
             creating = writes.isRunning(TaskKey.Action.Kind.CreatePlaylist),
             onBack = { nav.popBackStack() },
-            onSubmit = { name, seed ->
+            onSubmit = { name, seedKeys ->
                 scope.launch {
-                    val playlist = vm.createPlaylist(name, seed)
+                    val playlist = vm.createPlaylist(name, seedKeys)
                     if (playlist != null) {
                         nav.navigate(collectionRoute(playlist.key)) {
                             launchSingleTop = true
-                            popUpTo(CREATE_PLAYLIST) { inclusive = true }
+                            // A form opened from the picker is on the way to the new playlist, not
+                            // beside it: the picker leaves the stack with it, so Back returns to
+                            // the list the track came from rather than a page it is no longer on.
+                            if (seed != null) {
+                                popUpTo(SAVE_TO) { inclusive = true }
+                            } else {
+                                popUpTo(CREATE_PLAYLIST) { inclusive = true }
+                            }
                         }
                     }
                 }
@@ -154,6 +165,13 @@ internal fun NavGraphBuilder.libraryGraph(
             onLoadMore = vm::loadMorePlaylistChoices,
             onRetry = vm::retryPlaylistChoices,
             onLike = { track?.let(vm::toggleSaved) },
+            // The picker's New playlist row hands the form the key this page already registered
+            // for its track, so the new playlist is created with the track already in it.
+            canCreatePlaylist = vm.capabilities.supportsPlaylistCreate,
+            onCreatePlaylist = {
+                val key = entry.arguments?.getString("key")
+                if (key != null) nav.navigate(createPlaylistRoute(key))
+            },
             onAdd = { playlist -> track?.let { vm.addToPlaylist(playlist, it) } },
             onRemove = { playlist, index -> track?.let { vm.undoAddToPlaylist(playlist, it, index) } ?: false },
             onDismissNotice = vm::dismissNotice,

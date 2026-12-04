@@ -99,7 +99,11 @@ never a third entry. An action that does not fit moves to the page or the list's
   a creation and Undo is reserved for destructive edits. The row shows a check for the rest of the
   visit, and pressing it again removes the occurrence the add placed there. Membership outside this
   visit would need a request per playlist, so it is not claimed. Episodes are excluded because
-  playlists are track-only.
+  playlists are track-only. Where `supportsPlaylistCreate` is true the page also offers a
+  **New playlist** row directly under the heading, above the playlists: it opens the create form
+  with this track already selected as a seed, so the new playlist is made with it. One row and not
+  an entry in the bar, because a bar button would sit beside the page's own Back where the rest of
+  the screen's destinations do not live.
 - **Remove** — the playlist editor's rows hide their delete glyph until a row is focused or swiped
   left; the revealed gutter square asks in a `Cancel | Remove` confirmation when `canRemoveItems`
   is true. Confirming only stages the removal in the draft. The playlist's page is a playback

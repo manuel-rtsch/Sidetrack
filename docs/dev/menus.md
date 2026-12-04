@@ -242,7 +242,10 @@ names the latest episode, and the notice says an episode landed rather than a tr
 **The Save-to page is one Membership target list.** A track row's `Save to` opens a page whose
 first target is **Liked Songs**, followed by every playlist whose `PlaylistActions.canAddItems` is
 true. Liked is a toggle in both directions: picking it on an already-liked track unlikes it, and
-the bar offers that removal back as `Restore track`, like a History row.
+the bar offers that removal back as `Restore track`, like a History row. Where the service can
+create a playlist, the heading is followed by a `New playlist` row before the playlists: it is the
+one target that does not depend on the loaded page, so it stays offered when the list is empty,
+failed or still loading, and it opens the create form with the track already selected as its seed.
 
 Every track list offers the same `Queue | Save to`, the **Liked Songs** list included. Its rows are
 all members already, so the page opens with the Liked tile on, and that tile is the way out: pressing

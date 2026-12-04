@@ -29,8 +29,11 @@ import kotlinx.coroutines.launch
 /** The list index of the "Add to playlist" heading, after the header tiles. */
 private const val PLAYLISTS_HEADER_INDEX = 1
 
-/** The first playlist in the list, after the header tiles and the heading. */
-private const val FIRST_PLAYLIST_INDEX = PLAYLISTS_HEADER_INDEX + 1
+/** The "New playlist" row: the first row under the heading, ahead of the playlists themselves. */
+private const val NEW_PLAYLIST_INDEX = PLAYLISTS_HEADER_INDEX + 1
+
+/** The first playlist in the list, after the header tiles, the heading and the New playlist row. */
+private const val FIRST_PLAYLIST_INDEX = NEW_PLAYLIST_INDEX + 1
 
 /**
  * Picks where a track should go: Liked Songs, or one of the playlists that accept items.
@@ -46,6 +49,11 @@ private const val FIRST_PLAYLIST_INDEX = PLAYLISTS_HEADER_INDEX + 1
  * may not edit would otherwise be a button whose only outcome is a server refusal. The add is a
  * creation, so it is reported by the screen's notice ("Added track to playlist") and never offered
  * as Undo: Undo is reserved for destructive edits.
+ *
+ * Where the service can create, the heading is followed by [onCreatePlaylist]'s "New playlist"
+ * row. It sits above the playlists rather than after them: a list pages, so a footer would be a
+ * scroll away exactly when the account has no playlist to offer, and the new playlist is a
+ * destination like any row under that heading, not a footnote to the list.
  */
 @Composable
 fun SaveToScreen(
@@ -57,10 +65,13 @@ fun SaveToScreen(
     adding: Set<String> = emptySet(),
     /** The playlists an add is currently being undone; their rows say so. */
     removing: Set<String> = emptySet(),
+    /** Whether the service can create a playlist, which is what puts the New playlist row there. */
+    canCreatePlaylist: Boolean = false,
     onBack: () -> Unit,
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
     onLike: () -> Unit,
+    onCreatePlaylist: () -> Unit = {},
     onAdd: suspend (Playlist) -> Int?,
     onRemove: suspend (Playlist, Int) -> Boolean,
     onDismissNotice: () -> Unit,
@@ -133,6 +144,8 @@ fun SaveToScreen(
         val listState = rememberLazyListState()
         val loading = playlists.loading && choices.isEmpty()
         val nothingToShow = choices.isEmpty() && playlists.loaded && !playlists.hasMore
+        // Every row from here to the playlists shifts by the create row when the service offers it.
+        val firstChoiceIndex = if (canCreatePlaylist) FIRST_PLAYLIST_INDEX else NEW_PLAYLIST_INDEX
         // A page can hold only read-only playlists; if the service says there is another page,
         // show the Load more row instead of declaring the account has no targets.
         val moreFocus = rememberLoadMoreFocus()
@@ -141,7 +154,7 @@ fun SaveToScreen(
             listState,
             choices.size,
             playlists.loading,
-            firstItemListIndex = FIRST_PLAYLIST_INDEX
+            firstItemListIndex = firstChoiceIndex
         )
         SidekitList(padding, state = listState) {
             item(key = "tiles") {
@@ -162,11 +175,22 @@ fun SaveToScreen(
                     Modifier.listFade(listState, PLAYLISTS_HEADER_INDEX)
                 )
             }
+            // A create row is offered whatever the page says: it is the one target that does not
+            // depend on the list, so a failed or empty page is exactly where it is worth most.
+            if (canCreatePlaylist) {
+                item(key = "newPlaylist") {
+                    TerminalRow(
+                        resources.getString(R.string.option_new_playlist),
+                        Modifier.listFade(listState, NEW_PLAYLIST_INDEX),
+                        onClick = onCreatePlaylist
+                    )
+                }
+            }
             when {
                 loading -> item(key = "loading") {
                     TerminalRow(
                         resources.getString(R.string.library_playlists_loading),
-                        Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
+                        Modifier.listFade(listState, firstChoiceIndex),
                         loading = true
                     )
                 }
@@ -174,7 +198,7 @@ fun SaveToScreen(
                 loadFailed -> item(key = "error") {
                     TerminalRow(
                         resources.getString(R.string.save_to_load_failed),
-                        Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
+                        Modifier.listFade(listState, firstChoiceIndex),
                         linkArrow = true,
                         onClick = onRetry
                     )
@@ -183,8 +207,12 @@ fun SaveToScreen(
                 nothingToShow -> item(key = "empty") {
                     TerminalRow(
                         resources.getString(R.string.save_to_no_playlists),
-                        Modifier.listFade(listState, FIRST_PLAYLIST_INDEX),
-                        secondary = resources.getString(R.string.save_to_no_playlists_hint)
+                        Modifier.listFade(listState, firstChoiceIndex),
+                        // Point at the row above when the page can make one, at the Library when
+                        // it cannot: the hint must never name a button that is not on the page.
+                        secondary = resources.getString(
+                            if (canCreatePlaylist) R.string.save_to_no_playlists_create_hint else R.string.save_to_no_playlists_hint
+                        )
                     )
                 }
             }
@@ -206,7 +234,7 @@ fun SaveToScreen(
                         addedAt != null -> resources.getString(R.string.save_to_added)
                         else -> playlistSubtitle(playlist)
                     },
-                    Modifier.listFade(listState, index + FIRST_PLAYLIST_INDEX)
+                    Modifier.listFade(listState, index + firstChoiceIndex)
                         .rowFocusTarget(moreFocus, index),
                     artUrl = playlist.artUrl,
                     trailingContent = if (addedAt != null) {
@@ -234,7 +262,7 @@ fun SaveToScreen(
                 }
             }
             if (playlists.hasMore) {
-                val moreIndex = choices.size + FIRST_PLAYLIST_INDEX
+                val moreIndex = choices.size + firstChoiceIndex
                 item(key = "more") {
                     LoadMoreRow(
                         resources.getString(R.string.more_playlists),

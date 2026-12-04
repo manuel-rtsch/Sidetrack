@@ -20,7 +20,16 @@ internal val LIBRARY = "$ROOT/library"
 internal val COLLECTION = "$ROOT/collection/{key}"
 internal val ARTIST = "$ROOT/artist/{key}"
 internal val ARTIST_SONGS = "$ROOT/artist-songs/{key}"
-internal val CREATE_PLAYLIST = "$ROOT/playlist/create"
+
+// The seed is the track a picker wants in the new playlist, held in SidetrackAddTarget under the
+// key the picker already registered; the form opens with it selected.
+internal val CREATE_PLAYLIST = "$ROOT/playlist/create?seed={seed}"
+internal val createPlaylistArgs = listOf(
+    navArgument("seed") {
+        type = NavType.StringType
+        defaultValue = ""
+    }
+)
 internal val PLAYLIST_EDIT = "$ROOT/playlist/edit/{key}"
 internal val SAVE_TO = "$ROOT/add/{key}"
 internal val SEARCH = SIDE_PLAY_SEARCH
@@ -50,6 +59,7 @@ internal val YOUTUBE_SPIKE = "$ROOT/youtube-spike"
 
 internal fun collectionRoute(key: MediaKey) = "$ROOT/collection/${Uri.encode(key.encode())}"
 internal fun playlistEditRoute(key: MediaKey) = "$ROOT/playlist/edit/${Uri.encode(key.encode())}"
+internal fun createPlaylistRoute(seed: String? = null) = "$ROOT/playlist/create?seed=${Uri.encode(seed.orEmpty())}"
 internal fun artistRoute(key: MediaKey) = "$ROOT/artist/${Uri.encode(key.encode())}"
 internal fun addToRoute(key: String) = "$ROOT/add/${Uri.encode(key)}"
 internal fun artistRadioRoute(key: MediaKey) = "$ROOT/artist-radio/${Uri.encode(key.encode())}"
