@@ -111,6 +111,19 @@ object NativeBridge : SpotifyNative {
 
     override fun playlistRename(id: String, name: String): String? = if (isAvailable) runCatching { nativePlaylistRename(id, name) }.getOrNull() else null
 
+    /**
+     * Where librespot's `warn` and `error` records land: logd has them for minutes, this file for
+     * hours. Called from native code by name, so the name and signature are part of the contract —
+     * `native/sidetrack-spotify/src/logging.rs` looks them up once in `nativeInit`.
+     *
+     * The tag test in [SidetrackDebug.log] still applies, so a release build only keeps these
+     * lines once `log.tag.SidetrackDebug DEBUG` is set; debug and dev builds always do.
+     */
+    @Suppress("unused")
+    fun logFromNative(level: String, target: String, message: String) {
+        SidetrackDebug.log("native/$level $target: $message")
+    }
+
     private external fun nativeInit(): Boolean
     private external fun nativeSetTmpDir(path: String)
     private external fun nativeSetCacheDir(path: String, sizeLimitBytes: Long)

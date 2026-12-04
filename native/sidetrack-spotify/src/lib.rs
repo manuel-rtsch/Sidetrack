@@ -3,6 +3,8 @@
 mod audio;
 mod catalog;
 mod engine;
+#[cfg(target_os = "android")]
+mod logging;
 
 use jni::objects::{JObject, JString};
 use jni::sys::{jboolean, jbyteArray, jlong, jstring, JNI_FALSE, JNI_TRUE};
@@ -56,13 +58,16 @@ fn catalog_result(env: &mut JNIEnv, result: Result<String, String>) -> jni::sys:
 
 #[no_mangle]
 pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_nativeInit(
-    _env: JNIEnv,
-    _this: JObject,
+    mut env: JNIEnv,
+    this: JObject,
 ) -> jboolean {
+    // Teed rather than `init_once`: logd keeps the record only until its buffer wraps, while the
+    // file the app already writes is what survives to be read. `this` is the bridge object the
+    // sink calls back into, so the lookup happens here where the app's loader is in scope.
     #[cfg(target_os = "android")]
-    android_logger::init_once(
-        android_logger::Config::default().with_max_level(log::LevelFilter::Info),
-    );
+    logging::install(&mut env, &this, log::LevelFilter::Info);
+    #[cfg(not(target_os = "android"))]
+    let _ = (&env, &this);
     if engine::init().is_ok() {
         JNI_TRUE
     } else {
