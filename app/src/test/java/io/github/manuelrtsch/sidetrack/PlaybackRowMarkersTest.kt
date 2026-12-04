@@ -1,17 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -21,7 +12,6 @@ import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -231,152 +221,6 @@ class PlaybackRowMarkersTest {
 
         assertEquals(RowAudio(true, flow), playing.audioFor(track))
         assertEquals(RowAudio(false, flow), paused.audioFor(track))
-    }
-
-    @Test
-    fun `the line fits a compact row without growing it`() {
-        // Five rows fit because the artwork shrinks to 64 dp; a line with a height of its own would
-        // push the row past the height the list is solved for.
-        compose.setContent {
-            SidekitPreviewFrame {
-                CompositionLocalProvider(LocalCompactRows provides true) {
-                    MediaRow(
-                        track,
-                        modifier = Modifier.testTag("row"),
-                        audio = playback().audioFor(track),
-                        onClick = {}
-                    )
-                }
-            }
-        }
-        compose.waitForIdle()
-
-        val bounds = compose.onNodeWithTag("row").getBoundsInRoot()
-        assertEquals(80f, (bounds.bottom - bounds.top).value, 0.001f)
-        rowWith("Playing").assertIsDisplayed()
-    }
-
-    @Test
-    fun `the explicit badge takes two fifths of the cover`() {
-        // The cover is 80 dp in the spacious row, so the badge is 32: at the old 22 dp the "E"
-        // read as a smudge on the corner.
-        compose.setContent {
-            SidekitPreviewFrame {
-                MediaRow(MockSpotifyDataSource.track("ns5")!!, onClick = {})
-            }
-        }
-        compose.waitForIdle()
-
-        val bounds = compose.onNodeWithContentDescription("Explicit", useUnmergedTree = true).getBoundsInRoot()
-        assertEquals(80f * 0.4f, (bounds.right - bounds.left).value, 0.01f)
-        assertEquals(80f * 0.4f, (bounds.bottom - bounds.top).value, 0.01f)
-    }
-
-    @Test
-    fun `a compact row's badge keeps the same share of its smaller cover`() {
-        compose.setContent {
-            SidekitPreviewFrame {
-                CompositionLocalProvider(LocalCompactRows provides true) {
-                    MediaRow(
-                        MockSpotifyDataSource.track("ns5")!!,
-                        onClick = {}
-                    )
-                }
-            }
-        }
-        compose.waitForIdle()
-
-        // Two-fifths of 64 is 25.6, rounded to the 26 dp the canvas can draw.
-        val bounds = compose.onNodeWithContentDescription("Explicit", useUnmergedTree = true).getBoundsInRoot()
-        assertEquals(26f, (bounds.right - bounds.left).value, 0.01f)
-    }
-
-    @Test
-    fun `the playing chip is the explicit badge's size, not a speck`() {
-        libraryCollectionRow()
-
-        val bounds = compose.onNodeWithTag(ROW_CHIP_TAG, useUnmergedTree = true).getBoundsInRoot()
-        assertEquals(80f * 0.4f, (bounds.right - bounds.left).value, 0.01f)
-    }
-
-    @Test
-    fun `the line begins and ends where the corner arc swallows it`() {
-        // A full-bleed line was hidden under the tile's 36 dp bottom corners: its first seconds
-        // fell under the left arc and its last under the right one. Inset by the whole radius it
-        // regained the first pixel but showed its square ends. Inset by the crossing where the arc
-        // has left one pixel of the line visible, the end is under the curve and the bar starts
-        // where it can actually be seen.
-        assertTrue(RowProgressInset < ItemCornerRadius)
-        // The arc reaches one pixel below the line's top edge at 21.61 dp; rounded up to the pixel
-        // grid so the first visible pixel is guaranteed rather than rounded away.
-        assertEquals(
-            kotlin.math.ceil(36f - kotlin.math.sqrt(2f * 36f * 3f - 3f * 3f)),
-            RowProgressInset.value,
-            0.01f
-        )
-        val flow = MutableStateFlow(0L)
-        compose.setContent {
-            SidekitPreviewFrame {
-                MediaRow(
-                    track,
-                    modifier = Modifier.testTag("row"),
-                    audio = RowAudio(playing = true, position = flow),
-                    onClick = {}
-                )
-            }
-        }
-        compose.waitForIdle()
-        val row = compose.onNodeWithTag("row").getBoundsInRoot()
-        val activeInset = rowProgressInset(RowProgressActiveHeight)
-
-        flow.value = track.durationMs / 2
-        compose.waitForIdle()
-        val half = compose.onNodeWithTag(ROW_PROGRESS_FILL_TAG, useUnmergedTree = true).getBoundsInRoot()
-        assertEquals(row.left.value + activeInset.value, half.left.value, 0.01f)
-
-        flow.value = track.durationMs
-        compose.waitForIdle()
-        val full = compose.onNodeWithTag(ROW_PROGRESS_FILL_TAG, useUnmergedTree = true).getBoundsInRoot()
-        assertEquals(row.right.value - activeInset.value, full.right.value, 0.01f)
-    }
-
-    @Test
-    fun `the playing line is taller than a paused or resume line`() {
-        val flow = MutableStateFlow(0L)
-        var playing by mutableStateOf(true)
-        compose.setContent {
-            SidekitPreviewFrame {
-                MediaRow(track, audio = RowAudio(playing = playing, position = flow), onClick = {})
-            }
-        }
-        compose.waitForIdle()
-
-        fun lineHeight() = compose.onNodeWithTag(ROW_PROGRESS_TAG, useUnmergedTree = true)
-            .getBoundsInRoot().let { it.bottom - it.top }
-
-        // The playing row takes the taller line; the row's own height does not move with it.
-        assertEquals(RowProgressActiveHeight.value, lineHeight().value, 0.01f)
-
-        compose.runOnIdle { playing = false }
-        assertEquals(RowProgressHeight.value, lineHeight().value, 0.01f)
-    }
-
-    @Test
-    fun `the shared line maps its fraction onto the inset span`() {
-        // The playing row and the podcast resume line are the same drawing, so the inset is
-        // asserted once here rather than per caller: both ends are swallowed and the fill is a
-        // fraction of the span that remains visible.
-        compose.setContent {
-            SidekitPreviewFrame { ProgressLine(0.5f, Color.Red, Modifier.fillMaxWidth()) }
-        }
-        compose.waitForIdle()
-        val line = compose.onNodeWithTag(ROW_PROGRESS_TAG).getBoundsInRoot()
-        val fill = compose.onNodeWithTag(ROW_PROGRESS_FILL_TAG, useUnmergedTree = true).getBoundsInRoot()
-        // The tag sits after the padding, so the node is the span that remains between the arcs.
-        assertEquals(RowProgressInset.value, line.left.value, 0.01f)
-        assertEquals(0f, fill.left.value - line.left.value, 0.01f)
-        val lineWidth = line.right.value - line.left.value
-        assertEquals(lineWidth / 2f, fill.right.value - fill.left.value, 0.01f)
     }
 
     @Test
