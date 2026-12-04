@@ -138,7 +138,7 @@ internal fun InfoLine(
             infoLineStacks(creditWidth, detailsWidth, constraints.maxWidth, trailing)
         if (stacked) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     SidekitText(text.credit, style = creditStyle, maxLines = 1)
                     SidekitText(text.details, style = detailsStyle, color = SidekitTheme.colors.surfaceA6, maxLines = 1)
                 }
