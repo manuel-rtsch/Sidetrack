@@ -510,7 +510,7 @@ fun QueueScreen(
                             .onFocusChanged {
                                 if (it.isFocused) {
                                     gutters.focusedKey = null
-                                    band.keepHead()
+                                    band.keepKey("current")
                                 }
                             },
                         subtext = rowSubtext(resources.getString(R.string.option_now_playing)),
@@ -547,7 +547,9 @@ fun QueueScreen(
                                 moreFocus.onLoadMore(visibleUpcoming.size)
                                 shownUpcoming.intValue += CATALOG_PAGE_SIZE
                             },
-                            modifier = Modifier.listFade(listState, firstQueueItem + visibleUpcoming.size),
+                            modifier = Modifier
+                                .listFade(listState, firstQueueItem + visibleUpcoming.size)
+                                .onFocusChanged { if (it.hasFocus) band.keepKey("queueMore") },
                             focusState = moreFocus
                         )
                     }

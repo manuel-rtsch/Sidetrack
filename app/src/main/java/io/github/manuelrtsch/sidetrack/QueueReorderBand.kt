@@ -63,20 +63,41 @@ internal class QueueRowBand(
     private var lastFocusAtMs: Long? = null
     private var glide: Job? = null
 
-    fun keep(index: Int, key: Any) {
+    /** Keeps an upcoming row at the focus slot. [index] is its slot in the upcoming tail. */
+    fun keep(index: Int, key: Any) = keepItem(key, upcomingIndex = index)
+
+    /** Keeps any other focus target (the now-playing row or the pagination footer) at the slot. */
+    fun keepKey(key: Any) = keepItem(key, upcomingIndex = null)
+
+    private fun keepItem(key: Any, upcomingIndex: Int?) {
         val info = listState.layoutInfo
         val item = info.visibleItemsInfo.firstOrNull { it.key == key }
         val now = nowMs()
         val sinceLastFocus = lastFocusAtMs?.let { now - it } ?: Long.MAX_VALUE
         lastFocusAtMs = now
-        val target = info.viewportStartOffset + bandTop + pitchPx
-        if (item != null && abs(item.offset - target) <= 1f) {
-            glide?.cancel()
-            return
+        if (item != null) {
+            // Exactly FocusBand's slot: the item's own measured height, not the row token. A row
+            // sized differently from the token otherwise parks a few pixels off from every other
+            // list, which is what makes the queue feel like it has its own scroll.
+            val target = bandTop + item.size + info.mainAxisItemSpacing
+            if (abs(item.offset - target) <= 1f) {
+                glide?.cancel()
+                return
+            }
         }
         if (parkImmediately(composed = item != null, sinceLastFocusMs = sinceLastFocus)) {
             glide?.cancel()
-            listState.requestScrollToItem(firstQueueItem + index, -pitchPx.roundToInt())
+            when {
+                item != null -> listState.requestScrollToItem(
+                    item.index,
+                    -(item.size + info.mainAxisItemSpacing)
+                )
+
+                upcomingIndex != null -> listState.requestScrollToItem(
+                    firstQueueItem + upcomingIndex,
+                    -pitchPx.roundToInt()
+                )
+            }
             return
         }
         glideTo(key, sinceLastFocus)
@@ -94,17 +115,9 @@ internal class QueueRowBand(
             }
             val info = listState.layoutInfo
             val item = info.visibleItemsInfo.firstOrNull { it.key == key } ?: return@launch
-            val delta = item.offset - (info.viewportStartOffset + bandTop + pitchPx)
+            val delta = item.offset - (bandTop + item.size + info.mainAxisItemSpacing)
             if (abs(delta) <= 1f) return@launch
             listState.animateScrollBy(delta, tween(FOCUS_GLIDE_MS, easing = FastOutSlowInEasing))
-        }
-    }
-
-    /** Parks the list at its head when the now-playing row takes the focus. */
-    fun keepHead() {
-        glide?.cancel()
-        if (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0) {
-            listState.requestScrollToItem(0)
         }
     }
 
