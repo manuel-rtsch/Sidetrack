@@ -16,7 +16,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -82,13 +81,13 @@ internal fun collectionInfo(collection: Collection): InfoLineText {
 internal fun infoLineStacks(creditWidth: Int, detailsWidth: Int, availableWidth: Int, trailing: Int): Boolean = creditWidth > 0 && detailsWidth > 0 && creditWidth + detailsWidth + trailing > availableWidth
 
 /** How much room the gap and the link arrow keep from the two labels. */
-private val InfoLineGap = 12.dp
-private val InfoLineArrowSlot = 16.dp
+private val InfoLineGap = 8.dp
+private val InfoLineArrowSlot = 14.dp
 
 /**
  * The line under a page's tiles: the credit on the left, the facts right-aligned, and the link
- * arrow only when the line opens something. When both do not fit side by side, the line stacks:
- * the credit takes the first row, the facts and the arrow the second, right-aligned.
+ * arrow only when the line opens something. When both do not fit side by side, the line becomes
+ * two columns: the credit and facts stack left-aligned, and the arrow sits right, centred on both.
  *
  * The whole line is the link target when [onClick] is set, which is what makes the album's artist
  * a full-width D-pad stop instead of a small text span.
@@ -135,9 +134,12 @@ internal fun InfoLine(
         val stacked = constraints.hasBoundedWidth &&
             infoLineStacks(creditWidth, detailsWidth, constraints.maxWidth, trailing)
         if (stacked) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                SidekitText(text.credit, Modifier.fillMaxWidth(), style = creditStyle, maxLines = 1)
-                DetailsRow(text.details, detailsStyle, onClick != null)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    SidekitText(text.credit, style = creditStyle, maxLines = 1)
+                    SidekitText(text.details, style = detailsStyle, color = SidekitTheme.colors.surfaceA6, maxLines = 1)
+                }
+                if (onClick != null) LinkArrow(Modifier.padding(start = 8.dp), size = InlineLinkArrowSize)
             }
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -158,20 +160,5 @@ internal fun InfoLine(
                 if (onClick != null) LinkArrow(Modifier.padding(start = 8.dp), size = InlineLinkArrowSize)
             }
         }
-    }
-}
-
-/** The second row of a stacked line: the facts, right-aligned, with the arrow after them. */
-@Composable
-private fun DetailsRow(details: String, style: TextStyle, linked: Boolean) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-        SidekitText(
-            details,
-            style = style,
-            color = SidekitTheme.colors.surfaceA6,
-            maxLines = 1,
-            textAlign = TextAlign.End
-        )
-        if (linked) LinkArrow(Modifier.padding(start = 8.dp), size = InlineLinkArrowSize)
     }
 }

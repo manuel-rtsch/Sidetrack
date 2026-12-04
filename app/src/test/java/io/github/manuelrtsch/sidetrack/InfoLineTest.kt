@@ -40,6 +40,15 @@ class InfoLineTest {
     }
 
     @Test
+    fun `stacked facts stay left with the credit`() {
+        show(160, "Northline Podcasts", "5 episodes")
+
+        val credit = compose.onNodeWithText("Northline Podcasts").fetchSemanticsNode().boundsInRoot
+        val details = compose.onNodeWithText("5 episodes").fetchSemanticsNode().boundsInRoot
+        assertTrue("the second row starts under the credit", abs(credit.left - details.left) < 2f)
+    }
+
+    @Test
     fun `a short line keeps credit and facts on one row`() {
         show(360, "You", "8 tracks")
 
