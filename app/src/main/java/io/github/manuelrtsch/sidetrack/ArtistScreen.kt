@@ -3,7 +3,6 @@ package io.github.manuelrtsch.sidetrack
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -13,7 +12,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
-import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 
@@ -54,29 +52,21 @@ fun ArtistScreen(
 ) {
     val resources = LocalContext.current.resources
     val followed = artist.key.encode() in saved.followedArtistIds
-    val (rows, actions) = artistPageChrome(
-        saved,
-        onBack,
-        onEnsureSavedTrack,
-        onAddToQueue,
-        onSaveTo,
-        chrome,
-        onDismissNotice,
-        onNowPlaying,
-        onDismissNowPlaying,
-        onUndoQueueReplace,
-        // The radio is the page's own next step, so it sits in the bar rather than behind
-        // Options: one press reaches it, on this page and on the catalogue beside it.
+    ArtistPageScaffold(
+        artist = artist,
+        saved = saved,
+        chrome = chrome,
+        onBack = onBack,
+        onEnsureSavedTrack = onEnsureSavedTrack,
+        onAddToQueue = onAddToQueue,
+        onSaveTo = onSaveTo,
+        onDismissNotice = onDismissNotice,
+        onNowPlaying = onNowPlaying,
+        onDismissNowPlaying = onDismissNowPlaying,
+        onUndoQueueReplace = onUndoQueueReplace,
+        // Both artist pages offer the same radio: one press reaches it from either.
         radio = if (canRadio) artistRadioAction(resources, onRadio) else null
-    )
-    SidekitScaffold(
-        title = artist.name,
-        modifier = Modifier.dismissRowActionsOnVerticalKey(rows.bar),
-        actions = actions,
-        options = sidetrackOptions(LocalContext.current.resources, onNowPlaying = onNowPlaying)
-    ) { padding ->
-        val listState = rememberLazyListState()
-        rows.bar.DismissOnScroll(listState)
+    ) { rows, listState, padding ->
         val tracksFocus = rememberLoadMoreFocus()
         val albumsFocus = rememberLoadMoreFocus()
         // Tiles, then the "Top tracks" label, then the tracks. The album section follows the

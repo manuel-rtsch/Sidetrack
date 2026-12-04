@@ -7,7 +7,6 @@ import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Collection
-import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibraryEntry
 import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.MediaItem
@@ -21,6 +20,7 @@ import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.albumCollection
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playlistCollection
@@ -313,19 +313,7 @@ class SubsonicCatalog(
 
     override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? = when (key.type) {
         MediaType.Album -> client().album(key.id)?.let { album ->
-            Collection(
-                type = CollectionType.Album,
-                id = album.id,
-                title = album.title,
-                subtitle = album.artist,
-                artRes = 0,
-                items = album.tracks,
-                artistId = album.artistId.takeIf { it.isNotEmpty() },
-                artUrl = album.artUrl,
-                totalItems = album.trackCount,
-                saveable = true,
-                service = family.id
-            )
+            albumCollection(album, service = family.id)
         }
 
         MediaType.Playlist -> client().playlist(key.id)?.let { playlist ->

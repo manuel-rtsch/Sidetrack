@@ -150,11 +150,22 @@ data class Artist(
     override val key: MediaKey get() = MediaKey(service, MediaType.Artist, id)
 }
 
+/**
+ * Who a collection page credits above its rows: an album's artist, a playlist's owner, a show's
+ * publisher, or the seed a generated station was started from.
+ */
+enum class CollectionCredit { Artist, Owner, Publisher, Seed }
+
 /** One screen's worth of a collection, already resolved by the gateway. */
 data class Collection(
     val type: CollectionType,
     val id: String,
     val title: String,
+    /**
+     * The providers' prose for this page. Pages do not read it: [credit], [year] and
+     * [totalItems] are what the header renders, and this stays for the native bridge's payload
+     * and as the last-resort text when a provider reports no facts at all.
+     */
     val subtitle: String,
     val artRes: Int,
     val items: List<MediaItem>,
@@ -168,6 +179,12 @@ data class Collection(
     val description: String = "",
     /** Null for albums and shows; a playlist reports what the signed-in user may change. */
     val playlistActions: PlaylistActions? = null,
+    /** The artist, owner, publisher or station seed this page credits. */
+    val credit: String = "",
+    /** The album's release year, 0 when the provider reports none. */
+    val year: Int = 0,
+    /** What [credit] means, which decides the label the header puts in front of it. */
+    val creditKind: CollectionCredit = CollectionCredit.Artist,
     val service: ServiceId = ServiceId.Local
 ) {
     val key: MediaKey get() = MediaKey(service, type.mediaType, id)
@@ -188,12 +205,16 @@ fun playlistCollection(
     totalItems: Int,
     hasMore: Boolean,
     actions: PlaylistActions?,
-    service: ServiceId
+    service: ServiceId,
+    /** What the page credits; the subtitle doubles as the owner when a provider has no better. */
+    credit: String = subtitle
 ): Collection = Collection(
     type = CollectionType.Playlist,
     id = id,
     title = title,
     subtitle = subtitle,
+    credit = credit,
+    creditKind = CollectionCredit.Owner,
     artRes = 0,
     items = items,
     artUrl = artUrl,
@@ -201,6 +222,34 @@ fun playlistCollection(
     hasMore = hasMore,
     saveable = false,
     playlistActions = actions,
+    service = service
+)
+
+/**
+ * The album kind of [Collection]. Providers that hold the album as one [Album] page its tracks
+ * themselves and differ only in the page they already fetched, so the mapping from album facts to
+ * a page lives here; Spotify builds the same shape from its own API objects instead.
+ */
+fun albumCollection(
+    album: Album,
+    items: List<MediaItem> = album.tracks,
+    totalItems: Int = album.trackCount,
+    hasMore: Boolean = false,
+    service: ServiceId = album.service
+): Collection = Collection(
+    type = CollectionType.Album,
+    id = album.id,
+    title = album.title,
+    subtitle = album.artist,
+    credit = album.artist,
+    year = album.year,
+    artRes = album.artRes,
+    items = items,
+    artistId = album.artistId.takeIf { it.isNotEmpty() },
+    artUrl = album.artUrl,
+    totalItems = totalItems,
+    hasMore = hasMore,
+    saveable = true,
     service = service
 )
 

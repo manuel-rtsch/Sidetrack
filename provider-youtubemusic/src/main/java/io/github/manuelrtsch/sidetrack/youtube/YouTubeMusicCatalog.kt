@@ -4,6 +4,7 @@ import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Collection
+import io.github.manuelrtsch.sidetrack.CollectionCredit
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibraryEntry
 import io.github.manuelrtsch.sidetrack.LibrarySection
@@ -110,6 +111,10 @@ class YouTubeMusicCatalog(
             id = key.id,
             title = head?.title.orEmpty(),
             subtitle = head?.subtitle.orEmpty(),
+            // The banner names the artist only on an album; a playlist has no owner in it.
+            credit = head?.artist.orEmpty(),
+            year = MusicJson.yearOf(head?.subtitle),
+            creditKind = if (type == CollectionType.Playlist) CollectionCredit.Owner else CollectionCredit.Artist,
             artRes = 0,
             items = rows.map { toTrack(it, albumId = key.id.takeIf { type == CollectionType.Album }.orEmpty()) },
             artistId = head?.artistBrowseId,

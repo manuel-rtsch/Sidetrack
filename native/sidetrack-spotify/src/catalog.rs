@@ -175,6 +175,13 @@ struct CollectionJson {
     id: String,
     title: String,
     subtitle: String,
+    /// Who the page credits above its rows; the Kotlin side renders this, not `subtitle`.
+    credit: String,
+    /// One of `Artist`, `Owner`, `Publisher`; stations are Kotlin-side and never cross here.
+    credit_kind: String,
+    /// An album's release year; absent for playlists and shows.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    year: Option<i32>,
     art_res: i32,
     items: Vec<Value>,
     artist_id: Option<String>,
@@ -2199,6 +2206,9 @@ pub async fn collection(
                 id: album_json.id.clone(),
                 title: album_json.title.clone(),
                 subtitle,
+                credit: album_json.artist.clone(),
+                credit_kind: "Artist".to_string(),
+                year: Some(album_json.year),
                 art_res: 0,
                 items: album_json
                     .tracks
@@ -2233,6 +2243,9 @@ pub async fn collection(
                 id: playlist_json.id.clone(),
                 title: playlist_json.name.clone(),
                 subtitle,
+                credit: playlist_json.owner.clone(),
+                credit_kind: "Owner".to_string(),
+                year: None,
                 art_res: 0,
                 items: playlist_json
                     .tracks
@@ -2324,6 +2337,9 @@ pub async fn collection(
                 id: id.to_string(),
                 title,
                 subtitle,
+                credit: publisher.clone(),
+                credit_kind: "Publisher".to_string(),
+                year: None,
                 art_res: 0,
                 items: episodes
                     .iter()

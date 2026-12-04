@@ -400,6 +400,16 @@
     <string name="playlist_creating">Creating…</string>
     <string name="playlist_saving">Saving…</string>
     <string name="action_create">Create</string>
+    <!-- The page header's info line: the credit on the left, the facts on the right. -->
+    <string name="info_based_on">Based on %1$s</string>
+    <plurals name="info_tracks">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <plurals name="info_episodes">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
     <string name="playlist_edit_title">Edit playlist</string>
     <string name="playlist_name">Playlist name</string>
     <string name="playlist_name_placeholder">e.g. Sunday morning</string>

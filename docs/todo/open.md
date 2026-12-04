@@ -69,6 +69,39 @@ settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
 - [x] Validation: no user-facing Kotlin literals left in `:app`, full tests, screenshots, coverage,
   Spotless, CPD.
 
+## Unify the info strings on list rows
+
+**Where:** `app/src/main/java/io/github/manuelrtsch/sidetrack/GutterRows.kt`,
+`app/src/main/java/io/github/manuelrtsch/sidetrack/ListRows.kt`,
+`app/src/main/java/io/github/manuelrtsch/sidetrack/ArtistScreen.kt`,
+`app/src/main/java/io/github/manuelrtsch/sidetrack/SaveToScreen.kt`,
+`core/src/main/java/io/github/manuelrtsch/sidetrack/MediaItems.kt` (`playlistSubtitle`),
+plus the provider subtitles in `provider-*/src/main/java/**/data/*Catalog.kt` and `*Api.kt`.
+
+The screen-top info line is being unified first (typed `Collection` metadata plus one `InfoLine`
+composable). The same information appears one level down, inside list rows, in different orders
+and with different completeness, so it is deferred to a second pass: the rows should share the
+same formatter and vocabulary as the page header, and a row should not show more than the page it
+opens.
+
+- [ ] **Album rows.** `GutterRows.kt:159` renders `"artist · year"` (no track count) while
+      `ArtistScreen.kt:174` renders `"year · N tracks"` (no artist) — both inverted against the
+      album page's own order.
+- [ ] **Playlist rows.** `GutterRows.kt:211` and `SaveToScreen.kt:235` call `playlistSubtitle`
+      (`folder · owner · N tracks`), which shows more than the playlist page on providers whose
+      page subtitle omits the count. Rows and pages must agree once the page carries typed fields.
+- [ ] **Show rows.** `GutterRows.kt:258` shows the publisher alone; the show page adds the episode
+      count.
+- [ ] **Generic row.** `ListRows.kt:246-296` (`LibraryRow`, used by search results and library
+      pages) prints the raw provider subtitle verbatim, the widest exposure of the format drift.
+- [ ] **Title-adjacent lines (not list rows).** `NowPlayingScreen.kt:280-293` (artist under the
+      track title) and `EpisodeNowPlaying.kt:125-136` (show under the episode title) were deferred
+      with the rows rather than the header; fold them in if the same formatter fits, otherwise note
+      why the Now Playing title block keeps its own treatment.
+- [ ] Keep `LibraryStateRules.libraryItemFor` free of prose parsing. The page-side reverse parse is
+      already gone (collections carry typed facts now); the rows still build their own secondary
+      strings, so this pass should end with one formatter shared by both levels.
+
 ## Per-track loudness and gapless handoff for the device library
 
 **Where:** `playback/ExoPlayerMedia3Player.kt`, `Media3ServiceRuntime`, `LocalCatalog`, `:core`

@@ -169,9 +169,9 @@ fun libraryItemFor(collection: Collection): Any? = when (collection.type) {
     CollectionType.Album -> Album(
         id = collection.id,
         title = collection.title,
-        artist = collection.subtitle.substringBefore(" · "),
+        artist = collection.credit,
         artistId = "",
-        year = collection.subtitle.split(" · ").getOrNull(1)?.toIntOrNull() ?: 0,
+        year = collection.year,
         artRes = collection.artRes,
         tracks = collection.items.filterIsInstance<Track>(),
         artUrl = collection.artUrl,
@@ -182,7 +182,7 @@ fun libraryItemFor(collection: Collection): Any? = when (collection.type) {
     CollectionType.Playlist -> Playlist(
         id = collection.id,
         name = collection.title,
-        owner = collection.subtitle.substringBefore(" · "),
+        owner = collection.credit,
         ownerId = collection.artistId,
         artRes = collection.artRes,
         tracks = collection.items.filterIsInstance<Track>(),
@@ -195,7 +195,7 @@ fun libraryItemFor(collection: Collection): Any? = when (collection.type) {
     CollectionType.Show -> Show(
         id = collection.id,
         name = collection.title,
-        publisher = collection.subtitle.substringBefore(" · "),
+        publisher = collection.credit,
         artRes = collection.artRes,
         episodes = collection.items.filterIsInstance<Episode>(),
         artUrl = collection.artUrl,

@@ -46,9 +46,11 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.data.EPISODE_MIN_RESUME_MS
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
+import io.github.manuelrtsch.sidetrack.ui.InfoLine
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.ui.collectionInfo
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
 import io.github.manuelrtsch.sidetrack.ui.keyScroll
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
@@ -176,12 +178,11 @@ fun ShowScreen(
             }
             rowIndex += 1
             item(key = "meta") {
-                SidekitText(
-                    collection.subtitle,
-                    Modifier.padding(start = 18.dp, end = 18.dp).listFade(listState, rowIndex),
-                    style = SidekitTheme.typography.bodySmall,
-                    color = colors.surfaceA6,
-                    maxLines = 1
+                // A show has no destination on its credit line: the publisher is a fact, not a
+                // page, so the line is the same InfoLine every collection page uses, unlinked.
+                InfoLine(
+                    collectionInfo(collection),
+                    Modifier.padding(start = 18.dp, end = 18.dp).listFade(listState, rowIndex)
                 )
             }
             rowIndex += 1

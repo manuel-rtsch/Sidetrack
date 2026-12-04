@@ -149,3 +149,20 @@ same commit that lands a deduplication.
   id only that page prints (`startRadioButton`), together with the seed video and a `params`. No
   transform of a `UC…` channel id produces one, so an artist page without the button has no radio
   rather than a guess.
+
+## Collection pages carry facts, not prose
+
+- **The header renders typed metadata.** `Collection` gained `credit`, `year` and `creditKind`
+  (`Artist`, `Owner`, `Publisher`, `Seed`); the page header reads those and `totalItems`, never the
+  provider's `subtitle`. Every provider fills them — including the librespot bridge, whose Rust
+  payload gained the same three fields.
+- **`subtitle` stays, but only as a fallback.** The native bridge still carries it, and a payload
+  from an older provider shows its prose rather than an empty line. It is not parsed for facts:
+  `LibraryStateRules.libraryItemFor` builds album/playlist/show rows from the typed fields.
+- **One `InfoLine` for every collection page.** Credit on the left, `year · count` right-aligned,
+  the link arrow only when the credit is a destination (the album's artist). A station's credit is
+  `Based on …`, a show's count is episodes, everything else tracks. Styling is in
+  `ui/InfoLine.kt`, so album, playlist, show and radio pages cannot drift apart again.
+- **List rows are a separate pass.** Their secondary lines still format their own strings (order,
+  completeness and provider drift differ from the page); the deferred work and its occurrences are
+  tracked in [`open.md`](open.md), "Unify the info strings on list rows".

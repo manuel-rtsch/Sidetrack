@@ -1,13 +1,16 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitItemRow
+import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 
 /**
@@ -54,6 +57,51 @@ internal fun artistPageChrome(
         resources = LocalContext.current.resources
     )
     return rows to actions
+}
+
+/**
+ * The scaffold the two artist pages share. Keeping the chrome call and the scaffold here means
+ * their argument lists cannot drift, and the content receives the row state the list needs.
+ */
+@Composable
+internal fun ArtistPageScaffold(
+    artist: Artist,
+    saved: SavedUiState,
+    chrome: ChromeUiState,
+    onBack: () -> Unit,
+    onEnsureSavedTrack: (Track) -> Unit,
+    onAddToQueue: (Track) -> Unit,
+    onSaveTo: ((Track) -> Unit)?,
+    onDismissNotice: () -> Unit,
+    onNowPlaying: () -> Unit,
+    onDismissNowPlaying: () -> Unit,
+    onUndoQueueReplace: () -> Unit,
+    radio: SideAction?,
+    content: @Composable (TrackRows, LazyListState, PaddingValues) -> Unit
+) {
+    val (rows, actions) = artistPageChrome(
+        saved = saved,
+        onBack = onBack,
+        onEnsureSavedTrack = onEnsureSavedTrack,
+        onAddToQueue = onAddToQueue,
+        onSaveTo = onSaveTo,
+        chrome = chrome,
+        onDismissNotice = onDismissNotice,
+        onNowPlaying = onNowPlaying,
+        onDismissNowPlaying = onDismissNowPlaying,
+        onUndoQueueReplace = onUndoQueueReplace,
+        radio = radio
+    )
+    SidekitScaffold(
+        title = artist.name,
+        modifier = Modifier.dismissRowActionsOnVerticalKey(rows.bar),
+        actions = actions,
+        options = sidetrackOptions(LocalContext.current.resources, onNowPlaying = onNowPlaying)
+    ) { padding ->
+        val listState = rememberLazyListState()
+        rows.bar.DismissOnScroll(listState)
+        content(rows, listState, padding)
+    }
 }
 
 /** The two media tiles at the top of an artist's page: the play-context tile and the artwork. */

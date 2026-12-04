@@ -3,7 +3,6 @@ package io.github.manuelrtsch.sidetrack.data
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.Collection
-import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibraryEntry
 import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.MediaItem
@@ -17,6 +16,7 @@ import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.albumCollection
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playlistCollection
 
@@ -67,21 +67,7 @@ class LocalCatalog(
     }
 
     override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? = when (key.type) {
-        MediaType.Album -> albumsOf(snapshot().tracks).firstOrNull { it.id == key.id }?.let { album ->
-            Collection(
-                type = CollectionType.Album,
-                id = album.id,
-                title = album.title,
-                subtitle = album.artist,
-                artRes = 0,
-                items = album.tracks,
-                artistId = album.artistId.takeIf { it.isNotEmpty() },
-                artUrl = album.artUrl,
-                totalItems = album.trackCount,
-                saveable = true,
-                service = service
-            )
-        }
+        MediaType.Album -> albumsOf(snapshot().tracks).firstOrNull { it.id == key.id }?.let { albumCollection(it) }
 
         MediaType.Playlist -> playlists().firstOrNull { it.id == key.id }?.let { playlist ->
             val items = playlist.tracks.drop(offset).take(limit)

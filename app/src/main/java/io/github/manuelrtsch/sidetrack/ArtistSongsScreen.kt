@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -9,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
-import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 
 /**
@@ -51,29 +49,21 @@ fun ArtistSongsScreen(
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val resources = LocalContext.current.resources
-    val (rows, actions) = artistPageChrome(
-        saved,
-        onBack,
-        onEnsureSavedTrack,
-        onAddToQueue,
-        onSaveTo,
-        chrome,
-        onDismissNotice,
-        onNowPlaying,
-        onDismissNowPlaying,
-        onUndoQueueReplace,
-        // The catalogue page offers the same radio as the summary above it: a listener browsing
-        // an artist's songs is one press from hearing the artist as a station.
+    ArtistPageScaffold(
+        artist = artist,
+        saved = saved,
+        chrome = chrome,
+        onBack = onBack,
+        onEnsureSavedTrack = onEnsureSavedTrack,
+        onAddToQueue = onAddToQueue,
+        onSaveTo = onSaveTo,
+        onDismissNotice = onDismissNotice,
+        onNowPlaying = onNowPlaying,
+        onDismissNowPlaying = onDismissNowPlaying,
+        onUndoQueueReplace = onUndoQueueReplace,
+        // Both artist pages offer the same radio: one press reaches it from either.
         radio = if (canRadio) artistRadioAction(resources, onRadio) else null
-    )
-    SidekitScaffold(
-        title = artist.name,
-        modifier = Modifier.dismissRowActionsOnVerticalKey(rows.bar),
-        actions = actions,
-        options = sidetrackOptions(LocalContext.current.resources, onNowPlaying = onNowPlaying)
-    ) { padding ->
-        val listState = rememberLazyListState()
-        rows.bar.DismissOnScroll(listState)
+    ) { rows, listState, padding ->
         val songsFocus = rememberLoadMoreFocus()
         // Tiles, then the "All songs" label, then the rows.
         val songsBase = 2

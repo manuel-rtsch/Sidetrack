@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.data
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.Collection
+import io.github.manuelrtsch.sidetrack.CollectionCredit
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.LibraryEntry
@@ -318,6 +319,14 @@ internal fun JSONObject.collection(type: CollectionType): Collection? {
         id = id,
         title = optString("title", "Unknown"),
         subtitle = optString("subtitle"),
+        credit = optString("credit"),
+        year = optInt("year", 0),
+        creditKind = when (optString("creditKind")) {
+            "Owner" -> CollectionCredit.Owner
+            "Publisher" -> CollectionCredit.Publisher
+            "Seed" -> CollectionCredit.Seed
+            else -> CollectionCredit.Artist
+        },
         artRes = 0,
         items = items,
         artistId = optString("artistId").mediaIdOrNull(),

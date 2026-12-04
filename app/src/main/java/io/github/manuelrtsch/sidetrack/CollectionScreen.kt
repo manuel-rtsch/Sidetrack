@@ -1,36 +1,26 @@
 package io.github.manuelrtsch.sidetrack
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
-import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
-import hrln.interactive.sidekit.design.theme.SidekitTheme
-import io.github.manuelrtsch.sidetrack.ui.InlineLinkArrowSize
-import io.github.manuelrtsch.sidetrack.ui.LinkArrow
+import io.github.manuelrtsch.sidetrack.ui.InfoLine
+import io.github.manuelrtsch.sidetrack.ui.collectionInfo
 
 @Composable
 fun CollectionScreen(
@@ -73,7 +63,6 @@ fun CollectionScreen(
     onEpisodeNotes: (Episode) -> Unit = {},
     onUndoQueueReplace: () -> Unit = {}
 ) {
-    val colors = SidekitTheme.colors
     // One key list for the rows and their lazy keys.
     val entryKeys = remember(collection.items) { mediaRowKeys(collection.items) }
     val rows = rememberTrackRows(
@@ -111,12 +100,6 @@ fun CollectionScreen(
         collection.items.firstOrNull()?.let { addToQueueOption(resources, onClick = onAddToQueue) },
         onNowPlaying = onNowPlaying.takeIf { keepsNowPlayingOption(oneTapAway = !showNowPlayingOption) }
     )
-    val artist = if (collection.type == CollectionType.Album) {
-        collection.artistId.mediaIdOrNull()?.let { collection.subtitle.substringBefore(" · ").takeIf(String::isNotBlank) }
-    } else {
-        null
-    }
-    val details = artist?.let { collection.subtitle.removePrefix(it).trimStart(' ', '·', ' ') }.orEmpty()
     SidekitScaffold(
         title = collection.title,
         modifier = Modifier.dismissRowActionsOnVerticalKey(rows.bar),
@@ -176,22 +159,17 @@ fun CollectionScreen(
             rowIndex += 1
             val metaIndex = rowIndex
             item(key = "meta") {
-                if (artist != null) {
-                    CollectionArtistLine(
-                        artist,
-                        details,
-                        Modifier.padding(start = 18.dp, end = 18.dp).listFade(listState, metaIndex),
-                        onArtist
-                    )
-                } else {
-                    SidekitText(
-                        collection.subtitle,
-                        Modifier.padding(start = 18.dp, end = 18.dp).listFade(listState, metaIndex),
-                        style = SidekitTheme.typography.bodySmall,
-                        color = colors.surfaceA6,
-                        maxLines = 1
-                    )
+                // An album's credit is the one line here that leads somewhere; a playlist's owner,
+                // a show's publisher and a station's seed are names, not destinations.
+                val artistLink = onArtist.takeIf {
+                    collection.type == CollectionType.Album && collection.artistId.mediaIdOrNull() != null
                 }
+                InfoLine(
+                    collectionInfo(collection),
+                    Modifier.padding(start = 18.dp, end = 18.dp).listFade(listState, metaIndex),
+                    onClick = artistLink,
+                    onClickLabel = stringResource(R.string.action_open_artist)
+                )
             }
             rowIndex += 1
             val base = rowIndex
@@ -256,45 +234,5 @@ fun CollectionScreen(
                 }
             }
         }
-    }
-}
-
-/**
- * The album's artist and the rest of its metadata on one line. The whole line opens the artist,
- * so the link is a full-width D-pad target instead of a tiny text span.
- */
-@Composable
-private fun CollectionArtistLine(
-    artist: String,
-    details: String,
-    modifier: Modifier,
-    onArtist: () -> Unit
-) {
-    val colors = SidekitTheme.colors
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(SidekitTheme.shapes.control)
-            .clickable(onClickLabel = stringResource(R.string.action_open_artist), role = Role.Button, onClick = onArtist)
-            .padding(horizontal = 4.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        SidekitText(
-            artist,
-            Modifier.weight(if (details.isBlank()) 1f else 0.42f),
-            style = SidekitTheme.typography.bodySmall,
-            maxLines = 1
-        )
-        if (details.isNotBlank()) {
-            SidekitText(
-                details,
-                Modifier.weight(0.58f),
-                style = SidekitTheme.typography.label,
-                color = colors.surfaceA6,
-                maxLines = 1,
-                textAlign = TextAlign.End
-            )
-        }
-        LinkArrow(Modifier.padding(start = 8.dp), size = InlineLinkArrowSize)
     }
 }

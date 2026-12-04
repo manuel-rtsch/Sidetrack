@@ -3,7 +3,6 @@ package io.github.manuelrtsch.sidetrack.data
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.Collection
-import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibraryEntry
 import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.MediaItem
@@ -17,6 +16,7 @@ import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.albumCollection
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playlistCollection
 
@@ -65,18 +65,11 @@ class PlexCatalog(
                 val album = client.item(key.id)?.toAlbum(client) ?: return null
                 val page = client.albumTracks(key.id, offset, limit)
                 val total = page.total.takeIf { it > 0 } ?: album.trackCount
-                Collection(
-                    type = CollectionType.Album,
-                    id = album.id,
-                    title = album.title,
-                    subtitle = album.artist,
-                    artRes = 0,
-                    items = page.items.map { it.toTrack(client) },
-                    artistId = album.artistId.takeIf { it.isNotEmpty() },
-                    artUrl = album.artUrl,
+                albumCollection(
+                    album = album,
+                    items = page.items.map { it.toTrack(client()) },
                     totalItems = total,
                     hasMore = offset + page.items.size < total,
-                    saveable = true,
                     service = ServiceId.Plex
                 )
             }

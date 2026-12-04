@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.demo
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.Collection
+import io.github.manuelrtsch.sidetrack.CollectionCredit
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.DemoContent
 import io.github.manuelrtsch.sidetrack.Episode
@@ -112,15 +113,27 @@ abstract class PackedCatalog(private val library: DemoLibrary) :
         limit: Int
     ): Collection? = when (type) {
         CollectionType.Album -> library.albums.firstOrNull { it.id == id }?.let {
-            page(type, it.id, it.title, "${it.artist} · ${it.year} · ${it.tracks.size} tracks", it.artRes, it.tracks, it.artistId, offset, limit)
+            page(
+                type, it.id, it.title, "${it.artist} · ${it.year} · ${it.tracks.size} tracks",
+                it.artRes, it.tracks, it.artistId, offset, limit,
+                credit = it.artist, year = it.year
+            )
         }
 
         CollectionType.Playlist -> library.playlists.firstOrNull { it.id == id }?.let {
-            page(type, it.id, it.name, "${it.owner} · ${it.tracks.size} tracks", it.artRes, it.tracks, it.ownerId, offset, limit)
+            page(
+                type, it.id, it.name, "${it.owner} · ${it.tracks.size} tracks",
+                it.artRes, it.tracks, it.ownerId, offset, limit,
+                credit = it.owner, creditKind = CollectionCredit.Owner
+            )
         }
 
         CollectionType.Show -> library.shows.firstOrNull { it.id == id }?.let {
-            page(type, it.id, it.name, "${it.publisher} · ${it.episodes.size} episodes", it.artRes, it.episodes, null, offset, limit)
+            page(
+                type, it.id, it.name, "${it.publisher} · ${it.episodes.size} episodes",
+                it.artRes, it.episodes, null, offset, limit,
+                credit = it.publisher, creditKind = CollectionCredit.Publisher
+            )
         }
     }
 
@@ -133,12 +146,16 @@ abstract class PackedCatalog(private val library: DemoLibrary) :
         all: List<MediaItem>,
         artistId: String?,
         offset: Int,
-        limit: Int
+        limit: Int,
+        credit: String,
+        year: Int = 0,
+        creditKind: CollectionCredit = CollectionCredit.Artist
     ): Collection {
         val items = all.drop(offset).take(limit)
         return Collection(
             type, id, title, subtitle, artRes, items, artistId,
-            totalItems = all.size, hasMore = offset + items.size < all.size
+            totalItems = all.size, hasMore = offset + items.size < all.size,
+            credit = credit, year = year, creditKind = creditKind
         )
     }
 

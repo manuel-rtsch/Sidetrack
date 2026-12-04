@@ -4,6 +4,7 @@ import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Collection
+import io.github.manuelrtsch.sidetrack.CollectionCredit
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.LibraryEntry
@@ -191,6 +192,8 @@ class SpotifyWebApi(
             id = album.id,
             title = album.title,
             subtitle = "${album.artist} · ${album.year} · ${album.trackCount} tracks",
+            credit = album.artist,
+            year = album.year,
             artRes = 0,
             items = tracks,
             artistId = album.artistId.mediaIdOrNull(),
@@ -211,6 +214,8 @@ class SpotifyWebApi(
             id = playlist.id,
             title = playlist.name,
             subtitle = "${playlist.owner} · ${playlist.trackCount} tracks",
+            credit = playlist.owner,
+            creditKind = CollectionCredit.Owner,
             artRes = 0,
             items = tracks,
             artistId = playlist.ownerId.mediaIdOrNull(),
@@ -240,6 +245,8 @@ class SpotifyWebApi(
             id = show.id.mediaIdOrNull().orEmpty(),
             title = show.name,
             subtitle = "${show.publisher} · ${show.episodeCount} episodes",
+            credit = show.publisher,
+            creditKind = CollectionCredit.Publisher,
             artRes = 0,
             items = episodes,
             artUrl = show.artUrl,
