@@ -86,11 +86,8 @@ These were true when the spike was written; the provider note says which are sti
 | `test/.../YouTubeMusicCatalogTest.kt` | hermetic: the mapping, the refusals, the error categories |
 | `test/.../YouTubeMusicAuthTest.kt` | hermetic: the marker, the refusals, a store that will not write |
 | `test/.../InnerTubeMusicApiIntegrationTest.kt` | opt-in live check, `-PsidetrackIntegration` |
-| `app/.../YouTubeSpikeScreen.kt` | the measurement harness on the phone, debug builds only |
 
 ## Run it on the phone
-
-Two ways in, and they answer different questions:
 
 ```bash
 ./gradlew :app:installDebug
@@ -100,11 +97,8 @@ Two ways in, and they answer different questions:
 real path: search rows, a queue, Now Playing, the media session and the notification all go through
 the same code every other service uses.
 
-**The measurement harness.** Settings → YouTube Music · Spike (behind `BuildConfig.DEBUG`, as is its
-route, so `dev`, `profile`, `demo` and release builds have neither). Four terms the integration test
-measured; a row resolves that video id; the third page reports transport, client, MIME, codecs,
-bitrate, URL lifetime, headers and the media URL itself. Back steps up one page before it leaves the
-screen.
-
-Both exist because they answer different questions: the provider answers "does the app work", the
-harness answers "what exactly did the extractor hand back", and no product screen carries the second.
+**The measurement harness is gone.** A debug-only `YouTubeSpikeScreen` used to print what the
+extractor returned — transport, client, MIME, codecs, bitrate, URL lifetime, headers and the media
+URL — for one resolve, behind `BuildConfig.DEBUG`. It was removed: a second, debug-shaped screen on
+the phone drifted from the provider it measured, and the same numbers come out of
+`InnerTubeMusicApiIntegrationTest`, which runs against a live answer and fails when it changes.

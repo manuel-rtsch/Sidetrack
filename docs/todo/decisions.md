@@ -130,9 +130,10 @@ same commit that lands a deduplication.
   applied to a row that would otherwise lead to a dead end.
 - **A SABR-only extraction is refused, not degraded.** `TrackUnavailable` with the reason beats a
   row that plays silence. The `DataSource` over `SabrAudioStream` is Slice D.
-- **The debug screen stays.** `YouTubeSpikeScreen` is the measurement harness: transport, client,
-  MIME, bitrate, URL lifetime and headers for one resolve. Those numbers are how the adapter is
-  judged, and they are not visible anywhere the product would show them.
+- **The debug screen went.** `YouTubeSpikeScreen` printed transport, client, MIME, bitrate, URL
+  lifetime and headers for one resolve — the numbers the adapter is judged on. It was removed: the
+  same numbers come from `InnerTubeMusicApiIntegrationTest`, which walks the real answer instead of
+  a second screen that could drift from the provider.
 - **Paging is a token chain, and the cursor remembers it.** YouTube Music has no offset: a shelf
   answers rows plus a token. The catalog keeps the rows fetched so far per (query, scope) and per
   collection, serves an offset inside that window from memory, walks the chain forward when it must,

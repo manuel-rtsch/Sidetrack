@@ -153,9 +153,10 @@ history and the play position still work because they are the app's own stores.
 - **Follow artist** — a subscribe call exists; unmapped until sign-in.
 - **Loudness normalization, gapless, quality selection** — see Playback.
 - **Progress and scrobbling** — see above.
-- **The debug screen** is not part of the provider: `YouTubeSpikeScreen` in `:app` is a
-  `BuildConfig.DEBUG` measurement harness that reports transport, client, headers and URL lifetime
-  for one resolve. It exists because those numbers are what the adapter is judged on.
+- **The debug screen is gone.** `YouTubeSpikeScreen` in `:app` was a `BuildConfig.DEBUG` harness that
+  printed transport, client, headers and URL lifetime for one resolve. It was removed with its
+  route and its Settings row: `InnerTubeMusicApiIntegrationTest` reports the same numbers and is
+  the check that fails when they change.
 
 ## Tests
 
