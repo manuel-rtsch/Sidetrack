@@ -14,14 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -35,12 +28,11 @@ import io.github.manuelrtsch.sidetrack.ui.FOCUS_ANIM_MS
 
 /**
  * The list rows' focus feedback for a field card: a white ring and a slight lift while the field
- * inside has focus, and D-pad Up/Down moving between fields instead of staying inside the text.
- * Left/Right are left alone: inside a field they move the caret.
+ * inside has focus. Up / Down are the field's own: Sidekit leaves a one-line field on Down to its
+ * typing strip and on Up to the previous control, so the card must not intercept them first.
  */
 @Composable
 private fun Modifier.fieldFocus(): Modifier {
-    val focusManager = LocalFocusManager.current
     var focused by remember { mutableStateOf(false) }
     val ring by animateFloatAsState(
         targetValue = if (focused) 1f else 0f,
@@ -49,17 +41,6 @@ private fun Modifier.fieldFocus(): Modifier {
     )
     return this
         .onFocusChanged { focused = it.hasFocus }
-        .onPreviewKeyEvent { event ->
-            if (event.type != KeyEventType.KeyDown) {
-                false
-            } else {
-                when (event.key) {
-                    Key.DirectionUp -> focusManager.moveFocus(FocusDirection.Up)
-                    Key.DirectionDown -> focusManager.moveFocus(FocusDirection.Down)
-                    else -> false
-                }
-            }
-        }
         .drawWithContent {
             drawContent()
             if (ring > 0f) drawFocusRing(ring)
