@@ -23,9 +23,11 @@ kover = "0.9.11"
 # retries a failed remote artwork load instead of leaving the placeholder; 1.13.6 gives the
 # on-screen keyboard one focused bar, which is where the text field's `label` and
 # `keyboardFocusBar` arguments come from, and lets a host turn off the scrolled-list header fade
-# through LocalListHeaderFade. Releases come from SidekitPages, which is resolved before
-# mavenLocal so a same-version staging cannot shadow the published files.
-sidekit = "1.13.6"
+# through LocalListHeaderFade; 1.13.7 makes Thumbnails.cropTo public, which is what lets
+# :core hold "bitmap size == drawn size" without copying the crop math (ArtworkImages).
+# Releases come from SidekitPages, which is resolved before mavenLocal so a same-version staging
+# cannot shadow the published files.
+sidekit = "1.13.7"
 # YouTube Music only. Both InnerTubeX and its cipher backend (quackjs) are GPL-3.0-only; pin the
 # exact version, as YouTube changes the private APIs the library tracks without notice.
 innertubex = "v0.13.2"

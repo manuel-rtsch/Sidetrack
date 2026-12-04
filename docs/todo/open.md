@@ -203,3 +203,18 @@ no-`alternative` records.
   before `alternatives`. Test against a retired id.
 - [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from
   Sidetrack's own parser, so a playback-only patch would leave listings lying.
+
+## Publish Sidekit 1.13.7
+
+**Where:** `gradle/libs.versions.toml` (`sidekit`), Sidekit's `gh-pages` branch
+
+Sidetrack pins Sidekit **1.13.7**, which is tagged in the sibling checkout (`../Sidekit`, tag
+`v1.13.7` on `12dd910a`) and published to the local Maven cache only. `Thumbnails.cropTo` is public
+from that release, which is what `:core`'s `ArtworkImages` needs; on 1.13.6 it is `internal` and the
+module does not compile.
+
+- [ ] Push the `v1.13.7` tag so Sidekit's publish workflow puts the artifacts on GitHub Pages.
+      Until it runs, `SidekitPages` cannot answer for 1.13.7 and a clean checkout (CI, another
+      machine) fails to resolve it — this machine only builds because `mavenLocal` has the staging.
+- [ ] Once the version is on Pages, delete this item: the pin then resolves the way every other
+      release does.
