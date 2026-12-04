@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.ui
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -61,6 +62,15 @@ open class RowGutterState {
         internal set
 
     /**
+     * The row whose gutter closed because the focus moved on. It snaps shut instead of sliding:
+     * during a key step the only animated motion is the list gliding to the next row, and a row
+     * sliding sideways at the same time reads as movement in the wrong direction. A swipe reveal
+     * still closes with its slide, since a finger is not moving the list underneath it.
+     */
+    var focusClosingKey: Any? by mutableStateOf(null)
+        internal set
+
+    /**
      * True while [key]'s square should be showing. A swipe reveal is exclusive: swiping one row
      * while the focus sits on another would otherwise open two gutters.
      */
@@ -87,6 +97,9 @@ open class RowGutterState {
         // Drop whatever the focus had open: a pending settle would otherwise open the focused row's
         // gutter a frame later, beside this one.
         if (openKey != key) openKey = null
+        // A finger opened this one; the row that was closing for a key move is no longer the
+        // gesture being followed.
+        focusClosingKey = null
         touchedKey = key
     }
 
@@ -123,10 +136,17 @@ fun GutterRow(
     val squareSize = rememberMediaRowMetrics().height
     val open = state.isOpen(key)
     val targetGutter = if (open) squareSize else 0.dp
-    val gutter by animateDpAsState(targetGutter, tween(GUTTER_ANIM_MS), label = "rowGutter")
+    // The focus left this row for another: snap the width and the square away, so the only
+    // motion on a key step is the list's own glide. Touch reveals keep their slide.
+    val snapClose = targetGutter == 0.dp && state.focusClosingKey == key
+    val gutter by animateDpAsState(
+        targetGutter,
+        if (snapClose) snap() else tween(GUTTER_ANIM_MS),
+        label = "rowGutter"
+    )
     val gutterAlpha by animateFloatAsState(
         if (targetGutter > 0.dp) 1f else 0f,
-        tween(GUTTER_ANIM_MS),
+        if (snapClose) snap() else tween(GUTTER_ANIM_MS),
         label = "rowGutterAlpha"
     )
     val density = LocalDensity.current
@@ -209,12 +229,21 @@ internal fun RowGutterState.Settle() {
             // A move from a row into its own gutter arrives as two events: the row goes false, the
             // square goes true. Give the square one frame before treating the row as left for good.
             withFrameNanos { }
-            if (focusedKey == null) openKey = null
+            if (focusedKey == null) {
+                focusClosingKey = openKey
+                openKey = null
+            }
             return@LaunchedEffect
         }
-        // Close the previous row's gutter as soon as the focus border moves.
-        if (openKey != target) openKey = null
+        // Close the previous row's gutter as soon as the focus border moves. The row that lost the
+        // focus snaps shut; the new one still waits for the settle before it slides open, so a
+        // scrub never shows two gutters or a row sliding while the list is still gliding.
+        if (openKey != target) {
+            focusClosingKey = openKey
+            openKey = null
+        }
         delay(ROW_FOCUS_DELAY_MS)
+        focusClosingKey = null
         openKey = target
     }
 }

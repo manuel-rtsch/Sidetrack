@@ -414,11 +414,11 @@ fun QueueScreen(
     ) { padding ->
         val view = LocalView.current
         QueueReorderAutoScroll(reorder, moveUpcoming)
-        // Keep the moved row in view, parked one place down rather than at the very top so the track
-        // it is about to pass stays visible above it (at the head of the queue that neighbour is the
-        // now-playing row). The scroll is requested in the same measure pass as the reorder, because
-        // Sidekit's list animates a focused row into view: a held key repeats faster than that
-        // animation finishes, and the focus would outrun the scroll until the row lost focus.
+        // Keep the focused or moved row in view, parked one place down rather than at the very top
+        // so the track it is about to pass stays visible above it (at the head of the queue that
+        // neighbour is the now-playing row). A single Up/Down is left to Sidekit's animation, like
+        // every other list; the band only steps in when a held key repeats faster than that
+        // animation finishes, where the focus would otherwise outrun the scroll and lose the row.
         val band = rememberQueueRowBand(padding, listState, firstQueueItem)
         val keepRowInBand: (Int, Any) -> Unit = { index, key -> band.keep(index, key) }
         val keepInView = if (reorderMode) reorder.to else -1

@@ -207,7 +207,13 @@ fun SidekitSwipeRow(
                 // goes false and the button goes true. Give the button's event one frame to land
                 // before treating this as the row being left for good.
                 withFrameNanos { }
-                if (!actionFocused && !dragging && group.openKey == key) group.closeAll()
+                if (!actionFocused && !dragging && group.openKey == key) {
+                    // A key moved the focus on, so the list is already gliding to the next row.
+                    // Snap this one back instead of sliding it sideways underneath that motion.
+                    settleJob?.cancel()
+                    offset = 0f
+                    group.closeAll()
+                }
             }
 
             else -> Unit
