@@ -7,21 +7,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.SideAction
-import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
-import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
@@ -124,10 +119,6 @@ internal fun LibraryScreen(
             onFilter = onFilter
         )
         val switchFilter = viewport.switchFilter
-        val holdSwitch = viewport.holdSwitch
-        val restoreFocus = viewport.restoreFocus
-        val restoreFocusIndex = viewport.restoreFocusIndex
-        val firstRowModifier = viewport.firstRowModifier
         if (items.isEmpty()) {
             // The filter row stays above the status block, and the block centres in what is left
             // of the page. It shrinks its record to fit; a full-size one would push the text off
@@ -156,79 +147,40 @@ internal fun LibraryScreen(
                 }
             }
         } else {
-            // The filter row is the first list item, not a header above the list: it scrolls away
-            // with the content and shares the list fade with the rows below it.
-            LoadMoreFocus(
-                moreFocus,
-                listState,
-                items.size,
-                library.libraryMorePending,
-                firstItemListIndex = FIRST_CONTENT_ROW_INDEX
-            )
-            val rowKeys = remember(items) { mediaRowKeys(items) }
-            SidekitList(padding, state = listState) {
-                item(key = "filters") {
+            CategoryMediaList(
+                padding = padding,
+                listState = listState,
+                rows = rows,
+                gutters = libraryGutters,
+                saved = saved,
+                playback = playback,
+                actions = rowActions,
+                items = items,
+                page = CategoryPageState(
+                    hasMore = library.libraryHasMore,
+                    morePending = library.libraryMorePending,
+                    moreFailed = library.libraryMoreError != null,
+                    moreLabel = filter.more.asString(),
+                    onLoadMore = onLoadMore
+                ),
+                moreFocus = moreFocus,
+                restoreFocusIndex = viewport.restoreFocusIndex,
+                restoreFocus = viewport.restoreFocus,
+                firstRowModifier = viewport.firstRowModifier,
+                holdSwitch = viewport.holdSwitch,
+                // The filter row is the first list item, not a header above the list: it scrolls
+                // away with the content and shares the list fade with the rows below it.
+                categoryRow = { modifier ->
                     LibraryFilterRow(
                         filter,
                         switchFilter,
                         filterFocus,
-                        Modifier.listFade(listState, CATEGORY_ROW_LIST_INDEX)
-                            .padding(bottom = SidekitTheme.spacing.pageGap),
+                        modifier,
                         supportedFilters,
                         acceptsFocus = rows.bar.selection == null
                     )
                 }
-                // The footer sits one slot past the last row, which is the category row plus the
-                // page. Both offsets are computed here rather than carried in a counter: the lazy
-                // DSL runs an item's content later, so a mutated index would fade by the wrong one.
-                val moreIndex = FIRST_CONTENT_ROW_INDEX + items.size
-                itemsIndexed(
-                    items,
-                    key = { index, _ -> rowKeys[index] },
-                    contentType = { _, item -> mediaContentType(item) }
-                ) { index, item ->
-                    var modifier: Modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
-                    if (index == 0) modifier = modifier.then(firstRowModifier)
-                    val entry = item as? LibraryEntry
-                    modifier = modifier.prefetchOnFocus(
-                        key = rowKeys[index],
-                        enabled = entry is Album || entry is Playlist || entry is Show
-                    ) {
-                        if (entry != null) rowActions.onPrefetch(entry)
-                    }
-                    MediaListRow(
-                        key = rowKeys[index],
-                        item = item,
-                        modifier = modifier,
-                        bodyModifier = holdSwitch,
-                        rows = rows,
-                        gutters = libraryGutters,
-                        playback = playback,
-                        focusRequester = if (index == restoreFocusIndex) {
-                            restoreFocus
-                        } else {
-                            moreFocus.requesterFor(index)
-                        },
-                        saved = saved,
-                        actions = rowActions
-                    )
-                }
-                if (library.libraryHasMore) {
-                    item(key = "more") {
-                        LoadMoreRow(
-                            filter.more.asString(),
-                            library.libraryMorePending,
-                            onLoadMore = {
-                                moreFocus.onLoadMore(items.size)
-                                onLoadMore()
-                            },
-                            Modifier.listFade(listState, moreIndex),
-                            focusState = moreFocus,
-                            failed = library.libraryMoreError != null
-                        )
-                    }
-                }
-            }
+            )
         }
     }
 }

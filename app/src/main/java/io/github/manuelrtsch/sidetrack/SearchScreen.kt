@@ -483,9 +483,6 @@ internal fun SearchResultsScreen(
             scopeFocus = filterFocus,
             gate = holdGate
         )
-        val holdSwitch = viewport.holdSwitch
-        val restoreFocus = viewport.restoreFocus
-        val restoreFocusIndex = viewport.restoreFocusIndex
         // A new query opens from the top; a scope change is handled by the viewport, which also
         // keeps the cursor on the category row.
         LaunchedEffect(search.query) {
@@ -512,15 +509,30 @@ internal fun SearchResultsScreen(
             }
             return@SidekitScaffold
         }
-        val items = results.itemsFor(scope)
-        val hasMore = scope in search.searchHasMore
-        val morePending = scope in search.searchMorePending
-        LoadMoreFocus(moreFocus, listState, items.size, morePending, firstItemListIndex = FIRST_CONTENT_ROW_INDEX)
-        val rowKeys = remember(items) { mediaRowKeys(items) }
-        SidekitList(padding, state = listState) {
+        CategoryMediaList(
+            padding = padding,
+            listState = listState,
+            rows = rows,
+            gutters = searchGutters,
+            saved = saved,
+            playback = playback,
+            actions = rowActions,
+            items = results.itemsFor(scope),
+            page = CategoryPageState(
+                hasMore = scope in search.searchHasMore,
+                morePending = scope in search.searchMorePending,
+                moreFailed = search.searchMoreError(scope) != null,
+                moreLabel = scope.more.asString(),
+                onLoadMore = { onLoadMore(scope) }
+            ),
+            moreFocus = moreFocus,
+            restoreFocusIndex = viewport.restoreFocusIndex,
+            restoreFocus = viewport.restoreFocus,
+            firstRowModifier = viewport.firstRowModifier,
+            holdSwitch = viewport.holdSwitch,
             // Like the library, the category row is the first list item, so it scrolls away with
             // the content.
-            item(key = "filters") {
+            categoryRow = { modifier ->
                 ContentFilterRow(
                     filters = SearchScope.entries,
                     selected = scope,
@@ -537,74 +549,20 @@ internal fun SearchResultsScreen(
                     disabledLabel = {
                         resources.getString(if (it in supportedScopes) R.string.filter_off else R.string.filter_not_available)
                     },
-                    modifier = Modifier.listFade(listState, CATEGORY_ROW_LIST_INDEX)
-                        .padding(bottom = SidekitTheme.spacing.pageGap)
+                    modifier = modifier
                 )
-            }
-            if (items.isEmpty()) {
-                item(key = "empty") {
-                    EmptyMessage(
-                        scope.noResults(query).asString(),
-                        Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX),
-                        hint = resources.getString(R.string.search_try_another)
-                    )
-                }
-            } else {
-                itemsIndexed(
-                    items,
-                    key = { index, _ -> rowKeys[index] },
-                    contentType = { _, item -> mediaContentType(item) }
-                ) { index, item ->
-                    // Every result row carries its own focus target, so the load-more requester
-                    // travels with a row instead of riding a wrapper that has no focusable. A
-                    // restored row takes the shared restore requester.
-                    val focusRequester = if (index == restoreFocusIndex) {
-                        restoreFocus
-                    } else {
-                        moreFocus.requesterFor(index)
-                    }
-                    val modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
-                        .then(if (index == 0) viewport.firstRowModifier else Modifier)
-                    val entry = item as? LibraryEntry
-                    val rowModifier = modifier.prefetchOnFocus(
-                        key = rowKeys[index],
-                        enabled = entry is Album || entry is Playlist || entry is Show
-                    ) {
-                        if (entry != null) rowActions.onPrefetch(entry)
-                    }
-                    MediaListRow(
-                        key = rowKeys[index],
-                        item = item,
-                        modifier = rowModifier,
-                        bodyModifier = holdSwitch,
-                        rows = rows,
-                        gutters = searchGutters,
-                        playback = playback,
-                        focusRequester = focusRequester,
-                        // Search is about finding a result; the duration is not part of that
-                        // decision and costs the title a large part of the row.
-                        showDuration = false,
-                        saved = saved,
-                        actions = rowActions
-                    )
-                }
-                if (hasMore) {
-                    item(key = "more") {
-                        LoadMoreRow(
-                            scope.more.asString(),
-                            morePending,
-                            onLoadMore = {
-                                moreFocus.onLoadMore(items.size)
-                                onLoadMore(scope)
-                            },
-                            modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + items.size),
-                            focusState = moreFocus,
-                            failed = search.searchMoreError(scope) != null
-                        )
-                    }
-                }
-            }
-        }
+            },
+            // Search is about finding a result; the duration is not part of that decision and
+            // costs the title a large part of the row.
+            empty = { modifier ->
+                EmptyMessage(
+                    scope.noResults(query).asString(),
+                    modifier,
+                    hint = resources.getString(R.string.search_try_another)
+                )
+            },
+            showDuration = false
+        )
     }
 }
 
