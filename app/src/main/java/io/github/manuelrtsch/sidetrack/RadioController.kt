@@ -10,7 +10,9 @@ import kotlinx.coroutines.CancellationException
  *
  * Both build a station Collection from a catalog request, keep it in their own state field and
  * adopt its saved state. Song radio additionally rewrites the tail of the queue, but only if the
- * user has not touched it while the request was in flight.
+ * user has not touched it while the request was in flight and the seed it was built from is still
+ * the track playing. The station itself is shown either way: the screen was opened for that seed,
+ * so a track change during the request is not a failure, just a reason to leave the queue alone.
  */
 internal class RadioController(
     private val store: UiStateStore,
@@ -172,12 +174,6 @@ internal class RadioController(
                 val tracks = result.tracks
                     .filter { it.playable && it.id != seed.id }
                     .distinctBy { it.id }
-                if (store.value.current?.id != seed.id) {
-                    store.update {
-                        it.copy(radioError = UiText.of(R.string.notice_radio_track_changed))
-                    }
-                    return@start
-                }
                 if (tracks.isEmpty()) {
                     store.update { it.copy(radioError = UiText.of(R.string.notice_radio_no_similar)) }
                     return@start
@@ -206,9 +202,11 @@ internal class RadioController(
                 }
                 // The seed keeps playing; the station becomes what follows it. Only do that if
                 // the queue is still the one this request started from. A late response must not
-                // overwrite a track the user added, removed, cleared or reordered meanwhile. The
-                // origin travels through untouched: the station arriving is not the user pressing
-                // play on the station screen, so that page's tile must not claim the queue.
+                // overwrite a track the user added, removed, cleared or reordered meanwhile, and
+                // neither must one that lands after the seed stopped playing: the station is
+                // still worth showing, but the queue has moved on without it. The origin travels
+                // through untouched: the station arriving is not the user pressing play on the
+                // station screen, so that page's tile must not claim the queue.
                 val queueNow = queue.snapshot
                 if (
                     queueNow.current?.id == seed.id &&
@@ -221,15 +219,7 @@ internal class RadioController(
                 throw e
             } catch (e: Exception) {
                 if (store.value.radioSeedId == seed.id) {
-                    store.update {
-                        it.copy(
-                            radioError = if (it.current?.id == seed.id) {
-                                catalogNotice(e)
-                            } else {
-                                UiText.of(R.string.notice_radio_track_changed)
-                            }
-                        )
-                    }
+                    store.update { it.copy(radioError = catalogNotice(e)) }
                 }
             }
         }

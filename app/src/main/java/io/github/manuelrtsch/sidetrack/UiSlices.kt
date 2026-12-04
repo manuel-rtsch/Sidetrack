@@ -214,13 +214,13 @@ internal data class StationScreenState(
  * left that screen spinning forever, because nothing would ever write one.
  *
  * [seedId] is fixed when the screen opens: starting one of the station's own rows, pressing its
- * Play tile, or letting the queue run on changes [currentId], not the station being read, so the
- * screen must not identify itself by whatever is playing. [currentId] still counts because a
- * retry after "The track changed" builds the station for the track that replaced the seed.
+ * Play tile, or letting the queue run on changes what is playing, not the station being read, so
+ * the screen must not identify itself by whatever is playing. That holds while the request is in
+ * flight too: a seed that stops being current still gets its station, because the station is what
+ * the screen asked for and the queue only adopts it while that seed is still the one playing.
  */
-internal fun RadioUiState.songStation(seedId: String?, currentId: String? = seedId): StationScreenState {
-    val attempted = (seedId != null && radioSeedId == seedId) ||
-        (currentId != null && radioSeedId == currentId)
+internal fun RadioUiState.songStation(seedId: String?): StationScreenState {
+    val attempted = seedId != null && radioSeedId == seedId
     val station = radio.takeIf { attempted }
     return StationScreenState(
         station = station,

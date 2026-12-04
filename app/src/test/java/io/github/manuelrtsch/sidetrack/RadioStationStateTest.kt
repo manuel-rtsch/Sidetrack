@@ -77,7 +77,7 @@ class RadioStationStateTest {
         // playing, not a new seed: the screen must keep showing the station it was opened with
         // instead of waiting forever for a request nothing will start.
         val state = RadioUiState(radio = station, radioSeedId = "seed")
-            .songStation("seed", currentId = "row")
+            .songStation("seed")
 
         assertEquals(station, state.station)
         assertFalse(state.loading)
@@ -85,22 +85,11 @@ class RadioStationStateTest {
     }
 
     @Test
-    fun aStationBuiltForTheTrackThatReplacedTheSeedIsStillThisScreens() {
-        // Retry after "The track changed" asks for the track now playing, so the station it
-        // builds belongs to this screen even though the seed it opened with is gone.
-        val state = RadioUiState(radio = station, radioSeedId = "next")
-            .songStation("seed", currentId = "next")
-
-        assertEquals(station, state.station)
-        assertFalse(state.loading)
-    }
-
-    @Test
     fun anotherTracksStationWaitsForThisScreensRequest() {
         // Opening radio for a new track while the previous station is cached is a load, not the
         // old station's page.
         val state = RadioUiState(radio = station, radioSeedId = "previous")
-            .songStation("seed", currentId = "seed")
+            .songStation("seed")
 
         assertNull(state.station)
         assertTrue(state.loading)

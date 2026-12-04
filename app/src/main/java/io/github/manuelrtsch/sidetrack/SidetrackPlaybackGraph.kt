@@ -103,7 +103,9 @@ internal fun NavGraphBuilder.playbackGraph(
         LaunchedEffect(Unit) { vm.ensureRadio() }
         // The seed is the attempt's identity; before the request stamps it, the screen is loading
         // rather than empty, and one that ended without a station settles on the missing state.
-        val station = radioState.songStation(seedId, playback.current?.id)
+        // The seed does not have to still be playing: a station that lands after the track moved
+        // on is still this screen's, it just leaves the queue alone.
+        val station = radioState.songStation(seedId)
         val radio = station.station
         if (radio == null) {
             MissingCollectionScreen(

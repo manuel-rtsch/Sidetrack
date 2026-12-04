@@ -147,7 +147,6 @@
     <string name="notice_cache_clear_failed">Couldn\'t clear the cache</string>
     <string name="notice_radio_nothing_playing">Nothing playing</string>
     <string name="notice_radio_no_similar">No similar tracks found</string>
-    <string name="notice_radio_track_changed">The track changed</string>
     <string name="notice_autoplay_no_internet">No internet connection — autoplay stopped</string>
     <string name="notice_autoplay_stopped">%1$s — autoplay stopped</string>
     <plurals name="notice_added_tracks_to_queue">
