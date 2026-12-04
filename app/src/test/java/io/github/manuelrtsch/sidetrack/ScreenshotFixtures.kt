@@ -1,5 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.view.View
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -94,3 +96,62 @@ internal fun LibraryShot(state: SidetrackUiState) {
         onDismissNowPlaying = {}
     )
 }
+
+/** The artist page, as the screenshot suites shoot it. */
+@Composable
+internal fun ArtistShot(state: SidetrackUiState) {
+    val artist = MockSpotifyDataSource.artists.first()
+    ArtistScreen(
+        artist,
+        runBlocking { MockSpotifyDataSource.albumsBy(artist).items },
+        runBlocking { MockSpotifyDataSource.topTracks(artist).items },
+        state.saved,
+        state.playback,
+        state.chrome,
+        onBack = {},
+        onPlay = {},
+        onPlayPause = {},
+        onTrack = {},
+        onAddToQueue = {},
+        onAlbum = {},
+        onEnsureSavedTrack = {},
+        onFollow = {},
+        onRadio = {},
+        onNowPlaying = {},
+        onArtwork = {},
+        onLoadMoreAlbums = {},
+        onLoadMoreTracks = {},
+        onAllSongs = {},
+        albumHasMore = true,
+        trackHasMore = true,
+        loadingMore = false,
+        onDismissNotice = {},
+        onDismissNowPlaying = {}
+    )
+}
+
+/**
+ * Puts the window in keypad (non-touch) mode before anything composes.
+ *
+ * The keypad stills are taken through Android's touch mode: Sidekit's header only offers the
+ * touch-only Options button (the three dots) while the window is in it, so a shot clears the flag
+ * first — that is the state a keypad press produces on the device. `View.isInTouchMode()` reads the
+ * flag from the attach info, so writing it there is enough for the first frame; nothing has read
+ * the old value yet, so no listener dispatch is needed.
+ */
+internal fun ComponentActivity.leaveTouchMode() {
+    val view: View = window.decorView
+    val attachInfo = field(View::class.java, "mAttachInfo").get(view)
+        ?: error("The activity's decor view is not attached yet")
+    // API 35 renamed it from mTouchMode to mInTouchMode; try both so a Robolectric SDK bump does
+    // not silently bring the dots back.
+    val flag = listOf("mInTouchMode", "mTouchMode")
+        .firstNotNullOfOrNull { name ->
+            runCatching { field(attachInfo.javaClass, name) }.getOrNull()
+        }
+        ?: error("No touch-mode flag on ${attachInfo.javaClass.name}")
+    flag.setBoolean(attachInfo, false)
+    check(!view.isInTouchMode) { "The window is still in touch mode" }
+}
+
+private fun field(owner: Class<*>, name: String) = owner.getDeclaredField(name).apply { isAccessible = true }

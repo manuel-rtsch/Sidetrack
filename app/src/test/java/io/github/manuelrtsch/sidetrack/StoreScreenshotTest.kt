@@ -37,7 +37,7 @@ class StoreScreenshotTest {
     private val state = screenshotState()
 
     private fun shoot(name: String, content: @Composable () -> Unit) {
-        leaveTouchMode()
+        compose.activity.leaveTouchMode()
         compose.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 SidekitTheme(colors = CaseColour.Lavender.palette(), spacing = SidekitSpacing.Compact) {
@@ -48,28 +48,6 @@ class StoreScreenshotTest {
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("screenshots/store/$name.png")
     }
-
-    /**
-     * Puts the window in keypad (non-touch) mode before anything composes. `View.isInTouchMode()`
-     * reads the flag from the attach info, so writing it there is enough for the first frame; no
-     * listener dispatch is needed because nothing has read the old value yet.
-     */
-    private fun leaveTouchMode() {
-        val view: View = compose.activity.window.decorView
-        val attachInfo = field(View::class.java, "mAttachInfo").get(view)
-            ?: error("The activity's decor view is not attached yet")
-        // API 35 renamed it from mTouchMode to mInTouchMode; try both so a Robolectric SDK bump
-        // does not silently bring the dots back.
-        val flag = listOf("mInTouchMode", "mTouchMode")
-            .firstNotNullOfOrNull { name ->
-                runCatching { field(attachInfo.javaClass, name) }.getOrNull()
-            }
-            ?: error("No touch-mode flag on ${attachInfo.javaClass.name}")
-        flag.setBoolean(attachInfo, false)
-        check(!view.isInTouchMode) { "The window is still in touch mode" }
-    }
-
-    private fun field(owner: Class<*>, name: String) = owner.getDeclaredField(name).apply { isAccessible = true }
 
     @Test fun home() = shoot("sidetrack_home") {
         HomeShot(state, SleepTimerState.Off)

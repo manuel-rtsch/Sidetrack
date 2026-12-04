@@ -211,36 +211,7 @@ class SidetrackScreenshotTest {
         )
     }
 
-    @Test fun artist() = shoot("sidetrack_artist") {
-        val artist = MockSpotifyDataSource.artists.first()
-        ArtistScreen(
-            artist,
-            runBlocking { MockSpotifyDataSource.albumsBy(artist).items },
-            runBlocking { MockSpotifyDataSource.topTracks(artist).items },
-            state.saved,
-            state.playback,
-            state.chrome,
-            onBack = {},
-            onPlay = {},
-            onPlayPause = {},
-            onTrack = {},
-            onAddToQueue = {},
-            onAlbum = {},
-            onEnsureSavedTrack = {},
-            onFollow = {},
-            onRadio = {},
-            onNowPlaying = {},
-            onArtwork = {},
-            onLoadMoreAlbums = {},
-            onLoadMoreTracks = {},
-            onAllSongs = {},
-            albumHasMore = true,
-            trackHasMore = true,
-            loadingMore = false,
-            onDismissNotice = {},
-            onDismissNowPlaying = {}
-        )
-    }
+    @Test fun artist() = shoot("sidetrack_artist") { ArtistShot(state) }
 
     @Test fun artistSongs() = shoot("sidetrack_artist_songs") {
         val artist = MockSpotifyDataSource.artists.first()

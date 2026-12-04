@@ -50,7 +50,7 @@ class PortfolioScreenshotTest {
     }
 
     private fun shootAll() {
-        leaveTouchMode()
+        compose.activity.leaveTouchMode()
         val settings = SidetrackLocalSettings(RuntimeEnvironment.getApplication())
         settings.nowPlayingBackdrop = true
         try {
@@ -88,52 +88,4 @@ class PortfolioScreenshotTest {
     }
 
     @Test fun everyCaseColour() = shootAll()
-
-    @Composable
-    private fun ArtistShot(state: SidetrackUiState) {
-        val artist = MockSpotifyDataSource.artists.first()
-        ArtistScreen(
-            artist,
-            runBlocking { MockSpotifyDataSource.albumsBy(artist).items },
-            runBlocking { MockSpotifyDataSource.topTracks(artist).items },
-            state.saved,
-            state.playback,
-            state.chrome,
-            onBack = {},
-            onPlay = {},
-            onPlayPause = {},
-            onTrack = {},
-            onAddToQueue = {},
-            onAlbum = {},
-            onEnsureSavedTrack = {},
-            onFollow = {},
-            onRadio = {},
-            onNowPlaying = {},
-            onArtwork = {},
-            onLoadMoreAlbums = {},
-            onLoadMoreTracks = {},
-            onAllSongs = {},
-            albumHasMore = true,
-            trackHasMore = true,
-            loadingMore = false,
-            onDismissNotice = {},
-            onDismissNowPlaying = {}
-        )
-    }
-
-    /** Keypad mode: the same flag [StoreScreenshotTest] clears for its stills. */
-    private fun leaveTouchMode() {
-        val view: View = compose.activity.window.decorView
-        val attachInfo = field(View::class.java, "mAttachInfo").get(view)
-            ?: error("The activity's decor view is not attached yet")
-        val flag = listOf("mInTouchMode", "mTouchMode")
-            .firstNotNullOfOrNull { name ->
-                runCatching { field(attachInfo.javaClass, name) }.getOrNull()
-            }
-            ?: error("No touch-mode flag on ${attachInfo.javaClass.name}")
-        flag.setBoolean(attachInfo, false)
-        check(!view.isInTouchMode) { "The window is still in touch mode" }
-    }
-
-    private fun field(owner: Class<*>, name: String) = owner.getDeclaredField(name).apply { isAccessible = true }
 }
