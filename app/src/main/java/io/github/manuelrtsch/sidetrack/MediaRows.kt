@@ -38,6 +38,9 @@ internal fun MediaListRow(
     /** Follow/Unfollow from an artist row; only offered where the service supports it. */
     canFollow: Boolean,
     onFollow: (Artist) -> Unit,
+    /** Artist radio from an artist row's first slot; only offered where the service supports it. */
+    canRadio: Boolean,
+    onRadio: (Artist) -> Unit,
     onQueueAlbum: (Album) -> Unit,
     onQueuePlaylist: (Playlist) -> Unit,
     onAddLatestShowToQueue: (Show) -> Unit,
@@ -99,8 +102,10 @@ internal fun MediaListRow(
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
             canFollow = canFollow,
+            canRadio = canRadio,
             followed = item.key.encode() in saved.followedArtistIds,
             onFollow = { onFollow(item) },
+            onRadio = { onRadio(item) },
             onClick = { onArtist(item) }
         )
 

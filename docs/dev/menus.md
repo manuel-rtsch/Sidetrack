@@ -56,25 +56,32 @@ draft, sitting in a bar where that glyph and tone mean "this changes nothing". A
 be a square in the bar is a labelled entry in Options instead — `Clear query`, red and last, next to
 Now playing — and the keyboard's Backspace clears without leaving the field at all.
 
-**Tone.** Accent for every live option — "an option is live wherever it leads", so tone says what
-it does, never how far it travels. Green (`Secondary`) for a toggle that is on, red
-(`Destructive`) for destroy. Grey is left to the close square, notices, undo and Cancel. A row's
-membership **removal** is red even though the page tile it mirrors stays green: the press takes the
-item out of the library and the row leaves the list, and the bar's undo window is what says it can
-come back. Saving again is the accent button; only the direction that removes is red.
+**Tone.** Accent for every live option that writes nothing — "an option is live wherever it leads",
+so tone says what it does, never how far it travels. **One rule for every Membership action:** green
+(`Secondary`) while the press **adds** the item to a collection, red (`Destructive`) while it
+**removes** it. `Save`/`Unsave`, `Follow`/`Unfollow` and `Save to` are therefore one family: the
+first two are the same act in its two directions, and `Save to` is the odd one only because it
+opens a target list instead of writing on the press, so it takes no direction and stays accent in
+both states. Grey is left to the close square, notices, undo and Cancel.
+
+A screen-bar control (Shuffle, Save on Now Playing, the sleep timer) is a square beside Back and
+keeps its own rule — green while **on** — because it stays on the screen and mirrors a state the
+user can see. A row bar is the opposite: acting on it either writes a collection or removes the row,
+so it is coloured by the press. Red never has to carry the "this can come back" message alone: the
+undo window says it, and every membership removal the row bar offers is offered back the same way.
 
 **Two classes, one green.** A bar and a container answer different questions, and that split is the
 whole scheme. A bar (the screen bar, a row bar, a prompt) has no shape of its own to say "press
-me", so its colour says what the press **does**: accent while live, green while a toggle is on, red
-when it takes something away, grey when it changes nothing. A container (a tile, a chip, a settings
-row) is already obviously pressable, so its colour says only what it **is**: `TileTone.Neutral`
-while off, `TileTone.Active` (green) while on, selected, saved or followed, `TileTone.Muted` while
-disabled. A container does not use accent: a grey tile reads idle, not dead. That is why an off
-Shuffle in the queue bar is accent while an off Save tile on a page is neutral — different surfaces,
-different question. The one exception is Home's queue square: it is one of the page's three
-anchors, sitting beside the accent Library/Search bar, so it wears the accent (`TileTone.Accent`)
-rather than a state tone. No other container may; a second accent tile would read as a second
-anchor.
+me", so its colour says what the press **does**: accent while live, green while it adds or while a
+square is on, red when it takes something away, grey when it changes nothing. A container (a tile, a
+chip, a settings row) is already obviously pressable, so its colour says only what it **is**:
+`TileTone.Neutral` while off, `TileTone.Active` (green) while on, selected, saved or followed,
+`TileTone.Muted` while disabled. A container does not use accent: a grey tile reads idle, not dead.
+That is why an off Shuffle in the queue bar is accent while an off Save tile on a page is neutral —
+different surfaces, different question. The one exception is Home's queue square: it is one of the
+page's three anchors, sitting beside the accent Library/Search bar, so it wears the accent
+(`TileTone.Accent`) rather than a state tone. No other container may; a second accent tile would
+read as a second anchor.
 
 Green means one thing on both: the affirmative state, or the press that commits it. The play tile
 (`TileTone.Play`) and an engaged Shuffle or Repeat (`TileTone.Active`) therefore share the same
@@ -83,9 +90,10 @@ colour: the pagination footer (`More …`), a terminal row and Home's queue tile
 wear the ordinary row surface. The play tile is the one container that shows a role instead of a state, because it is
 the player's commit; it stays green while paused.
 
-The bar keeps one override: outcome beats state. A membership action whose press removes the row
-(`Save`/`Unsave` on a collection) is red even though the state it mirrors is on, because the user is
-choosing the press; green stays for the direction that leaves the row on screen.
+A row bar has no state to show, only a press, and that is why its two directions are two colours.
+The page tile an action mirrors keeps the state tone (`Saved`, `Following`, green) because it stays
+in place while the value changes; the row bar asks "what happens if I press this?" and answers in
+`Save`-green or `Unsave`-red. Neither surface borrows the other's rule.
 
 **Order.** Destinations first, the list-wide control last, Now playing at the end. Destructive
 entries sort last in both menus.
@@ -234,14 +242,28 @@ would need a third slot and a second Membership entry, both of which the bar ref
 playlist is a creation and reports a notice instead. The page replaces both the old Like entry and
 the old Add to playlist action; a track row therefore has exactly one Membership entry, not two.
 
-**Album, playlist and show rows carry Save, artist rows carry Follow.** The same optimistic toggles
-the page tiles use, so the label cannot disagree with the page: `Queue | Save` when the album or
-playlist is not saved, `Queue | Unsave` when it is. Unsave is red and the bar offers the item back
-— `Restore album`, `Restore playlist`, `Restore show` — which runs the same toggle and puts it back
-in the library. The page tile stays a green `Saved` toggle, because it changes in place; only the
-row, which disappears, carries the undo. Artist radio moved to the artist page and its Options; the
-artist row carries Follow alone, and Unfollow keeps the same green-`Follow` shape its page tile
-uses rather than borrowing the collection rows' red.
+**Every media row bar is two labelled slots: the item's own verb, then membership.** The same
+optimistic toggles the page tiles use, so the label cannot disagree with the page:
+
+| row | first slot | second slot |
+|---|---|---|
+| track | `Queue` | `Save to` |
+| album / playlist / show | `Queue` | `Save` / `Unsave` |
+| artist | `Artist radio` | `Follow` / `Unfollow` |
+
+A membership toggle reads and colours the same way on all three: `Save`/`Follow` green,
+`Unsave`/`Unfollow` red, and the bar offers the removal back — `Restore album`, `Restore playlist`,
+`Restore show`, `Restore artist` — which runs the same toggle and puts the item back in the library.
+The page tile stays a green `Saved`/`Following` toggle, because it changes in place; only the row,
+whose offer has a deadline, carries the undo. A row that leaves the list is not the reason for the
+red — a search result row stays on screen while its press unsaves — the press is.
+
+The artist row lost its first slot for a while, when artist radio was said to belong only to the
+artist page. That left the one row whose bar was a single button wide, and radio was one destination
+on the page but no verb on the row that leads there. `Radio | Follow` restores the shape every other
+media row has, and `artistRadioRowAction` was still waiting for it. A service that builds no
+stations keeps `Follow` alone (Album, playlist and show rows do the same when they cannot save), and
+a service that can do neither leaves the row without a gutter rather than with an empty bar.
 
 **Category rows are the same five cells in the same order.** The Library and Search rows share
 `ContentFilterRow` and draw their enums in declaration order, so the two orders are one decision:

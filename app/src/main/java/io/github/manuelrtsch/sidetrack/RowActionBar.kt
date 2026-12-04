@@ -26,10 +26,11 @@ import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
 
 /**
- * One action offered by the contextual row bar. A row action is live, so it wears the theme accent
- * like every option (see `docs/dev/menus.md`); [ActionTone.Destructive] marks a removal — the action
- * takes something away and the bar has to offer it back — and [ActionTone.Muted] is left to
- * Cancel. Build the list with [rowActions], never by hand.
+ * One action offered by the contextual row bar. Every action that does not write a collection wears
+ * the theme accent (see `docs/dev/menus.md`); a Membership action wears the direction of its press
+ * instead — green ([ActionTone.Secondary]) when the press adds the item to a collection, red
+ * ([ActionTone.Destructive]) when it takes it out — and [ActionTone.Muted] is left to Cancel. Build
+ * the list with [rowActions], never by hand.
  */
 data class RowAction(
     val key: String,
@@ -63,9 +64,11 @@ const val MAX_ROW_ACTIONS = 2
  * - Count: at most [MAX_ROW_ACTIONS], all labelled, and at most one of them a Membership verb. If
  *   an action does not fit, it moves to the page or the list's Options menu; it never earns a
  *   sub-level or a third slot.
- * - Colour: accent for every action, [ActionTone.Destructive] for a removal. A membership toggle
- *   that is on is not green any more: the press removes the item, and the bar's undo window is what
- *   says it can come back.
+ * - Colour: accent for every action that writes no collection, and the direction of the press for a
+ *   Membership one: green to add, red to remove. It is the press the tone names, not the state, so
+ *   `Save` (green) and `Unsave` (red) are the same action seen in its two directions, and so are
+ *   `Follow` and `Unfollow`. A removal the bar can take back is still red: the undo window is what
+ *   says it can come back, not the button's colour.
  * - Pass `null` for an action the row cannot offer and it leaves no gap.
  */
 fun rowActions(vararg entries: RowAction?): List<RowAction> {
@@ -105,13 +108,16 @@ fun addToQueueRowAction(
 fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) = RowAction(
     key = "saveTo",
     label = UiText.of(R.string.action_save_to),
-    contentDescription = UiText.of(R.string.action_save_to_description, title),
+    // This one opens a page rather than writing on the press, so it has no direction to colour by:
+    // it stays accent in both states. The state is said in words instead, which is the app's rule
+    // for every toggle (tone and words, never tone alone).
+    contentDescription = UiText.of(
+        if (saved) R.string.action_save_to_description_saved else R.string.action_save_to_description,
+        title
+    ),
     // The heart, because Liked Songs is a target: PlaylistAdd is reserved for playlist membership
     // and cannot describe a page that may only save the track.
     icon = likeGlyph,
-    // Green when the track is already in Liked Songs: the page opens on a target that is on, and
-    // the row says so before the bar closes.
-    tone = if (saved) ActionTone.Secondary else ActionTone.Primary,
     membership = true,
     onClick = onClick
 )
@@ -122,9 +128,10 @@ fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowActio
     label = UiText.of(if (saved) R.string.action_unsave else R.string.action_save),
     contentDescription = UiText.of(if (saved) R.string.action_remove_from_library else R.string.action_save_to_library, title),
     icon = savedCollectionGlyph(saved),
-    // The press removes the item from the user's library and the row disappears from the list, so
-    // it reads as the removal it is. The caller offers it back through the bar's undo window.
-    tone = if (saved) ActionTone.Destructive else ActionTone.Primary,
+    // The press removes the item from the user's library, so it reads as the removal it is; the one
+    // that adds reads as the commit it is. The caller offers the removal back through the undo
+    // window, so the red never has to be the only thing saying it can come back.
+    tone = if (saved) ActionTone.Destructive else ActionTone.Secondary,
     membership = true,
     onClick = onClick
 )
@@ -135,7 +142,10 @@ fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowA
     label = UiText.of(if (followed) R.string.action_unfollow else R.string.action_follow),
     contentDescription = UiText.of(if (followed) R.string.action_unfollow_name else R.string.action_follow_name, name),
     icon = if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
-    tone = if (followed) ActionTone.Secondary else ActionTone.Primary,
+    // Same two directions as Save/Unsave: following adds the artist to the user's library and
+    // unfollowing takes them out of it (and, on the library's Followed artists list, off the
+    // screen). The page tile keeps its green on-state; a row bar names the press.
+    tone = if (followed) ActionTone.Destructive else ActionTone.Secondary,
     membership = true,
     onClick = onClick
 )
@@ -166,6 +176,12 @@ fun moveRowAction(title: String, onClick: () -> Unit) = RowAction(
     onClick = onClick
 )
 
+/**
+ * The artist row's own verb, in the slot Queue fills on a track, album, playlist or show row: a
+ * station built from the artist, which is what that row can be *done* to without leaving it. It is
+ * not membership, so it wears the accent. [followRowAction] is then the second slot, and every media
+ * row in the app reads the same way: `[this item's verb] | [membership]`.
+ */
 fun artistRadioRowAction(artist: String, onClick: () -> Unit) = RowAction(
     key = "artistRadio",
     label = UiText.of(R.string.action_artist_radio),

@@ -18,9 +18,12 @@ import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 
 /**
- * An artist row in a library list. Its gutter publishes Follow/Unfollow - the row's only
- * action and a Membership one - and nothing Local. Artist radio keeps its home on the artist
- * page and that page's Options, so the row does not need a third slot.
+ * An artist row in a library or search list. Its gutter publishes the row's own verb first -
+ * artist radio, the slot Queue fills on a collection row - then Follow/Unfollow, the Membership
+ * one. Every media row therefore reads the same way: `[this item's verb] | [membership]`.
+ *
+ * A service that can neither build a station nor follow leaves the row without a gutter at all:
+ * an empty bar is worse than no square.
  */
 @Composable
 fun ArtistGutterRow(
@@ -33,16 +36,19 @@ fun ArtistGutterRow(
     focusRequester: FocusRequester? = null,
     /** Non-null marks an artist whose tracks are playing; see [RowAudio]. */
     audio: RowAudio? = null,
-    /** False on a service that cannot follow, which leaves the row without a gutter. */
+    /** False on a service that cannot follow, which drops the Membership slot. */
     canFollow: Boolean = true,
+    /** False on a service that cannot build a station, which drops the row's first slot. */
+    canRadio: Boolean = false,
     followed: Boolean = false,
     onFollow: () -> Unit = {},
+    onRadio: () -> Unit = {},
     onClick: () -> Unit
 ) {
     val selected = bar.selection?.key == key
     val rowFocus = remember { FocusRequester() }
     CloseRowActionsWhenDisposed(selected, bar)
-    if (!canFollow) {
+    if (!canFollow && !canRadio) {
         val plainModifier = modifier.then(bodyModifier).let { base ->
             if (focusRequester != null) base.focusRequester(focusRequester) else base
         }
@@ -57,7 +63,21 @@ fun ArtistGutterRow(
         )
         return
     }
-    val actions = rowActions(followRowAction(artist.name, followed, onFollow))
+    val actions = rowActions(
+        if (canRadio) artistRadioRowAction(artist.name, onRadio) else null,
+        if (canFollow) {
+            bar.membershipAction(
+                key = key,
+                title = artist.name,
+                noun = stringResource(R.string.noun_artist),
+                member = followed,
+                onToggle = onFollow,
+                follow = true
+            )
+        } else {
+            null
+        }
+    )
     GutterRow(
         key,
         focus,
@@ -83,28 +103,37 @@ fun ArtistGutterRow(
 }
 
 /**
- * Save/Unsave for a collection row. Saving writes membership; unsaving removes the row from the
- * list, so that press is red and the bar offers the item back through the usual undo window. The
- * restore runs the same toggle again, which is a save once the row is gone.
+ * A row's membership toggle: Save/Unsave for a collection, Follow/Unfollow for an artist.
+ *
+ * Both directions are membership of the user's library, so both are built here and both offer the
+ * removal back: the toggle writes, the row leaves the list it was read in, and the bar holds the
+ * offer that puts it back through the usual undo window. The restore runs the same toggle again,
+ * which is an add once the row is gone. [member] is the state the label and tone read; [noun] names
+ * the kind of thing in the offer, never the item.
  */
 private fun RowActionBarState.membershipAction(
     key: Any,
     title: String,
     noun: String,
-    saved: Boolean,
-    onSave: () -> Unit
-): RowAction = saveRowAction(title, saved) {
-    onSave()
-    if (saved) {
-        showRestore(
-            PendingRestore(
-                label = UiText.of(R.string.action_restore_noun, noun),
-                description = UiText.of(R.string.action_restore_title_to_library, title),
-                onClick = onSave,
-                returnKey = key
+    member: Boolean,
+    onToggle: () -> Unit,
+    /** True builds Follow/Unfollow, false builds Save/Unsave: the glyph and labels differ. */
+    follow: Boolean = false
+): RowAction {
+    val press = {
+        onToggle()
+        if (member) {
+            showRestore(
+                PendingRestore(
+                    label = UiText.of(R.string.action_restore_noun, noun),
+                    description = UiText.of(R.string.action_restore_title_to_library, title),
+                    onClick = onToggle,
+                    returnKey = key
+                )
             )
-        )
+        }
     }
+    return if (follow) followRowAction(title, member, press) else saveRowAction(title, member, press)
 }
 
 /**
@@ -138,7 +167,13 @@ fun AlbumGutterRow(
         bar,
         rowActions(
             addToQueueRowAction(album.title, onClick = onAddToQueue),
-            bar.membershipAction(key, album.title, "album", saved, onSave)
+            bar.membershipAction(
+                key,
+                album.title,
+                stringResource(R.string.noun_album),
+                saved,
+                onSave
+            )
         ),
         modifier,
         bodyModifier,
@@ -178,7 +213,13 @@ fun PlaylistGutterRow(
         bar,
         rowActions(
             addToQueueRowAction(playlist.name, onClick = onAddToQueue),
-            bar.membershipAction(key, playlist.name, "playlist", saved, onSave)
+            bar.membershipAction(
+                key,
+                playlist.name,
+                stringResource(R.string.noun_playlist),
+                saved,
+                onSave
+            )
         ),
         modifier,
         bodyModifier,
@@ -221,7 +262,13 @@ fun ShowGutterRow(
             // A show queues its latest episode, and says `Queue` like every other row: the
             // description names the episode, the notice says an episode landed.
             addToQueueRowAction("latest episode of ${show.name}", onClick = onAddLatestToQueue),
-            bar.membershipAction(key, show.name, "show", saved, onSave)
+            bar.membershipAction(
+                key,
+                show.name,
+                stringResource(R.string.noun_show),
+                saved,
+                onSave
+            )
         ),
         modifier,
         bodyModifier,

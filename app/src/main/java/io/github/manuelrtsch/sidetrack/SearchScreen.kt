@@ -420,8 +420,11 @@ fun SearchResultsScreen(
     onSaveTo: ((Track) -> Unit)? = null,
     /** Offered where the service can build a station from an artist; null hides the row gutter. */
     canFollow: Boolean = true,
+    /** Offered where the service can build a station from an artist; see [MediaListRow]. */
+    canRadio: Boolean = true,
     onSaveCollection: (LibraryEntry) -> Unit = {},
     onFollow: (Artist) -> Unit = {},
+    onArtistRadio: (Artist) -> Unit = {},
     onQueueAlbum: (Album) -> Unit = {},
     onQueuePlaylist: (Playlist) -> Unit = {},
     onAddLatestShowToQueue: (Show) -> Unit = {},
@@ -600,6 +603,8 @@ fun SearchResultsScreen(
                         onSaveCollection = onSaveCollection,
                         canFollow = canFollow,
                         onFollow = onFollow,
+                        canRadio = canRadio,
+                        onRadio = onArtistRadio,
                         onQueueAlbum = onQueueAlbum,
                         onQueuePlaylist = onQueuePlaylist,
                         onAddLatestShowToQueue = onAddLatestShowToQueue,

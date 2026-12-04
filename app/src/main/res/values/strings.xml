@@ -165,6 +165,7 @@
     <string name="action_add_to_queue">Add %1$s to queue</string>
     <string name="action_save_to">Save to</string>
     <string name="action_save_to_description">Save %1$s to Liked Songs or a playlist</string>
+    <string name="action_save_to_description_saved">Choose where to save %1$s; it is in Liked Songs</string>
     <string name="action_save">Save</string>
     <string name="action_unsave">Unsave</string>
     <string name="action_save_to_library">Save %1$s to your library</string>
@@ -184,6 +185,12 @@
     <string name="action_read_notes">Read notes for %1$s</string>
     <string name="action_restore_noun">Restore %1$s</string>
     <string name="action_restore_title_to_library">Restore %1$s to your library</string>
+    <!-- The kind of thing an offer names, never the item: "Restore album". A translation may need
+         its own case here, which is why the noun is a resource and not a Kotlin literal. -->
+    <string name="noun_album">album</string>
+    <string name="noun_playlist">playlist</string>
+    <string name="noun_show">show</string>
+    <string name="noun_artist">artist</string>
     <string name="action_restore_track">Restore track</string>
     <string name="action_restore_title_to_queue">Restore %1$s to the queue</string>
     <string name="action_restore_title_to_history">Restore %1$s to history</string>

@@ -237,19 +237,35 @@ class RowActionBarTest {
     }
 
     @Test
-    fun membershipTogglesSayTheirStateInWordsAndTone() {
+    fun saveToStaysAccentAndSaysTheLikedStateInWords() {
+        // It opens a page instead of writing on the press, so it has no direction to colour by: it
+        // is accent in both states and the state travels in the description, as every toggle's does.
+        val unsaved = saveToRowAction("Night Signals") {}
+        val saved = saveToRowAction("Night Signals", saved = true) {}
+
+        assertEquals(ActionTone.Primary, unsaved.tone)
+        assertEquals(ActionTone.Primary, saved.tone)
+        assertEquals(
+            "Choose where to save Night Signals; it is in Liked Songs",
+            saved.contentDescription.resolve(resources)
+        )
+    }
+
+    @Test
+    fun membershipTogglesColourThePressNotTheState() {
         val saved = saveRowAction("A", saved = true) {}
         val unsaved = saveRowAction("A", saved = false) {}
         val followed = followRowAction("A", followed = true) {}
         val unfollowed = followRowAction("A", followed = false) {}
 
         assertEquals(listOf("Unsave", "Save"), listOf(saved.label.resolve(resources), unsaved.label.resolve(resources)))
-        // Unsave removes the item from the library, so it is the removal, not the on-state.
+        // One rule for every membership: green while the press adds, red while it removes. Unsave
+        // and Unfollow are the same act on different kinds of thing, so they share the colour.
         assertEquals(ActionTone.Destructive, saved.tone)
-        assertEquals(ActionTone.Primary, unsaved.tone)
+        assertEquals(ActionTone.Secondary, unsaved.tone)
         assertEquals(listOf("Unfollow", "Follow"), listOf(followed.label.resolve(resources), unfollowed.label.resolve(resources)))
-        assertEquals(ActionTone.Secondary, followed.tone)
-        assertEquals(ActionTone.Primary, unfollowed.tone)
+        assertEquals(ActionTone.Destructive, followed.tone)
+        assertEquals(ActionTone.Secondary, unfollowed.tone)
     }
 
     @Test
