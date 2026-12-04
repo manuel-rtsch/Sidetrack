@@ -80,6 +80,13 @@ internal fun collectionInfo(collection: Collection): InfoLineText {
  */
 internal fun infoLineStacks(creditWidth: Int, detailsWidth: Int, availableWidth: Int, trailing: Int): Boolean = creditWidth > 0 && detailsWidth > 0 && creditWidth + detailsWidth + trailing > availableWidth
 
+/**
+ * How far the labels stay from the line's own edge. The focus ring is drawn on that edge, 5 dp
+ * inwards, so the inset clears the ring and leaves a small gap before the first glyph; without
+ * it the credit starts under the ring and, with the rounded corners, collides with it.
+ */
+private val InfoLineInset = 10.dp
+
 /** How much room the gap and the link arrow keep from the two labels. */
 private val InfoLineGap = 8.dp
 private val InfoLineArrowSlot = 16.dp
@@ -122,7 +129,7 @@ internal fun InfoLine(
                     Modifier
                 }
             )
-            .padding(horizontal = 4.dp, vertical = 4.dp)
+            .padding(horizontal = InfoLineInset, vertical = 4.dp)
     ) {
         val creditWidth = if (text.credit.isNotBlank()) {
             measurer.measure(text.credit, style = creditStyle, maxLines = 1, softWrap = false).size.width
