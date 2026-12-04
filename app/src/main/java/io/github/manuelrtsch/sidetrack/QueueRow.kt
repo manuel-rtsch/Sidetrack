@@ -216,7 +216,6 @@ internal fun QueueUpcomingRow(
                             }
                         )
                         .rowFocusTarget(host.moreFocus, index),
-                    secondary = item.creator,
                     // The side control gets the right edge while it is visible.
                     trailing = if (gutter > 0.dp) null else formatListDuration(item.durationMs),
                     // Enter has one meaning on every row: play it now. The jump

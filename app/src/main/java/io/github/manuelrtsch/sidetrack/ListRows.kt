@@ -37,6 +37,9 @@ import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.ui.LinkArrowGap
 import io.github.manuelrtsch.sidetrack.ui.LocalSwipeActionRevealed
+import io.github.manuelrtsch.sidetrack.ui.RowSubtext
+import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
+import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
 
 @Composable
@@ -61,7 +64,7 @@ fun MediaRow(
     modifier: Modifier = Modifier,
     index: Int? = null,
     showArt: Boolean = true,
-    secondary: String = item.creator,
+    subtext: RowSubtextText = mediaRowSubtext(item),
     trailing: String? = formatListDuration(item.durationMs),
     trailingContent: (@Composable () -> Unit)? = null,
     /**
@@ -149,21 +152,10 @@ fun MediaRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         ExplicitBadge(metrics.explicitBadgeSize, metrics.explicitBadgeStyle)
-                        SidekitText(
-                            secondary,
-                            Modifier.weight(1f),
-                            style = metrics.secondaryStyle,
-                            color = colors.surfaceA6,
-                            maxLines = 1
-                        )
+                        RowSubtext(subtext, Modifier.weight(1f))
                     }
                 } else {
-                    SidekitText(
-                        secondary,
-                        style = metrics.secondaryStyle,
-                        color = colors.surfaceA6,
-                        maxLines = 1
-                    )
+                    RowSubtext(subtext)
                 }
             }
             if (trailingContent != null) {
@@ -246,7 +238,7 @@ fun EmptyMessage(title: String, modifier: Modifier = Modifier, hint: String? = n
 fun LibraryRow(
     @DrawableRes artRes: Int,
     title: String,
-    secondary: String,
+    subtext: RowSubtextText,
     modifier: Modifier = Modifier,
     artUrl: String? = null,
     /** False while a row gutter is open: the squares take the right edge from the arrow. */
@@ -282,7 +274,7 @@ fun LibraryRow(
             Spacer(Modifier.width(metrics.contentGap))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(metrics.textGap)) {
                 SidekitText(title, style = metrics.titleStyle, maxLines = 1)
-                SidekitText(secondary, style = metrics.secondaryStyle, color = colors.surfaceA6, maxLines = 1)
+                RowSubtext(subtext)
             }
             if (trailingContent != null) {
                 Spacer(Modifier.width(metrics.contentGap))

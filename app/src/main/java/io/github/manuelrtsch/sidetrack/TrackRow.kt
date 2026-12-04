@@ -15,8 +15,10 @@ import io.github.manuelrtsch.sidetrack.ui.GutterRow
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
 import io.github.manuelrtsch.sidetrack.ui.Settle
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
+import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
 
 /** The row whose gutter is showing in a track list. */
 @Stable
@@ -95,7 +97,7 @@ fun TrackRow(
     showArt: Boolean = true,
     /** False hides the duration on screens where it is not part of the decision, such as search. */
     showDuration: Boolean = true,
-    secondary: String = track.artist,
+    subtext: RowSubtextText = mediaRowSubtext(track),
     /** Non-null marks this as the track playing now; see [RowAudio]. */
     audio: RowAudio? = null,
     focusRequester: FocusRequester? = null,
@@ -111,7 +113,7 @@ fun TrackRow(
             gutterRowModifier(key, selected, rows.focus, rowFocus, focusRequester, bodyModifier),
             index = index,
             showArt = showArt,
-            secondary = secondary,
+            subtext = subtext,
             audio = audio,
             // The square gets the right edge while it is visible.
             trailing = if (gutterVisible || !showDuration) null else formatListDuration(track.durationMs),
@@ -173,7 +175,7 @@ fun GutterMediaRow(
     modifier: Modifier = Modifier,
     index: Int? = null,
     showArt: Boolean = true,
-    secondary: String = item.creator,
+    subtext: RowSubtextText = mediaRowSubtext(item),
     /** Non-null marks this as the episode playing now; see [RowAudio]. */
     audio: RowAudio? = null,
     focusRequester: FocusRequester? = null,
@@ -195,7 +197,7 @@ fun GutterMediaRow(
                 .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
             index = index,
             showArt = showArt,
-            secondary = secondary,
+            subtext = subtext,
             audio = audio,
             trailing = if (gutterVisible) null else formatListDuration(item.durationMs),
             onClick = {

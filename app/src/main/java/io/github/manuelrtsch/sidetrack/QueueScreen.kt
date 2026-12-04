@@ -38,6 +38,7 @@ import io.github.manuelrtsch.sidetrack.ui.queueReorderGestures
 import io.github.manuelrtsch.sidetrack.ui.rememberQueueReorderState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
+import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 
 /** How many frames a closed mode asks its row for the cursor before letting the bar keep it. */
 private const val CURSOR_TRIES = 8
@@ -506,7 +507,7 @@ fun QueueScreen(
                             .listFade(listState, 0)
                             .focusRequester(currentFocus)
                             .onFocusChanged { if (it.isFocused) gutters.focusedKey = null },
-                        secondary = resources.getString(R.string.option_now_playing),
+                        subtext = rowSubtext(resources.getString(R.string.option_now_playing)),
                         audio = playback.audioFor(current),
                         onClick = onNowPlaying
                     )

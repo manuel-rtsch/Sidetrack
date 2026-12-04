@@ -14,6 +14,9 @@ import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.ui.AlbumRowContext
+import io.github.manuelrtsch.sidetrack.ui.albumRowSubtext
+import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 
 @Composable
 fun ArtistScreen(
@@ -114,7 +117,7 @@ fun ArtistScreen(
                     track,
                     rows,
                     Modifier.listFade(listState, tracksBase + index),
-                    secondary = albumTitles[track.albumId] ?: track.artist,
+                    subtext = rowSubtext(albumTitles[track.albumId] ?: track.artist),
                     audio = playback.audioFor(track),
                     focusRequester = tracksFocus.requesterFor(index)
                 ) { onTrack(track) }
@@ -161,7 +164,7 @@ fun ArtistScreen(
                 LibraryRow(
                     album.artRes,
                     album.title,
-                    "${album.year}" + if (album.trackCount > 0) " · ${album.trackCount} tracks" else "",
+                    albumRowSubtext(album, AlbumRowContext.ArtistPage),
                     Modifier.listFade(listState, albumsBase + index)
                         .rowFocusTarget(albumsFocus, index),
                     artUrl = album.artUrl,

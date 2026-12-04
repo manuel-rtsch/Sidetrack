@@ -20,6 +20,7 @@ import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
 import kotlinx.coroutines.flow.StateFlow
 
 /*
@@ -122,9 +123,10 @@ private fun EpisodeHeader(episode: Episode, onOpenShow: () -> Unit) {
                 style = SidekitTheme.typography.body,
                 maxLines = 2
             )
-            if (episode.show.isNotBlank()) {
+            val showLine = mediaRowSubtext(episode).text
+            if (showLine.isNotBlank()) {
                 SidekitText(
-                    episode.show,
+                    showLine,
                     Modifier.fillMaxWidth().clickable(
                         onClickLabel = resources.getString(R.string.action_open_show),
                         role = Role.Button,

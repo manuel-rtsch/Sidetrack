@@ -24,6 +24,8 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
+import io.github.manuelrtsch.sidetrack.ui.playlistRowSubtext
+import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 import kotlinx.coroutines.launch
 
 /** The list index of the "Add to playlist" heading, after the header tiles. */
@@ -229,10 +231,10 @@ fun SaveToScreen(
                     playlist.artRes,
                     playlist.name,
                     when {
-                        pending -> resources.getString(R.string.save_to_adding)
-                        undoing -> resources.getString(R.string.save_to_removing)
-                        addedAt != null -> resources.getString(R.string.save_to_added)
-                        else -> playlistSubtitle(playlist)
+                        pending -> rowSubtext(resources.getString(R.string.save_to_adding))
+                        undoing -> rowSubtext(resources.getString(R.string.save_to_removing))
+                        addedAt != null -> rowSubtext(resources.getString(R.string.save_to_added))
+                        else -> playlistRowSubtext(playlist)
                     },
                     Modifier.listFade(listState, index + firstChoiceIndex)
                         .rowFocusTarget(moreFocus, index),

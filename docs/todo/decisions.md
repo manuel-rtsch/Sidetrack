@@ -166,6 +166,10 @@ same commit that lands a deduplication.
   credit and facts stacked left-aligned, the arrow centred at the right — instead of ellipsising
   the name. Styling is in
   `ui/InfoLine.kt`, so album, playlist, show and radio pages cannot drift apart again.
-- **List rows are a separate pass.** Their secondary lines still format their own strings (order,
-  completeness and provider drift differ from the page); the deferred work and its occurrences are
-  tracked in [`open.md`](open.md), "Unify the info strings on list rows".
+- **Rows are a second, two-fact level of the same vocabulary.** `ui/RowSubtext.kt` builds at most
+  two facts in priority order and renders them with the row's secondary style; the page header can
+  show a third fact, the row cannot. The list context decides what matters first: an album row in
+  a library names its artist then the year, an artist's own page drops the artist and starts at
+  the year then the track count. Playlists drop their library folder because the page does not
+  show it. The count reuses the header's `info_tracks`/`info_episodes` plurals, so the two levels
+  cannot drift in wording.

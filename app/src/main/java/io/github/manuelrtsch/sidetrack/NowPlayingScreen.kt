@@ -38,6 +38,7 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
+import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -277,9 +278,10 @@ private fun SongNowPlayingBody(
                 textAlign = TextAlign.Center,
                 maxLines = 2
             )
-            if (track.creator.isNotBlank()) {
+            val artistLine = mediaRowSubtext(track).text
+            if (artistLine.isNotBlank()) {
                 SidekitText(
-                    track.creator,
+                    artistLine,
                     Modifier.fillMaxWidth().clickable(
                         enabled = artistAction != null,
                         onClickLabel = resources.getString(R.string.action_open_artist),

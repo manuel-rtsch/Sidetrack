@@ -21,6 +21,7 @@ import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.ui.InfoLine
 import io.github.manuelrtsch.sidetrack.ui.collectionInfo
+import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 
 @Composable
 fun CollectionScreen(
@@ -203,7 +204,9 @@ fun CollectionScreen(
                         modifier,
                         index = if (showTrackArt) null else index,
                         showArt = showTrackArt,
-                        secondary = if (item is Episode) formatPublishedDate(item.published) else item.creator,
+                        subtext = rowSubtext(
+                            if (item is Episode) formatPublishedDate(item.published) else item.creator
+                        ),
                         audio = playback.audioFor(item),
                         focusRequester = moreFocus.requesterFor(index),
                         onAddToQueue = onAddItemToQueue,

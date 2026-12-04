@@ -16,6 +16,12 @@ import io.github.manuelrtsch.sidetrack.ui.GutterRow
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
+import io.github.manuelrtsch.sidetrack.ui.albumRowSubtext
+import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
+import io.github.manuelrtsch.sidetrack.ui.playlistRowSubtext
+import io.github.manuelrtsch.sidetrack.ui.rowSubtext
+import io.github.manuelrtsch.sidetrack.ui.showRowSubtext
 
 /**
  * An artist row in a library or search list. Its gutter publishes the row's own verb first -
@@ -55,7 +61,7 @@ fun ArtistGutterRow(
         LibraryRow(
             artist.artRes,
             artist.name,
-            stringResource(R.string.category_artist),
+            rowSubtext(stringResource(R.string.category_artist)),
             plainModifier,
             artUrl = artist.artUrl,
             audio = audio,
@@ -86,7 +92,7 @@ fun ArtistGutterRow(
             LibraryRow(
                 artist.artRes,
                 artist.name,
-                stringResource(R.string.category_artist),
+                rowSubtext(stringResource(R.string.category_artist)),
                 gutterRowModifier(key, selected, focus, rowFocus, focusRequester, bodyModifier),
                 artUrl = artist.artUrl,
                 showArrow = !gutterVisible,
@@ -156,13 +162,12 @@ fun AlbumGutterRow(
     onAddToQueue: () -> Unit,
     onClick: () -> Unit
 ) {
-    val secondary = if (album.year > 0) "${album.artist} · ${album.year}" else album.artist
     LibraryCollectionGutterRow(
         key,
         album.artRes,
         album.artUrl,
         album.title,
-        secondary,
+        albumRowSubtext(album),
         focus,
         bar,
         rowActions(
@@ -208,7 +213,7 @@ fun PlaylistGutterRow(
         playlist.artRes,
         playlist.artUrl,
         playlist.name,
-        playlistSubtitle(playlist),
+        playlistRowSubtext(playlist),
         focus,
         bar,
         rowActions(
@@ -255,7 +260,7 @@ fun ShowGutterRow(
         show.artRes,
         show.artUrl,
         show.name,
-        show.publisher,
+        showRowSubtext(show),
         focus,
         bar,
         rowActions(
@@ -285,7 +290,7 @@ private fun LibraryCollectionGutterRow(
     @DrawableRes artRes: Int,
     artUrl: String?,
     title: String,
-    secondary: String,
+    subtext: RowSubtextText,
     focus: RowGutterState,
     bar: RowActionBarState,
     actions: List<RowAction>,
@@ -306,7 +311,7 @@ private fun LibraryCollectionGutterRow(
             LibraryRow(
                 artRes,
                 title,
-                secondary,
+                subtext,
                 gutterRowModifier(key, selected, focus, rowFocus, focusRequester, bodyModifier),
                 artUrl = artUrl,
                 showArrow = !gutterVisible,
@@ -334,7 +339,7 @@ fun HistoryRow(
     focus: RowGutterState,
     bar: RowActionBarState,
     modifier: Modifier = Modifier,
-    secondary: String = item.creator,
+    subtext: RowSubtextText = mediaRowSubtext(item),
     /** History keeps what is playing now; the row says so with the chip and the progress line. */
     audio: RowAudio? = null,
     focusRequester: FocusRequester? = null,
@@ -352,7 +357,7 @@ fun HistoryRow(
         MediaRow(
             item,
             gutterRowModifier(key, selected, focus, rowFocus, focusRequester),
-            secondary = secondary,
+            subtext = subtext,
             audio = audio,
             trailing = if (gutterVisible) null else formatListDuration(item.durationMs),
             onClick = {

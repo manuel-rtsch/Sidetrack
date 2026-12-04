@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -102,7 +103,7 @@ class PaginationFooterTest {
                     LibraryRow(
                         artRes = 0,
                         title = "Night Signals",
-                        secondary = "Aurora Vale · 2024",
+                        subtext = rowSubtext("Aurora Vale · 2024"),
                         onClick = {}
                     )
                     LoadMoreRow("More tracks", loading = false, onLoadMore = {})
@@ -125,7 +126,7 @@ class PaginationFooterTest {
                     LibraryRow(
                         artRes = 0,
                         title = "Night Signals",
-                        secondary = "Aurora Vale · 2024",
+                        subtext = rowSubtext("Aurora Vale · 2024"),
                         onClick = {}
                     )
                     LoadMoreRow("More tracks", loading = true, onLoadMore = {})

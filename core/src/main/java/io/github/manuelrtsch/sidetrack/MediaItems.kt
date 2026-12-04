@@ -388,12 +388,6 @@ val AudioQuality.serverBitrateKbps: Int?
         else -> bitrateKbps
     }
 
-/** Playlist subtitle, prefixed with its library folder when the rootlist places it in one. */
-fun playlistSubtitle(item: Playlist): String = buildString {
-    item.folder?.takeIf { it.isNotBlank() }?.let { append(it).append(" · ") }
-    append(item.owner).append(" · ").append(item.trackCount).append(" tracks")
-}
-
 private val SUBTITLE_TRACK_COUNT = Regex("""\d+ tracks?""")
 
 /**

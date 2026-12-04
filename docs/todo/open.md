@@ -75,32 +75,27 @@ settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
 `app/src/main/java/io/github/manuelrtsch/sidetrack/ListRows.kt`,
 `app/src/main/java/io/github/manuelrtsch/sidetrack/ArtistScreen.kt`,
 `app/src/main/java/io/github/manuelrtsch/sidetrack/SaveToScreen.kt`,
-`core/src/main/java/io/github/manuelrtsch/sidetrack/MediaItems.kt` (`playlistSubtitle`),
-plus the provider subtitles in `provider-*/src/main/java/**/data/*Catalog.kt` and `*Api.kt`.
+`core/src/main/java/io/github/manuelrtsch/sidetrack/MediaItems.kt`,
+`app/src/main/java/io/github/manuelrtsch/sidetrack/ui/RowSubtext.kt`.
 
-The screen-top info line is being unified first (typed `Collection` metadata plus one `InfoLine`
-composable). The same information appears one level down, inside list rows, in different orders
-and with different completeness, so it is deferred to a second pass: the rows should share the
-same formatter and vocabulary as the page header, and a row should not show more than the page it
-opens.
+The screen-top info line is unified first (typed `Collection` metadata plus one `InfoLine`
+composable). The same information appears one level down, inside list rows. Rows now go through
+one `RowSubtext` formatter and widget, share the header's plural vocabulary, and never show more
+than two facts: the one that matters most in that list first.
 
-- [ ] **Album rows.** `GutterRows.kt:159` renders `"artist · year"` (no track count) while
-      `ArtistScreen.kt:174` renders `"year · N tracks"` (no artist) — both inverted against the
-      album page's own order.
-- [ ] **Playlist rows.** `GutterRows.kt:211` and `SaveToScreen.kt:235` call `playlistSubtitle`
-      (`folder · owner · N tracks`), which shows more than the playlist page on providers whose
-      page subtitle omits the count. Rows and pages must agree once the page carries typed fields.
-- [ ] **Show rows.** `GutterRows.kt:258` shows the publisher alone; the show page adds the episode
-      count.
-- [ ] **Generic row.** `ListRows.kt:246-296` (`LibraryRow`, used by search results and library
-      pages) prints the raw provider subtitle verbatim, the widest exposure of the format drift.
-- [ ] **Title-adjacent lines (not list rows).** `NowPlayingScreen.kt:280-293` (artist under the
-      track title) and `EpisodeNowPlaying.kt:125-136` (show under the episode title) were deferred
-      with the rows rather than the header; fold them in if the same formatter fits, otherwise note
-      why the Now Playing title block keeps its own treatment.
-- [ ] Keep `LibraryStateRules.libraryItemFor` free of prose parsing. The page-side reverse parse is
-      already gone (collections carry typed facts now); the rows still build their own secondary
-      strings, so this pass should end with one formatter shared by both levels.
+- [x] **Album rows.** A library/search row is `artist · year`; an artist's own page drops the
+      artist it already names and renders `year · N tracks`. Both are prefixes of the album
+      page's own order, and the count uses the same `info_tracks` plural as the header.
+- [x] **Playlist rows.** Rows now render `owner · N tracks`; the library folder is dropped because
+      the playlist page does not show it.
+- [x] **Show rows.** Rows render `publisher · N episodes`, the same facts as the show page.
+- [x] **Generic row.** `LibraryRow` takes a typed `RowSubtextText` instead of a provider string;
+      every call site builds it from the item's fields.
+- [x] **Title-adjacent lines (not list rows).** Now Playing reuses the media formatter for the
+      artist/show name, while keeping its centred title block; it is not a list row and does not
+      use the row widget.
+- [x] Keep `LibraryStateRules.libraryItemFor` free of prose parsing. Rows and pages now share one
+      formatter, and `playlistSubtitle` (the last row-side prose formatter) is gone.
 
 ## Per-track loudness and gapless handoff for the device library
 
