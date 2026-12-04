@@ -161,7 +161,9 @@ same commit that lands a deduplication.
   `LibraryStateRules.libraryItemFor` builds album/playlist/show rows from the typed fields.
 - **One `InfoLine` for every collection page.** Credit on the left, `year · count` right-aligned,
   the link arrow only when the credit is a destination (the album's artist). A station's credit is
-  `Based on …`, a show's count is episodes, everything else tracks. Styling is in
+  `Based on …`, a show's count is episodes, everything else tracks. Both labels are measured before
+  they are laid out: when the credit does not fit beside its facts, the line stacks — credit first,
+  facts and arrow right-aligned below — instead of ellipsising a name. Styling is in
   `ui/InfoLine.kt`, so album, playlist, show and radio pages cannot drift apart again.
 - **List rows are a separate pass.** Their secondary lines still format their own strings (order,
   completeness and provider drift differ from the page); the deferred work and its occurrences are

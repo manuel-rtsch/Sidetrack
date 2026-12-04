@@ -1,7 +1,10 @@
 package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.ui.infoDetails
+import io.github.manuelrtsch.sidetrack.ui.infoLineStacks
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -27,5 +30,17 @@ class CollectionInfoTest {
     @Test
     fun `no facts is an empty string`() {
         assertEquals("", infoDetails(0, null))
+    }
+
+    @Test
+    fun `a credit that would ellipsise stacks instead`() {
+        assertTrue(infoLineStacks(creditWidth = 120, detailsWidth = 80, availableWidth = 200, trailing = 28))
+        assertFalse(infoLineStacks(creditWidth = 90, detailsWidth = 80, availableWidth = 200, trailing = 28))
+    }
+
+    @Test
+    fun `one label never stacks`() {
+        assertFalse(infoLineStacks(creditWidth = 0, detailsWidth = 80, availableWidth = 40, trailing = 0))
+        assertFalse(infoLineStacks(creditWidth = 120, detailsWidth = 0, availableWidth = 40, trailing = 0))
     }
 }

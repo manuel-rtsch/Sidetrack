@@ -1,15 +1,23 @@
 package io.github.manuelrtsch.sidetrack.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitText
@@ -67,9 +75,20 @@ internal fun collectionInfo(collection: Collection): InfoLineText {
 }
 
 /**
- * The single line under a page's tiles: the credit on the left, the facts right-aligned, and the
- * link arrow only when the line opens something. Every collection page uses this, so an album, a
- * playlist, a show and a station cannot drift apart in type, colour or ordering again.
+ * Whether the credit and the facts share one line. Both are measured at their intrinsic width, so
+ * the row switches to two lines before the credit would have to ellipsise; [trailing] is the gap
+ * and, when the line is a link, the arrow's slot.
+ */
+internal fun infoLineStacks(creditWidth: Int, detailsWidth: Int, availableWidth: Int, trailing: Int): Boolean = creditWidth > 0 && detailsWidth > 0 && creditWidth + detailsWidth + trailing > availableWidth
+
+/** How much room the gap and the link arrow keep from the two labels. */
+private val InfoLineGap = 12.dp
+private val InfoLineArrowSlot = 16.dp
+
+/**
+ * The line under a page's tiles: the credit on the left, the facts right-aligned, and the link
+ * arrow only when the line opens something. When both do not fit side by side, the line stacks:
+ * the credit takes the first row, the facts and the arrow the second, right-aligned.
  *
  * The whole line is the link target when [onClick] is set, which is what makes the album's artist
  * a full-width D-pad stop instead of a small text span.
@@ -82,7 +101,15 @@ internal fun InfoLine(
     onClickLabel: String? = null
 ) {
     if (text.isBlank) return
-    Row(
+    val creditStyle = SidekitTheme.typography.bodySmall
+    val detailsStyle = SidekitTheme.typography.label
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val trailing = with(density) {
+        (if (text.credit.isNotBlank() && text.details.isNotBlank()) InfoLineGap else 0.dp).roundToPx() +
+            (if (onClick != null) InfoLineArrowSlot else 0.dp).roundToPx()
+    }
+    BoxWithConstraints(
         modifier
             .fillMaxWidth()
             .clip(SidekitTheme.shapes.control)
@@ -93,29 +120,58 @@ internal fun InfoLine(
                     Modifier
                 }
             )
-            .padding(horizontal = 4.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 4.dp, vertical = 4.dp)
     ) {
-        if (text.credit.isNotBlank()) {
-            SidekitText(
-                text.credit,
-                Modifier.weight(if (text.details.isBlank()) 1f else 0.42f),
-                style = SidekitTheme.typography.bodySmall,
-                maxLines = 1
-            )
+        val creditWidth = if (text.credit.isNotBlank()) {
+            measurer.measure(text.credit, style = creditStyle, maxLines = 1, softWrap = false).size.width
+        } else {
+            0
         }
-        if (text.details.isNotBlank()) {
-            SidekitText(
-                text.details,
-                Modifier.weight(if (text.credit.isBlank()) 1f else 0.58f),
-                style = SidekitTheme.typography.label,
-                color = SidekitTheme.colors.surfaceA6,
-                maxLines = 1,
-                textAlign = TextAlign.End
-            )
+        val detailsWidth = if (text.details.isNotBlank()) {
+            measurer.measure(text.details, style = detailsStyle, maxLines = 1, softWrap = false).size.width
+        } else {
+            0
         }
-        if (onClick != null) {
-            LinkArrow(Modifier.padding(start = 8.dp), size = InlineLinkArrowSize)
+        val stacked = constraints.hasBoundedWidth &&
+            infoLineStacks(creditWidth, detailsWidth, constraints.maxWidth, trailing)
+        if (stacked) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SidekitText(text.credit, Modifier.fillMaxWidth(), style = creditStyle, maxLines = 1)
+                DetailsRow(text.details, detailsStyle, onClick != null)
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (text.credit.isNotBlank()) {
+                    SidekitText(text.credit, Modifier.weight(1f, fill = false), style = creditStyle, maxLines = 1)
+                    if (text.details.isNotBlank()) Spacer(Modifier.width(InfoLineGap))
+                }
+                if (text.details.isNotBlank()) {
+                    SidekitText(
+                        text.details,
+                        if (text.credit.isBlank()) Modifier.weight(1f) else Modifier,
+                        style = detailsStyle,
+                        color = SidekitTheme.colors.surfaceA6,
+                        maxLines = 1,
+                        textAlign = TextAlign.End
+                    )
+                }
+                if (onClick != null) LinkArrow(Modifier.padding(start = 8.dp), size = InlineLinkArrowSize)
+            }
         }
+    }
+}
+
+/** The second row of a stacked line: the facts, right-aligned, with the arrow after them. */
+@Composable
+private fun DetailsRow(details: String, style: TextStyle, linked: Boolean) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+        SidekitText(
+            details,
+            style = style,
+            color = SidekitTheme.colors.surfaceA6,
+            maxLines = 1,
+            textAlign = TextAlign.End
+        )
+        if (linked) LinkArrow(Modifier.padding(start = 8.dp), size = InlineLinkArrowSize)
     }
 }

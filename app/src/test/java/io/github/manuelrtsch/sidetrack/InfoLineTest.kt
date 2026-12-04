@@ -1,0 +1,50 @@
+package io.github.manuelrtsch.sidetrack
+
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.ui.InfoLine
+import io.github.manuelrtsch.sidetrack.ui.InfoLineText
+import kotlin.math.abs
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.GraphicsMode
+
+/** A long credit spends a second line instead of ellipsising; a short one stays on one. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class InfoLineTest {
+    @get:Rule val compose = createComposeRule()
+
+    private fun show(width: Int, credit: String, details: String) {
+        compose.setContent {
+            SidekitPreviewFrame {
+                InfoLine(InfoLineText(credit, details), Modifier.width(width.dp))
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `facts move below a credit that does not fit beside them`() {
+        show(160, "Northline Podcasts", "5 episodes")
+
+        val credit = compose.onNodeWithText("Northline Podcasts").fetchSemanticsNode().boundsInRoot
+        val details = compose.onNodeWithText("5 episodes").fetchSemanticsNode().boundsInRoot
+        assertTrue("facts should start under the credit, not beside it", details.top >= credit.bottom)
+    }
+
+    @Test
+    fun `a short line keeps credit and facts on one row`() {
+        show(360, "You", "8 tracks")
+
+        val credit = compose.onNodeWithText("You").fetchSemanticsNode().boundsInRoot
+        val details = compose.onNodeWithText("8 tracks").fetchSemanticsNode().boundsInRoot
+        assertTrue("both labels should share a baseline", abs(credit.center.y - details.center.y) < 2f)
+    }
+}
