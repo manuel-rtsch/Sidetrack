@@ -18,9 +18,9 @@ import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
 import io.github.manuelrtsch.sidetrack.ui.albumRowSubtext
+import io.github.manuelrtsch.sidetrack.ui.artistRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.playlistRowSubtext
-import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 import io.github.manuelrtsch.sidetrack.ui.showRowSubtext
 
 /**
@@ -61,7 +61,7 @@ fun ArtistGutterRow(
         LibraryRow(
             artist.artRes,
             artist.name,
-            rowSubtext(stringResource(R.string.category_artist)),
+            artistRowSubtext(artist),
             plainModifier,
             artUrl = artist.artUrl,
             audio = audio,
@@ -92,7 +92,7 @@ fun ArtistGutterRow(
             LibraryRow(
                 artist.artRes,
                 artist.name,
-                rowSubtext(stringResource(R.string.category_artist)),
+                artistRowSubtext(artist),
                 gutterRowModifier(key, selected, focus, rowFocus, focusRequester, bodyModifier),
                 artUrl = artist.artUrl,
                 showArrow = !gutterVisible,

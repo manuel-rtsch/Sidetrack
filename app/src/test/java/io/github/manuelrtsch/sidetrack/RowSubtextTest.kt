@@ -8,6 +8,7 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import io.github.manuelrtsch.sidetrack.ui.AlbumRowContext
 import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
 import io.github.manuelrtsch.sidetrack.ui.albumRowSubtext
+import io.github.manuelrtsch.sidetrack.ui.artistRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.playlistRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 import io.github.manuelrtsch.sidetrack.ui.showRowSubtext
@@ -31,6 +32,13 @@ class RowSubtextTest {
         artRes = 0,
         tracks = emptyList(),
         trackCount = 10
+    )
+
+    private val artist = Artist(
+        id = "aurora",
+        name = "Aurora Vale",
+        artRes = 0,
+        albumIds = List(3) { "album-$it" }
     )
 
     private val playlist = Playlist(
@@ -69,6 +77,20 @@ class RowSubtextTest {
     @Test
     fun `an artist page drops the artist it already names`() {
         assertRendered("2024 · 10 tracks") { albumRowSubtext(album, AlbumRowContext.ArtistPage).text }
+    }
+
+    @Test
+    fun `an artist names how many albums it has`() {
+        assertRendered("3 albums") { artistRowSubtext(artist).text }
+    }
+
+    @Test
+    fun `one album is singular`() {
+        assertRendered("1 album") {
+            artistRowSubtext(
+                Artist(id = "solo", name = "Solo", artRes = 0, albumIds = listOf("album"))
+            ).text
+        }
     }
 
     @Test

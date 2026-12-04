@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.R
@@ -66,6 +67,9 @@ internal fun albumRowSubtext(album: Album, context: AlbumRowContext = AlbumRowCo
         AlbumRowContext.ArtistPage -> rowSubtext(year, count)
     }
 }
+
+@Composable
+internal fun artistRowSubtext(artist: Artist): RowSubtextText = rowSubtext(itemCount(artist.albumCount, R.plurals.info_albums))
 
 @Composable
 internal fun playlistRowSubtext(playlist: Playlist): RowSubtextText = rowSubtext(
