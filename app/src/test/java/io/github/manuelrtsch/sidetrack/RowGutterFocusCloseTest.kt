@@ -15,9 +15,9 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 
 /**
- * A key move must not leave the row that lost the focus sliding sideways while the list glides to
- * the next one. The state records which open gutter was closed by the focus so [GutterRow] can
- * snap it shut; a swipe reveal is untouched.
+ * A key move gives the row that lost the focus time to close its gutter before the list glides to
+ * the next one. The state records which open gutter the focus closed, and when; a swipe reveal is
+ * untouched.
  */
 @RunWith(AndroidJUnit4::class)
 class RowGutterFocusCloseTest {
@@ -43,30 +43,23 @@ class RowGutterFocusCloseTest {
     private fun state(): RowGutterState = requireNotNull(state)
 
     @Test
-    fun `moving the focus on marks the open gutter to snap shut`() {
+    fun `moving the focus on marks the open gutter to close first`() {
         show()
         compose.runOnIdle { state().rowFocused("a") }
         settle()
         assertEquals("a", state().openKey)
 
         compose.runOnIdle { state().rowFocused("b") }
-        // Two short ticks apply the focus write and restart the effect, still short of the
-        // 250 ms open delay.
-        repeat(2) {
-            compose.mainClock.advanceTimeBy(90)
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(90))
-            compose.waitForIdle()
-        }
         assertEquals("the row that lost the focus", "a", state().focusClosingKey)
         assertNull("the old gutter is no longer open", state().openKey)
 
         settle()
         assertEquals("the new row opens after its settle", "b", state().openKey)
-        assertNull("the snap marker is spent once the new gutter opens", state().focusClosingKey)
+        assertNull("the close marker is spent once the new gutter opens", state().focusClosingKey)
     }
 
     @Test
-    fun `a swipe reveal does not snap the row it replaces`() {
+    fun `a swipe reveal does not close the row it replaces`() {
         show()
         compose.runOnIdle {
             state().rowFocused("a")

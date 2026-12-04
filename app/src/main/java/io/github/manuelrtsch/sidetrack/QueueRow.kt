@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
@@ -130,19 +129,13 @@ internal fun QueueUpcomingRow(
         else -> 0.dp
     }
     // The gutter opens and closes rather than snapping: the row narrows as the
-    // control slides in, and widens again as it leaves. The one exception is a
-    // gutter the focus just left: that row snaps shut, because the key step is
-    // already gliding the list and a sideways slide on top of it reads as motion
-    // in the wrong direction. A swipe-revealed gutter keeps its slide.
-    val snapClose = targetGutter == 0.dp && host.gutters.focusClosingKey == key
-    val gutter by animateDpAsState(
-        targetGutter,
-        if (snapClose) snap() else tween(GUTTER_ANIM_MS),
-        label = "gutter"
-    )
+    // control slides in, and widens again as it leaves. The band waits for that
+    // close before it starts gliding, so the sideways motion belongs to the row
+    // alone and the two never read as one diagonal move.
+    val gutter by animateDpAsState(targetGutter, tween(GUTTER_ANIM_MS), label = "gutter")
     val gutterAlpha by animateFloatAsState(
         if (targetGutter > 0.dp) 1f else 0f,
-        if (snapClose) snap() else tween(GUTTER_ANIM_MS),
+        tween(GUTTER_ANIM_MS),
         label = "gutterAlpha"
     )
     // The control stays composed while it fades out, so it has something to animate.

@@ -114,7 +114,7 @@ fun QueueScreen(
     // Keyed, not indexed: a shuffle or a move changes every index while the row under the focus ring
     // stays the same. The list's gutter state owns it, so the settle, the swipe and the square's own
     // focus behave exactly as they do on every other row list.
-    val gutters = rememberRowGutterState()
+    val gutters = rememberRowGutterState(listState)
     // Remove, clear and reorder leave nothing focused. The list must not pick a neighbour on its
     // own: a keypad user should have to choose the next row explicitly.
     var clearFocusPending by remember { mutableStateOf(false) }
@@ -416,10 +416,11 @@ fun QueueScreen(
         QueueReorderAutoScroll(reorder, moveUpcoming)
         // Keep the focused or moved row in view, parked one place down rather than at the very top
         // so the track it is about to pass stays visible above it (at the head of the queue that
-        // neighbour is the now-playing row). A single Up/Down is left to Sidekit's animation, like
-        // every other list; the band only steps in when a held key repeats faster than that
-        // animation finishes, where the focus would otherwise outrun the scroll and lose the row.
-        val band = rememberQueueRowBand(padding, listState, firstQueueItem)
+        // neighbour is the now-playing row). The band owns the scroll so one step reads as a
+        // sequence: the row that lost focus settles its gutter, then the list glides, then the
+        // next row's square arrives. A held key parks in the same frame instead, so the focus
+        // never outruns the list.
+        val band = rememberQueueRowBand(padding, listState, gutters, firstQueueItem)
         val keepRowInBand: (Int, Any) -> Unit = { index, key -> band.keep(index, key) }
         val keepInView = if (reorderMode) reorder.to else -1
         SideEffect { band.trackLift(keepInView) }
@@ -498,7 +499,7 @@ fun QueueScreen(
             onDrop = moveUpcoming,
             onDropEnd = { if (!reorderMode) onCommitReorder() }
         )
-        SidekitList(padding, modifier = reorderGestures, state = listState) {
+        SidekitList(padding, modifier = reorderGestures, state = listState, focusScroll = false) {
             if (current != null) {
                 item(key = "current") {
                     MediaRow(
@@ -506,7 +507,12 @@ fun QueueScreen(
                         Modifier
                             .listFade(listState, 0)
                             .focusRequester(currentFocus)
-                            .onFocusChanged { if (it.isFocused) gutters.focusedKey = null },
+                            .onFocusChanged {
+                                if (it.isFocused) {
+                                    gutters.focusedKey = null
+                                    band.keepHead()
+                                }
+                            },
                         subtext = rowSubtext(resources.getString(R.string.option_now_playing)),
                         audio = playback.audioFor(current),
                         onClick = onNowPlaying

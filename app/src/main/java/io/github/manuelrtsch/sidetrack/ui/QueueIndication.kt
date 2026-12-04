@@ -17,9 +17,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
- * The SideKit focus ring, but an unfocused row drops its ring immediately instead of fading it
- * out. In the queue the focus border moves on every key press; a fading old ring overlaps the new
- * row and reads as a blink.
+ * The SideKit focus ring for the queue, with both ends of the move animated. The old ring fades
+ * out while the row is already leaving and the new one fades in, so the hand-off travels with the
+ * list instead of blinking off one row and appearing on the next.
  */
 object QueueIndication : IndicationNodeFactory {
     override fun create(interactionSource: InteractionSource): DelegatableNode = Node(interactionSource)
@@ -49,10 +49,9 @@ object QueueIndication : IndicationNodeFactory {
                         }
 
                         is FocusInteraction.Unfocus -> {
-                            // Snap, don't fade: the old row must be clean before the new one lights up.
+                            // Fade with the row as it leaves; the ring should travel, not blink.
                             focusJob?.cancel()
-                            focusJob = null
-                            focus.snapTo(0f)
+                            focusJob = launch { focus.animateTo(0f, tween(FOCUS_ANIM_MS)) { invalidateDraw() } }
                         }
                     }
                     invalidateDraw()

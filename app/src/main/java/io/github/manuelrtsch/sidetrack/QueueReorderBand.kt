@@ -2,56 +2,66 @@ package io.github.manuelrtsch.sidetrack
 
 import android.os.SystemClock
 import android.view.KeyEvent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.platform.LocalDensity
-import io.github.manuelrtsch.sidetrack.rememberMediaRowPitch
+import io.github.manuelrtsch.sidetrack.ui.GUTTER_ANIM_MS
 import io.github.manuelrtsch.sidetrack.ui.QueueReorderState
+import io.github.manuelrtsch.sidetrack.ui.ROW_FOCUS_DELAY_MS
+import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * How long another focus move counts as part of the same scrub. A key held down repeats faster
- * than [SidekitList]'s focus animation finishes; a deliberate second press comes after it.
+ * than a single glide; a deliberate second press comes after it.
  */
-internal const val HOLD_WINDOW_MS = 250L
+internal const val HOLD_WINDOW_MS = 120L
+
+/** How long the list takes to park the next row during a single step. */
+internal const val FOCUS_GLIDE_MS = 180
 
 /**
- * True when the focused row has to be parked in the same measure pass instead of being animated
+ * True when the focused row has to be parked in the same measure pass instead of being glided
  * into its slot.
  *
- * The queue lets Sidekit animate a single Up/Down exactly like every other list. Two cases cannot
- * wait for that animation: a row the viewport has not built (there is nothing to animate, and an
- * unbuilt row cannot take focus), and a key that is still repeating (the focus would outrun the
- * scroll and the row would leave composition). [inBand] is the row already parked one slot down,
- * where there is nothing left to move either way.
+ * A row the viewport has not built cannot take focus, and a repeating key would outrun the glide
+ * and lose the focused row. Both park immediately; a deliberate single step glides.
  */
-internal fun parkImmediately(
-    inBand: Boolean,
-    composed: Boolean,
-    sinceLastFocusMs: Long
-): Boolean = !inBand && (!composed || sinceLastFocusMs <= HOLD_WINDOW_MS)
+internal fun parkImmediately(composed: Boolean, sinceLastFocusMs: Long): Boolean = !composed || sinceLastFocusMs <= HOLD_WINDOW_MS
 
 /**
  * Keeps the focused or lifted queue row inside a band below the scaffold's top padding.
  *
- * Sidekit's list animates a focused row one slot down, so a single Up/Down glides on every screen,
- * the queue included. The band is the safety net under that animation: while a key repeats it
- * parks the row in the same measure pass, because the focus would otherwise outrun the scroll and
- * the lazy list would dispose the row.
+ * One step reads as a sequence rather than one jerky move: the row that lost focus closes its
+ * gutter, then the list glides until the new row sits one slot below the title, then that row's
+ * square slides in. The glide retargets from wherever it is if another step arrives, so a running
+ * scrub stays continuous. A held key bypasses the sequence and parks in the same frame, because
+ * there the focus would otherwise outrun the list and lose the row.
  */
 internal class QueueRowBand(
     private val listState: LazyListState,
     private val pitchPx: Float,
     private val bandTop: Float,
     private val firstQueueItem: Int,
+    private val scope: CoroutineScope,
+    private val gutters: RowGutterState,
     private val nowMs: () -> Long = SystemClock::uptimeMillis
 ) {
     private var lastKept = -1
     private var lastFocusAtMs: Long? = null
+    private var glide: Job? = null
 
     fun keep(index: Int, key: Any) {
         val info = listState.layoutInfo
@@ -59,14 +69,48 @@ internal class QueueRowBand(
         val now = nowMs()
         val sinceLastFocus = lastFocusAtMs?.let { now - it } ?: Long.MAX_VALUE
         lastFocusAtMs = now
-        val target = bandTop + pitchPx
-        val inBand = item != null && abs(item.offset - info.viewportStartOffset - target) <= 1f
-        if (!parkImmediately(inBand, composed = item != null, sinceLastFocusMs = sinceLastFocus)) return
-        listState.requestScrollToItem(firstQueueItem + index, -pitchPx.roundToInt())
+        val target = info.viewportStartOffset + bandTop + pitchPx
+        if (item != null && abs(item.offset - target) <= 1f) {
+            glide?.cancel()
+            return
+        }
+        if (parkImmediately(composed = item != null, sinceLastFocusMs = sinceLastFocus)) {
+            glide?.cancel()
+            listState.requestScrollToItem(firstQueueItem + index, -pitchPx.roundToInt())
+            return
+        }
+        glideTo(key, sinceLastFocus)
+    }
+
+    private fun glideTo(key: Any, sinceLastFocus: Long) {
+        glide?.cancel()
+        glide = scope.launch {
+            // After a pause the old gutter finishes closing before the list moves. A scrub keeps
+            // retargeting from the current offset, so it never stops between two rows.
+            val settleStep = sinceLastFocus > ROW_FOCUS_DELAY_MS
+            val closing = gutters.focusClosingKey != null
+            if (settleStep && closing && !listState.isScrollInProgress) {
+                delay(GUTTER_ANIM_MS.toLong())
+            }
+            val info = listState.layoutInfo
+            val item = info.visibleItemsInfo.firstOrNull { it.key == key } ?: return@launch
+            val delta = item.offset - (info.viewportStartOffset + bandTop + pitchPx)
+            if (abs(delta) <= 1f) return@launch
+            listState.animateScrollBy(delta, tween(FOCUS_GLIDE_MS, easing = FastOutSlowInEasing))
+        }
+    }
+
+    /** Parks the list at its head when the now-playing row takes the focus. */
+    fun keepHead() {
+        glide?.cancel()
+        if (listState.firstVisibleItemIndex != 0 || listState.firstVisibleItemScrollOffset != 0) {
+            listState.requestScrollToItem(0)
+        }
     }
 
     /** Parks the row above the lifted one, so the row it is passing stays composed and focusable. */
     fun trackLift(index: Int) {
+        glide?.cancel()
         if (index < 0) {
             lastKept = -1
         } else if (index != lastKept) {
@@ -81,12 +125,16 @@ internal class QueueRowBand(
 internal fun rememberQueueRowBand(
     padding: PaddingValues,
     listState: LazyListState,
+    gutters: RowGutterState,
     firstQueueItem: Int
 ): QueueRowBand {
     val density = LocalDensity.current
     val pitch = with(density) { rememberMediaRowPitch().toPx() }
     val top = with(density) { padding.calculateTopPadding().toPx() }
-    return remember(listState, pitch, top, firstQueueItem) { QueueRowBand(listState, pitch, top, firstQueueItem) }
+    val scope = rememberCoroutineScope()
+    return remember(listState, pitch, top, firstQueueItem, gutters, scope) {
+        QueueRowBand(listState, pitch, top, firstQueueItem, scope, gutters)
+    }
 }
 
 /**

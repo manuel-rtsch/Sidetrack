@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -18,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,7 +34,9 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import io.github.manuelrtsch.sidetrack.rememberMediaRowMetrics
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** How far a left swipe must travel before it reveals the gutter. */
 private val SWIPE_REVEAL_THRESHOLD = 36.dp
@@ -48,7 +52,7 @@ private val SWIPE_REVEAL_THRESHOLD = 36.dp
  *   square stays until dismissed. The queue uses the same swipe, so no second gesture is needed.
  */
 @Stable
-open class RowGutterState {
+open class RowGutterState(private val listState: LazyListState? = null) {
     /** The row holding focus, or null. */
     var focusedKey: Any? by mutableStateOf(null)
         internal set
@@ -82,6 +86,13 @@ open class RowGutterState {
     fun rowFocused(key: Any) {
         // The keypad takes over: a swipe elsewhere yields as soon as the focus lands on another row.
         if (touchedKey != null && touchedKey != key) touchedKey = null
+        // Mark the open gutter now, while the row that owns it is still known. The list can then
+        // wait for that close before it starts to glide, instead of snapping the row shut.
+        val open = openKey
+        if (focusedKey != key && open != null && open != key) {
+            focusClosingKey = open
+            openKey = null
+        }
         focusedKey = key
     }
 
@@ -107,12 +118,25 @@ open class RowGutterState {
     fun touchDismissed(key: Any? = null) {
         if (key == null || touchedKey == key) touchedKey = null
     }
+
+    /** Suspends while the list is gliding, so the next square appears once the motion is over. */
+    internal suspend fun awaitScrollIdle() {
+        val state = listState ?: return
+        withTimeoutOrNull(600) {
+            snapshotFlow { state.isScrollInProgress }.first { !it }
+        }
+    }
 }
 
-/** Remembers a list's gutter state and settles the focus into it. */
+/**
+ * Remembers a list's gutter state and settles the focus into it.
+ *
+ * Pass the list's [LazyListState] where the list animates its own focus scroll: the square then
+ * waits for that glide to finish instead of sliding in halfway through it.
+ */
 @Composable
-fun rememberRowGutterState(): RowGutterState {
-    val state = remember { RowGutterState() }
+fun rememberRowGutterState(listState: LazyListState? = null): RowGutterState {
+    val state = remember(listState) { RowGutterState(listState) }
     state.Settle()
     return state
 }
@@ -230,20 +254,26 @@ internal fun RowGutterState.Settle() {
             // square goes true. Give the square one frame before treating the row as left for good.
             withFrameNanos { }
             if (focusedKey == null) {
-                focusClosingKey = openKey
-                openKey = null
+                val open = openKey
+                if (open != null) {
+                    focusClosingKey = open
+                    openKey = null
+                }
             }
             return@LaunchedEffect
         }
-        // Close the previous row's gutter as soon as the focus border moves. The row that lost the
-        // focus snaps shut; the new one still waits for the settle before it slides open, so a
-        // scrub never shows two gutters or a row sliding while the list is still gliding.
-        if (openKey != target) {
-            focusClosingKey = openKey
-            openKey = null
+        // After a pause the row that lost focus closes its gutter first, and the next square
+        // arrives only when the list has finished moving. A scrub restarts this effect on every
+        // step, so it never opens a square halfway through a held-key run.
+        val closing = focusClosingKey
+        if (closing != null) {
+            delay(GUTTER_ANIM_MS.toLong())
+            if (focusClosingKey == closing) focusClosingKey = null
+            delay((ROW_FOCUS_DELAY_MS - GUTTER_ANIM_MS).coerceAtLeast(0).toLong())
+        } else {
+            delay(ROW_FOCUS_DELAY_MS)
         }
-        delay(ROW_FOCUS_DELAY_MS)
-        focusClosingKey = null
+        awaitScrollIdle()
         openKey = target
     }
 }
