@@ -1,5 +1,4 @@
 package io.github.manuelrtsch.sidetrack
-
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
+import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 
 /**
  * The artist's whole catalogue, in the same row batches every other list uses.
@@ -70,7 +70,8 @@ fun ArtistSongsScreen(
         LaunchedEffect(artist.id) { songsFocus.reset() }
         LoadMoreFocus(songsFocus, listState, songs.size, loadingMore, firstItemListIndex = songsBase)
         val songKeys = remember(songs) { mediaRowKeys(songs) }
-        SidekitList(padding, state = listState) {
+        val focusSpec = ListFocusGlide(padding, listState, rows.focus)
+        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             var rowIndex = 0
             item(key = "tiles") {
                 ArtistTiles(artist, playback, onPlay, onPlayPause, onArtwork, listState, rowIndex)

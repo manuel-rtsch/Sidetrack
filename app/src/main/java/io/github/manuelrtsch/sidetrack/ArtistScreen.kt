@@ -15,6 +15,7 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.ui.AlbumRowContext
+import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.albumRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 
@@ -88,7 +89,8 @@ fun ArtistScreen(
         // says nothing. The album is the useful second line; fall back on the artist for a track
         // whose album has not been loaded yet.
         val albumTitles = remember(albums) { albums.associate { it.id to it.title } }
-        SidekitList(padding, state = listState) {
+        val focusSpec = ListFocusGlide(padding, listState, rows.focus)
+        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             var rowIndex = 0
             item(key = "tiles") {
                 ArtistTiles(artist, playback, onPlay, onPlayPause, onArtwork, listState, rowIndex) {

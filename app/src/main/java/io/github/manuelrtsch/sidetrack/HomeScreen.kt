@@ -30,6 +30,7 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.motion.BodyEntrance
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
+import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import kotlinx.coroutines.flow.StateFlow
 
@@ -138,7 +139,8 @@ fun SidetrackHomeScreen(
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)
         val rowKeys = remember(recent) { mediaRowKeys(recent) }
-        SidekitList(padding, state = listState) {
+        val focusSpec = ListFocusGlide(padding, listState, recentGutters)
+        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             item(key = "tiles") {
                 SidekitItemRow(Modifier.listFade(listState, 0)) {
                     NowPlayingTile(playback.current, playback.transport, sleepTimer, onNowPlaying, Modifier.weight(1f))

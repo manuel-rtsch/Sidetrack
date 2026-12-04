@@ -28,6 +28,7 @@ import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
+import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
@@ -236,10 +237,11 @@ fun EditPlaylistScreen(
         options = options
     ) { padding ->
         val listState = rememberLazyListState()
+        val focusSpec = ListFocusGlide(padding, listState, gutter)
         val moreFocus = rememberLoadMoreFocus()
         // The form is row 0, the section label row 1, and the playlist's first track row 2.
         LoadMoreFocus(moreFocus, listState, collection.items.size, loadingMore, firstItemListIndex = 2)
-        SidekitList(padding, state = listState) {
+        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             item(key = "name") {
                 if (!canEditName) {
                     SidekitText(

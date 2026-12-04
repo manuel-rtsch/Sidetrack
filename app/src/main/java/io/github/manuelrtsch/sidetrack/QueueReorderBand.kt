@@ -12,7 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.platform.LocalDensity
+import io.github.manuelrtsch.sidetrack.ui.FOCUS_GLIDE_MS
 import io.github.manuelrtsch.sidetrack.ui.GUTTER_ANIM_MS
+import io.github.manuelrtsch.sidetrack.ui.HOLD_WINDOW_MS
 import io.github.manuelrtsch.sidetrack.ui.QueueReorderState
 import io.github.manuelrtsch.sidetrack.ui.ROW_FOCUS_DELAY_MS
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
@@ -22,15 +24,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-
-/**
- * How long another focus move counts as part of the same scrub. A key held down repeats faster
- * than a single glide; a deliberate second press comes after it.
- */
-internal const val HOLD_WINDOW_MS = 120L
-
-/** How long the list takes to park the next row during a single step. */
-internal const val FOCUS_GLIDE_MS = 180
 
 /**
  * True when the focused row has to be parked in the same measure pass instead of being glided

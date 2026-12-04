@@ -11,6 +11,7 @@ import androidx.compose.ui.focus.FocusRequester
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 
 // The body both category screens draw: the square category row as the first list item, one media
@@ -77,7 +78,10 @@ internal fun CategoryMediaList(
 ) {
     LoadMoreFocus(moreFocus, listState, items.size, page.morePending, firstItemListIndex = FIRST_CONTENT_ROW_INDEX)
     val rowKeys = remember(items) { mediaRowKeys(items) }
-    SidekitList(padding, state = listState) {
+    // The category row and the media rows draw from two different gutter states, so both drive
+    // the same list motion.
+    val focusSpec = ListFocusGlide(padding, listState, rows.focus, gutters)
+    SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
         // The category row is the first list item, not a header above the list: it scrolls away
         // with the content and shares the list fade with the rows below it.
         item(key = "filters") {

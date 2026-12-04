@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
+import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 
 /**
@@ -47,12 +48,13 @@ fun HistoryScreen(
         rowActions.DismissOnScroll(listState)
         // The gutter follows the focused row, or a long press when the list is driven by touch.
         val gutters = rememberRowGutterState()
+        val focusSpec = ListFocusGlide(padding, listState, gutters)
         val shown = remember { mutableIntStateOf(CATALOG_PAGE_SIZE) }
         val visible = playback.recent.take(shown.intValue)
         val moreFocus = rememberLoadMoreFocus()
         LoadMoreFocus(moreFocus, listState, visible.size, loading = false, firstItemListIndex = 0)
         val rowKeys = remember(visible) { mediaRowKeys(visible) }
-        SidekitList(padding, state = listState) {
+        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             // History is local-only and has no empty state: with no entries the list is simply
             // blank. A track can be played again, so the keys carry their occurrence rank.
             itemsIndexed(

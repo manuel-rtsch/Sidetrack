@@ -47,6 +47,7 @@ import io.github.manuelrtsch.sidetrack.data.EPISODE_MIN_RESUME_MS
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
 import io.github.manuelrtsch.sidetrack.ui.InfoLine
+import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
@@ -127,6 +128,7 @@ fun ShowScreen(
         val resources = LocalContext.current.resources
         val moreFocus = rememberLoadMoreFocus()
         val gutters = rememberRowGutterState()
+        val focusSpec = ListFocusGlide(padding, listState, gutters)
         LaunchedEffect(collection.id) {
             moreFocus.reset()
             runCatching { playFocus.requestFocus() }
@@ -147,7 +149,7 @@ fun ShowScreen(
             loadingMore,
             firstItemListIndex = itemsBase
         )
-        SidekitList(padding, state = listState) {
+        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             var rowIndex = 0
             item(key = "tiles") {
                 SidekitItemRow(Modifier.listFade(listState, rowIndex)) {

@@ -20,6 +20,7 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.ui.InfoLine
+import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.collectionInfo
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 
@@ -109,6 +110,7 @@ fun CollectionScreen(
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
+        val focusSpec = ListFocusGlide(padding, listState, rows.focus)
         val playFocus = remember { FocusRequester() }
         val moreFocus = rememberLoadMoreFocus()
         LaunchedEffect(collection.type, collection.id) {
@@ -123,7 +125,7 @@ fun CollectionScreen(
             firstItemListIndex = 2
         )
         val rowKeys = entryKeys
-        SidekitList(padding, state = listState) {
+        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             var rowIndex = 0
             item(key = "tiles") {
                 SidekitItemRow(Modifier.listFade(listState, rowIndex)) {

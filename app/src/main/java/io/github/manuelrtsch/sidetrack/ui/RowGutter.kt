@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack.ui
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -52,7 +51,7 @@ private val SWIPE_REVEAL_THRESHOLD = 36.dp
  *   square stays until dismissed. The queue uses the same swipe, so no second gesture is needed.
  */
 @Stable
-open class RowGutterState(private val listState: LazyListState? = null) {
+open class RowGutterState(private var listState: LazyListState? = null) {
     /** The row holding focus, or null. */
     var focusedKey: Any? by mutableStateOf(null)
         internal set
@@ -66,10 +65,9 @@ open class RowGutterState(private val listState: LazyListState? = null) {
         internal set
 
     /**
-     * The row whose gutter closed because the focus moved on. It snaps shut instead of sliding:
-     * during a key step the only animated motion is the list gliding to the next row, and a row
-     * sliding sideways at the same time reads as movement in the wrong direction. A swipe reveal
-     * still closes with its slide, since a finger is not moving the list underneath it.
+     * The row whose gutter closed because the focus moved on. The list waits for that close before
+     * it starts gliding, so the sideways motion belongs to the row alone and the two never read as
+     * one diagonal move.
      */
     var focusClosingKey: Any? by mutableStateOf(null)
         internal set
@@ -119,6 +117,15 @@ open class RowGutterState(private val listState: LazyListState? = null) {
         if (key == null || touchedKey == key) touchedKey = null
     }
 
+    /**
+     * Attaches the list this state's rows live in. [rememberRowGutterState] takes it directly when
+     * the state is made beside the list; a screen that remembers its row state before the scaffold
+     * attaches it from [ListFocusGlide] instead, and the settle can still wait for the glide.
+     */
+    fun attachListState(state: LazyListState) {
+        listState = state
+    }
+
     /** Suspends while the list is gliding, so the next square appears once the motion is over. */
     internal suspend fun awaitScrollIdle() {
         val state = listState ?: return
@@ -160,17 +167,12 @@ fun GutterRow(
     val squareSize = rememberMediaRowMetrics().height
     val open = state.isOpen(key)
     val targetGutter = if (open) squareSize else 0.dp
-    // The focus left this row for another: snap the width and the square away, so the only
-    // motion on a key step is the list's own glide. Touch reveals keep their slide.
-    val snapClose = targetGutter == 0.dp && state.focusClosingKey == key
-    val gutter by animateDpAsState(
-        targetGutter,
-        if (snapClose) snap() else tween(GUTTER_ANIM_MS),
-        label = "rowGutter"
-    )
+    // Closing for a key step and for a touch are the same slide: the list waits for a key close,
+    // so the width and the square should take the same time the wait reserves.
+    val gutter by animateDpAsState(targetGutter, tween(GUTTER_ANIM_MS), label = "rowGutter")
     val gutterAlpha by animateFloatAsState(
         if (targetGutter > 0.dp) 1f else 0f,
-        if (snapClose) snap() else tween(GUTTER_ANIM_MS),
+        tween(GUTTER_ANIM_MS),
         label = "rowGutterAlpha"
     )
     val density = LocalDensity.current
