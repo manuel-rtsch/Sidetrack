@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -16,6 +18,12 @@ import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
+
+/**
+ * Attach an optional focus target. A screen that wants the keypad to land on a particular tile
+ * passes its requester here; every other caller leaves the modifier untouched.
+ */
+internal fun Modifier.focusRequesterOrNothing(requester: FocusRequester?): Modifier = if (requester == null) this else focusRequester(requester)
 
 @Composable
 fun RowScope.IconTile(

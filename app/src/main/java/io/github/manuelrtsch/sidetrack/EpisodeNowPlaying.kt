@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -48,6 +49,7 @@ internal fun EpisodeNowPlayingBody(
     episode: Episode,
     playbackPositionMs: StateFlow<Long>,
     modifier: Modifier = Modifier,
+    playPauseFocus: FocusRequester? = null,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -83,7 +85,8 @@ internal fun EpisodeNowPlayingBody(
             onPrevious = onPrevious,
             onNext = onNext,
             onSkipBack = onSkipBack,
-            onSkipForward = onSkipForward
+            onSkipForward = onSkipForward,
+            playPauseFocus = playPauseFocus
         )
     }
 }
@@ -177,7 +180,8 @@ private fun EpisodeTransportRow(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onSkipBack: () -> Unit,
-    onSkipForward: () -> Unit
+    onSkipForward: () -> Unit,
+    playPauseFocus: FocusRequester? = null
 ) {
     val resources = LocalContext.current.resources
     val skipSeconds = PODCAST_SKIP_MS / 1_000L
@@ -185,12 +189,13 @@ private fun EpisodeTransportRow(
         SkipTile("−$skipSeconds", resources.getString(R.string.episode_skip_back, skipSeconds), onSkipBack)
         IconTile(SidekitIcon.SkipPrevious, resources.getString(R.string.episode_previous), onPrevious, weight = 0.85f)
         if (transport == Transport.Starting) {
-            StartingTile(onPlayPause, Modifier.weight(1.2f))
+            StartingTile(onPlayPause, Modifier.weight(1.2f).focusRequesterOrNothing(playPauseFocus))
         } else {
             IconTile(
                 if (transport.isPlaying) SidekitIcon.Pause else SidekitIcon.PlayArrow,
                 resources.getString(if (transport.isPlaying) R.string.action_pause else R.string.action_play),
                 onPlayPause,
+                modifier = Modifier.focusRequesterOrNothing(playPauseFocus),
                 tone = TileTone.Play,
                 weight = 1.2f
             )

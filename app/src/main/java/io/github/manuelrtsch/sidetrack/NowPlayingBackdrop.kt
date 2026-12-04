@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -333,6 +334,7 @@ internal fun BackdroppedNowPlayingBody(
     current: Track,
     playbackPositionMs: StateFlow<Long>,
     padding: PaddingValues,
+    playPauseFocus: FocusRequester? = null,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -401,7 +403,8 @@ internal fun BackdroppedNowPlayingBody(
             onPrevious = onPrevious,
             onNext = onNext,
             onShuffle = onShuffle,
-            onRepeat = onRepeat
+            onRepeat = onRepeat,
+            playPauseFocus = playPauseFocus
         )
     }
 }

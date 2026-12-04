@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -149,6 +151,13 @@ fun NowPlayingScreen(
             }
         )
     }
+    // Where the keypad lands on entry: the screen exists for this one control, and Back and the
+    // action bar are one Down or Up away from it. Every body (song, backdropped song, episode)
+    // attaches the same requester to its play/pause slot, so the landing place does not depend on
+    // which layout the current item happens to use. requestFocus can fail in the frame between
+    // composition and layout, hence the runCatching, as elsewhere.
+    val playPauseFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { playPauseFocus.requestFocus() } }
     // Where the title and artist actually sit, in root coordinates. The body measures it because
     // its spacers are weights: the backdrop cannot predict the block from the panel's height.
     var textBlock by remember { mutableStateOf<Rect?>(null) }
@@ -182,6 +191,7 @@ fun NowPlayingScreen(
                             item,
                             playbackPositionMs,
                             padding,
+                            playPauseFocus = playPauseFocus,
                             onPlayPause = onPlayPause,
                             onPrevious = onPrevious,
                             onNext = onNext,
@@ -198,6 +208,7 @@ fun NowPlayingScreen(
                             item,
                             playbackPositionMs,
                             Modifier.fillMaxSize().padding(padding),
+                            playPauseFocus = playPauseFocus,
                             onPlayPause = onPlayPause,
                             onPrevious = onPrevious,
                             onNext = onNext,
@@ -214,6 +225,7 @@ fun NowPlayingScreen(
                         item,
                         playbackPositionMs,
                         Modifier.fillMaxSize().padding(padding),
+                        playPauseFocus = playPauseFocus,
                         onPlayPause = onPlayPause,
                         onPrevious = onPrevious,
                         onNext = onNext,
@@ -240,6 +252,7 @@ private fun SongNowPlayingBody(
     track: Track,
     playbackPositionMs: StateFlow<Long>,
     modifier: Modifier = Modifier,
+    playPauseFocus: FocusRequester? = null,
     onPlayPause: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -309,7 +322,8 @@ private fun SongNowPlayingBody(
             onPrevious = onPrevious,
             onNext = onNext,
             onShuffle = onShuffle,
-            onRepeat = onRepeat
+            onRepeat = onRepeat,
+            playPauseFocus = playPauseFocus
         )
     }
 }
@@ -322,7 +336,8 @@ internal fun SongTransportRow(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onShuffle: () -> Unit,
-    onRepeat: () -> Unit
+    onRepeat: () -> Unit,
+    playPauseFocus: FocusRequester? = null
 ) {
     val resources = LocalContext.current.resources
     SidekitItemRow {
@@ -335,12 +350,13 @@ internal fun SongTransportRow(
         )
         IconTile(SidekitIcon.SkipPrevious, resources.getString(R.string.action_previous), onPrevious, weight = 0.85f)
         if (playback.transport == Transport.Starting) {
-            StartingTile(onPlayPause, Modifier.weight(1.2f))
+            StartingTile(onPlayPause, Modifier.weight(1.2f).focusRequesterOrNothing(playPauseFocus))
         } else {
             IconTile(
                 if (playback.isPlaying) SidekitIcon.Pause else SidekitIcon.PlayArrow,
                 resources.getString(if (playback.isPlaying) R.string.action_pause else R.string.action_play),
                 onPlayPause,
+                modifier = Modifier.focusRequesterOrNothing(playPauseFocus),
                 tone = TileTone.Play,
                 weight = 1.2f
             )
