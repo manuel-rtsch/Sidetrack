@@ -46,7 +46,7 @@ class PortfolioScreenshotTest {
         Home("sidetrack_home"),
         Library("sidetrack_library"),
         NowPlaying("sidetrack_now_playing_backdrop"),
-        Artist("sidetrack_artist"),
+        Artist("sidetrack_artist")
     }
 
     private fun shootAll() {
@@ -58,7 +58,7 @@ class PortfolioScreenshotTest {
                 CompositionLocalProvider(LocalInspectionMode provides true) {
                     SidekitTheme(
                         colors = colour.palette(),
-                        spacing = SidekitSpacing.Compact,
+                        spacing = SidekitSpacing.Compact
                     ) {
                         SidekitCanvas {
                             when (screen) {
@@ -135,6 +135,5 @@ class PortfolioScreenshotTest {
         check(!view.isInTouchMode) { "The window is still in touch mode" }
     }
 
-    private fun field(owner: Class<*>, name: String) =
-        owner.getDeclaredField(name).apply { isAccessible = true }
+    private fun field(owner: Class<*>, name: String) = owner.getDeclaredField(name).apply { isAccessible = true }
 }
