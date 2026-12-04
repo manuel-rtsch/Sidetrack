@@ -98,6 +98,13 @@ in place while the value changes; the row bar asks "what happens if I press this
 **Order.** Destinations first, the list-wide control last, Now playing at the end. Destructive
 entries sort last in both menus.
 
+**Two buttons on a page that failed.** A screen showing a load failure keeps Back and swaps its own
+action for `Try again`; it does not keep both. Three buttons would put a second dead end beside the
+one being read — Search on a Library whose category did not load leads to an empty search — and the
+keypad would have one more place to land that cannot help. The action returns with the page, so a
+retry that works leaves the bar as it was. In-flight and empty are not failures: they keep their
+normal bar, since both still have somewhere to go.
+
 **Now playing is the touch stand-in for the Y key.** The keypad opens Now Playing from every screen
 with Y; a touch user has no such key, so a content screen offers the entry, and Options then the
 entry is two taps without giving up the screen underneath. Keep it wherever that is the fastest

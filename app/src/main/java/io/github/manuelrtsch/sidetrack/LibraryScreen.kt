@@ -83,10 +83,14 @@ fun LibraryScreen(
     val baseActions = remember(retryable, onRetry) {
         buildList {
             add(sidetrackBack(resources.getString(R.string.action_home), onBack).first())
-            // Try again is the second button on a failed page; Search keeps its usual place after
-            // it, so the bar reads Back, retry, then the screen's normal action.
-            if (retryable) add(retryAction(onRetry, resources))
-            add(SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch))
+            // A failed page offers two buttons and no more: Back, and the way to try again. The
+            // screen's own action waits until there is something to act on, because a button that
+            // leads to an empty list is a second dead end beside the one being read.
+            if (retryable) {
+                add(retryAction(onRetry, resources))
+            } else {
+                add(SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch))
+            }
         }
     }
     val actions = rowActionBarActions(
