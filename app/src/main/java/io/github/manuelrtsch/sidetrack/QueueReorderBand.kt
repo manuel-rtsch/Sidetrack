@@ -123,7 +123,9 @@ internal class QueueRowBand(
 
     /** Parks the row above the lifted one, so the row it is passing stays composed and focusable. */
     fun trackLift(index: Int) {
-        glide?.cancel()
+        // Do not cancel a focus glide here: the screen calls this from a SideEffect on every
+        // composition, and the gutter opening after a focus move recomposes it. Cancelling on
+        // those frames left the list parked while the focus walked down it.
         if (index < 0) {
             lastKept = -1
         } else if (index != lastKept) {

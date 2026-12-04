@@ -87,6 +87,31 @@ class QueueReorderFocusTest {
     }
 
     @Test
+    fun aDeliberateDownParksTheFocusedRowInTheSecondSlot() {
+        queue()
+        val current = state.playback.current!!.title
+        val first = upcoming[0].title
+        val second = upcoming[1].title
+
+        fun top(title: String) = compose.onNodeWithText(title).fetchSemanticsNode().boundsInRoot.top
+        val listTop = top(current)
+        val pitch = top(second) - top(first)
+
+        compose.onNodeWithText(current).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        assertEquals("the first step puts the row in the slot", listTop + pitch, top(first), 0.5f)
+
+        compose.onNodeWithText(first).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        assertEquals("the row above is flush with the top", listTop, top(first), 0.5f)
+        assertEquals("the second row is the focused one", listTop + pitch, top(second), 0.5f)
+    }
+
+    @Test
     fun enteringTheModeLeavesTheCursorOnTheRowBeingMoved() {
         queue()
         val title = startMovingTheFirstUpcomingRow()
