@@ -547,8 +547,12 @@ class SpotifySession(
     /** Restarts the current item past [RESTART_THRESHOLD_MS], otherwise steps back in the history. */
     fun skipPrevious() = transport.skipPrevious()
 
-    /** Drops the on-disk audio cache. librespot re-fetches anything it still needs. */
-    override suspend fun clearAudioCache() = withContext(Dispatchers.IO) { cache.clearAudioCache() }
+    /**
+     * Drops everything [cacheSizeBytes] counts: librespot's audio and the account's artwork.
+     * Clearing only the audio left the Settings action reporting a cache it had just emptied, and
+     * every Media3-backed runtime already clears both here.
+     */
+    override suspend fun clearAudioCache() = withContext(Dispatchers.IO) { cache.clear() }
 
     /** Artwork and audio bytes currently held on disk. */
     override suspend fun cacheSizeBytes(): Long = withContext(Dispatchers.IO) { cache.sizeBytes() }

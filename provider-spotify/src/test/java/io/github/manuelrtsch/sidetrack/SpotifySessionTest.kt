@@ -1,20 +1,22 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import io.github.manuelrtsch.sidetrack.auth.CredentialPersistenceException
+import io.github.manuelrtsch.sidetrack.auth.EncryptedSpotifyCredentialStore
 import io.github.manuelrtsch.sidetrack.auth.SpotifyAuth
 import io.github.manuelrtsch.sidetrack.auth.SpotifyCredentialStore
 import io.github.manuelrtsch.sidetrack.auth.SpotifyCredentials
 import io.github.manuelrtsch.sidetrack.auth.SpotifyTokenClient
 import io.github.manuelrtsch.sidetrack.data.AuthInput
-import io.github.manuelrtsch.sidetrack.data.FilePositionStore
-import io.github.manuelrtsch.sidetrack.data.ResumePoint
+import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import io.github.manuelrtsch.sidetrack.data.SpotifyFailure
 import io.github.manuelrtsch.sidetrack.data.SpotifyGatewayException
 import io.github.manuelrtsch.sidetrack.data.SpotifySession
+import io.github.manuelrtsch.sidetrack.storage.JsonStore
+import io.github.manuelrtsch.sidetrack.test.ServiceRuntimeContractTest
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -26,12 +28,49 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * The process-wide Spotify identity: who is signed in, what token the catalog gets, and the state
- * that outlives a session. Playback itself is covered by the controller and engine tests; here the
- * native library is absent, which is exactly the degraded path the app ships on non-Spotify builds.
+ * that outlives a session. [ServiceRuntimeContractTest] pins the account-scoped state every runtime
+ * keeps — queue, history, resume point, settings, sign-out — so this file is the token session, the
+ * sign-in refusal, Spotify's own settings profile and the file names existing installs keep.
+ * Playback itself is covered by the controller and engine tests; here the native library is absent,
+ * which is exactly the degraded path the app ships on non-Spotify builds.
  */
 @RunWith(RobolectricTestRunner::class)
-class SpotifySessionTest {
-    private val context: Context = ApplicationProvider.getApplicationContext()
+class SpotifySessionTest : ServiceRuntimeContractTest() {
+    override val storeKey: String = "spotify"
+    override val service: ServiceId = ServiceId.Spotify
+
+    /**
+     * The app without the native bridge: the catalogue cannot write, so the playlist edits are not
+     * offered. That is the capability set this session actually publishes on such a build.
+     */
+    override val capabilities: ServiceCapabilities = ServiceCapabilities.All.copy(
+        supportsPlaylistEdit = false,
+        supportsPlaylistRename = false,
+        supportsPlaylistDelete = false
+    )
+
+    override fun runtime(store: JsonStore): ServiceRuntime = SpotifySession(
+        auth = SpotifyAuth(
+            EncryptedSpotifyCredentialStore(context, "spotify-contract-test", store),
+            FakeTokens(),
+            nowMs = { NOW }
+        ),
+        context = context
+    )
+
+    override fun storedCredential(): JSONObject = JSONObject()
+        .put("access_token", "access")
+        .put("refresh_token", "refresh")
+        .put("expires_at_ms", NOW + 600_000L)
+        .put("scope", "streaming")
+        .put("token_type", "Bearer")
+
+    /**
+     * Spotify's queue, history and resume files predate `StoreNames` and keep their unprefixed
+     * names, so an install that upgrades does not lose what it had queued.
+     */
+    override fun stateFile(name: String): File = File(context.filesDir, "sidetracks-$name.bin")
+
     private lateinit var store: FakeStore
     private lateinit var tokens: FakeTokens
 
@@ -65,17 +104,10 @@ class SpotifySessionTest {
 
     // --- identity and token --------------------------------------------------------------------
 
-    @Test fun `an empty store starts signed out`() {
-        val session = session()
-
-        assertFalse(session.signedIn.value)
-        assertEquals(ServiceId.Spotify, session.service)
-    }
-
-    @Test fun `a stored session starts signed in and a broken store starts signed out`() {
-        assertTrue(session(credentials = credentials()).signedIn.value)
-
+    @Test fun `a store that cannot be read starts signed out`() {
+        // A keystore that lost its key still opens the app; it must offer sign-in, not crash.
         store.failRead = true
+
         assertFalse(session(ctx = null).signedIn.value)
     }
 
@@ -136,58 +168,6 @@ class SpotifySessionTest {
         assertFalse(session.signedIn.value)
     }
 
-    @Test fun `sign-out clears identity queue history resume and cached files`() = runBlocking {
-        File(context.cacheDir, "artwork").apply { mkdirs() }
-        File(File(context.cacheDir, "artwork"), "cover.img").writeBytes(ByteArray(32))
-        File(context.cacheDir, "spotify-audio").apply { mkdirs() }
-        File(File(context.cacheDir, "spotify-audio"), "track.bin").writeBytes(ByteArray(64))
-        val session = session(credentials = credentials())
-        session.queue.play(listOf(track("a"), track("b")), 0)
-        session.history.record(track("a"), 1L)
-        FilePositionStore(File(context.filesDir, "sidetracks-resume.bin"))
-            .write(ResumePoint(track("a").key, 1_000L))
-        assertTrue(session.signedIn.value)
-
-        session.signOut()
-
-        assertFalse(session.signedIn.value)
-        assertNull(store.credentials)
-        assertNull(session.queue.snapshot.current)
-        assertTrue(session.queue.snapshot.upcoming.isEmpty())
-        assertTrue(session.history.items().isEmpty())
-        assertNull(session.resumePoint)
-        assertEquals(0L, session.cacheSizeBytes())
-    }
-
-    // --- persisted state -----------------------------------------------------------------------
-
-    @Test fun `queue and history survive a new session`() {
-        val first = session()
-        first.queue.play(listOf(track("a"), track("b"), track("c")), 1)
-        first.history.record(track("b"), 42L)
-
-        val second = session()
-
-        assertEquals(listOf("b", "c"), listOf(second.queue.snapshot.current?.id) + second.queue.snapshot.upcoming.map { it.id })
-        assertEquals(listOf("b"), second.history.items().map { it.id })
-        assertEquals(42L, second.history.snapshot().single().playedAtMs)
-    }
-
-    @Test fun `a stored resume point is read and a later sign-out removes it`() {
-        FilePositionStore(File(context.filesDir, "sidetracks-resume.bin"))
-            .write(ResumePoint(track("a").key, 12_345L))
-
-        val session = session()
-
-        assertEquals(12_345L, session.resumePoint?.positionMs)
-        assertEquals("a", session.resumePoint?.key?.id)
-
-        session.signOut()
-
-        assertNull(session.resumePoint)
-        assertNull(FilePositionStore(File(context.filesDir, "sidetracks-resume.bin")).read())
-    }
-
     // --- settings ------------------------------------------------------------------------------
 
     @Test fun `the playback settings default to Spotify's normal profile`() {
@@ -197,20 +177,6 @@ class SpotifySessionTest {
         assertFalse(settings.normalization)
         assertTrue(settings.gapless)
         assertTrue(settings.autoplay)
-    }
-
-    @Test fun `each setting updates the session immediately`() {
-        val session = session()
-
-        session.setAudioQuality(AudioQuality.VeryHigh)
-        session.setNormalization(true)
-        session.setGapless(false)
-        session.setAutoplay(false)
-
-        assertEquals(AudioQuality.VeryHigh, session.settings.value.audioQuality)
-        assertTrue(session.settings.value.normalization)
-        assertFalse(session.settings.value.gapless)
-        assertFalse(session.settings.value.autoplay)
     }
 
     @Test fun `setting the same value is a no-op`() {
@@ -276,16 +242,4 @@ class SpotifySessionTest {
             return next ?: error("no refresh response")
         }
     }
-
-    private fun track(id: String): Track = Track(
-        id = id,
-        title = "Track $id",
-        artist = "Aurora",
-        artistId = "ar1",
-        albumId = "al1",
-        artRes = 0,
-        durationMs = 180_000L,
-        uri = "spotify:track:$id",
-        service = ServiceId.Spotify
-    )
 }

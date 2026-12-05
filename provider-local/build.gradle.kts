@@ -38,6 +38,10 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.kotlinx.coroutines.test)
+    // The runtime contract needs a device: a Robolectric application for the permission grant the
+    // local library signs in with, and ApplicationProvider for the context the base class uses.
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.junit)
 }
 
 // Coverage ratchet for this module's own tests. The catalog, the playlist file format and the

@@ -53,8 +53,21 @@ abstract class ServiceRuntimeContractTest {
     /** A runtime over [store], as a relaunch would build it. */
     protected abstract fun runtime(store: JsonStore): ServiceRuntime
 
-    /** What this runtime's credential store holds once the account is signed in. */
-    protected abstract fun storedCredential(): JSONObject
+    /**
+     * What this runtime's credential store holds once the account is signed in. A runtime whose
+     * sign-in leaves no JSON behind — the device library's grant is the platform's, not a file —
+     * keeps the empty default and seeds [seedSignedIn] instead.
+     */
+    protected open fun storedCredential(): JSONObject = JSONObject()
+
+    /**
+     * Puts [store] into the state a relaunch after sign-in would read. Overridden where the
+     * credential is not a stored document: the device library is signed in while the platform
+     * reports the media permission, and nothing is written for it.
+     */
+    protected open fun seedSignedIn(store: JsonStore) {
+        store.write(storedCredential())
+    }
 
     protected fun runtime(): ServiceRuntime = runtime(MemoryStore())
 
@@ -69,7 +82,12 @@ abstract class ServiceRuntimeContractTest {
         service = service
     )
 
-    protected fun stateFile(name: String) = File(context.filesDir, "sidetracks-$storeKey-$name.bin")
+    /**
+     * Where this runtime keeps [name]. Per-service by default; open because Spotify's queue,
+     * history and resume files predate [StoreNames] and keep their unprefixed names so an existing
+     * install does not lose them.
+     */
+    protected open fun stateFile(name: String) = File(context.filesDir, "sidetracks-$storeKey-$name.bin")
 
     @Before
     fun clearState() {
@@ -91,7 +109,7 @@ abstract class ServiceRuntimeContractTest {
 
     @Test
     fun aStoredCredentialStartsTheRuntimeSignedIn() {
-        val store = MemoryStore().apply { write(storedCredential()) }
+        val store = MemoryStore().also { seedSignedIn(it) }
 
         assertTrue(runtime(store).signedIn.value)
     }
@@ -148,7 +166,7 @@ abstract class ServiceRuntimeContractTest {
 
     @Test
     fun signingOutClearsTheSessionAndTheAccountState() {
-        val store = MemoryStore().apply { write(storedCredential()) }
+        val store = MemoryStore().also { seedSignedIn(it) }
         val runtime = runtime(store)
         runtime.queue.playItem(track("one"))
         runtime.history.record(track("one"), playedAtMs = 1_000L)
