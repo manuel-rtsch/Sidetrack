@@ -52,6 +52,29 @@ class YouTubeMusicAuthTest {
         assertEquals(0, check.checks)
     }
 
+    @Test fun `an expired account becomes the anonymous session, not a signed-out app`() = runTest {
+        auth.signIn(AuthInput.Web(cookie, mapOf(YouTubePageValues.AUTH_USER to "1", YouTubePageValues.DATA_SYNC_ID to "gaia||page")))
+
+        assertTrue(auth.expire())
+
+        // Signed in still, because the visitor session the user could have chosen is the same app.
+        assertTrue(auth.hasCredentials())
+        assertFalse(auth.hasAccount())
+        val session = auth.session()!!
+        assertNull(session.cookie)
+        assertNull("the visitor data belongs to the account", session.visitorData)
+        assertNull(session.accountId)
+        // Nothing left to expire: a second failure must not report the same expiry again.
+        assertFalse(auth.expire())
+    }
+
+    @Test fun `expiring an anonymous session is a no-op`() = runTest {
+        auth.signIn(AuthInput.Anonymous)
+
+        assertFalse(auth.expire())
+        assertTrue(auth.hasCredentials())
+    }
+
     @Test fun `the anonymous marker survives a launch`() = runTest {
         auth.signIn(AuthInput.Anonymous)
 

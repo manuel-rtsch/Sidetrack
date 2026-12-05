@@ -5,6 +5,7 @@ import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -63,6 +64,26 @@ interface ServiceRuntime {
     fun clearCaches()
 }
 
+/**
+ * A runtime whose session may or may not carry an account on top of a working anonymous one.
+ *
+ * For most services "signed in" and "has an account" are the same fact: the token *is* the account.
+ * A service that answers a visitor — search, playback and radio with no account at all — reports
+ * them separately, because the account can be added later (or expire) without the session ending.
+ * The UI keeps the two apart for the same reason: an anonymous session is not a broken one, so the
+ * Settings row says "No account" beside a live app rather than sending the user back to the picker.
+ */
+interface LinkableAccountRuntime {
+    /** True when the current session carries the service's own account. */
+    val accountLinked: StateFlow<Boolean>
+
+    /**
+     * What connecting an account after the fact shows. The same [SignInKind] the picker offered is
+     * the answer; null means this service cannot add one to a live session.
+     */
+    val linkAccountKind: SignInKind?
+}
+
 /** A runtime backed by a native player that can report its own availability and halt state. */
 interface NativePlaybackRuntime {
     val nativeAvailable: Boolean
@@ -115,6 +136,16 @@ fun ServiceRuntime.setNormalization(enabled: Boolean) {
 fun ServiceRuntime.setGapless(enabled: Boolean) {
     (this as? QualitySettingsRuntime)?.setGapless(enabled)
 }
+
+/** True when a session that has no account is a normal session rather than a missing one. */
+val ServiceRuntime.accountLinked: StateFlow<Boolean>
+    get() = (this as? LinkableAccountRuntime)?.accountLinked ?: NeverLinked
+
+/** What connecting an account after the fact shows, or null when the service offers no such route. */
+val ServiceRuntime.linkAccountKind: SignInKind?
+    get() = (this as? LinkableAccountRuntime)?.linkAccountKind
+
+private val NeverLinked = MutableStateFlow(true)
 
 suspend fun ServiceRuntime.cacheSizeBytes(): Long = (this as? CacheRuntime)?.cacheSizeBytes() ?: 0L
 

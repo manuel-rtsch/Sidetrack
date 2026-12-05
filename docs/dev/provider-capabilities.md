@@ -360,3 +360,5 @@ What is on, and what it means:
   marker and is what makes search, playback and radio work with no Google account. A cookie session
   is proved against `account/accounts_list` before it is stored, so a refused sign-in is
   `AuthenticationExpired` at the door rather than a session that looks signed in and fails later.
+  Settings → Account connects one afterwards, and a cookie YouTube later refuses turns the session
+  back into the anonymous one instead of ending it.

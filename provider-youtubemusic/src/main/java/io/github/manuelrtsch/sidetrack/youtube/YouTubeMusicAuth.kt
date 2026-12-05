@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
 import android.content.Context
+import android.util.Log
 import io.github.manuelrtsch.sidetrack.auth.CredentialPersistenceException
 import io.github.manuelrtsch.sidetrack.data.AuthInput
 import io.github.manuelrtsch.sidetrack.data.RuntimeAuth
@@ -74,6 +75,36 @@ class YouTubeMusicAuth(
         runCatching { store.clear() }
     }
 
+    /**
+     * YouTube refused the stored cookie: keep the session, drop the credential.
+     *
+     * The app is built to answer a visitor, so an expired account is not a signed-out app — it is the
+     * anonymous session the user could have chosen on day one, reached without a round trip through
+     * the picker. Everything the cookie carried goes with it, the visitor data included, because that
+     * visitor is the account's and not this device's.
+     *
+     * Returns whether there was an account to forget: false means the caller is looking at a failure
+     * that is not an expiry, and the UI should not claim one.
+     */
+    fun expire(): Boolean {
+        val session = session()?.takeIf { it.hasAccount } ?: return false
+        val anonymous = session.copy(
+            cookie = null,
+            dataSyncId = null,
+            visitorData = null,
+            accountName = null,
+            accountId = null
+        )
+        return try {
+            write(anonymous)
+            true
+        } catch (e: CredentialPersistenceException) {
+            // The session is still the anonymous one for this run; only the next launch may ask again.
+            Log.w(TAG, "could not forget an expired account: ${e::class.java.simpleName}")
+            true
+        }
+    }
+
     /** What the store holds, or null when it is empty, unreadable or was written as signed out. */
     private fun stored(): YouTubeSession? {
         val json = runCatching { store.read() }.getOrNull() ?: return null
@@ -113,6 +144,8 @@ class YouTubeMusicAuth(
     )
 
     private companion object {
+        const val TAG = "SidetrackYouTube"
+
         const val SIGNED_IN = "signedIn"
         const val SESSION = "session"
         const val COOKIE = "cookie"

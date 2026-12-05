@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.youtube
 
 import android.util.Log
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.cipher.YouTubeCipherService
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
@@ -11,6 +12,8 @@ import com.metrolist.innertubex.extraction.YtConfigParserImpl
 import com.metrolist.innertubex.models.YouTubeClient
 import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.SearchScope
+import io.github.manuelrtsch.sidetrack.data.ServiceException
+import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -91,6 +94,14 @@ class InnerTubeMusicApi private constructor(
                 browseId = browseId.takeIf { continuation == null },
                 continuation = continuation
             ).bodyAsText()
+        } catch (refused: InnerTubeHttpException) {
+            // A cookie YouTube has stopped accepting answers 401 or 403, which is not a network
+            // failure: the catalog turns it into an expiry and forgets the credential.
+            if (refused.status.value == HTTP_UNAUTHORIZED || refused.status.value == HTTP_FORBIDDEN) {
+                Log.w(TAG, "library ${section.name.lowercase()} refused: HTTP ${refused.status.value}")
+                throw ServiceException(ServiceFailure.AuthenticationExpired, REFUSED_ACCOUNT, refused)
+            }
+            throw refused
         } catch (transport: Throwable) {
             Log.w(
                 TAG,
@@ -167,6 +178,13 @@ class InnerTubeMusicApi private constructor(
     companion object {
         private const val TAG = "SidetrackYouTube"
 
+        /** The two statuses YouTube answers when it will not accept the session's cookie. */
+        private const val HTTP_UNAUTHORIZED = 401
+        private const val HTTP_FORBIDDEN = 403
+
+        private const val REFUSED_ACCOUNT =
+            "YouTube Music no longer accepts this account. Connect it again in Settings; everything else keeps working."
+
         private val json = Json { ignoreUnknownKeys = true }
 
         /** The client InnerTubeX expects the host to own; one pool for browse, player and media. */
@@ -187,8 +205,7 @@ class InnerTubeMusicApi private constructor(
          * and an anonymous one keeps the visitor YouTube hands out. The session is applied before
          * the extractor is built, so a player request cannot run against the previous identity.
          */
-        fun create(session: YouTubeSession? = null): InnerTubeMusicApi {
-            val http = client()
+        fun create(session: YouTubeSession? = null, http: HttpClient = client()): InnerTubeMusicApi {
             val tube = InnerTube(http)
             if (session != null) {
                 tube.replaceSession(

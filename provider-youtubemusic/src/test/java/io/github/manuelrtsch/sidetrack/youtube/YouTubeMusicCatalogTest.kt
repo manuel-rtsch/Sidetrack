@@ -369,6 +369,49 @@ class YouTubeMusicCatalogTest {
         assertTrue(api.collectionCalls.isEmpty())
     }
 
+    @Test fun `a refused cookie is forgotten once and reported as an expiry`() = runTest {
+        var linked = true
+        var forgotten = 0
+        val expiring = YouTubeMusicCatalog(
+            hasAccount = { linked },
+            api = { api },
+            onAccountExpired = {
+                linked = false
+                forgotten++
+                true
+            }
+        )
+        api.libraryPages += YouTubePage(listOf(YouTubeRow.Song(row)))
+        api.failure = ServiceException(ServiceFailure.AuthenticationExpired, "refused")
+
+        val failure = runCatching { expiring.library(LibrarySection.Liked, 0, 10) }.exceptionOrNull()
+
+        assertEquals(ServiceFailure.AuthenticationExpired, (failure as ServiceException).failure)
+        assertEquals(1, forgotten)
+        // The session survives as the anonymous one, so the next read is an empty page, not a second
+        // failure: the user is told once, and the app keeps working.
+        api.failure = null
+        assertTrue(expiring.library(LibrarySection.Liked, 0, 10).items.isEmpty())
+        assertEquals(1, forgotten)
+    }
+
+    @Test fun `a failure that is not an expiry leaves the account alone`() = runTest {
+        var forgotten = 0
+        val guarded = YouTubeMusicCatalog(
+            hasAccount = { true },
+            api = { api },
+            onAccountExpired = {
+                forgotten++
+                true
+            }
+        )
+        api.failure = ServiceException(ServiceFailure.Network, "no route")
+
+        runCatching { guarded.library(LibrarySection.Liked, 0, 10) }
+
+        assertEquals(0, forgotten)
+    }
+
     @Test fun `an artist page that answers nothing is not an artist`() = runTest {
         assertNull(catalog.artist(MediaKey(ServiceId.YouTubeMusic, MediaType.Artist, "UCnone")))
     }

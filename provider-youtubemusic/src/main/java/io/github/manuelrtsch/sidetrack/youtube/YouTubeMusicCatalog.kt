@@ -50,6 +50,13 @@ class YouTubeMusicCatalog(
      * get a visitor's empty answer, which the UI would print as if the account had nothing in it.
      */
     private val hasAccount: () -> Boolean = { false },
+    /**
+     * Called when a read that needed the account comes back refused, and answers whether the stored
+     * credential was cleared. Clearing it turns the session into the anonymous one, which is why this
+     * runs once: the failure is reported as an expiry only when there was something to expire, and a
+     * second call after it reads an empty library instead of failing again.
+     */
+    private val onAccountExpired: () -> Boolean = { false },
     private val api: () -> MusicApi?
 ) : MediaCatalog {
     override val capabilities: ServiceCapabilities = ServiceCapabilities.YouTubeMusic
@@ -132,10 +139,17 @@ class YouTubeMusicCatalog(
         if (!hasAccount()) return Page()
         val size = maxOf(limit, CATALOG_PAGE_SIZE)
         val cursor = cursorFor(librarySections, section) { Cursor(::rowId) }
-        val rows = cursor.mutex.withLock {
-            cursor.page(offset, size) { token ->
-                call("Couldn't open your library") { client().library(section, token) }
+        val rows = try {
+            cursor.mutex.withLock {
+                cursor.page(offset, size) { token ->
+                    call("Couldn't open your library") { client().library(section, token) }
+                }
             }
+        } catch (e: ServiceException) {
+            // A cookie YouTube no longer accepts is not a failed request: it is an account that has
+            // to be connected again. Forget it here so the next screen says so once.
+            val refused = e.failure == ServiceFailure.AuthenticationExpired && onAccountExpired()
+            throw if (refused) ServiceException(ServiceFailure.AuthenticationExpired, EXPIRED) else e
         }
         val items = rows.mapNotNull { row ->
             when (row) {
@@ -381,6 +395,9 @@ class YouTubeMusicCatalog(
 
         /** The playlist id prefix YouTube uses for the mix it builds around a track. */
         const val TRACK_STATION = "RDAMVM"
+
+        const val EXPIRED =
+            "YouTube Music no longer accepts this account. Connect it again in Settings; everything else keeps working."
 
         /**
          * `m:ss` or `h:mm:ss` back into milliseconds. A row that omits the duration becomes 0,

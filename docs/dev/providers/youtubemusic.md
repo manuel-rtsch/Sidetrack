@@ -54,10 +54,16 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
   keypad is the keyboard — and Google decides whether it will accept an embedded viewer at all. That
   is why *No account* sits beside the page rather than behind it: a refused sign-in must
   never be a screen a user cannot leave.
-- **Still open:** connecting an account after skipping (the Settings → Account row has no action for
-  it yet), and cookie expiry. A session is proved once at sign-in; when YouTube later refuses it the
-  failure surfaces as the provider's `AuthenticationExpired` and the user signs in again. There is no
-  refresh, because YouTube publishes no refresh flow for cookies. See [Remaining work](#remaining-work).
+- **Connecting an account after skipping.** The session already exists, so this is not the picker's
+  sign-in gate: `LinkableAccountRuntime` tells Settings that a live session carries no account, and
+  the *Connect account* row opens the same `SignInKind.Web` page under a second route. The account is
+  stored, `onSignedIn` rebuilds the InnerTube client, and the library sections fill in.
+- **A refused cookie ends the account, not the session.** When YouTube answers 401 or 403 to a
+  library read, the provider forgets the credential, keeps the session as the anonymous one and
+  reports `AuthenticationExpired` once; a second read answers an empty page rather than the same
+  failure, and Settings says *No account* with the page one press away. A 5xx or a dead connection is
+  not an expiry and leaves the cookie alone. There is no refresh flow to try, because YouTube
+  publishes none for cookies. See [Remaining work](#remaining-work).
 
 ## The library
 
@@ -229,10 +235,11 @@ The spike measured the two halves it was written for — the renderer walk and a
       `account/accounts_list`, and the encrypted session record behind it.
 - [x] *No account* beside the page, so a signed-out shell keeps search, playback and radio
       working — the session is a marker, not a missing one.
-- [ ] Settings → Account: connect (or replace) an account after skipping. Needs a route that is not
-      the picker's sign-in gate and a `hasAccount` signal on the runtime.
-- [ ] Cookie expiry: today a refused session surfaces as `AuthenticationExpired` on the first call
-      that needs the account. Decide whether the catalog clears the credential and says so once.
+- [x] Settings → Account: connect (or replace) an account after skipping. `LinkableAccountRuntime`
+      carries the `accountLinked` signal, the *Connect account* row opens the same web page on its own
+      route, and the sign-in rebuilds the client for the new identity.
+- [x] Cookie expiry: a 401/403 on a library read forgets the cookie, keeps the anonymous session and
+      says so once. The read after it is an empty library, not a second failure.
 - [x] Library sections: liked songs, saved playlists, saved albums, library artists — one browse
       address and one container shape each, paged on the same token chain as everything else.
 - [ ] Followed artists: `FEmusic_liked_artists` is the subscription list, which is a different

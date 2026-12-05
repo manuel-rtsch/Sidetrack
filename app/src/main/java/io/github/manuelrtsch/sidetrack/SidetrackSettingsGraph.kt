@@ -18,6 +18,7 @@ import io.github.manuelrtsch.sidetrack.auth.LocalAudioPermission
 import io.github.manuelrtsch.sidetrack.data.AppSessions
 import io.github.manuelrtsch.sidetrack.data.KnownServices
 import io.github.manuelrtsch.sidetrack.data.SignInKind
+import io.github.manuelrtsch.sidetrack.data.linkAccountKind
 import kotlinx.coroutines.launch
 
 internal fun NavGraphBuilder.settingsGraph(
@@ -47,6 +48,11 @@ internal fun NavGraphBuilder.settingsGraph(
             onGapless = vm::toggleGapless,
             onAutoplay = vm::toggleAutoplay,
             onClearCache = vm::clearCache,
+            onConnectAccount = if (account.signedIn && account.linkable && !account.linked) {
+                { nav.navigate(LINK_ACCOUNT) { launchSingleTop = true } }
+            } else {
+                null
+            },
             onSignOut = {
                 vm.signOut()
                 // Signing out is the only route back to the picker: choosing a service is a
@@ -213,6 +219,31 @@ internal fun NavGraphBuilder.settingsGraph(
             onDone = { nav.popBackStack() },
             onBack = { nav.popBackStack() }
         )
+    }
+    composable(LINK_ACCOUNT) { entry ->
+        val vm = entry.sidetrackViewModel(nav)
+        val account by vm.accountState.collectAsStateWithLifecycle()
+        val chrome by vm.chromeState.collectAsStateWithLifecycle()
+        val context = LocalContext.current
+        val session = remember(context) { AppSessions.get(context) }
+        val link = session.runtimeOrNull?.linkAccountKind as? SignInKind.Web
+        // The session already exists; this page only adds the account to it. Once it lands — or
+        // when the service turns out to offer no page after all — there is nothing left to do here.
+        LaunchedEffect(account.linked, link) {
+            if (account.linked || link == null) nav.popBackStack()
+        }
+        if (link != null) {
+            WebSignInScreen(
+                chrome = chrome,
+                signIn = link,
+                pending = account.authPending,
+                onWebSignIn = vm::signInWeb,
+                // "Without an account" is the state this page was opened from, so it is just Back.
+                onSkip = { nav.popBackStack() },
+                onBack = { nav.popBackStack() },
+                onDismissNotice = vm::dismissNotice
+            )
+        }
     }
     composable(SIGN_IN) { entry ->
         val vm = entry.sidetrackViewModel(nav)

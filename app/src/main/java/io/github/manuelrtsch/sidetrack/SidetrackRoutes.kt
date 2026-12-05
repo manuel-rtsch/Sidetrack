@@ -44,6 +44,9 @@ internal val SETTINGS = "$ROOT/settings"
 internal val SERVICE_PICKER = SIDE_PLAY_SERVICE_PICKER
 internal val AUDIO_QUALITY = "$ROOT/audio-quality"
 internal val SIGN_IN = SIDE_PLAY_SIGN_IN
+
+/** Connecting an account to a session that already exists; not the picker's sign-in gate. */
+internal val LINK_ACCOUNT = "$ROOT/account/connect"
 internal val APPEARANCE = "$ROOT/appearance"
 internal val APPEARANCE_THEME = "$ROOT/appearance/theme"
 internal val KEYBOARD = "$ROOT/keyboard"

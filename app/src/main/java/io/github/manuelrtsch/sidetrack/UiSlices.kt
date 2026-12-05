@@ -128,6 +128,13 @@ data class SearchUiState(
 
 data class AccountUiState(
     val signedIn: Boolean = false,
+    /**
+     * True when the session carries the service's own account. A service that answers a visitor
+     * (YouTube Music) reports signed in with no account, which is a live session and not a broken one.
+     */
+    val linked: Boolean = true,
+    /** True when the service can add an account to a session that has none. */
+    val linkable: Boolean = false,
     val authPending: Boolean = false,
     val audioQuality: AudioQuality = AudioQuality.High,
     val normalization: Boolean = false,

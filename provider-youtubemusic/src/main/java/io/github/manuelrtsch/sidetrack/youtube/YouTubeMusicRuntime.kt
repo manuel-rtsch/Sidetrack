@@ -3,11 +3,34 @@ package io.github.manuelrtsch.sidetrack.youtube
 import android.content.Context
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.data.LinkableAccountRuntime
 import io.github.manuelrtsch.sidetrack.data.Media3ServiceRuntime
 import io.github.manuelrtsch.sidetrack.data.MusicServiceProvider
 import io.github.manuelrtsch.sidetrack.data.ServiceAuth
 import io.github.manuelrtsch.sidetrack.data.SignInKind
 import io.github.manuelrtsch.sidetrack.data.StoreNames
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/**
+ * The one sign-in this service has, whether it runs from the picker or from Settings → Account.
+ *
+ * Google's own sign-in page, told to come back to YouTube Music when it is done. Starting here saves
+ * the user a tap through the service's menu on a keypad, and a viewer that is already signed in
+ * redirects straight back. [COOKIE_URL] is the page whose cookies are the session; the signed-in one,
+ * whichever account is active.
+ */
+object YouTubeSignIn {
+    const val START_URL = "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com"
+    const val COOKIE_URL = "https://music.youtube.com"
+
+    val KIND: SignInKind = SignInKind.Web(
+        startUrl = START_URL,
+        cookieUrl = COOKIE_URL,
+        pageValues = YouTubePageValues.expressions
+    )
+}
 
 /** The id this provider publishes itself under; the picker, stores and queue all key off it. */
 val YouTubeMusicServiceId: ServiceId = ServiceId.YouTubeMusic
@@ -33,7 +56,8 @@ class YouTubeMusicRuntime(
     capabilities = ServiceCapabilities.YouTubeMusic,
     auth = auth,
     stores = StoreNames.forService(YouTubeMusicServiceId.value)
-) {
+),
+    LinkableAccountRuntime {
     @Volatile
     private var musicApi: MusicApi? = null
 
@@ -46,15 +70,40 @@ class YouTubeMusicRuntime(
         }
     }
 
-    override val catalog: YouTubeMusicCatalog = YouTubeMusicCatalog(hasAccount = auth::hasAccount, api = ::api)
+    override val catalog: YouTubeMusicCatalog = YouTubeMusicCatalog(
+        hasAccount = auth::hasAccount,
+        api = ::api,
+        onAccountExpired = ::forgetAccount
+    )
+
+    private val linked = MutableStateFlow(runCatching { auth.hasAccount() }.getOrDefault(false))
+
+    override val accountLinked: StateFlow<Boolean> = linked.asStateFlow()
+
+    /** The picker's own page, so connecting later is the same sign-in under a different heading. */
+    override val linkAccountKind: SignInKind = YouTubeSignIn.KIND
 
     /** A new session gets a new client: the old one carries the previous visitor data. */
     override suspend fun onSignedIn() {
         closeApi()
+        linked.value = auth.hasAccount()
     }
 
     override fun onSignedOut() {
         closeApi()
+        linked.value = false
+    }
+
+    /**
+     * YouTube refused the stored cookie. The session survives as the anonymous one — search and
+     * playback still answer — so only the credential goes, and the Settings row can say that
+     * connecting it again is one press.
+     */
+    private fun forgetAccount(): Boolean {
+        val cleared = auth.expire()
+        if (cleared) closeApi()
+        linked.value = auth.hasAccount()
+        return cleared
     }
 
     private fun closeApi() {
@@ -78,25 +127,11 @@ class YouTubeMusicProvider(private val session: YouTubeMusicRuntime) : MusicServ
     override val id: ServiceId = YouTubeMusicServiceId
     override val displayName: String = DISPLAY_NAME
     override val capabilities: ServiceCapabilities = ServiceCapabilities.YouTubeMusic
-    override val signInKind: SignInKind = SignInKind.Web(
-        startUrl = SIGN_IN_URL,
-        cookieUrl = COOKIE_URL,
-        pageValues = YouTubePageValues.expressions
-    )
+    override val signInKind: SignInKind = YouTubeSignIn.KIND
 
     override fun createAuth(): ServiceAuth = session.auth
 
     companion object {
         const val DISPLAY_NAME = "YouTube Music"
-
-        /**
-         * Google's own sign-in page, told to come back to YouTube Music when it is done. Starting
-         * here saves the user a tap through the service's menu on a keypad, and a viewer that is
-         * already signed in redirects straight back.
-         */
-        const val SIGN_IN_URL = "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com"
-
-        /** The page whose cookies are the session; the signed-in one, whichever account is active. */
-        const val COOKIE_URL = "https://music.youtube.com"
     }
 }

@@ -40,7 +40,12 @@ fun SettingsScreen(
     onAppearance: () -> Unit,
     onKeyboard: (() -> Unit)? = null,
     onTutorial: () -> Unit = {},
-    onAbout: () -> Unit = {}
+    onAbout: () -> Unit = {},
+    /**
+     * Opens the service's own page to connect an account to a live session. Null when this service
+     * cannot add one later, which is every service whose sign-in *is* the account.
+     */
+    onConnectAccount: (() -> Unit)? = null
 ) {
     var confirmation by remember { mutableStateOf<SettingsConfirmation?>(null) }
     val context = LocalContext.current
@@ -105,10 +110,13 @@ fun SettingsScreen(
                 SidetrackItem(
                     resources.getString(R.string.settings_account),
                     modifier.focusRequester(first),
-                    secondary = if (account.signedIn) {
-                        serviceName.ifEmpty { resources.getString(R.string.settings_signed_in) }
-                    } else {
-                        resources.getString(R.string.settings_not_signed_in)
+                    secondary = when {
+                        !account.signedIn -> resources.getString(R.string.settings_not_signed_in)
+
+                        // A session without the account is the visitor one, not a broken sign-in.
+                        account.linkable && !account.linked -> resources.getString(R.string.settings_no_account)
+
+                        else -> serviceName.ifEmpty { resources.getString(R.string.settings_signed_in) }
                     },
                     secondaryToEnd = true,
                     onClick = if (account.signedIn) {
@@ -117,6 +125,19 @@ fun SettingsScreen(
                         null
                     }
                 )
+            }
+            if (account.signedIn && account.linkable && !account.linked && onConnectAccount != null) {
+                row("account-link") { modifier ->
+                    // A second row rather than a second meaning for the first one: the account row is
+                    // the way out of the session, and this is the way to give it the account it lacks.
+                    SidetrackItem(
+                        resources.getString(R.string.settings_connect_account),
+                        modifier,
+                        secondary = resources.getString(R.string.settings_connect_account_hint),
+                        secondaryToEnd = true,
+                        onClick = onConnectAccount
+                    )
+                }
             }
             if (capabilities.supportsQualitySelection) {
                 row("quality") { modifier ->

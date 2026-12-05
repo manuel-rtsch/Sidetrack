@@ -140,17 +140,16 @@ the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only
 
 **Where:** `provider-youtubemusic/`, [`dev/providers/youtubemusic.md`](../dev/providers/youtubemusic.md)
 
-Slices A and B and the library half of Slice C are on `main` and built into the app:
+Slices A and B and the read side of Slice C are on `main` and built into the app:
 `ServiceId.YouTubeMusic`, four search scopes, album/artist/playlist pages with the paging cursors,
 an artist's shortlist and its `VLOLAK5uy…` catalogue, both stations, playback through the shared
-Media3 runtime, and the web sign-in whose cookie opens the account's liked songs, saved albums,
-playlists and library artists. What is left is sliced in the provider note, which is the page to
-keep current; this entry only tracks that the slices are open.
+Media3 runtime, the web sign-in whose cookie opens the account's liked songs, saved albums,
+playlists and library artists, and the route that connects that account to a session started
+without one. What is left is sliced in the provider note, which is the page to keep current; this
+entry only tracks that the slices are open.
 
-- [ ] Slice C: connect or replace an account from Settings after skipping *No account*, then decide
-      what a cookie YouTube later refuses does to the stored session. Followed artists wait on
-      deciding whether the one "Artists" row means the library's songs' artists or
-      `FEmusic_liked_artists`.
+- [ ] Slice C: followed artists wait on deciding whether the one "Artists" row means the library's
+      songs' artists or `FEmusic_liked_artists`.
 - [ ] Slice C writes: `MediaLibraryWriter` + `PlaylistTransport` (like/unlike, create, add, remove,
       rename, delete). The runtime has no writer, so `Save to` is offered nowhere and every
       capability reports `PlaylistActions.None`.
@@ -160,9 +159,6 @@ keep current; this entry only tracks that the slices are open.
       [Relicense to GPL-3.0-only for the next release](#relicense-to-gpl-30-only-for-the-next-release).
       `LICENSE` is still MIT while the module ships in the app, so that entry gates the next
       release; nothing in Slice B–D changes it.
-- [ ] Correct the "branch only" wording this work left behind: `dev/providers/youtubemusic.md`,
-      `dev/provider-capabilities.md`, `decisions.md`, `dev/youtubemusic-spike.md` and the comment on
-      the `:provider-youtubemusic` dependency all still say the module is unreachable from `main`.
 
 ## Finish the test-suite rebalance
 

@@ -12,8 +12,10 @@ import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.MediaLibraryWriter
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
+import io.github.manuelrtsch.sidetrack.data.accountLinked
 import io.github.manuelrtsch.sidetrack.data.cacheSizeBytes
 import io.github.manuelrtsch.sidetrack.data.clearAudioCache
+import io.github.manuelrtsch.sidetrack.data.linkAccountKind
 import io.github.manuelrtsch.sidetrack.data.nativeAvailable
 import io.github.manuelrtsch.sidetrack.data.setAudioQuality
 import io.github.manuelrtsch.sidetrack.data.setGapless
@@ -33,6 +35,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** The account flow of a runtime that cannot have an account: always linked, never linkable. */
+private val NeverLinked = MutableStateFlow(true)
 
 /** How long a UI slice keeps its upstream after its last collector leaves. */
 private const val UI_STATE_SUBSCRIPTION_MS = 5_000L
@@ -111,8 +116,18 @@ class SidetrackViewModel(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.search)
 
-    val accountState: StateFlow<AccountUiState> = state
-        .map { it.account }
+    /**
+     * The account slice, joined with the one fact that is not app state: whether the session carries
+     * the service's account. A linkable service can lose it (a refused cookie) or gain it (Settings →
+     * Account) without signing in or out, so the flow is read from the runtime, not copied into the
+     * state and forgotten.
+     */
+    val accountState: StateFlow<AccountUiState> = combine(
+        state.map { it.account },
+        session?.accountLinked ?: NeverLinked
+    ) { account, linked ->
+        account.copy(linked = linked, linkable = session?.linkAccountKind != null)
+    }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.account)
 
