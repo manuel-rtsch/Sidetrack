@@ -1,108 +1,71 @@
 appId: io.github.manuelrtsch.sidetrack
 name: Search & Library Writes (promo)
 ---
-# Fixture assumptions: signed in and on Home. The pinned query is "bowie", entered
-# differently per device (see step 1): T9 multi-tap digits (b 22, o 666, w 9, i 444,
-# e 33) on the Sidephone keypad, the plain word on a touch-only device. The account
-# must have at least one searchable show for this query; artist and album sections
-# must also be present.
+# Fixture assumptions: signed in and on Home. The pinned query is "bowie", entered as
+# T9 multi-tap digits (b 22, o 666, w 9, i 444, e 33). The account must have at least
+# one searchable show for this query; artist and show sections must also be present.
 # The one write in this take is Follow on the artist page. No artist, show, or
 # episode titles are hardcoded.
 # Account mode: any artist or show matching the query works; the demo pack ships
 # David Bowie and the show "Bowie: A Life". Album pages belong to promo 01, which
 # opens one from the Library, so this take never shows an album.
+#
+# This take needs the phone's own keypad: a touch-only device types the digits as
+# literal text and finds nothing, so it is not an emulator take.
 - launchApp:
     stopApp: false
 - assertVisible: "Sidetrack"
 
-# 1. Search the pinned query.
+# 1. Search the pinned query. Search opens with the field focused, so the keypad is
+# already up and there is no "Search Spotify" tap to make. The prep cold-starts the
+# app, which resets the process-wide keypad mode to Abc, so no mode probe either.
 - tapOn:
     text: "Search"
     waitToSettleTimeoutMs: 200
-- tapOn:
-    text: "Search Spotify"
-    waitToSettleTimeoutMs: 200
-# The query is entered differently per device. The Sidephone keypad takes the letters
-# as T9 multi-tap digits (b 22, o 666, w 9, i 444, e 33) pressed as key events; a
-# touch-only device (emulator, standalone phone) has a text input with the system IME
-# and needs the plain word. So: enter the digits, and if the IME is still up, replace
-# them with the word. The IME is the only one that exposes a "Space" key.
-#
-# The keypad mode is process-wide, so a run that skipped the prep (the demo build) can
-# find it in numeric mode. The mode button is already on screen, so no probe keystroke is
-# needed: switch to letters first if it shows "123".
-- runFlow:
-    when:
-      visible: "123"
-    commands:
-      - tapOn:
-          text: "123"
-          waitToSettleTimeoutMs: 200
-      - extendedWaitUntil:
-          visible: "Abc|ABC|abc"
-          timeout: 5000
 - inputText: "22666944433"
 - pressKey: Enter
-- runFlow:
-    when:
-      visible: "Space"
-    commands:
-      - eraseText: 20
-      - inputText: "bowie"
-      # Back closes the IME; the results are already there and keep the full height.
-      - pressKey: Back
-      - extendedWaitUntil:
-          visible: "TRACKS"
-          timeout: 10000
-# The in-app keypad stays open after Enter. Rather than paying a ~2.7 s Done tap
-# after every Back, centre each scroll target: the taps then land above the
-# keypad instead of under it.
+# The categories are a fixed filter row at the top of the results, not headings
+# between scrolling sections: each category is one tap and the list reattaches
+# under it. That is why this take never scrolls.
+- assertVisible: "Artists"
 
-# 2. Open the first artist result and flip Follow once. Reading the current label
-# first lets one tap prove the write without a second toggle or a dead guard.
-- scrollUntilVisible:
-    element:
-      text: "Artist"
-    direction: DOWN
-    speed: 40
-    visibilityPercentage: 60
-    centerElement: true
-    waitToSettleTimeoutMs: 200
+# 2. Open the first artist result and flip Follow once. The demo seeds every library
+# artist as followed, so the first beat is usually an unfollow; reading the current
+# label keeps the take valid either way and makes the assertion the opposite label.
 - tapOn:
-    text: "Artist"
+    text: "Artists"
+    waitToSettleTimeoutMs: 500
+# Artist rows carry an album count; "below the label" can hit the previous
+# category's list while the filter reattaches.
+- tapOn:
+    text: "[0-9]+ albums?"
     index: 0
     waitToSettleTimeoutMs: 200
 - assertVisible: "TOP TRACKS"
 - copyTextFrom:
     text: "^(Follow|Following)$"
 - evalScript: ${output.followLabel = maestro.copiedText}
+- evalScript: "${output.nextLabel = output.followLabel === 'Following' ? 'Follow' : 'Following'}"
 - tapOn:
-    text: "^(Follow|Following)$"
+    text: "${output.followLabel}"
     waitToSettleTimeoutMs: 200
-- assertNotVisible: "^${output.followLabel}$"
-# Back returns to the results with the keypad still open; the next scroll
-# centres SHOWS above it.
+- assertVisible: "${output.nextLabel}"
 - pressKey: Back
 
 # 3. Open the first show result and play its first episode.
-- scrollUntilVisible:
-    element:
-      text: "SHOWS"
-    direction: DOWN
-    speed: 40
-    visibilityPercentage: 60
-    # The first result row is tapped relative to this heading, so the heading
-    # must end up above the fold, not merely 60% visible at the bottom edge.
-    centerElement: true
-    waitToSettleTimeoutMs: 200
 - tapOn:
-    below:
-      text: "SHOWS"
+    text: "Shows"
+    waitToSettleTimeoutMs: 500
+- tapOn:
+    text: ".*[0-9]+ episodes?"
+    index: 0
     waitToSettleTimeoutMs: 200
 - assertVisible: "Sav(e|ed)"
-- assertVisible: "[0-9]+:[0-9]{2}(:[0-9]{2})?"
+# Episode subtext carries the date and the duration in one node, so match around
+# the time rather than the time alone.
+- assertVisible: ".*[0-9]+:[0-9]{2}(:[0-9]{2})?.*"
 - tapOn:
-    text: "[0-9]+:[0-9]{2}(:[0-9]{2})?"
+    text: ".*[0-9]+:[0-9]{2}(:[0-9]{2})?.*"
     index: 0
     waitToSettleTimeoutMs: 200
 # The episode may already be current, which opens Now Playing directly, or it may
@@ -113,5 +76,6 @@ name: Search & Library Writes (promo)
 - tapOn:
     text: "Now Playing"
     waitToSettleTimeoutMs: 200
-- assertVisible: "Previous"
+# An episode transport says "Previous episode"; a track transport says "Previous".
+- assertVisible: "Previous( episode)?"
 - assertVisible: "Pause|Play"

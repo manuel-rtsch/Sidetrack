@@ -2,11 +2,27 @@ appId: io.github.manuelrtsch.sidetrack
 name: Prepare recording (demo build)
 ---
 # The demo build rewrites Recently played and the queue at every process start, so a
-# cold launch is the entire preparation: no history to clear and no track to start.
-# The catalog is fixed, but playback still goes through the signed-in account, so the
-# device must be signed in once before recording.
+# cold launch is almost the entire preparation: no history to clear and no track to
+# search for. The catalog is fixed, but playback still goes through the signed-in
+# account, so the device must be signed in once before recording.
+#
+# The seeded current track starts paused after a fresh install or a process start, so
+# the prep also starts it: every take opens on a live transport instead of "PAUSED".
 - launchApp:
     stopApp: true
 - assertVisible: "Sidetrack"
+- assertVisible: "HISTORY"
+- tapOn:
+    text: "NOW PLAYING|PAUSED"
+    waitToSettleTimeoutMs: 200
+- assertVisible: "Previous"
+- runFlow:
+    when:
+      visible: "Play"
+    commands:
+      - tapOn:
+          text: "Play"
+          waitToSettleTimeoutMs: 200
+- pressKey: Back
 - assertVisible: "NOW PLAYING"
 - assertVisible: "HISTORY"

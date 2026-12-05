@@ -134,12 +134,15 @@ is one playback path; the provider note is the page to keep current.
 
 **Where:** `maestro/flows/`, `maestro/README.md`
 
-- [ ] Add `flows/utility/seed-fixture.yaml` (play N distinct fixture tracks, add two to the queue,
-  return Home) so the account-mode recording chain does not depend on leftover state.
-- [ ] `flows/utility/record-prepare.yaml` pins TOTO's *Africa*, so it cannot be reused with neutral
-  content.
-- [ ] Promo takes 02–04 still need the pacing work already applied to 01 (dead guards and long
-  scroll hunts) to stay inside the 40 s clip.
+- [x] `flows/utility/seed-fixture.yaml` seeds the account-mode fixture additively (playlist,
+  seven Next steps, two queued recent tracks, end on Home), so the chain no longer depends on
+  leftover state.
+- [x] `flows/utility/record-prepare.yaml` runs `seed-fixture.yaml` and no longer pins TOTO's
+  *Africa*.
+- [x] Promo takes 02–04 fit the 40 s clip: fixed category navigation, restore labels, removed dead
+  guards and trimmed detours (02 ≈ 26 s, 03 ≈ 39 s, 04 ≈ 33 s after launch).
+- [ ] Re-record `maestro/recordings/01…04` and rebuild `design/promo/4x9`; the flows changed after
+  the last capture.
 
 ## Upstream librespot: follow a retired Spotify entry to its canonical URI
 

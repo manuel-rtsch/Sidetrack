@@ -90,8 +90,5 @@ queue is discarded. Install the release APK to go back.
 
 ## Open work
 
-- **No `flows/utility/seed-fixture.yaml`.** The account-mode fixture is manual and documented
-  only. One explicit seed flow — play N distinct fixture tracks, add two to the queue, return
-  Home — would make the recording chain independent of leftover state.
-- **`record-prepare.yaml` pins a copyrighted track** (TOTO's *Africa*), so it cannot be reused
-  with neutral content as-is.
+- **Recordings are stale.** The promo flows 02–04 changed after the last capture; re-record them
+  with `record.sh` before publishing the videos.

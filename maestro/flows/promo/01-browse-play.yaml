@@ -9,8 +9,8 @@ name: Browse & Play (promo)
 #
 # Fixture assumptions: signed in, on Home, at least one liked track, one saved
 # playlist, one saved album with tracks, one saved show, and a current track. No
-# titles are hardcoded: durations identify playable rows and section labels anchor
-# the rows below them.
+# titles are hardcoded: durations identify playable rows and each category's own
+# subtitle pattern identifies a collection row.
 #
 # No state guards: flows/utility/record-prepare-demo.yaml cold-launches the app and
 # the demo pack rewrites history and queue at every process start, so a take always
@@ -39,35 +39,32 @@ name: Browse & Play (promo)
     waitToSettleTimeoutMs: 200
 
 # 3. Liked songs: play the first one straight from the Library list. This is the
-# third way in — no Now Playing screen involved, only the notice. The category row
-# stays fixed under the title, so each category is one tap rather than a scroll.
+# third way in — no Now Playing screen involved, only the notice. Each category is
+# one tap on the filter row.
 - tapOn:
     text: "Library"
     waitToSettleTimeoutMs: 200
-- assertVisible: "Library"
+# The tab may restore the category last visited, so the filter row is the
+# stable anchor, not the page title.
+- assertVisible: "Playlists"
 - tapOn:
     text: "Liked songs"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 500
 - tapOn:
     text: "[0-9]+:[0-9]{2}"
     index: 0
     waitToSettleTimeoutMs: 200
 
-# 3b. Scroll the attached liked-songs list for the gallery. The filter row stays
-# in place, so the take does not leave the Library to show a long list.
-- swipe:
-    direction: UP
-    duration: 400
-- assertVisible: "[0-9]+:[0-9]{2}"
-
 # 4. Playlists: open the first one and play its second track, then come back. The
 # playlist screen is the one long track list in the take.
 - tapOn:
     text: "Playlists"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 500
+# The "You · N tracks" subtitle identifies a playlist row; "below the label" can
+# still hit the previous category's list while the filter reattaches.
 - tapOn:
-    below:
-      text: "Playlists"
+    text: ".* · [0-9]+ tracks"
+    index: 0
     waitToSettleTimeoutMs: 200
 - assertVisible: "[0-9]+:[0-9]{2}"
 - tapOn:
@@ -75,16 +72,17 @@ name: Browse & Play (promo)
     index: 1
     waitToSettleTimeoutMs: 200
 - pressKey: Back
-- assertVisible: "Library"
+- assertVisible: "Playlists"
 
 # 5. Albums: open the first saved album and play from it. The Save button is left
 # alone — promo 02 owns the write actions.
 - tapOn:
     text: "Albums"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 500
+# An album row's subtitle is "artist · year".
 - tapOn:
-    below:
-      text: "Albums"
+    text: ".* · [0-9]{4}"
+    index: 0
     waitToSettleTimeoutMs: 200
 - assertVisible: "Sav(e|ed)"
 - tapOn:
@@ -92,20 +90,20 @@ name: Browse & Play (promo)
     index: 0
     waitToSettleTimeoutMs: 200
 - pressKey: Back
-- assertVisible: "Library"
+- assertVisible: "Playlists"
 
 # 6. Shows: open the first saved show and look at its episode list. Nothing is
 # played here; the episode beat belongs to promo 02.
 - tapOn:
     text: "Shows"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 500
 - tapOn:
-    below:
-      text: "Shows"
+    text: ".*[0-9]+ episodes?"
+    index: 0
     waitToSettleTimeoutMs: 200
-- assertVisible: "[0-9]+:[0-9]{2}(:[0-9]{2})?"
+- assertVisible: ".*[0-9]+:[0-9]{2}(:[0-9]{2})?.*"
 - pressKey: Back
-- assertVisible: "Library"
+- assertVisible: "Playlists"
 
 # 7. Home again, and end on Now Playing from the hero — the same screen the take
 # opened with, now showing the album track started in step 5. Closing the arc on the

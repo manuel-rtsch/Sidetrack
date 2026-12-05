@@ -101,11 +101,11 @@ The suite assumes a seeded device left on **Home**: signed in; one current **tra
 **6 distinct** recently played entries, so Home shows **See more history**; at least **2 upcoming**
 queue items.
 
-To seed manually, play six different tracks once each (history deduplicates by item id), add two
-recent tracks to the queue, and return Home. Do not clear the history afterwards — it is Home →
-**See more history** → Options → **Clear** now, not a Settings row. A dedicated
-`flows/utility/seed-fixture.yaml` is still a TODO; the flows must not depend on one another beyond
-this fixture. The demo build reseeds itself and needs none of this.
+`flows/utility/seed-fixture.yaml` seeds that state from any starting point: it plays a saved
+playlist, steps seven tracks, adds two recent tracks to the queue and ends on Home. It is additive,
+so it never clears history and may be run before every take. Do not clear the history afterwards —
+it is Home → **See more history** → Options → **Clear** now, not a Settings row. The demo build
+reseeds itself and uses `flows/utility/record-prepare-demo.yaml` instead.
 
 The full inventory of what the flows consume — counts, ordering, durations, T9 constraints and the
 demo packs — is in [CONTENT-FIXTURE.md](CONTENT-FIXTURE.md).
@@ -133,9 +133,11 @@ automated suite.
   own Options → Settings (Autoplay, Normalize volume, Gapless, Audio quality) → cancel Clear cache.
 - `promo/01…04` — recording-first variants of the four takes above.
 - `demo/*` — short manual flows for the demo build.
-- `utility/record-prepare.yaml` — recording setup: clear the history from its own page, start a
-  known track.
-- `utility/record-prepare-demo.yaml` — cold launch only; the demo build reseeds itself.
+- `utility/seed-fixture.yaml` — additively seeds the device fixture described above: a playlist,
+  seven Next steps, two queued recent tracks, end on Home.
+- `utility/record-prepare.yaml` — runs `seed-fixture.yaml`; the account-mode recording setup.
+- `utility/record-prepare-demo.yaml` — cold launch and start playback; the demo build reseeds
+  history and the queue itself.
 - `utility/set-accent.yaml` — sets Sidekit's host case colour (`Lime`, `Orange`, `Blue`, `Pink`,
   `Sage`, `Lavender`) and restarts Sidetrack.
 

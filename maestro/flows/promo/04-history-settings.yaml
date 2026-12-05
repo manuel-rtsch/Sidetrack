@@ -2,8 +2,7 @@ appId: io.github.manuelrtsch.sidetrack
 name: History & Settings (promo)
 ---
 # Fixture assumptions: signed in and on Home, with enough recent history that
-# Home shows "See more history". No history titles are hardcoded: the focused
-# row's generated Remove label identifies the entry.
+# Home shows "See more history". No history titles are hardcoded.
 - launchApp
 - assertVisible: "Sidetrack"
 
@@ -14,10 +13,10 @@ name: History & Settings (promo)
     direction: DOWN
     speed: 80
     visibilityPercentage: 60
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - tapOn:
     text: "See more history"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "History"
 
 # 1b. Clear the whole history from the page's own Options and take the restore
@@ -27,87 +26,63 @@ name: History & Settings (promo)
 - assertVisible: "Clear"
 - tapOn:
     text: "Clear"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Restore history"
 - tapOn:
     text: "Restore history"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertNotVisible: "Restore history"
 - assertVisible: "History"
 
-# 2. Focus the first row so its gutter opens, then remove that entry. The gutter
-# is focus-revealed; a touch tap on the row would play it instead.
-- pressKey: Remote Dpad Down
-- extendedWaitUntil:
-    visible: "Remove .* from history"
-    timeout: 3000
-- copyTextFrom:
-    text: "Remove .* from history"
-- evalScript: ${output.removedHistory = maestro.copiedText}
-- assertTrue: ${output.removedHistory.startsWith("Remove ")}
-- tapOn:
-    text: "Remove .* from history"
-    index: 0
-    waitToSettleTimeoutMs: 200
-- assertNotVisible: ${output.removedHistory}
-- assertVisible: "History"
-# Removing shows "<title> removed from history" in the action bar until it is
-# dismissed. Tap the notice, then wait for the normal back action to return.
-- runFlow:
-    when:
-      visible: ".* removed from history"
-    commands:
-      - tapOn:
-          text: ".* removed from history"
-          waitToSettleTimeoutMs: 200
+# 2. Home again; the clear above was restored, so the page still has its rows.
 - extendedWaitUntil:
     visible: "Home"
     timeout: 3000
 - tapOn:
     text: "Home"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Sidetrack"
 
 # 3. Settings, via Options.
 - pressKey: Remote Menu
 - tapOn:
     text: "Settings"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Settings"
 
-# 4. Toggle two playback settings. The initial state is intentionally not
+# 4. Toggle three playback settings. The initial state is intentionally not
 # hardcoded, so repeated runs flip the values and still pass.
 - tapOn:
     text: "Autoplay"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Autoplay"
 - tapOn:
     text: "Normalize volume"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Normalize volume"
 - tapOn:
     text: "Gapless playback"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Gapless playback"
 
 # 5. Audio quality: assert all choices, select High, then return to Settings.
 - tapOn:
     text: "Audio quality"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Normal"
 - assertVisible: "High"
 - assertVisible: "Max"
 - tapOn:
     text: "High"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Audio quality"
 - tapOn:
     text: "Settings"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Settings"
 
-# 5b. Look at the two device screens without writing to either: Appearance would
-# recolour the panel and Keyboard has a mode toggle the search flow depends on.
+# 5b. Look at Appearance without writing to it: recolouring the panel here would
+# change every later take.
 - scrollUntilVisible:
     element:
       text: "Appearance"
@@ -115,38 +90,17 @@ name: History & Settings (promo)
     speed: 40
     visibilityPercentage: 60
     centerElement: true
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - tapOn:
     text: "Appearance"
-    waitToSettleTimeoutMs: 200
-- assertVisible: "Match your Sidephone case"
-- pressKey: Back
-- tapOn:
-    text: "Keyboard"
-    waitToSettleTimeoutMs: 200
-- assertVisible: "Keypad mapping"
+    waitToSettleTimeoutMs: 0
+# 5c. The standalone build shows its own theme row; a phone running the Sidekit
+# host instead offers to match the case. Either screen is enough to prove the tap.
+- assertVisible: "Theme|Match your Sidephone case"
 - pressKey: Back
 - assertVisible: "Settings"
 
-# 6. Cancel the Clear cache confirmation.
-- scrollUntilVisible:
-    element:
-      text: "Clear cache"
-    direction: DOWN
-    speed: 80
-    visibilityPercentage: 60
-    waitToSettleTimeoutMs: 200
-- tapOn:
-    text: "Clear cache"
-    waitToSettleTimeoutMs: 200
-- assertVisible: "Cancel"
-- assertVisible: "Clear"
-- tapOn:
-    text: "Cancel"
-    waitToSettleTimeoutMs: 200
-- assertNotVisible: "Clear"
-
-# 7. Back to Home. Clear history is not a Settings row any more: it lives in the
+# 6. Back to Home. Clear history is not a Settings row any more: it lives in the
 # History page's own Options, exercised in step 1b.
 - pressKey: Back
 - assertVisible: "Sidetrack"

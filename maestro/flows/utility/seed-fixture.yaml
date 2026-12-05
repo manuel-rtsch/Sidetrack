@@ -1,0 +1,98 @@
+appId: io.github.manuelrtsch.sidetrack
+name: Seed device fixture
+---
+# Puts a device into the fixture the suite and the promo takes assume, from whatever
+# state it is in: signed in, on Home, a track current, at least six distinct history
+# entries (so Home offers "See more history" after its five-row preview) and at least
+# two upcoming queue items.
+#
+# The seed is additive, not destructive: it never clears history. Six more recent
+# entries are enough whatever was there before, and running it twice only moves the
+# same tracks back to the top.
+#
+# Fixture requirements beyond being signed in:
+# - a saved playlist with at least ten tracks. The flow picks the first row whose
+#   subtitle reads "N tracks" with a two-digit or longer count, so no title is
+#   pinned and the playlist may be the account's own or Spotify's.
+# - a "Liked songs" set is not needed; unlike record-prepare, this does not search.
+#
+# Usage:
+#   maestro test flows/utility/seed-fixture.yaml
+#
+# record.sh uses this as the account-mode preparation; the demo build reseeds itself
+# and uses flows/utility/record-prepare-demo.yaml instead.
+- launchApp:
+    stopApp: true
+- assertVisible: "Sidetrack"
+
+# 1. Start a long playlist, so the queue behind it holds distinct tracks to step
+# through. The Play tile starts the collection from its first track and replaces
+# whatever queue was there.
+- tapOn:
+    text: "Library"
+    waitToSettleTimeoutMs: 200
+- tapOn:
+    text: "Playlists"
+    waitToSettleTimeoutMs: 200
+- tapOn:
+    text: ".* · ([1-9][0-9]+) tracks"
+    waitToSettleTimeoutMs: 200
+- assertVisible: "Play"
+- tapOn:
+    text: "Play"
+    waitToSettleTimeoutMs: 200
+
+# 2. Step through seven tracks. Recently played records the item the user moved on
+# from, not the one sounding now, so seven steps leave six history entries plus the
+# current track. Next keeps Now Playing open, so every tap costs one command.
+- pressKey: Remote Menu
+- tapOn:
+    text: "Now Playing"
+    waitToSettleTimeoutMs: 200
+- assertVisible: "Next"
+- repeat:
+    times: 7
+    commands:
+      - tapOn:
+          text: "Next"
+          waitToSettleTimeoutMs: 200
+
+# 3. Two recent tracks join the queue. A touch device opens a row's actions with a
+# left swipe and the meatball square; the bar's first verb is the context's Queue.
+# "below HISTORY" picks the bar's Queue, not the now-playing tile's queue button.
+- pressKey: Back
+- pressKey: Back
+- pressKey: Back
+- assertVisible: "Sidetrack"
+- swipe:
+    from:
+      text: "[0-9]+:[0-9]{2}"
+      index: 0
+    direction: LEFT
+    waitToSettleTimeoutMs: 200
+- tapOn:
+    text: "Actions for .*"
+    waitToSettleTimeoutMs: 200
+- tapOn:
+    text: "Queue"
+    below:
+      text: "HISTORY"
+    waitToSettleTimeoutMs: 200
+- swipe:
+    from:
+      text: "[0-9]+:[0-9]{2}"
+      index: 1
+    direction: LEFT
+    waitToSettleTimeoutMs: 200
+- tapOn:
+    text: "Actions for .*"
+    waitToSettleTimeoutMs: 200
+- tapOn:
+    text: "Queue"
+    below:
+      text: "HISTORY"
+    waitToSettleTimeoutMs: 200
+
+# 4. End on Home, where every take starts.
+- assertVisible: "Sidetrack"
+- assertVisible: "[0-9]+:[0-9]{2}"

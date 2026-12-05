@@ -9,70 +9,62 @@ name: Queue & Transport (promo)
 - assertVisible: "Sidetrack"
 - assertVisible: "HISTORY"
 
-# 1. Start a track from a recent row. The previous take may leave an episode current
-# with an episode context, and episodes have no Save/Seek. A track tap stays on Home
-# unless that track is already current, in which case it opens Now Playing.
+# 1. Start a track from the second recent row. Index 1 is never the current track
+# (the prep's current track is the newest recent), so this stays on Home and leaves a
+# track current with a track context.
 - tapOn:
     text: "[0-9]+:[0-9]{2}"
     index: 1
-    waitToSettleTimeoutMs: 200
-- runFlow:
-    when:
-      visible: "Previous"
-    commands:
-      - pressKey: Back
-
-# 2. Add a recent track to the queue, then open the queue.
-- longPressOn:
-    text: "[0-9]+:[0-9]{2}"
-    index: 0
-- tapOn:
-    text: "Add .* to queue"
-    waitToSettleTimeoutMs: 200
-
-# 2. Open the queue.
+    waitToSettleTimeoutMs: 0
+# 2. Open the queue from the now-playing tile. The prep already put two tracks
+# there, so this take removes and restores instead of adding first.
 - tapOn:
     text: "Queue"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Queue"
 
-# 3. Remove the first upcoming item and undo it. Index 0 is the current row.
+# 3. Remove the first upcoming item and restore it. Index 0 is the current row.
 - swipe:
     from:
       text: "[0-9]+:[0-9]{2}(:[0-9]{2})?"
       index: 1
     direction: LEFT
-    waitToSettleTimeoutMs: 200
-- tapOn:
-    text: "Remove .* from queue"
-    waitToSettleTimeoutMs: 200
-# Undo is only offered for five seconds; tap it without a settle wait in between.
-- tapOn:
-    text: "Undo"
     waitToSettleTimeoutMs: 0
-- assertNotVisible: "Undo"
+- tapOn:
+    text: "Actions for .*"
+    waitToSettleTimeoutMs: 0
+- tapOn:
+    text: "Remove"
+    waitToSettleTimeoutMs: 0
+# The restore offer is only up for five seconds; tap it without a settle wait.
+- tapOn:
+    text: "Restore track"
+    waitToSettleTimeoutMs: 0
+- assertNotVisible: "Restore track"
 
-# 4. Clear the upcoming queue and undo it.
+# 4. Clear the upcoming queue from the options bar and restore it.
+- pressKey: Remote Menu
 - tapOn:
     text: "Clear"
     waitToSettleTimeoutMs: 0
 - tapOn:
-    text: "Undo"
+    text: "Restore queue"
     waitToSettleTimeoutMs: 0
-- assertNotVisible: "Undo"
+- assertNotVisible: "Restore queue"
 
-# 5. Open Now Playing from Options. Shuffle is not part of the recording; the
-# Options bar already contains "Now playing".
+# 5. Open Now Playing from Options, whose bar already contains "Now playing".
 - pressKey: Remote Menu
 - tapOn:
     text: "Now Playing"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 
 # 6. Assert the transport controls.
 - assertVisible: "Previous"
 - assertVisible: "Pause|Play"
 - assertVisible: "Next"
-- assertVisible: "Sav(e|ed)"
+# The bottom bar names the action either way: "Add X to Liked Songs" or
+# "X is in Liked Songs".
+- assertVisible: ".*Liked Songs"
 - assertVisible: "Seek"
 - assertVisible: "Repeat: (off|context|track)"
 
@@ -83,36 +75,15 @@ name: Queue & Transport (promo)
 - evalScript: ${output.transportLabel = maestro.copiedText}
 - tapOn:
     text: "^(Pause|Play)$"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertNotVisible: "^${output.transportLabel}$"
 
 # 8. Next keeps Now Playing open.
 - tapOn:
     text: "Next"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertVisible: "Previous"
 - assertVisible: "Seek"
-
-# 8b. Shuffle: the tile flips between "Shuffle off" and "Shuffle on", so reading the
-# label first proves the change with a single tap.
-- copyTextFrom:
-    text: "^Shuffle (off|on)$"
-- evalScript: ${output.shuffleLabel = maestro.copiedText}
-- tapOn:
-    text: "^Shuffle (off|on)$"
-    waitToSettleTimeoutMs: 200
-- assertNotVisible: "^${output.shuffleLabel}$"
-
-# 8c. Sleep timer: the last screen behind the transport, reachable from the options
-# bar rather than the transport row. Viewed only — nothing is selected, so no timer
-# survives into the next take.
-- pressKey: Remote Menu
-- tapOn:
-    text: "Sleep timer( on)?"
-    waitToSettleTimeoutMs: 200
-- assertVisible: "30 minutes"
-- pressKey: Back
-- assertVisible: "Previous"
 
 # 9. Cycle repeat once; the label encodes the new state.
 - copyTextFrom:
@@ -120,16 +91,16 @@ name: Queue & Transport (promo)
 - evalScript: ${output.repeatLabel = maestro.copiedText}
 - tapOn:
     text: "Repeat: (off|context|track)"
-    waitToSettleTimeoutMs: 200
+    waitToSettleTimeoutMs: 0
 - assertNotVisible: "^${output.repeatLabel}$"
 
-# 10. Toggle Save once.
+# 10. Toggle Save once. Now Playing spells the action out in its options bar.
 - copyTextFrom:
-    text: "^(Save|Saved)$"
+    text: "^.*Liked Songs$"
 - evalScript: ${output.saveLabel = maestro.copiedText}
 - tapOn:
-    text: "^(Save|Saved)$"
-    waitToSettleTimeoutMs: 200
+    text: "^.*Liked Songs$"
+    waitToSettleTimeoutMs: 0
 - assertNotVisible: "^${output.saveLabel}$"
 
 # End on Now Playing.

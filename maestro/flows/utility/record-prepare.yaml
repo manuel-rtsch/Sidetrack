@@ -1,102 +1,16 @@
 appId: io.github.manuelrtsch.sidetrack
 name: Prepare recording
 ---
-- launchApp:
-    stopApp: true
-- assertVisible: "Sidetrack"
-
-# 1. Clear the listening history from the page that owns it: Home -> See more
-# history -> Options -> Clear. The clear is immediate, so the restore offer is
-# what the bar holds; Back dismisses it and the clear stands, Back again returns
-# Home with an empty preview.
-- scrollUntilVisible:
-    element:
-      text: "See more history"
-    direction: DOWN
-    speed: 80
-    visibilityPercentage: 60
-    waitToSettleTimeoutMs: 200
-- tapOn:
-    text: "See more history"
-    waitToSettleTimeoutMs: 200
-- assertVisible: "History"
-- pressKey: Remote Menu
-- tapOn:
-    text: "Clear"
-    waitToSettleTimeoutMs: 200
-- assertVisible: "Restore history"
-- pressKey: Back
-- pressKey: Back
-- assertVisible: "Sidetrack"
-- assertVisible: "Nothing played yet"
-
-# 2. Start a known track so it plays in the background during the recording.
-- tapOn:
-    text: "Search"
-    waitToSettleTimeoutMs: 200
-- tapOn:
-    text: "Search Spotify"
-    waitToSettleTimeoutMs: 200
-# The keypad mode is process-wide. Press a harmless key so the action bar appears,
-# switch out of numeric mode if needed, then enter "toto" as T9 multi-tap digits
-# (t o t o = 8 666 8 666). Avoid adjacent same-key letters: "africa" ends c+a = 2222.
-- inputText: "0"
-- extendedWaitUntil:
-    visible: "Abc|ABC|abc|123"
-    timeout: 10000
+# Account-mode preparation for a recording. There is nothing track-specific here: the
+# seed flow builds the fixture from the library (a long playlist, seven Next steps and
+# two queue adds), so the same prep works with neutral content as long as the account
+# holds one playlist with at least ten tracks.
+#
+# This used to clear the history and then start a pinned track (TOTO's "Africa"), which
+# made every account-mode take show that title and left promo 01 without the recent
+# rows it taps. Seeding is additive, so no history is destroyed either.
+#
+# The demo build rewrites its own history and queue at process start and uses
+# flows/utility/record-prepare-demo.yaml instead.
 - runFlow:
-    when:
-      visible: "123"
-    commands:
-      - tapOn:
-          text: "123"
-          waitToSettleTimeoutMs: 200
-      - extendedWaitUntil:
-          visible: "Abc|ABC|abc"
-          timeout: 5000
-# The probe is the only text on screen, so erase just that character. Leaving the
-# keypad in Abc mode also makes the next flow's own mode probe cheap.
-- eraseText: 2
-- inputText: "86668666"
-# Enter takes the exact suggestion and leaves the keypad open with Done still available.
-- pressKey: Enter
-- tapOn:
-    text: "Africa"
-    waitToSettleTimeoutMs: 200
-# If the track was already current, Africa opens Now Playing instead of starting it.
-# If it was not current, the now-playing notice appears on the search screen.
-- runFlow:
-    when:
-      visible: "Playing Africa. Open Now Playing"
-    commands:
-      - tapOn:
-          text: "Playing Africa. Open Now Playing"
-          waitToSettleTimeoutMs: 200
-- runFlow:
-    when:
-      visible: "Play"
-    commands:
-      - tapOn:
-          text: "Play"
-          waitToSettleTimeoutMs: 200
-# Leave Now Playing, close the keypad, and go back from Search so the recording starts on Home.
-- runFlow:
-    when:
-      visible: "Back"
-    commands:
-      - pressKey: Back
-- runFlow:
-    when:
-      visible: "Done"
-    commands:
-      - tapOn:
-          text: "Done"
-          waitToSettleTimeoutMs: 200
-- runFlow:
-    when:
-      visible: "Back"
-    commands:
-      - pressKey: Back
-- assertVisible: "Sidetrack"
-- assertVisible: "NOW PLAYING"
-- assertVisible: "Africa"
+    file: "seed-fixture.yaml"
