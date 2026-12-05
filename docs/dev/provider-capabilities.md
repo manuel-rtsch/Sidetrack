@@ -331,9 +331,9 @@ off is in [providers/youtubemusic.md](providers/youtubemusic.md#deliberately-abs
 | Song radio | ✅ the queue around a track, and the one an artist page names |
 | Follow artist | ❌ |
 | Artist "All songs" page | ✅ the `VLOLAK5uy…` playlist the top-songs heading links |
-| Playlist item edits | ❌ |
-| Playlist creation | ❌ |
-| Playlist rename / delete | ❌ |
+| Playlist item edits | ✅ offered unconfirmed (the service reports no permissions) |
+| Playlist creation | ✅ private; items are added one call each |
+| Playlist rename / delete | ✅ offered unconfirmed |
 | Loudness normalization | ❌ |
 | Gapless | ❌ |
 | Quality selection | ❌ (fixed on the extractor's `HIGH`) |

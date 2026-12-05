@@ -40,8 +40,8 @@ val YouTubeMusicServiceId: ServiceId = ServiceId.YouTubeMusic
  *
  * Catalog is [YouTubeMusicCatalog]; playback runs the shared [Media3ServiceRuntime] lifecycle over
  * Media3/ExoPlayer, so the media session, notification, audio focus, queue, history and resume point
- * behave as they do for the other providers. There is no writer yet, so the runtime exposes none
- * and no screen offers `Save to`.
+ * behave as they do for the other providers. The catalog is also the writer, so `Save to` and the
+ * playlist editors are offered wherever the account can perform them.
  *
  * The InnerTube client is built on first use rather than in `init`: it owns an `HttpClient` and a
  * player-config fetch, and a launch that never plays YouTube Music should not pay for either.

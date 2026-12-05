@@ -41,7 +41,9 @@ internal object MusicRows {
             durationText = duration,
             artUrl = MusicJson.artUrlOf(row),
             artistBrowseId = artistRun?.browseId?.takeIf(String::isNotEmpty),
-            albumBrowseId = albumRun?.browseId ?: albumBrowseId
+            albumBrowseId = albumRun?.browseId ?: albumBrowseId,
+            // Only an owner's playlist page prints one; everywhere else the row has no entry to remove.
+            setVideoId = MusicJson.stringValueOf(row, SET_VIDEO_ID)
         )
     }
 
@@ -84,6 +86,9 @@ internal object MusicRows {
     }
 
     private const val LIBRARY_ARTIST_PREFIX = "MPLAUC"
+
+    /** The playlist entry id a row carries, whichever renderer field holds it. */
+    private const val SET_VIDEO_ID = "setVideoId"
 
     /** A playlist row: the owner links to a channel, so its name and id come from the same run. */
     fun playlist(row: JsonObject): YouTubePlaylist {

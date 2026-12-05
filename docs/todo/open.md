@@ -144,15 +144,13 @@ Slices A and B and the read side of Slice C are on `main` and built into the app
 `ServiceId.YouTubeMusic`, four search scopes, album/artist/playlist pages with the paging cursors,
 an artist's shortlist and its `VLOLAK5uy…` catalogue, both stations, playback through the shared
 Media3 runtime, the web sign-in whose cookie opens the account's liked songs, saved albums,
-playlists and library artists, and the route that connects that account to a session started
-without one. What is left is sliced in the provider note, which is the page to keep current; this
-entry only tracks that the slices are open.
+playlists and library artists, the route that connects that account to a session started without
+one, and the writes that account unlocks (likes, playlist create/add/remove/rename/delete). What is
+left is sliced in the provider note, which is the page to keep current; this entry only tracks that
+the slices are open.
 
 - [ ] Slice C: followed artists wait on deciding whether the one "Artists" row means the library's
       songs' artists or `FEmusic_liked_artists`.
-- [ ] Slice C writes: `MediaLibraryWriter` + `PlaylistTransport` (like/unlike, create, add, remove,
-      rename, delete). The runtime has no writer, so `Save to` is offered nowhere and every
-      capability reports `PlaylistActions.None`.
 - [ ] Slice D: SABR, PoToken, bounded range and HLS, each live-checked before the transport is
       called done.
 - [ ] The licence answer. Decided: relicense the app to GPL-3.0-only, tracked in

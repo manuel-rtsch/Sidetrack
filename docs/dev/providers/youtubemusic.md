@@ -82,9 +82,10 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
 - **Anonymous sessions never ask.** The catalog answers an empty page without a request, because
   YouTube would answer a visitor's empty "library" and the UI would print that as if the account had
   nothing in it. The capability set is what decides whether the sections appear at all.
-- **Not here yet:** save state (heart), playlist writes, and the artist's full song list. The catalog
-  marks collections and playlists `saveable = false` and `PlaylistActions.None` until a writer
-  exists.
+- **Not here yet:** a targeted read for save state. YouTube Music has no "is this liked" call, so
+  `isSaved` answers null and the heart follows the liked-songs page the app already loaded. Following
+  is wired but its capability stays off until the Library's one "Artists" row means something
+  decided.
 
 ## Catalog and search
 
@@ -147,10 +148,24 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
 
 ## Writes and playlists
 
-None yet, and the runtime exposes no writer, so `Save to` is not offered anywhere. The transport
-exists in the library — like/unlike, subscribe, `createPlaylist`, `editPlaylist`, add/remove items,
-`deletePrivatelyOwnedEntity` — but every one of them needs the account described above, so writes
-and sign-in land together.
+- **A save is a like.** YouTube Music's library *is* the liked list, so `setSaved(track)` calls
+  `like/like` or `like/removelike`. Only tracks are saved: the service has no album save, and a
+  playlist is liked rather than saved, which is why a collection reports `saveable = false`.
+- **Playlists are ordinary `browse/edit_playlist` writes.** Add, remove, rename and delete exist as
+  four calls, and creating one is `playlist/create` followed by one add per seed. A created playlist
+  is addressed with the `VL` prefix a listed one has, so the page it opens is the same page.
+- **A removal takes an entry id, not a video id.** A playlist can hold the same song twice, and
+  YouTube removes one *entry*: `playlistItemData`'s `setVideoId` is read off the page as the owner
+  and kept with the row. An entry the open page never printed is refused with a "open it again"
+  message instead of a guessed removal, and the row de-duplication keys on the entry, so two copies
+  stay two rows.
+- **The service reports no permissions.** Every playlist page answers
+  `PlaylistActions.ServerDecides`, so the buttons are offered and a refusal arrives as
+  `NotAllowed` with YouTube's own words. A write drops the cached page it changed, so re-opening a
+  playlist reads the service rather than the rows from before the edit.
+- **Every write needs the account.** A visitor gets `NotConnected` naming the Settings row, because
+  YouTube answers a visitor's like with a refusal — the button is not offered to fail, it is offered
+  to explain.
 
 ## Progress and scrobbling
 
@@ -245,9 +260,9 @@ The spike measured the two halves it was written for — the renderer walk and a
 - [ ] Followed artists: `FEmusic_liked_artists` is the subscription list, which is a different
       section from the artists of the library's songs; the UI has one "Artists" row, so this waits
       on deciding which of the two it means.
-- [ ] Writes: `MediaLibraryWriter` + `PlaylistTransport` (like/unlike, create, add, remove, rename,
-      delete) with the per-playlist permissions the service can actually report — it reports none,
-      so `PlaylistActions.ServerDecides` is the honest default.
+- [x] Writes: `PlaylistTransport` (create, add, remove, rename, delete) and `setSaved` as a like,
+      with the per-playlist permissions the service can report — it reports none, so
+      `PlaylistActions.ServerDecides` is the honest default.
 
 ### Slice D — playback hardening
 

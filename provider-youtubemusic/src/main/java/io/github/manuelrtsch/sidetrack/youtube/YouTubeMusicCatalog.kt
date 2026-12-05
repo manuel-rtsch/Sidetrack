@@ -19,7 +19,9 @@ import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.data.ClientPlaylistWriter
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
+import io.github.manuelrtsch.sidetrack.data.PlaylistTransport
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
@@ -30,9 +32,10 @@ import kotlinx.coroutines.sync.withLock
 /**
  * YouTube Music's read side behind Sidetrack's neutral catalog contracts.
  *
- * **No library, no account.** The catalog searches, opens the pages its rows point at, and starts
- * radio. Everything that would need a signed-in user — liked songs, saved playlists, writes — is
- * absent, and [ServiceCapabilities.YouTubeMusic] says so, which is what keeps the UI from offering it.
+ * **The library and the writes need the account; nothing else does.** The catalog searches, opens
+ * the pages its rows point at, and starts radio with no account at all. The liked songs, saved
+ * albums and playlists, and every write behind them, answer `NotConnected` until a session carries
+ * one — the capability set is what keeps the UI from asking too early.
  *
  * **Paging is a token chain, not an offset.** YouTube Music never answers "the rows after this
  * offset": it answers a page plus a token that continues it. A [Cursor] therefore keeps everything
@@ -58,7 +61,8 @@ class YouTubeMusicCatalog(
      */
     private val onAccountExpired: () -> Boolean = { false },
     private val api: () -> MusicApi?
-) : MediaCatalog {
+) : MediaCatalog,
+    ClientPlaylistWriter {
     override val capabilities: ServiceCapabilities = ServiceCapabilities.YouTubeMusic
 
     private val cursors = Mutex()
@@ -68,6 +72,79 @@ class YouTubeMusicCatalog(
 
     /** One cursor per album or playlist page, so re-opening a page does not re-walk it. */
     private val collections = Lru<String, CollectionCursor>(COLLECTION_CURSORS)
+
+    /**
+     * What the playlist writes run through. A write invalidates the page it changed, so re-opening
+     * the playlist reads it again instead of showing the rows from before the edit.
+     */
+    override val playlistTransport: PlaylistTransport = object : PlaylistTransport {
+        override suspend fun addToPlaylist(playlistId: String, itemId: String): Int? {
+            write("add to this playlist") { it.addToPlaylist(playlistId, itemId) }
+            forgetCollection(playlistId)
+            // YouTube answers the edit with a status, not with the row's position: the caller keeps
+            // its own index and Undo removes by entry id.
+            return null
+        }
+
+        override suspend fun removeFromPlaylist(playlistId: String, itemId: String, index: Int?) {
+            val entry = entryOf(playlistId, itemId, index)
+                ?: throw ServiceException(
+                    ServiceFailure.Unknown,
+                    "YouTube Music has not printed this playlist entry yet. Open the playlist again and retry."
+                )
+            write("remove from this playlist") { it.removeFromPlaylist(playlistId, itemId, entry) }
+            forgetCollection(playlistId)
+        }
+
+        override suspend fun renamePlaylist(playlistId: String, name: String) {
+            write("rename this playlist") { it.renamePlaylist(playlistId, name) }
+            forgetCollection(playlistId)
+        }
+
+        override suspend fun deletePlaylist(playlistId: String) {
+            write("delete this playlist") { it.deletePlaylist(playlistId) }
+            forgetCollection(playlistId)
+        }
+    }
+
+    /**
+     * The like endpoint doubles as the save state: YouTube Music's "liked songs" is the library, so a
+     * saved track is a liked video. `isSaved` has no cheap answer — the service publishes no status
+     * call — and null is the honest one: the library page the app already loaded is the state.
+     */
+    override suspend fun isSaved(item: MediaKey): Boolean? = null
+
+    /** Following is a subscription, and there is no targeted read for one: the library reports it. */
+    override suspend fun isFollowed(artist: MediaKey): Boolean? = null
+
+    override suspend fun setSaved(item: MediaKey, saved: Boolean) {
+        if (item.type != MediaType.Track) throw ServiceException(ServiceFailure.NotAllowed, SAVES_TRACKS)
+        write(if (saved) "save this track" else "remove this track from your library") { it.setSaved(item.id, saved) }
+        forgetLibrary()
+    }
+
+    override suspend fun setFollowed(artist: MediaKey, followed: Boolean) {
+        write(if (followed) "follow this artist" else "stop following this artist") { it.setFollowed(artist.id, followed) }
+        forgetLibrary()
+    }
+
+    override suspend fun createPlaylist(name: String, seed: List<MediaKey>): Playlist? {
+        val id = write("create a playlist") { it.createPlaylist(name) } ?: return null
+        // The page address is the playlist id with the `VL` a browse id needs; a created playlist has
+        // no address until one is written down, so it is written down here in the same shape.
+        val pageId = if (id.startsWith(PAGE_PREFIX)) id else PAGE_PREFIX + id
+        seed.forEach { item -> write("add to this playlist") { it.addToPlaylist(pageId, item.id) } }
+        return Playlist(
+            id = pageId,
+            name = name,
+            owner = "",
+            ownerId = null,
+            artRes = 0,
+            tracks = emptyList(),
+            actions = PlaylistActions.ServerDecides,
+            service = ServiceId.YouTubeMusic
+        )
+    }
 
     /** An artist page is one answer, not a chain: it is cached whole. */
     private val artists = Lru<String, YouTubeArtistPage>(ARTIST_PAGES)
@@ -128,10 +205,17 @@ class YouTubeMusicCatalog(
             artUrl = head?.artUrl,
             totalItems = head?.trackCount ?: rows.size,
             hasMore = cursor.hasMore(rows.size, offset, size),
-            // Nothing on this branch can save or edit a collection: there is no account, and the
-            // writes it would take are Slice C.
+            // A playlist is liked rather than saved: only the rows inside one can carry a heart.
             saveable = false,
-            playlistActions = PlaylistActions.None.takeIf { type == CollectionType.Playlist }
+            // YouTube reports no per-playlist permissions. The edit is offered and the service
+            // answers; a refusal becomes [ServiceFailure.NotAllowed] with what it said. Without the
+            // account there is nothing to offer, and the set says so rather than going null: null
+            // means "not a playlist".
+            playlistActions = when {
+                type != CollectionType.Playlist -> null
+                hasAccount() -> PlaylistActions.ServerDecides
+                else -> PlaylistActions.None
+            }
         )
     }
 
@@ -256,6 +340,37 @@ class YouTubeMusicCatalog(
         map[key] ?: create().also { map[key] = it }
     }
 
+    /**
+     * One write, with the account check every write needs in front of it.
+     *
+     * A visitor cannot like, subscribe or edit a playlist: YouTube refuses, and offering the button
+     * only to fail would read as a bug in the app. [ServiceFailure.NotConnected] is what the UI says
+     * when the account is missing, and it is the same answer the library gives.
+     */
+    private suspend fun <T> write(what: String, block: suspend (MusicApi) -> T): T {
+        if (!hasAccount()) throw ServiceException(ServiceFailure.NotConnected, CONNECT_TO_WRITE)
+        return call("Couldn't $what") { block(client()) }
+    }
+
+    /** The playlist entry id for one occurrence of [videoId], which is what a removal takes. */
+    private suspend fun entryOf(playlistId: String, videoId: String, index: Int?): String? {
+        val cursor = cursors.withLock { collections[playlistId] } ?: return null
+        return cursor.mutex.withLock {
+            val entries = cursor.rows.rows.filter { it.videoId == videoId }
+            entries.getOrNull(index ?: entries.lastIndex)?.setVideoId
+        }
+    }
+
+    /** Drop a page the write just changed, so opening it again reads the service's own answer. */
+    private suspend fun forgetCollection(playlistId: String) {
+        cursors.withLock { collections.remove(playlistId) }
+    }
+
+    /** The library's sections are cursors too: a like or a follow makes them stale. */
+    private suspend fun forgetLibrary() {
+        cursors.withLock { librarySections.clear() }
+    }
+
     /** One place where a request failure becomes a provider-neutral category. */
     private suspend fun <T> call(message: String, block: suspend () -> T): T = try {
         block()
@@ -332,7 +447,7 @@ class YouTubeMusicCatalog(
         tracks = emptyList(),
         artUrl = playlist.artUrl,
         trackCount = playlist.trackCount ?: 0,
-        actions = PlaylistActions.None,
+        actions = PlaylistActions.ServerDecides.takeIf { hasAccount() } ?: PlaylistActions.None,
         service = ServiceId.YouTubeMusic
     )
 
@@ -374,7 +489,10 @@ class YouTubeMusicCatalog(
 
     private class CollectionCursor {
         val mutex = Mutex()
-        val rows = Cursor<YouTubeTrack>(YouTubeTrack::videoId)
+
+        // A playlist can hold the same song twice, and those two rows are two entries: the entry id
+        // tells them apart, while a continuation repeating a row repeats its entry too.
+        val rows = Cursor<YouTubeTrack>(YouTubeTrack::entryKey)
         var head: YouTubeCollectionHead? = null
 
         fun hasMore(returned: Int, offset: Int, limit: Int): Boolean = rows.hasMore(returned, offset, limit)
@@ -389,6 +507,14 @@ class YouTubeMusicCatalog(
         const val ARTIST_PAGES = 8
         const val STATION_CURSORS = 4
         const val LIBRARY_CURSORS = 4
+
+        /** A created playlist's id becomes a page address with the same prefix a listed one has. */
+        const val PAGE_PREFIX = "VL"
+
+        const val CONNECT_TO_WRITE =
+            "Connect your YouTube Music account in Settings to save tracks and edit playlists."
+
+        const val SAVES_TRACKS = "YouTube Music saves tracks; albums and playlists are not offered."
 
         /** A single call never walks the chain further than this, however far an offset asks. */
         const val MAX_PAGES_PER_CALL = 4
@@ -411,6 +537,13 @@ class YouTubeMusicCatalog(
         }
     }
 }
+
+/**
+ * What makes two collection rows the same row. A page that prints an entry id (a playlist read as its
+ * owner) is de-duplicated by that, so a song added twice stays twice; a page without one falls back
+ * to the video, which is what every other collection has.
+ */
+private fun YouTubeTrack.entryKey(): String = videoId + "/" + setVideoId.orEmpty()
 
 /** A map that forgets its least recently used entry, so cursors and pages cannot grow without end. */
 private class Lru<K, V>(private val capacity: Int) : LinkedHashMap<K, V>(capacity, 0.75f, true) {

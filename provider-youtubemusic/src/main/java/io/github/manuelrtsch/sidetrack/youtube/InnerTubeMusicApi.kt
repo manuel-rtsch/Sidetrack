@@ -19,10 +19,15 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.time.Clock
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * The search filters YouTube Music offers. They travel as an opaque base64 protobuf in `params`;
@@ -147,6 +152,87 @@ class InnerTubeMusicApi private constructor(
         return MusicBrowseTree.radioPage(json.parseToJsonElement(body))
     }
 
+    override suspend fun setSaved(videoId: String, saved: Boolean) {
+        mutation("like") {
+            if (saved) {
+                tube.likeVideo(YouTubeClient.WEB_REMIX, videoId)
+            } else {
+                tube.unlikeVideo(YouTubeClient.WEB_REMIX, videoId)
+            }
+        }
+    }
+
+    override suspend fun setFollowed(channelId: String, followed: Boolean) {
+        mutation("subscribe") {
+            if (followed) {
+                tube.subscribeChannel(YouTubeClient.WEB_REMIX, channelId)
+            } else {
+                tube.unsubscribeChannel(YouTubeClient.WEB_REMIX, channelId)
+            }
+        }
+    }
+
+    override suspend fun createPlaylist(title: String): String? {
+        val body = mutation("create a playlist") { tube.createPlaylist(YouTubeClient.WEB_REMIX, title) }
+        return json.parseToJsonElement(body.runCatching { this }.getOrElse { "" })
+            .let { (it as? JsonObject)?.get("playlistId")?.asText() }
+            ?.takeIf(String::isNotBlank)
+    }
+
+    override suspend fun addToPlaylist(playlistId: String, videoId: String) {
+        mutation("add to the playlist") { tube.addToPlaylist(YouTubeClient.WEB_REMIX, playlistId, videoId) }
+    }
+
+    override suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String) {
+        mutation("remove from the playlist") {
+            tube.removePlaylistSong(YouTubeClient.WEB_REMIX, playlistId, setVideoId, videoId)
+        }
+    }
+
+    override suspend fun renamePlaylist(playlistId: String, title: String) {
+        mutation("rename the playlist") { tube.renamePlaylist(YouTubeClient.WEB_REMIX, playlistId, title) }
+    }
+
+    override suspend fun deletePlaylist(playlistId: String) {
+        mutation("delete the playlist") { tube.deletePlaylist(YouTubeClient.WEB_REMIX, playlistId) }
+    }
+
+    /**
+     * One write, and the three answers it can get.
+     *
+     * The mutation calls answer without checking the status — a refused edit is a 200 with an error
+     * body often enough that the library leaves the decision to the caller — so this is where a
+     * refusal becomes the provider's vocabulary: a refused cookie is an expiry, "the service said no"
+     * is [ServiceFailure.NotAllowed] with what it said, and anything unreadable is a plain failure.
+     */
+    private suspend fun mutation(operation: String, body: suspend () -> HttpResponse): String {
+        val response = try {
+            body()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: InnerTubeHttpException) {
+            if (e.status.value == HTTP_UNAUTHORIZED || e.status.value == HTTP_FORBIDDEN) {
+                throw ServiceException(ServiceFailure.AuthenticationExpired, REFUSED_ACCOUNT, e)
+            }
+            throw ServiceException(ServiceFailure.NotAllowed, "YouTube Music refused to $operation (HTTP ${e.status.value})", e)
+        }
+        if (response.status.value == HTTP_UNAUTHORIZED || response.status.value == HTTP_FORBIDDEN) {
+            throw ServiceException(ServiceFailure.AuthenticationExpired, REFUSED_ACCOUNT)
+        }
+        val text = runCatching { response.bodyAsText() }.getOrDefault("")
+        if (!response.status.isSuccess()) {
+            throw ServiceException(ServiceFailure.NotAllowed, "YouTube Music refused to $operation (HTTP ${response.status.value})")
+        }
+        // A 200 whose body names an error is a refusal: the service understood and said no.
+        val error = runCatching {
+            (json.parseToJsonElement(text) as? JsonObject)?.get("error")?.toString()
+        }.getOrNull()
+        if (error != null) {
+            throw ServiceException(ServiceFailure.NotAllowed, "YouTube Music refused to $operation: ${error.take(EXCERPT)}")
+        }
+        return text
+    }
+
     override suspend fun resolve(videoId: String): YouTubeStream {
         val stream = extractor.extract(
             videoId = videoId,
@@ -181,6 +267,9 @@ class InnerTubeMusicApi private constructor(
         /** The two statuses YouTube answers when it will not accept the session's cookie. */
         private const val HTTP_UNAUTHORIZED = 401
         private const val HTTP_FORBIDDEN = 403
+
+        /** How much of a service's own refusal travels with the failure. */
+        private const val EXCERPT = 160
 
         private const val REFUSED_ACCOUNT =
             "YouTube Music no longer accepts this account. Connect it again in Settings; everything else keeps working."

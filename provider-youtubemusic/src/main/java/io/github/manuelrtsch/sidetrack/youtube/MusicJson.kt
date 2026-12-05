@@ -98,6 +98,19 @@ internal object MusicJson {
     /** The first run of a text object that links anywhere, with its browse id. */
     fun linkedRun(text: JsonElement?): Run? = detailRuns(text).firstOrNull { it.browseId != null }
 
+    /**
+     * The first string value under [name] anywhere in [node]. Playlists print their entry id in a
+     * few different places depending on the row, so it is found by name rather than by path.
+     */
+    fun stringValueOf(node: JsonElement?, name: String): String? = when (node) {
+        is JsonObject -> (node[name] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf(String::isNotBlank)
+            ?: node.values.firstNotNullOfOrNull { stringValueOf(it, name) }
+
+        is JsonArray -> node.firstNotNullOfOrNull { stringValueOf(it, name) }
+
+        else -> null
+    }
+
     /** The `browseId` a run, a row or a two-row card navigates to. */
     fun browseIdOf(node: JsonElement?): String? = node.path("navigationEndpoint", "browseEndpoint", "browseId").asText()
 

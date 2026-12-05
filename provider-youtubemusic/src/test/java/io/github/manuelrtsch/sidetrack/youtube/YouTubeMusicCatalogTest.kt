@@ -61,7 +61,10 @@ class YouTubeMusicCatalogTest {
         // Nothing the walk cannot fill or the provider cannot write.
         assertFalse(caps.supportsPodcasts)
         assertFalse(caps.supportsFollowArtist)
-        assertFalse(caps.supportsPlaylistEdit)
+        assertTrue(caps.supportsPlaylistEdit)
+        assertTrue(caps.supportsPlaylistCreate)
+        assertTrue(caps.supportsPlaylistRename)
+        assertTrue(caps.supportsPlaylistDelete)
         assertTrue("an artist page links its whole catalogue", caps.supportsArtistSongs)
         assertFalse(caps.supportsProgressReporting)
         assertFalse(caps.supportsScrobbling)
@@ -369,6 +372,99 @@ class YouTubeMusicCatalogTest {
         assertTrue(api.collectionCalls.isEmpty())
     }
 
+    @Test fun `a save is a like on the signed-in account`() = runTest {
+        accountLibrary.setSaved(MediaKey(ServiceId.YouTubeMusic, MediaType.Track, "dQw4w9WgXcQ"), saved = true)
+        accountLibrary.setSaved(MediaKey(ServiceId.YouTubeMusic, MediaType.Track, "dQw4w9WgXcQ"), saved = false)
+
+        assertEquals(listOf("saved dQw4w9WgXcQ=true", "saved dQw4w9WgXcQ=false"), api.writes)
+    }
+
+    @Test fun `nothing is written without an account, and the refusal names the account`() = runTest {
+        val anonymous = YouTubeMusicCatalog(api = { api })
+
+        val failure = runCatching { anonymous.setSaved(MediaKey(ServiceId.YouTubeMusic, MediaType.Track, "a"), true) }
+
+        assertEquals(ServiceFailure.NotConnected, (failure.exceptionOrNull() as ServiceException).failure)
+        assertTrue("a visitor's like would only be refused", api.writes.isEmpty())
+    }
+
+    @Test fun `an album is not a thing YouTube Music saves`() = runTest {
+        val failure = runCatching { accountLibrary.setSaved(MediaKey(ServiceId.YouTubeMusic, MediaType.Album, "MPREb1"), true) }
+
+        assertEquals(ServiceFailure.NotAllowed, (failure.exceptionOrNull() as ServiceException).failure)
+        assertTrue(api.writes.isEmpty())
+    }
+
+    @Test fun `a removal uses the entry id the page carried, not the video id`() = runTest {
+        val playlist = "VLPLtoto"
+        api.collectionPages += api.pageOf(
+            row.copy(videoId = "a", setVideoId = "entry-a"),
+            row.copy(videoId = "b", setVideoId = "entry-b1"),
+            row.copy(videoId = "b", setVideoId = "entry-b2")
+        )
+        accountLibrary.collection(MediaKey(ServiceId.YouTubeMusic, MediaType.Playlist, playlist), 0, CATALOG_PAGE_SIZE)
+
+        // Without an index a removal takes the copy an Undo of an add would have made: the last one.
+        accountLibrary.playlistTransport.removeFromPlaylist(playlist, "b", index = null)
+
+        assertEquals(listOf("removed b (entry-b2) from $playlist"), api.writes)
+    }
+
+    @Test fun `a removal by index takes that occurrence, and the page is read again afterwards`() = runTest {
+        val playlist = "VLPLtoto"
+        api.collectionPages += api.pageOf(
+            row.copy(videoId = "b", setVideoId = "entry-b1"),
+            row.copy(videoId = "b", setVideoId = "entry-b2")
+        )
+        val key = MediaKey(ServiceId.YouTubeMusic, MediaType.Playlist, playlist)
+        accountLibrary.collection(key, 0, CATALOG_PAGE_SIZE)
+
+        accountLibrary.playlistTransport.removeFromPlaylist(playlist, "b", index = 0)
+
+        // Row zero of the two copies of `b`: the first entry, not the last one.
+        assertEquals(listOf("removed b (entry-b1) from $playlist"), api.writes)
+        // The write dropped the page it changed, so opening it again asks YouTube rather than
+        // replaying the rows from before the edit.
+        accountLibrary.collection(key, 0, CATALOG_PAGE_SIZE)
+        assertEquals(2, api.collectionCalls.size)
+    }
+
+    @Test fun `an entry the page never printed is refused instead of guessed`() = runTest {
+        val failure = runCatching {
+            accountLibrary.playlistTransport.removeFromPlaylist("VLPLtoto", "never-seen", index = null)
+        }
+
+        assertEquals(ServiceFailure.Unknown, (failure.exceptionOrNull() as ServiceException).failure)
+        assertTrue(api.writes.isEmpty())
+    }
+
+    @Test fun `a created playlist is seeded and addressed like a listed one`() = runTest {
+        val created = accountLibrary.createPlaylist(
+            "Late night",
+            listOf(MediaKey(ServiceId.YouTubeMusic, MediaType.Track, "a"))
+        )!!
+
+        assertEquals("VLPLnew", created.id)
+        assertEquals("Late night", created.name)
+        assertEquals(ServiceId.YouTubeMusic, created.service)
+        assertEquals(listOf("created Late night", "added a to VLPLnew"), api.writes)
+    }
+
+    @Test fun `renaming and deleting a playlist go through the same transport`() = runTest {
+        accountLibrary.playlistTransport.renamePlaylist("VLPLtoto", "Morning")
+        accountLibrary.playlistTransport.deletePlaylist("VLPLtoto")
+
+        assertEquals(listOf("renamed VLPLtoto=Morning", "deleted VLPLtoto"), api.writes)
+    }
+
+    @Test fun `a write the service refuses is reported as a refusal`() = runTest {
+        api.failure = ServiceException(ServiceFailure.NotAllowed, "That playlist is not yours")
+
+        val failure = runCatching { accountLibrary.playlistTransport.addToPlaylist("VLPLtoto", "a") }
+
+        assertEquals(ServiceFailure.NotAllowed, (failure.exceptionOrNull() as ServiceException).failure)
+    }
+
     @Test fun `a refused cookie is forgotten once and reported as an expiry`() = runTest {
         var linked = true
         var forgotten = 0
@@ -599,6 +695,46 @@ internal class FakeMusicApi : MusicApi {
         failure?.let { throw it }
         libraryCalls += section to continuation
         return libraryPages.removeFirstOrNull() ?: YouTubePage()
+    }
+
+    val writes = mutableListOf<String>()
+
+    /** One collection page carrying [tracks], for the writes that need the entry ids a page prints. */
+    fun pageOf(vararg tracks: YouTubeTrack) = YouTubeCollectionPage(null, YouTubePage(tracks.toList()))
+
+    override suspend fun setSaved(videoId: String, saved: Boolean) {
+        failure?.let { throw it }
+        writes += "saved $videoId=$saved"
+    }
+
+    override suspend fun setFollowed(channelId: String, followed: Boolean) {
+        writes += "followed $channelId=$followed"
+    }
+
+    override suspend fun createPlaylist(title: String): String? {
+        failure?.let { throw it }
+        writes += "created $title"
+        return "PLnew"
+    }
+
+    override suspend fun addToPlaylist(playlistId: String, videoId: String) {
+        failure?.let { throw it }
+        writes += "added $videoId to $playlistId"
+    }
+
+    override suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String) {
+        failure?.let { throw it }
+        writes += "removed $videoId ($setVideoId) from $playlistId"
+    }
+
+    override suspend fun renamePlaylist(playlistId: String, title: String) {
+        failure?.let { throw it }
+        writes += "renamed $playlistId=$title"
+    }
+
+    override suspend fun deletePlaylist(playlistId: String) {
+        failure?.let { throw it }
+        writes += "deleted $playlistId"
     }
 
     override suspend fun resolve(videoId: String): YouTubeStream {

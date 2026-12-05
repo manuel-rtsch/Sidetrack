@@ -268,8 +268,11 @@ data class ServiceCapabilities(
          *
          * Playback goes through the shared Media3 path. An artist page prints a five-song shortlist
          * and links its own `VLOLAK5uy…` playlist for the rest, which is why [supportsArtistSongs] is
-         * on. Every other flag needs work the service has not answered for yet: writes, save state,
-         * SABR, normalization and scrobbling.
+         * on. Playlists are ordinary `browse/edit_playlist` writes, so every edit flag is on and the
+         * per-playlist answer is [PlaylistActions.ServerDecides]: the service reports no permissions,
+         * and a refusal comes back as `NotAllowed` with YouTube's own words. Follow stays off until
+         * the Library's one "Artists" row means something decided (the subscription list or the
+         * artists of the library's songs), though `subscribeChannel` is already wired behind it.
          */
         val YouTubeMusic = ServiceCapabilities(
             librarySections = setOf(
@@ -280,7 +283,11 @@ data class ServiceCapabilities(
             ),
             searchScopes = setOf(SearchScope.Tracks, SearchScope.Albums, SearchScope.Artists, SearchScope.Playlists),
             supportsRadio = true,
-            supportsArtistSongs = true
+            supportsArtistSongs = true,
+            supportsPlaylistEdit = true,
+            supportsPlaylistCreate = true,
+            supportsPlaylistRename = true,
+            supportsPlaylistDelete = true
         )
 
         /**

@@ -17,6 +17,10 @@ data class YouTubePage<T>(val items: List<T> = emptyList(), val continuation: St
  * [artistBrowseId] and [albumBrowseId] are the row's own links, when it has them: the artist run and
  * the album run each carry a `browseEndpoint`, and without them a track row could only offer a name
  * where the app expects an id it can navigate to.
+ *
+ * [setVideoId] is the playlist entry's own id, which is not the video: a playlist can hold the same
+ * video twice, and YouTube removes one of them by this id. It only arrives on a playlist page read as
+ * the owner, so a row outside a playlist has none.
  */
 data class YouTubeTrack(
     val videoId: String,
@@ -26,7 +30,8 @@ data class YouTubeTrack(
     val durationText: String? = null,
     val artUrl: String? = null,
     val artistBrowseId: String? = null,
-    val albumBrowseId: String? = null
+    val albumBrowseId: String? = null,
+    val setVideoId: String? = null
 )
 
 /** An album shelf row or carousel entry. [browseId] is the `MPREb…` address of its page. */
@@ -149,6 +154,28 @@ interface MusicApi : AutoCloseable {
      * read. A section the service does not have answers emptily.
      */
     suspend fun library(section: LibrarySection, continuation: String? = null): YouTubePage<YouTubeRow>
+
+    /**
+     * The writes. Every one of them needs the account — YouTube answers a visitor's like or playlist
+     * edit with a refusal, not with a quiet no-op — so the catalog offers them only while one is
+     * connected, and each throws [io.github.manuelrtsch.sidetrack.data.ServiceException] naming why
+     * when the service refuses.
+     */
+    suspend fun setSaved(videoId: String, saved: Boolean)
+
+    suspend fun setFollowed(channelId: String, followed: Boolean)
+
+    /** Creates a private playlist and answers its id, or null when the service named none. */
+    suspend fun createPlaylist(title: String): String?
+
+    suspend fun addToPlaylist(playlistId: String, videoId: String)
+
+    /** [setVideoId] is the entry, not the video: see [YouTubeTrack.setVideoId]. */
+    suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String)
+
+    suspend fun renamePlaylist(playlistId: String, title: String)
+
+    suspend fun deletePlaylist(playlistId: String)
 
     suspend fun resolve(videoId: String): YouTubeStream
 
