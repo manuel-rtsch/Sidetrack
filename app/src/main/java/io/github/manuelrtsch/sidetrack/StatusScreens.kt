@@ -120,7 +120,7 @@ fun LoadingScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        VinylRecord(angle, Modifier.size(132.dp))
+        VinylRecord(angle, Modifier.size(128.dp))
         Spacer(Modifier.height(20.dp))
         SidekitText(shownTitle, style = SidekitTheme.typography.bodySmall, color = colors.light)
         if (hint != null) {
@@ -143,9 +143,8 @@ fun LoadingScreen(
  * target there, and the two belong together. That leaves the block free to show only the record,
  * title and hint.
  *
- * The block fills whatever space it is given and centres in it. The record shrinks with the
- * available height, and disappears when there is no room for it, so the title and hint always
- * fit: on a 480 x 640 Sidephone the area under a library filter row is less than half a page.
+ * The block fills whatever space it is given and centres in it. The record is a uniform 128 dp on
+ * every surface: one size everywhere rather than one that shrinks with the available height.
  */
 @Composable
 fun StatusScreen(
@@ -161,14 +160,7 @@ fun StatusScreen(
         modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
         contentAlignment = Alignment.Center
     ) {
-        val record = when {
-            !artwork -> null
-            maxHeight < 240.dp -> null
-            maxHeight < 300.dp -> 64.dp
-            maxHeight < 380.dp -> 80.dp
-            maxHeight < 460.dp -> 104.dp
-            else -> 132.dp
-        }
+        val record = if (artwork) 128.dp else null
         // Scroll only when the host gives a bounded height. A list item measures with an
         // infinite maximum height, and a scrollable column there would crash the list.
         val scrollState = rememberScrollState()
