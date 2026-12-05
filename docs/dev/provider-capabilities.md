@@ -14,9 +14,11 @@ Sources of truth:
 
 Legend: ✅ supported & surfaced · ⚠️ implemented but not surfaced · ❌ not supported.
 
-YouTube Music is on a branch and not in this matrix; its row is
-[below](#youtube-music-branch-only), because a service that reaches the matrix is one a release can
-offer.
+YouTube Music is in the app but kept out of this matrix; its row is [below](#youtube-music), because
+a service that reaches the matrix is one a release can offer and its dependency is GPL-3.0-only
+while `LICENSE` still reads MIT — see the
+[relicence entry](../todo/open.md#relicense-to-gpl-30-only-for-the-next-release). The capability
+answers below are what the module reports today.
 
 A capability that is off keeps its button in place but mutes it: no click, skipped under the
 keypad, announced as "not available". The row never reflows between services, and no button
@@ -315,11 +317,11 @@ Not supported:
 - **Progress reporting and scrobbling** — there is no server to report to. Resume and history still
   work, because those are the app's own stores.
 
-## YouTube Music (branch only)
+## YouTube Music
 
-`:provider-youtubemusic` is not reachable from `main` and its dependency is GPL-3.0-only, so this
-row describes the branch, not a shippable service. The reason each ❌ is off is in
-[providers/youtubemusic.md](providers/youtubemusic.md#deliberately-absent).
+`:provider-youtubemusic` ships in the app, but its dependency is GPL-3.0-only while `LICENSE` still
+reads MIT, so the row is kept apart from the matrix until the relicence lands. The reason each ❌ is
+off is in [providers/youtubemusic.md](providers/youtubemusic.md#deliberately-absent).
 
 | Capability | YouTube Music |
 | --- | :---: |
@@ -350,9 +352,11 @@ What is on, and what it means:
 - **Playback** is a real `PlaybackSource` through the shared Media3 path, so the media session,
   notification, audio focus, queue, history and resume point behave as they do for every other
   service. A SABR-only extraction is refused as `TrackUnavailable` rather than offered and failed.
-- **The Library row keeps all five categories and mutes them.** `librarySections` is empty, so
-  `availableLibraryFilters` is empty, and the row does not reflow between services. Sections arrive
-  with Slice C, after the account is connected.
+- **The Library row keeps all five categories and mutes the ones it cannot fill.** Liked,
+  Playlists, Albums and Artists are on; Shows is off, because YouTube Music has no episode typing
+  that survives the renderer walk. A section an anonymous session opens answers empty without a
+  request, so a visitor is never shown a page that only looks empty.
 - **Sign-in is account-optional.** The web sign-in carries cookies; the anonymous session carries a
-  marker and is what makes search, playback and radio work with no Google account. Nothing in the
-  catalog requires the account yet — that is what Slice C turns on.
+  marker and is what makes search, playback and radio work with no Google account. A cookie session
+  is proved against `account/accounts_list` before it is stored, so a refused sign-in is
+  `AuthenticationExpired` at the door rather than a session that looks signed in and fails later.

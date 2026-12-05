@@ -432,8 +432,8 @@ dependencies {
     implementation(project(":provider-jellyfin"))
     implementation(project(":provider-plex"))
     implementation(project(":provider-spotify"))
-    // Debug only in practice: nothing but the spike screen in `src/main` references it, and that
-    // screen is behind a `BuildConfig.DEBUG` row in Settings. See docs/dev/youtubemusic-spike.md.
+    // The GPL-3.0-only provider: shipping it means the app is a combined GPL-3.0-only work, so a
+    // release waits on the relicence (docs/todo/open.md#relicense-to-gpl-30-only-for-the-next-release).
     implementation(project(":provider-youtubemusic"))
     implementation(libs.sidekit.design)
     implementation(libs.sidekit.sdk)

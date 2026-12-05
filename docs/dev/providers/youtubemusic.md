@@ -5,12 +5,15 @@ a Kotlin reimplementation of the InnerTube web client. There is **no public or d
 read walks the renderer tree a web response happens to carry, and every playback URL comes from a
 player extraction the library performs for us. Search, playback and radio need no account; the
 account is what opens the user's own library (see [Sign-in and storage](#sign-in-and-storage)). The capability answer is in
-[`../provider-capabilities.md`](../provider-capabilities.md#youtube-music-branch-only).
+[`../provider-capabilities.md`](../provider-capabilities.md#youtube-music).
 
-**Licence, unresolved.** InnerTubeX and its `quackjs` dependency are GPL-3.0-only. Sidetrack is MIT
-and ships an in-app [licence list](../../../app/src/main/java/io/github/manuelrtsch/sidetrack/Licence.kt),
-so nothing from this module can reach `main` until that is settled. The decision is parked, not
-taken: see [`../../todo/decisions.md`](../../todo/decisions.md). Everything below is branch work.
+**Licence: GPL-3.0-only, and the relicence has not landed yet.** InnerTubeX and its `quackjs`
+dependency are GPL-3.0-only, so an APK that links them is a combined GPL-3.0-only work. The answer is
+to relicense Sidetrack — MIT is one-way compatible — and the checklist for it is the
+[relicence entry](../../todo/open.md#relicense-to-gpl-30-only-for-the-next-release). Until that
+lands, `LICENSE` still reads MIT while this module ships in the app, which is why the relicence is
+the gate on the next release. InnerTubeX offers no later-version option, so the target is
+`GPL-3.0-only`, not `-or-later`.
 
 ## Sign-in and storage
 
@@ -188,7 +191,7 @@ history and the play position still work because they are the app's own stores.
 The spike measured the two halves it was written for — the renderer walk and a URL Media3 can start
 — and Slice A turns that into a provider. What is left, in the order it blocks:
 
-### Slice A — a provider, not a spike *(this branch)*
+### Slice A — a provider, not a spike *(on `main`)*
 
 - [x] `ServiceId.YouTubeMusic`, `SignInKind.Anonymous`, `AuthInput.Anonymous` in `:core`.
 - [x] `ServiceCapabilities.YouTubeMusic`: no library sections, no account, no writes.
@@ -197,7 +200,7 @@ The spike measured the two halves it was written for — the renderer walk and a
 - [x] Registered in `:app`: `KnownServices`, `AppSession.build`, the anonymous sign-in path.
 - [x] Coverage floor, CPD list, docs.
 
-### Slice B — paging and the pages a search points at *(this branch)*
+### Slice B — paging and the pages a search points at *(on `main`)*
 
 - [x] Continuations: the token is threaded through `MusicApi` and turned into an offset by the
       catalog's cursors, including the continuation-page renderers.
@@ -243,4 +246,6 @@ The spike measured the two halves it was written for — the renderer walk and a
 
 ### Always
 
-- [ ] A licence answer that permits distribution. Nothing above changes this.
+- [ ] A licence answer that permits distribution: the
+      [relicence to GPL-3.0-only](../../todo/open.md#relicense-to-gpl-30-only-for-the-next-release).
+      Nothing above changes it.

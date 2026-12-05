@@ -119,19 +119,21 @@ same commit that lands a deduplication.
   demo (`verifySpotifyNative`, `verifyReleaseApk`, `scripts/verify-apk.sh`).
 - **One APK per phone ABI** (`arm64-v8a`, `armeabi-v7a`), never a published universal APK.
 - **Screenshots verify by default**; recording is opt-in with `-PsidetrackScreenshotsRecord`.
-## YouTube Music is a branch, not a service
+## YouTube Music ships as a provider, waiting on the relicence
 
-- **The adapter is a provider on a branch and not on `main`.** `ServiceId.YouTubeMusic`,
-  `SignInKind.Anonymous` and the runtime exist because a spike that never meets the real contracts
-  cannot answer whether YouTube Music is cheap or expensive. They are not a promise to ship:
-  InnerTubeX and `quackjs` are GPL-3.0-only and Sidetrack is MIT, so this is a licence question
-  before it is a feature question.
+- **The adapter is a provider on `main`, and the licence is what still blocks a release.**
+  `ServiceId.YouTubeMusic`, `SignInKind.Anonymous` and the runtime exist because a spike that never
+  meets the real contracts cannot answer whether YouTube Music is cheap or expensive. They turned
+  into a provider once the answer was yes, and the module is built into the app today; InnerTubeX and
+  `quackjs` are GPL-3.0-only, so a release waits on the
+  [relicence](open.md#relicense-to-gpl-30-only-for-the-next-release) rather than on code.
 - **Sign-in is the service's own page, and the account is optional.** YouTube Music has no OAuth
   redirect to reuse, so `SignInKind.Web` puts YouTube's normal login in the app's web view and keeps
   the cookies it leaves; `account/accounts_list` proves them before anything is stored. The screen
   also offers *No account*, because search and playback answer anonymously and a service
   that cannot be used without Google is a worse product than one that can. Skipping is a decision,
-  not a failure: it starts the same session a visitor gets, and connecting later is Slice C.
+  not a failure: it starts the same session a visitor gets, and connecting later is Slice C's
+  Settings → Account route.
 - **The app never interprets what it captures.** The provider names the page, the cookie page and
   the values to read; the screen reads them and hands them over. A second cookie service adds a
   `SignInKind.Web`, not a second screen.

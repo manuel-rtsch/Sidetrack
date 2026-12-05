@@ -87,7 +87,7 @@ val cpdMinimumTokens = 80
 
 // `native/vendor` holds the vendored librespot crates and is never scanned; only the bridge that
 // this repo actually maintains is. `provider-youtubemusic` is in the list because it is a provider
-// now, on a branch (docs/dev/providers/youtubemusic.md).
+// like the others (docs/dev/providers/youtubemusic.md).
 val cpdKotlinSources = listOf(
     "app",
     "core",

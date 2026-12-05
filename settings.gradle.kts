@@ -37,9 +37,9 @@ dependencyResolutionManagement {
                 includeGroup("hrln.interactive.sidekit")
             }
         }
-        // Spike only: InnerTubeX and its cipher backend are published through JitPack and nowhere
-        // else. Both are GPL-3.0-only, so this repository must not outlive the spike branch; see
-        // docs/dev/youtubemusic-spike.md for the licence decision it is waiting on.
+        // YouTube Music only: InnerTubeX and its cipher backend are published through JitPack and
+        // nowhere else. Both are GPL-3.0-only, so the app may not be released under its current MIT
+        // LICENCE; the relicence in docs/todo/open.md is what this repository is waiting on.
         maven {
             name = "JitPackInnerTubeX"
             url = uri("https://jitpack.io")

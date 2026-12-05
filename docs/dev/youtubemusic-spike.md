@@ -1,9 +1,9 @@
 # YouTube Music spike
 
-**Branch only, not on `main`.** This is the measurement record: what a YouTube Music adapter cost,
-observed against InnerTubeX rather than guessed. The adapter has since become a provider on this
-branch — see [`providers/youtubemusic.md`](providers/youtubemusic.md) for its decisions and the
-remaining work — but the numbers below are what the estimate rests on, so they stay.
+This is the measurement record: what a YouTube Music adapter cost, observed against InnerTubeX rather
+than guessed. The adapter has since become a provider and is on `main` — see
+[`providers/youtubemusic.md`](providers/youtubemusic.md) for its decisions and the remaining work —
+but the numbers below are what the estimate rests on, so they stay.
 
 ## The blocker, first
 
@@ -15,9 +15,11 @@ MIT is one-way compatible with GPLv3, so this links legally — but the combined
 and every existing MIT user loses their licence. `README.md` already carries one pending GPLv3
 exception (the Spotify auth package); this would be a different thing entirely: the whole app.
 
-Nothing here should go into `main` until that is decided. The alternatives are a clean-room
-InnerTube client in the provider (no cipher, no PO tokens, breaks when YouTube asks for either) or a
-relicence to GPLv3.
+The decision is taken: **relicense the app to GPL-3.0-only**, not `-or-later`, and the checklist is
+the [relicence entry](../../todo/open.md#relicense-to-gpl-30-only-for-the-next-release). The route
+not taken is a clean-room InnerTube client in the provider, which would need no cipher and no PO
+tokens only until YouTube asks for them, and would break the first time it did. The module already
+ships in the app, so the relicence — not the code — is what the next release waits on.
 
 ## What was measured
 
