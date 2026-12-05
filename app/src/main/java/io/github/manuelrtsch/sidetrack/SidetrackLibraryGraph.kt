@@ -82,7 +82,7 @@ internal fun NavGraphBuilder.libraryGraph(
             onSearch = { nav.navigate(SEARCH) },
             onFilter = vm::setFilter,
             onAddToQueue = vm::addToQueue,
-            onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
+            onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
             onLoadMore = vm::loadMoreLibrary,
             onNowPlaying = { nav.openNowPlaying(vm) },
             onRetry = vm::retryLibrary,
@@ -142,7 +142,7 @@ internal fun NavGraphBuilder.libraryGraph(
         val writes by vm.writesState.collectAsStateWithLifecycle()
         val track = SidetrackAddTarget.get(entry.arguments?.getString("key"))
         LaunchedEffect(Unit) { vm.openPlaylistChoices() }
-        LaunchedEffect(track) { track?.let { vm.ensureTrackSaved(it.id) } }
+        LaunchedEffect(track) { track?.let { vm.ensureTrackSaved(it) } }
         SaveToScreen(
             track,
             playlists,
@@ -290,7 +290,7 @@ internal fun NavGraphBuilder.libraryGraph(
                         )
                     )
                 },
-                onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
+                onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
                 onNowPlaying = { nav.openNowPlaying(vm) },
                 onArtwork = {
                     nav.navigate(artworkRoute(collection.artRes, collection.artUrl, collection.title))
@@ -393,7 +393,7 @@ internal fun NavGraphBuilder.libraryGraph(
                 onTrack = { track -> nav.openTrack(vm, track) { vm.playNow(track) } },
                 onAddToQueue = vm::addToQueue,
                 onAlbum = { nav.navigate(collectionRoute(it.key)) },
-                onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
+                onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
                 onFollow = { vm.toggleFollow(artist) },
                 onRadio = { nav.navigate(artistRadioRoute(artist.key)) },
                 canFollow = vm.capabilities.supportsFollowArtist,
@@ -458,7 +458,7 @@ internal fun NavGraphBuilder.libraryGraph(
                     onPlayPause = vm::togglePlayPause,
                     onTrack = { track -> nav.openTrack(vm, track) { vm.playNow(track) } },
                     onAddToQueue = vm::addToQueue,
-                    onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
+                    onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
                     onLoadMore = { vm.loadMoreArtistSongs(artist) },
                     onNowPlaying = { nav.openNowPlaying(vm) },
                     onArtwork = {
@@ -519,7 +519,7 @@ internal fun NavGraphBuilder.libraryGraph(
             supportedScopes = vm.supportedScopes,
             onBack = { nav.popBackStack() },
             onAddToQueue = vm::addToQueue,
-            onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
+            onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
             onLoadMore = vm::loadMoreSearch,
             onRetry = vm::retrySearch,
             onScopes = { nav.navigate(SEARCH_SCOPES) },

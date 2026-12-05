@@ -207,7 +207,7 @@ class SidetrackViewModel(
         session = session,
         catalog = catalog,
         mediaKeys = mediaKeys,
-        ensureTrackSaved = { id -> saves.ensureTrackSaved(id) },
+        ensureTrackSaved = { track -> saves.ensureTrackSaved(track) },
         scope = viewModelScope
     )
 
@@ -447,7 +447,7 @@ class SidetrackViewModel(
 
     fun toggleFollow(artist: Artist) = saves.toggleFollow(artist)
 
-    fun ensureTrackSaved(id: String) = saves.ensureTrackSaved(id)
+    fun ensureTrackSaved(track: Track) = saves.ensureTrackSaved(track)
 
     fun removeUpcoming(index: Int): Int = queueEditor.removeUpcoming(index)
 

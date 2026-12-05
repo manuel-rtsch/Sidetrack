@@ -239,7 +239,7 @@ private fun RadioCollectionScreen(
         onArtist = {},
         onAddToQueue = { vm.queueCollection(radio) },
         onAddItemToQueue = vm::addToQueue,
-        onEnsureSavedTrack = { vm.ensureTrackSaved(it.id) },
+        onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
         onNowPlaying = { nav.openNowPlaying(vm) },
         onArtwork = onArtwork,
         onLoadMore = {},

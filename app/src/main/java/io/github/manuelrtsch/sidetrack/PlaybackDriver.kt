@@ -36,7 +36,7 @@ internal class PlaybackDriver(
     private val session: ServiceRuntime?,
     private val catalog: MediaCatalog,
     private val mediaKeys: MediaKeys,
-    private val ensureTrackSaved: (String) -> Unit,
+    private val ensureTrackSaved: (Track) -> Unit,
     private val scope: CoroutineScope
 ) {
 
@@ -148,7 +148,7 @@ internal class PlaybackDriver(
     }
 
     fun beginPlayback(snapshot: QueueRepository.Snapshot, item: MediaItem, notify: Boolean = true) {
-        if (item is Track) ensureTrackSaved(item.id)
+        if (item is Track) ensureTrackSaved(item)
         val resume = effects.itemStartPosition(item)
         effects.applyQueue(snapshot, positionMs = resume, playing = true)
         store.update { it.copy(notice = null) }

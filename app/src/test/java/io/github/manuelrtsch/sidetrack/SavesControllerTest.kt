@@ -65,7 +65,8 @@ class SavesControllerTest {
         controller.toggleSaved(track)
         advanceUntilIdle()
 
-        assertEquals(listOf(MediaKeys(ServiceId.Navidrome).track("track").encode()), store.value.savedTrackIds.toList())
+        // State is keyed by the row's own key, which is what every screen reads back.
+        assertEquals(listOf(track.key.encode()), store.value.savedTrackIds.toList())
         assertEquals(null, store.value.notice)
         assertFalse(store.value.runningTasks.any { it is TaskKey.Action })
     }

@@ -63,7 +63,9 @@ internal class SavesController(
         id: String,
         track: Track?
     ) {
-        val savedKey = mediaKeys.track(id).encode()
+        // State is keyed by the row's own key so every screen reads back what it shows; demo
+        // content carries its own service while the session that writes may be Spotify.
+        val savedKey = track?.key?.encode() ?: mediaKeys.track(id).encode()
         val desired = savedKey !in store.value.savedTrackIds
         hints.markTrack(savedKey)
         optimistic(
@@ -83,18 +85,19 @@ internal class SavesController(
         )
     }
 
-    fun savedCollection(collection: Collection): Boolean = mediaKeys.collection(collection.type, collection.id) in store.value.savedCollectionKeys
+    fun savedCollection(collection: Collection): Boolean = collection.key.encode() in store.value.savedCollectionKeys
 
-    fun toggleSaved(collection: Collection) = toggleSaved(collection.type, collection.id, libraryItemFor(collection))
+    fun toggleSaved(collection: Collection) =
+        toggleSaved(collection.type, collection.key, collection.id, libraryItemFor(collection))
 
     /** The same write for a library row, which holds the entry itself rather than a page's view. */
     fun toggleSaved(entry: LibraryEntry) {
         when (entry) {
-            is Album -> toggleSaved(CollectionType.Album, entry.id, entry)
+            is Album -> toggleSaved(CollectionType.Album, entry.key, entry.id, entry)
 
-            is Playlist -> toggleSaved(CollectionType.Playlist, entry.id, entry)
+            is Playlist -> toggleSaved(CollectionType.Playlist, entry.key, entry.id, entry)
 
-            is Show -> toggleSaved(CollectionType.Show, entry.id, entry)
+            is Show -> toggleSaved(CollectionType.Show, entry.key, entry.id, entry)
 
             // Track, Artist and Episode are membership of their own kinds; only the three
             // collection-shaped rows call this overload.
@@ -102,8 +105,8 @@ internal class SavesController(
         }
     }
 
-    private fun toggleSaved(type: CollectionType, id: String, addedItem: Any?) {
-        val key = mediaKeys.collection(type, id)
+    private fun toggleSaved(type: CollectionType, mediaKey: MediaKey, id: String, addedItem: Any?) {
+        val key = mediaKey.encode()
         val desired = key !in store.value.savedCollectionKeys
         hints.markCollection(key)
         optimistic(
@@ -123,11 +126,13 @@ internal class SavesController(
         )
     }
 
-    fun followed(artist: Artist): Boolean = mediaKeys.artist(artist.id).encode() in store.value.followedArtistIds
+    fun followed(artist: Artist): Boolean = artist.key.encode() in store.value.followedArtistIds
 
     fun toggleFollow(artist: Artist) {
         val id = artist.id
-        val followedKey = mediaKeys.artist(id).encode()
+        // State is keyed by the row's own key so a page can read it back; demo content carries
+        // its own service while the session that writes the change may be Spotify.
+        val followedKey = artist.key.encode()
         val desired = followedKey !in store.value.followedArtistIds
         hints.markFollow(followedKey)
         optimistic(
@@ -151,12 +156,12 @@ internal class SavesController(
      * Reads a track's saved state when it first becomes relevant: starting it, or opening its
      * row's gutter. Idempotent, so a list can call it on every reveal.
      */
-    fun ensureTrackSaved(id: String) {
+    fun ensureTrackSaved(track: Track) {
         val writer = writer ?: return
-        val savedKey = mediaKeys.track(id).encode()
+        val savedKey = track.key.encode()
         if (savedKey in store.value.savedTrackIds || hints.trackTouched(savedKey)) return
         scope.launch {
-            val saved = runCatching { writer.isSaved(mediaKeys.track(id)) }.getOrNull() ?: return@launch
+            val saved = runCatching { writer.isSaved(track.key) }.getOrNull() ?: return@launch
             if (saved && !hints.trackTouched(savedKey)) {
                 store.update { it.copy(savedTrackIds = it.savedTrackIds + savedKey) }
             }

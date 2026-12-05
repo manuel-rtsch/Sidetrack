@@ -9,30 +9,26 @@ package io.github.manuelrtsch.sidetrack
 
 internal fun SidetrackUiState.withSectionSaved(
     filter: LibraryFilter,
-    items: List<Any>,
-    keys: MediaKeys
+    items: List<Any>
 ): SidetrackUiState = when (filter) {
     LibraryFilter.LikedSongs -> copy(
-        savedTrackIds = savedTrackIds + items.filterIsInstance<Track>().map { keys.track(it.id).encode() }
+        savedTrackIds = savedTrackIds + items.filterIsInstance<Track>().map { it.key.encode() }
     )
 
     LibraryFilter.Albums -> copy(
-        savedCollectionKeys = savedCollectionKeys + items.filterIsInstance<Album>()
-            .map { keys.collection(CollectionType.Album, it.id) }
+        savedCollectionKeys = savedCollectionKeys + items.filterIsInstance<Album>().map { it.key.encode() }
     )
 
     LibraryFilter.Playlists -> copy(
-        savedCollectionKeys = savedCollectionKeys + items.filterIsInstance<Playlist>()
-            .map { keys.collection(CollectionType.Playlist, it.id) }
+        savedCollectionKeys = savedCollectionKeys + items.filterIsInstance<Playlist>().map { it.key.encode() }
     )
 
     LibraryFilter.Shows -> copy(
-        savedCollectionKeys = savedCollectionKeys + items.filterIsInstance<Show>()
-            .map { keys.collection(CollectionType.Show, it.id) }
+        savedCollectionKeys = savedCollectionKeys + items.filterIsInstance<Show>().map { it.key.encode() }
     )
 
     LibraryFilter.Artists -> copy(
-        followedArtistIds = followedArtistIds + items.filterIsInstance<Artist>().map { keys.artist(it.id).encode() }
+        followedArtistIds = followedArtistIds + items.filterIsInstance<Artist>().map { it.key.encode() }
     )
 }
 
@@ -42,9 +38,8 @@ internal fun SidetrackUiState.withSectionSaved(
  */
 internal fun SidetrackUiState.withLibrarySaved(
     filter: LibraryFilter,
-    items: List<Any>,
-    keys: MediaKeys
-): SidetrackUiState = withSectionSaved(filter, items, keys)
+    items: List<Any>
+): SidetrackUiState = withSectionSaved(filter, items)
 
 /**
  * Prepends a just-saved item to its library section and to that category's cached page set.

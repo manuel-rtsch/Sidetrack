@@ -290,11 +290,12 @@ internal class LibraryController(
                 if (artist == null) return@start
                 val albums = catalog.albums(artist.key, 0, CATALOG_PAGE_SIZE)
                 val tracks = catalog.topTracks(artist.key, 0, CATALOG_PAGE_SIZE)
-                val followed = hints.followedArtist(mediaKeys.artist(id), id)
+                val followedKey = artist.key.encode()
+                val followed = hints.followedArtist(mediaKeys.artist(id), followedKey)
                 store.update {
                     val ids = it.followedArtistIds.toMutableSet()
                     if (followed != null) {
-                        if (followed) ids.add(id) else ids.remove(id)
+                        if (followed) ids.add(followedKey) else ids.remove(followedKey)
                     }
                     it.copy(
                         artists = it.artists + (id to artist),
@@ -562,7 +563,7 @@ internal class LibraryController(
             val count = page.total ?: page.items.size
             val hasMore = page.hasMore || count > CATALOG_PAGE_SIZE
             store.update {
-                it.withLibrarySaved(filter, items, mediaKeys).copy(
+                it.withLibrarySaved(filter, items).copy(
                     // Stored under its own category even when the user has moved on: that is the
                     // point of the cache, and it makes a fast round trip free.
                     libraryPages = it.libraryPages + (filter to LibraryPage(items, hasMore, now())),
@@ -667,7 +668,7 @@ internal class LibraryController(
                     state
                 } else {
                     val merged = (current.items + next).distinctBy(::mediaRowKey)
-                    state.withLibrarySaved(filter, merged, mediaKeys).copy(
+                    state.withLibrarySaved(filter, merged).copy(
                         libraryPages = state.libraryPages + (filter to current.copy(items = merged, hasMore = more))
                     )
                 }
