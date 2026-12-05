@@ -14,12 +14,22 @@ import org.junit.Test
 class SleepFadeTest {
 
     @Test
-    fun `the curve leaves unity, floors at the cut and clamps its ends`() {
+    fun `the curve leaves unity, lands at silence and clamps its ends`() {
         assertEquals(1f, SleepFade.gainAt(0f), 0.0001f)
         assertEquals(1f, SleepFade.gainAt(-1f), 0.0001f)
-        // The floor is 60 dB down, which the caller then cuts to zero.
-        assertEquals(0.001f, SleepFade.gainAt(1f), 0.0001f)
-        assertEquals(0.001f, SleepFade.gainAt(2f), 0.0001f)
+        assertEquals(0f, SleepFade.gainAt(1f), 0.0001f)
+        assertEquals(0f, SleepFade.gainAt(2f), 0.0001f)
+    }
+
+    @Test
+    fun `the ramp stays audible until its landing`() {
+        fun db(progress: Float) = 20.0 * kotlin.math.log10(SleepFade.gainAt(progress).toDouble())
+
+        // A fade is over where an ear stops following it, so the whole ramp but its landing has to
+        // be above the floor: the seconds of silence under a -60 dB ramp were the complaint.
+        assertEquals(-SleepFade.FLOOR_DB.toDouble(), db(1f - SleepFade.LANDING_FRACTION), 0.01)
+        assertTrue("${db(0.9f)} dB at 90%", db(0.9f) > -SleepFade.FLOOR_DB)
+        assertTrue(SleepFade.gainAt(1f - SleepFade.LANDING_FRACTION / 2f) < SleepFade.gainAt(0.9f))
     }
 
     @Test
@@ -40,7 +50,7 @@ class SleepFadeTest {
         // gentler, and it joins the steady rate rather than bending the whole curve.
         assertTrue("the start must barely move the level: ${db(0.05f)} dB", db(0.05f) > -1.0)
         assertTrue(db(0.10f) < db(0.05f))
-        assertEquals(-6.5, db(0.6f) - db(0.5f), 0.1)
+        assertEquals(-4.4, db(0.6f) - db(0.5f), 0.1)
     }
 
     @Test

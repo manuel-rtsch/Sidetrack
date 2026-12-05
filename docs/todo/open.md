@@ -94,9 +94,11 @@ audible result on each path remains a device check.
   The ramp lives on `PlaybackController`, whose scope outlives the activity.
 - [x] **Ramp, then pause.** `SleepFade` starts at the countdown deadline, steps its curve every
   50 ms for fifteen seconds, holds silence for one more, and only then does the controller pause.
-  The curve is linear in decibels down to a −60 dB floor, with a short quadratic ease-in so it does
-  not begin at its full rate: an amplitude curve spends its first half only a few dB down and then
-  vanishes, which is why a raised cosine reads as a five-second fade however long it is. The hold
+  The curve is linear in decibels, with a short quadratic ease-in so it does not begin at its full
+  rate: an amplitude curve spends its first half only a few dB down and then vanishes, which is why
+  a raised cosine reads as a five-second fade however long it is. It stops at −40 dB and lands from
+  there to zero over its last 2%, because a fade is over where the ear stops following it: ramping
+  the whole way to −60 dB spent seconds of silence with the ramp still, silently, running. The hold
   keeps the pause itself inaudible. `Countdown.remainingMinutes` keeps measuring listening time and `Finished` keeps
   its wording. A clear, an explicit pause, a stalled drain, or a resume cancels the ramp and
   restores unity before anything else happens; a start after the ramp also restores it, so an
