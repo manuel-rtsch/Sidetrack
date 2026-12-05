@@ -178,7 +178,7 @@ class PlexCatalog(
 
     private companion object {
         /** Plex's hub search has no pagination; one generous page covers the visible scopes. */
-        const val LIBRARY_SEARCH_LIMIT = 50
+        const val LIBRARY_SEARCH_LIMIT = 64
     }
 }
 

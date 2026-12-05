@@ -269,7 +269,7 @@ data class Station(
 const val CATALOG_PAGE_SIZE = 32
 
 /** How many playlist entries a provider scans at a time when it must find one by position. */
-const val PLAYLIST_SCAN_PAGE_SIZE = 200
+const val PLAYLIST_SCAN_PAGE_SIZE = 256
 
 /** Artwork height providers request for rows; the UI never draws list covers larger than this. */
 const val ARTWORK_MAX_HEIGHT = 600

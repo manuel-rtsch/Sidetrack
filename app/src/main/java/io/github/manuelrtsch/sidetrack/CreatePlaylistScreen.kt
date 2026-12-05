@@ -28,7 +28,7 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 internal const val PLAYLIST_NAME_MAX = 100
 
 /** How many recently played tracks the form offers as seeds; enough to build a short playlist. */
-internal const val RECENT_SEED_LIMIT = 10
+internal const val RECENT_SEED_LIMIT = 8
 
 /**
  * The name box shared by the create and edit forms. Both pages label it the same way, so the copy

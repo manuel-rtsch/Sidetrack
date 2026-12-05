@@ -476,15 +476,15 @@ class QueueRepositoryTest {
         assertEquals(before, queue.snapshot)
     }
 
-    @Test fun `history is bounded to the most recent twenty items`() {
+    @Test fun `history is bounded to the most recent sixteen items`() {
         val queue = QueueRepository(Random(1))
         val many = (1..25).map { track("t$it") }
         queue.play(many, 0)
 
         repeat(24) { queue.next(auto = false) }
 
-        assertEquals(20, queue.snapshot.history.size)
-        assertEquals("t5", queue.snapshot.history.last().id)
+        assertEquals(16, queue.snapshot.history.size)
+        assertEquals("t9", queue.snapshot.history.last().id)
     }
 
     @Test fun `clearing upcoming leaves shuffle off`() {

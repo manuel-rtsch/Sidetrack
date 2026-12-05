@@ -355,6 +355,6 @@ class QueueRepository(
     }
 
     private companion object {
-        const val HISTORY_LIMIT = 20
+        const val HISTORY_LIMIT = 16
     }
 }

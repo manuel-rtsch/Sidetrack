@@ -1,7 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 /** How many search terms the screen keeps. Long enough to cover a session, short enough to scan. */
-const val SEARCH_HISTORY_LIMIT = 20
+const val SEARCH_HISTORY_LIMIT = 16
 
 /**
  * Puts [query] at the head of [existing], newest first.

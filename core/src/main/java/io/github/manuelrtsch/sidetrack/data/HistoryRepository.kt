@@ -91,6 +91,6 @@ class HistoryRepository(
     }
 
     private companion object {
-        const val DEFAULT_LIMIT = 200
+        const val DEFAULT_LIMIT = 256
     }
 }
