@@ -74,13 +74,6 @@ internal fun keypadHabitForKey(module: KeypadModule, keyCode: Int): KeypadHabit?
  */
 internal fun keypadModuleLabel(module: KeypadModule, resources: android.content.res.Resources): String = if (module == KeypadModule.GamePad) resources.getString(R.string.keypad_gamepad) else module.label
 
-/** The module after [current] in the order the modules are printed, wrapping at the end. */
-internal fun nextKeypadModule(current: KeypadModule): KeypadModule {
-    val modules = KeypadModule.entries
-    val index = modules.indexOf(current).takeIf { it >= 0 } ?: 0
-    return modules[(index + 1) % modules.size]
-}
-
 /**
  * Applies a picked keypad module to the attached keypad, or remembers it when there is none.
  *

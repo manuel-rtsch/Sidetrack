@@ -76,18 +76,4 @@ class SidetrackKeypadEssentialsTest {
             assertEquals(module.label, keypadModuleLabel(module, RuntimeEnvironment.getApplication().resources))
         }
     }
-
-    @Test
-    fun cyclingVisitsEveryModuleAndWrapsAround() {
-        var module = KeypadModule.T9
-        val visited = buildList {
-            repeat(KeypadModule.entries.size) {
-                add(module)
-                module = nextKeypadModule(module)
-            }
-        }
-
-        assertEquals(KeypadModule.entries.toSet(), visited.toSet())
-        assertEquals(visited.first(), module)
-    }
 }

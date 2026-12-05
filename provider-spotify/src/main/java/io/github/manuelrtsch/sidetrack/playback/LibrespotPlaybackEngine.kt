@@ -282,8 +282,12 @@ class LibrespotPlaybackEngine(
 }
 
 /**
- * Builds the librespot-backed controller. Kept here so the neutral [PlaybackController] does not
- * import the native gateway or audio sink.
+ * A test seam: the librespot-backed controller without an event source or the stall/fallback
+ * callbacks, so the controller's own behaviour can be driven from a test. Kept here so the neutral
+ * [PlaybackController] does not import the native gateway or audio sink.
+ *
+ * Production does not call this: `SpotifySession` builds the same engine inline with the event
+ * source and the recovery hooks its scope owns. Change both when the wiring moves.
  */
 fun librespotPlaybackController(
     gateway: SpotifyGateway,

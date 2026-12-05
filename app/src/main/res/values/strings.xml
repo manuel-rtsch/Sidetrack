@@ -9,7 +9,6 @@
 
     <!-- Kinds of thing. Shared by the library category row and the search scope list. -->
     <string name="category_tracks">Tracks</string>
-    <string name="category_artist">Artist</string>
     <string name="category_artists">Artists</string>
     <string name="category_albums">Albums</string>
     <string name="category_playlists">Playlists</string>
@@ -374,7 +373,6 @@
     <string name="library_search_hint">Search to find something to save</string>
     <string name="history_title">History</string>
     <string name="more_history">More history</string>
-    <string name="queue_up_next">Up next</string>
     <string name="a11y_edit">Edit</string>
     <string name="a11y_saved">Saved</string>
     <string name="more_episodes">More episodes</string>

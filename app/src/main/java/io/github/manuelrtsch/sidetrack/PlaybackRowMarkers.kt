@@ -156,9 +156,6 @@ internal fun rowProgressInset(height: Dp): Dp {
     return ceil(radius - sqrt(2f * radius * visibleTop - visibleTop * visibleTop)).dp
 }
 
-/** The inset for the default [RowProgressHeight]. Taller lines derive their own. */
-internal val RowProgressInset = rowProgressInset(RowProgressHeight)
-
 /**
  * The current row's own lower edge, from 0 to [durationMs]: how far the audio has come, read in
  * the row instead of on Now Playing.

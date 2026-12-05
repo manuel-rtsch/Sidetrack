@@ -32,14 +32,6 @@ import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
 import kotlinx.coroutines.CancellationException
 
-/**
- * Artwork shown beside text in a media row. 80 dp on a 100 dp row leaves a 10 dp margin on every
- * side (see [rememberMediaRowMetrics]) and still gives the cover more presence than the two-line
- * text block next to it. The 104 dp tile band on Home has its own copy at the same size; see
- * `NowPlayingTile`.
- */
-internal val ListArtworkSize = 80.dp
-
 /** Square artwork: remote when the catalog has a URL, otherwise a local fixture or icon. */
 @Composable
 fun Cover(
