@@ -1,6 +1,8 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.test
 
 import android.content.Context
+import io.github.manuelrtsch.sidetrack.ServiceCapabilities
+import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.data.AuthInput
 import io.github.manuelrtsch.sidetrack.data.MusicServiceProvider
 import io.github.manuelrtsch.sidetrack.data.ServiceAccount
@@ -9,8 +11,6 @@ import io.github.manuelrtsch.sidetrack.data.ServiceChoice
 import io.github.manuelrtsch.sidetrack.data.SignInKind
 import io.github.manuelrtsch.sidetrack.playback.Media3PlaybackEngine
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
-import io.github.manuelrtsch.sidetrack.test.SilentMedia3Player
-import io.github.manuelrtsch.sidetrack.test.SilentServiceRuntime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

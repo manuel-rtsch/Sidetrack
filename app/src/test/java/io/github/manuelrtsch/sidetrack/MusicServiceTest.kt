@@ -7,6 +7,7 @@ import io.github.manuelrtsch.sidetrack.data.SpotifyMediaLibraryWriter
 import io.github.manuelrtsch.sidetrack.data.serviceChoice
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEngine
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
+import io.github.manuelrtsch.sidetrack.test.spotify
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

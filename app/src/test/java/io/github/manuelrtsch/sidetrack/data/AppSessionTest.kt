@@ -1,8 +1,8 @@
 package io.github.manuelrtsch.sidetrack.data
 
-import io.github.manuelrtsch.sidetrack.RecordingProvider
-import io.github.manuelrtsch.sidetrack.RecordingServiceRuntime
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.test.RecordingProvider
+import io.github.manuelrtsch.sidetrack.test.RecordingServiceRuntime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

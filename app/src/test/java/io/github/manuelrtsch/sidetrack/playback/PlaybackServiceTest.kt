@@ -2,14 +2,14 @@ package io.github.manuelrtsch.sidetrack.playback
 
 import android.app.NotificationManager
 import android.content.Intent
-import io.github.manuelrtsch.sidetrack.RecordingProvider
-import io.github.manuelrtsch.sidetrack.RecordingServiceRuntime
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.data.AppSession
 import io.github.manuelrtsch.sidetrack.data.AppSessions
 import io.github.manuelrtsch.sidetrack.data.ServiceChoice
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
+import io.github.manuelrtsch.sidetrack.test.RecordingProvider
+import io.github.manuelrtsch.sidetrack.test.RecordingServiceRuntime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
