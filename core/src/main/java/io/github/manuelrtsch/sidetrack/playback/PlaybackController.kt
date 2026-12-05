@@ -99,6 +99,13 @@ class PlaybackController(
 
     private val sleepFade = SleepFade(scope, applyGain = { engine.setVolume(it) })
 
+    /**
+     * Whether the end-of-track mode has spent its one fade on the current item. A user pause or
+     * seek during it cancels the ramp and restores unity, and that is a decision to keep hearing
+     * the item; re-arming would fade it again a second later and pause it after all.
+     */
+    private var endOfTrackFadeUsed = false
+
     private val sleepTimers = SleepTimerRunner(
         scope = scope,
         playing = { playing },
@@ -258,16 +265,21 @@ class PlaybackController(
     fun setSleepTimer(minutes: Int) {
         // Arming a new timer during a ramp means the user wants music, not a pause.
         sleepFade.cancel()
+        endOfTrackFadeUsed = false
         sleepTimers.set(minutes)
     }
 
     fun setSleepTimerEndOfTrack() {
         sleepFade.cancel()
+        endOfTrackFadeUsed = false
         sleepTimers.setEndOfTrack()
+        // Armed in the item's last seconds, the tail still has a fade left to spend.
+        maybeFadeEndOfTrack()
     }
 
     fun clearSleepTimer() {
         sleepFade.cancel()
+        endOfTrackFadeUsed = false
         sleepTimers.clear()
     }
 
@@ -287,6 +299,29 @@ class PlaybackController(
     }
 
     /**
+     * The end-of-track mode's sound: the item's last [SleepFade.DEFAULT_DURATION_MS] fade to
+     * silence so the boundary is heard as an ending rather than a cut.
+     *
+     * It deliberately does not pause. The item's own end is the pause point, and pausing first
+     * would let the end event advance the queue instead of parking at it. A start that arrives
+     * after the fade (the user picked something else) restores unity, so a cancelled tail cannot
+     * leave the next track quiet.
+     */
+    private fun maybeFadeEndOfTrack() {
+        if (endOfTrackFadeUsed || !playing || sleepFade.isRunning) return
+        if (sleepTimers.state.value != SleepTimerState.EndOfTrack) return
+        val duration = current?.durationMs ?: return
+        if (duration <= 0L) return
+        val remaining = duration - positionMs
+        if (remaining <= 0L || remaining > SleepFade.DEFAULT_DURATION_MS) return
+        endOfTrackFadeUsed = true
+        SidetrackDebug.log { "end-of-track fade remainingMs=$remaining" }
+        sleepFade.start(durationMs = remaining, silenceHoldMs = 0L) {
+            SidetrackDebug.log { "end-of-track fade reached silence" }
+        }
+    }
+
+    /**
      * Called by the ViewModel when librespot reports the end of a track. Returns true once when
      * the end-of-track mode consumed the event, so normal repeat/advance must not run.
      */
@@ -297,8 +332,10 @@ class PlaybackController(
         position: Long = 0L,
         source: PlaybackSource? = null
     ) {
-        if (item != null && item.id != current?.id && !sleepFade.isRunning) {
-            sleepTimers.clearFinished()
+        if (item != null && item.id != current?.id) {
+            // A different item has its own tail; the previous item's spent fade says nothing.
+            endOfTrackFadeUsed = false
+            if (!sleepFade.isRunning) sleepTimers.clearFinished()
         }
         current = item
         currentSource = source ?: item?.uri?.let { PlaybackSource(item.key.encode(), it) }
@@ -340,6 +377,7 @@ class PlaybackController(
         }
         positionMs = position
         engine.updateState(isPlaying, position)
+        maybeFadeEndOfTrack()
         publish()
     }
 
@@ -350,6 +388,7 @@ class PlaybackController(
     fun updatePosition(position: Long) {
         positionMs = position
         engine.updatePosition(position)
+        maybeFadeEndOfTrack()
         sessionBinder.publishPosition(position, playing)
     }
 
@@ -539,6 +578,12 @@ class PlaybackController(
     override fun pause() = pauseInternal(abandonFocus = true)
 
     /**
+     * Pauses where the queue ends, keeping whatever the fade left. Restoring unity first would
+     * undo the tail it just played: the item is over, so its last buffer must not come back loud.
+     */
+    fun pauseAtQueueEnd() = pauseInternal(abandonFocus = true, restoreFade = false)
+
+    /**
      * A transient focus loss keeps the request held so [AudioFocus] can resume us; an explicit
      * pause gives it back.
      */
@@ -558,6 +603,11 @@ class PlaybackController(
     }
 
     suspend fun seek(positionMs: Long) {
+        // A seek moves the boundary the end-of-track fade was timed to; let it re-arm there.
+        if (sleepTimers.state.value == SleepTimerState.EndOfTrack) {
+            endOfTrackFadeUsed = false
+            sleepFade.cancel()
+        }
         this.positionMs = positionMs
         publish()
         engine.seek(positionMs)

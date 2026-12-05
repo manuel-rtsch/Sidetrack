@@ -93,19 +93,30 @@ audible result on each path remains a device check.
   fraction, the setter stores `sqrt(multiplier)` so both engines fade on the same linear curve.
   The ramp lives on `PlaybackController`, whose scope outlives the activity.
 - [x] **Ramp, then pause.** `SleepFade` starts at the countdown deadline, steps a raised cosine
-  curve every 50 ms for five seconds, and reports at silence; only then does the controller pause.
-  `Countdown.remainingMinutes` keeps measuring listening time and `Finished` keeps its wording. A
-  clear, an explicit pause, a stalled drain, or a resume cancels the ramp and restores unity before
-  anything else happens; a start after the ramp also restores it, so an interrupted fade cannot
-  leave the next night quiet. A track that advances during the ramp lets the ramp finish and
-  pauses, rather than mistaking the queue's own hand-off for a user decision.
-- [x] **Test what can be tested.** `SleepFadeTest` covers the curve, the completion callback and
-  cancellation; the controller tests cover fade-then-pause, clearing, pausing or advancing
-  mid-ramp, and the resume that restores unity. The gateway and engine forwarding have their own
-  tests.
-- [ ] **Device check.** On the SP-01, let a one-minute timer expire on a Media3 service and on
+  curve every 50 ms for ten seconds, holds silence for one more, and only then does the controller
+  pause: ten seconds reads as going to sleep rather than as a dropout, and the hold keeps the pause
+  itself inaudible. `Countdown.remainingMinutes` keeps measuring listening time and `Finished` keeps
+  its wording. A clear, an explicit pause, a stalled drain, or a resume cancels the ramp and
+  restores unity before anything else happens; a start after the ramp also restores it, so an
+  interrupted fade cannot leave the next night quiet. A track that advances during the ramp lets
+  the ramp finish and pauses, rather than mistaking the queue's own hand-off for a user decision.
+- [x] **A tail for the end-of-track mode.** The same ramp, timed by the item instead of by a
+  deadline: once ten seconds or less are left, `PlaybackController` fades over exactly the time
+  remaining, with no hold, and never pauses itself. The item's own end stays the pause point, so
+  the end event still parks the queue instead of advancing it. A seek re-arms the tail at the new
+  position; a user pause during it restores unity and does not re-arm, because the pause is a
+  decision to keep hearing that item. Once the queue ends, `pauseAtQueueEnd()` pauses without
+  restoring unity, so the last buffer cannot come back loud.
+- [x] **Test what can be tested.** `SleepFadeTest` covers the curve, the default duration and hold,
+  the explicit duration that skips the hold, the completion callback and cancellation; the
+  controller tests cover fade-then-pause, clearing, pausing or advancing mid-ramp, the resume that
+  restores unity, the end-of-track tail and a short tail that fades over the time left. The gateway
+  and engine forwarding have their own tests.
+- [ ] **Device check.** On the SP-01, let a five-minute timer expire on a Media3 service and on
   Spotify, and confirm each ramp reaches silence before the pause, with no click at either end.
-  Check that clearing the timer mid-ramp brings the volume back immediately. Install as
+  Then arm **End of track** and confirm the last ten seconds fade into the boundary. Check that
+  clearing the timer mid-ramp brings the volume back immediately, and that pausing during the
+  end-of-track tail brings the level back and does not fade again on resume. Install as
   `Sidetrack-dev`, not over the main app.
 
 ## YouTube Music adapter

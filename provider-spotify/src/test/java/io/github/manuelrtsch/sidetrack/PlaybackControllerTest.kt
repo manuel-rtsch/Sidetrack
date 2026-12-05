@@ -242,8 +242,14 @@ class PlaybackControllerTest {
         assertTrue(gateway.lastVolume < 1f)
         assertFalse(gateway.paused)
 
-        // The ramp owns five seconds after the deadline; the pause follows silence.
-        advanceTimeBy(5_001L)
+        // The ramp owns ten seconds after the deadline, then a second of held silence, and only
+        // that pause follows.
+        advanceTimeBy(10_001L)
+        runCurrent()
+        assertEquals(0f, gateway.lastVolume, 0.0001f)
+        assertTrue("silence is held, not paused at once", playback.isActive)
+
+        advanceTimeBy(1_001L)
         runCurrent()
 
         assertFalse(playback.isActive)

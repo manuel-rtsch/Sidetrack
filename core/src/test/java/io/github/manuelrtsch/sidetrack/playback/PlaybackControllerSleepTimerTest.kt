@@ -40,7 +40,13 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
         assertTrue("the gain must already be below unity", engine.lastVolume < 1f)
         assertEquals(0, engine.pauses)
 
-        advanceTimeBy(SleepFade.DEFAULT_DURATION_MS + 1)
+        // The deadline was 1 s ago, so this lands exactly where the ramp reaches silence.
+        advanceTimeBy(SleepFade.DEFAULT_DURATION_MS - 1_000L)
+        runCurrent()
+        assertEquals(0f, engine.lastVolume, 0.0001f)
+        assertEquals("silence is held, not paused at once", 0, engine.pauses)
+
+        advanceTimeBy(SleepFade.DEFAULT_SILENCE_HOLD_MS + 1)
         runCurrent()
 
         assertFalse(controller.isActive)
@@ -67,7 +73,7 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
         assertTrue(controller.isActive)
         assertTrue(engine.lastVolume < 1f)
 
-        advanceTimeBy(SleepFade.DEFAULT_DURATION_MS + 1)
+        advanceTimeBy(SleepFade.DEFAULT_DURATION_MS + SleepFade.DEFAULT_SILENCE_HOLD_MS + 1)
         runCurrent()
 
         assertFalse(controller.isActive)
@@ -125,7 +131,7 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
         controller.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
         controller.setSleepTimer(1)
         advanceTimeBy(61_000L)
-        advanceTimeBy(SleepFade.DEFAULT_DURATION_MS + 1)
+        advanceTimeBy(SleepFade.DEFAULT_DURATION_MS + SleepFade.DEFAULT_SILENCE_HOLD_MS + 1)
         runCurrent()
         assertEquals(0f, engine.lastVolume, 0.0001f)
 
@@ -134,6 +140,81 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
 
         assertEquals(1f, engine.lastVolume, 0.0001f)
         assertEquals(1, engine.resumes)
+    }
+
+    @Test fun `an end-of-track timer fades the item's last seconds without pausing`() = runTest {
+        focusResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        val engine = FakeEngine()
+        controller = newController(engine, context = context, elapsedTime = { testScheduler.currentTime })
+        controller.setNowPlaying(track(uri = "spotify:track:a"), 0L)
+        controller.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
+        controller.setSleepTimerEndOfTrack()
+
+        // 11 s of a 180 s item left: outside the tail, still at unity.
+        controller.updatePosition(169_000L)
+        runCurrent()
+        assertEquals(1f, engine.lastVolume, 0.0001f)
+
+        // 5 s left: the ramp is timed to the item's own end.
+        controller.updatePosition(175_000L)
+        runCurrent()
+        advanceTimeBy(1_000L)
+        runCurrent()
+        assertTrue("the tail must be fading", engine.lastVolume < 1f)
+
+        advanceTimeBy(4_000L)
+        runCurrent()
+        assertEquals(0f, engine.lastVolume, 0.0001f)
+        assertEquals("the item's end pauses, not the ramp", 0, engine.pauses)
+    }
+
+    @Test fun `a short tail fades over the time that is left`() = runTest {
+        focusResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        val engine = FakeEngine()
+        controller = newController(engine, context = context, elapsedTime = { testScheduler.currentTime })
+        controller.setNowPlaying(track(uri = "spotify:track:a"), 0L)
+        controller.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
+        controller.setSleepTimerEndOfTrack()
+
+        controller.updatePosition(178_000L)
+        runCurrent()
+        advanceTimeBy(1_000L)
+        runCurrent()
+        assertTrue(engine.lastVolume in 0.01f..0.99f)
+
+        advanceTimeBy(1_000L)
+        runCurrent()
+        assertEquals(0f, engine.lastVolume, 0.0001f)
+    }
+
+    @Test fun `a user pause during the end-of-track fade restores unity and does not re-arm`() = runTest {
+        focusResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        val engine = FakeEngine()
+        controller = newController(engine, context = context, elapsedTime = { testScheduler.currentTime })
+        controller.setNowPlaying(track(uri = "spotify:track:a"), 0L)
+        controller.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
+        controller.setSleepTimerEndOfTrack()
+
+        controller.updatePosition(176_000L)
+        runCurrent()
+        advanceTimeBy(1_000L)
+        runCurrent()
+        assertTrue(engine.lastVolume < 1f)
+
+        controller.pause()
+        runCurrent()
+        assertEquals(1f, engine.lastVolume, 0.0001f)
+        assertEquals(1, engine.pauses)
+
+        assertTrue(controller.resume())
+        runCurrent()
+        controller.updatePosition(177_000L)
+        runCurrent()
+        advanceTimeBy(1_000L)
+        runCurrent()
+
+        assertEquals("a spent fade must not restart on resume", 1f, engine.lastVolume, 0.0001f)
+        assertEquals(1, engine.pauses)
     }
 
     @Test fun `a zero-minute sleep timer clears instead of installing`() = runTest {

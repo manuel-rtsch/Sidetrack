@@ -173,7 +173,8 @@ internal class PlaybackEffects(
         playback()?.let { controller ->
             SidetrackDebug.log("stopAtQueueEnd: pausing at the end of the item")
             controller.updatePosition(0L)
-            controller.pause()
+            // Keeps a sleep fade's silent tail rather than restoring unity under the last buffer.
+            controller.pauseAtQueueEnd()
             controller.requestSeek(0L)
         }
         clock.set(0L)

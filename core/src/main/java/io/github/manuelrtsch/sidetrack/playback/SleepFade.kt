@@ -17,28 +17,44 @@ import kotlinx.coroutines.launch
  * The ramp runs on the process scope, not a screen's, because the timer outlives the activity. It
  * is deliberately owned by [PlaybackController] rather than [SleepTimerRunner]: the runner owns the
  * countdown, but only the controller may touch the player.
+ *
+ * The countdown uses [DEFAULT_DURATION_MS] and waits [DEFAULT_SILENCE_HOLD_MS] at zero before
+ * reporting, so the pause that follows is inaudible rather than the last thing heard. The
+ * end-of-track mode passes the item's remaining time instead and holds nothing: its pause is the
+ * item's own end, not a deadline this class is allowed to move.
  */
 internal class SleepFade(
     private val scope: CoroutineScope,
     private val applyGain: (Float) -> Unit,
     private val stepMs: Long = DEFAULT_STEP_MS,
-    private val durationMs: Long = DEFAULT_DURATION_MS
+    private val durationMs: Long = DEFAULT_DURATION_MS,
+    private val silenceHoldMs: Long = DEFAULT_SILENCE_HOLD_MS
 ) {
     private var job: Job? = null
 
     val isRunning: Boolean get() = job?.isActive == true
 
-    /** Starts a fresh ramp and calls [onDone] after the last step reaches silence. */
-    fun start(onDone: () -> Unit) {
+    /**
+     * Starts a fresh ramp that reaches silence after [durationMs] and calls [onDone] after
+     * [silenceHoldMs] of it. A caller that needs the silence to land on a boundary, such as the
+     * end of an item, passes the remaining time and a zero hold.
+     */
+    fun start(
+        durationMs: Long = this.durationMs,
+        silenceHoldMs: Long = this.silenceHoldMs,
+        onDone: () -> Unit
+    ) {
         cancel()
         job = scope.launch {
-            val steps = ((durationMs + stepMs - 1) / stepMs).coerceAtLeast(1L)
+            val steps = ((durationMs.coerceAtLeast(stepMs) + stepMs - 1) / stepMs).coerceAtLeast(1L)
             for (step in 1..steps) {
                 delay(stepMs)
                 applyGain(gainAt(step.toFloat() / steps))
             }
-            job = null
             applyGain(0f)
+            // Still cancellable: a clear or a pause during the hold must beat the pause.
+            if (silenceHoldMs > 0L) delay(silenceHoldMs)
+            job = null
             onDone()
         }
     }
@@ -51,8 +67,14 @@ internal class SleepFade(
     }
 
     companion object {
-        /** Long enough to feel intentional, short enough that the last minute still reads as music. */
-        const val DEFAULT_DURATION_MS = 5_000L
+        /**
+         * Ten seconds: long enough to read as going to sleep rather than as a dropout, short enough
+         * that the deadline still leaves most of the last minute sounding like music.
+         */
+        const val DEFAULT_DURATION_MS = 10_000L
+
+        /** Silence is held briefly so the pause that follows is not the click the fade avoids. */
+        const val DEFAULT_SILENCE_HOLD_MS = 1_000L
 
         /** A fine enough step for the sink's volume changes to sound continuous. */
         const val DEFAULT_STEP_MS = 50L
