@@ -65,20 +65,14 @@
     <string name="audio_quality_high">High</string>
     <string name="audio_quality_max">Max</string>
 
-    <!-- Sleep timer: the row on Now Playing, its accessibility sentence, the Home overline
-         and the notification suffix. Each surface has its own length budget. -->
+    <!-- Sleep timer: the accessibility sentence on Now Playing, the Home overline and the
+         notification suffix. Each surface has its own length budget. -->
     <string name="sleep_timer">Sleep timer</string>
-    <string name="sleep_timer_row_end_of_track">Sleep timer · after this track</string>
-    <string name="sleep_timer_row_paused">Sleep timer · playback paused</string>
     <string name="sleep_timer_status_off">Sleep timer, not set</string>
     <string name="sleep_timer_status_end_of_track">Sleep timer, pauses after this track</string>
     <string name="sleep_timer_status_finished">Sleep timer finished, playback paused</string>
     <string name="sleep_timer_tile_done">Timer done</string>
     <string name="sleep_timer_notification_end_of_track">pauses after this track</string>
-    <plurals name="sleep_timer_row_countdown">
-        <item quantity="one">Sleep timer · %1$d min left</item>
-        <item quantity="other">Sleep timer · %1$d min left</item>
-    </plurals>
     <plurals name="sleep_timer_status_countdown">
         <item quantity="one">Sleep timer, pauses in %1$d minute</item>
         <item quantity="other">Sleep timer, pauses in %1$d minutes</item>

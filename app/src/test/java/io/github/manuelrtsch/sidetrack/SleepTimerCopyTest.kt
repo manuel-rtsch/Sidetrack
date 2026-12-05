@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The words on the timer's four surfaces; the countdown arithmetic stays in `:core`. */
+/** The words on the timer's three surfaces; the countdown arithmetic stays in `:core`. */
 @RunWith(AndroidJUnit4::class)
 class SleepTimerCopyTest {
 
@@ -19,7 +19,6 @@ class SleepTimerCopyTest {
     fun `status text reports the live remainder`() {
         val timer = SleepTimerState.Countdown(30, 1_800_000L, 23)
 
-        assertEquals("Sleep timer · 23 min left", timer.rowText().resolve(resources))
         assertEquals("Sleep timer, pauses in 23 minutes", timer.statusDescription().resolve(resources))
         assertEquals("23 min left", timer.tileText()?.resolve(resources))
         assertEquals("pauses in 23 min", timer.notificationSuffix()?.resolve(resources))
@@ -31,7 +30,6 @@ class SleepTimerCopyTest {
 
     @Test
     fun `end of track is a mode, not a countdown`() {
-        assertEquals("Sleep timer · after this track", SleepTimerState.EndOfTrack.rowText().resolve(resources))
         assertEquals(
             "Sleep timer, pauses after this track",
             SleepTimerState.EndOfTrack.statusDescription().resolve(resources)
@@ -45,9 +43,8 @@ class SleepTimerCopyTest {
 
     @Test
     fun `off clears every surface`() {
-        // The row is a control, so it still names its destination with nothing armed; the tile and
-        // the notification have nothing to say and stay away.
-        assertEquals("Sleep timer", SleepTimerState.Off.rowText().resolve(resources))
+        // The square is a control, so it still names itself with nothing armed; the tile and the
+        // notification have nothing to say and stay away.
         assertEquals("Sleep timer, not set", SleepTimerState.Off.statusDescription().resolve(resources))
         assertNull(SleepTimerState.Off.tileText())
         assertNull(SleepTimerState.Off.notificationSuffix())
@@ -55,7 +52,6 @@ class SleepTimerCopyTest {
 
     @Test
     fun `finished explains the pause`() {
-        assertEquals("Sleep timer · playback paused", SleepTimerState.Finished.rowText().resolve(resources))
         assertEquals(
             "Sleep timer finished, playback paused",
             SleepTimerState.Finished.statusDescription().resolve(resources)

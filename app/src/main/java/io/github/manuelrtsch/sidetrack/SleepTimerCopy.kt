@@ -2,22 +2,16 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 
-/**
- * The words on Now Playing's sleep-timer row, which is the timer's one control there. The row has to
- * work when nothing is armed — an unarmed timer has no state to show, yet the destination still has
- * to be named — so the name comes first and the state follows it after a middot, the way every
- * metadata line in the app joins its parts. The state names what the timer does rather than a bare
- * remainder ("23 min left", "after this track"), and the wording holds for music and podcasts, where
- * "sleep" would be a metaphor too many.
+/*
+ * The timer's words on the three surfaces that survive it: the square on Now Playing's bar (spoken,
+ * because the bar has no room to print a sentence), Home's now-playing overline and the playback
+ * notification's suffix. All three name what the timer does rather than a bare remainder ("23 min
+ * left", "after this track"), and the wording holds for music and podcasts, where "sleep" would be
+ * a metaphor too many. Nothing here draws the timer's state as a line of text on Now Playing: that
+ * row is gone, and its copy went with it.
  */
-fun SleepTimerState.rowText(): UiText = when (this) {
-    SleepTimerState.Off -> UiText.of(R.string.sleep_timer)
-    SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_row_end_of_track)
-    is SleepTimerState.Countdown -> UiText.quantity(R.plurals.sleep_timer_row_countdown, remainingMinutes)
-    SleepTimerState.Finished -> UiText.of(R.string.sleep_timer_row_paused)
-}
 
-/** TalkBack description for the row, which is the timer's control on Now Playing. */
+/** TalkBack description for the square, which is the timer's only control on Now Playing. */
 fun SleepTimerState.statusDescription(): UiText = when (this) {
     SleepTimerState.Off -> UiText.of(R.string.sleep_timer_status_off)
     SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_status_end_of_track)
