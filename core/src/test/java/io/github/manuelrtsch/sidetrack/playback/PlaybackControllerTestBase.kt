@@ -87,6 +87,7 @@ abstract class PlaybackControllerTestBase {
         var seeks = 0
         var disconnects = 0
         var invalidations = 0
+        var lastVolume = 1f
         var lastSource: PlaybackSource? = null
         var lastPosition = 0L
         var seekedTo: Long? = null
@@ -143,6 +144,10 @@ abstract class PlaybackControllerTestBase {
         }
 
         override suspend fun pollEvent(): PlaybackEvent? = event
+
+        override fun setVolume(multiplier: Float) {
+            lastVolume = multiplier
+        }
 
         override fun invalidateCommands() {
             invalidations++

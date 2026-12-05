@@ -78,29 +78,35 @@ unit-tested; what remains is the audible check on the SP-01, which cannot be don
 
 ## Sleep-timer fade-out
 
-**Where:** `core/playback/SleepTimerRunner.kt`, `SleepTimer.kt`, `PlaybackController.kt`,
-`PlaybackEngine.kt`, `Media3PlaybackEngine.kt`, `ExoPlayerMedia3Player.kt`,
-`LibrespotPlaybackEngine.kt` and `native/sidetrack-spotify/src/engine.rs`
+**Where:** `core/playback/SleepFade.kt`, `PlaybackController.kt`, `PlaybackEngine.kt`,
+`Media3PlaybackEngine.kt`, `ExoPlayerMedia3Player.kt`, `LibrespotPlaybackEngine.kt`,
+`provider-spotify/.../NativeSpotifyGateway.kt`, `bridge/NativeBridge.kt` and
+`native/sidetrack-spotify/src/{engine,lib}.rs`
 
-The timer expires by calling `pause()` (`PlaybackController`'s `onExpire`), so a countdown that
-runs out cuts whatever is sounding. The work is a short ramp to silence before that pause, and it
-has to build on a real gain stage rather than on `player.volume`: the ReplayGain item above adds the
-first per-item gain, and a fade that replaced it would undo the normalization while it ran. A ramp
-that multiplies with that gain, and a multiply by one when nothing else sets it, is the shape.
+Both engines take a 0..1 output multiplier separate from the item's gain stage, so the sleep fade
+multiplies with ReplayGain instead of replacing it. The ramp is implemented and unit-tested; the
+audible result on each path remains a device check.
 
-- [ ] **A gain seam on the engine contract.** `PlaybackEngine` has no volume or fade command and
-the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only option today.
-  librespot is further along: the native engine already holds a `Volume` atomic and emits
-  `PlayerEvent::VolumeChanged`. Decide the unit (a 0..1 multiplier is enough) and put the ramp on
-  the process-wide controller, not on a screen's scope — the timer outlives the activity.
-- [ ] **Ramp, then pause.** Start the fade at the countdown's deadline rather than before it, so
-  `SleepTimerState.Countdown.remainingMinutes` keeps measuring listening time and the state model
-  does not change. Restore the gain to 1 whenever the timer is cleared, playback is paused, or the
-  user restarts playback mid-ramp; a night that begins quietly because a fade was interrupted is
-  worse than the abrupt pause. `Finished` keeps its "playback paused" wording.
-- [ ] **Test what can be tested.** The ramp arithmetic and the cancel/restore transitions are unit
-  tests in `:core`; whether the fade actually reaches silence before the player pauses is a device
-  check on the SP-01, for the Media3 and librespot paths separately.
+- [x] **A gain seam on the engine contract.** `PlaybackEngine.setVolume(multiplier)` defaults to a
+  no-op. Media3 forwards it to `ExoPlayer.volume`, which is applied at the sink. librespot forwards
+  it through the gateway to the native `Volume` atomic; because its getter squares the stored
+  fraction, the setter stores `sqrt(multiplier)` so both engines fade on the same linear curve.
+  The ramp lives on `PlaybackController`, whose scope outlives the activity.
+- [x] **Ramp, then pause.** `SleepFade` starts at the countdown deadline, steps a raised cosine
+  curve every 50 ms for five seconds, and reports at silence; only then does the controller pause.
+  `Countdown.remainingMinutes` keeps measuring listening time and `Finished` keeps its wording. A
+  clear, an explicit pause, a stalled drain, or a resume cancels the ramp and restores unity before
+  anything else happens; a start after the ramp also restores it, so an interrupted fade cannot
+  leave the next night quiet. A track that advances during the ramp lets the ramp finish and
+  pauses, rather than mistaking the queue's own hand-off for a user decision.
+- [x] **Test what can be tested.** `SleepFadeTest` covers the curve, the completion callback and
+  cancellation; the controller tests cover fade-then-pause, clearing, pausing or advancing
+  mid-ramp, and the resume that restores unity. The gateway and engine forwarding have their own
+  tests.
+- [ ] **Device check.** On the SP-01, let a one-minute timer expire on a Media3 service and on
+  Spotify, and confirm each ramp reaches silence before the pause, with no click at either end.
+  Check that clearing the timer mid-ramp brings the volume back immediately. Install as
+  `Sidetrack-dev`, not over the main app.
 
 ## YouTube Music adapter
 

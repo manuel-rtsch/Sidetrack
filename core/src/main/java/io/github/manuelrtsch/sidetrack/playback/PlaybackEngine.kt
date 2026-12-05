@@ -74,6 +74,13 @@ interface PlaybackEngine {
     /** Drops a warm-up that a queue edit or a preference change invalidated. */
     fun clearPreload() = Unit
 
+    /**
+     * Sets the output multiplier for the sleep timer's fade. It is separate from any per-item gain
+     * stage, so the two multiply; 1 is unity and 0 is silence. Engines without a gain control keep
+     * the default no-op.
+     */
+    fun setVolume(multiplier: Float) = Unit
+
     /** Rebuilds the player after a settings change and reloads [source] when present. */
     suspend fun reconfigure(source: PlaybackSource?, positionMs: Long, wasPlaying: Boolean): Boolean
 

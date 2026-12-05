@@ -39,6 +39,10 @@ interface SpotifyNative {
     fun createPlayer(bitrateKbps: Int, normalization: Boolean, gapless: Boolean): Boolean
     fun recreatePlayer(bitrateKbps: Int, normalization: Boolean, gapless: Boolean): Boolean
     fun preload(uri: String): Boolean
+
+    /** Output multiplier, 0..1. Applied by the mixer between decoded samples. */
+    fun setVolume(multiplier: Float) = Unit
+
     fun load(uri: String, positionMs: Long, autoplay: Boolean): Boolean
     fun play(): Boolean
     fun pause(): Boolean

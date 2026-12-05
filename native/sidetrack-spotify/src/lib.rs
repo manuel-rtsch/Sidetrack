@@ -5,7 +5,7 @@ mod catalog;
 mod engine;
 
 use jni::objects::{JObject, JString};
-use jni::sys::{jboolean, jbyteArray, jlong, jstring, JNI_FALSE, JNI_TRUE};
+use jni::sys::{jboolean, jbyteArray, jfloat, jlong, jstring, JNI_FALSE, JNI_TRUE};
 use jni::JNIEnv;
 use librespot_core::Session;
 use std::time::Duration;
@@ -167,6 +167,15 @@ pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_
         gapless != JNI_FALSE,
         false,
     ))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_nativeSetVolume(
+    _env: JNIEnv,
+    _this: JObject,
+    multiplier: jfloat,
+) {
+    engine::set_volume(multiplier);
 }
 
 #[no_mangle]

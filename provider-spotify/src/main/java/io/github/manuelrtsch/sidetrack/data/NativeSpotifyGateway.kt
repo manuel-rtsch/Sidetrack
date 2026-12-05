@@ -165,6 +165,11 @@ class NativeSpotifyGateway(
         if (connected && native.isAvailable) native.preload(uri)
     }
 
+    override fun setVolume(multiplier: Float) {
+        // An atomic store in native code, safe on the main thread and harmless before a player.
+        if (connected && native.isAvailable) native.setVolume(multiplier.coerceIn(0f, 1f))
+    }
+
     override suspend fun load(uri: String, positionMs: Long, autoplay: Boolean) = onIo {
         requireNative()
         SidetrackDebug.log("gateway.load begin uri=$uri positionMs=$positionMs autoplay=$autoplay")

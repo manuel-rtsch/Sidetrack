@@ -48,6 +48,10 @@ object NativeBridge : SpotifyNative {
 
     override fun preload(uri: String): Boolean = isAvailable && runCatching { nativePreload(uri) }.getOrDefault(false)
 
+    override fun setVolume(multiplier: Float) {
+        if (isAvailable) runCatching { nativeSetVolume(multiplier.coerceIn(0f, 1f)) }
+    }
+
     override fun load(uri: String, positionMs: Long, autoplay: Boolean): Boolean {
         if (!isAvailable) {
             SidetrackDebug.log("native.load unavailable")
@@ -121,6 +125,7 @@ object NativeBridge : SpotifyNative {
     private external fun nativeCreatePlayer(bitrateKbps: Int, normalization: Boolean, gapless: Boolean): Boolean
     private external fun nativeRecreatePlayer(bitrateKbps: Int, normalization: Boolean, gapless: Boolean): Boolean
     private external fun nativePreload(uri: String): Boolean
+    private external fun nativeSetVolume(multiplier: Float)
     private external fun nativeLoad(uri: String, positionMs: Long, autoplay: Boolean): Boolean
     private external fun nativePlay(): Boolean
     private external fun nativePause(): Boolean

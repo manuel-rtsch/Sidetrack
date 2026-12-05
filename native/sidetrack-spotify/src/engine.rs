@@ -312,6 +312,20 @@ pub fn create_player(
     Ok(())
 }
 
+/// Sets the output multiplier for the sleep timer's fade.
+///
+/// [`SharedVolume`] squares the stored fraction to get its attenuation factor, so the atomic keeps
+/// `sqrt(multiplier)`; that makes the audible ramp match the linear volume Media3 applies. A store
+/// is enough: the getter is read by the player thread for every buffer, so the change crosses
+/// without a command or a player rebuild.
+pub fn set_volume(multiplier: f32) {
+    let factor = multiplier.clamp(0.0, 1.0) as f64;
+    let encoded = (factor.sqrt() * 65_535.0).round().clamp(0.0, 65_535.0) as u16;
+    if let Ok(guard) = state().lock() {
+        guard.volume.0.store(encoded, Ordering::Relaxed);
+    }
+}
+
 /// Warms the next track into librespot's loader without changing what is playing.
 pub fn preload(uri: &str) -> Result<(), String> {
     let uri = SpotifyUri::from_uri(uri).map_err(|e| format!("INVALID_URI: {e}"))?;

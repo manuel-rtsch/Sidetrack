@@ -233,13 +233,22 @@ class PlaybackControllerTest {
         playback.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
 
         playback.setSleepTimer(5)
-        advanceTimeBy(5 * 60_000L + 1)
+        advanceTimeBy(5 * 60_000L + 100L)
         runCurrent()
 
         // Expiry reports Finished, not Off, so Home and Now Playing can explain the pause.
         assertEquals(SleepTimerState.Finished, playback.sleepTimer.value)
+        assertTrue("the ramp must still be running", playback.isActive)
+        assertTrue(gateway.lastVolume < 1f)
+        assertFalse(gateway.paused)
+
+        // The ramp owns five seconds after the deadline; the pause follows silence.
+        advanceTimeBy(5_001L)
+        runCurrent()
+
         assertFalse(playback.isActive)
         assertTrue(gateway.paused)
+        assertEquals(0f, gateway.lastVolume, 0.0001f)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -333,6 +342,7 @@ class PlaybackControllerTest {
         var recreated = false
         var loads = 0
         var plays = 0
+        var lastVolume = 1f
 
         override suspend fun connect(accessToken: String) = Unit
         override suspend fun disconnect() = Unit
@@ -341,6 +351,10 @@ class PlaybackControllerTest {
             return true
         }
         override suspend fun preload(uri: String) = Unit
+
+        override fun setVolume(multiplier: Float) {
+            lastVolume = multiplier
+        }
 
         override suspend fun load(uri: String, positionMs: Long, autoplay: Boolean) {
             if (failLoad) throw SpotifyGatewayException(SpotifyFailure.TrackUnavailable, "missing")

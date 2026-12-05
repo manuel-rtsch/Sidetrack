@@ -118,6 +118,10 @@ class ExoPlayerMedia3Player(
         while (player.mediaItemCount > index + 1) player.removeMediaItem(index + 1)
     }
 
+    override fun setVolume(multiplier: Float) {
+        player.volume = multiplier.coerceIn(0f, 1f)
+    }
+
     private fun applyGain(source: PlaybackSource) {
         gainProcessor.gain = source.replayGainDb?.let { ReplayGain.dbToLinear(it) }
             ?: ReplayGainAudioProcessor.UNITY

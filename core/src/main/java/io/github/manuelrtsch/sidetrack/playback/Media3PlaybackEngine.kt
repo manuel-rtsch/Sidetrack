@@ -38,6 +38,9 @@ interface Media3Player {
     /** Drops the preview after the current item, for a queue or preference that no longer has one. */
     fun clearPreload() = Unit
 
+    /** Sets the player's output multiplier, 0..1, without touching the item's gain stage. */
+    fun setVolume(multiplier: Float) = Unit
+
     /** The item the player holds now, or null before the first prepare. */
     val currentUri: String? get() = null
 
@@ -96,6 +99,10 @@ class Media3PlaybackEngine(
     private val events = ConcurrentLinkedQueue<PlaybackEvent>()
 
     private var player: Media3Player? = null
+
+    /** Kept here so a player rebuilt during a fade starts on the ramp's current value. */
+    @Volatile
+    private var volume = 1f
 
     /** The source the current player was prepared with; events carry its URI. */
     @Volatile
@@ -221,6 +228,11 @@ class Media3PlaybackEngine(
         player?.clearPreload()
     }
 
+    override fun setVolume(multiplier: Float) {
+        volume = multiplier.coerceIn(0f, 1f)
+        player?.setVolume(volume)
+    }
+
     override suspend fun reconfigure(
         source: PlaybackSource?,
         positionMs: Long,
@@ -269,6 +281,7 @@ class Media3PlaybackEngine(
 
     private fun ensurePlayer(): Media3Player = player ?: playerFactory().also {
         it.listener = listener
+        it.setVolume(volume)
         player = it
     }
 

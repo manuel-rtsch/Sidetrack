@@ -14,6 +14,13 @@ interface SpotifyGateway {
 
     /** Best-effort warm-up of the next track so a gapless transition has audio ready. */
     suspend fun preload(uri: String)
+
+    /**
+     * Sets the native player's output multiplier, 0..1. It is applied by the mixer after decoding,
+     * so it multiplies with librespot's own normalisation instead of replacing it.
+     */
+    fun setVolume(multiplier: Float) = Unit
+
     suspend fun load(uri: String, positionMs: Long, autoplay: Boolean)
     suspend fun play()
     suspend fun pause()

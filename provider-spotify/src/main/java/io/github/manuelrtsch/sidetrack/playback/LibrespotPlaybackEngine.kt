@@ -165,6 +165,11 @@ class LibrespotPlaybackEngine(
             .onFailure { SidetrackDebug.log("engine.preload failed", it) }
     }
 
+    override fun setVolume(multiplier: Float) {
+        runCatching { gateway.setVolume(multiplier) }
+            .onFailure { SidetrackDebug.log("engine.setVolume failed", it) }
+    }
+
     override val reconfigureDeferred: Boolean get() = reconfigurePending
 
     override suspend fun reconfigure(

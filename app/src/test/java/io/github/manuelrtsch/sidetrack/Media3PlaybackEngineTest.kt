@@ -211,6 +211,16 @@ class Media3PlaybackEngineTest {
         assertEquals(second, engine.state.value.source)
     }
 
+    @Test fun `the sleep fade volume reaches the player`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        engine.start(PlaybackSource("a", "http://host/a"), 0L)
+
+        engine.setVolume(0.4f)
+
+        assertEquals(0.4f, player.lastVolume, 0.0001f)
+    }
+
     @Test fun `a fake HTTP source serves the stream with range requests and headers`() {
         TestAudioStream(requireToken = "secret").use { stream ->
             val connection = (URL(stream.authUrl).openConnection() as HttpURLConnection).apply {
@@ -264,6 +274,7 @@ class Media3PlaybackEngineTest {
         var released = false
         val preloads = mutableListOf<Pair<String, PlaybackSource>>()
         var currentUriValue: String? = null
+        var lastVolume = 1f
 
         override fun prepare(source: PlaybackSource, startPositionMs: Long, playWhenReady: Boolean) {
             prepared = source
@@ -279,6 +290,10 @@ class Media3PlaybackEngineTest {
         }
 
         override val currentUri: String? get() = currentUriValue
+
+        override fun setVolume(multiplier: Float) {
+            lastVolume = multiplier
+        }
 
         override fun play() = Unit
         override fun pause() = Unit

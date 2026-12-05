@@ -71,6 +71,14 @@ class LibrespotPlaybackEngineTest {
         assertFalse(engine.state.value.isPlaying)
     }
 
+    @Test fun `the sleep fade volume reaches the gateway`() = runTest {
+        val gateway = FakeGateway()
+
+        engine(gateway).setVolume(0.25f)
+
+        assertEquals(0.25f, gateway.lastVolume, 0.0001f)
+    }
+
     @Test fun `seek updates the engine position and the gateway`() = runTest {
         val gateway = FakeGateway()
         val engine = engine(gateway)
@@ -339,6 +347,7 @@ class LibrespotPlaybackEngineTest {
         var plays = 0
         var seekedTo: Long? = null
         var disconnected = false
+        var lastVolume = 1f
 
         override suspend fun connect(accessToken: String) = Unit
         override suspend fun disconnect() {
@@ -351,6 +360,10 @@ class LibrespotPlaybackEngineTest {
             return recreate
         }
         override suspend fun preload(uri: String) = Unit
+
+        override fun setVolume(multiplier: Float) {
+            lastVolume = multiplier
+        }
 
         override suspend fun load(uri: String, positionMs: Long, autoplay: Boolean) {
             loadGate?.await()

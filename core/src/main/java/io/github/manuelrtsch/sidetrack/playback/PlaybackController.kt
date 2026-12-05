@@ -97,11 +97,13 @@ class PlaybackController(
     /** True while the engine has no audio for the current position. */
     val buffering: StateFlow<Boolean> = _buffering.asStateFlow()
 
+    private val sleepFade = SleepFade(scope, applyGain = { engine.setVolume(it) })
+
     private val sleepTimers = SleepTimerRunner(
         scope = scope,
         playing = { playing },
         elapsedTime = elapsedTime,
-        onExpire = { pause() }
+        onExpire = { beginSleepFade() }
     )
 
     /**
@@ -241,6 +243,7 @@ class PlaybackController(
      */
     private fun handleAudioStalled() {
         if (!playing) return
+        sleepFade.cancel()
         playing = false
         publish()
         emitNotice(PlaybackNotice.Reconnecting)
@@ -252,11 +255,36 @@ class PlaybackController(
         }
     }
 
-    fun setSleepTimer(minutes: Int) = sleepTimers.set(minutes)
+    fun setSleepTimer(minutes: Int) {
+        // Arming a new timer during a ramp means the user wants music, not a pause.
+        sleepFade.cancel()
+        sleepTimers.set(minutes)
+    }
 
-    fun setSleepTimerEndOfTrack() = sleepTimers.setEndOfTrack()
+    fun setSleepTimerEndOfTrack() {
+        sleepFade.cancel()
+        sleepTimers.setEndOfTrack()
+    }
 
-    fun clearSleepTimer() = sleepTimers.clear()
+    fun clearSleepTimer() {
+        sleepFade.cancel()
+        sleepTimers.clear()
+    }
+
+    /**
+     * The countdown reached zero. The timer already reports [SleepTimerState.Finished]; this owns
+     * the audible part, so the state model stays untouched.
+     */
+    private fun beginSleepFade() {
+        if (!playing) {
+            sleepFade.cancel()
+            return
+        }
+        sleepFade.start {
+            // The ramp has already reached zero; restoring here would un-fade the tail.
+            pauseInternal(abandonFocus = true, restoreFade = false)
+        }
+    }
 
     /**
      * Called by the ViewModel when librespot reports the end of a track. Returns true once when
@@ -269,7 +297,9 @@ class PlaybackController(
         position: Long = 0L,
         source: PlaybackSource? = null
     ) {
-        if (item != null && item.id != current?.id) sleepTimers.clearFinished()
+        if (item != null && item.id != current?.id && !sleepFade.isRunning) {
+            sleepTimers.clearFinished()
+        }
         current = item
         currentSource = source ?: item?.uri?.let { PlaybackSource(item.key.encode(), it) }
         positionMs = position
@@ -302,7 +332,12 @@ class PlaybackController(
     /** Mirrors native player events into the media session and notification. */
     fun updateState(isPlaying: Boolean, position: Long) {
         playing = isPlaying
-        if (isPlaying) sleepTimers.onPlaybackStarted() else sleepTimers.hold()
+        if (isPlaying) {
+            // A track advancing mid-ramp is not a user decision to keep listening.
+            if (!sleepFade.isRunning) sleepTimers.onPlaybackStarted()
+        } else {
+            sleepTimers.hold()
+        }
         positionMs = position
         engine.updateState(isPlaying, position)
         publish()
@@ -408,6 +443,9 @@ class PlaybackController(
             replayGainDb = replayGainDb
         )
         currentSource = source
+        // A start after a completed ramp must restore unity, but an automatic advance can land
+        // inside the ramp: that one keeps fading and must not clear the finished notice.
+        if (!sleepFade.isRunning) sleepFade.cancel()
         expectState(isPlaying = true)
         register()
         if (focus?.request() == false) {
@@ -430,7 +468,7 @@ class PlaybackController(
             publish()
             throw t
         }
-        sleepTimers.onPlaybackStarted()
+        if (!sleepFade.isRunning) sleepTimers.onPlaybackStarted()
     }
 
     /**
@@ -456,6 +494,8 @@ class PlaybackController(
             start?.invoke()
             return start != null
         }
+        // A resume during the timer's ramp is a user decision: cancel the fade at unity first.
+        sleepFade.cancel()
         expectState(isPlaying = true)
         register()
         if (focus?.request() == false) {
@@ -502,8 +542,9 @@ class PlaybackController(
      * A transient focus loss keeps the request held so [AudioFocus] can resume us; an explicit
      * pause gives it back.
      */
-    private fun pauseInternal(abandonFocus: Boolean) {
+    private fun pauseInternal(abandonFocus: Boolean, restoreFade: Boolean = true) {
         SidetrackDebug.log("pauseInternal abandonFocus=$abandonFocus")
+        if (restoreFade) sleepFade.cancel()
         // The UI clock owns the position: the decoder's `paused` event is ahead by the PCM buffer.
         playing = false
         sleepTimers.hold()

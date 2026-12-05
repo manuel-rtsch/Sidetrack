@@ -37,6 +37,18 @@ class NativeSpotifyGatewayTest {
         assertTrue(native.playerCreated)
     }
 
+    @Test fun `the sleep fade volume is clamped and forwarded once connected`() = runTest {
+        val native = FakeNative()
+        val gateway = NativeSpotifyGateway(native) { "token" }
+        gateway.connect("token")
+
+        gateway.setVolume(0.25f)
+        assertEquals(0.25f, native.lastVolume, 0.0001f)
+
+        gateway.setVolume(2f)
+        assertEquals(1f, native.lastVolume, 0.0001f)
+    }
+
     @Test fun `failed load maps to TrackUnavailable`() = runTest {
         val native = FakeNative().apply { loadOk = false }
         val gateway = NativeSpotifyGateway(native) { "token" }
@@ -387,6 +399,7 @@ class NativeSpotifyGatewayTest {
         var playerCreated = false
         var playerRecreated = false
         var preloaded: String? = null
+        var lastVolume = 1f
         var loadOk = true
         var connectOk = true
 
@@ -437,6 +450,9 @@ class NativeSpotifyGatewayTest {
         override fun preload(uri: String): Boolean {
             preloaded = uri
             return isAvailable
+        }
+        override fun setVolume(multiplier: Float) {
+            lastVolume = multiplier
         }
         override fun load(uri: String, positionMs: Long, autoplay: Boolean) = loadOk
         override fun play() = isAvailable
