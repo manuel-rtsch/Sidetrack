@@ -547,12 +547,12 @@ class YouTubeMusicCatalogTest {
     }
 
     @Test fun `a stream with no url is refused instead of handed to the player`() = runTest {
-        api.stream = stream(null, note = "SABR-only: needs a DataSource over SabrAudioStream")
+        api.stream = stream(null, note = SABR_REFUSAL)
 
         val failure = serviceFailure { catalog.resolvePlaybackSource(track()) }
 
         assertEquals(ServiceFailure.TrackUnavailable, failure.failure)
-        assertEquals("SABR-only: needs a DataSource over SabrAudioStream", failure.message)
+        assertEquals(SABR_REFUSAL, failure.message)
     }
 
     @Test fun `a request failure becomes a network failure`() = runTest {

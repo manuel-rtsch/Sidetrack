@@ -23,28 +23,6 @@ The release is written: the notes and the changelog entry are in for **0.5.0** (
       licence files.
 - [ ] Cut the tag per [`../dev/releasing.md`](../dev/releasing.md).
 
-## YouTube Music adapter
-
-**Where:** `provider-youtubemusic/`, [`dev/providers/youtubemusic.md`](../dev/providers/youtubemusic.md)
-
-Slices A, B and C are on `main` and built into the app: `ServiceId.YouTubeMusic`, four search
-scopes, album/artist/playlist pages with the paging cursors, an artist's shortlist and its
-`VLOLAK5uy…` catalogue, both stations, playback through the shared Media3 runtime, the web sign-in
-whose cookie opens the account's liked songs, saved albums, playlists and library artists, the route
-that connects that account to a session started without one, and the writes that account unlocks
-(likes, playlist create/add/remove/rename/delete). The Artists row was the last open question there
-and is settled: it means the artists of the library's songs, not the subscriptions, so Follow stays
-off ([`decisions.md`](decisions.md#youtube-musics-library-is-the-accounts-own-lists)). What is left
-is one playback path; the provider note is the page to keep current.
-
-- [ ] Slice D: SABR. The shape is decided — a loopback proxy rather than a `DataSource`, because
-      SABR is a sequential millisecond-indexed flow and Media3 asks a byte offset it can only answer
-      from bytes already read. What is left is the code and an audible check on the SP-01, on a
-      track that extraction actually resolves as SABR. PoToken is decided the other way: not
-      adopted, until the live suite reports an extraction that failed for a token reason. The
-      licence no longer gates the adapter: the tree is
-      [GPL-3.0-only](decisions.md#sidetrack-is-gpl-30-only), which is what shipping it requires.
-
 ## Promo recording chain
 
 **Where:** `maestro/flows/`, `maestro/README.md`

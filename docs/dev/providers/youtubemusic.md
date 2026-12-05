@@ -150,10 +150,38 @@ grant.
 - Only an `http`/`https` URL becomes a `PlaybackSource`. That check is not defensive: when the
   extractor chooses SABR it hands back a **`sabr:` pseudo URL**, measured on the live endpoint, and
   the first version of this mapper passed it through as "direct" — so Media3 was asked to fetch a
-  URL it can never open. `ExtractedAudio.toYouTubeStream` is now a pure function with tests of its
-  own, and the other three answers are named rather than assumed: `HLS` (an `.m3u8` playlist Media3
-  can play), `direct (bounded range)` (`requireBoundedRange`, still a plain URL), and SABR, which is
-  refused as `TrackUnavailable` with the reason instead of being offered and failing at the player.
+  URL it can never open. `ExtractedAudio.toYouTubeStream` is a pure function with tests of its own,
+  and the four answers are named rather than assumed: `HLS` (an `.m3u8` playlist Media3 can play),
+  `direct (bounded range)` (`requireBoundedRange`, still a plain URL), `direct`, and
+  `SABR (loopback)` — the `sabr:` answer served from a localhost URL, described below. A `sabr:`
+  answer whose proxy could not be opened is still refused as `TrackUnavailable` with the reason.
+- **SABR is served, not spoken.** When the extractor picks SABR there is no file to fetch: the answer
+  is a `SabrBootstrap` and a flow indexed in milliseconds. `SabrPlayback` binds a socket on
+  `127.0.0.1` and hands the player `http://127.0.0.1:<port>/sabr/<token>`, so ExoPlayer keeps its own
+  extractor, loader, seek map and buffer — the same path every other provider's stream takes. The
+  URL carries a random 128-bit token per play, and the socket is bound to the loopback address rather
+  than to a name, so nothing off the device can address it.
+- **The Range answer needs no byte↔time map.** `SabrByteStream` keeps the last 2 MB it read: an
+  offset inside that window is copied out of memory, an offset further on is reached by reading and
+  discarding, and an offset behind the window restarts the flow at zero and drops forward to the same
+  offset. A seek is therefore never wrong, only slow at worst, and the window is bounded so a long
+  track cannot pin the heap. Nothing is fetched until a request asks for a byte, so a paused track
+  costs no traffic.
+- **A play ages out instead of being torn down.** The playback contract has no stop callback to hang
+  a socket on, so what bounds a play is demand and time: four plays are kept (a queue has a current
+  and a next), a play nobody has asked about for three minutes drops its flow and its window while
+  keeping its URL answerable, and `InnerTubeMusicApi.close()` — sign-out, a new account, an expired
+  cookie — closes all of them. A resumed track past the idle window pays for a re-read from the
+  start, which is the same trade a backward seek makes.
+- **Measured on *Africa* (5 033 628 bytes),** by `SabrPlaybackIntegrationTest` against the live
+  endpoint: `sabrFirst` answers `SABR (loopback)` at 145 kbps `audio/webm`, the whole body arrives
+  with the length the extraction promised and starts with the WebM EBML header (`1a 45 df a3`), and
+  `Range: bytes=2516814-…` answers `206` with the bytes that belong at that offset.
+- **And heard on the SP-01.** With `resolve` temporarily asking for SABR first — the only way to
+  reach this path, because the ordinary request answers `direct` — a build on the device opened three
+  loopback proxies as tracks changed, reported `state=3` with the position advancing
+  (13.3 s → 17.3 s) and played audibly. One connection ended as `Broken pipe`: that is a player
+  walking away from a load, which the proxy logs at debug and does not report.
 - **An extractor refusal keeps its reason.** InnerTubeX refuses by *throwing* — `StreamResolveException`,
   an `IllegalStateException` — so before `ExtractionFailure` mapped it, a withdrawn or age-gated track
   fell through the catalog's generic `catch` as `Network`: the user was told the service could not be
@@ -221,7 +249,15 @@ history and the play position still work because they are the app's own stores.
   filter, the empty library answer, the token walk (including a repeated row and an offset past the
   window), album versus playlist collections, the remembered collection header, artist paging, both
   stations, and the `TrackUnavailable` refusal.
-- `MusicStreamTest` — hermetic: what may become a `PlaybackSource`, including the `sabr:` case.
+- `MusicStreamTest` — hermetic: what may become a `PlaybackSource`, including the `sabr:` case and
+  the loopback URL it may be replaced by.
+- `SabrByteStreamTest` — hermetic, against a fake chunk flow: in-order reads, a forward offset that
+  is read and dropped, a window hit, a window miss that restarts, the end of the stream, a read that
+  spans chunks, a failed flow that stays a failure, and hibernation. This is the layer that decides
+  whether a seek is right, so it is tested without a socket and without YouTube.
+- `SabrProxyTest` — a real loopback socket and a real `HttpURLConnection`: the whole body, an `N-M`
+  range, an open-ended range, two offsets on one play, `HEAD`, a token that is not this play, a range
+  past the end, a refused method, and an unknown length that promises no ranges.
 - `YouTubeMusicAuthTest` — the anonymous session round-trips through a fake store and a cleared
   store reads as signed out.
 - `InnerTubeMusicApiIntegrationTest` — opt-in, live, never in the default gate:
@@ -234,6 +270,12 @@ history and the play position still work because they are the app's own stores.
   It searches every scope and follows a continuation, opens the album, playlist and artist pages it
   finds, starts both stations, resolves a row and HEADs the media URL — because a URL Media3 cannot
   fetch is not a working adapter, and a page that opens with no rows is not a page.
+- `SabrPlaybackIntegrationTest` — opt-in, live, the same command with its own `--tests` filter: it
+  extracts with `sabrFirst`, which is the only way to reach the proxy (the ordinary request answers
+  a direct URL for this client), then fetches the whole body over loopback, checks it against the
+  length the extraction promised, checks the WebM header, and seeks into its middle for a `206` whose
+  bytes are the ones that belong at that offset. `YOUTUBE_MUSIC_VIDEO` names another track; the
+  proxy's own port changes every run, so nothing is pinned to an address.
 
 ## Remaining work
 
@@ -292,19 +334,14 @@ The spike measured the two halves it was written for — the renderer walk and a
 
 ### Slice D — playback hardening
 
-- [ ] SABR — **shape decided: a loopback proxy, not a `DataSource`.** SABR is a sequential byte
-      flow indexed in milliseconds; Media3 asks for a byte offset, re-creates its `DataSource` per
-      load and seeks backwards on resume. A `DataSource` therefore cannot answer `open(offset)`
-      truthfully — it has no byte↔ms map, so it can only restart the stream and discard — while a
-      proxy the player fetches over HTTP keeps ExoPlayer's extractor, seek, buffer and resume
-      behaviour untouched (which is the argument the library's own harness makes by existing). The
-      one hard part is the Range answer, and it needs no map: serve the requested offsets from the
-      bytes already read, and if the range is not held (a backwards seek past the kept window)
-      restart the stream and drop bytes until the offset is reached. A seek can then be slow, never
-      wrong. The kept window is bounded, so a six-hour episode cannot pin the heap. Cost: a
-      localhost socket behind a per-play token, torn down on stop, and never reachable off
-      localhost. Only SABR takes it — `direct` and HLS keep their plain URL, so the path runs only
-      when extraction picks SABR, and the live suite prints which transport it got.
+- [x] SABR — **a loopback proxy, not a `DataSource`** (`SabrByteStream`, `SabrProxy`,
+      `SabrPlayback`). The shape is argued in [Playback](#playback): a 2 MB window over the flow,
+      served on a tokenised `127.0.0.1` socket, with a restart-and-drop for a range it no longer
+      holds. Only SABR takes it — `direct` and HLS keep their plain URL — and the live suite prints
+      which transport it got. The audible check is done — heard on the SP-01, see
+      [Playback](#playback) — and it needs a build whose `resolve` asks for SABR first, because
+      extraction answers `direct` for the client the app uses; the live test does the same through
+      `resolveWithSabr`.
 - [ ] PoToken — **decided: not adopted, and the decision has a trigger.** Adopting it means a hidden
       WebView running Google's attestation JavaScript inside the app: a second browser stack and a
       fingerprinting surface in a music player. The measured VISIONOS path needs none, and a client

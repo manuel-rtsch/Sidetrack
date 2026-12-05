@@ -6,7 +6,8 @@ collection page can start its own queue shuffled.
   InnerTubeX; releases up to 0.4.6 stay MIT, and the Licences page in About carries the text.
 - YouTube Music searches, browses, plays and starts radio without an account, and its library,
   likes and playlist edits arrive when you sign in on YouTube's own page.
-- A refused YouTube track says it is unavailable instead of reporting a network error.
+- A refused YouTube track says it is unavailable instead of reporting a network error, and a
+  track YouTube only streams its own way still plays.
 - The phone's own library plays gaplessly, and each file plays at the loudness its ReplayGain tag
   asks for.
 - The sleep timer fades the music out over five seconds, on top of loudness normalisation.

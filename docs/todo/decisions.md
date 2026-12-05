@@ -246,17 +246,19 @@ same commit that lands a deduplication.
   `Albums` and `Playlists` are filter parameters the API already accepts, and each turned on in
   Slice B together with the page its rows open. This is the "no button leads to an empty page" rule
   applied to a row that would otherwise lead to a dead end.
-- **A SABR-only extraction is refused, not degraded.** `TrackUnavailable` with the reason beats a
-  row that plays silence.
-- **SABR, when it is built, is a loopback proxy and not a `DataSource`.** The stream is sequential
-  and millisecond-indexed; Media3 asks for a byte offset, builds a fresh `DataSource` per load and
-  seeks backwards on resume. A source cannot answer `open(offset)` honestly without a byte↔ms map,
-  so it could only restart and discard — while a proxy the player fetches over HTTP leaves
-  ExoPlayer's extractor, buffering and seek behaviour alone, which is why the library's own harness
-  is one. Its Range answer needs no map: serve from the bytes already read, and when the range is
-  not held restart the stream and drop bytes up to the offset. Slow at worst, never wrong, and the
-  kept window is bounded. Not taken: a `DataSource` that gives up on backwards seeks, which would
-  turn a scrub into a failure.
+- **SABR is a loopback proxy and not a `DataSource`.** The stream is sequential and
+  millisecond-indexed; Media3 asks for a byte offset, builds a fresh `DataSource` per load and seeks
+  backwards on resume. A source cannot answer `open(offset)` honestly without a byte↔ms map, so it
+  could only restart and discard — while a proxy the player fetches over HTTP leaves ExoPlayer's
+  extractor, buffering and seek behaviour alone, which is why the library's own harness is one. Its
+  Range answer needs no map: serve from the bytes already read, and when the range is not held
+  restart the stream and drop bytes up to the offset. Slow at worst, never wrong, and the kept window
+  is bounded. Not taken: a `DataSource` that gives up on backwards seeks, which would turn a scrub
+  into a failure. The live check measures it: a whole track and a range in its middle, both answered
+  with the bytes that belong there.
+- **A SABR answer that cannot be served is refused, not degraded.** The proxy is opened per play on
+  a socket that can fail to bind; when it does, `TrackUnavailable` with the reason still beats a row
+  that plays silence.
 - **PoToken is not adopted, and that has a trigger.** Adopting it means a hidden WebView running
   Google's attestation JavaScript in the app — a second browser stack and a fingerprinting surface —
   and the measured VISIONOS extraction needs none. Revisit only when the live suite reports an
@@ -280,7 +282,8 @@ same commit that lands a deduplication.
 - **Only `http`/`https` becomes a `PlaybackSource`.** The extractor answers a SABR request with a
   `sabr:` pseudo URL rather than an empty one, and passing that through as "direct" asked Media3 to
   fetch something it can never open — caught by the live suite, not by review. The mapper is a pure
-  function with its own tests now, and SABR is a refusal with a reason.
+  function with its own tests, and the one URL it may substitute for a `sabr:` answer is the loopback
+  proxy's: what Media3 is handed is always something it can fetch.
 - **Artist radio comes from the artist page, never from a formula.** An artist station is a playlist
   id only that page prints (`startRadioButton`), together with the seed video and a `params`. No
   transform of a `UC…` channel id produces one, so an artist page without the button has no radio

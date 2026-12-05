@@ -68,14 +68,17 @@ enum class SearchFilter(private val params: String?) {
  * adapter keeps exactly one open per signed-in session.
  *
  * `PlaybackSource` is a URL plus headers, so direct and HLS answers drop straight into the shared
- * Media3 path. A SABR-only answer has no URL to hand over: it needs a `DataSource` over
- * `SabrAudioStream`, which is why [YouTubeStream.source] is nullable and the catalog refuses the
- * item instead of handing Media3 something it cannot fetch.
+ * Media3 path. A SABR-only answer has no such URL of its own: it arrives as a `sabr:` pseudo URL and
+ * a bootstrap, and this class asks [SabrPlayback] for a loopback address that serves the same bytes
+ * over HTTP. When even that cannot be opened, [YouTubeStream.source] stays null, with the reason in
+ * [YouTubeStream.note], and the catalog refuses the item instead of handing Media3 something it
+ * cannot fetch.
  */
 class InnerTubeMusicApi private constructor(
     private val http: HttpClient,
     private val tube: InnerTube,
-    private val extractor: InnerTubeExtractor
+    private val extractor: InnerTubeExtractor,
+    private val sabr: SabrPlayback = SabrPlayback(http)
 ) : MusicApi {
 
     override suspend fun search(query: String, scope: SearchScope, continuation: String?): YouTubePage<YouTubeRow> {
@@ -234,11 +237,23 @@ class InnerTubeMusicApi private constructor(
         return text
     }
 
-    override suspend fun resolve(videoId: String, quality: AudioQuality): YouTubeStream {
+    override suspend fun resolve(videoId: String, quality: AudioQuality): YouTubeStream = extract(videoId, quality, ContentHints(wantVideo = false))
+
+    /**
+     * The same extraction with SABR asked for first.
+     *
+     * The live check needs this: the ordinary request answers a direct URL for the account and
+     * client the app uses, so a SABR-only track is rare enough that the proxy would otherwise only be
+     * exercised on the day it broke. Nothing in the app asks for it — a forced SABR answer is not a
+     * better one — so it stays out of [MusicApi] and out of the catalog.
+     */
+    internal suspend fun resolveWithSabr(videoId: String, quality: AudioQuality = AudioQuality.High): YouTubeStream = extract(videoId, quality, ContentHints(wantVideo = false, sabrFirst = true))
+
+    private suspend fun extract(videoId: String, quality: AudioQuality, hints: ContentHints): YouTubeStream {
         val stream = try {
             extractor.extract(
                 videoId = videoId,
-                hints = ContentHints(wantVideo = false),
+                hints = hints,
                 audioQuality = quality.ofExtractor()
             )
         } catch (refused: StreamResolveException) {
@@ -257,7 +272,11 @@ class InnerTubeMusicApi private constructor(
             expiresInSeconds = null,
             note = "no playable stream"
         )
-        return stream.toYouTubeStream()
+        val audio = stream.toExtractedAudio()
+        // Only an extraction that picked SABR needs the loopback proxy; a direct or HLS answer is a
+        // URL Media3 fetches itself, and opening a socket for it would be a proxy nothing reads.
+        val sabrUrl = if (audio.needsSabrProxy) sabr.urlFor(stream.sabrBootstrap) else null
+        return audio.toYouTubeStream(sabrUrl)
     }
 
     /** One browse request, as text: every page here is a renderer tree, not a typed model. */
@@ -265,6 +284,7 @@ class InnerTubeMusicApi private constructor(
         .bodyAsText()
 
     override fun close() {
+        sabr.close()
         tube.close()
         http.close()
     }
@@ -338,7 +358,7 @@ internal fun AudioQuality.ofExtractor(): com.metrolist.innertubex.extraction.Aud
     AudioQuality.VeryHigh -> com.metrolist.innertubex.extraction.AudioQuality.HIGH
 }
 
-private fun ExtractedStream.toYouTubeStream(): YouTubeStream = ExtractedAudio(
+private fun ExtractedStream.toExtractedAudio(): ExtractedAudio = ExtractedAudio(
     videoId = videoId,
     url = audioUrl,
     headers = headers,
@@ -349,4 +369,4 @@ private fun ExtractedStream.toYouTubeStream(): YouTubeStream = ExtractedAudio(
     expiresInSeconds = expiresAt?.let { expires -> (expires - Clock.System.now()).inWholeSeconds },
     sabrOffered = sabrBootstrap != null,
     requireBoundedRange = requireBoundedRange
-).toYouTubeStream()
+)

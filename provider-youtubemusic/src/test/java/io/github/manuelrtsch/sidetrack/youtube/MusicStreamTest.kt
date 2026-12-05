@@ -56,6 +56,32 @@ class MusicStreamTest {
     }
 
     @Test
+    fun `a sabr extraction is playable through the loopback url`() {
+        val stream = direct("sabr:QAo_Ycocl1E").copy(sabrOffered = true).toYouTubeStream(SABR_URL)
+
+        assertEquals("SABR (loopback)", stream.transport)
+        assertEquals(SABR_URL, stream.source?.uri)
+        assertEquals("", stream.note)
+    }
+
+    @Test
+    fun `a direct url is never proxied, even when the extractor also offered SABR`() {
+        val stream = direct("https://rr1---sn-h0jeln7l.googlevideo.com/videoplayback")
+            .copy(sabrOffered = true)
+            .toYouTubeStream(SABR_URL)
+
+        assertEquals("https://rr1---sn-h0jeln7l.googlevideo.com/videoplayback", stream.source?.uri)
+        assertEquals("direct (SABR also offered)", stream.transport)
+    }
+
+    @Test
+    fun `only an extraction without a fetchable url needs the proxy`() {
+        assertEquals(true, direct("sabr:QAo_Ycocl1E").needsSabrProxy)
+        assertEquals(false, direct("https://rr1---sn-h0jeln7l.googlevideo.com/videoplayback").needsSabrProxy)
+        assertEquals(false, direct("").needsSabrProxy)
+    }
+
+    @Test
     fun `an unknown scheme is refused too, whatever it calls itself`() {
         val stream = direct("data:audio/webm;base64,AAAA").toYouTubeStream()
 
@@ -88,6 +114,10 @@ class MusicStreamTest {
             .toYouTubeStream()
 
         assertEquals(mapOf("User-Agent" to "test"), stream.source?.headers)
+    }
+
+    private companion object {
+        const val SABR_URL = "http://127.0.0.1:41234/sabr/0123456789abcdef0123456789abcdef"
     }
 
     private fun direct(url: String) = ExtractedAudio(
