@@ -33,20 +33,31 @@ internal object MusicBrowseTree {
         return YouTubeCollectionPage(head = head, tracks = YouTubePage(tracks, continuation))
     }
 
-    /** An artist's header, its top-song shortlist, and every album its carousels offer. */
+    /** An artist's header, its top-song shortlist, its whole catalogue and every album carousel. */
     fun artistPage(root: JsonElement, browseId: String): YouTubeArtistPage? {
         val header = MusicJson.firstAt(root, IMMERSIVE) ?: MusicJson.firstAt(root, HEADER) ?: return null
         val name = MusicJson.textOf(header["title"]).ifEmpty { return null }
-        val topTracks = MusicJson.firstAt(root, SHELF)
+        val topShelf = MusicJson.firstAt(root, SHELF)
+        val topTracks = topShelf
             ?.let { shelf -> MusicRows.rows(shelf).map { MusicRows.track(it) }.filter { it.videoId.isNotEmpty() } }
             .orEmpty()
         return YouTubeArtistPage(
             artist = YouTubeArtist(browseId = browseId, name = name, artUrl = MusicJson.artUrlOf(header)),
             topTracks = topTracks,
             albums = albumsOf(root),
-            radio = radioOf(header)
+            radio = radioOf(header),
+            songsPlaylistId = topShelf?.let(::songsPlaylistOf)
         )
     }
+
+    /**
+     * The artist's whole catalogue is the playlist its "Top songs" heading links to. Nothing else on
+     * the page names it, and the shelf itself is only ever a shortlist, so the heading is the one
+     * place the `VLOLAK5uy…` address appears.
+     */
+    private fun songsPlaylistOf(shelf: JsonObject): String? = MusicJson.linkedRun(shelf["title"])
+        ?.browseId
+        ?.takeIf { it.startsWith(PLAYLIST_PAGE) }
 
     /** The queue `next` answers with: what a radio station is in this app. */
     fun radioPage(root: JsonElement): YouTubePage<YouTubeTrack> {
@@ -116,4 +127,7 @@ internal object MusicBrowseTree {
     private val TRACK_COUNT = Regex("""(\d+)\s+(?:track|song)s?""")
 
     private const val ALBUM_PAGE = "MPREb"
+
+    /** A playlist page address; an artist's own catalogue is one, an album's is not. */
+    private const val PLAYLIST_PAGE = "VL"
 }

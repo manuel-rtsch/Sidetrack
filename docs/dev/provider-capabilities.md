@@ -330,7 +330,7 @@ off is in [providers/youtubemusic.md](providers/youtubemusic.md#deliberately-abs
 | Podcasts / shows | ❌ |
 | Song radio | ✅ the queue around a track, and the one an artist page names |
 | Follow artist | ❌ |
-| Artist "All songs" page | ❌ |
+| Artist "All songs" page | ✅ the `VLOLAK5uy…` playlist the top-songs heading links |
 | Playlist item edits | ❌ |
 | Playlist creation | ❌ |
 | Playlist rename / delete | ❌ |

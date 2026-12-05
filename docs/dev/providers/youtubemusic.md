@@ -101,6 +101,10 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
 - **Four search scopes, each with its destination.** Songs play; album rows open `MPREb…` pages;
   artist rows open `UC…` pages; playlist rows open `VLPL…` pages. A scope ships with the page its
   rows point at, never before it.
+- **An artist's catalogue is a playlist.** The page's "Top songs" heading links a `VLOLAK5uy…`
+  playlist holding every song the service carries for that artist; the shelf underneath is only ever
+  five rows. So the artist screen offers *All songs* beside the shortlist, and both read the same
+  walk: the shortlist is the page, the catalogue is a collection page.
 - **Radio is the queue, not a playlist.** A station is `next` on a playlist id: `RDAMVM<videoId>` for
   a track, and for an artist whatever its page's radio button names (`startRadioButton →
   buttonRenderer.navigationEndpoint.watchEndpoint`, which also carries the seed `videoId` and a
@@ -212,9 +216,12 @@ The spike measured the two halves it was written for — the renderer walk and a
 - [x] The library browse ids (`FEmusic_liked_videos`, `FEmusic_liked_playlists`,
       `FEmusic_liked_albums`, `FEmusic_library_corpus_track_artists`) — the four sections, read by
       `MusicLibraryTree` in Slice C.
-- [ ] `supportsArtistSongs`: the artist page prints a five-song shortlist, and the rest of the
-      catalogue is behind its own `VLOLAK5uy…` playlist. Wiring that would turn the flag on; until
-      then the artist page offers top songs only.
+- [x] `supportsArtistSongs`: the artist page prints a five-song shortlist, and the rest of the
+      catalogue is behind its own `VLOLAK5uy…` playlist. The shortlist's own heading is the only
+      place that address appears, so `MusicBrowseTree.artistPage` reads it from
+      `musicShelfRenderer.title`'s browse endpoint and `YouTubeMusicCatalog.artistSongs` pages the
+      playlist on the same token chain as an album — no second walk, no offset. An artist page that
+      names no such playlist answers emptily instead of repeating the shortlist.
 
 ### Slice C — the account
 

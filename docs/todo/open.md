@@ -142,13 +142,11 @@ the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only
 
 Slices A and B and the library half of Slice C are on `main` and built into the app:
 `ServiceId.YouTubeMusic`, four search scopes, album/artist/playlist pages with the paging cursors,
-both stations, playback through the shared Media3 runtime, and the web sign-in whose cookie opens
-the account's liked songs, saved albums, playlists and library artists. What is left is sliced in
-the provider note, which is the page to keep current; this entry only tracks that the slices are
-open.
+an artist's shortlist and its `VLOLAK5uy…` catalogue, both stations, playback through the shared
+Media3 runtime, and the web sign-in whose cookie opens the account's liked songs, saved albums,
+playlists and library artists. What is left is sliced in the provider note, which is the page to
+keep current; this entry only tracks that the slices are open.
 
-- [ ] Slice B's leftovers: artist "All songs" needs the artist's own `VLOLAK5uy…` playlist before
-      `supportsArtistSongs` can turn on.
 - [ ] Slice C: connect or replace an account from Settings after skipping *No account*, then decide
       what a cookie YouTube later refuses does to the stored session. Followed artists wait on
       deciding whether the one "Artists" row means the library's songs' artists or

@@ -69,6 +69,8 @@ class MusicBrowseTreeTest {
         assertEquals(listOf("Out On The Run", "Helter Skelter"), page.albums.map(YouTubeAlbum::title))
         assertEquals(listOf("MPREb_d3AzBbZ4qVR", "MPREb_DDrvS9fKygv"), page.albums.map(YouTubeAlbum::browseId))
         assertEquals(listOf(2024, 2022), page.albums.map(YouTubeAlbum::year))
+        // The shortlist's heading is the only place the whole catalogue is addressed.
+        assertEquals("VLOLAK5uy_nOXf9c2H6WX3CXnsmK0oddGvxuyZvoGTk", page.songsPlaylistId)
     }
 
     @Test
@@ -84,6 +86,20 @@ class MusicBrowseTreeTest {
     @Test
     fun `an artist page with no header is not a page`() {
         assertNull(MusicBrowseTree.artistPage(json.parseToJsonElement("""{"contents":{}}"""), "UCnone"))
+    }
+
+    @Test
+    fun `an artist page whose shortlist links nowhere has no catalogue`() {
+        val page = MusicBrowseTree.artistPage(
+            json.parseToJsonElement(
+                """{"contents":{"musicImmersiveHeaderRenderer":{"title":{"runs":[{"text":"Toto"}]}}}}"""
+            ),
+            "UCewH1MBbYlEZMWx3ZUNywyg"
+        )!!
+
+        assertEquals("Toto", page.artist.name)
+        assertNull(page.songsPlaylistId)
+        assertTrue(page.topTracks.isEmpty())
     }
 
     @Test

@@ -266,9 +266,10 @@ data class ServiceCapabilities(
          * because the catalog answers an empty page rather than asking YouTube for a visitor's
          * "library".
          *
-         * Playback goes through the shared Media3 path. Every other flag needs work the service has
-         * not answered for yet: writes, save state and the artist's full song list (SABR,
-         * normalization and scrobbling are Slice D).
+         * Playback goes through the shared Media3 path. An artist page prints a five-song shortlist
+         * and links its own `VLOLAK5uy…` playlist for the rest, which is why [supportsArtistSongs] is
+         * on. Every other flag needs work the service has not answered for yet: writes, save state,
+         * SABR, normalization and scrobbling.
          */
         val YouTubeMusic = ServiceCapabilities(
             librarySections = setOf(
@@ -278,7 +279,8 @@ data class ServiceCapabilities(
                 LibrarySection.Artists
             ),
             searchScopes = setOf(SearchScope.Tracks, SearchScope.Albums, SearchScope.Artists, SearchScope.Playlists),
-            supportsRadio = true
+            supportsRadio = true,
+            supportsArtistSongs = true
         )
 
         /**

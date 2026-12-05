@@ -72,12 +72,17 @@ data class YouTubeCollectionPage(
  * One artist's page: the header, the short top-song list, the album carousels, and the station the
  * page's own radio button starts. That button is the only place YouTube names an artist's station —
  * the queue endpoint takes a playlist id, and no formula turns a channel id into one.
+ *
+ * [songsPlaylistId] is the artist's whole catalogue, as opposed to the five-song shortlist above: the
+ * "Top songs" heading itself links to a `VLOLAK5uy…` playlist that holds every song the service
+ * carries for this artist. An artist page that does not print one has a shortlist as its catalogue.
  */
 data class YouTubeArtistPage(
     val artist: YouTubeArtist,
     val topTracks: List<YouTubeTrack> = emptyList(),
     val albums: List<YouTubeAlbum> = emptyList(),
-    val radio: YouTubeStation? = null
+    val radio: YouTubeStation? = null,
+    val songsPlaylistId: String? = null
 )
 
 /**

@@ -169,10 +169,27 @@ class YouTubeMusicCatalog(
 
     override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> {
         // The artist page prints a shortlist of five songs, never the whole catalogue, so this page
-        // ends where the shelf does. "All songs" would need the artist's uploaded playlist.
+        // ends where the shelf does; [artistSongs] is what "All songs" opens.
         val tracks = artistPage(artist.id)?.topTracks.orEmpty().map(::toTrack)
         val slice = tracks.drop(offset).take(limit)
         return Page(items = slice, total = tracks.size, hasMore = offset + slice.size < tracks.size)
+    }
+
+    /**
+     * The artist's whole catalogue: the shortlist's heading links to a `VLOLAK5uy…` playlist, and that
+     * playlist is an ordinary collection page, so it pages on the same token chain as an album.
+     * An artist whose page names no such playlist answers emptily rather than repeating [topTracks].
+     */
+    override suspend fun artistSongs(artist: MediaKey, offset: Int, limit: Int): Page<Track> {
+        val playlistId = artistPage(artist.id)?.songsPlaylistId ?: return Page()
+        val size = maxOf(limit, CATALOG_PAGE_SIZE)
+        val cursor = cursorFor(collections, playlistId) { CollectionCursor() }
+        val rows = cursor.mutex.withLock {
+            cursor.rows.page(offset, size) { token ->
+                call("Couldn't open this artist's songs") { client().collection(playlistId, token) }.tracks
+            }
+        }
+        return Page(items = rows.map { toTrack(it) }, hasMore = cursor.hasMore(rows.size, offset, size))
     }
 
     override suspend fun radio(seed: MediaKey, offset: Int, limit: Int): Page<Track> {

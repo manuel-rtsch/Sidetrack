@@ -62,6 +62,7 @@ class YouTubeMusicCatalogTest {
         assertFalse(caps.supportsPodcasts)
         assertFalse(caps.supportsFollowArtist)
         assertFalse(caps.supportsPlaylistEdit)
+        assertTrue("an artist page links its whole catalogue", caps.supportsArtistSongs)
         assertFalse(caps.supportsProgressReporting)
         assertFalse(caps.supportsScrobbling)
     }
@@ -332,6 +333,40 @@ class YouTubeMusicCatalogTest {
 
         // One page, one request: the carousels are most of the answer, so it is fetched once.
         assertEquals(1, api.artistCalls)
+    }
+
+    @Test fun `an artist's whole catalogue is the playlist the shortlist links to`() = runTest {
+        val shelf = (1..CATALOG_PAGE_SIZE).map { row.copy(videoId = "songs$it") }
+        api.artistPage = YouTubeArtistPage(
+            artist = YouTubeArtist("UCboards", "Boards of Canada"),
+            topTracks = listOf(row.copy(videoId = "a")),
+            songsPlaylistId = "VLOLAK5uy_boards"
+        )
+        api.collectionPages += YouTubeCollectionPage(null, YouTubePage(shelf, continuation = "songs-2"))
+        api.collectionPages += YouTubeCollectionPage(null, YouTubePage(listOf(row.copy(videoId = "last"))))
+        val key = MediaKey(ServiceId.YouTubeMusic, MediaType.Artist, "UCboards")
+
+        val first = catalog.artistSongs(key, offset = 0, limit = CATALOG_PAGE_SIZE)
+        val second = catalog.artistSongs(key, offset = CATALOG_PAGE_SIZE, limit = CATALOG_PAGE_SIZE)
+
+        assertEquals(CATALOG_PAGE_SIZE, first.items.size)
+        assertTrue("the shelf answered a token, so there is more", first.hasMore)
+        assertEquals(listOf("last"), second.items.map { it.id })
+        assertFalse(second.hasMore)
+        // The shortlist heading's playlist is opened like any other collection and pages on its token.
+        assertEquals(listOf("VLOLAK5uy_boards" to null, "VLOLAK5uy_boards" to "songs-2"), api.collectionCalls)
+        // The artist page itself is still fetched once, however many pages of songs follow.
+        assertEquals(1, api.artistCalls)
+    }
+
+    @Test fun `an artist page without a catalogue playlist answers no songs`() = runTest {
+        api.artistPage = YouTubeArtistPage(artist = YouTubeArtist("UCboards", "Boards of Canada"))
+
+        val page = catalog.artistSongs(MediaKey(ServiceId.YouTubeMusic, MediaType.Artist, "UCboards"), 0, 20)
+
+        assertTrue(page.items.isEmpty())
+        assertFalse("nothing links to a catalogue, so nothing is asked for", page.hasMore)
+        assertTrue(api.collectionCalls.isEmpty())
     }
 
     @Test fun `an artist page that answers nothing is not an artist`() = runTest {
