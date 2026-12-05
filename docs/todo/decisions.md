@@ -121,6 +121,31 @@ same commit that lands a deduplication.
   a page whose list is gone answers with a null notice, which is how a stale search page stays
   silent. The private `loadMoreArtistPage` this generalises from is gone with it.
 
+## The test suite is one contract, one witness per surface
+
+- **The account-scoped contract is the runtime test.** `ServiceRuntimeContractTest` (in
+  `core/src/testFixtures`) pins the queue, history, resume point, settings, sign-out and cache rules
+  every provider must keep, so they cannot drift between services. Jellyfin, Subsonic, Plex, Spotify
+  and Device all extend it. Its two seams are `seedSignedIn` (a credential need not be a stored
+  document — the device library's is the platform's media grant) and `stateFile` (Spotify keeps its
+  unprefixed queue/history/resume names so an upgrade does not lose them). Per-provider tests are
+  left with identity, sign-in flow, mapping and token handling.
+- **A test that only asserts a test fixture is not a test.** The app-side Spotify paging suite
+  asserted `MockSpotifyDataSource`'s own slicing; the provider's catalog and HTTP tests already pin
+  the real paging, so it is deleted.
+- **A `:app` Spotify test that pins a view-model decision stays.** `SpotifyViewModelEventTest` and
+  `SpotifyFallbackStateTest` are the only witnesses for `PlaybackDriver`, `PlaybackClock` and the
+  skip-on-refusal rule, and each case was added with the bug it pins. They are not provider
+  duplicates; the names are historical.
+- **A baseline earns its place by showing what semantics cannot.** One Home/Now Playing/screen state
+  per distinct drawn branch. A variant covered by a semantics test (the armed sleep timer beside a
+  green tint) goes; a combination that only re-renders two covered states goes. The four portfolio
+  colour sets are a capture source for the render pipeline, not coverage, and stay out of the
+  ordinary suite with the store shots.
+- **Fixtures live where more than one module can see them.** Playback and runtime fixtures are in
+  `core/src/testFixtures`. Compose preview helpers stay in `:app`, because `@Preview` and
+  `SidekitPreviewFrame` need Compose and the Sidekit design module.
+
 ## Build and tooling
 
 - **Sidekit comes from the published GitHub Pages Maven.** The sibling checkout is opt-in with

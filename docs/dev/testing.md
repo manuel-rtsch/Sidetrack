@@ -38,6 +38,23 @@ run by name: see [providers/jellyfin.md](providers/jellyfin.md) and
 Pure logic lives in `:core` and is tested there: no Compose rule, no Robolectric where avoidable,
 so those tests run in seconds instead of minutes.
 
+## Shared fixtures
+
+`core/src/testFixtures` holds what more than one module's tests need, so a test does not have to
+live in `:app` just to reach a helper:
+
+| Fixture | What it is |
+|---|---|
+| `ServiceRuntimeContractTest` | the account-scoped contract every `ServiceRuntime` keeps (queue, history, resume, settings, sign-out, cache). Jellyfin, Subsonic, Plex, Spotify and Device extend it. A provider whose "credential" is not a stored document overrides `seedSignedIn` instead of `storedCredential` — the device library's grant is the platform's. |
+| `SilentServiceRuntime`, `SilentMedia3Player`, `SilentMediaCatalog` | a runtime with no service behind it, for tests that drive the state holders |
+| `RecordingServiceRuntime` | the silent runtime plus the transport calls it received, for the app-level owners |
+| `MediaKeyFixtures` | `MediaKey.spotify(type, id)` |
+| `TestAudioStream`, `MemoryStore`, `PlaybackReporterFixture` | HTTP audio, a `JsonStore` in memory, a playback reporter |
+
+`app/src/test/.../Previews.kt` stays in `:app` on purpose: `@Preview` and `SidekitPreviewFrame`
+need Compose and the Sidekit design module, which `:core` does not depend on. It is a developer
+preview helper, not a playback fixture.
+
 ## Instrumented tests
 
 Three suites live in `app/src/androidTest` and run on a device or emulator, not on the JVM:
@@ -86,8 +103,8 @@ the screenshot tests carry a large share of UI coverage.
 
 | Gate | Line | Branch |
 |---|---:|---:|
-| `:app` product, default | 72 | 49 |
-| `:app` product, full (`-PsidetrackScreenshots`) | 77 | 52 |
+| `:app` product, default | 75 | 52 |
+| `:app` product, full (`-PsidetrackScreenshots`) | 78 | 55 |
 | `:core` | 63 | 51 |
 | `:provider-spotify` | 77 | 61 |
 | `:provider-jellyfin` | 92 | 62 |

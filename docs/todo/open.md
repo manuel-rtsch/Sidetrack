@@ -152,28 +152,6 @@ the slices are open.
       `LICENSE` is still MIT while the module ships in the app, so that entry gates the next
       release; nothing in Slice B–D changes it.
 
-## Finish the test-suite rebalance
-
-**Where:** `:app` Spotify tests, `SidetrackScreenshotTest`, shared fixtures. The per-test ledger —
-what to delete, what to centralise in production code, what is the only channel for an invisible
-surface, and what behaviour is missing — is in [`test-audit.md`](test-audit.md).
-
-- [ ] Delete or move the `:app` Spotify tests that duplicate `:provider-spotify` behaviour
-  (`SpotifyViewModelEventTest`, `SpotifyFallbackStateTest`, `SpotifyPaginationTest`).
-  `SpotifyPersistenceTest` went with the suite split in `600e939`. Keep the view-model-only
-  assertions.
-- [ ] Cap the screenshot suite: keep one baseline per screen state that semantics tests cannot
-  express, drop variants that only re-render a covered state. `2690b68` dropped the About
-  baseline; the rest still stand.
-- [ ] **The rest of the fixtures.** `MediaKeyFixtures`, `RecordingServiceRuntime` and `Previews`
-  are still in `:app`'s test sources, so the playback tests that need them cannot move to `:core`.
-  `FakeHttpStream` already moved to `core/src/testFixtures` as `TestAudioStream` (`4039c0b`).
-  These have no drawable references, so an Android `testFixtures` source set on `:core` is still
-  the right home.
-- [ ] **Contract opt-in.** `core`'s `ServiceRuntimeContractTest` is only run by Jellyfin and
-  Subsonic; Plex, Device/`Local` and Spotify still need either an opt-in or a note saying why the
-  account-scoped contract does not fit them (see `test-audit.md`, later sections).
-
 ## Promo recording chain
 
 **Where:** `maestro/flows/`, `maestro/README.md`

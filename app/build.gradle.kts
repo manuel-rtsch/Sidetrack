@@ -516,14 +516,16 @@ kover {
                 // Spotify session, Jellyfin SDK seam) to 57.74% / 38.12%; slice 5 (native playback)
                 // to 59.11% / 39.75%; slice 6 (controller session and deferred engine rebuilds) to
                 // 59.51% / 40.17%; the gutter and category helpers moved to shared code and the
-                // test-suite rebalance started at 64.84% / 44.10%. The default gate now measures
-                // 72.55% / 50.16% and the full suite 77.92% / 53.07%, so the floors sit just under
+                // test-suite rebalance started at 64.84% / 44.10%. The rebalance's contract opt-in
+                // (Plex, Spotify, Device) put every runtime under one suite and dropped the
+                // Spotify tests that only restated the demo fixture: the default gate now measures
+                // 75.48% / 52.90% and the full suite 79.19% / 55.15%, so the floors sit just under
                 // each. Raise, never lower to absorb a deletion.
                 rule("product line coverage") {
-                    minBound(if (runScreenshotTests) 77 else 72)
+                    minBound(if (runScreenshotTests) 78 else 75)
                 }
                 rule("product branch coverage") {
-                    minBound(if (runScreenshotTests) 52 else 49, CoverageUnit.BRANCH, AggregationType.COVERED_PERCENTAGE)
+                    minBound(if (runScreenshotTests) 55 else 52, CoverageUnit.BRANCH, AggregationType.COVERED_PERCENTAGE)
                 }
             }
         }

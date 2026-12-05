@@ -1,11 +1,12 @@
 # Test-suite audit
 
 Findings from auditing `:app`'s unit tests (88 `*Test.kt` files, 595 `@Test` methods) against one
-question: **what plausible wrong change does this test fail on?** The first three passes are done
-(two commits: `2d5391e`, `443b5eb`) plus the floor raise; each section records what landed and what
-the tree had already covered by the time the pass reached it. The later modules are still open. Related open work already lives in
-[`open.md`](open.md) under "Finish the test-suite rebalance" — this page is the detailed ledger for
-it, extended to the vocabulary tests that item did not cover.
+question: **what plausible wrong change does this test fail on?** The passes are done — the first
+three landed as `2d5391e` and `443b5eb`, the rebalance itself closed the rest; each section records
+what landed and what the tree had already covered by the time the pass reached it. The decisions
+that came out of it are in [`decisions.md`](decisions.md#the-test-suite-is-one-contract-one-witness-per-surface);
+this page is the detailed ledger. Only the provider mappings (`:provider-jellyfin`,
+`:provider-plex`, `:provider-subsonic`) are still unaudited.
 
 Scope of this pass: `:app`. The other suites are listed at the end as later sections.
 
@@ -152,9 +153,10 @@ Found while looking for redundant ones. Each is a plausible bug with no witness:
 
 `./gradlew coverage` passes on this tree. The deletions above removed assertions, not executions:
 every deleted test calls a factory that other tests already call, so the numbers barely moved. The
-floors were re-baselined once and raised: **72% line / 49% branch** for the default gate (measures
-72.55 / 50.16) and **77% / 52%** for the full suite (measures 77.92 / 53.07), from 62/42 and 71/45.
-Raise, never lower one to absorb a deletion.
+floors were re-baselined and raised twice: **75% line / 52% branch** for the default gate (measures
+75.48 / 52.90) and **78% / 55%** for the full suite (measures 79.19 / 55.15). The rebalance's
+contract opt-in (Plex, Spotify, Device) is what carried them up from 72/49 and 77/52, which in turn
+came from 62/42 and 71/45. Raise, never lower one to absorb a deletion.
 
 ## Later sections (not audited yet)
 
@@ -171,8 +173,14 @@ Raise, never lower one to absorb a deletion.
     restatement; `DrainPolicyTest` walks a timing state machine with the exact-cushion edges that
     only show up on a device; `AudioFocusTest` covers the transient/permanent loss machine.
       Keep. The rest (queue, history, progress, sleep timer) is behavioural and unchanged.
-- [ ] **`:provider-spotify`** — 23 files, includes `NativeBridgeTest` and `SpotifyIdNavigationTest`;
-      the app-side duplicates are already tracked in `open.md`.
+- [x] **`:provider-spotify`** — 23 files. The app-side question is settled in the other direction:
+      `SpotifyViewModelEventTest` and `SpotifyFallbackStateTest` are **not** provider duplicates —
+      every case goes through `SidetrackViewModel`/`PlaybackDriver`/`PlaybackClock`, which have no
+      other witness, and each one pins a bug that commit added it with. `SpotifyPaginationTest` was
+      the only real duplicate: it asserted `MockSpotifyDataSource`'s own slicing, a test fixture, and
+      the provider's real paging is pinned by `NativeSpotifyCatalogTest` and `SpotifyWebApiHttpTest`.
+      It is deleted. The account-scoped half of `SpotifySessionTest` now comes from
+      `ServiceRuntimeContractTest`.
 - [ ] **`:provider-jellyfin` (9), `:provider-plex` (6), `:provider-subsonic` (3),
       `:provider-local` (4)** — several look like ID-parsing and mapping restatements; the
       `*IntegrationTest` files are out of scope (they guard themselves with `Assume`).
@@ -186,12 +194,14 @@ Raise, never lower one to absorb a deletion.
       something Robolectric shadows — media-session metadata and pause, session handoff, headphone
       unplug, the foreground notification, and a real ExoPlayer streaming HTTP. `docs/dev/testing.md`
       documents the files, the command, the CI matrix, the fixtures naming rule and what belongs there.
-- [ ] **`core/src/testFixtures/.../ServiceRuntimeContractTest`** — **checked: not every runtime opts
-      in.** `JellyfinRuntimeTest` and `SubsonicRuntimeTest` extend it (8 shared tests each); Plex,
-      Device/`Local` and Spotify do not, so the account-scoped contract (queue, history, resume,
-      sign-out, cache) is only pinned for two of five services. Opting Plex in is the obvious next
-      one; Spotify's runtime has a different credential model, so decide whether it fits or gets an
-      explicit note saying why not.
+- [x] **`core/src/testFixtures/.../ServiceRuntimeContractTest`** — **every runtime opts in.**
+      `PlexRuntimeTest` and `LocalRuntimeTest` are new; `SpotifySessionTest` now extends it too. Two
+      seams made that possible without stubbing the thing under test: `seedSignedIn` (the device
+      library's credential is the platform's media grant, not a file) and an open `stateFile`
+      (Spotify keeps its unprefixed queue/history/resume names so existing installs do not lose
+      them). Opting Spotify in found a real drift the hand-copied tests had missed: its
+      `clearAudioCache` dropped the audio files but left the artwork it also counts, so the Settings
+      action reported a cache it had just emptied. It clears both now, like every other runtime.
 
 ## Order of work
 
