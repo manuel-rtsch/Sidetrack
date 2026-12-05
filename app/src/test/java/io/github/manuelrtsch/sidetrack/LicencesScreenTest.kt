@@ -2,18 +2,22 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,12 +30,14 @@ class LicencesScreenTest {
     fun `every licence the app ships has a box, with its licence beside it`() {
         showLicences()
 
+        // The list is lazy, so a box is real only once it is scrolled to; nine entries no longer
+        // fit the viewport the way six did.
         licences.forEach { entry ->
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(entry.software))
             compose.onNodeWithText(entry.software).assertExists()
-            // Three entries share MIT, so count the copies instead of asking for one by text.
-            assertEquals(
-                licences.count { it.licence == entry.licence },
-                compose.onAllNodesWithText(entry.licence).fetchSemanticsNodes().size
+            assertTrue(
+                "${entry.software} has no licence beside it",
+                compose.onAllNodesWithText(entry.licence).fetchSemanticsNodes().isNotEmpty()
             )
         }
     }
@@ -42,19 +48,40 @@ class LicencesScreenTest {
 
         // The box is the focus target and its text sits underneath, so match the focused box by
         // the software it holds rather than the text node itself.
-        fun box(software: String) = compose.onNode(isFocused() and hasAnyDescendant(hasText(software)))
+        // The GPL boxes are clickable, so their text merges into them; the unmerged tree is what
+        // still has the focus node and its texts apart.
+        fun box(software: String) = compose.onNode(
+            isFocused() and hasAnyDescendant(hasText(software)),
+            useUnmergedTree = true
+        )
 
         box("Sidetrack").assertExists()
         box("Sidetrack").performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
-        box("Sidekit fork (Harlen Postill)").assertExists()
+        box("InnerTubeX").assertExists()
     }
 
-    private fun showLicences() {
+    @Test
+    fun `the gpl boxes open the bundled licence, and the rest open nothing`() {
+        val opened = mutableListOf<String>()
+        showLicences(onOpen = { opened += it })
+
+        compose.onNodeWithText("Sidetrack").performClick()
+        compose.onNodeWithText("quackjs").performClick()
+        compose.onNodeWithText("Sidetrack").performClick()
+        compose.onNodeWithText("librespot").performClick()
+        compose.waitForIdle()
+
+        // Sidetrack, InnerTubeX and quackjs all carry the GPL text; the third-party notices do not
+        // ship a copy of their own, so their box is a reading stop and nothing else.
+        assertEquals(listOf("Sidetrack", "quackjs", "Sidetrack"), opened)
+    }
+
+    private fun showLicences(onOpen: (String) -> Unit = {}) {
         compose.setContent {
             SidekitTheme(spacing = SidekitSpacing.Compact) {
                 SidekitCanvas {
-                    LicencesScreen(onBack = {})
+                    LicencesScreen(onBack = {}, onOpen = onOpen)
                 }
             }
         }

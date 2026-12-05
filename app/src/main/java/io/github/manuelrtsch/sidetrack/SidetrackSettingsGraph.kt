@@ -180,7 +180,18 @@ internal fun NavGraphBuilder.settingsGraph(
     }
     composable(LICENCES) {
         // Only About opens it, so Back names About whichever page opened About itself.
-        LicencesScreen(onBack = { nav.popBackStack() })
+        LicencesScreen(
+            onBack = { nav.popBackStack() },
+            onOpen = { software -> nav.navigate(licenceTextRoute(software)) }
+        )
+    }
+    composable(LICENCE_TEXT, arguments = licenceTextArgs) { entry ->
+        // The software travels in the route, but the text is the bundled resource every time: a
+        // restored stack reads the same licence, and a build without it says so.
+        LicenceTextScreen(
+            software = entry.arguments?.getString("software").orEmpty(),
+            onBack = { nav.popBackStack() }
+        )
     }
     composable(CHANGELOG) {
         // The changelog is only reachable from About, so Back always returns there, whichever page

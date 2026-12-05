@@ -201,7 +201,11 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun licences() = shoot("sidetrack_licences") {
-        LicencesScreen(onBack = {})
+        LicencesScreen(onBack = {}, onOpen = {})
+    }
+
+    @Test fun licenceText() = shoot("sidetrack_licence_text") {
+        LicenceTextScreen(software = "Sidetrack", onBack = {})
     }
 
     @Test fun changelogEntry() = shoot("sidetrack_changelog_entry") {

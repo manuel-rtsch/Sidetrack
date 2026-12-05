@@ -56,6 +56,7 @@ internal val ABOUT = "$ROOT/about"
 internal val CHANGELOG = "$ROOT/changelog"
 internal val CHANGELOG_ENTRY = "$ROOT/changelog/{version}"
 internal val LICENCES = "$ROOT/licenses"
+internal val LICENCE_TEXT = "$ROOT/licenses/{software}"
 internal val ARTWORK = "$ROOT/artwork/{artRes}?url={url}&label={label}&ratio={ratio}"
 internal val NOTES = "$ROOT/notes/{key}"
 
@@ -73,6 +74,7 @@ internal fun artworkRoute(artRes: Int, artUrl: String?, label: String, ratio: Fl
 }
 internal fun notesRoute(key: String) = "$ROOT/notes/${Uri.encode(key)}"
 internal fun changelogEntryRoute(version: String) = "$ROOT/changelog/${Uri.encode(version)}"
+internal fun licenceTextRoute(software: String) = "$ROOT/licenses/${Uri.encode(software)}"
 
 /**
  * Routes with a way back: either a Back action (or a named "Home"/"Library" back), or, for the
@@ -114,6 +116,7 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     CHANGELOG,
     CHANGELOG_ENTRY,
     LICENCES,
+    LICENCE_TEXT,
     ARTWORK,
     NOTES
 )
@@ -139,6 +142,7 @@ internal fun MediaType.toCollectionType(): CollectionType? = when (this) {
     else -> null
 }
 internal val changelogArgs = listOf(navArgument("version") { type = NavType.StringType })
+internal val licenceTextArgs = listOf(navArgument("software") { type = NavType.StringType })
 internal val notesArgs = listOf(
     navArgument("key") {
         type = NavType.StringType

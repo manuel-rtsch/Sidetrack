@@ -281,6 +281,7 @@
     <string name="about_sidekit_sdk">Sidekit SDK %1$s</string>
     <string name="about_sidekit_fork">Fork of Harlen Postill\'s Sidekit</string>
     <string name="about_licenses">Licenses</string>
+    <string name="licence_missing">This build carries no licence text. Read LICENSE in the repository instead.</string>
 
     <string name="appearance_theme">Theme</string>
     <string name="appearance_theme_original">Original</string>
