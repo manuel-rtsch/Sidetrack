@@ -148,18 +148,17 @@ fun addToQueueOption(resources: android.content.res.Resources, onClick: () -> Un
  * A page with one row has nothing to shuffle, and a station's rows are already a generated mix, so
  * both leave the slot empty rather than showing a button that cannot do what it says.
  */
-internal fun playShuffledOption(rows: Int, offered: Boolean, resources: android.content.res.Resources, onClick: () -> Unit): SideAction? =
-    if (offered && rows > 1) {
-        SideAction(
-            "playShuffled",
-            UiText.of(R.string.option_play_shuffled).resolve(resources),
-            SidekitIcon.Shuffle,
-            tone = ActionTone.Primary,
-            onClick = onClick
-        )
-    } else {
-        null
-    }
+internal fun playShuffledOption(rows: Int, offered: Boolean, resources: android.content.res.Resources, onClick: () -> Unit): SideAction? = if (offered && rows > 1) {
+    SideAction(
+        "playShuffled",
+        UiText.of(R.string.option_play_shuffled).resolve(resources),
+        SidekitIcon.Shuffle,
+        tone = ActionTone.Primary,
+        onClick = onClick
+    )
+} else {
+    null
+}
 
 /**
  * The artist's radio, in the screen's own bar rather than in Options: both artist pages offer it

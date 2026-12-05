@@ -87,8 +87,7 @@ internal class SavesController(
 
     fun savedCollection(collection: Collection): Boolean = collection.key.encode() in store.value.savedCollectionKeys
 
-    fun toggleSaved(collection: Collection) =
-        toggleSaved(collection.type, collection.key, collection.id, libraryItemFor(collection))
+    fun toggleSaved(collection: Collection) = toggleSaved(collection.type, collection.key, collection.id, libraryItemFor(collection))
 
     /** The same write for a library row, which holds the entry itself rather than a page's view. */
     fun toggleSaved(entry: LibraryEntry) {
