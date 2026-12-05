@@ -21,7 +21,7 @@ class SleepTimerCopyTest {
 
         assertEquals("Sleep timer · 23 min left", timer.rowText().resolve(resources))
         assertEquals("Sleep timer, pauses in 23 minutes", timer.statusDescription().resolve(resources))
-        assertEquals("23 MIN LEFT", timer.tileText()?.resolve(resources))
+        assertEquals("23 min left", timer.tileText()?.resolve(resources))
         assertEquals("pauses in 23 min", timer.notificationSuffix()?.resolve(resources))
         assertEquals(
             "Sleep timer, pauses in 1 minute",
@@ -36,7 +36,7 @@ class SleepTimerCopyTest {
             "Sleep timer, pauses after this track",
             SleepTimerState.EndOfTrack.statusDescription().resolve(resources)
         )
-        assertEquals("END OF TRACK", SleepTimerState.EndOfTrack.tileText()?.resolve(resources))
+        assertEquals("End of track", SleepTimerState.EndOfTrack.tileText()?.resolve(resources))
         assertEquals(
             "pauses after this track",
             SleepTimerState.EndOfTrack.notificationSuffix()?.resolve(resources)
@@ -62,7 +62,7 @@ class SleepTimerCopyTest {
         )
         // The home overline is one line and ellipsized "PAUSED BY TIMER", so the tile says the
         // outcome in short words; the long sentence stays on Now Playing.
-        assertEquals("TIMER DONE", SleepTimerState.Finished.tileText()?.resolve(resources))
+        assertEquals("Timer done", SleepTimerState.Finished.tileText()?.resolve(resources))
         assertNull(SleepTimerState.Finished.notificationSuffix())
     }
 }

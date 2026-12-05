@@ -77,7 +77,7 @@ fun NowPlayingTile(
 ) {
     val colors = SidekitTheme.colors
     val resources = LocalContext.current.resources
-    SidekitTile(modifier, onClick = onClick, onClickLabel = resources.getString(R.string.option_now_playing)) {
+    SidekitTile(modifier, onClick = onClick, onClickLabel = resources.getString(R.string.now_playing)) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = TileContentInset),
             verticalAlignment = Alignment.CenterVertically,
@@ -124,7 +124,6 @@ private fun NowPlayingOverline(
     val resources = LocalContext.current.resources
     val timer by sleepTimer.collectAsStateWithLifecycle()
     val timerLabel = timer.tileText()?.asString()
-    val countdown = timer as? SleepTimerState.Countdown
     // One overline slot, ranked: the sleep timer's outcome explains the pause, a frozen or live
     // timer replaces the playing label, and the icon beside the text carries playback state so the
     // text itself can stay inside the tile's one-line budget.
@@ -139,14 +138,14 @@ private fun NowPlayingOverline(
     when {
         !hasCurrent -> {
             overlineIcon = null
-            overlineLabel = resources.getString(R.string.tile_state_nothing_playing)
+            overlineLabel = resources.getString(R.string.state_nothing_playing)
         }
 
         // The source is still resolving, so there is no pause to offer and nothing is playing
         // yet: the record's arc says "working" where a play or pause icon would lie.
         starting -> {
             overlineIcon = null
-            overlineLabel = resources.getString(R.string.tile_state_starting)
+            overlineLabel = resources.getString(R.string.state_starting)
         }
 
         // A start that ended without audio must not fall back to "PAUSED": nothing was paused.
@@ -160,13 +159,6 @@ private fun NowPlayingOverline(
             overlineLabel = timerLabel
         }
 
-        paused && countdown != null -> {
-            // The pause icon already says "PAUSED", so the text is the timer itself: at 11
-            // characters it sits well inside the slot that "NOTHING PLAYING" sets.
-            overlineIcon = SidekitIcon.Pause
-            overlineLabel = resources.getString(R.string.tile_state_minutes_left, countdown.remainingMinutes)
-        }
-
         paused && timerLabel != null -> {
             // Same label as a playing end-of-track timer; only the icon differs.
             overlineIcon = SidekitIcon.Pause
@@ -175,7 +167,7 @@ private fun NowPlayingOverline(
 
         paused -> {
             overlineIcon = SidekitIcon.Pause
-            overlineLabel = resources.getString(R.string.tile_state_paused)
+            overlineLabel = resources.getString(R.string.playback_paused)
         }
 
         timerLabel != null -> {
@@ -185,7 +177,7 @@ private fun NowPlayingOverline(
 
         else -> {
             overlineIcon = null
-            overlineLabel = resources.getString(R.string.tile_state_now_playing)
+            overlineLabel = resources.getString(R.string.now_playing)
         }
     }
     Row(
@@ -204,7 +196,9 @@ private fun NowPlayingOverline(
             }
         }
         SidekitText(
-            overlineLabel,
+            // The eyebrow is uppercase by style, not by data: the resource holds the sentence the
+            // reader would say, and this is the one place that shouts it.
+            overlineLabel.uppercase(),
             style = SidekitTheme.typography.small,
             color = colors.surfaceA6,
             maxLines = 1

@@ -43,7 +43,7 @@ name: Browse & Play
     commands:
       - pressKey: Remote Menu
       - tapOn:
-          text: "Now playing"
+          text: "Now Playing"
           waitToSettleTimeoutMs: 200
 - assertVisible: "Sav(e|ed)"
 - assertVisible: "Previous"
@@ -76,7 +76,7 @@ name: Browse & Play
     commands:
       - pressKey: Remote Menu
       - tapOn:
-          text: "Now playing"
+          text: "Now Playing"
           waitToSettleTimeoutMs: 200
 - assertVisible: "Sav(e|ed)"
 - assertVisible: "Previous"

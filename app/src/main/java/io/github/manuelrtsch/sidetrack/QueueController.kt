@@ -76,15 +76,16 @@ internal class QueueController(
         }
         val key = mediaKeys.collection(collection.type, collection.id)
         val task = TaskKey.CollectionMore(key)
+        val noun = collectionNoun(collection.type)
         if (tasks.isRunning(task)) {
-            store.update { it.say(UiText.of(R.string.notice_collection_still_loading)) }
+            store.update { it.say(UiText.of(R.string.notice_list_still_loading, noun)) }
             return
         }
         tasks.start(task) {
             try {
                 val complete = library.loadAll(collection)
                 if (complete.hasMore) {
-                    store.update { it.say(UiText.of(R.string.notice_collection_load_failed)) }
+                    store.update { it.say(UiText.of(R.string.notice_list_load_failed, noun)) }
                     return@start
                 }
                 addToQueue(complete.items)
@@ -100,10 +101,10 @@ internal class QueueController(
      * Queues an album straight from a library row. The album's tracks are not loaded until its page
      * opens, so the collection is fetched first and queued as one complete batch.
      */
-    fun queueAlbum(album: Album) = queueLibraryCollection(album.key, "album")
+    fun queueAlbum(album: Album) = queueLibraryCollection(album.key, UiText.of(R.string.noun_album))
 
     /** Playlist pages are paged too, so the same complete-collection rule applies. */
-    fun queuePlaylist(playlist: Playlist) = queueLibraryCollection(playlist.key, "playlist")
+    fun queuePlaylist(playlist: Playlist) = queueLibraryCollection(playlist.key, UiText.of(R.string.noun_playlist))
 
     /** Queues the newest episode from a show row without opening the show page. */
     fun queueLatestEpisode(show: Show) {
@@ -115,7 +116,17 @@ internal class QueueController(
         addToQueue(latest)
     }
 
-    private fun queueLibraryCollection(key: MediaKey, noun: String) {
+    /**
+     * The word a queue notice calls this collection by. A notice names the kind of thing, never the
+     * item, so the sentence is one resource and the noun is the only part that changes.
+     */
+    private fun collectionNoun(type: CollectionType): UiText = when (type) {
+        CollectionType.Album -> UiText.of(R.string.noun_album)
+        CollectionType.Playlist -> UiText.of(R.string.noun_playlist)
+        CollectionType.Show -> UiText.of(R.string.noun_show)
+    }
+
+    private fun queueLibraryCollection(key: MediaKey, noun: UiText) {
         val cacheKey = key.encode()
         store.value.collections[cacheKey]?.let { cached ->
             queueCollection(cached)

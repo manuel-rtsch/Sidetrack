@@ -74,8 +74,7 @@
     <string name="sleep_timer_status_off">Sleep timer, not set</string>
     <string name="sleep_timer_status_end_of_track">Sleep timer, pauses after this track</string>
     <string name="sleep_timer_status_finished">Sleep timer finished, playback paused</string>
-    <string name="sleep_timer_tile_end_of_track">END OF TRACK</string>
-    <string name="sleep_timer_tile_done">TIMER DONE</string>
+    <string name="sleep_timer_tile_done">Timer done</string>
     <string name="sleep_timer_notification_end_of_track">pauses after this track</string>
     <plurals name="sleep_timer_row_countdown">
         <item quantity="one">Sleep timer · %1$d min left</item>
@@ -86,8 +85,8 @@
         <item quantity="other">Sleep timer, pauses in %1$d minutes</item>
     </plurals>
     <plurals name="sleep_timer_tile_countdown">
-        <item quantity="one">%1$d MIN LEFT</item>
-        <item quantity="other">%1$d MIN LEFT</item>
+        <item quantity="one">%1$d min left</item>
+        <item quantity="other">%1$d min left</item>
     </plurals>
     <plurals name="sleep_timer_notification_countdown">
         <item quantity="one">pauses in %1$d min</item>
@@ -123,6 +122,9 @@
     <string name="notice_end_of_queue">End of queue</string>
     <string name="notice_skipped_unavailable">Skipped — this track isn\'t available</string>
     <string name="notice_enter_playlist_name">Enter a playlist name</string>
+    <!-- Refusals stay full sentences, not a "This service cannot %1$s playlists" template: the
+         verbs differ in valency ("add to" carries a preposition) and a bare-verb argument is a
+         translation hazard. See docs/dev/copy.md. -->
     <string name="notice_cannot_create_playlists">This service cannot create playlists</string>
     <string name="notice_playlist_read_only">This playlist is read-only</string>
     <string name="notice_cannot_edit_playlists">This service cannot edit playlists</string>
@@ -135,8 +137,6 @@
     <string name="notice_renamed_playlist">Renamed playlist</string>
     <string name="notice_deleted_playlist">Deleted playlist</string>
     <string name="notice_removed_search_term">Removed search term</string>
-    <string name="notice_collection_still_loading">This collection is still loading — try again</string>
-    <string name="notice_collection_load_failed">Couldn\'t load the whole collection — nothing added</string>
     <string name="notice_no_episodes">No episodes to queue yet</string>
     <string name="notice_list_still_loading">This %1$s is still loading — try again</string>
     <string name="notice_nothing_to_queue">Nothing to queue</string>
@@ -145,7 +145,7 @@
     <string name="notice_no_artist_page">This collection has no artist page</string>
     <string name="notice_nothing_to_clear">Nothing to clear</string>
     <string name="notice_cache_clear_failed">Couldn\'t clear the cache</string>
-    <string name="notice_radio_nothing_playing">Nothing playing</string>
+    <string name="state_nothing_playing">Nothing playing</string>
     <string name="notice_radio_no_similar">No similar tracks found</string>
     <string name="notice_autoplay_no_internet">No internet connection — autoplay stopped</string>
     <string name="notice_autoplay_stopped">%1$s — autoplay stopped</string>
@@ -190,11 +190,10 @@
     <string name="noun_playlist">playlist</string>
     <string name="noun_show">show</string>
     <string name="noun_artist">artist</string>
+    <string name="noun_collection">collection</string>
     <string name="action_restore_track">Restore track</string>
     <string name="action_restore_title_to_queue">Restore %1$s to the queue</string>
     <string name="action_restore_title_to_history">Restore %1$s to history</string>
-    <string name="action_restore_upcoming">Restore upcoming</string>
-    <string name="action_restore_upcoming_tracks">Restore the upcoming tracks</string>
     <string name="action_close_actions_for">Close actions for %1$s</string>
     <string name="action_try_again">Try again</string>
     <string name="action_dismiss">Dismiss</string>
@@ -203,10 +202,11 @@
     <string name="action_done">Done</string>
     <string name="action_clear">Clear</string>
     <string name="action_finish_reordering">Finish reordering</string>
-    <string name="action_clear_upcoming">Clear upcoming</string>
+    <string name="action_clear_queue">Clear the queue after the current track</string>
     <string name="action_clear_history">Clear history</string>
     <string name="prompt_restore_queue">Restore queue</string>
     <string name="prompt_restore_queue_description">Restore the queue this tap replaced</string>
+    <string name="prompt_restore_queue_cleared">Put back the tracks you cleared</string>
 
     <string name="action_restore_playlist">Restore playlist</string>
     <string name="action_restore_playlist_description">Keep %1$s and cancel the deletion</string>
@@ -223,7 +223,7 @@
     <string name="prompt_sign_out">Sign out?</string>
     <string name="prompt_sign_out_description">Sign out of your account</string>
 
-    <string name="option_now_playing">Now playing</string>
+    <string name="now_playing">Now Playing</string>
     <string name="option_about">About Sidetrack</string>
     <string name="option_new_playlist">New playlist</string>
     <string name="option_delete_playlist">Delete playlist</string>
@@ -236,15 +236,14 @@
     <!-- Status surfaces. A caller passes a specific title when it has one; these are the
          defaults for a region that only knows it is loading, empty or failed. -->
     <string name="status_loading">Loading…</string>
-    <string name="status_fetching">Fetching</string>
     <string name="status_still_loading">Still loading…</string>
     <string name="status_load_failed">Couldn\'t load this</string>
-    <string name="status_not_available">This collection isn\'t available</string>
+    <string name="status_not_available">This %1$s isn\'t available</string>
 
     <!-- The queue and the explicit-content badge. -->
     <string name="queue_empty">Nothing queued</string>
     <string name="queue_empty_hint">Search to find something to play</string>
-    <string name="queue_more_upcoming">More upcoming</string>
+    <string name="queue_more">More in queue</string>
     <string name="action_shuffle_off">Shuffle off</string>
     <string name="action_shuffle_on">Shuffle on</string>
     <string name="list_explicit">Explicit</string>
@@ -260,7 +259,6 @@
     <string name="settings_gapless">Gapless playback</string>
     <string name="settings_clear_cache">Clear cache</string>
     <string name="settings_clearing">Clearing…</string>
-    <string name="settings_clear_history">Clear history</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_keypad">Keypad</string>
     <string name="settings_tutorial">Tutorial</string>
@@ -286,7 +284,6 @@
     <string name="appearance_compact_layout">Compact layout</string>
     <string name="appearance_compact_rows">Compact rows</string>
     <string name="appearance_header_fade">Header fade</string>
-    <string name="appearance_now_playing">Now Playing</string>
     <string name="appearance_now_playing_classic">Classic</string>
     <string name="appearance_now_playing_backdrop">Backdrop</string>
     <string name="sleep_timer_end_of_track">End of track</string>
@@ -308,7 +305,7 @@
     <string name="service_unavailable">Unavailable</string>
     <string name="signin_title">Sign in</string>
     <string name="signin_allow_access">Allow access</string>
-    <string name="signin_starting">Starting…</string>
+    <string name="state_starting">Starting…</string>
     <string name="signin_without_account">No account</string>
     <string name="signin_waiting_access">Waiting for access…</string>
     <string name="signin_signing_in">Signing in…</string>
@@ -368,7 +365,6 @@
     <string name="action_library">Library</string>
     <string name="action_search">Search</string>
 
-    <string name="home_recently_played">Recently played</string>
     <string name="home_nothing_played">Nothing played yet</string>
     <string name="home_nothing_played_hint">Search to find your first track</string>
     <string name="home_see_more_history">See more history</string>
@@ -376,7 +372,6 @@
     <string name="history_title">History</string>
     <string name="more_history">More history</string>
     <string name="queue_up_next">Up next</string>
-    <string name="queue_load_more">Load more</string>
     <string name="action_edit">Edit</string>
     <string name="saved">Saved</string>
     <string name="more_episodes">More episodes</string>
@@ -389,6 +384,8 @@
     <string name="save_to_track_gone">This track is no longer available</string>
     <string name="save_to_track_gone_hint">Go back and open it again</string>
     <string name="save_to_playlists_header">Add to playlist</string>
+    <!-- Retry footers are whole sentences with the ` · Try again` inside the resource; never a
+         shared suffix concatenated onto another sentence. See docs/dev/copy.md. -->
     <string name="save_to_load_failed">Couldn\'t load playlists · Try again</string>
     <string name="save_to_no_playlists">No playlists you can add to</string>
     <string name="save_to_no_playlists_hint">Create one in Library</string>
@@ -425,7 +422,7 @@
     <string name="playlist_empty">This playlist is empty.</string>
     <string name="search_in">Search in</string>
     <string name="action_clear_search_history">Clear search history</string>
-    <string name="search_recent">Recent searches</string>
+    <string name="search_history">Search history</string>
     <string name="search_hint_minimum">Type at least two letters</string>
     <string name="search_hint_keep_typing">Keep typing</string>
     <string name="search_hint_done">Press Done to search</string>
@@ -442,11 +439,7 @@
     <string name="loading_playlist">Loading playlist</string>
     <string name="loading_show">Loading show</string>
     <string name="loading_songs">Loading songs</string>
-    <string name="collection_load_failed_album">Couldn\'t load this album</string>
-    <string name="collection_load_failed_playlist">Couldn\'t load this playlist</string>
-    <string name="collection_load_failed_show">Couldn\'t load this show</string>
-    <string name="collection_load_failed">Couldn\'t load this collection</string>
-    <string name="playlist_not_available">This playlist isn\'t available</string>
+    <string name="collection_load_failed">Couldn\'t load this %1$s</string>
     <string name="notes_show">Show notes</string>
     <string name="artist_songs_load_failed">Couldn\'t load this artist\'s songs</string>
     <string name="artwork_title">Artwork</string>
@@ -461,18 +454,12 @@
     <string name="action_play">Play</string>
     <string name="action_pause">Pause</string>
     <string name="tile_pick_track">Pick a track</string>
-    <string name="tile_state_nothing_playing">NOTHING PLAYING</string>
-    <string name="tile_state_starting">STARTING</string>
-    <string name="tile_state_failed">COULDN\'T PLAY</string>
-    <string name="tile_state_paused">PAUSED</string>
-    <string name="tile_state_now_playing">NOW PLAYING</string>
-    <string name="tile_state_minutes_left">%1$d MIN LEFT</string>
+    <string name="tile_state_failed">Couldn\'t play</string>
     <string name="starting_playback">Starting playback</string>
     <string name="action_cancel_starting">Cancel starting playback</string>
     <string name="podcast_continue_latest">Continue latest episode</string>
     <string name="podcast_play_latest">Play latest episode</string>
     <string name="podcast_pause_episode">Pause episode</string>
-    <string name="podcast_read_show_notes">Notes</string>
     <string name="podcast_read_episode_notes">Read full episode notes</string>
     <string name="podcast_no_episodes">No episodes yet</string>
     <string name="podcast_no_episodes_hint">This show has not published an episode</string>
@@ -483,7 +470,7 @@
     <string name="radio_artist_failed">Couldn\'t start artist radio</string>
     <string name="radio_artist_none">No radio for this artist</string>
 
-    <string name="list_load_more_failed">Couldn\'t show more · Try again</string>
+    <string name="list_load_more_failed">Couldn\'t show more · Try again</string> <!-- whole sentence, see save_to_load_failed -->
 
     <string name="egg_well_finished">Well, you actually finished it.</string>
     <string name="egg_algorithm_break">Even the algorithm needs a break.</string>
@@ -508,8 +495,6 @@
     <string name="artist_more_songs">More songs</string>
     <string name="category_album">Album</string>
     <string name="loading_artist">Loading artist</string>
-    <string name="artist_load_failed">Couldn\'t load this artist</string>
-    <string name="artist_not_available">This artist isn\'t available</string>
     <string name="queue_shuffled"> · Shuffled</string>
     <plurals name="queue_up_next_tracks">
         <item quantity="one">Up next · %1$d track</item>

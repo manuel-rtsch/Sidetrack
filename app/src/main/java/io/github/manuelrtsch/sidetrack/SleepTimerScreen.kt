@@ -38,7 +38,7 @@ fun SleepTimerScreen(
     val timer by sleepTimer.collectAsStateWithLifecycle()
     SidekitScaffold(
         title = stringResource(R.string.sleep_timer),
-        actions = listOf(SideAction.back("back", stringResource(R.string.option_now_playing), onBack))
+        actions = listOf(SideAction.back("back", stringResource(R.string.now_playing), onBack))
     ) { padding ->
         val listState = rememberLazyListState()
         val first = remember { FocusRequester() }

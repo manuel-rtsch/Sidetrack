@@ -267,7 +267,7 @@ class SearchFilterRowTest {
         }
         compose.waitForIdle()
         compose.onNodeWithText("Search in").assertExists()
-        compose.onNodeWithText("RECENT SEARCHES").assertExists()
+        compose.onNodeWithText("SEARCH HISTORY").assertExists()
         compose.onNodeWithText("night").assertExists()
         compose.onNodeWithContentDescription("Tracks").assertDoesNotExist()
     }

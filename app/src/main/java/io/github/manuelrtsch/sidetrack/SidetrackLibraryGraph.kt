@@ -57,8 +57,10 @@ internal fun NavGraphBuilder.libraryGraph(
             onRemove = vm::removeHistory,
             onNowPlaying = { nav.openNowPlaying(vm) },
             onDismissNotice = vm::dismissNotice,
-            onUndoQueueReplace = vm::undoQueueReplace,
-            onDismissNowPlaying = vm::dismissNowPlayingNotice
+            onDismissNowPlaying = vm::dismissNowPlayingNotice,
+            onClearHistory = vm::clearHistory,
+            onUndoClearHistory = vm::undoClearHistory,
+            onUndoQueueReplace = vm::undoQueueReplace
         )
     }
     composable(LIBRARY) { entry ->
@@ -192,12 +194,12 @@ internal fun NavGraphBuilder.libraryGraph(
                 },
                 error = key?.let(library.collectionErrors::get),
                 errorTitle = when (type) {
-                    CollectionType.Album -> resources.getString(R.string.collection_load_failed_album)
-                    CollectionType.Playlist -> resources.getString(R.string.collection_load_failed_playlist)
-                    CollectionType.Show -> resources.getString(R.string.collection_load_failed_show)
-                    null -> resources.getString(R.string.collection_load_failed)
+                    CollectionType.Album -> resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_album))
+                    CollectionType.Playlist -> resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_playlist))
+                    CollectionType.Show -> resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_show))
+                    null -> resources.getString(R.string.status_load_failed)
                 },
-                missingTitle = resources.getString(R.string.status_not_available),
+                missingTitle = resources.getString(R.string.status_not_available, resources.getString(R.string.noun_collection)),
                 onRetry = { mediaKey?.let { vm.retryCollection(it) } }
             )
         } else if (collection.type == CollectionType.Show) {
@@ -328,8 +330,8 @@ internal fun NavGraphBuilder.libraryGraph(
                 loading = key != null && key in library.pendingCollections,
                 loadingTitle = resources.getString(R.string.loading_playlist),
                 error = key?.let(library.collectionErrors::get),
-                errorTitle = resources.getString(R.string.collection_load_failed_playlist),
-                missingTitle = resources.getString(R.string.playlist_not_available),
+                errorTitle = resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_playlist)),
+                missingTitle = resources.getString(R.string.status_not_available, resources.getString(R.string.noun_playlist)),
                 onRetry = { mediaKey?.let { vm.retryCollection(it) } }
             )
         } else {

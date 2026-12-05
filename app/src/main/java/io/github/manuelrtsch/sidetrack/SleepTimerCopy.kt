@@ -26,12 +26,13 @@ fun SleepTimerState.statusDescription(): UiText = when (this) {
 }
 
 /**
- * Overline indicator on Home's now-playing tile, replacing the NOW PLAYING label. Uppercase, short,
- * one line: the tile's icon carries the playback state, so the wording names only the timer.
+ * Overline indicator on Home's now-playing tile, replacing the Now Playing label. Short, one line:
+ * the tile's icon carries the playback state, so the wording names only the timer. The words stay
+ * in sentence case; the overline is the surface that uppercases them.
  */
 fun SleepTimerState.tileText(): UiText? = when (this) {
     SleepTimerState.Off -> null
-    SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_tile_end_of_track)
+    SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_end_of_track)
     is SleepTimerState.Countdown -> UiText.quantity(R.plurals.sleep_timer_tile_countdown, remainingMinutes)
     SleepTimerState.Finished -> UiText.of(R.string.sleep_timer_tile_done)
 }

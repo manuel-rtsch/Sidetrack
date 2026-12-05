@@ -38,10 +38,10 @@ class AccessibilitySemanticsTest {
 
     @Test
     fun sectionLabelsExposeAHeading() {
-        compose.setContent { SidekitPreviewFrame { SectionLabel("Recent searches") } }
+        compose.setContent { SidekitPreviewFrame { SectionLabel("Search history") } }
 
         // The label is drawn uppercase; the heading flag is what the reading gesture reads.
-        compose.onNodeWithText("RECENT SEARCHES")
+        compose.onNodeWithText("SEARCH HISTORY")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Heading, Unit))
     }
 

@@ -34,9 +34,9 @@ class OptionsBuilderTest {
         val options = sidetrackOptions(resources, sleepTimerOption(active = false, resources, onClick = {}), onNowPlaying = {})
 
         assertEquals(listOf("sleepTimer", "nowPlaying"), options.map { it.key })
-        assertEquals("Now playing", options.last().label)
+        assertEquals("Now Playing", options.last().label)
         assertEquals(ActionTone.Primary, options.last().tone)
-        assertFalse("Now playing is a destination, not a square", options.last().square)
+        assertFalse("Now Playing is a destination, not a square", options.last().square)
     }
 
     @Test
@@ -119,7 +119,7 @@ class OptionsBuilderTest {
 
     @Test
     fun aPlaylistPageKeepsItsTwoEntriesAndTheEditorOwnsTheRest() {
-        // The page is a playback surface: Queue and Now playing fit, so nothing trades the label
+        // The page is a playback surface: Queue and Now Playing fit, so nothing trades the label
         // any more. The name, the rows and the deletion moved to the playlist editor, whose bar
         // holds that one destructive entry.
         val page = sidetrackOptions(resources, addToQueueOption(resources) {}, onNowPlaying = {})

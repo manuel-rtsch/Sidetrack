@@ -73,7 +73,7 @@ internal fun MissingCollectionScreen(
                 loadingTitle = loadingTitle ?: stringResource(R.string.status_loading),
                 error = error,
                 errorTitle = errorTitle ?: stringResource(R.string.status_load_failed),
-                emptyTitle = missingTitle ?: stringResource(R.string.status_not_available),
+                emptyTitle = missingTitle ?: stringResource(R.string.status_not_available, stringResource(R.string.noun_collection)),
                 emptyHint = stringResource(R.string.status_go_back)
             )
         }
@@ -197,8 +197,8 @@ internal fun MissingArtistScreen(
         loading = route.id in route.library.pendingArtists,
         loadingTitle = resources.getString(R.string.loading_artist),
         error = route.library.artistErrors[route.id],
-        errorTitle = resources.getString(R.string.artist_load_failed),
-        missingTitle = resources.getString(R.string.artist_not_available),
+        errorTitle = resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_artist)),
+        missingTitle = resources.getString(R.string.status_not_available, resources.getString(R.string.noun_artist)),
         onRetry = { route.vm.retryArtist(route.id) }
     )
 }

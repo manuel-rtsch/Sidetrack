@@ -143,7 +143,7 @@ fun SignInScreen(
     )
     val pendingTitle = when {
         deviceAuth -> resources.getString(R.string.signin_waiting_access)
-        anonymousAuth -> resources.getString(R.string.signin_starting)
+        anonymousAuth -> resources.getString(R.string.state_starting)
         passwordAuth -> resources.getString(R.string.signin_signing_in)
         else -> resources.getString(R.string.signin_waiting_for, serviceName)
     }

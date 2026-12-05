@@ -294,7 +294,7 @@ fun SearchScreen(
             if (history.isNotEmpty()) {
                 if (!keyboardVisible) {
                     item(key = "historyLabel") {
-                        SectionLabel(resources.getString(R.string.search_recent), Modifier.listFade(listState, 1))
+                        SectionLabel(resources.getString(R.string.search_history), Modifier.listFade(listState, 1))
                     }
                     itemsIndexed(history, key = { _, term -> "history:$term" }) { index, term ->
                         SearchHistoryRow(

@@ -131,7 +131,7 @@ fun SidetrackAppearanceScreen(
             appearanceRow("nowPlaying") { modifier ->
                 // A choice of two layouts, not an on/off: the row says which one the page uses.
                 SidetrackItem(
-                    resources.getString(R.string.appearance_now_playing),
+                    resources.getString(R.string.now_playing),
                     modifier,
                     secondary = resources.getString(
                         if (backdrop.enabled) R.string.appearance_now_playing_backdrop else R.string.appearance_now_playing_classic

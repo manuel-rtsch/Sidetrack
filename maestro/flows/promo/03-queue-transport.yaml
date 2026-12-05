@@ -65,7 +65,7 @@ name: Queue & Transport (promo)
 # Options bar already contains "Now playing".
 - pressKey: Remote Menu
 - tapOn:
-    text: "Now playing"
+    text: "Now Playing"
     waitToSettleTimeoutMs: 200
 
 # 6. Assert the transport controls.

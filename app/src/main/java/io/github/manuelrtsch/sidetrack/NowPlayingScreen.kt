@@ -178,7 +178,7 @@ fun NowPlayingScreen(
                 // empty Now Playing reads like every other empty page instead of a bare line of text.
                 Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     StatusScreen(
-                        resources.getString(R.string.notice_radio_nothing_playing),
+                        resources.getString(R.string.state_nothing_playing),
                         Modifier.fillMaxWidth(),
                         hint = resources.getString(R.string.now_playing_nothing_hint)
                     )

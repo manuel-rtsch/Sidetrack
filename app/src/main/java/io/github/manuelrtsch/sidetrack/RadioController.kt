@@ -46,7 +46,7 @@ internal class RadioController(
         if (seed == null) {
             tasks.cancelWhere { it is TaskKey.Radio }
             store.update {
-                it.copy(radio = null, radioSeedId = null, radioError = UiText.of(R.string.notice_radio_nothing_playing))
+                it.copy(radio = null, radioSeedId = null, radioError = UiText.of(R.string.state_nothing_playing))
             }
             return
         }

@@ -111,7 +111,7 @@ name: Search & Library Writes (promo)
 # miss costs more than the tap it saves.
 - pressKey: Remote Menu
 - tapOn:
-    text: "Now playing"
+    text: "Now Playing"
     waitToSettleTimeoutMs: 200
 - assertVisible: "Previous"
 - assertVisible: "Pause|Play"

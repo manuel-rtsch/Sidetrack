@@ -113,7 +113,7 @@ fun sidetrackOptions(
  * A destination on this screen: wide, labelled and in the theme accent. Tone marks what an option
  * does to the world (nothing here), never how far it travels.
  */
-fun nowPlayingOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("nowPlaying", UiText.of(R.string.option_now_playing).resolve(resources), SidekitIcon.MusicNote2, onClick = onClick)
+fun nowPlayingOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("nowPlaying", UiText.of(R.string.now_playing).resolve(resources), SidekitIcon.MusicNote2, onClick = onClick)
 
 /**
  * Whether a screen's Options bar keeps the Now playing destination.
@@ -179,7 +179,7 @@ fun keypadGuideAction(resources: Resources, onClick: () -> Unit) = SideAction(
  */
 fun showNotesAction(resources: Resources, onClick: () -> Unit) = SideAction(
     "showNotes",
-    UiText.of(R.string.podcast_read_show_notes).resolve(resources),
+    UiText.of(R.string.notes_show).resolve(resources),
     SidekitIcon.Docs,
     motion = ActionMotion.Forward,
     onClick = onClick

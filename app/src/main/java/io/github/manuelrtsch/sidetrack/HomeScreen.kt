@@ -147,7 +147,7 @@ fun SidetrackHomeScreen(
                     QueueTile(onOpenQueue, Modifier.width(SidekitTheme.spacing.itemHeight))
                 }
             }
-            item(key = "recentLabel") { SectionLabel(resources.getString(R.string.home_recently_played)) }
+            item(key = "recentLabel") { SectionLabel(resources.getString(R.string.history_title)) }
             if (recent.isEmpty()) {
                 item(key = "empty") {
                     StatusScreen(
