@@ -81,6 +81,7 @@ fun CollectionShot(
         state.chrome,
         onBack = {},
         onPlay = {},
+        onPlayShuffled = {},
         onPlayPause = {},
         onItem = {},
         onSave = {},

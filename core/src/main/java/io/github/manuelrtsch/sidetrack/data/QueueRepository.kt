@@ -62,7 +62,7 @@ class QueueRepository(
      * upcoming, the rows before it become history — most recent first, so Previous walks back up the
      * page — and whatever played before this page stays behind them. [items] is also the playback
      * context, so repeat-context replays the list — a page of it until [extendContext] adds the
-     * rest. This is the page's Play tile (at index 0) and the only gesture that replaces a queue.
+     * rest. This is the page's Play tile (at index 0); like [playShuffled] it replaces a queue.
      */
     fun play(items: List<MediaItem>, index: Int, origin: MediaKey? = null): Snapshot {
         if (index !in items.indices) return snapshot
@@ -92,6 +92,42 @@ class QueueRepository(
     fun playItem(item: MediaItem): Snapshot = play(listOf(item), 0)
 
     /**
+     * The page's Shuffle Play: starts [items] on one of its rows and shuffles every other row
+     * behind it, whatever the queue's mode was — the page owns the start, not the mode. The item
+     * that was playing moves to history unless it is on this page too.
+     *
+     * Unlike [play], the whole page is Up next and nothing opens the history: shuffle exists to
+     * leave the page's order, so there is no "back up the page" to walk. The page's order is kept
+     * as the backup, so turning shuffle off returns every other row to it.
+     *
+     * A row already playing is only chosen when it is the page's only playable one: pressing
+     * Shuffle Play on the page that is playing should reshuffle it, not resume the same track.
+     */
+    fun playShuffled(items: List<MediaItem>, origin: MediaKey? = null): Snapshot {
+        val playable = items.withIndex().filter { it.value.playable }
+        if (playable.isEmpty()) return snapshot
+        val previous = snapshot.current
+        val candidates = playable.filter { it.value.key != previous?.key }.ifEmpty { playable }
+        val current = candidates.random(random).value
+        val rest = items.filter { it.key != current.key }
+        // One row is nothing to shuffle: the page starts there like a Play tile, and the mode stays
+        // the queue's rather than this page's.
+        if (rest.size < 2) return play(items, items.indexOfFirst { it.key == current.key }, origin)
+        val interrupted = previous?.takeIf { it.key != current.key }
+        return commit(
+            snapshot.copy(
+                current = current,
+                upcoming = rest.shuffled(random),
+                history = (listOfNotNull(interrupted) + snapshot.history).take(HISTORY_LIMIT),
+                context = items,
+                shuffle = true,
+                shuffleBackup = rest,
+                origin = origin
+            )
+        )
+    }
+
+    /**
      * Grows the tail of a collection whose later pages are still loading, given the page already
      * playing as [page]. Only the end of the queue moves, so Up next stays readable meanwhile.
      *
@@ -118,8 +154,8 @@ class QueueRepository(
     /**
      * The row tap: plays [item] now and keeps the tail. The item that was playing did play, so it
      * joins the history rather than becoming the next track — Next carries on with what was lined
-     * up and Previous returns to the interrupted item. [play] stays the only gesture that replaces
-     * a queue, and [jumpTo] the one that keeps the rows a skip passed.
+     * up and Previous returns to the interrupted item. [play] and [playShuffled] are the only
+     * gestures that replace a queue, and [jumpTo] the one that keeps the rows a skip passed.
      *
      * The context is adopted only when [item] belongs to it, which is what keeps the page tile of
      * the album you tapped on showing Pause; a track picked from somewhere else starts a context of

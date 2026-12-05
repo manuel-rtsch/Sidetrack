@@ -248,6 +248,63 @@ class QueueRepositoryTest {
         assertTrue(queue.snapshot.history.isEmpty())
     }
 
+    @Test fun `shuffle play starts on a page row and queues every other row`() {
+        val queue = QueueRepository(Random(3))
+        val album = MediaKey(ServiceId.Spotify, MediaType.Album, "album-1")
+
+        queue.playShuffled(tracks, album)
+
+        val snapshot = queue.snapshot
+        assertEquals(album, snapshot.origin)
+        assertTrue("Shuffle play sets the mode it starts in", snapshot.shuffle)
+        assertEquals(tracks, snapshot.context)
+        assertEquals("the rest of the page is the tail", tracks.size - 1, snapshot.upcoming.size)
+        assertEquals(
+            "every row starts once and none is queued twice",
+            tracks.map { it.id }.toSet(),
+            (listOfNotNull(snapshot.current) + snapshot.upcoming).map { it.id }.toSet()
+        )
+        assertEquals(
+            tracks.size,
+            (listOfNotNull(snapshot.current) + snapshot.upcoming).map { it.id }.distinct().size
+        )
+    }
+
+    @Test fun `shuffle play turns off to the page's own order`() {
+        val queue = QueueRepository(Random(5))
+        queue.playShuffled(tracks)
+        val current = queue.snapshot.current?.id
+
+        queue.setShuffle(false)
+
+        assertEquals(
+            "the page returns in its own order, minus the row that is playing",
+            tracks.filter { it.id != current }.map { it.id },
+            queue.snapshot.upcoming.map { it.id }
+        )
+    }
+
+    @Test fun `shuffle play on the page that is playing picks another row`() {
+        val queue = QueueRepository(Random(1))
+        queue.play(tracks, 1)
+        val playing = queue.snapshot.current?.id
+
+        queue.playShuffled(tracks)
+
+        // Resuming the same row would make Shuffle Play a no-op on the album it is pressed on.
+        assertTrue("picked a different row", queue.snapshot.current?.id != playing)
+        assertEquals("only the page's rows are queued", tracks.size, 1 + queue.snapshot.upcoming.size)
+    }
+
+    @Test fun `shuffle play moves the interrupted item to history`() {
+        val queue = QueueRepository(Random(2))
+        queue.playItem(track("z"))
+
+        queue.playShuffled(tracks)
+
+        assertEquals(listOf("z"), queue.snapshot.history.map { it.id })
+    }
+
     @Test fun `shuffle only reorders upcoming and restores it when switched off`() {
         val queue = QueueRepository(Random(7))
         queue.play(tracks, 0)

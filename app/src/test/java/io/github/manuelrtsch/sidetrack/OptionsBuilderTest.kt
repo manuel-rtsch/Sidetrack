@@ -40,15 +40,6 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun nowPlayingIsKeptOnlyWhereItIsTheFastestWayIn() {
-        assertTrue("a browsing screen has no one-tap route", keepsNowPlayingOption())
-        assertFalse(
-            "song radio's Back and artwork already open Now Playing",
-            keepsNowPlayingOption(oneTapAway = true)
-        )
-    }
-
-    @Test
     fun anEntryTheScreenCannotOfferLeavesNoGap() {
         // Driven from the real capability tables, through the rule the screen applies: Spotify has no
         // playlist transport yet, Device writes locally, and only the playlists category could show
@@ -118,19 +109,32 @@ class OptionsBuilderTest {
     }
 
     @Test
-    fun aPlaylistPageKeepsItsTwoEntriesAndTheEditorOwnsTheRest() {
-        // The page is a playback surface: Queue and Now Playing fit, so nothing trades the label
-        // any more. The name, the rows and the deletion moved to the playlist editor, whose bar
-        // holds that one destructive entry.
-        val page = sidetrackOptions(resources, addToQueueOption(resources) {}, onNowPlaying = {})
-        assertEquals(listOf("addToQueue", "nowPlaying"), page.map { it.key })
+    fun aPlaylistPageSpendsItsSecondEntryOnShufflePlay() {
+        // The page is a playback surface: Queue and Play shuffled fit, so nothing trades the label.
+        // Play shuffled replaced Now playing, whose navigation the page already offers in one press
+        // (Back, artwork, the now-playing notice), with a start the queue control cannot express.
+        // The name, the rows and the deletion moved to the playlist editor, whose bar holds that
+        // one destructive entry.
+        val page = sidetrackOptions(resources, addToQueueOption(resources) {}, playShuffledOption(12, offered = true, resources) {})
+        assertEquals(listOf("addToQueue", "playShuffled"), page.map { it.key })
+        assertEquals(listOf("Queue", "Play shuffled"), page.map { it.label })
         assertFalse("Queue keeps its label", page[0].square)
+        assertEquals("Shuffle Play starts a page, so it is live", ActionTone.Primary, page[1].tone)
 
         val editor = sidetrackOptions(resources, deletePlaylistOption("Road trip", resources) {})
         assertEquals(listOf("deletePlaylist"), editor.map { it.key })
         assertEquals("Delete playlist", editor.single().label)
         assertEquals("Delete Road trip", editor.single().contentDescription)
         assertEquals(ActionTone.Destructive, editor.single().tone)
+    }
+
+    @Test
+    fun shufflePlayIsAbsentWhereThereIsNothingToShuffle() {
+        val page = sidetrackOptions(resources, addToQueueOption(resources) {}, playShuffledOption(12, offered = true, resources) {})
+
+        assertEquals(listOf("addToQueue", "playShuffled"), page.map { it.key })
+        assertNull("a one-row page has nothing to shuffle", playShuffledOption(1, offered = true, resources) {})
+        assertNull("a station's rows are already a mix", playShuffledOption(12, offered = false, resources) {})
     }
 
     @Test
@@ -160,6 +164,7 @@ class OptionsBuilderTest {
             openQueueOption(resources) {},
             songRadioOption(resources) {},
             episodeNotesOption(resources) {},
+            playShuffledOption(12, offered = true, resources) {}!!,
             sleepTimerOption(active = false, resources) {}
         )
 

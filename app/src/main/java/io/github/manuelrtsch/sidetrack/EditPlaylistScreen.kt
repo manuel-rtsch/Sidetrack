@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
  * deletion, behind the Edit tile on the playlist page.
  *
  * The page it came from is a playback surface, so it keeps its three tiles (play, artwork, Edit)
- * and a two-entry Options bar (Queue, Now playing). Everything that is about the playlist as an
+ * and a two-entry Options bar (Queue, Play shuffled). Everything that is about the playlist as an
  * object lives here instead, which is also why the plate of three Options squares that used to sit
  * on that page — Queue, Rename, Delete — no longer exists.
  *

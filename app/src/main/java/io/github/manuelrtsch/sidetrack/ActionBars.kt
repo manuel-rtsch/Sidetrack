@@ -96,7 +96,9 @@ fun sidetrackBar(
  *
  * Order is destinations, then list-wide controls, with Now playing last and a destructive entry
  * always last of all. Pass `null` for an entry the state or service cannot offer: it disappears.
- * Whether Now playing belongs at all is [keepsNowPlayingOption]'s question, not each screen's.
+ * Whether a screen offers Now playing at all is the screen's decision: the music pages that lead
+ * there in one tap, and the collection pages, which spend the slot on Shuffle Play instead, pass
+ * no `onNowPlaying`.
  */
 fun sidetrackOptions(
     resources: android.content.res.Resources,
@@ -114,18 +116,6 @@ fun sidetrackOptions(
  * does to the world (nothing here), never how far it travels.
  */
 fun nowPlayingOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("nowPlaying", UiText.of(R.string.now_playing).resolve(resources), SidekitIcon.MusicNote2, onClick = onClick)
-
-/**
- * Whether a screen's Options bar keeps the Now playing destination.
- *
- * The keypad reaches Now Playing from anywhere with the Y key; a touch user has no such key, so a
- * content screen offers the entry and pays two taps (Options, then the entry) without giving up
- * the screen underneath. It is therefore kept wherever it is the fastest persistent way in, and
- * dropped where the screen already leads there in one tap — the queue's current row, song radio's
- * Back and artwork, Home's tile. No screen drops it for width any more: the entries that needed
- * that width moved to the playlist editor.
- */
-internal fun keepsNowPlayingOption(oneTapAway: Boolean = false): Boolean = !oneTapAway
 
 fun settingsOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("settings", UiText.of(R.string.settings_title).resolve(resources), SidekitIcon.Settings, onClick = onClick)
 
@@ -148,6 +138,28 @@ internal fun playlistCreateOption(canCreate: Boolean, filter: LibraryFilter, res
  * episode to queue". A second verb for the show case only asked the reader to learn it.
  */
 fun addToQueueOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("addToQueue", UiText.of(R.string.action_queue).resolve(resources), SidekitIcon.QueueMusic, tone = ActionTone.Primary, onClick = onClick)
+
+/**
+ * The page's Shuffle Play: starts this album or playlist on one of its rows, with the rest shuffled
+ * behind it, instead of only continuing what is already queued. It replaces the queue like the Play
+ * tile and is offered back the same way; it is the one page action the tinted, stateful Shuffle
+ * control cannot express, because that control describes the queue, not the page.
+ *
+ * A page with one row has nothing to shuffle, and a station's rows are already a generated mix, so
+ * both leave the slot empty rather than showing a button that cannot do what it says.
+ */
+internal fun playShuffledOption(rows: Int, offered: Boolean, resources: android.content.res.Resources, onClick: () -> Unit): SideAction? =
+    if (offered && rows > 1) {
+        SideAction(
+            "playShuffled",
+            UiText.of(R.string.option_play_shuffled).resolve(resources),
+            SidekitIcon.Shuffle,
+            tone = ActionTone.Primary,
+            onClick = onClick
+        )
+    } else {
+        null
+    }
 
 /**
  * The artist's radio, in the screen's own bar rather than in Options: both artist pages offer it

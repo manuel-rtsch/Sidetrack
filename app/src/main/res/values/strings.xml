@@ -228,6 +228,8 @@
     <string name="option_delete_playlist">Delete playlist</string>
     <string name="a11y_delete_title">Delete %1$s</string>
     <string name="option_open_queue">Open queue</string>
+    <!-- The collection pages' Shuffle Play: starts this page on one of its rows. -->
+    <string name="option_play_shuffled">Play shuffled</string>
     <string name="option_song_radio">Song radio</string>
     <string name="option_episode_notes">Episode notes</string>
     <string name="option_sleep_timer_on">Sleep timer on</string>

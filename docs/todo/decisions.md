@@ -19,7 +19,8 @@ decision here is overturned, the commit that overturns it updates this page.
   "armed" without a tap; radio is a destination and needs its label. Swapping them would put a
   state-free destination in the bar and move a running countdown behind Options.
 - **Now playing is the touch stand-in for the Y key.** Keep the entry unless the screen already
-  leads there in one tap (`keepsNowPlayingOption`, pinned by `OptionsBuilderTest`).
+  leads there in one tap. Collection pages spend the slot on `Play shuffled` instead, pinned by
+  `OptionsBuilderTest`.
 - **One shared factory per entry** in `ActionBars.kt` / `RowActionBar.kt`, so label, glyph, shape
   and tone cannot drift. Rules and glyph vocabulary: [`menus.md`](../dev/menus.md).
 

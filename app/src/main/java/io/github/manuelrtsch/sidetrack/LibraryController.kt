@@ -347,9 +347,28 @@ internal class LibraryController(
         // The page is the queue's origin, so its row in a library and its own play tile know the
         // audio came from here even after the user has navigated away and back.
         driver.play(collection.items, index, collection.key)
-        if (!collection.hasMore) return
         // An unplayable row never became the context, so there is no queue to extend.
         if (store.value.current?.id != collection.items.getOrNull(index)?.id) return
+        extendPlayedCollection(collection)
+    }
+
+    /**
+     * Shuffle play on [collection]: the queue picks its first row, and the pages behind "See more"
+     * grow the shuffled tail like any other start. The page owns the start, so the queue keeps the
+     * page as its origin and its order as the backup — turning shuffle off returns the rest of the
+     * list, not whatever played before.
+     */
+    fun playCollectionShuffled(collection: Collection) {
+        driver.playShuffled(collection.items, collection.key)
+        // The start is a random row, so the page's own key is what says the queue is this page's:
+        // a page with nothing playable never adopted it.
+        if (store.value.origin != collection.key) return
+        extendPlayedCollection(collection)
+    }
+
+    /** Grows the tail of a page that has just started, page by page, without delaying playback. */
+    private fun extendPlayedCollection(collection: Collection) {
+        if (!collection.hasMore) return
         val key = mediaKeys.collection(collection.type, collection.id)
         // A second tap while the first load runs is already playing, and its completion extends
         // the same queue, so there is nothing to start. It is the same key as the footer's page:
@@ -361,7 +380,7 @@ internal class LibraryController(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                SidetrackDebug.log("viewModel.playCollection key=$key failed", e)
+                SidetrackDebug.log("viewModel.extendPlayedCollection key=$key failed", e)
                 store.update { it.say(UiText.of(R.string.notice_playing_loaded, catalogNotice(e))) }
             }
         }
