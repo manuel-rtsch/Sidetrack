@@ -141,6 +141,17 @@ decision here is overturned, the commit that overturns it updates this page.
   state (`Idle | Starting | Buffering | Playing | Paused | Failed`) with a start watchdog longer than
   the slowest provider connect.
 - A status block is one semantics node, loading is a polite live region, an empty page is silent.
+- **A refill is not a pause.** ExoPlayer's `isPlaying` is false while it buffers, so a seek made the
+  engine publish `Paused` and the transport button flipped to play for the 2–3 s of every refill.
+  The engine now asks the player whether it still means to play (`playWhenReady`) and stays quiet
+  when it does: `Buffering` is already the state the UI shows for waiting, and a real pause comes
+  from the command that asked for it.
+- **An answer to a seek the user replaced is dropped.** The player works through seeks in order, so
+  a target superseded a second ago can be confirmed after the newer one already was — adopting it
+  moved the bar back while the audio played on. `PlaybackClock` keeps the replaced targets for the
+  confirm window and treats a position that matches one of them as stale; a position that matches
+  nothing is news (a clamp to the end of the item, another client's seek) and is adopted. A refill
+  that ends on the target also ends the hold, because Media3 sometimes confirms it that way only.
 - Not taken: skeletons, per-row artwork failure states, a global connectivity banner.
 
 ## Queue screen

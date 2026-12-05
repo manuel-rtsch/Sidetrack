@@ -59,6 +59,9 @@ internal class PlaybackEvents(
                 // with a pause. Otherwise rapid taps leave the UI showing play with no sound.
                 if (playback?.shouldApplyEvent(true) != false) {
                     clock.endStart()
+                    // Sounding again where the user asked is the seek confirmed; waiting for a
+                    // separate discontinuity would freeze the bar on the target until the window ends.
+                    clock.confirmSeekAt(position)
                     // Keep the UI clock where it is. librespot's event position is the decoder
                     // position, which is ahead of the speaker by the PCM buffer; adopting it
                     // would make the bar jump forward on resume.
@@ -89,6 +92,10 @@ internal class PlaybackEvents(
             }
 
             is PlaybackEvent.Seeked, is PlaybackEvent.PositionCorrection -> {
+                // A seek the user replaced can still be answered after the newer one was: the
+                // player works through them in order. Adopting it would wrench the bar back to
+                // where the audio is not, so that answer is dropped.
+                if (clock.confirmsAbandonedSeek(position)) return
                 // The player itself confirms where it landed. This is the only event that may
                 // end a local seek hold; a regular position event can still describe the old
                 // clock while the seek is queued behind a slow fetch.

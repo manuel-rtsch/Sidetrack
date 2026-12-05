@@ -53,6 +53,14 @@ interface Media3Player {
     val isPlaying: Boolean
     val currentPositionMs: Long
     val status: Media3PlayerStatus
+
+    /**
+     * Whether the player means to play, which it can while nothing is sounding.
+     *
+     * ExoPlayer's [isPlaying] is false during a refill after a seek even though it still wants to
+     * play, so the engine needs the intent to tell a stall apart from a pause.
+     */
+    val playWhenReady: Boolean
 }
 
 /** Player callbacks, already translated out of ExoPlayer's listener vocabulary. */
@@ -130,6 +138,11 @@ class Media3PlaybackEngine(
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             _state.update { it.copy(isPlaying = isPlaying) }
+            // A refill is not a pause. ExoPlayer reports isPlaying=false while it buffers even
+            // though it still means to play, and the buffering channel already tells the UI it is
+            // waiting; a Paused event here would show the play button for the whole refill, once
+            // for every seek, which reads as the transport flipping by itself.
+            if (!isPlaying && player?.playWhenReady == true) return
             val uri = activeSource?.uri
             val position = _state.value.positionMs
             events.add(

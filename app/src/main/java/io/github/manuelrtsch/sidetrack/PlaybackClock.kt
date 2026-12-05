@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.os.SystemClock
+import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,6 +44,14 @@ internal class PlaybackClock(
     /** The target of the most recent local seek, until the player confirms it. */
     private var seek: Seek? = null
 
+    /**
+     * Targets the user replaced while the player was still working through them.
+     *
+     * The player answers seeks in order, so a superseded target can be confirmed after the newer
+     * one already was. Keeping them briefly is what makes that confirmation recognisable.
+     */
+    private val superseded = ArrayDeque<Seek>()
+
     /** Which offset a restored track was started at, so the old generation's events can be spotted. */
     private var resume: Resume? = null
 
@@ -68,6 +77,7 @@ internal class PlaybackClock(
     /** A real item is about to start: the bar holds at [positionMs] until the player confirms it. */
     fun beginStart(positionMs: Long, resumeFor: String? = null) {
         seek = null
+        superseded.clear()
         anchor(positionMs)
         awaitingStart = true
         awaitingStartAt = now()
@@ -87,7 +97,10 @@ internal class PlaybackClock(
     }
 
     fun beginSeek(targetMs: Long) {
-        seek = Seek(targetMs, now())
+        val at = now()
+        seek?.let { superseded.addLast(it) }
+        pruneSuperseded(at)
+        seek = Seek(targetMs, at)
         anchor(targetMs)
         _positionMs.value = targetMs
     }
@@ -112,6 +125,39 @@ internal class PlaybackClock(
         anchor(positionMs)
         onPosition(positionMs)
         _positionMs.value = positionMs
+    }
+
+    /**
+     * Ends a pending seek when the player starts sounding where the user asked.
+     *
+     * Not every seek arrives as its own discontinuity event: Media3 reports that it is playing
+     * again first, and the bar would otherwise stay frozen on the target for the rest of the
+     * confirm window while the audio runs past it.
+     */
+    fun confirmSeekAt(positionMs: Long) {
+        val hold = seek ?: return
+        if (abs(positionMs - hold.targetMs) <= SEEK_CONFIRM_SLACK_MS) seek = null
+    }
+
+    /**
+     * True when this event answers a seek the user has already replaced.
+     *
+     * Adopting such an answer would move the bar back to where the audio no longer is, so it is
+     * dropped instead. A position that matches no earlier target is news — a clamp to the end of
+     * the item, a seek from another client — and is adopted.
+     */
+    fun confirmsAbandonedSeek(positionMs: Long): Boolean {
+        val hold = seek
+        if (hold != null && abs(positionMs - hold.targetMs) <= SEEK_CONFIRM_SLACK_MS) return false
+        pruneSuperseded(now())
+        return superseded.any { abs(positionMs - it.targetMs) <= SEEK_CONFIRM_SLACK_MS }
+    }
+
+    /** A target older than the confirm window has been given up on by the player too. */
+    private fun pruneSuperseded(atMs: Long) {
+        while (superseded.isNotEmpty() && atMs - superseded.first().atMs > SEEK_CONFIRM_TIMEOUT_MS) {
+            superseded.removeFirst()
+        }
     }
 
     /**

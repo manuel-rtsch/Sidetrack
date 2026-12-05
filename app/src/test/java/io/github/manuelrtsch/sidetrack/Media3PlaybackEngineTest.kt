@@ -62,9 +62,34 @@ class Media3PlaybackEngineTest {
         assertTrue(engine.state.value.isPlaying)
         assertEquals(PlaybackEvent.Playing("http://host/a", 0L), engine.pollEvent())
 
+        player.wantsToPlay = false
         player.emitIsPlaying(false)
         assertFalse(engine.state.value.isPlaying)
         assertEquals(PlaybackEvent.Paused("http://host/a", 0L), engine.pollEvent())
+    }
+
+    @Test fun `a refill after a seek is not a pause`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        engine.start(PlaybackSource("a", "http://host/a"), 0L)
+        player.emitIsPlaying(true)
+        engine.pollEvent()
+
+        // What ExoPlayer does on every seek: it drops out of ready to refill, and isPlaying goes
+        // false while playWhenReady stays true.
+        player.emitStatus(Media3PlayerStatus.Buffering)
+        player.emitIsPlaying(false)
+
+        assertEquals(PlaybackEvent.Loading("http://host/a", 0L), engine.pollEvent())
+        assertNull("a refill must not report a pause", engine.pollEvent())
+        assertTrue(engine.state.value.isBuffering)
+
+        // The refill ends where it began: the player is playing, the transport never left.
+        player.emitStatus(Media3PlayerStatus.Ready)
+        player.emitIsPlaying(true)
+
+        assertEquals(PlaybackEvent.Playing("http://host/a", 0L), engine.pollEvent())
+        assertFalse(engine.state.value.isBuffering)
     }
 
     @Test fun `seek updates the position and reports a seeked event`() = runTest {
@@ -281,6 +306,7 @@ class Media3PlaybackEngineTest {
             preparedPosition = startPositionMs
             preparedPlayWhenReady = playWhenReady
             currentUriValue = source.uri
+            wantsToPlay = playWhenReady
         }
 
         override fun preload(afterUri: String, source: PlaybackSource) {
@@ -314,6 +340,10 @@ class Media3PlaybackEngineTest {
         override val isPlaying: Boolean = false
         override val currentPositionMs: Long = 0L
         override val status: Media3PlayerStatus = Media3PlayerStatus.Idle
+
+        /** What ExoPlayer would say it wants, which stays true through a refill. */
+        var wantsToPlay: Boolean = false
+        override val playWhenReady: Boolean get() = wantsToPlay
 
         fun emitStatus(status: Media3PlayerStatus) = listener?.onStatusChanged(status)
         fun emitIsPlaying(isPlaying: Boolean) = listener?.onIsPlayingChanged(isPlaying)

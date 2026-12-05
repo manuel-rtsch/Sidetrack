@@ -50,3 +50,9 @@ internal const val RESUME_EVENT_SLACK_MS = 2_000L
 
 /** How long a local seek owns the bar while waiting for the player to report the new offset. */
 internal const val SEEK_CONFIRM_TIMEOUT_MS = 15_000L
+
+/**
+ * How close a player position has to be to the offset that was asked for to count as its
+ * confirmation. Wider than a frame because a seek map can land near the target rather than on it.
+ */
+internal const val SEEK_CONFIRM_SLACK_MS = 2_000L

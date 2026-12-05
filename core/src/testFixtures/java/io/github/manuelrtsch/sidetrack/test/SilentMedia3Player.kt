@@ -28,4 +28,5 @@ open class SilentMedia3Player : Media3Player {
     override val isPlaying: Boolean = false
     override val currentPositionMs: Long = 0L
     override val status: Media3PlayerStatus = Media3PlayerStatus.Idle
+    override val playWhenReady: Boolean = false
 }

@@ -158,6 +158,8 @@ class ExoPlayerMedia3Player(
 
     override val status: Media3PlayerStatus get() = player.playbackState.toStatus()
 
+    override val playWhenReady: Boolean get() = player.playWhenReady
+
     override val currentUri: String? get() = player.currentMediaItem?.localConfiguration?.uri?.toString()
 
     private fun Int.toStatus(): Media3PlayerStatus = when (this) {
