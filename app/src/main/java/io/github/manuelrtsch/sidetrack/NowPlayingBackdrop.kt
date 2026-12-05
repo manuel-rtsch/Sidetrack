@@ -254,7 +254,7 @@ internal fun ArtworkBackdrop(
                     if (onOpenAlbum == null) {
                         Modifier
                     } else {
-                        val openAlbumLabel = LocalContext.current.resources.getString(R.string.action_open_album)
+                        val openAlbumLabel = LocalContext.current.resources.getString(R.string.a11y_open_album)
                         Modifier
                             .pointerInput(item.id) { detectTapGestures { open?.invoke() } }
                             .semantics {
@@ -378,7 +378,7 @@ internal fun BackdroppedNowPlayingBody(
                     current.creator,
                     Modifier.fillMaxWidth().clickable(
                         enabled = artistAction != null,
-                        onClickLabel = LocalContext.current.resources.getString(R.string.action_open_artist),
+                        onClickLabel = LocalContext.current.resources.getString(R.string.a11y_open_artist),
                         role = Role.Button,
                         onClick = { artistAction?.invoke() }
                     ),
@@ -430,7 +430,7 @@ private fun AlbumRow(albumId: String, onOpenAlbum: () -> Unit) {
         Modifier
             .heightIn(min = 48.dp)
             .clip(SidekitTheme.shapes.control)
-            .clickable(onClickLabel = resources.getString(R.string.action_open_album), role = Role.Button, onClick = onOpenAlbum)
+            .clickable(onClickLabel = resources.getString(R.string.a11y_open_album), role = Role.Button, onClick = onOpenAlbum)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)

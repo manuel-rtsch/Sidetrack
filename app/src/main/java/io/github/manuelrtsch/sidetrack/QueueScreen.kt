@@ -269,7 +269,7 @@ fun QueueScreen(
             rowActions.showRestore(
                 PendingRestore(
                     label = UiText.of(R.string.action_restore_track),
-                    description = UiText.of(R.string.action_restore_title_to_queue, item.title),
+                    description = UiText.of(R.string.a11y_restore_title_to_queue, item.title),
                     returnKey = key,
                     neighbourKey = neighbour,
                     onClick = {
@@ -288,7 +288,7 @@ fun QueueScreen(
         rowActions.showRestore(
             PendingRestore(
                 label = UiText.of(R.string.prompt_restore_queue),
-                description = UiText.of(R.string.prompt_restore_queue_cleared),
+                description = UiText.of(R.string.a11y_restore_queue_cleared),
                 onClick = {
                     // The rows come back without keys yet, so the effect above picks the first one
                     // up once they are composed.
@@ -341,8 +341,8 @@ fun QueueScreen(
         toggleAction(
             key = "shuffle",
             icon = SidekitIcon.Shuffle,
-            offLabel = resources.getString(R.string.action_shuffle_off),
-            onLabel = resources.getString(R.string.action_shuffle_on),
+            offLabel = resources.getString(R.string.a11y_shuffle_off),
+            onLabel = resources.getString(R.string.a11y_shuffle_on),
             on = playback.shuffle,
             onClick = onShuffle
         )
@@ -369,7 +369,7 @@ fun QueueScreen(
             SideAction(
                 "doneReorder",
                 resources.getString(R.string.action_done),
-                contentDescription = resources.getString(R.string.action_finish_reordering),
+                contentDescription = resources.getString(R.string.a11y_finish_reordering),
                 onClick = finishReorder
             )
         )
@@ -384,7 +384,7 @@ fun QueueScreen(
             label = resources.getString(R.string.action_clear),
             icon = SidekitIcon.DeleteForever,
             tone = ActionTone.Destructive,
-            contentDescription = resources.getString(R.string.action_clear_queue),
+            contentDescription = resources.getString(R.string.a11y_clear_queue),
             onClick = clearUpcoming
         )
     } else {

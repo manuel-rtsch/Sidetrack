@@ -112,8 +112,8 @@ fun NowPlayingScreen(
             toggleAction(
                 key = "save",
                 icon = likeGlyph,
-                offLabel = resources.getString(R.string.now_playing_like, track.title),
-                onLabel = resources.getString(R.string.now_playing_liked, track.title),
+                offLabel = resources.getString(R.string.a11y_now_playing_like, track.title),
+                onLabel = resources.getString(R.string.a11y_now_playing_liked, track.title),
                 on = savedCurrent,
                 onClick = onSave
             )
@@ -278,7 +278,7 @@ private fun SongNowPlayingBody(
                 contentDescription = "${track.title} artwork",
                 artUrl = track.artUrl,
                 onClick = onAlbum,
-                onClickLabel = resources.getString(R.string.action_open_album)
+                onClickLabel = resources.getString(R.string.a11y_open_album)
             )
         }
         // The artist line is a destination only when the service gave us an artist page to open.
@@ -297,7 +297,7 @@ private fun SongNowPlayingBody(
                     artistLine,
                     Modifier.fillMaxWidth().clickable(
                         enabled = artistAction != null,
-                        onClickLabel = resources.getString(R.string.action_open_artist),
+                        onClickLabel = resources.getString(R.string.a11y_open_artist),
                         role = Role.Button,
                         onClick = { artistAction?.invoke() }
                     ),
@@ -343,7 +343,7 @@ internal fun SongTransportRow(
     SidekitItemRow {
         IconTile(
             SidekitIcon.Shuffle,
-            resources.getString(if (playback.shuffle) R.string.action_shuffle_on else R.string.action_shuffle_off),
+            resources.getString(if (playback.shuffle) R.string.a11y_shuffle_on else R.string.a11y_shuffle_off),
             onShuffle,
             tone = transportToggleTone(playback.shuffle),
             weight = 0.85f

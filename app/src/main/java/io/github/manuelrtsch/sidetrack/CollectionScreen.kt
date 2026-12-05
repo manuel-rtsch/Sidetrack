@@ -148,11 +148,11 @@ fun CollectionScreen(
                         // The editor owns the name, the rows and the deletion, so the page offers
                         // the way in rather than a membership toggle it no longer needs: the
                         // playlist is in the library as an object the account owns.
-                        IconTile(SidekitIcon.Edit, resources.getString(R.string.action_edit), onEdit)
+                        IconTile(SidekitIcon.Edit, resources.getString(R.string.a11y_edit), onEdit)
                     } else if (showSave) {
                         IconTile(
                             savedCollectionGlyph(savedCollection),
-                            if (savedCollection) resources.getString(R.string.saved) else resources.getString(R.string.action_save),
+                            if (savedCollection) resources.getString(R.string.a11y_saved) else resources.getString(R.string.action_save),
                             onSave,
                             tone = if (savedCollection) TileTone.Active else TileTone.Neutral
                         )
@@ -171,7 +171,7 @@ fun CollectionScreen(
                     collectionInfo(collection),
                     Modifier.padding(start = 12.dp, end = 12.dp).listFade(listState, metaIndex),
                     onClick = artistLink,
-                    onClickLabel = stringResource(R.string.action_open_artist)
+                    onClickLabel = stringResource(R.string.a11y_open_artist)
                 )
             }
             rowIndex += 1

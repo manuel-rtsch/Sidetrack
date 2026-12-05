@@ -16,7 +16,7 @@ fun queueReplacedActions(onDismiss: () -> Unit, onUndo: () -> Unit, resources: R
     restore = restoreAction(
         "restoreQueue",
         UiText.of(R.string.prompt_restore_queue),
-        UiText.of(R.string.prompt_restore_queue_description),
+        UiText.of(R.string.a11y_restore_queue_description),
         resources,
         onUndo
     ),
@@ -206,7 +206,7 @@ fun deletePlaylistOption(title: String, resources: android.content.res.Resources
     key = "deletePlaylist",
     label = UiText.of(R.string.option_delete_playlist).resolve(resources),
     icon = SidekitIcon.DeleteForever,
-    contentDescription = UiText.of(R.string.option_delete_title, title).resolve(resources),
+    contentDescription = UiText.of(R.string.a11y_delete_title, title).resolve(resources),
     onClick = onClick,
     tone = ActionTone.Destructive
 )

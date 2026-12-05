@@ -97,7 +97,7 @@ fun ArtistScreen(
                     if (canFollow) {
                         IconTile(
                             if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
-                            if (followed) resources.getString(R.string.following) else resources.getString(R.string.action_follow),
+                            if (followed) resources.getString(R.string.a11y_following) else resources.getString(R.string.action_follow),
                             onFollow,
                             tone = if (followed) TileTone.Active else TileTone.Neutral
                         )

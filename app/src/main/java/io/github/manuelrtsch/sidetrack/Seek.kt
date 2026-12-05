@@ -267,10 +267,10 @@ fun Seek(
                 .focusable(interactionSource = interaction)
                 .semantics {
                     if (seekable) {
-                        contentDescription = resources.getString(R.string.seek)
+                        contentDescription = resources.getString(R.string.a11y_seek)
                         // A buffering bar says so in its state, not just in the label above it.
                         stateDescription = if (buffering) {
-                            resources.getString(R.string.seek_buffering_state)
+                            resources.getString(R.string.a11y_seek_buffering_state)
                         } else {
                             "${formatDuration(shownPositionMs)} of ${formatDuration(durationMs)}"
                         }

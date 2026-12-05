@@ -95,7 +95,7 @@ class RowActionBarTest {
             state.showRestore(
                 PendingRestore(
                     label = UiText.of(R.string.action_restore_noun, "Night Signals"),
-                    description = UiText.of(R.string.action_restore_title_to_library, "Night Signals"),
+                    description = UiText.of(R.string.a11y_restore_title_to_library, "Night Signals"),
                     onClick = {}
                 )
             )
@@ -133,7 +133,7 @@ class RowActionBarTest {
         state.showRestore(
             PendingRestore(
                 label = UiText.of(R.string.action_restore_track),
-                description = UiText.of(R.string.action_restore_title_to_history, "Night Signals"),
+                description = UiText.of(R.string.a11y_restore_title_to_history, "Night Signals"),
                 onClick = {},
                 returnKey = "night",
                 neighbourKey = "aurora"
@@ -356,7 +356,7 @@ private fun Host(onState: (RowActionBarState) -> Unit) {
 private fun removeQuestion(title: String) = RowAction(
     key = "confirmRemove",
     label = UiText.of(R.string.action_remove),
-    contentDescription = UiText.of(R.string.action_remove_from_playlist, title),
+    contentDescription = UiText.of(R.string.a11y_remove_from_playlist, title),
     icon = SidekitIcon.DeleteForever,
     tone = ActionTone.Destructive
 ) {}

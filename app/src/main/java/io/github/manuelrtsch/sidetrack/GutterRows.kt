@@ -132,7 +132,7 @@ private fun RowActionBarState.membershipAction(
             showRestore(
                 PendingRestore(
                     label = UiText.of(R.string.action_restore_noun, noun),
-                    description = UiText.of(R.string.action_restore_title_to_library, title),
+                    description = UiText.of(R.string.a11y_restore_title_to_library, title),
                     onClick = onToggle,
                     returnKey = key
                 )
@@ -380,7 +380,7 @@ fun HistoryRow(
                         bar.showRestore(
                             PendingRestore(
                                 label = UiText.of(R.string.action_restore_track),
-                                description = UiText.of(R.string.action_restore_title_to_history, item.title),
+                                description = UiText.of(R.string.a11y_restore_title_to_history, item.title),
                                 onClick = undo,
                                 returnKey = key,
                                 neighbourKey = neighbourKey

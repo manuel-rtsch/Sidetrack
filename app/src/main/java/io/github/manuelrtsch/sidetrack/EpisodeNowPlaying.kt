@@ -116,7 +116,7 @@ private fun EpisodeHeader(episode: Episode, onOpenShow: () -> Unit) {
             contentDescription = "${episode.title} artwork",
             artUrl = episode.artUrl,
             onClick = onOpenShow,
-            onClickLabel = resources.getString(R.string.action_open_show),
+            onClickLabel = resources.getString(R.string.a11y_open_show),
             requestSquare = EpisodeCoverSize
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -131,7 +131,7 @@ private fun EpisodeHeader(episode: Episode, onOpenShow: () -> Unit) {
                 SidekitText(
                     showLine,
                     Modifier.fillMaxWidth().clickable(
-                        onClickLabel = resources.getString(R.string.action_open_show),
+                        onClickLabel = resources.getString(R.string.a11y_open_show),
                         role = Role.Button,
                         onClick = onOpenShow
                     ),
@@ -159,7 +159,7 @@ private fun EpisodeNotes(notes: String, onOpenEpisodeNotes: () -> Unit) {
             // what keeps them from reading as one paragraph.
             .padding(top = 4.dp)
             .clickable(
-                onClickLabel = LocalContext.current.resources.getString(R.string.podcast_read_episode_notes),
+                onClickLabel = LocalContext.current.resources.getString(R.string.a11y_podcast_read_episode_notes),
                 role = Role.Button,
                 onClick = onOpenEpisodeNotes
             ),
@@ -186,8 +186,8 @@ private fun EpisodeTransportRow(
     val resources = LocalContext.current.resources
     val skipSeconds = PODCAST_SKIP_MS / 1_000L
     SidekitItemRow {
-        SkipTile("−$skipSeconds", resources.getString(R.string.episode_skip_back, skipSeconds), onSkipBack)
-        IconTile(SidekitIcon.SkipPrevious, resources.getString(R.string.episode_previous), onPrevious, weight = 0.85f)
+        SkipTile("−$skipSeconds", resources.getString(R.string.a11y_episode_skip_back, skipSeconds), onSkipBack)
+        IconTile(SidekitIcon.SkipPrevious, resources.getString(R.string.a11y_episode_previous), onPrevious, weight = 0.85f)
         if (transport == Transport.Starting) {
             StartingTile(onPlayPause, Modifier.weight(1.2f).focusRequesterOrNothing(playPauseFocus))
         } else {
@@ -201,6 +201,6 @@ private fun EpisodeTransportRow(
             )
         }
         IconTile(SidekitIcon.SkipNext, resources.getString(R.string.action_next), onNext, weight = 0.85f)
-        SkipTile("+$skipSeconds", resources.getString(R.string.episode_skip_forward, skipSeconds), onSkipForward)
+        SkipTile("+$skipSeconds", resources.getString(R.string.a11y_episode_skip_forward, skipSeconds), onSkipForward)
     }
 }

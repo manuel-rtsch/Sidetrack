@@ -142,7 +142,7 @@ fun EditPlaylistScreen(
         restoreAction(
             "restorePlaylist",
             UiText.of(R.string.action_restore_playlist),
-            UiText.of(R.string.action_restore_playlist_description, collection.title),
+            UiText.of(R.string.a11y_restore_playlist_description, collection.title),
             LocalContext.current.resources
         ) {
             deleteWindow.cancel()
@@ -190,7 +190,7 @@ fun EditPlaylistScreen(
             confirmAction(
                 key = "removeEntry",
                 label = UiText.of(R.string.action_remove),
-                description = UiText.of(R.string.action_remove_from_playlist, removing?.item?.title.orEmpty()),
+                description = UiText.of(R.string.a11y_remove_from_playlist, removing?.item?.title.orEmpty()),
                 icon = SidekitIcon.DeleteForever,
                 resources = LocalContext.current.resources,
                 onClick = {

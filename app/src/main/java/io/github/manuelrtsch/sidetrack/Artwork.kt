@@ -192,7 +192,7 @@ fun ArtworkTile(
     artUrl: String? = null,
     onClick: (() -> Unit)? = null
 ) {
-    SidekitTile(modifier, onClick = onClick, onClickLabel = if (onClick != null) LocalContext.current.resources.getString(R.string.action_view_artwork) else null) {
+    SidekitTile(modifier, onClick = onClick, onClickLabel = if (onClick != null) LocalContext.current.resources.getString(R.string.a11y_view_artwork) else null) {
         Cover(artRes, Modifier.fillMaxSize(), shape = SidekitTheme.shapes.item, contentDescription = label, artUrl = artUrl)
     }
 }

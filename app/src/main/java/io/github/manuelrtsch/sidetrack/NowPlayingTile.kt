@@ -186,7 +186,7 @@ private fun NowPlayingOverline(
     ) {
         if (starting) {
             VinylSpinner(
-                describeAs = resources.getString(R.string.starting_playback),
+                describeAs = resources.getString(R.string.a11y_starting_playback),
                 diameter = 24.dp,
                 color = colors.surfaceA6
             )
@@ -224,7 +224,7 @@ fun nowPlayingNoticeActions(
         // floating. No trailing arrow: the accent surface, dismiss square and description already say it opens Now Playing.
         tone = ActionTone.Primary,
         motion = ActionMotion.Up,
-        contentDescription = resources.getString(R.string.now_playing_notice_description, item.title),
+        contentDescription = resources.getString(R.string.a11y_now_playing_notice_description, item.title),
         artKey = item.id,
         art = { NowPlayingNoticeContent(item) },
         onClick = onOpen
@@ -232,7 +232,7 @@ fun nowPlayingNoticeActions(
     SideAction.square(
         key = "nowPlayingNoticeDismiss",
         icon = SidekitIcon.Close,
-        contentDescription = resources.getString(R.string.action_dismiss_now_playing_notice),
+        contentDescription = resources.getString(R.string.a11y_dismiss_now_playing_notice),
         onClick = onDismiss,
         tone = ActionTone.Muted,
         motion = ActionMotion.Up

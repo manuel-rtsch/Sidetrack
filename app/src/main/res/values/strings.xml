@@ -161,29 +161,29 @@
     <!-- Row and option verbs: one word when the glyph already says the rest, one sentence for the
          screen reader. A title fills %1$s; it is content and travels as a String argument. -->
     <string name="action_queue">Queue</string>
-    <string name="action_add_to_queue">Add %1$s to queue</string>
+    <string name="a11y_add_to_queue">Add %1$s to queue</string>
     <string name="action_save_to">Save to</string>
-    <string name="action_save_to_description">Save %1$s to Liked Songs or a playlist</string>
-    <string name="action_save_to_description_saved">Choose where to save %1$s; it is in Liked Songs</string>
+    <string name="a11y_save_to_description">Save %1$s to Liked Songs or a playlist</string>
+    <string name="a11y_save_to_description_saved">Choose where to save %1$s; it is in Liked Songs</string>
     <string name="action_save">Save</string>
     <string name="action_unsave">Unsave</string>
-    <string name="action_save_to_library">Save %1$s to your library</string>
-    <string name="action_remove_from_library">Remove %1$s from your library</string>
+    <string name="a11y_save_to_library">Save %1$s to your library</string>
+    <string name="a11y_remove_from_library">Remove %1$s from your library</string>
     <string name="action_follow">Follow</string>
     <string name="action_unfollow">Unfollow</string>
-    <string name="action_follow_name">Follow %1$s</string>
-    <string name="action_unfollow_name">Unfollow %1$s</string>
+    <string name="a11y_follow_name">Follow %1$s</string>
+    <string name="a11y_unfollow_name">Unfollow %1$s</string>
     <string name="action_remove">Remove</string>
-    <string name="action_remove_from_queue">Remove %1$s from queue</string>
-    <string name="action_remove_from_history">Remove %1$s from history</string>
+    <string name="a11y_remove_from_queue">Remove %1$s from queue</string>
+    <string name="a11y_remove_from_history">Remove %1$s from history</string>
     <string name="action_move">Move</string>
-    <string name="action_move_title">Move %1$s</string>
+    <string name="a11y_move_title">Move %1$s</string>
     <string name="action_artist_radio">Artist radio</string>
-    <string name="action_artist_radio_for">Artist radio for %1$s</string>
+    <string name="a11y_artist_radio_for">Artist radio for %1$s</string>
     <string name="action_notes">Notes</string>
-    <string name="action_read_notes">Read notes for %1$s</string>
+    <string name="a11y_read_notes">Read notes for %1$s</string>
     <string name="action_restore_noun">Restore %1$s</string>
-    <string name="action_restore_title_to_library">Restore %1$s to your library</string>
+    <string name="a11y_restore_title_to_library">Restore %1$s to your library</string>
     <!-- The kind of thing an offer names, never the item: "Restore album". A translation may need
          its own case here, which is why the noun is a resource and not a Kotlin literal. -->
     <string name="noun_album">album</string>
@@ -192,32 +192,32 @@
     <string name="noun_artist">artist</string>
     <string name="noun_collection">collection</string>
     <string name="action_restore_track">Restore track</string>
-    <string name="action_restore_title_to_queue">Restore %1$s to the queue</string>
-    <string name="action_restore_title_to_history">Restore %1$s to history</string>
-    <string name="action_close_actions_for">Close actions for %1$s</string>
+    <string name="a11y_restore_title_to_queue">Restore %1$s to the queue</string>
+    <string name="a11y_restore_title_to_history">Restore %1$s to history</string>
+    <string name="a11y_close_actions_for">Close actions for %1$s</string>
     <string name="action_try_again">Try again</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_dismiss_notice">Dismiss the notice</string>
     <string name="action_done">Done</string>
     <string name="action_clear">Clear</string>
-    <string name="action_finish_reordering">Finish reordering</string>
-    <string name="action_clear_queue">Clear the queue after the current track</string>
-    <string name="action_clear_history">Clear history</string>
+    <string name="a11y_finish_reordering">Finish reordering</string>
+    <string name="a11y_clear_queue">Clear the queue after the current track</string>
+    <string name="a11y_clear_history">Clear history</string>
     <string name="prompt_restore_queue">Restore queue</string>
-    <string name="prompt_restore_queue_description">Restore the queue this tap replaced</string>
-    <string name="prompt_restore_queue_cleared">Put back the tracks you cleared</string>
+    <string name="a11y_restore_queue_description">Restore the queue this tap replaced</string>
+    <string name="a11y_restore_queue_cleared">Put back the tracks you cleared</string>
 
     <string name="action_restore_playlist">Restore playlist</string>
-    <string name="action_restore_playlist_description">Keep %1$s and cancel the deletion</string>
-    <string name="action_remove_from_playlist">Remove %1$s from this playlist</string>
-    <string name="action_restore_track_liked">Restore %1$s to Liked Songs</string>
+    <string name="a11y_restore_playlist_description">Keep %1$s and cancel the deletion</string>
+    <string name="a11y_remove_from_playlist">Remove %1$s from this playlist</string>
+    <string name="a11y_restore_track_liked">Restore %1$s to Liked Songs</string>
     <string name="action_restore_search_history">Restore search history</string>
-    <string name="action_restore_search_history_description">Restore your search history</string>
+    <string name="a11y_restore_search_history_description">Restore your search history</string>
     <string name="action_restore_history">Restore history</string>
-    <string name="action_restore_history_description">Restore your play history</string>
+    <string name="a11y_restore_history_description">Restore your play history</string>
     <string name="action_clear_query">Clear query</string>
-    <string name="action_clear_search_field">Clear the search field</string>
+    <string name="a11y_clear_search_field">Clear the search field</string>
     <string name="prompt_clear_cache">Clear cache?</string>
     <string name="prompt_clear_cache_description">Clear the cache? Nothing can be brought back</string>
     <string name="prompt_sign_out">Sign out?</string>
@@ -227,7 +227,7 @@
     <string name="option_about">About Sidetrack</string>
     <string name="option_new_playlist">New playlist</string>
     <string name="option_delete_playlist">Delete playlist</string>
-    <string name="option_delete_title">Delete %1$s</string>
+    <string name="a11y_delete_title">Delete %1$s</string>
     <string name="option_open_queue">Open queue</string>
     <string name="option_song_radio">Song radio</string>
     <string name="option_episode_notes">Episode notes</string>
@@ -244,8 +244,8 @@
     <string name="queue_empty">Nothing queued</string>
     <string name="queue_empty_hint">Search to find something to play</string>
     <string name="queue_more">More in queue</string>
-    <string name="action_shuffle_off">Shuffle off</string>
-    <string name="action_shuffle_on">Shuffle on</string>
+    <string name="a11y_shuffle_off">Shuffle off</string>
+    <string name="a11y_shuffle_on">Shuffle on</string>
     <string name="list_explicit">Explicit</string>
 
     <!-- Settings and its sub-pages. -->
@@ -374,13 +374,13 @@
     <string name="history_title">History</string>
     <string name="more_history">More history</string>
     <string name="queue_up_next">Up next</string>
-    <string name="action_edit">Edit</string>
-    <string name="saved">Saved</string>
+    <string name="a11y_edit">Edit</string>
+    <string name="a11y_saved">Saved</string>
     <string name="more_episodes">More episodes</string>
-    <string name="action_open_artist">Open artist</string>
+    <string name="a11y_open_artist">Open artist</string>
     <string name="artist_all_songs">All songs</string>
     <string name="artist_top_tracks">Top tracks</string>
-    <string name="following">Following</string>
+    <string name="a11y_following">Following</string>
 
     <string name="save_to_title">Save track to…</string>
     <string name="save_to_track_gone">This track is no longer available</string>
@@ -395,8 +395,8 @@
     <string name="save_to_adding">Adding…</string>
     <string name="save_to_removing">Removing…</string>
     <string name="save_to_added">Added</string>
-    <string name="save_to_liked">Liked</string>
-    <string name="save_to_like">Add to liked songs</string>
+    <string name="a11y_save_to_liked">Liked</string>
+    <string name="a11y_save_to_like">Add to liked songs</string>
     <string name="playlist_creating">Creating…</string>
     <string name="playlist_saving">Saving…</string>
     <string name="action_create">Create</string>
@@ -423,7 +423,7 @@
     <string name="playlist_tracks_of">Tracks · %1$d of %2$d</string>
     <string name="playlist_empty">This playlist is empty.</string>
     <string name="search_in">Search in</string>
-    <string name="action_clear_search_history">Clear search history</string>
+    <string name="a11y_clear_search_history">Clear search history</string>
     <string name="search_history">Search history</string>
     <string name="search_hint_minimum">Type at least two letters</string>
     <string name="search_hint_keep_typing">Keep typing</string>
@@ -447,25 +447,25 @@
     <string name="artwork_title">Artwork</string>
     <string name="notes_missing">These notes are no longer available. Open the show again to read them.</string>
 
-    <string name="now_playing_like">Add %1$s to Liked Songs</string>
-    <string name="now_playing_liked">%1$s is in Liked Songs</string>
+    <string name="a11y_now_playing_like">Add %1$s to Liked Songs</string>
+    <string name="a11y_now_playing_liked">%1$s is in Liked Songs</string>
     <string name="now_playing_nothing_hint">Pick something from your library</string>
-    <string name="action_open_album">Open album</string>
+    <string name="a11y_open_album">Open album</string>
     <string name="action_previous">Previous</string>
     <string name="action_next">Next</string>
     <string name="action_play">Play</string>
     <string name="action_pause">Pause</string>
     <string name="tile_pick_track">Pick a track</string>
     <string name="tile_state_failed">Couldn\'t play</string>
-    <string name="starting_playback">Starting playback</string>
-    <string name="action_cancel_starting">Cancel starting playback</string>
+    <string name="a11y_starting_playback">Starting playback</string>
+    <string name="a11y_cancel_starting">Cancel starting playback</string>
     <string name="podcast_continue_latest">Continue latest episode</string>
     <string name="podcast_play_latest">Play latest episode</string>
     <string name="podcast_pause_episode">Pause episode</string>
-    <string name="podcast_read_episode_notes">Read full episode notes</string>
+    <string name="a11y_podcast_read_episode_notes">Read full episode notes</string>
     <string name="podcast_no_episodes">No episodes yet</string>
     <string name="podcast_no_episodes_hint">This show has not published an episode</string>
-    <string name="action_play_episode">Play episode %1$s</string>
+    <string name="a11y_play_episode">Play episode %1$s</string>
     <string name="radio_starting">Starting radio</string>
     <string name="radio_song_failed">Couldn\'t start song radio</string>
     <string name="radio_song_none">No radio for this track</string>
@@ -486,11 +486,11 @@
     <string name="egg_new_game_plus">New Game+?</string>
     <string name="egg_credits">Credits rolling…</string>
     <string name="egg_boss_defeated">Boss defeated: Silence.</string>
-    <string name="action_open_show">Open show</string>
-    <string name="action_view_artwork">View artwork</string>
+    <string name="a11y_open_show">Open show</string>
+    <string name="a11y_view_artwork">View artwork</string>
     <string name="seek_buffering">Buffering…</string>
-    <string name="seek_buffering_state">Buffering</string>
-    <string name="seek">Seek</string>
+    <string name="a11y_seek_buffering_state">Buffering</string>
+    <string name="a11y_seek">Seek</string>
     <string name="playback_playing">Playing</string>
     <string name="playback_paused">Paused</string>
     <string name="list_explicit_badge">E</string>
@@ -503,11 +503,11 @@
         <item quantity="other">Up next · %1$d tracks</item>
     </plurals>
 
-    <string name="episode_skip_back">Back %1$d seconds</string>
-    <string name="episode_skip_forward">Forward %1$d seconds</string>
-    <string name="episode_previous">Previous episode</string>
-    <string name="now_playing_notice_description">Playing %1$s. Open Now Playing</string>
-    <string name="action_dismiss_now_playing_notice">Dismiss now playing notice</string>
+    <string name="a11y_episode_skip_back">Back %1$d seconds</string>
+    <string name="a11y_episode_skip_forward">Forward %1$d seconds</string>
+    <string name="a11y_episode_previous">Previous episode</string>
+    <string name="a11y_now_playing_notice_description">Playing %1$s. Open Now Playing</string>
+    <string name="a11y_dismiss_now_playing_notice">Dismiss now playing notice</string>
     <string name="action_delete">Delete</string>
     <string name="keypad_key_options">Options</string>
     <string name="keypad_key_centre">Centre</string>

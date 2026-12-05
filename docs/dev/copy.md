@@ -33,9 +33,19 @@ Keys are `snake_case` and read `area_subject`, where `area` is the screen or sha
 - One sentence, one key. If the same English sentence appears on two screens, both call the same
   resource. Split a key only when a translation would need a different grammatical context, and
   leave a comment next to both keys saying why.
-- `action_` is for a visible button label. `a11y_` is for a `contentDescription` or `onClickLabel`
-  that is spoken rather than drawn. A label that includes an item name is `a11y_…_for` and takes a
-  `%1$s` argument.
+- `action_` is for a visible button label. `a11y_` is for a key that is spoken rather than drawn:
+  a `contentDescription`, `onClickLabel`, `stateDescription`, `describeAs`, or a toggle's
+  `offLabel`/`onLabel`. Two shapes are spoken by construction — a label passed to `IconTile`,
+  `SkipTile` or `SidekitIconItem` (the icon is the only visible part), and the description argument
+  of `restoreAction`/`PendingRestore`. A spoken label that includes an item name keeps the `_for`
+  suffix and takes a `%1$s` (`a11y_close_actions_for`).
+- A key that is *also* drawn keeps its drawn prefix and is not renamed: the shared transport
+  (`action_play`/`action_pause`/`action_next`/`action_previous`, which the media notification also
+  draws), `action_queue`, `option_open_queue`, `filter_off`, `now_playing`, `status_loading`. The
+  same sentence on a button and in a screen reader is one key, not two.
+- `SpokenCopyNamingTest` reads the call sites in `app/src/main/java` and fails when a spoken-only
+  key is not `a11y_`, or when an `a11y_` key is drawn. `UiCopyPolicyTest` cannot see usage, so the
+  two split the rule: that one owns the resource file, this one owns the Kotlin.
 - Prefer a noun that names the kind. The item's name travels in the accessibility label, not in
   the visible action, so a long title cannot push a bar's label out of its slot.
 

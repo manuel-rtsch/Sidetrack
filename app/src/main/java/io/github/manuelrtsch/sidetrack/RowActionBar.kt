@@ -93,7 +93,7 @@ fun addToQueueRowAction(
     // "Queue" is the shortest verb that still names the destination; the glyph and the path already
     // say the item goes behind what is playing, so the label does not have to repeat "add".
     label = UiText.of(R.string.action_queue),
-    contentDescription = UiText.of(R.string.action_add_to_queue, title),
+    contentDescription = UiText.of(R.string.a11y_add_to_queue, title),
     // The queue glyph, not the playlist one: they sit side by side on album and radio rows, where
     // two identical squares read as the same action offered twice.
     icon = SidekitIcon.QueueMusic,
@@ -112,7 +112,7 @@ fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) 
     // it stays accent in both states. The state is said in words instead, which is the app's rule
     // for every toggle (tone and words, never tone alone).
     contentDescription = UiText.of(
-        if (saved) R.string.action_save_to_description_saved else R.string.action_save_to_description,
+        if (saved) R.string.a11y_save_to_description_saved else R.string.a11y_save_to_description,
         title
     ),
     // The heart, because Liked Songs is a target: PlaylistAdd is reserved for playlist membership
@@ -126,7 +126,7 @@ fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) 
 fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowAction(
     key = "save",
     label = UiText.of(if (saved) R.string.action_unsave else R.string.action_save),
-    contentDescription = UiText.of(if (saved) R.string.action_remove_from_library else R.string.action_save_to_library, title),
+    contentDescription = UiText.of(if (saved) R.string.a11y_remove_from_library else R.string.a11y_save_to_library, title),
     icon = savedCollectionGlyph(saved),
     // The press removes the item from the user's library, so it reads as the removal it is; the one
     // that adds reads as the commit it is. The caller offers the removal back through the undo
@@ -140,7 +140,7 @@ fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowActio
 fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowAction(
     key = "follow",
     label = UiText.of(if (followed) R.string.action_unfollow else R.string.action_follow),
-    contentDescription = UiText.of(if (followed) R.string.action_unfollow_name else R.string.action_follow_name, name),
+    contentDescription = UiText.of(if (followed) R.string.a11y_unfollow_name else R.string.a11y_follow_name, name),
     icon = if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
     // Same two directions as Save/Unsave: following adds the artist to the user's library and
     // unfollowing takes them out of it (and, on the library's Followed artists list, off the
@@ -153,7 +153,7 @@ fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowA
 fun removeFromQueueRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "remove",
     label = UiText.of(R.string.action_remove),
-    contentDescription = UiText.of(R.string.action_remove_from_queue, title),
+    contentDescription = UiText.of(R.string.a11y_remove_from_queue, title),
     icon = SidekitIcon.DeleteForever,
     tone = ActionTone.Destructive,
     onClick = onClick
@@ -162,7 +162,7 @@ fun removeFromQueueRowAction(title: String, onClick: () -> Unit) = RowAction(
 fun removeFromHistoryRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "remove",
     label = UiText.of(R.string.action_remove),
-    contentDescription = UiText.of(R.string.action_remove_from_history, title),
+    contentDescription = UiText.of(R.string.a11y_remove_from_history, title),
     icon = SidekitIcon.DeleteForever,
     tone = ActionTone.Destructive,
     onClick = onClick
@@ -171,7 +171,7 @@ fun removeFromHistoryRowAction(title: String, onClick: () -> Unit) = RowAction(
 fun moveRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "move",
     label = UiText.of(R.string.action_move),
-    contentDescription = UiText.of(R.string.action_move_title, title),
+    contentDescription = UiText.of(R.string.a11y_move_title, title),
     icon = SidekitIcon.SwapVert,
     onClick = onClick
 )
@@ -185,7 +185,7 @@ fun moveRowAction(title: String, onClick: () -> Unit) = RowAction(
 fun artistRadioRowAction(artist: String, onClick: () -> Unit) = RowAction(
     key = "artistRadio",
     label = UiText.of(R.string.action_artist_radio),
-    contentDescription = UiText.of(R.string.action_artist_radio_for, artist),
+    contentDescription = UiText.of(R.string.a11y_artist_radio_for, artist),
     icon = SidekitIcon.Explore,
     onClick = onClick
 )
@@ -193,7 +193,7 @@ fun artistRadioRowAction(artist: String, onClick: () -> Unit) = RowAction(
 fun episodeNotesRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "notes",
     label = UiText.of(R.string.action_notes),
-    contentDescription = UiText.of(R.string.action_read_notes, title),
+    contentDescription = UiText.of(R.string.a11y_read_notes, title),
     icon = SidekitIcon.Docs,
     onClick = onClick
 )
@@ -420,7 +420,7 @@ fun rowActionBarActions(
     val close = SideAction.square(
         key = PROMPT_CLOSE_KEY,
         icon = SidekitIcon.Close,
-        contentDescription = UiText.of(R.string.action_close_actions_for, selection.title).resolve(resources),
+        contentDescription = UiText.of(R.string.a11y_close_actions_for, selection.title).resolve(resources),
         tone = ActionTone.Muted,
         onClick = state::close
     )

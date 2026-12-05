@@ -47,28 +47,20 @@ existed. The version comes from the tag through `git describe`; a normal PR does
       `native/`, and that no MIT-only wording remains outside third-party notices.
 - [ ] Cut the tag per [`../dev/releasing.md`](../dev/releasing.md) once the version decision is made.
 
-## Finish the copy audit: families, naming and wording drift
+## Finish the copy audit: wording drift
 
 **Where:** `app/src/main/res/values/strings.xml`, `docs/dev/copy.md`,
 `app/src/main/java/io/github/manuelrtsch/sidetrack/QueueController.kt`, every composable that builds
 a `contentDescription`. The duplicate families (tile overlines, `Notes`, the literal
 `notice_collection_*` pair, `collection_load_failed_*`, `*_not_available`, and the second
-`Now Playing` heading) were folded away already, and the weakly parameterised families were
-settled in [`decisions.md`](decisions.md) (refusals and retry footers stay whole sentences);
-what is left is key naming and wording.
+`Now Playing` heading) were folded away already, the weakly parameterised families were settled in
+[`decisions.md`](decisions.md) (refusals and retry footers stay whole sentences), and the spoken-only
+keys now carry the `a11y_` prefix; what is left is wording.
 
 Settled alongside the duplicates, so nothing here re-litigates it: **"Now Playing"** is the proper
 noun for the destination and for anything naming it (option label, `onClickLabel`, settings
 heading, tile overline), and an overline is uppercased where it is drawn, never in the resource
 (see [`copy.md`](../dev/copy.md)). `status_fetching` was the last dead key and is gone.
-
-### Key naming
-
-- [ ] Either apply the `a11y_` prefix `copy.md` prescribes to the ~40 keys that are only ever a
-      `contentDescription` (`action_clear_queue`, `now_playing_like`, `action_remove_from_queue`,
-      `tile_state_failed`, …), or drop the rule from `copy.md`. Today there are zero `a11y_` keys and
-      only three `_for` keys, so the documentation and the file disagree. The long spoken sentences
-      are the hardest copy to find for exactly this reason.
 
 ### Wording drift
 
@@ -79,7 +71,7 @@ heading, tile overline), and an overline is uppercased where it is drawn, never 
 - [ ] One word for an unavailable thing. `filter_not_available` says "Not available",
       `service_unavailable` says "Unavailable", `notice_not_on_account` says "Not available on this
       account". Pick one and let the sentence carry the scope.
-- [ ] `seek_buffering` ("Buffering…") and `seek_buffering_state` ("Buffering") are one state in two
+- [ ] `seek_buffering` ("Buffering…") and `a11y_seek_buffering_state` ("Buffering") are one state in two
       spellings; keep the ellipsis only where the drawn label needs it and derive the spoken one.
 - [ ] `filter_off` is "off" and `toggle_off` is "Off": the same word in two cases, on two surfaces
       that both read as a state (a filter row and a settings row). Pick one case.

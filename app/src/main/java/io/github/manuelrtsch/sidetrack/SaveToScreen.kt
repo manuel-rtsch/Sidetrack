@@ -107,7 +107,7 @@ fun SaveToScreen(
         restoreAction(
             "restoreTrack",
             UiText.of(R.string.action_restore_track),
-            UiText.of(R.string.action_restore_track_liked, track.title),
+            UiText.of(R.string.a11y_restore_track_liked, track.title),
             LocalContext.current.resources
         ) {
             unlikeWindow.cancel()
@@ -311,7 +311,7 @@ private fun SaveToTiles(
         )
         IconTile(
             likeGlyph,
-            if (saved) resources.getString(R.string.save_to_liked) else resources.getString(R.string.save_to_like),
+            if (saved) resources.getString(R.string.a11y_save_to_liked) else resources.getString(R.string.a11y_save_to_like),
             onClick,
             tone = if (saved) TileTone.Active else TileTone.Neutral
         )

@@ -172,7 +172,7 @@ fun ShowScreen(
                     )
                     IconTile(
                         savedCollectionGlyph(savedCollection),
-                        if (savedCollection) resources.getString(R.string.saved) else resources.getString(R.string.action_save),
+                        if (savedCollection) resources.getString(R.string.a11y_saved) else resources.getString(R.string.action_save),
                         onSave,
                         tone = if (savedCollection) TileTone.Active else TileTone.Neutral
                     )
@@ -304,7 +304,7 @@ private fun EpisodeRow(
                 .background(if (episode.playable) colors.surfaceA3 else colors.surfaceA2)
                 .playbackState(audio)
                 .clickable(
-                    onClickLabel = resources.getString(R.string.action_play_episode, episode.title),
+                    onClickLabel = resources.getString(R.string.a11y_play_episode, episode.title),
                     role = Role.Button,
                     onClick = {
                         focus.touchDismissed(key)
@@ -350,7 +350,7 @@ private fun EpisodeRow(
                         Modifier
                             .fillMaxWidth()
                             .clickable(
-                                onClickLabel = resources.getString(R.string.podcast_read_episode_notes),
+                                onClickLabel = resources.getString(R.string.a11y_podcast_read_episode_notes),
                                 role = Role.Button,
                                 onClick = onNotes
                             ),

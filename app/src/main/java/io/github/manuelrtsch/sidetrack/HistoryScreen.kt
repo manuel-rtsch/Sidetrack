@@ -54,7 +54,7 @@ fun HistoryScreen(
             label = resources.getString(R.string.action_clear),
             icon = SidekitIcon.DeleteForever,
             tone = ActionTone.Destructive,
-            contentDescription = resources.getString(R.string.action_clear_history),
+            contentDescription = resources.getString(R.string.a11y_clear_history),
             onClick = {
                 rowActions.close()
                 if (onClearHistory()) {
@@ -63,7 +63,7 @@ fun HistoryScreen(
                     rowActions.showRestore(
                         PendingRestore(
                             label = UiText.of(R.string.action_restore_history),
-                            description = UiText.of(R.string.action_restore_history_description),
+                            description = UiText.of(R.string.a11y_restore_history_description),
                             onClick = onUndoClearHistory
                         )
                     )

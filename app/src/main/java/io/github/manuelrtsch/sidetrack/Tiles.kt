@@ -124,10 +124,10 @@ fun StartingTile(
         modifier = modifier,
         color = TileTone.Play.colour(colors),
         onClick = onClick,
-        onClickLabel = resources.getString(R.string.action_cancel_starting)
+        onClickLabel = resources.getString(R.string.a11y_cancel_starting)
     ) {
         VinylSpinner(
-            describeAs = resources.getString(R.string.starting_playback),
+            describeAs = resources.getString(R.string.a11y_starting_playback),
             diameter = SidekitTheme.spacing.tileIconSize,
             color = colors.light
         )

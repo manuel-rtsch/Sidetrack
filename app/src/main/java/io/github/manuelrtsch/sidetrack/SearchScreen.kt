@@ -147,7 +147,7 @@ fun SearchScreen(
             resources.getString(R.string.action_clear),
             SidekitIcon.DeleteForever,
             tone = ActionTone.Destructive,
-            contentDescription = resources.getString(R.string.action_clear_search_history),
+            contentDescription = resources.getString(R.string.a11y_clear_search_history),
             onClick = {
                 clearedHistory = search.searchHistory
                 undoWindow.start()
@@ -161,7 +161,7 @@ fun SearchScreen(
         restoreAction(
             "restoreSearchHistory",
             UiText.of(R.string.action_restore_search_history),
-            UiText.of(R.string.action_restore_search_history_description),
+            UiText.of(R.string.a11y_restore_search_history_description),
             LocalContext.current.resources
         ) {
             undoWindow.cancel()
@@ -186,7 +186,7 @@ fun SearchScreen(
             label = UiText.of(R.string.action_clear_query).asString(),
             icon = SidekitIcon.Backspace,
             tone = ActionTone.Destructive,
-            contentDescription = UiText.of(R.string.action_clear_search_field).asString(),
+            contentDescription = UiText.of(R.string.a11y_clear_search_field).asString(),
             onClick = {
                 field.setTextAndPlaceCursorAtEnd("")
                 onClear()

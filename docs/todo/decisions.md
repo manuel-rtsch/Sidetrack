@@ -35,6 +35,16 @@ decision here is overturned, the commit that overturns it updates this page.
   where they cost no width.
 - One English sentence has one resource. `UiCopyPolicyTest` guards the naming rule, the
   one-sentence-one-key rule, the brand-name opt-outs and the manifest's four names.
+- **Spoken-only copy takes the `a11y_` prefix.** A key that is only ever spoken — a
+  `contentDescription`/`onClickLabel`/`stateDescription`/`describeAs`, a toggle's on/off label, an
+  icon tile's label or a restore's description — is `a11y_*`, and one that carries an item name is
+  `a11y_…_for` (the `_for` suffix moves with the prefix: `a11y_close_actions_for`). Drawn labels
+  keep `action_`/`option_`/`tile_`, and a key that is both spoken and drawn keeps its drawn prefix
+  rather than splitting in two: the shared transport keys (`action_play`/`pause`/`next`/`previous`,
+  which the media notification also draws), `action_queue`, `option_open_queue`, `filter_off`,
+  `now_playing`. Not taken: drop the `a11y_` rule from `copy.md` to match the file as it stood.
+  The guard is `SpokenCopyNamingTest`, which walks `app/src/main/java` and classifies each call
+  site, because `UiCopyPolicyTest` never reads Kotlin usage.
 - **Refusal sentences stay whole, not a verb template.** The five "This service cannot …
   playlists" notices could collapse to `This service cannot %1$s playlists` with a verb argument,
   but the verbs differ in valency ("add to" carries a preposition) and a bare-verb slot breaks in

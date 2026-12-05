@@ -26,7 +26,7 @@ class PromptBarTest {
     private fun offering(label: UiText = UiText.of(R.string.prompt_restore_queue)) = restoreAction(
         key = "restoreQueue",
         label = label,
-        description = UiText.of(R.string.prompt_restore_queue_description),
+        description = UiText.of(R.string.a11y_restore_queue_description),
         resources = resources,
         onClick = {}
     )
