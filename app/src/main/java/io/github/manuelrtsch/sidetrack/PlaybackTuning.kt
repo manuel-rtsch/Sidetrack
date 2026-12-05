@@ -56,3 +56,10 @@ internal const val SEEK_CONFIRM_TIMEOUT_MS = 15_000L
  * confirmation. Wider than a frame because a seek map can land near the target rather than on it.
  */
 internal const val SEEK_CONFIRM_SLACK_MS = 2_000L
+
+/**
+ * How long a run of seeks is collected before the player is asked for the last one. A player
+ * answers a seek by buffering again, so a burst asked separately would drain the buffer far past
+ * where the finger stopped; one press of its own still goes out at once.
+ */
+internal const val SEEK_BUNDLE_WINDOW_MS = 300L

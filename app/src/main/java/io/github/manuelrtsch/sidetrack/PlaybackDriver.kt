@@ -58,6 +58,16 @@ internal class PlaybackDriver(
 
     private val service: ServiceId get() = session?.service ?: ServiceId.Local
 
+    /**
+     * Every seek entry point lands here, so one bundle covers the keypad, the bar, the
+     * notification and another client alike, and every provider alike.
+     */
+    private val seeks = SeekBundler(scope, SEEK_BUNDLE_WINDOW_MS, dispatch = { target ->
+        // The offset that actually reached the provider, which is what a run of presses costs.
+        SidetrackDebug.log("seek dispatch target=$target")
+        session?.seek(target)
+    })
+
     private var autoplayJob: Job? = null
 
     /**
@@ -195,6 +205,9 @@ internal class PlaybackDriver(
         if (session == null || item.service == ServiceId.Local) return
         scope.launch {
             try {
+                // A seek the user made must not be overtaken by this command, or the player would
+                // pause — or resume — at an offset the bar is no longer showing.
+                seeks.flush()
                 if (play && session.playback.current == null) {
                     // A restored queue outlives the native player: start the item from the offset it
                     // stopped at instead of resuming a source that no longer exists.
@@ -289,7 +302,9 @@ internal class PlaybackDriver(
         clock.beginSeek(target)
         effects.recordEpisodeProgress(force = true)
         if (session != null && current.service != ServiceId.Local) {
-            scope.launch { runCatching { session.seek(target) } }
+            // Bundled rather than sent: a held key or a dragged bar asks for one refill, not a run
+            // of them. The bar has already moved, so the delay is invisible until the audio does.
+            seeks.request(target)
         }
     }
 
@@ -564,6 +579,8 @@ internal class PlaybackDriver(
         resuming: Boolean = false
     ) {
         val session = session ?: return
+        // A seek still waiting belongs to the item that is being replaced.
+        seeks.cancel()
         if (item.service == ServiceId.Local) return
         SidetrackDebug.log("viewModel.startRemote key=${item.key.encode()} positionMs=$positionMs gapless=$gapless resuming=$resuming")
         // Nothing is audible until the play call or a player event says so. A start that does

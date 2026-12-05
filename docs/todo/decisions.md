@@ -146,6 +146,16 @@ decision here is overturned, the commit that overturns it updates this page.
   The engine now asks the player whether it still means to play (`playWhenReady`) and stays quiet
   when it does: `Buffering` is already the state the UI shows for waiting, and a real pause comes
   from the command that asked for it.
+- **A run of seeks is bundled into the last one, in the driver.** Every entry point — the keypad,
+  a drag on the bar, the notification, another client — ends in `PlaybackDriver.seekTo`, so one
+  `SeekBundler` there covers every provider and every input. A player answers a seek by buffering
+  again, so ten presses would buy ten refills and the sound would arrive long after the finger
+  stopped; the first seek of a quiet spell still goes out at once, and only the ones that follow
+  within the window collapse. The offset survives two ways: a pause or a resume flushes it (the
+  player would otherwise stop, or start, somewhere the bar is not showing) and an item change
+  cancels it (that offset belonged to the item being replaced). The screen keeps only what it
+  needs for itself — the offset a run of presses is building from — so the keypad no longer holds
+  a debounce of its own.
 - **An answer to a seek the user replaced is dropped.** The player works through seeks in order, so
   a target superseded a second ago can be confirmed after the newer one already was — adopting it
   moved the bar back while the audio played on. `PlaybackClock` keeps the replaced targets for the

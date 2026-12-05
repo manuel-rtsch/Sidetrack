@@ -19,7 +19,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,12 +47,6 @@ import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.formatDuration
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-
-/** Wait for key repeat to pause before asking the native player to seek. */
-private const val KEY_SEEK_DEBOUNCE_MS = 300L
 
 /**
  * How tall the band between the two times has to be when it carries a control: the touch target
@@ -86,10 +79,9 @@ fun Seek(
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     // Key repeat sends KeyDown over and over; the target accumulates locally so holding left or
     // right keeps stepping instead of repeatedly seeking to the same one-step-ahead offset.
+    // The offset a run of seek presses is building towards, so the labels and the knob follow the
+    // fingers while the player is asked once, at the end (see SeekBundler).
     var keyTargetMs by remember { mutableStateOf<Long?>(null) }
-    var keySeekPending by remember { mutableStateOf(false) }
-    var keySeekJob by remember { mutableStateOf<Job?>(null) }
-    val scope = rememberCoroutineScope()
     // Slide mode: left/right nudges the track instead of moving focus; losing focus leaves the mode.
     var sliding by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
@@ -125,9 +117,9 @@ fun Seek(
         if (seekable) onSeek((target.coerceIn(0f, 1f) * durationMs).toLong())
     }
 
-    // Repeated presses build on the pending target, not a position the UI has not recomposed yet;
-    // the player is only asked once the key has been quiet, since seeking on every repeat drained
-    // the audio buffer and left the screen silent while it caught up.
+    // Repeated presses build on the offset being built, not on a position the UI has not
+    // recomposed yet, so holding a key steps steadily. Each step is offered as a seek, and the
+    // driver bundles the run into the one the key stopped on.
     fun nudge(direction: Float) {
         sliding = true
         if (!seekable) return
@@ -136,26 +128,11 @@ fun Seek(
         val target = ((keyTargetMs ?: position.value) + direction.toLong() * 10_000L)
             .coerceIn(0L, durationMs)
         keyTargetMs = target
-        keySeekPending = true
-        keySeekJob?.cancel()
-        keySeekJob = scope.launch {
-            delay(KEY_SEEK_DEBOUNCE_MS)
-            if (keyTargetMs == target && keySeekPending) {
-                keySeekPending = false
-                onSeek(target)
-            }
-        }
+        onSeek(target)
     }
 
     fun finishKeySeek() {
-        keySeekJob?.cancel()
-        keySeekJob = null
-        val target = keyTargetMs
         keyTargetMs = null
-        if (target != null && keySeekPending) {
-            keySeekPending = false
-            onSeek(target)
-        }
     }
     Box(
         modifier
@@ -166,9 +143,7 @@ fun Seek(
                     onDragStart = { offset ->
                         focusRequester.requestFocus()
                         sliding = true
-                        keySeekJob?.cancel()
                         keyTargetMs = null
-                        keySeekPending = false
                         if (seekable) dragFraction = (offset.x / size.width).coerceIn(0f, 1f)
                     },
                     onHorizontalDrag = { change, _ ->
@@ -232,9 +207,7 @@ fun Seek(
                     detectTapGestures { offset ->
                         focusRequester.requestFocus()
                         sliding = true
-                        keySeekJob?.cancel()
                         keyTargetMs = null
-                        keySeekPending = false
                         seekTo(offset.x / size.width)
                     }
                 }
@@ -246,7 +219,7 @@ fun Seek(
                                 true
                             }
 
-                            // Releasing the key commits the pending target immediately.
+                            // The run of presses is over; the driver sends what it collected.
                             KeyEventType.KeyUp -> {
                                 finishKeySeek()
                                 true
