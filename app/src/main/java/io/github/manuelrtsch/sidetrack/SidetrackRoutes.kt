@@ -49,6 +49,7 @@ internal val SIGN_IN = SIDE_PLAY_SIGN_IN
 internal val LINK_ACCOUNT = "$ROOT/account/connect"
 internal val APPEARANCE = "$ROOT/appearance"
 internal val APPEARANCE_THEME = "$ROOT/appearance/theme"
+internal val APPEARANCE_LAYOUT = "$ROOT/appearance/layout"
 internal val KEYBOARD = "$ROOT/keyboard"
 internal val KEYPAD_MODULE = "$ROOT/keypad"
 internal val ABOUT = "$ROOT/about"
@@ -106,6 +107,7 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     AUDIO_QUALITY,
     APPEARANCE,
     APPEARANCE_THEME,
+    APPEARANCE_LAYOUT,
     KEYBOARD,
     KEYPAD_MODULE,
     ABOUT,

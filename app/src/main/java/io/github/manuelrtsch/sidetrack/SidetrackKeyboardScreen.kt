@@ -132,7 +132,7 @@ private fun KeyboardSettings(
             }
             item(key = "keypad") {
                 SidetrackItem(
-                    resources.getString(R.string.keyboard_layout),
+                    resources.getString(R.string.layout),
                     secondary = custom?.let { "${keypadModuleLabel(it, resources)}${resources.getString(R.string.keypad_custom_suffix)}" } ?: keypadModuleLabel(module, resources),
                     secondaryToEnd = true,
                     showLinkArrow = true,

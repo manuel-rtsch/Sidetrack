@@ -65,8 +65,9 @@ internal fun NavGraphBuilder.settingsGraph(
             onDismissNotice = vm::dismissNotice,
             // A host-backed Sidekit owns the theme and the keypad, so the Keypad row is hidden
             // rather than offering edits the host would ignore. Appearance stays: the host owns
-            // the case colour and compact layout inside it, but not Sidetrack's own row density
-            // or its Now Playing backdrop, and the screen drops the host-owned rows itself.
+            // the case colour and the header's density inside it, but not Sidetrack's own row
+            // density or its Now Playing backdrop, and the screens drop the host-owned rows
+            // themselves.
             onAppearance = { nav.navigate(APPEARANCE) },
             onKeyboard = if (hostBacked) null else ({ nav.navigate(KEYBOARD) }),
             // The Help route is the same Welcome body: it keeps its Back action and returns here
@@ -121,7 +122,15 @@ internal fun NavGraphBuilder.settingsGraph(
             onBack = { nav.popBackStack() },
             // A host owns the case colour, so the row that leads to the swatches is not composed
             // and there is nothing to open.
-            onTheme = if (hostBacked) null else ({ nav.navigate(APPEARANCE_THEME) })
+            onTheme = if (hostBacked) null else ({ nav.navigate(APPEARANCE_THEME) }),
+            onLayout = { nav.navigate(APPEARANCE_LAYOUT) }
+        )
+    }
+    composable(APPEARANCE_LAYOUT) {
+        // Only Appearance opens it, so Back names Appearance whichever page opened Appearance.
+        SidetrackLayoutScreen(
+            hostBacked = hostBacked,
+            onBack = { nav.popBackStack() }
         )
     }
     composable(APPEARANCE_THEME) {

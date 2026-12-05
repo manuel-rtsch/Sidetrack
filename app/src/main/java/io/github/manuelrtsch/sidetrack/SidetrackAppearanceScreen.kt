@@ -25,11 +25,10 @@ import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
 /**
  * Sidetrack's appearance, in both of the shapes it can take.
  *
- * With no compatible Sidekit host installed it is the whole screen: the case colour, the compact
- * layout and Sidetrack's own rows. With a host installed Sidekit owns the theme — it reads
- * `sidekit_settings` and a host-backed theme store ignores writes — so those rows disappear and
- * what remains is what no host can hold: the media-row density, the header fade and the Now
- * Playing backdrop.
+ * With no compatible Sidekit host installed it is the whole screen: the case colour, the layout and
+ * Sidetrack's own rows. With a host installed Sidekit owns the theme — it reads `sidekit_settings`
+ * and a host-backed theme store ignores writes — so the theme row disappears and what remains is
+ * what no host can hold: the row density, the header fade and the Now Playing backdrop.
  *
  * The two variants are one screen on purpose. They differ only in which rows exist, and the shell
  * they share (the scaffold, the back action, the list and its focus) is the part a second screen
@@ -37,20 +36,20 @@ import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
  * Sidetrack-only setting vanish behind the host in the first place: the row was bundled with rows
  * the host really does own.
  *
- * The case colour is a page of its own, reached from the first row, which names the active theme as
- * its value. A 3×3 swatch grid is a chooser, and a chooser belongs on its own page: in the list it
- * pushed every setting below it off the first screen.
+ * Two pairs of choices are pages of their own, reached from a row that names what it holds. The
+ * case colour is a 3×3 swatch grid, which is a chooser and pushed every setting below it off the
+ * first screen; the layout is two densities that a pair of toggles could only name "compact" twice.
  */
 @Composable
 fun SidetrackAppearanceScreen(
     hostBacked: Boolean,
     onBack: () -> Unit,
     backLabel: String? = null,
-    onTheme: (() -> Unit)? = null
+    onTheme: (() -> Unit)? = null,
+    onLayout: (() -> Unit)? = null
 ) {
     val context = LocalContext.current.applicationContext
     val resources = context.resources
-    val compactRows = rememberCompactRows()
     val headerFade = rememberHeaderFade()
     val backdrop = rememberNowPlayingBackdropSetting()
     val list = rememberLazyListState()
@@ -69,11 +68,11 @@ fun SidetrackAppearanceScreen(
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
         // The page's first row takes focus on entry, as on every settings page: which row that is
-        // depends on the theme rows a host removes.
+        // depends on the theme row a host removes.
         val firstKey = when {
             !hostBacked && onTheme != null -> "theme"
-            !hostBacked -> "compact"
-            else -> "compactRows"
+            onLayout != null -> "layout"
+            else -> "headerFade"
         }
         var row = 0
         fun LazyListScope.appearanceRow(key: String, content: @Composable (Modifier) -> Unit) {
@@ -96,27 +95,18 @@ fun SidetrackAppearanceScreen(
                     )
                 }
             }
-            if (!hostBacked) {
-                appearanceRow("compact") { modifier ->
+            if (onLayout != null) {
+                appearanceRow("layout") { modifier ->
+                    // The two densities share one page, and the row that opens it does not try to
+                    // summarise both: a value here would be two words that read as one setting.
                     SidetrackItem(
-                        resources.getString(R.string.appearance_compact_layout),
+                        resources.getString(R.string.layout),
                         modifier,
-                        secondary = resources.getString(if (theme.compact) R.string.toggle_on else R.string.toggle_off),
-                        secondaryToEnd = true,
-                        toggleable = theme.compact,
-                        onClick = { store.writeCompact(!theme.compact) }
+                        showLinkArrow = true,
+                        showLinkArrowWithSecondary = true,
+                        onClick = onLayout
                     )
                 }
-            }
-            appearanceRow("compactRows") { modifier ->
-                SidetrackItem(
-                    resources.getString(R.string.appearance_compact_rows),
-                    modifier,
-                    secondary = resources.getString(if (compactRows) R.string.toggle_on else R.string.toggle_off),
-                    secondaryToEnd = true,
-                    toggleable = compactRows,
-                    onClick = { SidetrackLocalSettings(context).compactRows = !compactRows }
-                )
             }
             appearanceRow("headerFade") { modifier ->
                 SidetrackItem(
@@ -172,7 +162,7 @@ fun SidetrackThemeScreen(
 }
 
 /** Sidetrack's theme store: writable standalone, read-only when a host owns the theme. */
-private fun themeStore(context: android.content.Context, hostBacked: Boolean) = if (hostBacked) {
+internal fun themeStore(context: android.content.Context, hostBacked: Boolean) = if (hostBacked) {
     SharedPreferencesSidekitThemeStore(context, SidetrackLocalSettings.FILE)
 } else {
     SidetrackLocalSettings(context).applyStandaloneThemeDefaults()

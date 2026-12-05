@@ -284,8 +284,13 @@
 
     <string name="appearance_theme">Theme</string>
     <string name="appearance_theme_original">Original</string>
-    <string name="appearance_compact_layout">Compact layout</string>
-    <string name="appearance_compact_rows">Compact rows</string>
+    <!-- One word, two pages: the screen's density and the keypad's letter arrangement. -->
+    <string name="layout">Layout</string>
+    <string name="appearance_layout_header">Header</string>
+    <string name="appearance_layout_header_full">Full</string>
+    <string name="appearance_layout_rows">Rows</string>
+    <string name="appearance_layout_rows_spacious">Spacious</string>
+    <string name="appearance_layout_compact">Compact</string>
     <string name="appearance_header_fade">Header fade</string>
     <string name="appearance_now_playing_classic">Classic</string>
     <string name="appearance_now_playing_backdrop">Backdrop</string>
@@ -339,7 +344,6 @@
     <string name="keypad_back_key">Back key</string>
     <string name="keypad_back_off_enable">Off · Enable</string>
     <string name="keyboard_title">Keypad settings</string>
-    <string name="keyboard_layout">Layout</string>
     <string name="keyboard_input_mode">Input mode</string>
     <string name="keyboard_numbers">Numbers</string>
     <string name="keyboard_letters">Letters</string>

@@ -40,7 +40,8 @@ class SidetrackAppearanceScreenTest {
                 SidetrackAppearanceScreen(
                     hostBacked = hostBacked,
                     onBack = {},
-                    onTheme = if (hostBacked) null else ({})
+                    onTheme = if (hostBacked) null else ({}),
+                    onLayout = {}
                 )
             }
         }
@@ -52,10 +53,13 @@ class SidetrackAppearanceScreenTest {
         show(hostBacked = false)
 
         compose.onNodeWithText("Theme").assertExists()
-        compose.onNodeWithText("Compact layout").assertExists()
-        compose.onNodeWithText("Compact rows").assertExists()
+        compose.onNodeWithText("Layout").assertExists()
         compose.onNodeWithText("Header fade").assertExists()
         compose.onNodeWithText("Now Playing").assertExists()
+        // The two densities live on their own page now: two rows both called "compact" could not
+        // say which part of the screen they made compact.
+        compose.onNodeWithText("Header").assertDoesNotExist()
+        compose.onNodeWithText("Rows").assertDoesNotExist()
         // The 3x3 swatch grid is a page of its own now: the row above names the choice instead of
         // pushing every setting below it off the first screen.
         compose.onNodeWithText("Match your Sidephone case").assertDoesNotExist()
@@ -66,7 +70,7 @@ class SidetrackAppearanceScreenTest {
         show(hostBacked = true)
 
         compose.onNodeWithText("Theme").assertDoesNotExist()
-        compose.onNodeWithText("Compact layout").assertDoesNotExist()
+        compose.onNodeWithText("Layout").assertExists()
         compose.onNodeWithText("Match your Sidephone case").assertDoesNotExist()
     }
 
@@ -94,14 +98,9 @@ class SidetrackAppearanceScreenTest {
     fun `a host still leaves Sidetrack's own appearance rows editable`() {
         show(hostBacked = true)
 
-        compose.onNodeWithText("Compact rows").assertExists()
+        compose.onNodeWithText("Layout").assertExists()
         compose.onNodeWithText("Header fade").assertExists()
         compose.onNodeWithText("Now Playing").assertExists()
-
-        compose.onNodeWithText("Compact rows").performClick()
-        compose.waitForIdle()
-
-        assertTrue(settings.compactRows)
     }
 
     @Test
