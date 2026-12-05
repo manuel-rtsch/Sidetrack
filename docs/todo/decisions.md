@@ -86,6 +86,45 @@ decision here is overturned, the commit that overturns it updates this page.
 - Not taken: vendor `librespot-playback` for `SetGapless` / `SetNormalisation` commands — a second
   crate to keep in step with librespot upgrades.
 
+## The sleep fade is the engine's volume, not the item's gain
+
+- `PlaybackEngine.setVolume(multiplier)` is a seam both engines honour: Media3 forwards it to
+  `ExoPlayer.volume` at the sink, librespot to the native `Volume` atomic (storing `sqrt` because its
+  getter squares). The ramp multiplies with ReplayGain instead of replacing it, and lives on
+  `PlaybackController`, whose scope outlives the screen.
+- **Fifteen seconds, linear in decibels, with a −40 dB floor and a 2% landing.** Amplitude curves
+  were the first attempt and read as a five-second fade however long they ran: a raised cosine is
+  already 6 dB down at its midpoint. Decibels are what an ear hears as even. The floor is the second
+  correction, from listening: a −60 dB ramp spends its last seconds below anything a phone speaker
+  puts in a room, so the fade was audibly over well before the pause. Silence is then held for one
+  second so the pause itself cannot be heard.
+- **End of track** is the same ramp timed by the item: once fifteen seconds or less remain it fades
+  over exactly the time left, with no hold, and never pauses itself — the item's own end stays the
+  pause point, so the queue parks instead of advancing. A seek re-arms the tail; a pause cancels it
+  and does not re-arm, because the pause is a decision to keep hearing that item. Once the queue
+  ends, the pause keeps the faded level rather than restoring unity under a buffer nobody will hear.
+- Timed by the item's duration, the tail can outlive the audio by a second or two: librespot
+  reported the end of a track ~1.7 s before its metadata duration during the device check. By then
+  the ramp is near the floor, so the difference is inaudible; the alternative, reading the real
+  stream length, is not available before the last buffer.
+- Heard on the SP-01 over both librespot and Media3, countdown and end-of-track, including pause and
+  clear mid-ramp.
+
+## Device-library loudness and gapless
+
+- `ReplayGainTags` reads ID3v2 `TXXX` and Vorbis comments itself (no platform API, no dependency) and
+  `LocalRuntime` reads the tag before preparing the source, so a missing or malformed tag means
+  unity rather than an exception. `ReplayGainAudioProcessor` applies track gain with album gain as
+  fallback; the preference takes effect from the next item. The Spotify path is deliberately
+  untouched — librespot normalises on its own.
+- **Gapless is the player's queue, not a re-prepare.** `ExoPlayerMedia3Player` holds the current
+  source plus the queue's next head, so at the boundary the player answers the start and the app's
+  own start is a no-op path rather than a second preparation. Repeat-track and the last item carry
+  no preview.
+- A phone library's MP3s are only as gapless as their encoder delay and padding; the device check
+  proved the handoff with a FLAC pair (no delay to declare), where the seam is sample-exact. A click
+  heard on an MP3 pair is the fixture, not the queue — worth remembering before filing it as a bug.
+
 ## Loading and status surfaces
 
 - **One task record.** `TaskKey` + `TaskRegistry` are the only writer of `runningTasks`; `start`
