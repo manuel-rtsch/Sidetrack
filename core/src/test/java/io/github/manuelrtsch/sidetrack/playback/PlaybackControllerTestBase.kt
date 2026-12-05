@@ -125,7 +125,7 @@ abstract class PlaybackControllerTestBase {
             seekedTo = positionMs
         }
 
-        override suspend fun preload(source: PlaybackSource) = Unit
+        override suspend fun preload(afterUri: String, source: PlaybackSource) = Unit
 
         override suspend fun reconfigure(
             source: PlaybackSource?,

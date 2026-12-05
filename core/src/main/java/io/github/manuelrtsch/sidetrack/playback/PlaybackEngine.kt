@@ -10,11 +10,15 @@ import org.json.JSONObject
  *
  * A service may use its canonical URI as both [id] and [uri]. HTTP services put a stream URL in
  * [uri] and keep their own stable id in [id]; [headers] is reserved for authenticated streams.
+ *
+ * [replayGainDb] is the file's own loudness tag, already resolved to the track or album gain. It is
+ * null whenever the service has no tag or normalisation is off, and unity gain is used then.
  */
 data class PlaybackSource(
     val id: String,
     val uri: String,
-    val headers: Map<String, String> = emptyMap()
+    val headers: Map<String, String> = emptyMap(),
+    val replayGainDb: Float? = null
 )
 
 /**
@@ -59,8 +63,16 @@ interface PlaybackEngine {
     suspend fun stop()
     suspend fun seek(positionMs: Long)
 
-    /** Best-effort warm-up of the next source. */
-    suspend fun preload(source: PlaybackSource)
+    /**
+     * Best-effort warm-up of [source] as the item after [afterUri].
+     *
+     * The predecessor is part of the command so a preload that lost a race with a new start cannot
+     * append the old queue's next track behind the new one.
+     */
+    suspend fun preload(afterUri: String, source: PlaybackSource)
+
+    /** Drops a warm-up that a queue edit or a preference change invalidated. */
+    fun clearPreload() = Unit
 
     /** Rebuilds the player after a settings change and reloads [source] when present. */
     suspend fun reconfigure(source: PlaybackSource?, positionMs: Long, wasPlaying: Boolean): Boolean

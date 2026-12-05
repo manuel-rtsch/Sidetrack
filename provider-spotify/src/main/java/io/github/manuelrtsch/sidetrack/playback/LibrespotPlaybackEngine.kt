@@ -160,7 +160,7 @@ class LibrespotPlaybackEngine(
         audio?.seek(positionMs)
     }
 
-    override suspend fun preload(source: PlaybackSource) {
+    override suspend fun preload(afterUri: String, source: PlaybackSource) {
         runCatching { gateway.preload(source.uri) }
             .onFailure { SidetrackDebug.log("engine.preload failed", it) }
     }

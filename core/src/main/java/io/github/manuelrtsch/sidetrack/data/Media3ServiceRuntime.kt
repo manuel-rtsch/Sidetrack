@@ -5,12 +5,14 @@ import hrln.interactive.sidekit.sdk.media.RemoteArtwork
 import hrln.interactive.sidekit.sdk.media.Thumbnails
 import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.RepeatMode
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.auth.CredentialPersistenceException
 import io.github.manuelrtsch.sidetrack.playback.ExoPlayerMedia3Player
 import io.github.manuelrtsch.sidetrack.playback.Media3PlaybackEngine
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
+import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -108,6 +110,17 @@ abstract class Media3ServiceRuntime(
         )
     }
 
+    init {
+        // A queue edit replaces what ExoPlayer has lined up next. Re-preloading here keeps the
+        // player's preview and the owner's queue in agreement; it is a no-op for a service without
+        // the gapless capability.
+        if (capabilities.supportsGapless) {
+            queue.onChanged = {
+                playbackScope.launch { preloadUpcoming() }
+            }
+        }
+    }
+
     /** The catalog is the one thing every provider must shape itself. */
     abstract override val catalog: MediaCatalog
 
@@ -149,18 +162,83 @@ abstract class Media3ServiceRuntime(
 
     override suspend fun play(item: MediaItem, positionMs: Long, gapless: Boolean) {
         val source = catalog.resolvePlaybackSource(item)
-        playback.start(item.key, source.uri, positionMs, headers = source.headers)
+        playback.start(
+            item.key,
+            source.uri,
+            positionMs,
+            keepAudioSink = gapless,
+            headers = source.headers,
+            replayGainDb = normalizationGain(item, source)
+        )
+        preloadUpcoming(afterUri = source.uri)
     }
 
     override suspend fun resume(): Boolean {
         val current = playback.current
         if (current != null && playback.engine.state.value.source == null) {
             val source = catalog.resolvePlaybackSource(current)
-            playback.start(current.key, source.uri, playback.position, headers = source.headers)
+            playback.start(
+                current.key,
+                source.uri,
+                playback.position,
+                headers = source.headers,
+                replayGainDb = normalizationGain(current, source)
+            )
+            preloadUpcoming(afterUri = source.uri)
             return true
         }
-        return playback.resume()
+        val resumed = playback.resume()
+        if (resumed) playback.currentSource?.uri?.let { preloadUpcoming(afterUri = it) }
+        return resumed
     }
+
+    /**
+     * Lines up the head of the queue behind the item that just started.
+     *
+     * Only a service that reports gapless does this; the preference alone is not enough, because
+     * the HTTP providers share this runtime but repeat-track and the last item have nothing to hand
+     * over to. A track that cannot play is left to the ordinary advance path.
+     */
+    private suspend fun preloadUpcoming(afterUri: String? = playback.currentSource?.uri) {
+        if (!capabilities.supportsGapless) return
+        if (afterUri == null || !playback.isPlaying) return
+        if (!settings.value.gapless) {
+            playback.clearPreload()
+            return
+        }
+        val snapshot = queue.snapshot
+        val next = snapshot.upcoming.firstOrNull()
+            ?.takeIf { snapshot.repeat != RepeatMode.Track && it.playable }
+        if (next == null) {
+            // A cleared queue must not leave the old preview behind for ExoPlayer to walk into.
+            playback.clearPreload()
+            return
+        }
+        val source = runCatching { catalog.resolvePlaybackSource(next) }.getOrNull()
+        if (source == null) {
+            playback.clearPreload()
+            return
+        }
+        val gain = if (settings.value.normalization) playbackGain(next, source) else null
+        playback.preload(
+            afterUri = afterUri,
+            source = source.copy(id = next.key.encode(), replayGainDb = gain)
+        )
+    }
+
+    private suspend fun normalizationGain(item: MediaItem, source: PlaybackSource): Float? = if (settings.value.normalization) playbackGain(item, source) else null
+
+    /**
+     * The file's ReplayGain value, already resolved to a linear multiplier's decibel source.
+     *
+     * Only a provider whose files carry the tags overrides this; the HTTP family has no local file
+     * to read, and Jellyfin and Plex expose no loudness parameter. It runs before the source is
+     * prepared, so the gain stage starts on the right value instead of changing mid-track.
+     */
+    protected open suspend fun playbackGain(
+        item: MediaItem,
+        source: PlaybackSource
+    ): Float? = null
 
     override suspend fun seek(positionMs: Long) = playback.seek(positionMs)
 
@@ -190,15 +268,29 @@ abstract class Media3ServiceRuntime(
 
     /**
      * A service without a loudness parameter (Jellyfin, by capability) still keeps the preference,
-     * so the settings row behaves the same everywhere once the service can use it.
+     * so the settings row behaves the same everywhere once the service can use it. For the device
+     * library the change applies from the next item: the preview is recomputed with its gain, but
+     * the track already sounding is not reloaded.
      */
-    override fun setNormalization(enabled: Boolean) = updateSettings { it.copy(normalization = enabled) }
+    override fun setNormalization(enabled: Boolean) {
+        updateSettings { it.copy(normalization = enabled) }
+        refreshPreview()
+    }
 
-    /**
-     * Gapless is not surfaced until the Media3 engine applies per-track seamless handoff; the
-     * preference is persisted so it is ready when that lands.
-     */
-    override fun setGapless(enabled: Boolean) = updateSettings { it.copy(gapless = enabled) }
+    /** Turning gapless off drops the preview, so the next end becomes an ordinary advance again. */
+    override fun setGapless(enabled: Boolean) {
+        updateSettings { it.copy(gapless = enabled) }
+        refreshPreview()
+    }
+
+    private fun refreshPreview() {
+        if (!capabilities.supportsGapless) return
+        if (!settingsState.value.gapless) {
+            playbackScope.launch { playback.clearPreload() }
+            return
+        }
+        playbackScope.launch { preloadUpcoming() }
+    }
 
     private fun updateSettings(change: (PlaybackSettings) -> PlaybackSettings) {
         settingsState.update(change)

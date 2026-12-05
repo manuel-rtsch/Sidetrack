@@ -178,7 +178,8 @@ data class ServiceCapabilities(
         /**
          * The Subsonic family — Navidrome, Nextcloud Music, Subsonic — has albums, playlists, artists
          * and similar-song radio. Podcast endpoints are 501 stubs on Navidrome and absent elsewhere;
-         * loudness maps onto ReplayGain; gapless is engine-level, so no member turns it on.
+         * loudness maps onto ReplayGain. The engine can hand over gaplessly, but a server stream may
+         * be transcoded and the next URL is another request, so the flag stays off.
          */
         val Subsonic = ServiceCapabilities(
             librarySections = setOf(
@@ -206,7 +207,8 @@ data class ServiceCapabilities(
 
         /**
          * Jellyfin has albums, playlists, artists and instant mixes. Music libraries carry no podcast
-         * type and the API has no loudness parameter; gapless is engine-level, as in the Subsonic family.
+         * type, the API has no loudness parameter, and a transcoded stream gives gapless nothing to
+         * preserve, so both flags stay off as in the Subsonic family.
          * Follow maps onto the favorite-artist flag, the server's only artist-level "keep this" state (D2).
          */
         val Jellyfin = ServiceCapabilities(
@@ -236,8 +238,9 @@ data class ServiceCapabilities(
         /**
          * The device's own music library; there is no server behind it, so radio has no seed graph,
          * podcasts and artist follow are undefined, and quality, progress or scrobbles go nowhere —
-         * resume and history still work, being the app's own stores, and normalisation and gapless
-         * stay off as Media3 applies neither without engine support.
+         * resume and history still work, being the app's own stores. Normalisation reads the file's
+         * own ReplayGain tags through the local provider, and gapless is the Media3 engine's
+         * two-item queue, so both flags are honest for this service alone.
          */
         val Device = ServiceCapabilities(
             librarySections = setOf(
@@ -255,7 +258,9 @@ data class ServiceCapabilities(
             supportsPlaylistEdit = true,
             supportsPlaylistCreate = true,
             supportsPlaylistRename = true,
-            supportsPlaylistDelete = true
+            supportsPlaylistDelete = true,
+            supportsNormalization = true,
+            supportsGapless = true
         )
 
         /**

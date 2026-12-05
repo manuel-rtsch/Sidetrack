@@ -37,8 +37,8 @@ leads to an empty page.
 | Playlist item edits | ✅ per playlist | ✅ owned playlists | ✅ offered unconfirmed | ✅ writable playlists | ✅ Sidetrack-owned files |
 | Playlist creation | ❌ | ✅ | ✅ | ❌ | ✅ as `.m3u8` |
 | Playlist rename / delete | ✅ owner only | ✅ owner only | offered unconfirmed | ✅ non-smart | ✅ Sidetrack-owned files |
-| Loudness normalization | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Gapless playback | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Loudness normalization | ✅ | ✅ | ❌ | ❌ | ✅ |
+| Gapless playback | ✅ | ❌ | ❌ | ❌ | ✅ |
 | Quality selection | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Progress reporting (resume) | ✅ | ✅ | ✅ | ✅ | ❌ (resume is local) |
 | Scrobbling | ✅ | ✅ | ✅ | ✅ | ❌ |
@@ -207,8 +207,9 @@ Not supported:
 - **Podcasts** — Navidrome registers the Subsonic podcast endpoints as HTTP 501 stubs; upstream
   support is unmerged, so there is nothing to read.
 - **Follow artist** — `isFollowed` returns `null`, `setFollowed` is a no-op.
-- **Gapless** — waits for Media3 to hand tracks over seamlessly. The preference is already
-  persisted, ready to flip on.
+- **Gapless** — the device library's Media3 queue can hand over, but a server stream may be
+  transcoded and its next URL is another request; the flag stays off, so the preference does not
+  promise a seam the transport cannot guarantee.
 
 ## Jellyfin
 
@@ -315,12 +316,23 @@ Not supported:
 - **Podcasts / shows** — MediaStore has no episode typing.
 - **Follow artist** — nothing to follow.
 - **Quality selection** — nothing transcodes; there is one original file.
-- **Loudness normalization** — Media3 has no ReplayGain processor, so it needs a tag reader and a
-  gain stage before the flag can be honest.
-- **Gapless** — the shared Media3 engine restarts per item; the Spotify path is the only one that
-  hands over seamlessly today.
 - **Progress reporting and scrobbling** — there is no server to report to. Resume and history still
   work, because those are the app's own stores.
+
+Loudness and the seam:
+
+- **Loudness normalization** is the file's own ReplayGain tag, read by `ReplayGainTags` from ID3v2
+  `TXXX` frames and from the Vorbis comments in FLAC and Ogg (Vorbis or Opus). `LocalRuntime` reads
+  it just before the source is prepared and puts the decibel value on `PlaybackSource`;
+  `ReplayGainAudioProcessor` applies it in the Media3 chain. The track pair wins over the album
+  pair, because a queue is not an album. A file without tags, or an unreadable one, plays at unity.
+  Toggling the preference applies from the next item; it does not reload the track already sounding.
+- **Gapless** is a two-item ExoPlayer queue: the current source plus the queue's next head, appended
+  by `Media3ServiceRuntime` after every start and after every queue edit. At the automatic
+  transition the player reports the previous item as ended, the queue advances exactly as it does
+  for a normal end, and the start command that follows is answered from the player instead of
+  preparing the item again. Whether two files actually join cleanly is a property of their encoder
+  delay and padding, not of this code, so the seam is checked by ear on the device.
 
 ## YouTube Music
 

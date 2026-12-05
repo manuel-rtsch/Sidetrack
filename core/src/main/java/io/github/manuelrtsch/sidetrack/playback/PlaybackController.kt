@@ -395,10 +395,18 @@ class PlaybackController(
         uri: String,
         positionMs: Long,
         keepAudioSink: Boolean = false,
-        headers: Map<String, String> = emptyMap()
+        headers: Map<String, String> = emptyMap(),
+        replayGainDb: Float? = null
     ) {
-        SidetrackDebug.log("start key=${key.encode()} uri=$uri positionMs=$positionMs keepAudioSink=$keepAudioSink")
-        val source = PlaybackSource(id = key.encode(), uri = uri, headers = headers)
+        SidetrackDebug.log(
+            "start key=${key.encode()} uri=$uri positionMs=$positionMs keepAudioSink=$keepAudioSink gainDb=$replayGainDb"
+        )
+        val source = PlaybackSource(
+            id = key.encode(),
+            uri = uri,
+            headers = headers,
+            replayGainDb = replayGainDb
+        )
         currentSource = source
         expectState(isPlaying = true)
         register()
@@ -424,6 +432,18 @@ class PlaybackController(
         }
         sleepTimers.onPlaybackStarted()
     }
+
+    /**
+     * Warms the player's next item without touching what is sounding. Called by the runtime after a
+     * start, so the gapless seam has something to hand over to.
+     */
+    suspend fun preload(afterUri: String, source: PlaybackSource) {
+        if (!playing) return
+        engine.preload(afterUri, source)
+    }
+
+    /** Drops the player's preview, used when the queue or the gapless preference stops wanting one. */
+    fun clearPreload() = engine.clearPreload()
 
     suspend fun resume(): Boolean {
         SidetrackDebug.log("resume")

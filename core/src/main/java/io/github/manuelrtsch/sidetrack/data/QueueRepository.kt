@@ -48,6 +48,12 @@ class QueueRepository(
     var snapshot: Snapshot = runCatching(load).getOrDefault(Snapshot())
         private set
 
+    /**
+     * Called after a commit that actually changed the queue. The Media3 runtime uses it to keep
+     * the player's preloaded next item in step with a queue edit; ordinary tests leave it null.
+     */
+    var onChanged: ((Snapshot) -> Unit)? = null
+
     /** Replaces the queue, used when a new ViewModel adopts the process-wide playback state. */
     fun restore(snapshot: Snapshot): Snapshot = commit(snapshot)
 
@@ -350,6 +356,7 @@ class QueueRepository(
         if (next != snapshot) {
             snapshot = next
             runCatching { save(next) }
+            runCatching { onChanged?.invoke(next) }
         }
         return snapshot
     }

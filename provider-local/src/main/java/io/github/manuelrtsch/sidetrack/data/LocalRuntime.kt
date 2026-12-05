@@ -2,10 +2,12 @@ package io.github.manuelrtsch.sidetrack.data
 
 import android.content.Context
 import android.os.Build
+import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.auth.LocalAuth
 import io.github.manuelrtsch.sidetrack.auth.LocalServiceId
+import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import java.io.File
 
 /**
@@ -37,6 +39,15 @@ class LocalRuntime(
         files = files,
         favorites = FileLocalFavorites(File(appContext.filesDir, LIKED_FILE))
     )
+
+    private val replayGain = LocalReplayGainReader(appContext)
+
+    /**
+     * The file's own loudness tag, read just before the source is prepared. The track pair is
+     * preferred: Sidetrack's queue mixes albums, so an album gain would make one track in a shuffle
+     * quieter than its neighbours. A file with only an album gain still gets that value.
+     */
+    override suspend fun playbackGain(item: MediaItem, source: PlaybackSource): Float? = replayGain.read(source.uri)?.gainDb()
 
     private companion object {
         const val LIKED_FILE = "sidetrack-device-liked.txt"

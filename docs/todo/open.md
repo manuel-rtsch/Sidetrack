@@ -49,29 +49,32 @@ existed. The version comes from the tag through `git describe`; a normal PR does
 
 ## Per-track loudness and gapless handoff for the device library
 
-**Where:** `playback/ExoPlayerMedia3Player.kt`, `Media3ServiceRuntime`, `LocalCatalog`, `:core`
-playback
+**Where:** `playback/ExoPlayerMedia3Player.kt`, `Media3PlaybackEngine.kt`,
+`ReplayGainAudioProcessor.kt`, `ReplayGain.kt`, `Media3ServiceRuntime`, `LocalRuntime`,
+`LocalReplayGainReader`, `ReplayGainTags`, `MediaModels.kt`
 
-Deferred whole, and deliberately: each half is a player change with an audible verification on the
-phone, not a flag flip. `ServiceCapabilities.Device` keeps both flags off, so Settings keeps hiding
-the two rows (`SettingsScreen` gates them on the capability) and nothing promises what the engine
-cannot do; [`provider-capabilities.md`](../dev/provider-capabilities.md) already states both gaps
-under "Not supported".
+Both halves are implemented and `ServiceCapabilities.Device` now turns both flags on, so the two
+Settings rows appear. The reader, the gain arithmetic and the engine's transition handling are
+unit-tested; what remains is the audible check on the SP-01, which cannot be done from the build.
 
-- [ ] **Gapless.** `ExoPlayerMedia3Player.prepare` loads one item at a time (`setMediaItem` +
-  `prepare`), so ExoPlayer has no next item to hand over to and `setPauseAtEndOfMediaItems(false)`
-  alone would change nothing. The work is a two-item player queue — the current track plus the
-  upcoming one — and a handoff at the transition that leaves position, queue origin, history and
-  episode progress meaning what they mean today. Then `supportsGapless` turns on for Device, and
-  the seam is checked by ear on the SP-01: whether two files join cleanly is a property of their
-  encoder delay and padding, not of this code.
-- [ ] **ReplayGain.** No tag reader and no `AudioProcessor` in the render chain:
-  `ExoPlayer.Builder` builds the default renderers factory, and `setNormalization` only persists the
-  preference. Needs the gain read from the local file before the item is prepared (ID3 `TXXX`
-  REPLAYGAIN_* frames, and the equivalent comments in FLAC and Ogg) and an `AudioProcessor` that
-  applies it per item without a reload; the reader and the gain arithmetic are unit-testable, the
-  audible result is a device check. Then `supportsNormalization` turns on for Device. The
-  Spotify/librespot path already has its own loudness handling, so nothing here reaches it.
+- [x] **Gapless.** `ExoPlayerMedia3Player` now holds a two-item queue: the current source plus the
+  queue's next head, appended after every start and after every queue edit. At ExoPlayer's
+  automatic transition the player reports the previous item as ended, so the queue, history and
+  episode progress advance through the same path as an ordinary end; the start that follows is
+  answered by the player instead of preparing the next item again. A preload carries the URI it
+  belongs behind, so a start that wins a race cannot inherit the old queue's next track.
+  Repeat-track and the last item deliberately have no preview. The seam itself is not adapted:
+  whether two files join cleanly is a property of their encoder delay and padding.
+- [x] **ReplayGain.** `ReplayGainTags` reads ID3v2 `TXXX` frames and the Vorbis comments in FLAC and
+  Ogg (Vorbis or Opus); `LocalRuntime` reads the tag through the content resolver before preparing
+  the source, and `ReplayGainAudioProcessor` applies the track gain (album gain as fallback) in the
+  Media3 chain. A missing or unreadable tag plays at unity. The preference takes effect from the
+  next item, not by reloading the track already sounding. The Spotify/librespot path is untouched.
+
+- [ ] **Device check.** Play a quiet/loud pair from the device library with normalization on and
+  hear the level come together; then play two tracks that a gapless encoder made to join and hear
+  the seam. Toggling either row should take effect on the next track. Install as `Sidetrack-dev`,
+  not over the main app.
 
 ## Sleep-timer fade-out
 

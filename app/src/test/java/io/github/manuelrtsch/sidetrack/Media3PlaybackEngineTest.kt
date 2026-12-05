@@ -155,6 +155,62 @@ class Media3PlaybackEngineTest {
         assertFalse(engine.state.value.isPlaying)
     }
 
+    @Test fun `preload only lines up a source behind the item the player holds`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val current = PlaybackSource("a", "http://host/a")
+        val next = PlaybackSource("b", "http://host/b")
+        engine.start(current, 0L)
+
+        engine.preload(current.uri, next)
+        assertEquals(listOf(current.uri to next), player.preloads)
+
+        engine.preload("http://host/stale", next)
+        assertEquals(1, player.preloads.size)
+    }
+
+    @Test fun `an automatic transition reports the previous end and adopts the next item`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val first = PlaybackSource("a", "http://host/a")
+        val second = PlaybackSource("b", "http://host/b")
+        engine.start(first, 0L)
+
+        player.emitTransition(second)
+
+        assertEquals(PlaybackEvent.Ended(first.uri), engine.pollEvent())
+        assertEquals(second, engine.state.value.source)
+        assertEquals(0L, engine.state.value.positionMs)
+    }
+
+    @Test fun `a transition to a repeated URI still reports the previous end`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val first = PlaybackSource("a", "http://host/a")
+        engine.start(first, 0L)
+
+        player.emitTransition(first.copy())
+
+        assertEquals(PlaybackEvent.Ended(first.uri), engine.pollEvent())
+        assertEquals(0L, engine.state.value.positionMs)
+    }
+
+    @Test fun `a gapless start of the item already sounding does not prepare it again`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val first = PlaybackSource("a", "http://host/a")
+        val second = PlaybackSource("b", "http://host/b")
+        engine.start(first, 0L)
+        player.emitTransition(second)
+        engine.pollEvent()
+
+        engine.start(second, 0L, keepAudioSink = true)
+
+        assertEquals(first.uri, player.prepared?.uri)
+        assertEquals(PlaybackEvent.Playing(second.uri, 0L), engine.pollEvent())
+        assertEquals(second, engine.state.value.source)
+    }
+
     @Test fun `a fake HTTP source serves the stream with range requests and headers`() {
         TestAudioStream(requireToken = "secret").use { stream ->
             val connection = (URL(stream.authUrl).openConnection() as HttpURLConnection).apply {
@@ -206,12 +262,23 @@ class Media3PlaybackEngineTest {
         var seekedTo: Long? = null
         var stopped = false
         var released = false
+        val preloads = mutableListOf<Pair<String, PlaybackSource>>()
+        var currentUriValue: String? = null
 
         override fun prepare(source: PlaybackSource, startPositionMs: Long, playWhenReady: Boolean) {
             prepared = source
             preparedPosition = startPositionMs
             preparedPlayWhenReady = playWhenReady
+            currentUriValue = source.uri
         }
+
+        override fun preload(afterUri: String, source: PlaybackSource) {
+            if (currentUriValue != afterUri) return
+            preloads += afterUri to source
+            currentUriValue = source.uri
+        }
+
+        override val currentUri: String? get() = currentUriValue
 
         override fun play() = Unit
         override fun pause() = Unit
@@ -236,5 +303,10 @@ class Media3PlaybackEngineTest {
         fun emitStatus(status: Media3PlayerStatus) = listener?.onStatusChanged(status)
         fun emitIsPlaying(isPlaying: Boolean) = listener?.onIsPlayingChanged(isPlaying)
         fun emitError(error: Throwable) = listener?.onPlayerError(error)
+
+        fun emitTransition(source: PlaybackSource) {
+            currentUriValue = source.uri
+            listener?.onItemTransition(source)
+        }
     }
 }

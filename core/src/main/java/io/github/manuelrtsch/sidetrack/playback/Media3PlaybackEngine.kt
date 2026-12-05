@@ -28,6 +28,19 @@ interface Media3Player {
     /** Replaces the current item and starts preparing it. */
     fun prepare(source: PlaybackSource, startPositionMs: Long, playWhenReady: Boolean)
 
+    /**
+     * Appends [source] behind the item whose URI is [afterUri], replacing any previous preview.
+     * Does nothing when that item is no longer the one loaded, which is how a preload that lost a
+     * race with a new start is dropped.
+     */
+    fun preload(afterUri: String, source: PlaybackSource) = Unit
+
+    /** Drops the preview after the current item, for a queue or preference that no longer has one. */
+    fun clearPreload() = Unit
+
+    /** The item the player holds now, or null before the first prepare. */
+    val currentUri: String? get() = null
+
     fun play()
     fun pause()
     fun stop()
@@ -45,6 +58,14 @@ interface Media3PlayerListener {
     fun onIsPlayingChanged(isPlaying: Boolean)
     fun onPositionDiscontinuity(positionMs: Long)
     fun onPlayerError(error: Throwable)
+
+    /**
+     * The player moved to [source] by itself at the end of the previous item.
+     *
+     * This is the gapless seam: the next track is already sounding, so the owner has to move the
+     * queue on without preparing anything.
+     */
+    fun onItemTransition(source: PlaybackSource) = Unit
 }
 
 /**
@@ -126,6 +147,19 @@ class Media3PlaybackEngine(
             // to reconnect — it would stop playback and leave the item in place.
             events.add(PlaybackEvent.Unavailable(activeSource?.uri))
         }
+
+        override fun onItemTransition(source: PlaybackSource) {
+            val previous = activeSource
+            // The player is already playing the next item. The owner advances its queue from the
+            // Ended event, exactly as it does for a track that finished on its own, and the start
+            // command that follows is answered from the player instead of reloading it. The URIs
+            // may be equal when the queue repeats a track back to back; the transition still
+            // happened.
+            activeSource = source
+            _state.update { it.copy(source = source, positionMs = 0L, isBuffering = false) }
+            events.add(PlaybackEvent.Ended(previous?.uri))
+            _ended.tryEmit(previous?.uri)
+        }
     }
 
     override suspend fun start(source: PlaybackSource, positionMs: Long, keepAudioSink: Boolean) {
@@ -133,6 +167,12 @@ class Media3PlaybackEngine(
         activeSource = source
         _state.update {
             it.copy(source = source, isPlaying = true, positionMs = positionMs, isBuffering = false)
+        }
+        // A gapless hand-off: the player is already sounding this item, so preparing it again would
+        // create the gap the queue was built to remove. Confirm the start to the owner instead.
+        if (keepAudioSink && player?.currentUri == source.uri) {
+            events.add(PlaybackEvent.Playing(source.uri, positionMs))
+            return
         }
         try {
             ensurePlayer().prepare(source, positionMs, playWhenReady = true)
@@ -167,10 +207,19 @@ class Media3PlaybackEngine(
     }
 
     /**
-     * ExoPlayer has no single-item preload. The next item is warmed by the queue owner resolving
-     * its stream URL; the player itself only ever holds the current source.
+     * Puts [source] next in the player's two-item queue, but only while [afterUri] is still the item
+     * loaded. A stale call is dropped: appending the old queue's next track behind a new start would
+     * make ExoPlayer hand over to a track the owner never queued.
      */
-    override suspend fun preload(source: PlaybackSource) = Unit
+    override suspend fun preload(afterUri: String, source: PlaybackSource) {
+        val player = player ?: return
+        if (player.currentUri != afterUri) return
+        player.preload(afterUri, source)
+    }
+
+    override fun clearPreload() {
+        player?.clearPreload()
+    }
 
     override suspend fun reconfigure(
         source: PlaybackSource?,
