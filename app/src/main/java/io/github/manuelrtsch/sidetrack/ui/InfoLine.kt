@@ -85,7 +85,7 @@ internal fun infoLineStacks(creditWidth: Int, detailsWidth: Int, availableWidth:
  * inwards, so the inset clears the ring and leaves a small gap before the first glyph; without
  * it the credit starts under the ring and, with the rounded corners, collides with it.
  */
-private val InfoLineInset = 10.dp
+private val InfoLineInset = 16.dp
 
 /** How much room the gap and the link arrow keep from the two labels. */
 private val InfoLineGap = 8.dp

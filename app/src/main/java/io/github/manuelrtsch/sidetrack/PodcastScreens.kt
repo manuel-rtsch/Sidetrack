@@ -184,7 +184,7 @@ fun ShowScreen(
                 // page, so the line is the same InfoLine every collection page uses, unlinked.
                 InfoLine(
                     collectionInfo(collection),
-                    Modifier.padding(start = 18.dp, end = 18.dp).listFade(listState, rowIndex)
+                    Modifier.padding(start = 12.dp, end = 12.dp).listFade(listState, rowIndex)
                 )
             }
             rowIndex += 1

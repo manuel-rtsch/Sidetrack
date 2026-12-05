@@ -169,7 +169,7 @@ fun CollectionScreen(
                 }
                 InfoLine(
                     collectionInfo(collection),
-                    Modifier.padding(start = 18.dp, end = 18.dp).listFade(listState, metaIndex),
+                    Modifier.padding(start = 12.dp, end = 12.dp).listFade(listState, metaIndex),
                     onClick = artistLink,
                     onClickLabel = stringResource(R.string.action_open_artist)
                 )
