@@ -51,7 +51,7 @@ class PlaylistShowGutterTest : GutterTestBase() {
         compose.runOnIdle {
             assertEquals(
                 listOf(
-                    "Add ${playlist.name} to queue",
+                    "Add ${playlist.name} to the queue",
                     "Save ${playlist.name} to your library"
                 ),
                 barState().selection?.actions?.map { it.contentDescription.resolve(resources) }
@@ -68,7 +68,7 @@ class PlaylistShowGutterTest : GutterTestBase() {
         compose.runOnIdle {
             assertEquals(
                 listOf(
-                    "Add latest episode of ${show.name} to queue",
+                    "Add latest episode of ${show.name} to the queue",
                     "Save ${show.name} to your library"
                 ),
                 barState().selection?.actions?.map { it.contentDescription.resolve(resources) }

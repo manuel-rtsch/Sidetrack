@@ -551,7 +551,7 @@ internal fun SearchResultsScreen(
                     // focus: it would only ever show an empty list.
                     enabled = { it in supportedScopes && it in search.searchScopes },
                     disabledLabel = {
-                        resources.getString(if (it in supportedScopes) R.string.filter_off else R.string.filter_not_available)
+                        resources.getString(if (it in supportedScopes) R.string.toggle_off else R.string.filter_not_available)
                     },
                     modifier = modifier
                 )

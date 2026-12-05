@@ -43,7 +43,7 @@ class AlbumGutterTest : GutterTestBase() {
         compose.runOnIdle {
             assertEquals(
                 listOf(
-                    "Add ${album.title} to queue",
+                    "Add ${album.title} to the queue",
                     "Save ${album.title} to your library"
                 ),
                 barState().selection?.actions?.map { it.contentDescription.resolve(resources) }

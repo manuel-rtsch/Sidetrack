@@ -104,11 +104,12 @@ internal fun <T> ContentFilterRow(
     enabled: (T) -> Boolean = { true },
     /** False while another surface (a row action bar) owns the focus. */
     acceptsFocus: Boolean = true,
-    /** How a disabled button is announced: "off" when it could be switched on, otherwise why not. */
+    /** How a disabled button is announced: "Off" when it could be switched on, otherwise why not. */
     disabledLabel: ((T) -> String)? = null
 ) {
     val resources = LocalContext.current.resources
-    val offLabel = resources.getString(R.string.filter_off)
+    // The same word a settings row shows for a toggle that is off: one sentence, one key.
+    val offLabel = resources.getString(R.string.toggle_off)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = filters.size
         val cell = categoryCell(maxWidth, columns, SidekitTheme.spacing.itemOuterGap)

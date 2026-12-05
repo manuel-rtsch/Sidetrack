@@ -62,7 +62,7 @@ class HistoryRowActionsTest {
         compose.onNodeWithContentDescription("Actions for $title").performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithContentDescription("Add $title to queue").assertExists()
+        compose.onNodeWithContentDescription("Add $title to the queue").assertExists()
         compose.onNodeWithContentDescription("Remove $title from history").assertExists()
     }
 

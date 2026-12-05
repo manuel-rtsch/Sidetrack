@@ -41,8 +41,9 @@ decision here is overturned, the commit that overturns it updates this page.
   `a11y_…_for` (the `_for` suffix moves with the prefix: `a11y_close_actions_for`). Drawn labels
   keep `action_`/`option_`/`tile_`, and a key that is both spoken and drawn keeps its drawn prefix
   rather than splitting in two: the shared transport keys (`action_play`/`pause`/`next`/`previous`,
-  which the media notification also draws), `action_queue`, `option_open_queue`, `filter_off`,
-  `now_playing`. Not taken: drop the `a11y_` rule from `copy.md` to match the file as it stood.
+  which the media notification also draws), `action_queue`, `option_open_queue`, `now_playing`,
+  `toggle_off`/`toggle_on` (a settings row draws them, a category button speaks them). Not taken:
+  drop the `a11y_` rule from `copy.md` to match the file as it stood.
   The guard is `SpokenCopyNamingTest`, which walks `app/src/main/java` and classifies each call
   site, because `UiCopyPolicyTest` never reads Kotlin usage.
 - **Refusal sentences stay whole, not a verb template.** The five "This service cannot …
@@ -53,6 +54,21 @@ decision here is overturned, the commit that overturns it updates this page.
   end ` · Try again`, but the suffix is not one shared resource: concatenating it through a format
   argument would join two translated fragments, which [`copy.md`](../dev/copy.md) forbids. Each
   footer owns its sentence, suffix included; new footers follow.
+- **Wording settles with the folds, not after them.** The article before "queue" belongs to the
+  surface: a drawn label and a short notice drop it (`Add to queue`, `Added track to queue`), a
+  spoken sentence keeps it (`Add %1$s to the queue`, `Restore %1$s to the queue`). The bare status
+  for an unavailable thing is "Not available", and the sentence carries the scope
+  (`Not available on this account`); the service picker's row says its own reason instead
+  ("Not in this build"), since `UiCopyPolicyTest` forbids two keys holding one sentence. Not
+  taken: "Unavailable" beside "Not available", which is how one fact was spelled two ways.
+- **A filter row says the same word as a settings row.** `filter_off` used to spell "off" where
+  `toggle_off` spelled "Off" for the same state; the filter row is spoken-only, so the key is
+  gone and both surfaces read `toggle_off`. Not taken: a case rule, which would have kept two keys
+  saying one thing.
+- **`Buffering…` and `Buffering` stay two keys.** The ellipsis is what a drawn label uses to say
+  "still going"; spoken as a `stateDescription` in the seek bar's row it reads as a pause. Same
+  fact, two grammatical surfaces, and `copy.md` already allows the split with a comment —
+  `AccessibilitySemanticsTest` pins both spellings.
 - **The `library_*_loading` / `library_*_load_failed` family stays whole.** The category noun could
   travel in `%1$s`, but that trades translator clarity for key count, and the family has not grown
   past five categories. Revisit only if it grows again.

@@ -26,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * A row's gutter has to open once and then stay open, whichever hand opened it. It carries the
- * row's two labelled verbs: Save to (Membership) then Add to queue (Local). It is invisible to a
+ * row's two labelled verbs: Save to (Membership) then Add to the queue (Local). It is invisible to a
  * screenshot test: the row renders correctly whether the gutter is open, opening, or blinking shut
  * again.
  *
@@ -142,7 +142,7 @@ class TrackRowGutterTest {
         compose.onNodeWithContentDescription(actions).assertExists()
         // The row itself no longer carries the actions; the contextual bar does.
         compose.onNodeWithContentDescription("Save ${track.title} to Liked Songs").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Add ${track.title} to queue").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Add ${track.title} to the queue").assertDoesNotExist()
         compose.onNodeWithContentDescription("Open artist").assertDoesNotExist()
         compose.onNodeWithContentDescription("Open album").assertDoesNotExist()
     }
@@ -174,7 +174,7 @@ class TrackRowGutterTest {
         compose.runOnIdle {
             assertEquals(
                 listOf(
-                    "Add ${track.title} to queue",
+                    "Add ${track.title} to the queue",
                     "Save ${track.title} to Liked Songs or a playlist"
                 ),
                 rows().bar.selection?.actions?.map { it.contentDescription.resolve(resources) }

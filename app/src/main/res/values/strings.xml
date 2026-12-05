@@ -16,9 +16,8 @@
     <string name="category_shows">Shows</string>
     <string name="category_liked_songs">Liked songs</string>
     <string name="category_followed_artists">Followed artists</string>
-    <!-- Appended to a disabled category button's spoken label: "Albums, not available". -->
+    <!-- Appended to a disabled category button's spoken label: "Shows, Not available". -->
     <string name="filter_not_available">Not available</string>
-    <string name="filter_off">off</string>
 
     <!-- Library category pages. One sentence per category so a translator can inflect it. -->
     <string name="library_liked_songs_empty">No liked songs</string>
@@ -161,7 +160,7 @@
     <!-- Row and option verbs: one word when the glyph already says the rest, one sentence for the
          screen reader. A title fills %1$s; it is content and travels as a String argument. -->
     <string name="action_queue">Queue</string>
-    <string name="a11y_add_to_queue">Add %1$s to queue</string>
+    <string name="a11y_add_to_queue">Add %1$s to the queue</string>
     <string name="action_save_to">Save to</string>
     <string name="a11y_save_to_description">Save %1$s to Liked Songs or a playlist</string>
     <string name="a11y_save_to_description_saved">Choose where to save %1$s; it is in Liked Songs</string>
@@ -174,7 +173,7 @@
     <string name="a11y_follow_name">Follow %1$s</string>
     <string name="a11y_unfollow_name">Unfollow %1$s</string>
     <string name="action_remove">Remove</string>
-    <string name="a11y_remove_from_queue">Remove %1$s from queue</string>
+    <string name="a11y_remove_from_queue">Remove %1$s from the queue</string>
     <string name="a11y_remove_from_history">Remove %1$s from history</string>
     <string name="action_move">Move</string>
     <string name="a11y_move_title">Move %1$s</string>
@@ -304,7 +303,8 @@
     <string name="welcome_title">Welcome</string>
     <string name="welcome_help">Help</string>
     <string name="welcome_select_instance">Select an instance to get started</string>
-    <string name="service_unavailable">Unavailable</string>
+    <!-- A picker row's value: it cannot be chosen here, and the reason is the build. -->
+    <string name="service_not_in_build">Not in this build</string>
     <string name="signin_title">Sign in</string>
     <string name="signin_allow_access">Allow access</string>
     <string name="state_starting">Starting…</string>
@@ -489,6 +489,9 @@
     <string name="a11y_open_show">Open show</string>
     <string name="a11y_view_artwork">View artwork</string>
     <string name="seek_buffering">Buffering…</string>
+    <!-- Two keys on purpose: this one is what the bar draws, where the ellipsis says "still going";
+         the stateDescription above takes the ellipsis off, because punctuation read aloud in
+         place of a position would sound like a pause. Same fact, two grammatical surfaces. -->
     <string name="a11y_seek_buffering_state">Buffering</string>
     <string name="a11y_seek">Seek</string>
     <string name="playback_playing">Playing</string>

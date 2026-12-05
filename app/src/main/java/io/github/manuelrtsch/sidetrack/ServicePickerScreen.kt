@@ -79,7 +79,7 @@ fun ServicePickerScreen(
                         Modifier.listFade(listState, index + 1).then(
                             if (index == 0) Modifier.focusRequester(first) else Modifier
                         ),
-                        secondary = if (unavailable == provider.id) resources.getString(R.string.service_unavailable) else null,
+                        secondary = if (unavailable == provider.id) resources.getString(R.string.service_not_in_build) else null,
                         secondaryToEnd = true,
                         onClick = {
                             if (onSelect(provider.id)) unavailable = null else unavailable = provider.id

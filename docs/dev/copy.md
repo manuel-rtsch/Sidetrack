@@ -41,8 +41,9 @@ Keys are `snake_case` and read `area_subject`, where `area` is the screen or sha
   suffix and takes a `%1$s` (`a11y_close_actions_for`).
 - A key that is *also* drawn keeps its drawn prefix and is not renamed: the shared transport
   (`action_play`/`action_pause`/`action_next`/`action_previous`, which the media notification also
-  draws), `action_queue`, `option_open_queue`, `filter_off`, `now_playing`, `status_loading`. The
-  same sentence on a button and in a screen reader is one key, not two.
+  draws), `action_queue`, `option_open_queue`, `now_playing`, `status_loading`, and
+  `toggle_off`/`toggle_on` (drawn as a settings row's value, spoken as a category button's off
+  label). The same sentence on a button and in a screen reader is one key, not two.
 - `SpokenCopyNamingTest` reads the call sites in `app/src/main/java` and fails when a spoken-only
   key is not `a11y_`, or when an `a11y_` key is drawn. `UiCopyPolicyTest` cannot see usage, so the
   two split the rule: that one owns the resource file, this one owns the Kotlin.
@@ -63,6 +64,14 @@ Keys are `snake_case` and read `area_subject`, where `area` is the screen or sha
   (`save_to_load_failed`, `list_load_more_failed`). Never a shared suffix concatenated onto
   another sentence through a format argument — that is fragment concatenation, and the separator
   must stay where a translator can move it. The same rule applies to any new footer.
+- An article belongs to the grammar of the surface, not to the noun. A drawn label and a short
+  notice drop it (`Add to queue`, `Open queue`, `Added track to queue`); a spoken sentence names
+  the container (`Add %1$s to the queue`, `Restore %1$s to the queue`).
+- One word for an unavailable thing: the bare status is **Not available** (`filter_not_available`),
+  and a sentence carries the scope (`Not available on this account`, `This service isn't available
+  in this build`). Not `Unavailable` beside it. A row that has a specific reason says the reason
+  instead of the bare word (`service_not_in_build`), because two rows cannot share one bare status
+  without sharing one key.
 - Store the sentence in its normal case and let the surface style it. An overline, a section
   label or a badge uppercases where it draws (`SectionLabel`, the Home tile's eyebrow); the
   resource never holds `NOW PLAYING` or `END OF TRACK`. Two surfaces that shout the same sentence

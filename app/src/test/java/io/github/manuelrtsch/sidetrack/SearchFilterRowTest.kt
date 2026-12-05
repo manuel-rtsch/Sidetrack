@@ -66,13 +66,13 @@ class SearchFilterRowTest {
     @Test
     fun excludedCategoriesAreMutedAndSkipped() {
         show(scopes = setOf(SearchScope.Tracks, SearchScope.Albums))
-        compose.onNodeWithContentDescription("Artists, off").assertExists()
+        compose.onNodeWithContentDescription("Artists, Off").assertExists()
         compose.onNodeWithContentDescription("Tracks").requestFocus()
         compose.waitForIdle()
         compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) }
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Albums").assertIsSelected()
-        compose.onNodeWithContentDescription("Tracks, off").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Tracks, Off").assertDoesNotExist()
     }
 
     @Test
