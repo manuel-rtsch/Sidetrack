@@ -7,6 +7,7 @@ import com.metrolist.innertubex.cipher.YouTubeCipherService
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.ExtractedStream
 import com.metrolist.innertubex.extraction.InnerTubeExtractor
+import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.extraction.YtConfigParserImpl
 import com.metrolist.innertubex.models.YouTubeClient
 import io.github.manuelrtsch.sidetrack.AudioQuality
@@ -234,11 +235,18 @@ class InnerTubeMusicApi private constructor(
     }
 
     override suspend fun resolve(videoId: String, quality: AudioQuality): YouTubeStream {
-        val stream = extractor.extract(
-            videoId = videoId,
-            hints = ContentHints(wantVideo = false),
-            audioQuality = quality.ofExtractor()
-        ) ?: return YouTubeStream(
+        val stream = try {
+            extractor.extract(
+                videoId = videoId,
+                hints = ContentHints(wantVideo = false),
+                audioQuality = quality.ofExtractor()
+            )
+        } catch (refused: StreamResolveException) {
+            // The extractor refuses by throwing, and the catalog would read that as a network failure:
+            // the reason is a fact about the track, so it is named before it leaves this layer.
+            Log.w(TAG, "resolve $videoId refused: ${refused.reason} ${refused.message}")
+            throw refused.toServiceFailure()
+        } ?: return YouTubeStream(
             videoId = videoId,
             source = null,
             transport = "none",

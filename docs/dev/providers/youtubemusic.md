@@ -147,6 +147,13 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
   own, and the other three answers are named rather than assumed: `HLS` (an `.m3u8` playlist Media3
   can play), `direct (bounded range)` (`requireBoundedRange`, still a plain URL), and SABR, which is
   refused as `TrackUnavailable` with the reason instead of being offered and failing at the player.
+- **An extractor refusal keeps its reason.** InnerTubeX refuses by *throwing* — `StreamResolveException`,
+  an `IllegalStateException` — so before `ExtractionFailure` mapped it, a withdrawn or age-gated track
+  fell through the catalog's generic `catch` as `Network`: the user was told the service could not be
+  reached, and a track that can never play read as one that might play later. `NETWORK` is now the
+  only reason that stays retryable; every other reason is `TrackUnavailable` with the library's own
+  words as the diagnostic. The library's list has no token member, so a PoToken failure arrives as
+  `NO_PLAYABLE_STREAM` — which is why the PoToken trigger below is a diagnosis, not a flag.
 - **Quality maps onto three requests, not three bitrates.** `AudioQuality.Normal` pins the extractor's
   `LOW`; `High` (the app's default) leaves the pick to the extractor (`AUTO`); `VeryHigh` pins `HIGH`,
   the top Opus tier YouTube serves. There is no 320 kbps stream, so `VeryHigh` and `High` can land on

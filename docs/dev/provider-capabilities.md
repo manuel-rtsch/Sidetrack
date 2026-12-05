@@ -356,7 +356,9 @@ What is on, and what it means:
   (the playlist its own page's radio button names).
 - **Playback** is a real `PlaybackSource` through the shared Media3 path, so the media session,
   notification, audio focus, queue, history and resume point behave as they do for every other
-  service. A SABR-only extraction is refused as `TrackUnavailable` rather than offered and failed.
+  service. A SABR-only extraction is refused as `TrackUnavailable` rather than offered and failed,
+  and an extractor refusal keeps its reason: a failed request is `Network`, an unplayable track is
+  `TrackUnavailable` and is not retried.
 - **The Library row keeps all five categories and mutes the ones it cannot fill.** Liked,
   Playlists, Albums and Artists are on; Shows is off, because YouTube Music has no episode typing
   that survives the renderer walk. A section an anonymous session opens answers empty without a
