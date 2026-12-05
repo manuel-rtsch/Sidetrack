@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
@@ -177,7 +178,8 @@ interface MusicApi : AutoCloseable {
 
     suspend fun deletePlaylist(playlistId: String)
 
-    suspend fun resolve(videoId: String): YouTubeStream
+    /** One extraction, at the quality the settings ask for. */
+    suspend fun resolve(videoId: String, quality: AudioQuality = AudioQuality.High): YouTubeStream
 
     /** Releases the client, its connection pool and the player-config cache. */
     override fun close()

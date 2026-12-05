@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.LibrarySection
@@ -372,6 +373,19 @@ class YouTubeMusicCatalogTest {
         assertTrue(api.collectionCalls.isEmpty())
     }
 
+    @Test fun `an extraction asks for the quality the settings hold`() = runTest {
+        var quality = AudioQuality.Normal
+        val settingAware = YouTubeMusicCatalog(audioQuality = { quality }, api = { api })
+        api.stream = stream("https://media")
+
+        settingAware.resolvePlaybackSource(track())
+
+        assertEquals(AudioQuality.Normal, api.resolvedQuality)
+        quality = AudioQuality.VeryHigh
+        settingAware.resolvePlaybackSource(track())
+        assertEquals(AudioQuality.VeryHigh, api.resolvedQuality)
+    }
+
     @Test fun `a save is a like on the signed-in account`() = runTest {
         accountLibrary.setSaved(MediaKey(ServiceId.YouTubeMusic, MediaType.Track, "dQw4w9WgXcQ"), saved = true)
         accountLibrary.setSaved(MediaKey(ServiceId.YouTubeMusic, MediaType.Track, "dQw4w9WgXcQ"), saved = false)
@@ -737,8 +751,11 @@ internal class FakeMusicApi : MusicApi {
         writes += "deleted $playlistId"
     }
 
-    override suspend fun resolve(videoId: String): YouTubeStream {
+    var resolvedQuality: AudioQuality? = null
+
+    override suspend fun resolve(videoId: String, quality: AudioQuality): YouTubeStream {
         resolved = videoId
+        resolvedQuality = quality
         failure?.let { throw it }
         return stream ?: YouTubeStream(videoId, null, "none", null, null, null, "none", null, "no playable stream")
     }

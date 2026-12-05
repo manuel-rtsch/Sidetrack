@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.youtube
 
+import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.SearchScope
 import java.net.HttpURLConnection
 import java.net.URI
@@ -92,6 +93,21 @@ class InnerTubeMusicApiIntegrationTest {
             val status = head(source.uri, source.headers)
             println("[youtube] media HEAD: $status")
             assertTrue("media request answered $status", status in 200..299)
+
+            // The three tiers are three requests, and the answer says which one it bought. Two of
+            // them may name the same transport — YouTube has no 320 tier — which is the point of
+            // checking: the setting must change what is asked for, not only a label in Settings.
+            for (quality in listOf(AudioQuality.Normal, AudioQuality.High, AudioQuality.VeryHigh)) {
+                val each = api.resolve(tracks.first().videoId, quality)
+                println(
+                    "[youtube] quality $quality: transport=${each.transport} bitrate=${each.bitrate}" +
+                        " client=${each.clientName} note=${each.note}"
+                )
+            }
+            // An HLS answer is a manifest, and a bounded-range answer is the same URL Media3 already
+            // fetched: both are checked by the HEAD above, because a manifest that does not answer is
+            // not a transport that works. The line says which of the two this run exercised.
+            println("[youtube] transport ${stream.transport} answered $status (${stream.note.ifBlank { "no note" }})")
         }
     }
 

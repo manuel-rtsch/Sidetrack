@@ -255,7 +255,8 @@ data class ServiceCapabilities(
             supportsPlaylistEdit = true,
             supportsPlaylistCreate = true,
             supportsPlaylistRename = true,
-            supportsPlaylistDelete = true
+            supportsPlaylistDelete = true,
+            supportsQualitySelection = true
         )
 
         /**
@@ -287,7 +288,8 @@ data class ServiceCapabilities(
             supportsPlaylistEdit = true,
             supportsPlaylistCreate = true,
             supportsPlaylistRename = true,
-            supportsPlaylistDelete = true
+            supportsPlaylistDelete = true,
+            supportsQualitySelection = true
         )
 
         /**

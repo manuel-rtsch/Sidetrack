@@ -336,7 +336,7 @@ off is in [providers/youtubemusic.md](providers/youtubemusic.md#deliberately-abs
 | Playlist rename / delete | ✅ offered unconfirmed |
 | Loudness normalization | ❌ |
 | Gapless | ❌ |
-| Quality selection | ❌ (fixed on the extractor's `HIGH`) |
+| Quality selection | ✅ three requests, not three bitrates: `Normal` low, `High` automatic, `VeryHigh` highest |
 | Progress reporting (resume) | ❌ |
 | Scrobbling | ❌ |
 | Sign-in | YouTube's own page in an in-app web view; *No account* starts the anonymous session |

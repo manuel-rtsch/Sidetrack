@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.youtube
 
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
+import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.CollectionCredit
@@ -60,6 +61,11 @@ class YouTubeMusicCatalog(
      * second call after it reads an empty library instead of failing again.
      */
     private val onAccountExpired: () -> Boolean = { false },
+    /**
+     * The quality the settings ask for. Read per extraction rather than captured, because the
+     * setting can change between one track and the next without a new session.
+     */
+    private val audioQuality: () -> AudioQuality = { AudioQuality.VeryHigh },
     private val api: () -> MusicApi?
 ) : MediaCatalog,
     ClientPlaylistWriter {
@@ -304,7 +310,7 @@ class YouTubeMusicCatalog(
     }
 
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
-        val stream = call("Couldn't resolve this track") { client().resolve(item.id) }
+        val stream = call("Couldn't resolve this track") { client().resolve(item.id, audioQuality()) }
         // A SABR-only extraction hands back no URL. Offering the row and failing at the player
         // would read as a bug in playback; naming the reason here reads as what it is.
         return stream.source ?: throw ServiceException(ServiceFailure.TrackUnavailable, stream.refusal)

@@ -73,7 +73,8 @@ class YouTubeMusicRuntime(
     override val catalog: YouTubeMusicCatalog = YouTubeMusicCatalog(
         hasAccount = auth::hasAccount,
         api = ::api,
-        onAccountExpired = ::forgetAccount
+        onAccountExpired = ::forgetAccount,
+        audioQuality = { settings.value.audioQuality }
     )
 
     private val linked = MutableStateFlow(runCatching { auth.hasAccount() }.getOrDefault(false))

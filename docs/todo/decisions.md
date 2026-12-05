@@ -142,7 +142,14 @@ same commit that lands a deduplication.
   Slice B together with the page its rows open. This is the "no button leads to an empty page" rule
   applied to a row that would otherwise lead to a dead end.
 - **A SABR-only extraction is refused, not degraded.** `TrackUnavailable` with the reason beats a
-  row that plays silence. The `DataSource` over `SabrAudioStream` is Slice D.
+  row that plays silence. The `DataSource` over `SabrAudioStream` is Slice D, and it is a shape
+  decision before it is code: the stream is sequential and millisecond-indexed, Media3 asks for byte
+  offsets, so either a loopback proxy carries it (the library harness's own answer) or a source
+  restarts per seek and gives up on backwards seeks.
+- **Quality is three requests, not three bitrates.** `Normal` asks for the extractor's `LOW`, `High`
+  leaves the choice to it, and `VeryHigh` pins its `HIGH`. YouTube Music serves no 320 tier, so the
+  top two can answer the same stream; the live suite prints both bitrates so the setting is measured
+  rather than assumed.
 - **The debug screen went.** `YouTubeSpikeScreen` printed transport, client, MIME, bitrate, URL
   lifetime and headers for one resolve — the numbers the adapter is judged on. It was removed: the
   same numbers come from `InnerTubeMusicApiIntegrationTest`, which walks the real answer instead of

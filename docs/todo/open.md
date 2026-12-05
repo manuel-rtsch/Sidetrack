@@ -151,8 +151,10 @@ the slices are open.
 
 - [ ] Slice C: followed artists wait on deciding whether the one "Artists" row means the library's
       songs' artists or `FEmusic_liked_artists`.
-- [ ] Slice D: SABR, PoToken, bounded range and HLS, each live-checked before the transport is
-      called done.
+- [ ] Slice D: SABR and PoToken. Both need a shape decided before code: SABR is a sequential
+      millisecond-indexed flow where Media3 wants a byte-offset source (loopback proxy vs a
+      restart-per-seek `DataSource`), and PoToken means running the library's WebView attestation
+      provider inside the app. Quality selection and the bounded-range/HLS checks are in.
 - [ ] The licence answer. Decided: relicense the app to GPL-3.0-only, tracked in
       [Relicense to GPL-3.0-only for the next release](#relicense-to-gpl-30-only-for-the-next-release).
       `LICENSE` is still MIT while the module ships in the app, so that entry gates the next

@@ -4,12 +4,12 @@ import android.util.Log
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.cipher.YouTubeCipherService
-import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.ExtractedStream
 import com.metrolist.innertubex.extraction.InnerTubeExtractor
 import com.metrolist.innertubex.extraction.YtConfigParserImpl
 import com.metrolist.innertubex.models.YouTubeClient
+import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.LibrarySection
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.data.ServiceException
@@ -233,11 +233,11 @@ class InnerTubeMusicApi private constructor(
         return text
     }
 
-    override suspend fun resolve(videoId: String): YouTubeStream {
+    override suspend fun resolve(videoId: String, quality: AudioQuality): YouTubeStream {
         val stream = extractor.extract(
             videoId = videoId,
             hints = ContentHints(wantVideo = false),
-            audioQuality = AudioQuality.HIGH
+            audioQuality = quality.ofExtractor()
         ) ?: return YouTubeStream(
             videoId = videoId,
             source = null,
@@ -314,6 +314,20 @@ class InnerTubeMusicApi private constructor(
             return InnerTubeMusicApi(http, tube, extractor)
         }
     }
+}
+
+/**
+ * The settings' three tiers onto what the extractor can actually ask for.
+ *
+ * YouTube Music serves two Opus tiers — a low one and the "high" 256 kbps one — plus an muxed MP4
+ * answer. There is no 320 tier, so [AudioQuality.VeryHigh] pins the highest that exists and
+ * [AudioQuality.High] leaves the pick to the extractor, which is the default the adapter shipped
+ * with; [AudioQuality.Normal] is the only one that asks for less.
+ */
+internal fun AudioQuality.ofExtractor(): com.metrolist.innertubex.extraction.AudioQuality = when (this) {
+    AudioQuality.Normal -> com.metrolist.innertubex.extraction.AudioQuality.LOW
+    AudioQuality.High -> com.metrolist.innertubex.extraction.AudioQuality.AUTO
+    AudioQuality.VeryHigh -> com.metrolist.innertubex.extraction.AudioQuality.HIGH
 }
 
 private fun ExtractedStream.toYouTubeStream(): YouTubeStream = ExtractedAudio(

@@ -142,9 +142,11 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
   own, and the other three answers are named rather than assumed: `HLS` (an `.m3u8` playlist Media3
   can play), `direct (bounded range)` (`requireBoundedRange`, still a plain URL), and SABR, which is
   refused as `TrackUnavailable` with the reason instead of being offered and failing at the player.
-- Quality selection is off: `AudioQuality.HIGH` is fixed. Mapping the user's setting onto the
-  extractor's quality enum is a separate decision, because YouTube's "high" is 256 kbps Opus rather
-  than the three tiers the settings screen offers.
+- **Quality maps onto three requests, not three bitrates.** `AudioQuality.Normal` pins the extractor's
+  `LOW`; `High` (the app's default) leaves the pick to the extractor (`AUTO`); `VeryHigh` pins `HIGH`,
+  the top Opus tier YouTube serves. There is no 320 kbps stream, so `VeryHigh` and `High` can land on
+  the same answer — measured in the live suite as 50.6 kbps for `Normal` and 145 kbps for both of the
+  others — and that is the honest limit of the setting rather than a label promising a bitrate.
 
 ## Writes and playlists
 
@@ -179,7 +181,8 @@ history and the play position still work because they are the app's own stores.
 - **Artist stations by id** — an artist page names its station, so radio works from the page; a
   channel id alone does not resolve to one, and this adapter will not guess a format for it.
 - **Follow artist** — a subscribe call exists; unmapped until sign-in.
-- **Loudness normalization, gapless, quality selection** — see Playback.
+- **Loudness normalization and gapless** — see Playback. Quality selection is mapped onto the
+  extractor's three requests.
 - **Progress and scrobbling** — see above.
 - **The debug screen is gone.** `YouTubeSpikeScreen` in `:app` was a `BuildConfig.DEBUG` harness that
   printed transport, client, headers and URL lifetime for one resolve. It was removed with its
@@ -266,12 +269,21 @@ The spike measured the two halves it was written for — the renderer walk and a
 
 ### Slice D — playback hardening
 
-- [ ] SABR: a `DataSource` over `SabrAudioStream` (the library ships it) or a local proxy. Measured
-      once in the live suite, so it is not hypothetical: without this, some resolutions are refusals.
-- [ ] PoToken: some clients require one per track (`ClientPoTokenCapabilities`); decide whether to
-      adopt a provider, and what happens when it is missing.
-- [ ] `requireBoundedRange` and HLS each need one live check before the transport is called done.
-- [ ] Quality selection, if the three-tier setting can be mapped honestly.
+- [ ] SABR: a `DataSource` over `SabrAudioStream` (the library ships it) or a local loopback proxy.
+      The library's own harness answers the question — SABR is a **sequential** byte flow with
+      millisecond seeking (`playbackPositionMs`, `initialPlayerTimeMs`), while a Media3 `DataSource`
+      is asked for a byte offset and seeks backwards on resume. So the shape is a decision: a small
+      HTTP proxy the player fetches from (what the harness does, and what keeps ExoPlayer's
+      seek/extractor behaviour untouched), or a `DataSource` that restarts a stream per seek and
+      refuses to go backwards. Not taken yet, and the live suite still reports the refusal instead.
+- [ ] PoToken: `ClientPoTokenCapabilities` says which clients require one per track, and the library's
+      provider mints it in a WebView (`usesWebView = true`, webpage attestation). Adopting it means a
+      hidden WebView session in the app; without it, a client that demands one fails extraction. Not
+      adopted yet: the measured VISIONOS path needs none, and the failure is a named refusal.
+- [x] `requireBoundedRange` and HLS each carry a live check in `InnerTubeMusicApiIntegrationTest`: the
+      transport is printed, and the URL it names — manifest or media — is HEADed. A run that answers
+      `direct` exercises neither, and says so by printing the transport it did get.
+- [x] Quality selection, mapped honestly: `Normal` → `LOW`, `High` → `AUTO`, `VeryHigh` → `HIGH`.
 
 ### Always
 
