@@ -471,7 +471,7 @@
     <string name="podcast_continue_latest">Continue latest episode</string>
     <string name="podcast_play_latest">Play latest episode</string>
     <string name="podcast_pause_episode">Pause episode</string>
-    <string name="podcast_read_show_notes">Read full show notes</string>
+    <string name="podcast_read_show_notes">Notes</string>
     <string name="podcast_read_episode_notes">Read full episode notes</string>
     <string name="podcast_no_episodes">No episodes yet</string>
     <string name="podcast_no_episodes_hint">This show has not published an episode</string>

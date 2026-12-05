@@ -198,7 +198,7 @@ fun ShowScreen(
                         showNotes,
                         Modifier
                             .padding(horizontal = 18.dp)
-                            .padding(top = 4.dp)
+                            .padding(top = 4.dp, bottom = 16.dp)
                             .listFade(listState, notesIndex),
                         style = SidekitTheme.typography.caption,
                         color = colors.surfaceA6,
