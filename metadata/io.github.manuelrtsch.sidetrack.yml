@@ -61,7 +61,7 @@ Repo: https://github.com/manuel-rtsch/Sidetrack.git
 
 Builds:
   - versionName: 0.5.0
-    versionCode: 681
+    versionCode: 694
     commit: v0.5.0
     gradle:
       - -PsidetrackVersionName=@version@
@@ -73,4 +73,4 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 CurrentVersion: 0.5.0
-CurrentVersionCode: 681
+CurrentVersionCode: 694

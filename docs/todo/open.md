@@ -4,24 +4,21 @@ Only actionable, unfinished work lives here. A settled choice and the route not 
 [`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
 names the files it touches, so the item can be picked up without re-deriving the context.
 
-## 0.5.0: what is left before the tag
+## 0.5.0: the tag
 
-**Where:** `docs/releases/0.5.0.md`, `app/src/main/res/raw/changelog.txt`,
-`metadata/io.github.manuelrtsch.sidetrack.yml`
+**Where:** `docs/releases/0.5.0.md`, `metadata/io.github.manuelrtsch.sidetrack.yml`
 
-The release is written: the notes and the changelog entry are in for **0.5.0** (decided, not
-`1.0.0`), the notes call the relicence out plainly, and the F-Droid recipe names
-`versionName: 0.5.0` with `versionCode: 681`. Only fixes are expected between here and the tag.
+Everything but the tag is done on this commit. The F-Droid recipe is pinned to `versionCode: 694`,
+which is what `git rev-list --count HEAD` gives here, in `Builds` and `CurrentVersionCode` both; a
+commit landing on top of this one re-pins it or breaks the recipe. A clean clone of this commit
+carries the whole `native/` tree — the bridge job builds it from exactly that — and the only MIT
+wording left names the Sidekit fork, librespot and hyper-proxy2, plus the 0.4.6-and-below grant in
+`NOTICE.md`. The notes and the changelog entry both say `5 Dec 2026`, the day it ships.
 
-- [ ] **Re-pin the recipe if anything lands.** `versionCode` is `git rev-list --count HEAD` at the
-      tagged commit; any commit after this one makes 681 wrong, and F-Droid fails a build whose
-      APK and recipe disagree. Bump it to the count at the tag, in `Builds` and `CurrentVersionCode`
-      both.
-- [ ] Confirm the release date in the changelog entry (`5 Dec 2026`) is still the day it ships.
-- [ ] Verify a clean clone at the release tag contains the complete corresponding source, including
-      `native/`, and that no MIT-only wording remains outside `NOTICE.md` and the third-party
-      licence files.
-- [ ] Cut the tag per [`../dev/releasing.md`](../dev/releasing.md).
+- [ ] Tag and push per [`../dev/releasing.md`](../dev/releasing.md). The workflow builds both
+      assets, publishes them and nudges the app pack; the release is then marked pre-release by
+      hand.
+- [ ] Close this section and the promo chain's remaining item once the release is out.
 
 ## Promo recording chain
 
