@@ -129,11 +129,15 @@ an On/Off that leaves the reader to guess what "On" is.
 with Y; a touch user has no such key, so a content screen offers the entry, and Options then the
 entry is two taps without giving up the screen underneath. Keep it wherever that is the fastest
 persistent way in. Drop it where the screen already leads there in one tap — Home's tile, the
-queue's current row, song radio's Back and artwork. No screen drops it for width any more: the
-entries that needed that width live in the playlist editor. Settings-like screens do not offer it
-at all; they are not music surfaces.
+queue's current row, song radio's Back and artwork. Settings-like screens do not offer it at all;
+they are not music surfaces.
 
-`keepsNowPlayingOption` holds that decision, `OptionsBuilderTest` pins it.
+**A collection page is the one screen that drops the entry without that shortcut.** An album,
+playlist or station page leads to Now Playing through the now-playing notice after any start and
+through the queue's current row one Options away, so the slot buys nothing. It spends the slot on
+`Play shuffled` instead — a start the page cannot otherwise express, because the Shuffle control in
+the queue bar describes the queue the user built, not the list being read. `OptionsBuilderTest`
+pins both entries.
 
 **Toggle state** is expressed twice: tone change *and* label/content description. A colour-only
 state is invisible — the sleep timer's square turns green *and* renames itself, so a reader who
@@ -171,8 +175,8 @@ and tone cannot drift per screen:
 
 - Options: `ActionBars.kt` — `sidetrackOptions(...)` plus one factory per entry
   (`nowPlayingOption`, `settingsOption`, `aboutOption`, `newPlaylistOption`, `addToQueueOption`,
-  `artistRadioOption`, `openQueueOption`, `songRadioOption`, `episodeNotesOption`,
-  `sleepTimerOption`, `deletePlaylistOption`). The screen bar's controls —
+  `playShuffledOption`, `artistRadioOption`, `openQueueOption`, `songRadioOption`,
+  `episodeNotesOption`, `sleepTimerOption`, `deletePlaylistOption`). The screen bar's controls —
   `toggleAction`, `sleepTimerButton` — are squares by design and are not options.
 - Row actions: `RowActionBar.kt` — `rowActions(...)` plus one factory per entry.
 
@@ -180,7 +184,10 @@ and tone cannot drift per screen:
 
 **Glyph.** No two entries in the same bar share an icon. `Queue` carries the queue glyph
 (`QueueMusic`), so `PlaylistAdd` only ever means a playlist (`New playlist`); the queue and the
-track's `Save to` never borrow it. The category row is the one noun that reuses the queue glyph:
+track's `Save to` never borrow it. `Play shuffled` carries `Shuffle`, the queue control's glyph:
+they never share a bar, and the shared glyph says the one thing they have in common — random order —
+while their surfaces say what they act on (an entry starts this page; the square beside Back flips
+the queue's mode). The category row is the one noun that reuses the queue glyph:
 a playlist *is* a list of tracks, and `PlaylistAdd`'s plus reads as "create" — a verb the cell does
 not perform. `Shows` wears `Mic`, not the screen-with-a-play square: a show is heard, and
 `SmartDisplay` read as a video player. The two glyphs name **what is saved**, not which screen is
@@ -198,7 +205,7 @@ Songs" / "Afterglow is in Liked Songs"). `OptionsBuilderTest` pins the split.
 **A playlist the account can edit has one management surface: its editor.** The page plays, the
 editor changes. The page's third header tile is Edit rather than Save, because a playlist the
 account owns is already in the library as an object it owns; a read-only playlist keeps Save, as an
-album does. Options on the page is therefore just `Queue | Now Playing`, and everything about the
+album does. Options on the page is therefore just `Queue | Play shuffled`, and everything about the
 playlist as an object lives one screen deeper:
 
 - **Draft** — nothing on the page writes as it is pressed. The name and the rows staged for
@@ -223,7 +230,9 @@ cannot act on them would be a list of inert taps.
 **A row bar is always labelled.** Two actions earn their space from the gesture that opened them,
 so the bar never becomes a row of icons; the close square is the only square in it.
 
-Playback has three gestures, and each of them is one function with one meaning everywhere.
+Playback has three gestures, and each of them is one function with one meaning everywhere. The
+page's two starts — the Play tile and `Play shuffled` — are options on that page, not a fourth
+gesture: both replace the queue and both are offered back.
 
 **The row tap plays now and keeps the queue.** Every row — album, playlist, artist, radio, episode —
 starts that item and keeps the tail the user built, so browsing cannot cost them their queue. The
@@ -235,7 +244,9 @@ starts a queue of its own and no page claims it. There is no separate Play row a
 "play this now" entry would be a third verb in a two-slot bar.
 
 **Starting the page at a row has no entry.** `Play from here` would be that third verb, so it is not
-offered anywhere: a page starts where its Play tile starts, and a row tap plays that row now. The one
+offered anywhere: a page starts where its Play tile starts, and a row tap plays that row now.
+`Play shuffled` is not that verb — it picks the row itself and replaces the page's successor list
+with the whole page, so it never expresses "start at row 5 and keep what follows". The one
 gesture neither covers — start at row 5 and keep the page's successors — takes the row tap for that
 row and `Queue` for what follows, which is two steps but never replaces a queue by accident. A
 per-row surface would be the only home the entry could have, and the app has none; revisit this
@@ -243,10 +254,19 @@ first if one is ever added for another reason.
 
 **The page's Play tile plays from here.** It starts the page at its first row (or its latest
 episode, or the station from the top), the rows after it become Up next and the rows above it become
-the way back, most recent first, behind whatever played before. This is the only gesture that
-replaces a queue, so it is the only one the bar offers back as `Restore queue`, and the offer now
-appears whenever something was lost — a tail *or* a history. A tap never has to be offered back
-because it never takes anything away.
+the way back, most recent first, behind whatever played before. The bar offers it back as
+`Restore queue`, and the offer now appears whenever something was lost — a tail *or* a history. A
+tap never has to be offered back because it never takes anything away.
+
+**`Play shuffled` is the page's other start.** It picks one row and puts every other row behind it
+in random order, so an album or playlist can be shuffled from its own page instead of turning the
+queue's mode on and hoping the next start uses it. It is offered on collection pages with more than
+one row and never on a station (whose rows are already a mix) or a show (podcasts play in order).
+It differs from the queue's Shuffle control in what it describes, not in what it does: the control
+is a state of the queue, `Play shuffled` is a start for this page. Turning shuffle off afterwards
+restores the page's own order, because the page is the backup. Like the Play tile it replaces the
+queue, so it raises the same `Restore queue` offer; unlike it, the whole page is Up next, because a
+shuffled list has no "rows above" to walk back up.
 
 **Queue appends without playing.** A row's `Queue` appends that one item; a page's Options `Queue`
 appends the whole page, resolving everything behind "See more" first so the queue matches the list
@@ -381,7 +401,7 @@ is the confirmation: an offer after it would ask the user to doubt a decision th
 the bar has already said it went. A **playlist rename** raises no offer either: it is part of the
 editor's draft until Save, so the page itself is the way back before the write happens.
 
-**A replaced queue is offered back.** A page's Play tile is the one gesture that can throw away a
+**A replaced queue is offered back.** A page's Play tile and `Play shuffled` can throw away a
 queue the user lined up, so `PlaybackDriver.play` keeps the outgoing queue for
 `QUEUE_REPLACED_UNDO_MS` and the bar shows `Restore queue | ✕` (`queueReplacedActions`). It is the
 offer's usual shape, and the label does what the scene cannot: the replaced queue is nowhere on
@@ -398,8 +418,8 @@ upcoming has lost nothing and leaves the bar alone.
   Settings, Audio quality, Appearance, Sleep timer, About, Keypad settings, Sign in, the service picker,
   New playlist, Save to, Notes, Artwork. Empty options are only defensible for transient
   states (nothing playing, queue reordering).
-- "Now playing" is deliberately absent from Home (its tile is one tap) and from every Settings-like
-  screen. A deep settings page — Audio quality, Appearance, Keypad, Keypad module, About — is
+- "Now playing" is deliberately absent from Home (its tile is one tap), from the collection pages
+  (whose Options slot is `Play shuffled`), and from every Settings-like screen. A deep settings page — Audio quality, Appearance, Keypad, Keypad module, About — is
   therefore three or more touch taps from Now Playing, as are New playlist, Save to, Notes
   opened from a show, and Artwork. That is a known cost of keeping a music destination out of a
   form, and the keypad's Y key still covers it.

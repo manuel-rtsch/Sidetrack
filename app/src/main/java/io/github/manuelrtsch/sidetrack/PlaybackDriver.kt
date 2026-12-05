@@ -75,7 +75,7 @@ internal class PlaybackDriver(
     private fun playbackNotice(error: Exception): UiText = playbackNotice(error, session?.isOnline != false)
 
     /**
-     * Play from here: the page's Play tile, and the only gesture that replaces what is queued.
+     * Play from here: the page's Play tile. Like [playShuffled] it replaces what is queued.
      * [origin] is the collection page it came from; see `QueueRepository.play`.
      */
     fun play(items: List<MediaItem>, index: Int, origin: MediaKey? = null) {
@@ -87,16 +87,40 @@ internal class PlaybackDriver(
             store.update { it.copy(notice = null) }
             return
         }
-        // This is the only gesture that throws away what the user lined up, so keep the outgoing
-        // queue for a few seconds. A first play has nothing to lose, and neither has a replay.
-        clearReplacedQueue()
         val before = queue.snapshot
+        replaceQueue(before, queue.play(items, index, origin))
+    }
+
+    /**
+     * Shuffle Play on a page: the queue chooses the row, so the snapshot names the item. It
+     * replaces the queue exactly as [play] does, offer included — a shuffle is as easy to take back
+     * as a page start.
+     */
+    fun playShuffled(items: List<MediaItem>, origin: MediaKey? = null) {
+        val before = queue.snapshot
+        val next = queue.playShuffled(items, origin)
+        if (next == before) {
+            // Nothing on the page could start, so the refusal is announced rather than swallowed.
+            (items.firstOrNull { !it.playable } ?: items.firstOrNull())?.let(::readyToPlay)
+            return
+        }
+        replaceQueue(before, next)
+    }
+
+    /**
+     * Starts a queue the user did not have before, keeping the outgoing one for a few seconds. A
+     * first play has nothing to lose, and neither has a replay, so neither raises the offer.
+     */
+    private fun replaceQueue(before: QueueRepository.Snapshot, next: QueueRepository.Snapshot) {
+        val playing = next.current ?: return
+        if (next == before) return
+        clearReplacedQueue()
         val lost = before.upcoming.isNotEmpty() || before.history.isNotEmpty()
         if (lost) {
-            replacedQueue = ReplacedQueue(before, clock.value, item.id)
+            replacedQueue = ReplacedQueue(before, clock.value, playing.id)
             effects.showQueueReplaced { replacedQueue = null }
         }
-        beginPlayback(queue.play(items, index, origin), item, notify = !lost)
+        beginPlayback(next, playing, notify = !lost)
     }
 
     private fun clearReplacedQueue() {

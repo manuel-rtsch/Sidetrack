@@ -129,10 +129,7 @@ internal fun NavGraphBuilder.playbackGraph(
                 onPlay = { vm.playRadio(0) },
                 // A station row plays that one track now and keeps the queue, like any list row.
                 onItem = { index -> radio.items.getOrNull(index)?.let(vm::playNow) },
-                onArtwork = { nav.openNowPlaying(vm) },
-                // Back returns to Now Playing and the artwork opens it: Options does not need a
-                // third way to the same screen.
-                showNowPlayingOption = false
+                onArtwork = { nav.openNowPlaying(vm) }
             )
         }
     }
@@ -223,8 +220,7 @@ private fun RadioCollectionScreen(
     chrome: ChromeUiState,
     onPlay: () -> Unit,
     onItem: (Int) -> Unit,
-    onArtwork: () -> Unit,
-    showNowPlayingOption: Boolean = true
+    onArtwork: () -> Unit
 ) {
     CollectionScreen(
         radio,
@@ -233,6 +229,10 @@ private fun RadioCollectionScreen(
         chrome,
         onBack = { nav.popBackStack() },
         onPlay = onPlay,
+        // Shuffle Play stays off a station: its rows are already a generated mix, and a queue-level
+        // shuffle is a queue the user changed, so a station that lands after one must not rewrite
+        // it. Passing Play keeps the required callback honest should the entry ever be enabled.
+        onPlayShuffled = onPlay,
         onPlayPause = vm::togglePlayPause,
         onItem = onItem,
         onSave = { vm.toggleSaved(radio) },
@@ -248,7 +248,7 @@ private fun RadioCollectionScreen(
         onUndoQueueReplace = vm::undoQueueReplace,
         onDismissNowPlaying = vm::dismissNowPlayingNotice,
         showSave = radio.saveable,
-        showNowPlayingOption = showNowPlayingOption,
+        showPlayShuffled = false,
         onSaveTo = if (vm.capabilities.supportsPlaylistEdit) {
             { track -> nav.openSaveTo(track) }
         } else {

@@ -554,6 +554,8 @@ class SidetrackViewModel(
 
     fun playCollection(collection: Collection, index: Int) = library.playCollection(collection, index)
 
+    fun playCollectionShuffled(collection: Collection) = library.playCollectionShuffled(collection)
+
     fun playArtist(artist: Artist) = library.playArtist(artist)
 
     fun setFilter(filter: LibraryFilter) = library.setFilter(filter)

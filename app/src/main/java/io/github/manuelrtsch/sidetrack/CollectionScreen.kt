@@ -32,6 +32,8 @@ fun CollectionScreen(
     chrome: ChromeUiState,
     onBack: () -> Unit,
     onPlay: () -> Unit,
+    /** Starts this page on one of its rows with the rest shuffled behind it. */
+    onPlayShuffled: () -> Unit,
     onPlayPause: () -> Unit,
     onItem: (Int) -> Unit,
     onSave: () -> Unit,
@@ -50,10 +52,10 @@ fun CollectionScreen(
     /** Generated pages such as Song radio re-use the collection body but cannot be saved. */
     showSave: Boolean = true,
     /**
-     * Off for a page whose Back already leads to Now Playing (song radio), so Options does not
-     * offer a third way to the same screen.
+     * Off where a station's own start is already the list the user asked for, and for any page
+     * with a single row: there is nothing to shuffle, so the entry would be a dead button.
      */
-    showNowPlayingOption: Boolean = true,
+    showPlayShuffled: Boolean = true,
     onSaveTo: ((Track) -> Unit)? = null,
     /**
      * Opens the playlist editor, which owns the name, the rows and the deletion. Non-null when the
@@ -95,12 +97,15 @@ fun CollectionScreen(
     //
     // A playlist the account can edit trades Save for Edit: the playlist is already in the library
     // as an object it owns, and everything else about it — the name, the rows, the deletion — now
-    // belongs to the edit page. Options therefore keeps its two entries (Queue, Now playing), which
-    // is what a bar of three labels beside the close square could not do.
+    // belongs to the edit page. Options therefore keeps its two entries (Queue, Play shuffled).
+    //
+    // Play shuffled spends the slot Now playing used to hold: the music surface that can go there
+    // in one press (Back, artwork, the now-playing notice) does not need a third way in, while a
+    // page cannot otherwise start itself shuffled without also shuffling whatever plays next.
     val options = sidetrackOptions(
         resources,
         collection.items.firstOrNull()?.let { addToQueueOption(resources, onClick = onAddToQueue) },
-        onNowPlaying = onNowPlaying.takeIf { keepsNowPlayingOption(oneTapAway = !showNowPlayingOption) }
+        playShuffledOption(collection.items.size, showPlayShuffled, resources, onPlayShuffled)
     )
     SidekitScaffold(
         title = collection.title,

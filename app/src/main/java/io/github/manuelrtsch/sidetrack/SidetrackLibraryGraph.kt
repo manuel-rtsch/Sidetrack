@@ -264,6 +264,7 @@ internal fun NavGraphBuilder.libraryGraph(
                 chrome,
                 onBack = { nav.popBackStack() },
                 onPlay = { vm.playCollection(collection, 0) },
+                onPlayShuffled = { vm.playCollectionShuffled(collection) },
                 onPlayPause = vm::togglePlayPause,
                 onItem = { index ->
                     // A row asks for that track, not for the page's queue: the page Play tile is
