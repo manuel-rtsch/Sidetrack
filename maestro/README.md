@@ -102,7 +102,8 @@ The suite assumes a seeded device left on **Home**: signed in; one current **tra
 queue items.
 
 To seed manually, play six different tracks once each (history deduplicates by item id), add two
-recent tracks to the queue, and return Home. Do not **Clear history** afterwards. A dedicated
+recent tracks to the queue, and return Home. Do not clear the history afterwards — it is Home →
+**See more history** → Options → **Clear** now, not a Settings row. A dedicated
 `flows/utility/seed-fixture.yaml` is still a TODO; the flows must not depend on one another beyond
 this fixture. The demo build reseeds itself and needs none of this.
 
@@ -128,11 +129,12 @@ automated suite.
   save album → show episode playback → Now Playing.
 - `suite/03-queue-transport.yaml` — queue two recent tracks, remove/Undo, Clear/Undo, optional
   Shuffle, Now Playing transport (play/pause, Next, repeat, Save, seek).
-- `suite/04-history-settings.yaml` — History removal → Settings (Autoplay, Normalize volume,
-  Gapless, Audio quality) → cancel Clear cache and Clear history.
+- `suite/04-history-settings.yaml` — History removal, then Clear/Restore from the History page's
+  own Options → Settings (Autoplay, Normalize volume, Gapless, Audio quality) → cancel Clear cache.
 - `promo/01…04` — recording-first variants of the four takes above.
 - `demo/*` — short manual flows for the demo build.
-- `utility/record-prepare.yaml` — recording setup: clear history, start a known track.
+- `utility/record-prepare.yaml` — recording setup: clear the history from its own page, start a
+  known track.
 - `utility/record-prepare-demo.yaml` — cold launch only; the demo build reseeds itself.
 - `utility/set-accent.yaml` — sets Sidekit's host case colour (`Lime`, `Orange`, `Blue`, `Pink`,
   `Sage`, `Lavender`) and restarts Sidetrack.

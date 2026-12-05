@@ -7,7 +7,7 @@ name: Queue & Transport
 # identify queue actions.
 - launchApp
 - assertVisible: "Sidetrack"
-- assertVisible: "RECENTLY PLAYED"
+- assertVisible: "HISTORY"
 
 # 1. The previous flow may leave an episode current; the transport tests need a
 # track (episodes have no Save/Seek). A track tap stays on Home unless that track

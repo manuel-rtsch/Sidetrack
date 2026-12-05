@@ -5,28 +5,27 @@ name: Prepare recording
     stopApp: true
 - assertVisible: "Sidetrack"
 
-# 1. Clear Recently played through Options -> Settings -> Clear history.
-- pressKey: Remote Menu
-- tapOn:
-    text: "Settings"
-    waitToSettleTimeoutMs: 200
-- assertVisible: "Settings"
+# 1. Clear the listening history from the page that owns it: Home -> See more
+# history -> Options -> Clear. The clear is immediate, so the restore offer is
+# what the bar holds; Back dismisses it and the clear stands, Back again returns
+# Home with an empty preview.
 - scrollUntilVisible:
     element:
-      text: "Clear history"
+      text: "See more history"
     direction: DOWN
     speed: 80
     visibilityPercentage: 60
     waitToSettleTimeoutMs: 200
 - tapOn:
-    text: "Clear history"
+    text: "See more history"
     waitToSettleTimeoutMs: 200
+- assertVisible: "History"
+- pressKey: Remote Menu
 - tapOn:
     text: "Clear"
     waitToSettleTimeoutMs: 200
-- tapOn:
-    text: "Listening history cleared"
-    waitToSettleTimeoutMs: 200
+- assertVisible: "Restore history"
+- pressKey: Back
 - pressKey: Back
 - assertVisible: "Sidetrack"
 - assertVisible: "Nothing played yet"

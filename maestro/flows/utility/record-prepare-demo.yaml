@@ -9,4 +9,4 @@ name: Prepare recording (demo build)
     stopApp: true
 - assertVisible: "Sidetrack"
 - assertVisible: "NOW PLAYING"
-- assertVisible: "RECENTLY PLAYED"
+- assertVisible: "HISTORY"

@@ -5,11 +5,11 @@
 # flow) and leaves an unplayable file if interrupted. screenrecord is fast and
 # produces a normal MP4.
 #
-# Before recording, `flows/utility/record-prepare.yaml` clears the Recently played
-# history and starts a song so it is already playing in the background. The
-# recording itself starts once the flow's launchApp command completes, so the MP4
-# does not begin with Maestro's JVM startup time. Set SIDETRACK_SKIP_PREPARE=1 to record
-# the flow as-is instead.
+# Before recording, `flows/utility/record-prepare.yaml` clears the listening history
+# from the History page's own Options and starts a song so it is already playing in
+# the background. The recording itself starts once the flow's launchApp command
+# completes, so the MP4 does not begin with Maestro's JVM startup time. Set
+# SIDETRACK_SKIP_PREPARE=1 to record the flow as-is instead.
 #
 # Set SIDETRACK_ACCENT to change Sidekit's host-backed case colour before recording:
 #   SIDETRACK_ACCENT=Lime ./record.sh flows/promo/01-browse-play.yaml

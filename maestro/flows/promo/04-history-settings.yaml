@@ -20,6 +20,21 @@ name: History & Settings (promo)
     waitToSettleTimeoutMs: 200
 - assertVisible: "History"
 
+# 1b. Clear the whole history from the page's own Options and take the restore
+# back. The clear is immediate: no confirmation, the bar owns the undo, and
+# leaving the page is what commits it - so the restore has to be tapped here.
+- pressKey: Remote Menu
+- assertVisible: "Clear"
+- tapOn:
+    text: "Clear"
+    waitToSettleTimeoutMs: 200
+- assertVisible: "Restore history"
+- tapOn:
+    text: "Restore history"
+    waitToSettleTimeoutMs: 200
+- assertNotVisible: "Restore history"
+- assertVisible: "History"
+
 # 2. Focus the first row so its gutter opens, then remove that entry. The gutter
 # is focus-revealed; a touch tap on the row would play it instead.
 - pressKey: Remote Dpad Down
@@ -131,25 +146,7 @@ name: History & Settings (promo)
     waitToSettleTimeoutMs: 200
 - assertNotVisible: "Clear"
 
-# 7. Cancel the Clear history confirmation. Do not confirm: it destroys the
-# fixture for the rest of the suite.
-- scrollUntilVisible:
-    element:
-      text: "Clear history"
-    direction: DOWN
-    speed: 80
-    visibilityPercentage: 60
-    waitToSettleTimeoutMs: 200
-- tapOn:
-    text: "Clear history"
-    waitToSettleTimeoutMs: 200
-- assertVisible: "Cancel"
-- assertVisible: "Clear"
-- tapOn:
-    text: "Cancel"
-    waitToSettleTimeoutMs: 200
-- assertNotVisible: "Clear"
-
-# 8. Back to Home.
+# 7. Back to Home. Clear history is not a Settings row any more: it lives in the
+# History page's own Options, exercised in step 1b.
 - pressKey: Back
 - assertVisible: "Sidetrack"

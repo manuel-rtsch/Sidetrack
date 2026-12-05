@@ -7,7 +7,7 @@ name: Queue & Transport (promo)
 - launchApp:
     stopApp: false
 - assertVisible: "Sidetrack"
-- assertVisible: "RECENTLY PLAYED"
+- assertVisible: "HISTORY"
 
 # 1. Start a track from a recent row. The previous take may leave an episode current
 # with an episode context, and episodes have no Save/Seek. A track tap stays on Home

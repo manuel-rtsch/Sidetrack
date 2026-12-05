@@ -38,20 +38,26 @@ name: Queue and History Management
 # 3. Back to Home.
 - tapOn: "Back"
 - assertVisible: "Sidetrack"
-- assertVisible: "RECENTLY PLAYED"
+- assertVisible: "HISTORY"
 
-# 4. Toggle Autoplay, open Clear history, cancel, and return Home.
+# 4. Toggle Autoplay, then clear the history from its own page and take the
+# restore back. Nothing is left behind for the fixture.
 - pressKey: Remote Menu
 - tapOn: "Settings"
 - assertVisible: "Settings"
 - tapOn: "Autoplay"
+- tapOn: "Back"
+- assertVisible: "Sidetrack"
 - scrollUntilVisible:
     element:
-      text: "Clear history"
+      text: "See more history"
     direction: DOWN
-- tapOn: "Clear history"
-- assertVisible: "Cancel"
-- tapOn: "Cancel"
-- assertNotVisible: "Clear"
+- tapOn: "See more history"
+- assertVisible: "History"
+- pressKey: Remote Menu
+- tapOn: "Clear"
+- assertVisible: "Restore history"
+- tapOn: "Restore history"
+- assertNotVisible: "Restore history"
 - tapOn: "Back"
 - assertVisible: "Sidetrack"
