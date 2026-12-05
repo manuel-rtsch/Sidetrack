@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack.playback
 
-import kotlin.math.PI
-import kotlin.math.cos
+import kotlin.math.pow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -10,9 +9,10 @@ import kotlinx.coroutines.launch
 /**
  * Ramps the engine's output gain from unity to silence for the sleep timer.
  *
- * The curve is a raised cosine: it leaves unity and arrives at silence with a zero slope, so the
- * fade has no audible corner at either end. The engine applies it as a volume multiplier, separate
- * from the per-item ReplayGain stage, so the two multiply rather than replace each other.
+ * The curve is linear in decibels, so every second of the ramp sounds like the same amount of
+ * fading, with a short ease-in so it does not begin with a corner. The engine applies it as a
+ * volume multiplier, separate from the per-item ReplayGain stage, so the two multiply rather than
+ * replace each other.
  *
  * The ramp runs on the process scope, not a screen's, because the timer outlives the activity. It
  * is deliberately owned by [PlaybackController] rather than [SleepTimerRunner]: the runner owns the
@@ -68,10 +68,10 @@ internal class SleepFade(
 
     companion object {
         /**
-         * Ten seconds: long enough to read as going to sleep rather than as a dropout, short enough
-         * that the deadline still leaves most of the last minute sounding like music.
+         * Fifteen seconds: long enough to read as going to sleep rather than as a dropout, short
+         * enough that the deadline still leaves most of the last minute sounding like music.
          */
-        const val DEFAULT_DURATION_MS = 10_000L
+        const val DEFAULT_DURATION_MS = 15_000L
 
         /** Silence is held briefly so the pause that follows is not the click the fade avoids. */
         const val DEFAULT_SILENCE_HOLD_MS = 1_000L
@@ -79,7 +79,28 @@ internal class SleepFade(
         /** A fine enough step for the sink's volume changes to sound continuous. */
         const val DEFAULT_STEP_MS = 50L
 
-        /** The multiplier at [progress] from 0 (unity) to 1 (silence). */
-        fun gainAt(progress: Float): Float = ((1.0 + cos(PI * progress.coerceIn(0f, 1f))) / 2.0).toFloat().coerceIn(0f, 1f)
+        /** The floor the ramp cuts from: below this a phone speaker has nothing left to hear. */
+        const val FLOOR_DB = 60f
+
+        /**
+         * The share of the ramp spent easing in. A linear-in-dB ramp would start at its full rate,
+         * and that corner is what makes a fade sound like it began without the listener noticing.
+         */
+        const val EASE_FRACTION = 0.15f
+
+        /**
+         * The multiplier at [progress] from 0 (unity) to 1 (the floor, effectively silence).
+         *
+         * Linear in decibels, not in amplitude: equal loudness change per second is how a fader
+         * moves and what an ear hears as an even fade, whereas an amplitude curve spends its first
+         * half a handful of dB down and then vanishes. The quadratic ease-in over [EASE_FRACTION]
+         * gives the start a zero slope, and the last step after that is the caller's cut to zero.
+         */
+        fun gainAt(progress: Float): Float {
+            val p = progress.coerceIn(0f, 1f)
+            val eased = if (p < EASE_FRACTION) p * p / (2f * EASE_FRACTION) else p - EASE_FRACTION / 2f
+            val even = eased / (1f - EASE_FRACTION / 2f)
+            return 10.0.pow((-FLOOR_DB * even / 20f).toDouble()).toFloat().coerceIn(0f, 1f)
+        }
     }
 }

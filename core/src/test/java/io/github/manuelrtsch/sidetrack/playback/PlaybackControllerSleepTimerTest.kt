@@ -150,8 +150,8 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
         controller.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
         controller.setSleepTimerEndOfTrack()
 
-        // 11 s of a 180 s item left: outside the tail, still at unity.
-        controller.updatePosition(169_000L)
+        // 16 s of a 180 s item left: outside the tail, still at unity.
+        controller.updatePosition(164_000L)
         runCurrent()
         assertEquals(1f, engine.lastVolume, 0.0001f)
 
