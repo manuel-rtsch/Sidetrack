@@ -4,48 +4,28 @@ Only actionable, unfinished work lives here. A settled choice and the route not 
 [`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
 names the files it touches, so the item can be picked up without re-deriving the context.
 
-## Relicense to GPL-3.0-only for the next release
+## GPL relicence: what the release still owes
 
-**Where:** `LICENSE`, `README.md`, `CONTRIBUTING.md`,
-`app/src/main/java/io/github/manuelrtsch/sidetrack/Licence.kt`,
-`metadata/io.github.manuelrtsch.sidetrack.yml`, `fastlane/metadata/android/en-US/full_description.txt`,
-`docs/dev/providers/youtubemusic.md`, `docs/todo/decisions.md`,
-`app/src/main/res/raw/changelog.txt`, `docs/releases/<version>.md`
+**Where:** `docs/releases/<version>.md`, `app/src/main/res/raw/changelog.txt`,
+`metadata/io.github.manuelrtsch.sidetrack.yml`
 
-InnerTubeX and its `quackjs` dependency are GPL-3.0-only, so an APK that links them must be
-GPL-3.0-only as a combined work. MIT is one-way compatible, so the code can be relicensed; the
-MIT notices on Sidekit, librespot and the Harlen Postill contribution stay. Use **GPL-3.0-only**,
-not `-or-later`: InnerTubeX does not offer a later-version option.
+The relicence itself has landed: `LICENSE` holds the GPL-3.0 text, `NOTICE.md` carries the MIT
+grants that stay, and `README.md`, `CONTRIBUTING.md`, the in-app licence list, the F-Droid
+`License:` field, the fastlane description and the YouTube Music notes all say GPL-3.0-only. The
+choice is recorded in [`decisions.md`](decisions.md#sidetrack-is-gpl-30-only). What is left is the
+release half, which [`CONTRIBUTING.md`](../../CONTRIBUTING.md) keeps out of a normal PR.
 
-**Version:** default to `0.5.0`. Before the tag, decide whether the polish behind this release
-justifies `1.0.0` as the maturity signal. Do not use `1.5.0`: it invents releases that never
-existed. The version comes from the tag through `git describe`; a normal PR does not bump it.
-
-- [ ] Replace `LICENSE` with the full GPL-3.0 text. Keep the third-party MIT notices (Sidekit
-      fork, librespot, Harlen Postill) in a notices file so the permissive grants are preserved.
-- [ ] Update the README badge and Licence section.
-- [ ] Update `CONTRIBUTING.md`: contributions are accepted inbound under GPL-3.0-only, still with
-      no CLA.
-- [ ] Add Sidetrack, InnerTubeX and quackjs as GPL-3.0-only to the in-app `licences` list; keep
-      librespot, Sidekit, Jellyfin SDK, AndroidX and Kotlin entries.
-- [ ] Set `License:` in the F-Droid recipe and update the licence sentence in the fastlane full
-      description.
-- [ ] Rewrite the "licence unresolved" wording in the YouTube Music provider note and the
-      open/decision entries, including the "branch only" sentences that call the module
-      unreachable from `main` (`provider-capabilities.md`, `decisions.md`, the `settings.gradle.kts`
-      and `build.gradle.kts` comments). Record the decision and the routes not taken (dual builds,
-      clean-room client) in `decisions.md`.
-- [ ] Remove the stale Sidespot exception in `CONTRIBUTING.md`. The auth path is already an
-      independent clean-room implementation (see [`../dev/spotify-auth.md`](../dev/spotify-auth.md));
-      keep any attribution and notice that still apply.
-- [ ] Confirm About → Licences shows the GPL notice and the source link; interactive GPL notices
-      must be visible in the app.
-- [ ] Write the release notes with the relicence called out plainly, and add the same entry to
-      `app/src/main/res/raw/changelog.txt`. Update the F-Droid recipe's version fields at the same
-      time.
+- [ ] **Version.** Default `0.5.0`. Before the tag, decide whether the polish behind this release
+      justifies `1.0.0` as the maturity signal; never `1.5.0`, which invents releases that never
+      existed. The version comes from the tag through `git describe`.
+- [ ] Write `docs/releases/<version>.md` with the relicence called out plainly, and add the same
+      entry to `app/src/main/res/raw/changelog.txt`.
+- [ ] Update the F-Droid recipe's `commit`, `versionName`, `versionCode`, `CurrentVersion` and
+      `CurrentVersionCode` at the same time.
 - [ ] Verify a clean clone at the release tag contains the complete corresponding source, including
-      `native/`, and that no MIT-only wording remains outside third-party notices.
-- [ ] Cut the tag per [`../dev/releasing.md`](../dev/releasing.md) once the version decision is made.
+      `native/`, and that no MIT-only wording remains outside `NOTICE.md` and the third-party
+      licence files.
+- [ ] Cut the tag per [`../dev/releasing.md`](../dev/releasing.md).
 
 ## Per-track loudness and gapless handoff for the device library
 
@@ -142,9 +122,9 @@ is one playback path; the provider note is the page to keep current.
       SABR is a sequential millisecond-indexed flow and Media3 asks a byte offset it can only answer
       from bytes already read. What is left is the code and an audible check on the SP-01, on a
       track that extraction actually resolves as SABR. PoToken is decided the other way: not
-      adopted, until the live suite reports an extraction that failed for a token reason. Shipping
-      the adapter at all still waits on the
-      [relicence](#relicense-to-gpl-30-only-for-the-next-release), which is its own entry.
+      adopted, until the live suite reports an extraction that failed for a token reason. The
+      licence no longer gates the adapter: the tree is
+      [GPL-3.0-only](decisions.md#sidetrack-is-gpl-30-only), which is what shipping it requires.
 
 ## Promo recording chain
 

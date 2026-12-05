@@ -432,8 +432,8 @@ dependencies {
     implementation(project(":provider-jellyfin"))
     implementation(project(":provider-plex"))
     implementation(project(":provider-spotify"))
-    // The GPL-3.0-only provider: shipping it means the app is a combined GPL-3.0-only work, so a
-    // release waits on the relicence (docs/todo/open.md#relicense-to-gpl-30-only-for-the-next-release).
+    // The GPL-3.0-only provider: shipping it makes the app a combined GPL-3.0-only work, which is
+    // what LICENSE says (docs/todo/decisions.md, "Sidetrack is GPL-3.0-only").
     implementation(project(":provider-youtubemusic"))
     implementation(libs.sidekit.design)
     implementation(libs.sidekit.sdk)

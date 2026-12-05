@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/manuel-rtsch/Sidetrack/releases/latest"><img src="https://img.shields.io/github/v/release/manuel-rtsch/Sidetrack?label=release&color=1db954" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/manuel-rtsch/Sidetrack?color=1db954" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0--only-1db954" alt="Licence: GPL-3.0-only"></a>
   <img src="https://img.shields.io/badge/platform-Android%209%2B-3ddc84" alt="Platform: Android 9+">
   <a href="https://www.sidephone.com/"><img src="https://img.shields.io/badge/made%20for-Sidephone%20SP--01-1db954" alt="Made for Sidephone SP-01"></a>
 </p>
@@ -76,4 +76,10 @@ gates a change has to pass are in [CONTRIBUTING.md](CONTRIBUTING.md). Participat
 
 ## Licence
 
-MIT. Sidetrack also links librespot. Its licence and notice ship with the native build.
+Sidetrack is free software under the **GNU General Public License, version 3 only**
+(`GPL-3.0-only`, not "or later"): [`LICENSE`](LICENSE). The YouTube Music provider links InnerTubeX,
+which is GPL-3.0-only, so an APK that contains it is a combined GPL-3.0-only work.
+
+Releases up to and including 0.4.6 additionally stay available under the MIT they were published
+under. The Spotify native bridge links librespot, and the notices for it, for hyper-proxy2, for
+Sidekit and for the MIT-era grant are in [`NOTICE.md`](NOTICE.md).

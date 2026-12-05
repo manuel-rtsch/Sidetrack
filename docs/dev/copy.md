@@ -15,7 +15,8 @@ What does **not** belong in resources:
 - Service data: track titles, artist names, playlist owners, server names.
 - Brand names: Spotify, Plex, Jellyfin, Navidrome, Sidetrack.
 - Log tags, preference keys, routes, JSON field names and protocol constants.
-- Long-form content that ships as an asset rather than as UI copy (the changelog and licences).
+- Long-form content that ships as an asset rather than as UI copy (the changelog, and the
+  licence text in `res/raw/licence_gpl_3_0.txt`, which must stay verbatim).
 
 If a provider currently assembles a sentence from service data (for example
 `"${playlist.owner} · ${playlist.trackCount} tracks"`), the provider should expose the parts and the

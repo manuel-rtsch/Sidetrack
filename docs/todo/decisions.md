@@ -185,14 +185,14 @@ same commit that lands a deduplication.
 - **One APK per phone ABI** (`arm64-v8a`, `armeabi-v7a`), never a published universal APK.
 - **Screenshots verify by default**; recording is opt-in with `-PsidetrackScreenshotsRecord`.
 
-## YouTube Music ships as a provider, waiting on the relicence
+## YouTube Music ships as a provider, and it set the licence
 
-- **The adapter is a provider on `main`, and the licence is what still blocks a release.**
-  `ServiceId.YouTubeMusic`, `SignInKind.Anonymous` and the runtime exist because a spike that never
-  meets the real contracts cannot answer whether YouTube Music is cheap or expensive. They turned
-  into a provider once the answer was yes, and the module is built into the app today; InnerTubeX and
-  `quackjs` are GPL-3.0-only, so a release waits on the
-  [relicence](open.md#relicense-to-gpl-30-only-for-the-next-release) rather than on code.
+- **The adapter is a provider on `main`, not a spike.** `ServiceId.YouTubeMusic`,
+  `SignInKind.Anonymous` and the runtime exist because a spike that never meets the real contracts
+  cannot answer whether YouTube Music is cheap or expensive. They turned into a provider once the
+  answer was yes, and the module is built into the app today. What it did cost was the licence:
+  InnerTubeX and `quackjs` are GPL-3.0-only, so the app became GPL-3.0-only too — see
+  [below](#sidetrack-is-gpl-30-only).
 - **Sign-in is the service's own page, and the account is optional.** YouTube Music has no OAuth
   redirect to reuse, so `SignInKind.Web` puts YouTube's normal login in the app's web view and keeps
   the cookies it leaves; `account/accounts_list` proves them before anything is stored. The screen
@@ -287,3 +287,36 @@ same commit that lands a deduplication.
   the year then the track count. Playlists drop their library folder because the page does not
   show it. The count reuses the header's `info_tracks`/`info_episodes` plurals, so the two levels
   cannot drift in wording.
+
+## Sidetrack is GPL-3.0-only
+
+- **The licence follows the dependency.** `:provider-youtubemusic` links InnerTubeX and its `quackjs`
+  cipher backend, both GPL-3.0-only, so the APK that contains them is a combined GPL-3.0-only work.
+  MIT is one-way compatible with the GPL, so relicensing the tree settles it. `LICENSE` is the
+  verbatim GPL-3.0 text; [`../../NOTICE.md`](../../NOTICE.md) is the one place that records the
+  permissive grants that stay.
+- **`GPL-3.0-only`, never `-or-later`.** InnerTubeX offers no later-version option, so a later
+  version cannot be granted for the combined work, and one label on the whole tree is less to
+  explain than two. Nothing here needs a later GPL.
+- **What stays MIT.** The Sidekit fork, librespot and hyper-proxy2 keep their MIT notices, and every
+  release tagged up to and including 0.4.6 stays available under the MIT it was published under: a
+  permissive grant cannot be withdrawn. Older tags keep their own `LICENSE`; the current tree is
+  GPL-3.0-only.
+- **Contributions come in under the same licence.** Inbound = GPL-3.0-only, still with no CLA and no
+  copyright assignment, and a dependency that is added brings its notice along
+  (`NOTICE.md` and the in-app `licences` list move together).
+- **The notice is visible in the app.** The GPL is a licence for an interactive program: About →
+  Licences names the licence for every component Sidetrack ships, and the About page carries the
+  source link, so "Appropriate Legal Notices" (§0) is answered on the phone rather than in a file
+  nobody opens.
+- **Not taken: dual builds.** A flavour without YouTube Music could have stayed MIT and shipped
+  beside a GPL one. Rejected: two licence stories for one product, an app whose features depend on
+  where it was downloaded, and an F-Droid recipe that would have to pick a side anyway.
+- **Not taken: a clean-room InnerTube client.** Replacing InnerTubeX with an independent client
+  would have kept MIT, but InnerTubeX is a whole InnerTube surface — renderer walks, a cipher
+  backend, extraction — and the clean-room effort already spent on the Spotify auth path
+  ([`../dev/spotify-auth.md`](../dev/spotify-auth.md)) shows what that costs for far less surface.
+  The clean room stays a provenance record for that package; it is no longer what decides the
+  licence.
+- **The tests pin the part that is checkable.** `LicencesScreenTest` asserts one box per entry, and
+  the notice file is reviewable; whether an APK ships the dependency is a build fact, not a claim.

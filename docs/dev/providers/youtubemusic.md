@@ -7,13 +7,13 @@ player extraction the library performs for us. Search, playback and radio need n
 account is what opens the user's own library (see [Sign-in and storage](#sign-in-and-storage)). The capability answer is in
 [`../provider-capabilities.md`](../provider-capabilities.md#youtube-music).
 
-**Licence: GPL-3.0-only, and the relicence has not landed yet.** InnerTubeX and its `quackjs`
-dependency are GPL-3.0-only, so an APK that links them is a combined GPL-3.0-only work. The answer is
-to relicense Sidetrack — MIT is one-way compatible — and the checklist for it is the
-[relicence entry](../../todo/open.md#relicense-to-gpl-30-only-for-the-next-release). Until that
-lands, `LICENSE` still reads MIT while this module ships in the app, which is why the relicence is
-the gate on the next release. InnerTubeX offers no later-version option, so the target is
-`GPL-3.0-only`, not `-or-later`.
+**Licence: this module is why Sidetrack is GPL-3.0-only.** InnerTubeX and its `quackjs` dependency
+are GPL-3.0-only, so an APK that links them is a combined GPL-3.0-only work; `LICENSE` reads
+GPL-3.0-only for the same reason, and the choice is recorded in
+[`decisions.md`](../../todo/decisions.md#sidetrack-is-gpl-30-only). InnerTubeX offers no later-version
+option, so the licence is `GPL-3.0-only`, never `-or-later`. Releases up to and including 0.4.6 stay
+available under the MIT they were published under; [`NOTICE.md`](../../../NOTICE.md) carries that
+grant.
 
 ## Sign-in and storage
 
@@ -319,6 +319,6 @@ The spike measured the two halves it was written for — the renderer walk and a
 
 ### Always
 
-- [ ] A licence answer that permits distribution: the
-      [relicence to GPL-3.0-only](../../todo/open.md#relicense-to-gpl-30-only-for-the-next-release).
-      Nothing above changes it.
+- [x] A licence answer that permits distribution: Sidetrack is
+      [GPL-3.0-only](../../todo/decisions.md#sidetrack-is-gpl-30-only), so shipping this module is
+      what the repository's own licence now says.

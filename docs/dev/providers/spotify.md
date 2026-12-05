@@ -27,8 +27,10 @@ reads when the access point is unreachable. The capability matrix is in
   key still opens and offers sign-in.
 - The package is an independent implementation of [`../spotify-auth.md`](../spotify-auth.md), the
   clean-room specification that states the flow from RFC 6749/7636/8252 and Spotify's public
-  documentation. That document is the provenance record: it is why the code is MIT-licensed, so a
-  change to the auth path is written against it rather than against an older version of the code.
+  documentation. That document is the provenance record, so a change to the auth path is written
+  against it rather than against an older version of the code. The tree is GPL-3.0-only now, so the
+  clean room no longer decides the licence — it decides that the package owes nothing to another
+  implementation.
 
 ## Catalog and search
 

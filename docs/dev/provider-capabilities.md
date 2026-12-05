@@ -15,10 +15,10 @@ Sources of truth:
 Legend: ✅ supported & surfaced · ⚠️ implemented but not surfaced · ❌ not supported.
 
 YouTube Music is in the app but kept out of this matrix; its row is [below](#youtube-music), because
-a service that reaches the matrix is one a release can offer and its dependency is GPL-3.0-only
-while `LICENSE` still reads MIT — see the
-[relicence entry](../todo/open.md#relicense-to-gpl-30-only-for-the-next-release). The capability
-answers below are what the module reports today.
+a service that reaches the matrix is one a release can offer, and its GPL-3.0-only dependency is
+what makes Sidetrack GPL-3.0-only itself — see
+["Sidetrack is GPL-3.0-only"](../todo/decisions.md#sidetrack-is-gpl-30-only). The capability answers
+below are what the module reports today.
 
 A capability that is off keeps its button in place but mutes it: no click, skipped under the
 keypad, announced as "not available". The row never reflows between services, and no button
@@ -336,9 +336,10 @@ Loudness and the seam:
 
 ## YouTube Music
 
-`:provider-youtubemusic` ships in the app, but its dependency is GPL-3.0-only while `LICENSE` still
-reads MIT, so the row is kept apart from the matrix until the relicence lands. The reason each ❌ is
-off is in [providers/youtubemusic.md](providers/youtubemusic.md#deliberately-absent).
+`:provider-youtubemusic` ships in the app, and its GPL-3.0-only dependency is why `LICENSE` reads
+GPL-3.0-only; the row is still kept apart from the matrix because the matrix is a per-release
+promise and this module's gaps are its own. The reason each ❌ is off is in
+[providers/youtubemusic.md](providers/youtubemusic.md#deliberately-absent).
 
 | Capability | YouTube Music |
 | --- | :---: |

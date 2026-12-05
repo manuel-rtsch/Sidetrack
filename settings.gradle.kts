@@ -38,8 +38,8 @@ dependencyResolutionManagement {
             }
         }
         // YouTube Music only: InnerTubeX and its cipher backend are published through JitPack and
-        // nowhere else. Both are GPL-3.0-only, so the app may not be released under its current MIT
-        // LICENCE; the relicence in docs/todo/open.md is what this repository is waiting on.
+        // nowhere else. Both are GPL-3.0-only, which is why this repository is GPL-3.0-only too
+        // (docs/todo/decisions.md, "Sidetrack is GPL-3.0-only").
         maven {
             name = "JitPackInnerTubeX"
             url = uri("https://jitpack.io")

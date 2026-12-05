@@ -128,11 +128,25 @@ tag, and the workflow refuses to publish without them.
 
 ## Licence
 
-Sidetrack is MIT-licensed, and contributions are accepted under the same terms; there is no CLA.
-The Spotify native bridge links librespot and ships its licence and notice with the build. The
-Spotify auth package was rewritten from the clean-room specification in
-[`docs/dev/spotify-auth.md`](docs/dev/spotify-auth.md), so it is an independent MIT work rather than
-a derivative of the GPLv3 Sidespot implementation.
+Sidetrack is free software under the **GNU General Public License, version 3 only**
+(`GPL-3.0-only`, not "or later"). Contributions are accepted inbound under the same licence and the
+same terms: by opening a pull request you agree to license your contribution under GPL-3.0-only.
+There is no CLA, and there is no copyright assignment.
+
+Two consequences worth knowing before you write code:
+
+- **Do not paste code you cannot relicense.** GPL-3.0-only code can come in, because Sidetrack is
+  now GPL-3.0-only itself, but nothing from a project whose licence is stricter or incompatible can.
+  MIT, Apache 2.0 and LGPL code may be linked as dependencies, as the existing ones are.
+- **The third-party notices stay.** The Spotify native bridge links librespot (MIT), Sidekit stays
+  MIT, and the MIT grant on releases up to 0.4.6 stands. [`NOTICE.md`](NOTICE.md) records all of it;
+  a change that adds a dependency updates that file and the in-app licence list
+  (`app/src/main/java/io/github/manuelrtsch/sidetrack/Licence.kt`) together.
+
+The Spotify auth package was rewritten from the clean-room specification in
+[`docs/dev/spotify-auth.md`](docs/dev/spotify-auth.md). That history still matters — it is why the
+package owes nothing to a separate implementation — but the licence no longer depends on it: the
+whole tree is GPL-3.0-only either way.
 
 ## Code of Conduct
 

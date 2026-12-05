@@ -6,8 +6,9 @@ browser sign-in round trip, the token refresh, and the encrypted session store.
 ## Provenance
 
 This document is the **clean-room specification**. The package it describes used to be written
-with reference to a GPLv3 implementation, which made it a derivative work in a MIT-licensed
-project. Everything below is stated from public sources plus Sidetrack's own requirements:
+with reference to a GPLv3 implementation, which made it a derivative work in a project that was
+MIT-licensed at the time. Everything below is stated from public sources plus Sidetrack's own
+requirements:
 
 - RFC 6749 (OAuth 2.0 authorization code grant), RFC 7636 (PKCE), RFC 8252 (native apps: loopback
   redirect, no client secret).

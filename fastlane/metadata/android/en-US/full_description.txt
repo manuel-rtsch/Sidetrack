@@ -13,4 +13,4 @@ If Sidekit, a launcher for the SP-01, is installed, Sidetrack follows its theme,
 
 Sidetrack is an independent project, not made by or affiliated with Sidephone, Spotify, Plex, Jellyfin or any other service it connects to.
 
-Sidetrack is free software under the MIT licence. It contains no ads, no trackers and no proprietary analytics.
+Sidetrack is free software under the GNU General Public License, version 3 only (GPL-3.0-only). It contains no ads, no trackers and no proprietary analytics.
