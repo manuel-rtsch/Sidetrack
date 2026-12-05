@@ -60,8 +60,9 @@ unit-tested; what remains is the audible check on the SP-01, which cannot be don
 `native/sidetrack-spotify/src/{engine,lib}.rs`
 
 Both engines take a 0..1 output multiplier separate from the item's gain stage, so the sleep fade
-multiplies with ReplayGain instead of replacing it. The ramp is implemented and unit-tested; the
-audible result on each path remains a device check.
+multiplies with ReplayGain instead of replacing it. The ramp is implemented and unit-tested, and its
+countdown form has been heard on the SP-01 over Spotify; the Media3 path and the end-of-track tail
+have not.
 
 - [x] **A gain seam on the engine contract.** `PlaybackEngine.setVolume(multiplier)` defaults to a
   no-op. Media3 forwards it to `ExoPlayer.volume`, which is applied at the sink. librespot forwards
@@ -75,10 +76,10 @@ audible result on each path remains a device check.
   a raised cosine reads as a five-second fade however long it is. It stops at −40 dB and lands from
   there to zero over its last 2%, because a fade is over where the ear stops following it: ramping
   the whole way to −60 dB spent seconds of silence with the ramp still, silently, running. The hold
-  keeps the pause itself inaudible. `Countdown.remainingMinutes` keeps measuring listening time and `Finished` keeps
-  its wording. A clear, an explicit pause, a stalled drain, or a resume cancels the ramp and
-  restores unity before anything else happens; a start after the ramp also restores it, so an
-  interrupted fade cannot leave the next night quiet. A track that advances during the ramp lets
+  keeps the pause itself inaudible. `Countdown.remainingMinutes` keeps measuring listening time and
+  `Finished` keeps its wording. A clear, an explicit pause, a stalled drain, or a resume cancels the
+  ramp and restores unity before anything else happens; a start after the ramp also restores it, so
+  an interrupted fade cannot leave the next night quiet. A track that advances during the ramp lets
   the ramp finish and pauses, rather than mistaking the queue's own hand-off for a user decision.
 - [x] **A tail for the end-of-track mode.** The same ramp, timed by the item instead of by a
   deadline: once fifteen seconds or less are left, `PlaybackController` fades over exactly the time
@@ -91,14 +92,18 @@ audible result on each path remains a device check.
   decibel steps and eased start, the default duration and hold, the explicit duration that skips the
   hold, the completion callback and cancellation; the controller tests cover fade-then-pause,
   clearing, pausing or advancing mid-ramp, the resume that restores unity, the end-of-track tail and
-  a short tail that fades over the time left. The gateway
-  and engine forwarding have their own tests.
-- [ ] **Device check.** On the SP-01, let a five-minute timer expire on a Media3 service and on
-  Spotify, and confirm each ramp reaches silence before the pause, with no click at either end.
-  Then arm **End of track** and confirm the last fifteen seconds fade into the boundary. Check that
-  clearing the timer mid-ramp brings the volume back immediately, and that pausing during the
-  end-of-track tail brings the level back and does not fade again on resume. Install as
-  `Sidetrack-dev`, not over the main app.
+  a short tail that fades over the time left. The gateway and engine forwarding have their own
+  tests.
+- [x] **Device check, Spotify.** On the SP-01 over librespot, a five-minute timer ramps audibly over
+  its whole length, arrives at silence, holds it, and pauses after it; nothing clicks at either end,
+  and the Now Playing screen and the notification show the finished state. Toggling normalization
+  mid-playback produced no gap. The curve was revised twice from this listening, which is why the
+  ramp is fifteen seconds and stops at −40 dB.
+- [ ] **Device check, the rest.** The same timer over a Media3 service, and **End of track** on
+  either path: the last fifteen seconds should fade into the boundary, with the queue parking on the
+  finished item rather than advancing. Then clear the timer mid-ramp and confirm the volume returns
+  at once, and pause during an end-of-track tail and confirm the level returns and does not fade
+  again on resume. Install as `Sidetrack-dev`, not over the main app.
 
 ## YouTube Music adapter
 
