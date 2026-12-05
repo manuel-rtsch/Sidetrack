@@ -31,7 +31,9 @@ existed. The version comes from the tag through `git describe`; a normal PR does
 - [ ] Set `License:` in the F-Droid recipe and update the licence sentence in the fastlane full
       description.
 - [ ] Rewrite the "licence unresolved" wording in the YouTube Music provider note, the spike note,
-      and the open/decision entries. Record the decision and the routes not taken (dual builds,
+      and the open/decision entries, including the "branch only" sentences that call the module
+      unreachable from `main` (`provider-capabilities.md`, `decisions.md`, the `settings.gradle.kts`
+      and `build.gradle.kts` comments). Record the decision and the routes not taken (dual builds,
       clean-room client) in `decisions.md`.
 - [ ] Remove the stale Sidespot exception in `CONTRIBUTING.md`. The auth path is already an
       independent clean-room implementation (see [`../dev/spotify-auth.md`](../dev/spotify-auth.md));
@@ -45,57 +47,42 @@ existed. The version comes from the tag through `git describe`; a normal PR does
       `native/`, and that no MIT-only wording remains outside third-party notices.
 - [ ] Cut the tag per [`../dev/releasing.md`](../dev/releasing.md) once the version decision is made.
 
-## Extract user-facing copy into translation files
+## Finish the copy audit: families, naming and wording drift
 
-**Where:** `app/src/main/res/values/strings.xml`, `UiText.kt`, `:core` display vocabulary, provider
-sign-in failures, `UiCopyPolicyTest`. The conventions live in [`copy.md`](../dev/copy.md); the
-settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
+**Where:** `app/src/main/res/values/strings.xml`, `docs/dev/copy.md`,
+`app/src/main/java/io/github/manuelrtsch/sidetrack/QueueController.kt`, every composable that builds
+a `contentDescription`. The duplicate families (tile overlines, `Notes`, the literal
+`notice_collection_*` pair, `collection_load_failed_*`, `*_not_available`, and the second
+`Now Playing` heading) were folded away already, and the weakly parameterised families were
+settled in [`decisions.md`](decisions.md) (refusals and retry footers stay whole sentences);
+what is left is key naming and wording.
 
-- [x] Infrastructure: `UiText`, resource file, locale pin removed, policy tests, docs.
-- [x] Core display vocabulary: `LibraryFilter`, `SearchScope`, `RepeatMode`, `AudioQuality`,
-  sleep-timer wording; move the text tests to `:app`. Playlist/collection subtitles move with the
-  structured collection metadata chunk.
-- [x] Shared chrome: notices, `ServiceMessage`, playback notices, action/row builders, prompt
-  bars, status screens.
-- [x] Settings and About: Settings, audio quality, appearance, About, licences, changelog and the
-  sleep-timer picker.
-- [x] Navigation and account: service picker, sign-in, onboarding, keypad, artwork, routes and the
-  remaining back labels.
-- [x] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
-  queue, rows and gutters.
-- [x] Playback: Now Playing, episode and podcast surfaces, radio, tiles, transport, notification.
-- [x] Provider failures: the UI maps typed `ServiceFailure` values to app-owned resources.
-  Provider exception messages are diagnostics and are never rendered.
-- [x] Validation: no user-facing Kotlin literals left in `:app`, full tests, screenshots, coverage,
-  Spotless, CPD.
+Settled alongside the duplicates, so nothing here re-litigates it: **"Now Playing"** is the proper
+noun for the destination and for anything naming it (option label, `onClickLabel`, settings
+heading, tile overline), and an overline is uppercased where it is drawn, never in the resource
+(see [`copy.md`](../dev/copy.md)). `status_fetching` was the last dead key and is gone.
 
-## Unify the info strings on list rows
+### Key naming
 
-**Where:** `app/src/main/java/io/github/manuelrtsch/sidetrack/GutterRows.kt`,
-`app/src/main/java/io/github/manuelrtsch/sidetrack/ListRows.kt`,
-`app/src/main/java/io/github/manuelrtsch/sidetrack/ArtistScreen.kt`,
-`app/src/main/java/io/github/manuelrtsch/sidetrack/SaveToScreen.kt`,
-`core/src/main/java/io/github/manuelrtsch/sidetrack/MediaItems.kt`,
-`app/src/main/java/io/github/manuelrtsch/sidetrack/ui/RowSubtext.kt`.
+- [ ] Either apply the `a11y_` prefix `copy.md` prescribes to the ~40 keys that are only ever a
+      `contentDescription` (`action_clear_queue`, `now_playing_like`, `action_remove_from_queue`,
+      `tile_state_failed`, …), or drop the rule from `copy.md`. Today there are zero `a11y_` keys and
+      only three `_for` keys, so the documentation and the file disagree. The long spoken sentences
+      are the hardest copy to find for exactly this reason.
 
-The screen-top info line is unified first (typed `Collection` metadata plus one `InfoLine`
-composable). The same information appears one level down, inside list rows. Rows now go through
-one `RowSubtext` formatter and widget, share the header's plural vocabulary, and never show more
-than two facts: the one that matters most in that list first.
+### Wording drift
 
-- [x] **Album rows.** A library/search row is `artist · year`; an artist's own page drops the
-      artist it already names and renders `year · N tracks`. Both are prefixes of the album
-      page's own order, and the count uses the same `info_tracks` plural as the header.
-- [x] **Playlist rows.** Rows now render `owner · N tracks`; the library folder is dropped because
-      the playlist page does not show it.
-- [x] **Show rows.** Rows render `publisher · N episodes`, the same facts as the show page.
-- [x] **Generic row.** `LibraryRow` takes a typed `RowSubtextText` instead of a provider string;
-      every call site builds it from the item's fields.
-- [x] **Title-adjacent lines (not list rows).** Now Playing reuses the media formatter for the
-      artist/show name, while keeping its centred title block; it is not a list row and does not
-      use the row widget.
-- [x] Keep `LibraryStateRules.libraryItemFor` free of prose parsing. Rows and pages now share one
-      formatter, and `playlistSubtitle` (the last row-side prose formatter) is gone.
+- [ ] Decide the article rule for the queue and apply it to the descriptions, not only the labels.
+      Drawn labels drop it (`Add to queue`, `Remove from queue`, `Open queue`, `Restore queue`), the
+      descriptions do not agree with each other: `Add %1$s to queue` and `Remove %1$s from queue`
+      drop it, `Restore %1$s to the queue` keeps it.
+- [ ] One word for an unavailable thing. `filter_not_available` says "Not available",
+      `service_unavailable` says "Unavailable", `notice_not_on_account` says "Not available on this
+      account". Pick one and let the sentence carry the scope.
+- [ ] `seek_buffering` ("Buffering…") and `seek_buffering_state` ("Buffering") are one state in two
+      spellings; keep the ellipsis only where the drawn label needs it and derive the spoken one.
+- [ ] `filter_off` is "off" and `toggle_off` is "Off": the same word in two cases, on two surfaces
+      that both read as a state (a filter row and a settings row). Pick one case.
 
 ## Per-track loudness and gapless handoff for the device library
 
@@ -148,26 +135,36 @@ the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only
 - [ ] **Test what can be tested.** The ramp arithmetic and the cancel/restore transitions are unit
   tests in `:core`; whether the fade actually reaches silence before the player pauses is a device
   check on the SP-01, for the Media3 and librespot paths separately.
+
 ## YouTube Music adapter
 
 **Where:** `provider-youtubemusic/`, [`dev/providers/youtubemusic.md`](../dev/providers/youtubemusic.md)
 
-The adapter is a provider now — `ServiceId.YouTubeMusic`, an anonymous session, four search scopes,
-album/artist/playlist pages, both stations and playback through the shared Media3 runtime — but it
-is branch-only: InnerTubeX is GPL-3.0-only and Sidetrack is MIT, so the licence answer gates
-anything reaching `main`. The remaining work is sliced in the provider note, which is the page to
-keep current; this entry only tracks that the slices are open.
+Slices A and B and the library half of Slice C are on `main` and built into the app:
+`ServiceId.YouTubeMusic`, four search scopes, album/artist/playlist pages with the paging cursors,
+both stations, playback through the shared Media3 runtime, and the web sign-in whose cookie opens
+the account's liked songs, saved albums, playlists and library artists. What is left is sliced in
+the provider note, which is the page to keep current; this entry only tracks that the slices are
+open.
 
-- [ ] Slice B's leftovers: the library browse ids belong to Slice C, and artist "All songs" needs the
-      artist's own `VLOLAK5uy…` playlist before `supportsArtistSongs` can turn on.
-- [ ] Slice C: the web sign-in and its encrypted session record are in; what is left is connecting
-      an account from Settings after skipping, cookie expiry, then library sections and the playlist
-      writes.
+- [ ] Slice B's leftovers: artist "All songs" needs the artist's own `VLOLAK5uy…` playlist before
+      `supportsArtistSongs` can turn on.
+- [ ] Slice C: connect or replace an account from Settings after skipping *No account*, then decide
+      what a cookie YouTube later refuses does to the stored session. Followed artists wait on
+      deciding whether the one "Artists" row means the library's songs' artists or
+      `FEmusic_liked_artists`.
+- [ ] Slice C writes: `MediaLibraryWriter` + `PlaylistTransport` (like/unlike, create, add, remove,
+      rename, delete). The runtime has no writer, so `Save to` is offered nowhere and every
+      capability reports `PlaylistActions.None`.
 - [ ] Slice D: SABR, PoToken, bounded range and HLS, each live-checked before the transport is
       called done.
 - [ ] The licence answer. Decided: relicense the app to GPL-3.0-only, tracked in
       [Relicense to GPL-3.0-only for the next release](#relicense-to-gpl-30-only-for-the-next-release).
-      Nothing in Slice B–D changes it.
+      `LICENSE` is still MIT while the module ships in the app, so that entry gates the next
+      release; nothing in Slice B–D changes it.
+- [ ] Correct the "branch only" wording this work left behind: `dev/providers/youtubemusic.md`,
+      `dev/provider-capabilities.md`, `decisions.md`, `dev/youtubemusic-spike.md` and the comment on
+      the `:provider-youtubemusic` dependency all still say the module is unreachable from `main`.
 
 ## Finish the test-suite rebalance
 
@@ -231,18 +228,3 @@ no-`alternative` records.
   before `alternatives`. Test against a retired id.
 - [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from
   Sidetrack's own parser, so a playback-only patch would leave listings lying.
-
-## Publish Sidekit 1.13.7
-
-**Where:** `gradle/libs.versions.toml` (`sidekit`), Sidekit's `gh-pages` branch
-
-Sidetrack pins Sidekit **1.13.7**, which is tagged in the sibling checkout (`../Sidekit`, tag
-`v1.13.7` on `12dd910a`) and published to the local Maven cache only. `Thumbnails.cropTo` is public
-from that release, which is what `:core`'s `ArtworkImages` needs; on 1.13.6 it is `internal` and the
-module does not compile.
-
-- [ ] Push the `v1.13.7` tag so Sidekit's publish workflow puts the artifacts on GitHub Pages.
-      Until it runs, `SidekitPages` cannot answer for 1.13.7 and a clean checkout (CI, another
-      machine) fails to resolve it — this machine only builds because `mavenLocal` has the staging.
-- [ ] Once the version is on Pages, delete this item: the pin then resolves the way every other
-      release does.

@@ -198,7 +198,7 @@ Songs" / "Afterglow is in Liked Songs"). `OptionsBuilderTest` pins the split.
 **A playlist the account can edit has one management surface: its editor.** The page plays, the
 editor changes. The page's third header tile is Edit rather than Save, because a playlist the
 account owns is already in the library as an object it owns; a read-only playlist keeps Save, as an
-album does. Options on the page is therefore just `Queue | Now playing`, and everything about the
+album does. Options on the page is therefore just `Queue | Now Playing`, and everything about the
 playlist as an object lives one screen deeper:
 
 - **Draft** — nothing on the page writes as it is pressed. The name and the rows staged for
@@ -320,8 +320,8 @@ kinds, told apart by tone, all built in `PromptBars.kt`:
 
 - **Restore** — the edit is applied and can be taken back. The theme accent
   (`ActionTone.Primary`), `SidekitIcon.Undo`, rising in place (`ActionMotion.Up`), labelled with
-  the inverse: "Restore queue", "Restore track", "Restore playlist", "Restore upcoming",
-  "Restore history", "Restore search history". Never the bare word "Undo": Undo
+  the inverse: "Restore queue", "Restore track", "Restore playlist", "Restore history",
+  "Restore search history". Never the bare word "Undo": Undo
   is the mechanism, the button says the act. One verb everywhere — what comes back is always
   *restored*, so the button only has to name its object.
   The label names the **kind of thing**, never the item: a track title long enough to fill the slot

@@ -45,6 +45,19 @@ Keys are `snake_case` and read `area_subject`, where `area` is the screen or sha
 - Use `<plurals>` for anything counted ("1 track", "12 tracks", "23 minutes").
 - Do not concatenate translated fragments to build a sentence. A sentence is one resource.
 - Keep the `%` sign, units and separators inside the resource where a translator can move them.
+- Capability and refusal sentences stay whole. `This service cannot %1$s playlists` with a verb
+  argument looks like one family, but the verbs differ in valency ("add to playlists" carries a
+  preposition the others do not) and a bare-verb slot is a translation hazard: word order, aspect
+  and formality all move with the locale. Each refusal is its own sentence and its own key.
+- A footer that offers a retry is one whole sentence with ` · Try again` inside the resource
+  (`save_to_load_failed`, `list_load_more_failed`). Never a shared suffix concatenated onto
+  another sentence through a format argument — that is fragment concatenation, and the separator
+  must stay where a translator can move it. The same rule applies to any new footer.
+- Store the sentence in its normal case and let the surface style it. An overline, a section
+  label or a badge uppercases where it draws (`SectionLabel`, the Home tile's eyebrow); the
+  resource never holds `NOW PLAYING` or `END OF TRACK`. Two surfaces that shout the same sentence
+  therefore share one key instead of keeping a shouted copy each — which is also how the policy
+  test can see the duplicate.
 
 ## Resolving in code
 

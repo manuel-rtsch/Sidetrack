@@ -35,6 +35,17 @@ decision here is overturned, the commit that overturns it updates this page.
   where they cost no width.
 - One English sentence has one resource. `UiCopyPolicyTest` guards the naming rule, the
   one-sentence-one-key rule, the brand-name opt-outs and the manifest's four names.
+- **Refusal sentences stay whole, not a verb template.** The five "This service cannot …
+  playlists" notices could collapse to `This service cannot %1$s playlists` with a verb argument,
+  but the verbs differ in valency ("add to" carries a preposition) and a bare-verb slot breaks in
+  locales with different word order or aspect. Not taken: the template plus five verb resources.
+- **Retry footers are whole sentences.** `save_to_load_failed` and `list_load_more_failed` both
+  end ` · Try again`, but the suffix is not one shared resource: concatenating it through a format
+  argument would join two translated fragments, which [`copy.md`](../dev/copy.md) forbids. Each
+  footer owns its sentence, suffix included; new footers follow.
+- **The `library_*_loading` / `library_*_load_failed` family stays whole.** The category noun could
+  travel in `%1$s`, but that trades translator clarity for key count, and the family has not grown
+  past five categories. Revisit only if it grows again.
 - Not taken: keep English Kotlin literals and add a translation layer on top. Core carried display
   text in enums and pure functions, providers carried sign-in sentences, and neither could resolve
   a resource without leaking the UI into `:core` or duplicating every sentence.
