@@ -4,21 +4,22 @@ Only actionable, unfinished work lives here. A settled choice and the route not 
 [`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
 names the files it touches, so the item can be picked up without re-deriving the context.
 
-## 0.5.0: the tag
+## App pack: the 0.5.0 publish never reached Pages
 
-**Where:** `docs/releases/0.5.0.md`, `metadata/io.github.manuelrtsch.sidetrack.yml`
+**Where:** `manuel-rtsch/sidetrack-pack` — `scripts/fetch-apks.sh`, `.github/workflows/publish.yml`
 
-Everything but the tag is done on this commit. The F-Droid recipe is pinned to `versionCode: 694`,
-which is what `git rev-list --count HEAD` gives here, in `Builds` and `CurrentVersionCode` both; a
-commit landing on top of this one re-pins it or breaks the recipe. A clean clone of this commit
-carries the whole `native/` tree — the bridge job builds it from exactly that — and the only MIT
-wording left names the Sidekit fork, librespot and hyper-proxy2, plus the 0.4.6-and-below grant in
-`NOTICE.md`. The notes and the changelog entry both say `5 Dec 2026`, the day it ships.
+The pack rebuilt on the 0.5.0 dispatch and failed at `Smoke-test the published pack`, but the build
+was not at fault: the live index still carried 0.4.4–0.4.6 and every file on the site was the
+Dec 2 deployment, so `deploy-pages` had returned success while nothing had gone live yet. The
+smoke test reads the APK name out of the *local* `repo/index-v2.json` and then fetches it from the
+*hosted* site a second later, so it races the deployment it just made; a cache-busted request
+minutes later still 404'd the new file.
 
-- [ ] Tag and push per [`../dev/releasing.md`](../dev/releasing.md). The workflow builds both
-      assets, publishes them and nudges the app pack; the release is then marked pre-release by
-      hand.
-- [ ] Close this section and the promo chain's remaining item once the release is out.
+- [ ] Re-dispatch the pack once 0.5.0 is promoted from pre-release. Its fetch script drops
+      `prerelease == false` releases only, so a run before the promotion rebuilds 0.4.x and would
+      look like a fix.
+- [ ] Make the smoke test wait for the deployment instead of assuming it: poll the index for the
+      version just built, or check the deployment status, before asserting on the APK URL.
 
 ## Promo recording chain
 
