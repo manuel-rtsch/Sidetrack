@@ -18,8 +18,6 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
-import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
-import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
 
 private enum class SettingsConfirmation { SignOut, ClearCache }
 
@@ -27,7 +25,6 @@ private enum class SettingsConfirmation { SignOut, ClearCache }
 fun SettingsScreen(
     account: AccountUiState,
     chrome: ChromeUiState,
-    recentCount: Int,
     serviceName: String = "",
     capabilities: ServiceCapabilities = ServiceCapabilities.All,
     /** The clear is still running: the row says so and a second press does nothing. */
@@ -38,8 +35,6 @@ fun SettingsScreen(
     onGapless: () -> Unit,
     onAutoplay: () -> Unit,
     onClearCache: () -> Unit,
-    onClearHistory: () -> Boolean,
-    onUndoClearHistory: () -> Unit,
     onSignOut: () -> Unit,
     onDismissNotice: () -> Unit,
     onAppearance: () -> Unit,
@@ -48,37 +43,11 @@ fun SettingsScreen(
     onAbout: () -> Unit = {}
 ) {
     var confirmation by remember { mutableStateOf<SettingsConfirmation?>(null) }
-    // Clearing a list is immediate and reversible, so it offers Undo instead of a second press.
-    var historyCleared by remember { mutableStateOf(false) }
-    // The Undo offer is measured in visible time: leaving Settings commits the clear instead of
-    // burning the window in the background.
-    val undoWindow = rememberUndoWindow { historyCleared = false }
-    UndoWindowLifecycle(undoWindow) { historyCleared = false }
     val context = LocalContext.current
     val resources = LocalContext.current.resources
     val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val baseActions = remember(back) { listOf(back, SideAction.forward("about", resources.getString(R.string.about_title), onClick = onAbout)) }
     val normal = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
-    val undo = if (historyCleared) {
-        restoreAction(
-            "restoreHistory",
-            UiText.of(R.string.action_restore_history),
-            UiText.of(R.string.action_restore_history_description),
-            LocalContext.current.resources
-        ) {
-            undoWindow.cancel()
-            historyCleared = false
-            onUndoClearHistory()
-        }
-    } else {
-        null
-    }
-    // Refusing the offer ends its window; the clear it offered to take back stays.
-    val dismissUndo = {
-        undoWindow.cancel()
-        historyCleared = false
-    }
-    PromptBack(live = historyCleared, onDismiss = dismissUndo)
     // A question takes the Back key: Back answers "no" and stays in Settings.
     PromptBack(live = confirmation != null, onDismiss = { confirmation = null })
     val actions = when {
@@ -109,8 +78,6 @@ fun SettingsScreen(
             resources = LocalContext.current.resources,
             onCancel = { confirmation = null }
         )
-
-        undo != null -> restoreBar(undo, LocalContext.current.resources, dismissUndo)
 
         else -> normal
     }
@@ -209,18 +176,6 @@ fun SettingsScreen(
                     },
                     secondaryToEnd = true,
                     onClick = { if (!clearingCache) confirmation = SettingsConfirmation.ClearCache }
-                )
-            }
-            row("history") { modifier ->
-                SidetrackItem(
-                    resources.getString(R.string.settings_clear_history),
-                    modifier,
-                    secondary = recentCount.toString(),
-                    secondaryToEnd = true,
-                    onClick = {
-                        historyCleared = onClearHistory()
-                        if (historyCleared) undoWindow.start()
-                    }
                 )
             }
             row("appearance") { modifier ->

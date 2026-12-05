@@ -29,7 +29,6 @@ internal fun NavGraphBuilder.settingsGraph(
         val vm = entry.sidetrackViewModel(nav)
         val account by vm.accountState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
-        val playback by vm.playbackState.collectAsStateWithLifecycle()
         val writes by vm.writesState.collectAsStateWithLifecycle()
         val context = LocalContext.current
         val appSession = remember(context) { AppSessions.get(context) }
@@ -39,7 +38,6 @@ internal fun NavGraphBuilder.settingsGraph(
         SettingsScreen(
             account,
             chrome,
-            playback.recent.size,
             serviceName = appSession.serviceName,
             capabilities = vm.capabilities,
             clearingCache = writes.isRunning(TaskKey.Action.Kind.ClearCache),
@@ -49,8 +47,6 @@ internal fun NavGraphBuilder.settingsGraph(
             onGapless = vm::toggleGapless,
             onAutoplay = vm::toggleAutoplay,
             onClearCache = vm::clearCache,
-            onClearHistory = vm::clearHistory,
-            onUndoClearHistory = vm::undoClearHistory,
             onSignOut = {
                 vm.signOut()
                 // Signing out is the only route back to the picker: choosing a service is a

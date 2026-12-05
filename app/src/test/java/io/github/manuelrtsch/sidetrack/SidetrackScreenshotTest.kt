@@ -339,7 +339,6 @@ class SidetrackScreenshotTest {
         SettingsScreen(
             state.account,
             state.chrome,
-            state.recent.size,
             serviceName = "Spotify",
             onBack = {},
             onAudioQuality = {},
@@ -347,8 +346,6 @@ class SidetrackScreenshotTest {
             onGapless = {},
             onAutoplay = {},
             onClearCache = {},
-            onClearHistory = { true },
-            onUndoClearHistory = {},
             onSignOut = {},
             onDismissNotice = {},
             onAppearance = {},

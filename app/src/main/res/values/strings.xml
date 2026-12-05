@@ -204,6 +204,7 @@
     <string name="action_clear">Clear</string>
     <string name="action_finish_reordering">Finish reordering</string>
     <string name="action_clear_upcoming">Clear upcoming</string>
+    <string name="action_clear_history">Clear history</string>
     <string name="prompt_restore_queue">Restore queue</string>
     <string name="prompt_restore_queue_description">Restore the queue this tap replaced</string>
 

@@ -32,7 +32,6 @@ class ClearCacheConfirmTest {
                     SettingsScreen(
                         AccountUiState(),
                         ChromeUiState(),
-                        recentCount = 3,
                         serviceName = "Spotify",
                         onBack = {},
                         onAudioQuality = {},
@@ -40,8 +39,6 @@ class ClearCacheConfirmTest {
                         onGapless = {},
                         onAutoplay = {},
                         onClearCache = { cleared += 1 },
-                        onClearHistory = { true },
-                        onUndoClearHistory = {},
                         onSignOut = {},
                         onDismissNotice = {},
                         onAppearance = {}

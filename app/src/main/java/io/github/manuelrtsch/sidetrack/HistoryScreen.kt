@@ -7,9 +7,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import hrln.interactive.sidekit.design.action.ActionTone
+import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
+import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 
@@ -28,6 +31,8 @@ fun HistoryScreen(
     onNowPlaying: () -> Unit,
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
+    onClearHistory: () -> Boolean = { false },
+    onUndoClearHistory: () -> Unit = {},
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val resources = LocalContext.current.resources
@@ -38,16 +43,46 @@ fun HistoryScreen(
         sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
         resources = resources
     )
+    // The gutter follows the focused row, or a long press when the list is driven by touch.
+    val gutters = rememberRowGutterState()
+    // Clearing is an edit to the whole list, so it lives in Options beside the queue's own clear
+    // rather than in Settings, where it sat two levels away from the history it removes. An empty
+    // list offers nothing to clear, so the entry disappears instead of sitting dead.
+    val clearOption = if (playback.recent.isNotEmpty()) {
+        SideAction(
+            key = "clearHistory",
+            label = resources.getString(R.string.action_clear),
+            icon = SidekitIcon.DeleteForever,
+            tone = ActionTone.Destructive,
+            contentDescription = resources.getString(R.string.action_clear_history),
+            onClick = {
+                rowActions.close()
+                if (onClearHistory()) {
+                    // The same offer every list edit uses: the inverse in the bar, timed, and the
+                    // clear only kept once the window closes.
+                    rowActions.showRestore(
+                        PendingRestore(
+                            label = UiText.of(R.string.action_restore_history),
+                            description = UiText.of(R.string.action_restore_history_description),
+                            onClick = onUndoClearHistory
+                        )
+                    )
+                    // Nothing is left to hold the gutter, and the bar keeps the cursor anyway.
+                    gutters.focusedKey = null
+                }
+            }
+        )
+    } else {
+        null
+    }
     SidekitScaffold(
         title = resources.getString(R.string.history_title),
         modifier = Modifier.dismissRowActionsOnVerticalKey(rowActions),
         actions = actions,
-        options = sidetrackOptions(resources, onNowPlaying = onNowPlaying)
+        options = sidetrackOptions(resources, clearOption, onNowPlaying = onNowPlaying)
     ) { padding ->
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)
-        // The gutter follows the focused row, or a long press when the list is driven by touch.
-        val gutters = rememberRowGutterState()
         val focusSpec = ListFocusGlide(padding, listState, gutters)
         val shown = remember { mutableIntStateOf(CATALOG_PAGE_SIZE) }
         val visible = playback.recent.take(shown.intValue)
