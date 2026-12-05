@@ -154,6 +154,7 @@ same commit that lands a deduplication.
   demo (`verifySpotifyNative`, `verifyReleaseApk`, `scripts/verify-apk.sh`).
 - **One APK per phone ABI** (`arm64-v8a`, `armeabi-v7a`), never a published universal APK.
 - **Screenshots verify by default**; recording is opt-in with `-PsidetrackScreenshotsRecord`.
+
 ## YouTube Music ships as a provider, waiting on the relicence
 
 - **The adapter is a provider on `main`, and the licence is what still blocks a release.**

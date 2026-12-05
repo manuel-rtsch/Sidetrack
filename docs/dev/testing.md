@@ -34,6 +34,7 @@ run by name: see [providers/jellyfin.md](providers/jellyfin.md) and
 | `:provider-subsonic` | Subsonic auth, API mapping, family entries |
 | `:provider-jellyfin` | Jellyfin auth, API mapping, catalog, playback reporting |
 | `:provider-plex` | Plex PIN auth, API mapping, catalog, playback reporting |
+| `:provider-youtubemusic` | InnerTube renderer walks, catalog paging, stream mapping, cookie session and the account probe |
 
 Pure logic lives in `:core` and is tested there: no Compose rule, no Robolectric where avoidable,
 so those tests run in seconds instead of minutes.
@@ -111,6 +112,7 @@ the screenshot tests carry a large share of UI coverage.
 | `:provider-local` | 61 | 43 |
 | `:provider-subsonic` | 70 | 42 |
 | `:provider-plex` | 64 | 36 |
+| `:provider-youtubemusic` | 78 | 59 |
 
 The floor is the gate, not the target. Re-measure after a suite change and raise the floor; never
 lower one to absorb a regression.

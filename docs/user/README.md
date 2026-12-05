@@ -53,8 +53,8 @@ Requirements:
 - Browse and search liked tracks, playlists, albums and artists.
 - Control playback with the phone's own keys, the lock screen or the notification.
 - Queue tracks, reorder them and see what played before.
-- Play one track from an album without losing your queue. If a tap replaces the queue, `Undo`
-  restores it for 8 seconds.
+- Play one track from an album without losing your queue. If a tap replaces the queue,
+  **Restore queue** offers it back for 8 seconds.
 - Start a song radio from whatever is playing, except on Plex.
 - Like tracks, save albums, and follow artists on Spotify and Jellyfin.
 - Create, edit, rename and delete playlists where the service allows it.

@@ -117,9 +117,11 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
   buttonRenderer.navigationEndpoint.watchEndpoint`, which also carries the seed `videoId` and a
   `params` of `wAEB`). No formula turns a channel id into an artist station — the button is the only
   place YouTube prints one, and an artist page without it has no radio.
-- **No library sections.** `librarySections` is empty, so the Library row mutes every category and
-  the home screen shows history only. That is the honest state for a signed-out catalog rather than
-  an empty page behind a live button.
+- **The four library sections are on, and a signed-out session shows them empty.**
+  `librarySections` names Liked, Playlists, Albums and Artists, so the Library row keeps them in
+  place whatever the session is; an anonymous catalog answers each one with an empty page and no
+  request, because YouTube would answer a visitor's empty "library" and the UI would print that as
+  if the account had nothing in it.
 - `Track` is filled from what the row says: `videoId` is `id`, `artistId` is the row's `UC…` link and
   falls back to the name when the row has none, `albumId` is its `MPREb…` link (or the page's own id
   inside an album), `durationMs` is parsed back out of the `m:ss` run — the flex column on a search
@@ -134,7 +136,10 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
   the shared Media3 path. It is called on every play and every resume, so a stale queue entry
   re-resolves instead of 403-ing.
 - The measured answer on an SP-01 is a `googlevideo.com` URL, `audio/webm`, codec `opus`, ~146 kbps,
-  transport `direct`, client `VISIONOS`, no required headers, and a lifetime of about six hours.
+  transport `direct`, client `VISIONOS`, no required headers, and a lifetime of about six hours
+  (~21 500 s). The same extraction from a desktop answered `audio/webm` `opus` 158 kbps, and an
+  earlier run before the Songs filter existed answered `audio/mp4` `mp4a.40.2` 130 kbps — a `HEAD`
+  on the media URL answered 200 in every case.
 - Only an `http`/`https` URL becomes a `PlaybackSource`. That check is not defensive: when the
   extractor chooses SABR it hands back a **`sabr:` pseudo URL**, measured on the live endpoint, and
   the first version of this mapper passed it through as "direct" — so Media3 was asked to fetch a

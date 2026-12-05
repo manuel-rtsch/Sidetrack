@@ -9,7 +9,7 @@ names the files it touches, so the item can be picked up without re-deriving the
 **Where:** `LICENSE`, `README.md`, `CONTRIBUTING.md`,
 `app/src/main/java/io/github/manuelrtsch/sidetrack/Licence.kt`,
 `metadata/io.github.manuelrtsch.sidetrack.yml`, `fastlane/metadata/android/en-US/full_description.txt`,
-`docs/dev/providers/youtubemusic.md`, `docs/dev/youtubemusic-spike.md`, `docs/todo/decisions.md`,
+`docs/dev/providers/youtubemusic.md`, `docs/todo/decisions.md`,
 `app/src/main/res/raw/changelog.txt`, `docs/releases/<version>.md`
 
 InnerTubeX and its `quackjs` dependency are GPL-3.0-only, so an APK that links them must be
@@ -30,8 +30,8 @@ existed. The version comes from the tag through `git describe`; a normal PR does
       librespot, Sidekit, Jellyfin SDK, AndroidX and Kotlin entries.
 - [ ] Set `License:` in the F-Droid recipe and update the licence sentence in the fastlane full
       description.
-- [ ] Rewrite the "licence unresolved" wording in the YouTube Music provider note, the spike note,
-      and the open/decision entries, including the "branch only" sentences that call the module
+- [ ] Rewrite the "licence unresolved" wording in the YouTube Music provider note and the
+      open/decision entries, including the "branch only" sentences that call the module
       unreachable from `main` (`provider-capabilities.md`, `decisions.md`, the `settings.gradle.kts`
       and `build.gradle.kts` comments). Record the decision and the routes not taken (dual builds,
       clean-room client) in `decisions.md`.
@@ -151,6 +151,23 @@ the slices are open.
       [Relicense to GPL-3.0-only for the next release](#relicense-to-gpl-30-only-for-the-next-release).
       `LICENSE` is still MIT while the module ships in the app, so that entry gates the next
       release; nothing in Slice B–D changes it.
+
+## Audit the provider mapping suites
+
+**Where:** `provider-jellyfin/src/test`, `provider-plex/src/test`, `provider-subsonic/src/test`,
+`provider-local/src/test`, `provider-youtubemusic/src/test`
+
+The `:app` suite audit asked one question — "what plausible wrong change does this test fail on?"
+— and it closed `:app` and `:core` but never read the provider mapping suites that way. Several look
+like ID-parsing and mapping restatements: a test that asserts the literal it was handed cannot fail
+on a regression. The `*IntegrationTest` files are out of scope, because they guard themselves with
+`Assume`.
+
+- [ ] Audit `:provider-jellyfin` (9 files), `:provider-plex` (6), `:provider-subsonic` (3),
+      `:provider-local` (4) and `:provider-youtubemusic` (11). Delete a restatement, keep a
+      behaviour; a pin on a wire format no other channel can see is worth keeping.
+- [ ] Record a rule the audit establishes in [`decisions.md`](decisions.md), beside the suite rules
+      already there, so the next provider does not re-derive it.
 
 ## Promo recording chain
 

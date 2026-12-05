@@ -44,6 +44,11 @@ leads to an empty page.
 | Scrobbling | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Sign-in | OAuth (PKCE) in browser | Username/password against a `ping` | Username/password against the SDK | PIN via plex.tv in browser | Media-storage permission |
 
+The Subsonic family's two reporting cells are the flags, not a wired reporter:
+`ServiceCapabilities.Subsonic` turns progress and scrobbling on so the UI keeps its shape, and the
+module sends neither request yet. See [providers/subsonic.md](providers/subsonic.md); until a
+reporter exists, treat those two ✅ as the intended contract rather than current behaviour.
+
 ## Playlist actions are per playlist, not just per service
 
 `ServiceCapabilities.supportsPlaylistEdit` says a service has an item-edit transport. It does not

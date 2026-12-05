@@ -17,7 +17,7 @@ changing it.
 | --- | --- |
 | `app/` | UI, navigation, view models, picker, `AppSession` registry — the only module that knows every provider |
 | `core/` | domain model, provider contracts, shared repositories, playback engines |
-| `provider-{spotify,subsonic,jellyfin,plex,local}/` | one service each, depending on `:core` only |
+| `provider-{spotify,subsonic,jellyfin,plex,local,youtubemusic}/` | one service each, depending on `:core` only |
 | `native/sidetrack-spotify/` | Rust/librespot bridge, needs the NDK |
 | `design/`, `docs/`, `maestro/`, `scripts/`, `tools/`, `buildSrc/` | icons, docs, UI flows, probes, PMD, build logic |
 
@@ -74,7 +74,6 @@ playback log from the phone.
 | [`provider-capabilities.md`](provider-capabilities.md) | what each service implements, and what it deliberately does not |
 | [`providers/`](providers/) | sign-in, catalog, playback and reporting for each service, in one template |
 | [`releasing.md`](releasing.md) | the release workflow, the mandatory bridge, the app pack |
-| [`youtubemusic-spike.md`](youtubemusic-spike.md) | the YouTube Music spike: what a sixth provider would cost, and what it would not prove |
 | [`../todo/open.md`](../todo/open.md) | open work and where it lives in the code |
 | [`../todo/decisions.md`](../todo/decisions.md) | settled decisions and the routes not taken |
 

@@ -10,7 +10,8 @@ domain model; the app is the only place that knows every provider.
  ├── :provider-subsonic ─┤
  ├── :provider-jellyfin ─┼─► :core   (never the reverse)
  ├── :provider-plex     ─┤
- └── :provider-local   ─┘
+ ├── :provider-local    ─┤
+ └── :provider-youtubemusic ─┘
 ```
 
 `:provider-local` is the device's own library: MediaStore for the catalog and playback URIs,
