@@ -223,7 +223,7 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
 
         val scan = server.requests.first { it.method == "GET" && it.path.endsWith("/Items") }
         assertEquals("0", scan.query.orEmpty().substringAfter("startIndex=").substringBefore('&'))
-        assertEquals("200", scan.query.orEmpty().substringAfter("limit=").substringBefore('&'))
+        assertEquals(PLAYLIST_SCAN_PAGE_SIZE.toString(), scan.query.orEmpty().substringAfter("limit=").substringBefore('&'))
     }
 
     @Test fun `adding to a playlist reports the size before the append`() = runBlocking {
