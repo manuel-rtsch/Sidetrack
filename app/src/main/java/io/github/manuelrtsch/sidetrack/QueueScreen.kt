@@ -553,6 +553,10 @@ fun QueueScreen(
                             focusState = moreFocus
                         )
                     }
+                } else {
+                    item(key = "egg") {
+                        EndOfListEgg(playback.upcoming.size)
+                    }
                 }
             }
         }

@@ -91,6 +91,10 @@ fun HistoryScreen(
                         focusState = moreFocus
                     )
                 }
+            } else {
+                item(key = "egg") {
+                    EndOfListEgg(playback.recent.size)
+                }
             }
         }
     }

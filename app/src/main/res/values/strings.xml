@@ -483,6 +483,19 @@
     <string name="radio_artist_none">No radio for this artist</string>
 
     <string name="list_load_more_failed">Couldn\'t show more · Try again</string>
+
+    <string name="egg_well_finished">Well, you actually finished it.</string>
+    <string name="egg_algorithm_break">Even the algorithm needs a break.</string>
+    <string name="egg_free_time">You have too much free time.</string>
+    <string name="egg_asleep">Okay, are you asleep?</string>
+    <string name="egg_touch_grass">Touch grass.</string>
+    <string name="egg_battery">Your battery is begging for mercy.</string>
+    <string name="egg_rejoin">Queue depleted. Rejoin society.</string>
+    <string name="egg_hydrate">No more music. Go hydrate.</string>
+    <string name="egg_traveler">End of the road, traveler.</string>
+    <string name="egg_new_game_plus">New Game+?</string>
+    <string name="egg_credits">Credits rolling…</string>
+    <string name="egg_boss_defeated">Boss defeated: Silence.</string>
     <string name="action_open_show">Open show</string>
     <string name="action_view_artwork">View artwork</string>
     <string name="seek_buffering">Buffering…</string>

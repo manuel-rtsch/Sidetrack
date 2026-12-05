@@ -259,6 +259,10 @@ fun ShowScreen(
                         failed = moreFailed
                     )
                 }
+            } else {
+                item(key = "egg") {
+                    EndOfListEgg(collection.items.size)
+                }
             }
         }
     }

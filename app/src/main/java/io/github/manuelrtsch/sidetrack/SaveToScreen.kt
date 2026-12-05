@@ -277,6 +277,10 @@ fun SaveToScreen(
                         focusState = moreFocus
                     )
                 }
+            } else {
+                item(key = "egg") {
+                    EndOfListEgg(choices.size)
+                }
             }
         }
     }

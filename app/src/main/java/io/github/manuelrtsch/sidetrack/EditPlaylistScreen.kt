@@ -349,6 +349,10 @@ fun EditPlaylistScreen(
                             failed = moreFailed
                         )
                     }
+                } else {
+                    item(key = "egg") {
+                        EndOfListEgg(collection.items.size)
+                    }
                 }
             }
         }

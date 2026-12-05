@@ -111,6 +111,10 @@ fun ArtistSongsScreen(
                         failed = moreFailed
                     )
                 }
+            } else {
+                item(key = "egg") {
+                    EndOfListEgg(songs.size)
+                }
             }
         }
     }

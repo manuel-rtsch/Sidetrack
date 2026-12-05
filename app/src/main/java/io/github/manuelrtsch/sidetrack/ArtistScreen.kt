@@ -189,6 +189,11 @@ fun ArtistScreen(
                         failed = moreFailed
                     )
                 }
+            } else if (!trackHasMore) {
+                // The page's end: both sections exhausted, one egg for the whole scroll.
+                item(key = "egg") {
+                    EndOfListEgg(tracks.size + albums.size)
+                }
             }
         }
     }

@@ -152,6 +152,11 @@ internal fun CategoryMediaList(
                     failed = page.moreFailed
                 )
             }
+        } else {
+            // The end earned an egg only when the page was long enough to deserve one.
+            item(key = "egg") {
+                EndOfListEgg(items.size)
+            }
         }
     }
 }
