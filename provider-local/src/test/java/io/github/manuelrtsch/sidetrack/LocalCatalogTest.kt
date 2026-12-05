@@ -28,21 +28,6 @@ class LocalCatalogTest {
         source: () -> LocalLibrarySource = { source(playlists = listOf(LocalSystemPlaylist("7", "System mix", listOf("1", "3")))) }
     ) = LocalCatalog(source = source, files = files, favorites = favorites)
 
-    @Test fun `the catalog advertises only what a device library can do`() {
-        val caps = catalog().capabilities
-        assertEquals(setOf(LibrarySection.Liked, LibrarySection.Playlists, LibrarySection.Albums, LibrarySection.Artists), caps.librarySections)
-        assertEquals(setOf(SearchScope.Tracks, SearchScope.Artists, SearchScope.Albums, SearchScope.Playlists), caps.searchScopes)
-        assertTrue(caps.supportsPlaylistCreate)
-        assertTrue(caps.supportsPlaylistEdit)
-        // Nothing to stream from: no radio, no podcasts, no transcoding, no gapless handoff yet.
-        assertFalse(caps.supportsRadio)
-        assertFalse(caps.supportsPodcasts)
-        assertFalse(caps.supportsQualitySelection)
-        assertFalse(caps.supportsNormalization)
-        assertFalse(caps.supportsGapless)
-        assertFalse(caps.supportsFollowArtist)
-    }
-
     @Test fun `liked songs read newest first and skip tracks that are gone`() = runTest {
         favorites.set("4", true)
         favorites.set("9", true)

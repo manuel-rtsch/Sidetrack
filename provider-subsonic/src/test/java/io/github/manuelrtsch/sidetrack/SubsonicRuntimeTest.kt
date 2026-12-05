@@ -54,7 +54,6 @@ class SubsonicRuntimeTest : ServiceRuntimeContractTest() {
         assertEquals(ServiceId.Navidrome, provider.id)
         assertEquals("Navidrome", provider.displayName)
         assertEquals(ServiceCapabilities.Subsonic, provider.capabilities)
-        assertEquals(SubsonicFamily.Navidrome.displayName, provider.displayName)
         assertTrue(provider.createAuth() === runtime.auth)
     }
 

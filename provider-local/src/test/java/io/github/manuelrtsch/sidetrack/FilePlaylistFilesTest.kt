@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.data.FilePlaylistFiles
-import io.github.manuelrtsch.sidetrack.data.LocalPlaylistFiles
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import java.io.File
@@ -133,12 +132,5 @@ class FilePlaylistFilesTest {
         val store = files(File(folder.root, "nowhere"))
 
         assertEquals(emptyList<Any>(), store.list())
-    }
-
-    @Test
-    fun `the implementation is also reachable through the interface`() {
-        val store: LocalPlaylistFiles = files()
-
-        assertEquals("Mix", store.create("Mix", emptyList()).name)
     }
 }

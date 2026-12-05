@@ -11,9 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ImageType
-import org.jellyfin.sdk.model.api.NameGuidPair
 import org.jellyfin.sdk.model.api.SearchHint
-import org.jellyfin.sdk.model.api.UserItemDataDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -24,41 +22,6 @@ import org.junit.Test
  * generated models are plain data classes, so a hand-written DTO is enough.
  */
 class JellyfinApiTest {
-    @Test fun `a track carries artist ids album ids artwork and duration in milliseconds`() {
-        val item = BaseItemDto(
-            id = uuid("11111111-1111-1111-1111-111111111111"),
-            type = BaseItemKind.AUDIO,
-            name = "Night Signals",
-            albumId = uuid("22222222-2222-2222-2222-222222222222"),
-            album = "Signals",
-            albumArtist = "Aurora Vale",
-            albumArtists = listOf(NameGuidPair(name = "Aurora Vale", id = uuid("33333333-3333-3333-3333-333333333333"))),
-            artistItems = listOf(NameGuidPair(name = "Guest", id = uuid("44444444-4444-4444-4444-444444444444"))),
-            runTimeTicks = 213_400_000L,
-            productionYear = 2024,
-            imageTags = mapOf(ImageType.PRIMARY to "tag-primary"),
-            userData = UserItemDataDto(
-                playbackPositionTicks = 12_000_000L,
-                playCount = 3,
-                isFavorite = true,
-                played = true,
-                key = "key",
-                itemId = uuid("11111111-1111-1111-1111-111111111111")
-            )
-        ).toItem()
-
-        assertEquals(JellyfinKind.Audio, item.kind)
-        assertEquals("Night Signals", item.name)
-        assertEquals("Aurora Vale", item.albumArtist)
-        assertEquals("33333333-3333-3333-3333-333333333333", item.albumArtistId)
-        assertEquals(listOf("44444444-4444-4444-4444-444444444444"), item.artistIds)
-        assertEquals("22222222-2222-2222-2222-222222222222", item.albumId)
-        assertEquals("tag-primary", item.imageTag)
-        assertEquals(21_340L, item.runTimeTicks!! / 10_000L)
-        assertEquals(1_200L, item.playbackPositionTicks!! / 10_000L)
-        assertEquals(true, item.isFavorite)
-    }
-
     /**
      * `GET /Items/{trackId}/Images/Primary` answers 404 on 12.4: a track has no picture of its own
      * and the server reports the album's tag beside the album id. Pointing the row at its own id

@@ -9,7 +9,6 @@ import io.github.manuelrtsch.sidetrack.data.AuthInput
 import io.github.manuelrtsch.sidetrack.data.JellyfinKind
 import io.github.manuelrtsch.sidetrack.data.JellyfinProvider
 import io.github.manuelrtsch.sidetrack.data.JellyfinRuntime
-import io.github.manuelrtsch.sidetrack.data.JellyfinService
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import io.github.manuelrtsch.sidetrack.data.SignInKind
 import io.github.manuelrtsch.sidetrack.data.toMediaType
@@ -95,7 +94,6 @@ class JellyfinRuntimeTest : ServiceRuntimeContractTest() {
 
         assertEquals(ServiceId.Jellyfin, provider.id)
         assertEquals("Jellyfin", provider.displayName)
-        assertEquals(JellyfinService.DISPLAY_NAME, provider.displayName)
         assertEquals(ServiceCapabilities.Jellyfin, provider.capabilities)
         assertTrue(provider.signInKind is SignInKind.Password)
         assertTrue(provider.createAuth() === runtime.auth)

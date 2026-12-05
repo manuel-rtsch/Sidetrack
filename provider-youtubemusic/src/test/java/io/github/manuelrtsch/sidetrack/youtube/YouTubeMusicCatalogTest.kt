@@ -48,29 +48,6 @@ class YouTubeMusicCatalogTest {
         albumBrowseId = "MPREbroys"
     )
 
-    @Test fun `advertises the four search scopes, radio and the account's library`() {
-        val caps = catalog.capabilities
-
-        assertEquals(
-            setOf(SearchScope.Tracks, SearchScope.Albums, SearchScope.Artists, SearchScope.Playlists),
-            caps.searchScopes
-        )
-        assertEquals(
-            setOf(LibrarySection.Liked, LibrarySection.Playlists, LibrarySection.Albums, LibrarySection.Artists),
-            caps.librarySections
-        )
-        // Nothing the walk cannot fill or the provider cannot write.
-        assertFalse(caps.supportsPodcasts)
-        assertFalse(caps.supportsFollowArtist)
-        assertTrue(caps.supportsPlaylistEdit)
-        assertTrue(caps.supportsPlaylistCreate)
-        assertTrue(caps.supportsPlaylistRename)
-        assertTrue(caps.supportsPlaylistDelete)
-        assertTrue("an artist page links its whole catalogue", caps.supportsArtistSongs)
-        assertFalse(caps.supportsProgressReporting)
-        assertFalse(caps.supportsScrobbling)
-    }
-
     @Test fun `the library reads its own section and walks that section's token chain`() = runTest {
         val shelf = (1..CATALOG_PAGE_SIZE).map { YouTubeRow.Song(row.copy(videoId = "liked$it")) }
         api.libraryPages += YouTubePage(shelf, continuation = "liked-2")

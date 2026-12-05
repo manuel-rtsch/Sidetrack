@@ -6,7 +6,6 @@ import io.github.manuelrtsch.sidetrack.data.PlexKind
 import io.github.manuelrtsch.sidetrack.data.PlexSection
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -132,13 +131,10 @@ class PlexCatalogTest {
         assertEquals(listOf("47" to "12"), api.removed)
     }
 
-    @Test fun `unsupported Plex features stay empty`() = runTest {
+    @Test fun `unsupported Plex writes answer nothing rather than pretending`() = runTest {
         assertNull(catalog.isFollowed(MediaKey(ServiceId.Plex, MediaType.Artist, "1")))
         assertNull(catalog.createPlaylist("New"))
         assertTrue(catalog.radio(MediaKey(ServiceId.Plex, MediaType.Track, "3"), 0, 20).items.isEmpty())
-        assertFalse(ServiceCapabilities.Plex.supportsRadio)
-        assertFalse(ServiceCapabilities.Plex.supportsPlaylistCreate)
-        assertFalse(ServiceCapabilities.Plex.supportsFollowArtist)
     }
 
     @Test fun `search windows rows so Load more appends`() = runTest {

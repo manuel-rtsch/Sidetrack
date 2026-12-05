@@ -149,6 +149,19 @@ same commit that lands a deduplication.
 - **A test that only asserts a test fixture is not a test.** The app-side Spotify paging suite
   asserted `MockSpotifyDataSource`'s own slicing; the provider's catalog and HTTP tests already pin
   the real paging, so it is deleted.
+- **A provider mapping test must transform something or pin a wire format.** The provider suites
+  were audited with the same question. A case earns its place when the input and the answer have
+  different shapes — an SDK or JSON field moved onto the neutral model, ticks turned into
+  milliseconds, a missing field taking a fallback — or when it pins bytes only that test can see (a
+  query name, `static=true`, the Subsonic signature, an `.m3u8` line). A case that asserts the
+  literal it was handed, compares a catalog's `ServiceCapabilities` to the constants that define
+  it, or calls the interface it just implemented is a change detector: the capability table in
+  [`../dev/provider-capabilities.md`](../dev/provider-capabilities.md) is the record, and the
+  catalog's actual answer is the witness. The audit deleted a `toItem` mapping that
+  `JellyfinSdkApiTest` already pins field for field, the Device and YouTube Music capability dumps
+  and Plex's three capability literals, the `LocalPlaylistFiles` interface-reachability case and two
+  duplicate display-name assertions; everything else was behaviour or a wire pin. The `*IntegrationTest` files are out of
+  scope, because they guard themselves with `Assume`.
 - **A `:app` Spotify test that pins a view-model decision stays.** `SpotifyViewModelEventTest` and
   `SpotifyFallbackStateTest` are the only witnesses for `PlaybackDriver`, `PlaybackClock` and the
   skip-on-refusal rule, and each case was added with the bug it pins. They are not provider
