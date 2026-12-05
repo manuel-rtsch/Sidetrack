@@ -21,6 +21,31 @@ minutes later still 404'd the new file.
 - [ ] Make the smoke test wait for the deployment instead of assuming it: poll the index for the
       version just built, or check the deployment status, before asserting on the APK URL.
 
+## No baseline profile: a fresh install scrolls at JIT speed
+
+**Where:** `app/build.gradle.kts`, a new Macrobenchmark module, `docs/dev/testing.md`
+
+After Obtainium installed 0.5.0 (694) on the SP-01, the list glide was visibly steppy while the same
+APK on the `Sidephone_SP-01` emulator was smooth. The dexopt state gave the reason:
+
+```
+io.github.manuelrtsch.sidetrack  arm64: [status=verify] [reason=install]
+com.android.launcher3            arm64: [status=speed-profile] [reason=bg-dexopt]
+```
+
+`verify` means hot code is JIT-compiled at runtime; the app only reaches `speed-profile` once
+background dexopt gets an idle, charging phone. `cmd package compile -m speed -f …` made the same
+build smooth immediately, which settles it. Our distribution makes the window guaranteed rather than
+incidental: install-time AOT from cloud profiles is a Play feature, so Obtainium and F-Droid installs
+never get it, and the whole interaction model is one 180 ms `animateScrollBy`, so the warm-up lands on
+the animation itself. Four Cortex-A53 cores at 480×640 show it; an emulator on a desktop CPU does not.
+
+- [ ] Add the `androidx.baselineprofile` plugin and a Macrobenchmark target that scrolls a gutter
+      list and steps the queue, then commit the generated profile.
+- [ ] Write down in `docs/dev/testing.md` that a freshly installed build is expected to stutter until
+      dexopt, so a smoothness report names the dexopt state before it names a regression:
+      `adb shell dumpsys package <pkg> | sed -n '/Dexopt state/,/^$/p'`.
+
 ## Promo recording chain
 
 **Where:** `maestro/flows/`, `maestro/README.md`
