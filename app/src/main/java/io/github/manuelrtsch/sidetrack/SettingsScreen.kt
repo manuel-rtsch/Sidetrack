@@ -114,7 +114,7 @@ fun SettingsScreen(
                         !account.signedIn -> resources.getString(R.string.settings_not_signed_in)
 
                         // A session without the account is the visitor one, not a broken sign-in.
-                        account.linkable && !account.linked -> resources.getString(R.string.settings_no_account)
+                        account.linkable && !account.linked -> resources.getString(R.string.signin_without_account)
 
                         else -> serviceName.ifEmpty { resources.getString(R.string.settings_signed_in) }
                     },

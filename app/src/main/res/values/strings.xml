@@ -252,7 +252,6 @@
     <string name="settings_title">Settings</string>
     <string name="settings_account">Account</string>
     <string name="settings_signed_in">Signed in</string>
-    <string name="settings_no_account">No account</string>
     <string name="settings_connect_account">Connect account</string>
     <string name="settings_connect_account_hint">Opens your library, saves and playlists</string>
     <string name="settings_not_signed_in">Not signed in</string>
