@@ -255,8 +255,7 @@ data class ServiceCapabilities(
             supportsPlaylistEdit = true,
             supportsPlaylistCreate = true,
             supportsPlaylistRename = true,
-            supportsPlaylistDelete = true,
-            supportsQualitySelection = true
+            supportsPlaylistDelete = true
         )
 
         /**
