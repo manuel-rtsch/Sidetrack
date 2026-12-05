@@ -285,13 +285,13 @@ class SidetrackScreenshotTest {
     }
 
     @Composable
-    private fun NowPlayingShot(timer: SleepTimerState = SleepTimerState.Off) = NowPlayingUnderTest(state, timer)
+    private fun NowPlayingShot() = NowPlayingUnderTest(state)
 
     @Test fun nowPlaying() = shoot("sidetrack_now_playing") { NowPlayingShot() }
 
-    @Test fun nowPlayingWithSleepTimer() = shoot("sidetrack_now_playing_sleep_timer") {
-        NowPlayingShot(SleepTimerState.Countdown(30, 1_800_000L, 23))
-    }
+    // An armed timer has no baseline of its own: NowPlayingControlsTest pins the control's
+    // description and its green tint, so a shot showing the same square armed adds nothing. The
+    // Home shots keep the timer because the tile's overline icon changes branch there.
 
     @Test
     fun nowPlayingBackdrop() {
