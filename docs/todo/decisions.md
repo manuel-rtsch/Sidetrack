@@ -194,10 +194,21 @@ same commit that lands a deduplication.
   Slice B together with the page its rows open. This is the "no button leads to an empty page" rule
   applied to a row that would otherwise lead to a dead end.
 - **A SABR-only extraction is refused, not degraded.** `TrackUnavailable` with the reason beats a
-  row that plays silence. The `DataSource` over `SabrAudioStream` is Slice D, and it is a shape
-  decision before it is code: the stream is sequential and millisecond-indexed, Media3 asks for byte
-  offsets, so either a loopback proxy carries it (the library harness's own answer) or a source
-  restarts per seek and gives up on backwards seeks.
+  row that plays silence.
+- **SABR, when it is built, is a loopback proxy and not a `DataSource`.** The stream is sequential
+  and millisecond-indexed; Media3 asks for a byte offset, builds a fresh `DataSource` per load and
+  seeks backwards on resume. A source cannot answer `open(offset)` honestly without a byte↔ms map,
+  so it could only restart and discard — while a proxy the player fetches over HTTP leaves
+  ExoPlayer's extractor, buffering and seek behaviour alone, which is why the library's own harness
+  is one. Its Range answer needs no map: serve from the bytes already read, and when the range is
+  not held restart the stream and drop bytes up to the offset. Slow at worst, never wrong, and the
+  kept window is bounded. Not taken: a `DataSource` that gives up on backwards seeks, which would
+  turn a scrub into a failure.
+- **PoToken is not adopted, and that has a trigger.** Adopting it means a hidden WebView running
+  Google's attestation JavaScript in the app — a second browser stack and a fingerprinting surface —
+  and the measured VISIONOS extraction needs none. Revisit only when the live suite reports an
+  extraction that failed for a token reason; then the shape is opt-in per service, a WebView alive
+  only while minting, and the token kept in the session.
 - **Quality is three requests, not three bitrates.** `Normal` asks for the extractor's `LOW`, `High`
   leaves the choice to it, and `VeryHigh` pins its `HIGH`. YouTube Music serves no 320 tier, so the
   top two can answer the same stream; the live suite prints both bitrates so the setting is measured
@@ -221,6 +232,23 @@ same commit that lands a deduplication.
   id only that page prints (`startRadioButton`), together with the seed video and a `params`. No
   transform of a `UC…` channel id produces one, so an artist page without the button has no radio
   rather than a guess.
+
+## YouTube Music's library is the account's own lists
+
+- **The one Artists row means the artists of the library's songs.** `FEmusic_library_corpus_track_artists`
+  is the address YouTube uses for its own Artists view: a shelf whose rows name the artist and the
+  number of songs saved, opening the songs in the library. A subscription is a different list —
+  YouTube's Subscriptions section, `FEmusic_liked_artists` — and the app has one Artists row, so the
+  row keeps the meaning of YouTube's label rather than the meaning of Spotify's.
+- **So Follow stays off, though `subscribeChannel` is wired.** Following changes what the video
+  service shows the user; nothing in Sidetrack would move, because there is no Subscriptions row to
+  move. A button whose effect is invisible in the app it sits in is a lie about what happened. Not
+  taken: mapping the Artists row to the subscription list instead, which would leave the artists of
+  a liked song unfindable as artists.
+- **The row keeps the app's Artist, not YouTube's library list.** A library artist row's `MPLAUC…`
+  address wraps the channel id, and `MusicRows` strips the prefix, so the tap opens the artist page
+  every other screen opens (shortlist, albums, *All songs*) rather than a page private to the
+  library. Two pages for one artist would be two answers to the same tap.
 
 ## Collection pages carry facts, not prose
 

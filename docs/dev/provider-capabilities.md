@@ -363,6 +363,10 @@ What is on, and what it means:
   Playlists, Albums and Artists are on; Shows is off, because YouTube Music has no episode typing
   that survives the renderer walk. A section an anonymous session opens answers empty without a
   request, so a visitor is never shown a page that only looks empty.
+- **Artists means the artists of the library's songs**, which is what YouTube's own Artists view
+  lists; the subscription list is a separate section the app has no row for, so Follow artist is ❌
+  even though the subscribe call exists. The same row means the artists you follow on Spotify, so
+  Artists is a per-service promise, not one meaning across the app.
 - **Sign-in is account-optional.** The web sign-in carries cookies; the anonymous session carries a
   marker and is what makes search, playback and radio work with no Google account. A cookie session
   is proved against `account/accounts_list` before it is stored, so a refused sign-in is

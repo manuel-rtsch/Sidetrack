@@ -71,6 +71,14 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
   `FEmusic_liked_albums` and `FEmusic_library_corpus_track_artists` (the artists of the songs in the
   library) are the addresses the web player itself uses. `MusicLibraryTree.browseIdOf` is the one
   place they are written down; a section without an address answers an empty page.
+- **The Artists row means the artists of the library's songs, not the subscriptions.** YouTube's own
+  Artists view is that list — each row carries a song count and opens the songs *in the library* —
+  and a subscription is the separate Subscriptions section (`FEmusic_liked_artists`), which this app
+  has no row for. `MPLAUC…` is what the section answers for a row: the library's list of that
+  artist's songs, whose prefix `MusicRows` strips so the tap opens the artist page every other
+  screen opens. Because nothing a user can follow here is visible here, `supportsFollowArtist` stays
+  off even though `subscribeChannel` is wired behind it; the reasoning is in
+  [`../../todo/decisions.md`](../../todo/decisions.md#youtube-musics-library-is-the-accounts-own-lists).
 - **The container follows the section.** Liked songs and artists answer a `musicShelfRenderer` of
   list rows — the same renderer a search shelf uses, read by the same `MusicRows`. Saved albums and
   playlists answer a `gridRenderer` of `musicTwoRowItemRenderer` cards, and their continuation is a
@@ -84,8 +92,7 @@ the gate on the next release. InnerTubeX offers no later-version option, so the 
   nothing in it. The capability set is what decides whether the sections appear at all.
 - **Not here yet:** a targeted read for save state. YouTube Music has no "is this liked" call, so
   `isSaved` answers null and the heart follows the liked-songs page the app already loaded. Following
-  is wired but its capability stays off until the Library's one "Artists" row means something
-  decided.
+  answers null for the same reason and stays unoffered: see above.
 
 ## Catalog and search
 
@@ -192,7 +199,9 @@ history and the play position still work because they are the app's own stores.
 - **Podcasts / shows** — YouTube Music has no episode typing that survives the renderer walk.
 - **Artist stations by id** — an artist page names its station, so radio works from the page; a
   channel id alone does not resolve to one, and this adapter will not guess a format for it.
-- **Follow artist** — a subscribe call exists; unmapped until sign-in.
+- **Follow artist** — `subscribeChannel` works, but a subscription lands in YouTube's
+  Subscriptions section, not in the Artists row this app reads, so the capability stays off: a
+  button that changes nothing the app can show is worse than no button.
 - **Loudness normalization and gapless** — see Playback. Quality selection is mapped onto the
   extractor's three requests.
 - **Progress and scrobbling** — see above.
@@ -272,26 +281,37 @@ The spike measured the two halves it was written for — the renderer walk and a
       says so once. The read after it is an empty library, not a second failure.
 - [x] Library sections: liked songs, saved playlists, saved albums, library artists — one browse
       address and one container shape each, paged on the same token chain as everything else.
-- [ ] Followed artists: `FEmusic_liked_artists` is the subscription list, which is a different
-      section from the artists of the library's songs; the UI has one "Artists" row, so this waits
-      on deciding which of the two it means.
+- [x] Followed artists — **decided, nothing to build.** The one Artists row means the artists of
+      the library's songs. That is YouTube's own Artists view (each row carries a song count and
+      opens the songs saved to the library), while `FEmusic_liked_artists` is the separate
+      Subscriptions section the app has no row for. Follow stays off; see
+      [`../../todo/decisions.md`](../../todo/decisions.md#youtube-musics-library-is-the-accounts-own-lists).
 - [x] Writes: `PlaylistTransport` (create, add, remove, rename, delete) and `setSaved` as a like,
       with the per-playlist permissions the service can report — it reports none, so
       `PlaylistActions.ServerDecides` is the honest default.
 
 ### Slice D — playback hardening
 
-- [ ] SABR: a `DataSource` over `SabrAudioStream` (the library ships it) or a local loopback proxy.
-      The library's own harness answers the question — SABR is a **sequential** byte flow with
-      millisecond seeking (`playbackPositionMs`, `initialPlayerTimeMs`), while a Media3 `DataSource`
-      is asked for a byte offset and seeks backwards on resume. So the shape is a decision: a small
-      HTTP proxy the player fetches from (what the harness does, and what keeps ExoPlayer's
-      seek/extractor behaviour untouched), or a `DataSource` that restarts a stream per seek and
-      refuses to go backwards. Not taken yet, and the live suite still reports the refusal instead.
-- [ ] PoToken: `ClientPoTokenCapabilities` says which clients require one per track, and the library's
-      provider mints it in a WebView (`usesWebView = true`, webpage attestation). Adopting it means a
-      hidden WebView session in the app; without it, a client that demands one fails extraction. Not
-      adopted yet: the measured VISIONOS path needs none, and the failure is a named refusal.
+- [ ] SABR — **shape decided: a loopback proxy, not a `DataSource`.** SABR is a sequential byte
+      flow indexed in milliseconds; Media3 asks for a byte offset, re-creates its `DataSource` per
+      load and seeks backwards on resume. A `DataSource` therefore cannot answer `open(offset)`
+      truthfully — it has no byte↔ms map, so it can only restart the stream and discard — while a
+      proxy the player fetches over HTTP keeps ExoPlayer's extractor, seek, buffer and resume
+      behaviour untouched (which is the argument the library's own harness makes by existing). The
+      one hard part is the Range answer, and it needs no map: serve the requested offsets from the
+      bytes already read, and if the range is not held (a backwards seek past the kept window)
+      restart the stream and drop bytes until the offset is reached. A seek can then be slow, never
+      wrong. The kept window is bounded, so a six-hour episode cannot pin the heap. Cost: a
+      localhost socket behind a per-play token, torn down on stop, and never reachable off
+      localhost. Only SABR takes it — `direct` and HLS keep their plain URL, so the path runs only
+      when extraction picks SABR, and the live suite prints which transport it got.
+- [ ] PoToken — **decided: not adopted, and the decision has a trigger.** Adopting it means a hidden
+      WebView running Google's attestation JavaScript inside the app: a second browser stack and a
+      fingerprinting surface in a music player. The measured VISIONOS path needs none, and a client
+      that demands one already fails with a named refusal instead of a broken stream. Revisit only
+      if `InnerTubeMusicApiIntegrationTest` starts reporting an extraction that failed for a token
+      reason; the shape then is opt-in per service, a WebView alive only while minting, and the
+      token kept in the session rather than per request.
 - [x] `requireBoundedRange` and HLS each carry a live check in `InnerTubeMusicApiIntegrationTest`: the
       transport is printed, and the URL it names — manifest or media — is HEADed. A run that answers
       `direct` exercises neither, and says so by printing the transport it did get.

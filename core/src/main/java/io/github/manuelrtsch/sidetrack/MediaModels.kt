@@ -270,9 +270,10 @@ data class ServiceCapabilities(
          * and links its own `VLOLAK5uy…` playlist for the rest, which is why [supportsArtistSongs] is
          * on. Playlists are ordinary `browse/edit_playlist` writes, so every edit flag is on and the
          * per-playlist answer is [PlaylistActions.ServerDecides]: the service reports no permissions,
-         * and a refusal comes back as `NotAllowed` with YouTube's own words. Follow stays off until
-         * the Library's one "Artists" row means something decided (the subscription list or the
-         * artists of the library's songs), though `subscribeChannel` is already wired behind it.
+         * and a refusal comes back as `NotAllowed` with YouTube's own words. Follow stays off on
+         * purpose: the Artists row reads the artists of the library's songs — YouTube's own Artists
+         * view — while a subscription lands in the separate Subscriptions section, which this app
+         * has no row for. Offering Follow would change something the user cannot see here.
          */
         val YouTubeMusic = ServiceCapabilities(
             librarySections = setOf(

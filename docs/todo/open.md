@@ -103,25 +103,23 @@ the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only
 
 **Where:** `provider-youtubemusic/`, [`dev/providers/youtubemusic.md`](../dev/providers/youtubemusic.md)
 
-Slices A and B and the read side of Slice C are on `main` and built into the app:
-`ServiceId.YouTubeMusic`, four search scopes, album/artist/playlist pages with the paging cursors,
-an artist's shortlist and its `VLOLAK5uy…` catalogue, both stations, playback through the shared
-Media3 runtime, the web sign-in whose cookie opens the account's liked songs, saved albums,
-playlists and library artists, the route that connects that account to a session started without
-one, and the writes that account unlocks (likes, playlist create/add/remove/rename/delete). What is
-left is sliced in the provider note, which is the page to keep current; this entry only tracks that
-the slices are open.
+Slices A, B and C are on `main` and built into the app: `ServiceId.YouTubeMusic`, four search
+scopes, album/artist/playlist pages with the paging cursors, an artist's shortlist and its
+`VLOLAK5uy…` catalogue, both stations, playback through the shared Media3 runtime, the web sign-in
+whose cookie opens the account's liked songs, saved albums, playlists and library artists, the route
+that connects that account to a session started without one, and the writes that account unlocks
+(likes, playlist create/add/remove/rename/delete). The Artists row was the last open question there
+and is settled: it means the artists of the library's songs, not the subscriptions, so Follow stays
+off ([`decisions.md`](decisions.md#youtube-musics-library-is-the-accounts-own-lists)). What is left
+is one playback path; the provider note is the page to keep current.
 
-- [ ] Slice C: followed artists wait on deciding whether the one "Artists" row means the library's
-      songs' artists or `FEmusic_liked_artists`.
-- [ ] Slice D: SABR and PoToken. Both need a shape decided before code: SABR is a sequential
-      millisecond-indexed flow where Media3 wants a byte-offset source (loopback proxy vs a
-      restart-per-seek `DataSource`), and PoToken means running the library's WebView attestation
-      provider inside the app. Quality selection and the bounded-range/HLS checks are in.
-- [ ] The licence answer. Decided: relicense the app to GPL-3.0-only, tracked in
-      [Relicense to GPL-3.0-only for the next release](#relicense-to-gpl-30-only-for-the-next-release).
-      `LICENSE` is still MIT while the module ships in the app, so that entry gates the next
-      release; nothing in Slice B–D changes it.
+- [ ] Slice D: SABR. The shape is decided — a loopback proxy rather than a `DataSource`, because
+      SABR is a sequential millisecond-indexed flow and Media3 asks a byte offset it can only answer
+      from bytes already read. What is left is the code and an audible check on the SP-01, on a
+      track that extraction actually resolves as SABR. PoToken is decided the other way: not
+      adopted, until the live suite reports an extraction that failed for a token reason. Shipping
+      the adapter at all still waits on the
+      [relicence](#relicense-to-gpl-30-only-for-the-next-release), which is its own entry.
 
 ## Audit the provider mapping suites
 
