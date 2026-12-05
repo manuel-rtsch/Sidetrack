@@ -5,6 +5,11 @@
 # variant). If the next release is named differently, update `commit`,
 # `versionName`, `versionCode`, `CurrentVersion` and `CurrentVersionCode`.
 #
+# `versionCode` is the commit count at the tagged commit, `git rev-list --count
+# HEAD`: the build derives its own version code the same way, and F-Droid fails
+# the build when the two disagree. Re-pin these five fields if a commit lands
+# between this file and the tag.
+#
 # The `fdroid` variant is the release configuration without a signing config and
 # without the native-bridge release gate, so F-Droid signs the APK itself.
 # The native Spotify bridge needs Rust, cargo-ndk and NDK 27.1.12297006, which
@@ -55,9 +60,9 @@ RepoType: git
 Repo: https://github.com/manuel-rtsch/Sidetrack.git
 
 Builds:
-  - versionName: 0.4.7
-    versionCode: 574
-    commit: v0.4.7
+  - versionName: 0.5.0
+    versionCode: 681
+    commit: v0.5.0
     gradle:
       - -PsidetrackVersionName=@version@
       - -PsidetrackVersionCode=@vercode@
@@ -67,5 +72,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.4.7
-CurrentVersionCode: 574
+CurrentVersion: 0.5.0
+CurrentVersionCode: 681

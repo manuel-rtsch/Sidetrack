@@ -4,24 +4,20 @@ Only actionable, unfinished work lives here. A settled choice and the route not 
 [`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
 names the files it touches, so the item can be picked up without re-deriving the context.
 
-## GPL relicence: what the release still owes
+## 0.5.0: what is left before the tag
 
-**Where:** `docs/releases/<version>.md`, `app/src/main/res/raw/changelog.txt`,
+**Where:** `docs/releases/0.5.0.md`, `app/src/main/res/raw/changelog.txt`,
 `metadata/io.github.manuelrtsch.sidetrack.yml`
 
-The relicence itself has landed: `LICENSE` holds the GPL-3.0 text, `NOTICE.md` carries the MIT
-grants that stay, and `README.md`, `CONTRIBUTING.md`, the in-app licence list, the F-Droid
-`License:` field, the fastlane description and the YouTube Music notes all say GPL-3.0-only. The
-choice is recorded in [`decisions.md`](decisions.md#sidetrack-is-gpl-30-only). What is left is the
-release half, which [`CONTRIBUTING.md`](../../CONTRIBUTING.md) keeps out of a normal PR.
+The release is written: the notes and the changelog entry are in for **0.5.0** (decided, not
+`1.0.0`), the notes call the relicence out plainly, and the F-Droid recipe names
+`versionName: 0.5.0` with `versionCode: 681`. Only fixes are expected between here and the tag.
 
-- [ ] **Version.** Default `0.5.0`. Before the tag, decide whether the polish behind this release
-      justifies `1.0.0` as the maturity signal; never `1.5.0`, which invents releases that never
-      existed. The version comes from the tag through `git describe`.
-- [ ] Write `docs/releases/<version>.md` with the relicence called out plainly, and add the same
-      entry to `app/src/main/res/raw/changelog.txt`.
-- [ ] Update the F-Droid recipe's `commit`, `versionName`, `versionCode`, `CurrentVersion` and
-      `CurrentVersionCode` at the same time.
+- [ ] **Re-pin the recipe if anything lands.** `versionCode` is `git rev-list --count HEAD` at the
+      tagged commit; any commit after this one makes 681 wrong, and F-Droid fails a build whose
+      APK and recipe disagree. Bump it to the count at the tag, in `Builds` and `CurrentVersionCode`
+      both.
+- [ ] Confirm the release date in the changelog entry (`5 Dec 2026`) is still the day it ships.
 - [ ] Verify a clean clone at the release tag contains the complete corresponding source, including
       `native/`, and that no MIT-only wording remains outside `NOTICE.md` and the third-party
       licence files.

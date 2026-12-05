@@ -1,3 +1,28 @@
+0.5.0 | 5 Dec 2026
+YouTube Music joins as a fifth source and Sidetrack becomes GPL-3.0-only. The device library plays
+gaplessly at each track's own loudness, the sleep timer fades out instead of cutting, and a
+collection page can start its own queue shuffled.
+- Sidetrack is GPL-3.0-only from this release on, because the YouTube Music provider links
+  InnerTubeX; releases up to 0.4.6 stay MIT, and the Licences page in About carries the text.
+- YouTube Music searches, browses, plays and starts radio without an account, and its library,
+  likes and playlist edits arrive when you sign in on YouTube's own page.
+- A refused YouTube track says it is unavailable instead of reporting a network error.
+- The phone's own library plays gaplessly, and each file plays at the loudness its ReplayGain tag
+  asks for.
+- The sleep timer fades the music out over five seconds, on top of loudness normalisation.
+- Play shuffled starts the album, playlist or station you are reading on one of its rows, with
+  every other row behind it; the page keeps its order for turning shuffle off.
+- Every list glides its focused row into the same slot, and an artist row says how many albums it
+  holds instead of repeating "Artist".
+- A collection page reads one typed information line, which stacks when the credit would truncate,
+  and Spotify's own playlists are credited to Spotify.
+- History clears itself from its own Options, with the timed undo every list-wide edit offers.
+- A paginated list of 256 rows or more says something once you reach its very end.
+- The service picker groups by where the music lives, and a quality row appears only where the
+  service honours it.
+- Sidekit 1.14.0, batched Spotify metadata reads, and Save/Follow state keyed by the row's own
+  item.
+
 0.4.6 | 30 Nov 2026
 Every row action is labelled, a row tap plays the item without costing you the queue, and an owned
 playlist is edited as a draft you Save. The queue's keypad move keeps the cursor on the row you are

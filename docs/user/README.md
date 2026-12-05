@@ -22,22 +22,23 @@ queue and history, so two accounts on one phone never mix.
 
 ## Services
 
-Spotify and Plex sign in through the browser. Server entries take a server address, a username and
-a password. **Local library** asks for access to the phone's music library instead of an account.
+Spotify signs in through the browser. Server entries take a server address, a username and a
+password. **YouTube Music** signs in on YouTube's own page and works without an account, and
+**Local library** asks for access to the phone's music library instead of an account.
 
 Navidrome, Nextcloud Music and Subsonic are listed separately because that is the server you run;
 any other Subsonic or OpenSubsonic server works through the **Subsonic** entry.
 
-| | Spotify | Subsonic family | Jellyfin | Plex | Local library |
-| --- | --- | --- | --- | --- | --- |
-| Radio | Song radio from any seed | Similar songs | Instant Mix | — | — |
-| Podcasts | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Follow artists | ✅ | ❌ | ✅ | ❌ | ❌ |
-| Create playlists | ❌ | ✅ | ✅ | ❌ | ✅ |
-| Edit playlists | ✅ | ✅ | ✅ | ✅ | ✅ (Sidetrack's own files) |
-| Loudness normalisation | ✅ | ✅ | ❌ | ❌ | ❌ |
-| Gapless playback | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Quality selection | ✅ | ✅ | ✅ | ❌ | ❌ |
+| | Spotify | Subsonic family | Jellyfin | Plex | YouTube Music | Local library |
+| --- | --- | --- | --- | --- | --- | --- |
+| Radio | Song radio from any seed | Similar songs | Instant Mix | — | The queue a track or an artist starts | — |
+| Podcasts | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Follow artists | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Create playlists | ❌ | ✅ | ✅ | ❌ | ✅ (private) | ✅ |
+| Edit playlists | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ (Sidetrack's own files) |
+| Loudness normalisation | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ (ReplayGain tags) |
+| Gapless playback | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| Quality selection | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
 
 Requirements:
 
@@ -45,6 +46,10 @@ Requirements:
 - **Jellyfin** needs a 12.x server with a music library. Older servers are refused at sign-in,
   because they accept the login and then fail every read.
 - **Plex** needs a claimed Plex Media Server.
+- **YouTube Music** has no documented API, so Sidetrack speaks the web client's protocol through
+  InnerTubeX. Without an account it searches, plays and starts radio; the library, likes and
+  playlist edits need one. A track YouTube will not serve is reported as unavailable rather than
+  retried, and Follow artist is off because that list is not what the app's Artists row shows.
 - **Local library** reads what Android's MediaStore already indexes. Sidetrack's own playlists are
   `.m3u8` files in `Music/Sidetrack`; system playlists are read-only.
 
@@ -56,7 +61,8 @@ Requirements:
 - Play one track from an album without losing your queue. If a tap replaces the queue,
   **Restore queue** offers it back for 8 seconds.
 - Start a song radio from whatever is playing, except on Plex.
-- Like tracks, save albums, and follow artists on Spotify and Jellyfin.
+- Like tracks on Spotify and YouTube Music, save albums, and follow artists on Spotify and
+  Jellyfin.
 - Create, edit, rename and delete playlists where the service allows it.
 - Follow Spotify podcasts with show notes and per-episode resume.
 - Set a sleep timer.
