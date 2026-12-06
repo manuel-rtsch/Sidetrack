@@ -2,11 +2,13 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -38,6 +40,10 @@ internal fun rememberLastFocusedRowKey(rows: TrackRows, gutters: RowGutterState)
     }
     return lastFocusedRowKey
 }
+
+/** The position a return resumes from: only the list branch has one, and only when it was left. */
+private fun returnViewport(branch: String, leaving: CategoryViewport?): CategoryViewport? =
+    leaving?.takeIf { branch == CATEGORY_BRANCH_LIST }
 
 /** Index of [key] among a category's rows, or -1 when the row is not in this category any more. */
 internal fun List<Any>.indexOfRowKey(key: String?): Int = if (key == null) -1 else indexOfFirst { mediaRowKey(it) == key }
@@ -224,21 +230,27 @@ internal fun <T> rememberCategoryViewport(
     moreFocus: LoadMoreFocusState,
     gate: CategoryHoldGate,
     focusRequesters: Map<T, FocusRequester>,
+    /** What makes a position stale without this screen being disposed: a new query, say. */
+    scopeKey: Any?,
     onSwitch: (T) -> Unit
 ): CategoryViewportState<T> {
     val lastFocusedRowKey = rememberLastFocusedRowKey(rows, gutters)
-    // Coming back to the page is not a new visit either: the category keeps the row its cursor was
-    // on. The scroll needs no help here (the list restores its own position), and a first entry has
-    // no viewport to resume, so this does nothing on arrival.
-    LaunchedEffect(Unit) {
-        if (branch != CATEGORY_BRANCH_LIST) return@LaunchedEffect
-        val key = viewports[category]?.focusedRowKey ?: return@LaunchedEffect
-        repeat(3) {
-            if (rows.bar.rows.request(key)) return@LaunchedEffect
-            withFrameNanos { }
+    // Where the page stood when it was disposed: a row's own page opened over it, or the process
+    // went away. The list state brings its slot back on its own, but the entry choreography below
+    // would climb to the category row to place the cursor, and that scroll is the top of the list:
+    // this is the position a return resumes instead of a new visit.
+    var leaving by rememberSaveable(scopeKey, stateSaver = CategoryViewportSaver) {
+        mutableStateOf<CategoryViewport?>(null)
+    }
+    DisposableEffect(listState) {
+        onDispose {
+            leaving = listState.captureViewport(
+                (rows.focus.openKey ?: rows.focus.focusedKey ?: gutters.openKey ?: gutters.focusedKey)
+                    ?.toString()
+            )
         }
     }
-    var pendingViewport by remember { mutableStateOf<CategoryViewport?>(null) }
+    var pendingViewport by remember { mutableStateOf(returnViewport(branch, leaving)) }
     // A switch from the category row is browsing, not entering a list: the cursor stays on the row
     // so Left/Right can keep stepping. A switch from a row body (a held arrow) came from the list,
     // so that one may put the cursor back into the category's settled row.
@@ -253,7 +265,12 @@ internal fun <T> rememberCategoryViewport(
         branch = branch,
         items = items,
         listState = listState,
-        record = { viewports[category] = it }
+        record = {
+            viewports[category] = it
+            // Also the position a process restart resumes from: the list state comes back, the
+            // cursor it had would not.
+            leaving = it
+        }
     )
 
     val switch: (T, Boolean) -> Unit = { next, fromRow ->
@@ -299,13 +316,20 @@ internal fun <T> rememberCategoryViewport(
             if (branch != CATEGORY_BRANCH_TOP) rowFocusRequest.value = true
             return@LaunchedEffect
         }
-        val viewport = pendingViewport
+        val viewport = pendingViewport ?: returnViewport(branch, leaving)
         pendingViewport = null
+        leaving = null
         if (viewport == null || !restoreListFocus) {
             // The category row is the first list item, so it can only keep the cursor while the
             // list sits at the top. Browsing the row must not scroll it away and drop the cursor
             // into the restored content; a held arrow from a row body is the only switch allowed
             // to restore that category's row.
+            rowFocusRequest.value = true
+            return@LaunchedEffect
+        }
+        if (viewport.index == 0 && viewport.focusedRowKey == null) {
+            // The page was left at its top with no row under the cursor: there is nothing to come
+            // back to, so the cursor belongs on the category row as it does on a first visit.
             rowFocusRequest.value = true
             return@LaunchedEffect
         }

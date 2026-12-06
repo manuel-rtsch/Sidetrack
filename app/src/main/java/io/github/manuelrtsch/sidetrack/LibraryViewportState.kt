@@ -58,6 +58,9 @@ internal fun rememberLibraryViewport(
         moreFocus = moreFocus,
         gate = gate,
         focusRequesters = filterFocus,
+        // The library is one destination for every category: the position it resumes is the one it
+        // was left at, whichever category that was.
+        scopeKey = null,
         onSwitch = onFilter
     )
 }

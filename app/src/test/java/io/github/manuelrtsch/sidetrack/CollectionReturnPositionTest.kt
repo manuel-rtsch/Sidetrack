@@ -42,7 +42,9 @@ class CollectionReturnPositionTest {
             title = "Long Player",
             totalItems = 30,
             hasMore = false,
-            items = List(30) { index -> (page.items[index % page.items.size] as Track).copy(title = "row $index") }
+            items = List(30) { index ->
+                (page.items[index % page.items.size] as Track).copy(id = "row$index", title = "row $index")
+            }
         )
     }
 

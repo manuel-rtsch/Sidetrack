@@ -203,6 +203,14 @@ same commit that lands a deduplication.
   `identity` and starts at the top. Not taken: a registry of `LazyListState`s keyed by route in the
   view model, which keeps the scroll but not the cursor — and a keypad that comes back with no row
   under it has to find its place again by hand.
+- **Category pages resume through `rememberCategoryViewport` itself.** The Library and Search
+  screens already owned a reading position per category, but only for a switch within the screen,
+  and their entry effect returned the cursor to the category row — the first list item, so reaching
+  it scrolled the page to the top. The position a page was disposed at is now captured there (the
+  same helper, the same saved shape as a switch) and a return restores the slot and the row instead
+  of climbing back. A page left at the top with no row under the cursor still answers with the
+  category row, which is what a first visit does; the query is the Search screen's `scopeKey`, so a
+  new query drops the position rather than resuming into other results.
 - **Paged lists share `TaskRegistry.loadMorePage`.** A list that may not page passes `hasMore =
   false` instead of growing a guard (the library's first page still in flight is exactly that), and
   a page whose list is gone answers with a null notice, which is how a stale search page stays

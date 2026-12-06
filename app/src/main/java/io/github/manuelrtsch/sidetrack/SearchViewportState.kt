@@ -65,6 +65,8 @@ internal fun rememberSearchViewport(
         moreFocus = moreFocus,
         gate = gate,
         focusRequesters = scopeFocus,
+        // A new query is a fresh browse: the position of the last one cannot be resumed.
+        scopeKey = query,
         onSwitch = setScope
     )
 
