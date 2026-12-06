@@ -25,13 +25,13 @@ It plays from Spotify, Plex, Jellyfin, any Subsonic-compatible server such as Na
 | --- | --- | --- |
 | ![Home](app/screenshots/sidetrack_home.png) | ![Library](app/screenshots/sidetrack_library.png) | ![Now Playing](app/screenshots/sidetrack_now_playing.png) |
 
-| Queue | Search | Album |
+| Queue | Search | Artist |
 | --- | --- | --- |
-| ![Queue](app/screenshots/sidetrack_queue.png) | ![Search](app/screenshots/sidetrack_search.png) | ![Album](app/screenshots/sidetrack_album.png) |
+| ![Queue](app/screenshots/sidetrack_queue.png) | ![Search](app/screenshots/sidetrack_search.png) | ![Artist](app/screenshots/sidetrack_artist.png) |
 
-| Sign in | Welcome | Podcast |
+| Keypad guide | Make it yours | Podcast |
 | --- | --- | --- |
-| ![Sign in](app/screenshots/sidetrack_sign_in.png) | ![Welcome](app/screenshots/sidetrack_welcome.png) | ![Podcast show](app/screenshots/sidetrack_show.png) |
+| ![Keypad guide](app/screenshots/sidetrack_keypad_guide.png) | ![Make it yours](app/screenshots/sidetrack_make_it_yours.png) | ![Podcast show](app/screenshots/sidetrack_show.png) |
 
 ## Install
 
