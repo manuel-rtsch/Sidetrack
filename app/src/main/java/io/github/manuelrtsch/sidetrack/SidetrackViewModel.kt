@@ -508,9 +508,9 @@ class SidetrackViewModel(
     fun ensureCollection(key: MediaKey) = library.ensureCollection(key)
 
     /** Opens a collection page on its first page: a list left paged deeper reopens at one batch. */
-    fun openCollection(type: CollectionType, id: String) = library.openCollection(type, id)
+    fun openCollection(type: CollectionType, id: String, reopened: Boolean = false) = library.openCollection(type, id, reopened)
 
-    fun openCollection(key: MediaKey) = library.openCollection(key)
+    fun openCollection(key: MediaKey, reopened: Boolean = false) = library.openCollection(key, reopened)
 
     /**
      * Warms a row's detail page while it merely holds focus, so opening it is cache-only. Only
@@ -539,7 +539,7 @@ class SidetrackViewModel(
 
     fun artistSongs(artist: Artist): List<Track> = library.artistSongs(artist)
 
-    fun openArtistSongs(artist: Artist) = library.openArtistSongs(artist)
+    fun openArtistSongs(artist: Artist, reopened: Boolean = false) = library.openArtistSongs(artist, reopened)
 
     fun retryArtistSongs(artist: Artist) = library.retryArtistSongs(artist)
 
@@ -550,7 +550,7 @@ class SidetrackViewModel(
     fun ensureArtist(id: String) = library.ensureArtist(id)
 
     /** Opens an artist page on its first page, albums and tracks alike. */
-    fun openArtist(id: String) = library.openArtist(id)
+    fun openArtist(id: String, reopened: Boolean = false) = library.openArtist(id, reopened)
 
     fun retryArtist(id: String) = library.retryArtist(id)
 
@@ -568,7 +568,7 @@ class SidetrackViewModel(
      * Opening the Library: the category goes back to its first page, and the cache-first fetch
      * only runs when that category is missing or ageing.
      */
-    fun openLibrary() = library.open()
+    fun openLibrary(reopened: Boolean = false) = library.open(reopened = reopened)
 
     fun retryLibrary() = library.retry()
 
@@ -598,7 +598,7 @@ class SidetrackViewModel(
     fun loadMoreSearch(scope: SearchScope) = search.loadMoreSearch(scope)
 
     /** Opening the results: every category of the query goes back to its first page. */
-    fun openSearchResults() = search.openResults()
+    fun openSearchResults(reopened: Boolean = false) = search.openResults(reopened)
 
     fun setAudioQuality(quality: AudioQuality) = settings.setAudioQuality(quality)
 

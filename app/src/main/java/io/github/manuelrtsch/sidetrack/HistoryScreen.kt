@@ -3,8 +3,11 @@ package io.github.manuelrtsch.sidetrack
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.action.ActionTone
@@ -84,8 +87,9 @@ fun HistoryScreen(
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)
         val focusSpec = ListFocusGlide(padding, listState, gutters)
-        val shown = remember { mutableIntStateOf(CATALOG_PAGE_SIZE) }
-        val visible = playback.recent.take(shown.intValue)
+        // Saved: a return from a row's page must still draw the rows the position points at.
+        var shown by rememberSaveable { mutableStateOf(CATALOG_PAGE_SIZE) }
+        val visible = playback.recent.take(shown)
         val moreFocus = rememberLoadMoreFocus()
         LoadMoreFocus(moreFocus, listState, visible.size, loading = false, firstItemListIndex = 0)
         val rowKeys = remember(visible) { mediaRowKeys(visible) }
@@ -129,7 +133,7 @@ fun HistoryScreen(
                         loading = false,
                         onLoadMore = {
                             moreFocus.onLoadMore(visible.size)
-                            shown.intValue += CATALOG_PAGE_SIZE
+                            shown += CATALOG_PAGE_SIZE
                         },
                         modifier = Modifier.listFade(listState, moreIndex),
                         focusState = moreFocus

@@ -1,6 +1,12 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.net.Uri
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -208,4 +214,21 @@ internal fun NavHostController.openTrack(
     play: () -> Unit
 ) {
     if (vm.state.value.current?.id == item.id) openNowPlaying(vm) else play()
+}
+
+/**
+ * Whether this destination is being composed again after the page above it was popped.
+ *
+ * A paged list shrinks to its first page when its screen is opened, which is what an entry wants
+ * and what a return must not do: the reading position the list kept points at a row the shrink
+ * would delete. The entry's own saveable state answers it — a new navigation starts empty, a
+ * return restores `true` — and it is `true` after a process restart too, where the pages are gone
+ * and the fetch behind the entry asks for the first one anyway.
+ */
+@Composable
+internal fun rememberReopened(): Boolean {
+    var entered by rememberSaveable { mutableStateOf(false) }
+    val reopened = entered
+    LaunchedEffect(Unit) { entered = true }
+    return reopened
 }

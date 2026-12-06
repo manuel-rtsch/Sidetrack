@@ -25,13 +25,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Opening a list puts it back on its first page.
+ * Entering a list puts it back on its first page; returning to it does not.
  *
  * A list that was paged deeper and then left used to reopen at whatever length the last visit
  * reached: the Library kept the rows of a category scrolled far down, a playlist kept every page
  * the user had asked for, and a search result set kept every scope's extra pages. Entry is the one
  * moment a list may shrink, and it costs nothing: the first page is already cached, so the collapse
  * makes no request, and the next "Load more" asks for the page after the first batch.
+ *
+ * A return is not an entry. Each screen keeps the row it was left on, and that row lives in the
+ * pages the entry would have deleted, so a reopened list keeps its length and its place; the
+ * screen's own saveable state is what tells the two apart (see `rememberReopened`).
  */
 @RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -199,6 +203,104 @@ class ListPagingResetTest {
         // The row's focus had already paid for the page; opening it adds no request.
         assertEquals(listOf(0), catalog.collectionOffsets)
         assertEquals(CATALOG_PAGE_SIZE, vm.collection(album.key)!!.items.size)
+    }
+
+    @Test fun `a library return keeps the pages the list had`() = runTest(dispatcher) {
+        val catalog = PagingCatalog()
+        val vm = viewModel(catalog)
+
+        vm.openLibrary()
+        advanceUntilIdle()
+        vm.loadMoreLibrary()
+        advanceUntilIdle()
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.libraryItems.size)
+        val fetched = catalog.libraryOffsets.size
+
+        vm.openLibrary(reopened = true)
+        advanceUntilIdle()
+
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.libraryItems.size)
+        assertEquals(fetched, catalog.libraryOffsets.size)
+    }
+
+    @Test fun `a collection return keeps the pages the list had`() = runTest(dispatcher) {
+        val catalog = PagingCatalog()
+        val vm = viewModel(catalog)
+        val type = CollectionType.Playlist
+        val id = "long"
+
+        vm.openCollection(type, id)
+        advanceUntilIdle()
+        vm.loadMoreCollection(type, id)
+        advanceUntilIdle()
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.collection(type, id)!!.items.size)
+        val fetched = catalog.collectionOffsets.size
+
+        vm.openCollection(type, id, reopened = true)
+        advanceUntilIdle()
+
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.collection(type, id)!!.items.size)
+        assertEquals(fetched, catalog.collectionOffsets.size)
+    }
+
+    @Test fun `an artist return keeps both lists`() = runTest(dispatcher) {
+        val catalog = PagingCatalog()
+        val vm = viewModel(catalog)
+        val id = PagingCatalog.ARTIST_ID
+
+        vm.openArtist(id)
+        advanceUntilIdle()
+        vm.loadMoreArtistAlbums(vm.artist(id)!!)
+        advanceUntilIdle()
+        vm.loadMoreArtistTracks(vm.artist(id)!!)
+        advanceUntilIdle()
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.artistAlbums[id]!!.size)
+
+        vm.openArtist(id, reopened = true)
+        advanceUntilIdle()
+
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.artistAlbums[id]!!.size)
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.artistTracks[id]!!.size)
+    }
+
+    @Test fun `an all-songs return keeps the pages the list had`() = runTest(dispatcher) {
+        val catalog = PagingCatalog()
+        val vm = viewModel(catalog)
+        val id = PagingCatalog.ARTIST_ID
+
+        vm.openArtist(id)
+        advanceUntilIdle()
+        val artist = vm.artist(id)!!
+
+        vm.openArtistSongs(artist)
+        advanceUntilIdle()
+        vm.loadMoreArtistSongs(artist)
+        advanceUntilIdle()
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.artistSongs[artist.id]!!.size)
+
+        vm.openArtistSongs(artist, reopened = true)
+        advanceUntilIdle()
+
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.artistSongs[artist.id]!!.size)
+    }
+
+    @Test fun `a results return keeps the pages the list had`() = runTest(dispatcher) {
+        val catalog = PagingCatalog()
+        val vm = viewModel(catalog)
+
+        vm.submitSearch(PagingCatalog.QUERY)
+        advanceUntilIdle()
+        val scope = SearchScope.Tracks
+        vm.loadMoreSearch(scope)
+        advanceUntilIdle()
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        val fetched = catalog.searchOffsets.size
+
+        vm.openSearchResults(reopened = true)
+        advanceUntilIdle()
+
+        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        assertEquals(fetched, catalog.searchOffsets.size)
     }
 
     private fun viewModel(catalog: SpotifyCatalog): SidetrackViewModel = SidetrackViewModel(

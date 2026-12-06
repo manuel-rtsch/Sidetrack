@@ -99,9 +99,13 @@ internal class SearchController(
      * Opens the result set on its first page. Every category of this query is cut back to
      * [CATALOG_PAGE_SIZE] rows and reports more again, so re-entering the results never lands on a
      * longer list than the one they opened with, and no request is made for it: the first page of
-     * each category is already cached under the query.
+     * each category is already cached under the query. [reopened] is a return rather than an entry
+     * and leaves the result set as long as the user left it.
      */
-    fun openResults() {
+    fun openResults(reopened: Boolean = false) {
+        // A return to the results keeps the pages the user loaded: a result set cut back to its
+        // first page would delete the row the reading position points at. Only an entry collapses.
+        if (reopened) return
         val query = store.value.query
         val pages = store.value.searchPages[query] ?: return
         val collapsed = pages.mapValues { (_, page) -> page.collapsed(CATALOG_PAGE_SIZE) }

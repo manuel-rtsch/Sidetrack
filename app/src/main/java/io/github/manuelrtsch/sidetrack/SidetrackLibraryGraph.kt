@@ -69,10 +69,11 @@ internal fun NavGraphBuilder.libraryGraph(
         val saved by vm.savedState.collectAsStateWithLifecycle()
         val playback by vm.playbackState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
-        // Opening the Library paints from the cached category and only refetches when that
-        // category is missing, failed, or older than the cache window. Coming back from a
-        // playlist is therefore a repaint, not a round trip.
-        LaunchedEffect(Unit) { vm.openLibrary() }
+        // Entering the Library paints from the cached category and only refetches when that
+        // category is missing, failed, or older than the cache window. Coming back from a playlist
+        // is therefore a repaint, not a round trip — and keeps the pages the user had loaded.
+        val reopened = rememberReopened()
+        LaunchedEffect(Unit) { vm.openLibrary(reopened) }
         LibraryScreen(
             library,
             saved,
@@ -178,7 +179,8 @@ internal fun NavGraphBuilder.libraryGraph(
         val mediaKey = MediaKey.decode(entry.arguments?.getString("key").orEmpty())
         val type = mediaKey?.type?.toCollectionType()
         val id = mediaKey?.id.orEmpty()
-        LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it) } }
+        val reopened = rememberReopened()
+        LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it, reopened) } }
         val resources = LocalContext.current.resources
         val collection = mediaKey?.let { vm.collection(it) }
         if (collection == null) {
@@ -321,7 +323,8 @@ internal fun NavGraphBuilder.libraryGraph(
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
         val writes by vm.writesState.collectAsStateWithLifecycle()
         val mediaKey = MediaKey.decode(entry.arguments?.getString("key").orEmpty())
-        LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it) } }
+        val reopened = rememberReopened()
+        LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it, reopened) } }
         val resources = LocalContext.current.resources
         val collection = mediaKey?.takeIf { it.type == MediaType.Playlist }?.let { vm.collection(it) }
         if (collection == null) {
@@ -432,7 +435,8 @@ internal fun NavGraphBuilder.libraryGraph(
             val vm = route.vm
             val library = route.library
             val songs = vm.artistSongs(artist)
-            LaunchedEffect(artist.id) { vm.openArtistSongs(artist) }
+            val reopened = rememberReopened()
+            LaunchedEffect(artist.id) { vm.openArtistSongs(artist, reopened) }
             if (songs.isEmpty()) {
                 MissingCollectionScreen(
                     onBack = { nav.popBackStack() },
@@ -510,9 +514,11 @@ internal fun NavGraphBuilder.libraryGraph(
         val saved by vm.savedState.collectAsStateWithLifecycle()
         val playback by vm.playbackState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
-        // Opening the results puts every category back on its first page: a result set left paged
-        // deeper is not the list it was entered on.
-        LaunchedEffect(Unit) { vm.openSearchResults() }
+        // Entering the results puts every category back on its first page: a result set left paged
+        // deeper is not the list it was entered on. A return from a track's page is not an entry
+        // and keeps the rows, which is where the reading position points.
+        val reopened = rememberReopened()
+        LaunchedEffect(Unit) { vm.openSearchResults(reopened) }
         SearchResultsScreen(
             search,
             saved,

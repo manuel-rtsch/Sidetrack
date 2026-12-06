@@ -203,14 +203,25 @@ same commit that lands a deduplication.
   `identity` and starts at the top. Not taken: a registry of `LazyListState`s keyed by route in the
   view model, which keeps the scroll but not the cursor — and a keypad that comes back with no row
   under it has to find its place again by hand.
-- **Category pages resume through `rememberCategoryViewport` itself.** The Library and Search
-  screens already owned a reading position per category, but only for a switch within the screen,
-  and their entry effect returned the cursor to the category row — the first list item, so reaching
-  it scrolled the page to the top. The position a page was disposed at is now captured there (the
-  same helper, the same saved shape as a switch) and a return restores the slot and the row instead
-  of climbing back. A page left at the top with no row under the cursor still answers with the
-  category row, which is what a first visit does; the query is the Search screen's `scopeKey`, so a
-  new query drops the position rather than resuming into other results.
+- **A return to a category page is not a visit.** The Library and Search screens owned a reading
+  position per category, but only for a switch within the screen, and their entry effect returned
+  the cursor to the category row — the first list item, so reaching it scrolled the page to the top.
+  `rememberCategoryViewport` now reads, once on the composition that returns, whether the list came
+  back anywhere but its top, and that path never scrolls: the slot is already `NavHost`'s, and the
+  cursor is the row `rememberLastFocusedRowKey` kept (saveable, and written as focus moves so a row
+  whose action bar took the focus is still remembered). A page left at its top with no row under the
+  cursor still answers with the category row, which is what a first visit does. Not taken: capturing
+  the position in `DisposableEffect.onDispose`, which reads the live list but writes it after the
+  state holder has already saved — the value came back null on every return.
+- **Entry may shrink a paged list; a return may not.** Every paged list cut itself back to its first
+  page when its screen composed — that was how a playlist paged to 300 rows reopened as the batch it
+  opened with, and it is tested. It also deleted the very rows a returning screen's reading position
+  names, so `rememberReopened` (the entry's own saveable state) tells an entry from a return and the
+  screens ask the controller to open *or* only to ensure. The rendered length follows the same rule:
+  History's page counter and the queue's "shown upcoming" counter are saveable, because a screen that
+  draws fewer rows than it left cannot restore a position among them. Not taken: keeping the
+  position in the view model so the collapse could stop just short of it — two owners of one
+  invariant, and the list would still be a length the user never chose.
 - **Paged lists share `TaskRegistry.loadMorePage`.** A list that may not page passes `hasMore =
   false` instead of growing a guard (the library's first page still in flight is exactly that), and
   a page whose list is gone answers with a null notice, which is how a stale search page stays

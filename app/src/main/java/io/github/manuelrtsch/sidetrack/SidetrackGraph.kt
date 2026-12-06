@@ -179,7 +179,8 @@ internal fun NavBackStackEntry.sidetrackArtistRoute(nav: NavHostController): Art
     val chrome by vm.chromeState.collectAsStateWithLifecycle()
     val key = MediaKey.decode(arguments?.getString("key").orEmpty())
     val id = key?.id.orEmpty()
-    LaunchedEffect(key) { key?.let { vm.openArtist(it.id) } }
+    val reopened = rememberReopened()
+    LaunchedEffect(key) { key?.let { vm.openArtist(it.id, reopened) } }
     val artist = key?.let { vm.artist(it.id) }
     return ArtistRouteState(vm, artist, id, library, saved, playback, chrome)
 }

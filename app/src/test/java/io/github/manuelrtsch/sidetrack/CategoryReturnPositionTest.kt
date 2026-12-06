@@ -108,6 +108,23 @@ class CategoryReturnPositionTest {
     }
 
     @Test
+    fun aReturnWithoutACursorKeepsTheSlotAndAsksForNoRow() {
+        show()
+        // Scrolled, never focused a row: the slot is the reading position, and there is no cursor
+        // to put back — asking for one would move the page.
+        compose.onAllNodes(hasScrollAction())[0].performScrollToIndex(15)
+        settle()
+
+        elsewhere = true
+        settle()
+        elsewhere = false
+        settle()
+
+        compose.onNodeWithText("row 14").assertIsDisplayed()
+        compose.onNodeWithText("row 0").assertDoesNotExist()
+    }
+
+    @Test
     fun aFreshCategoryStartsAtTheTopOnItsFilterRow() {
         show()
         settle()

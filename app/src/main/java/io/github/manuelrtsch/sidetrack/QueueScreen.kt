@@ -11,9 +11,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -87,9 +87,10 @@ fun QueueScreen(
     val swipes = rememberSwipeRevealGroup()
     val hasUpcoming = playback.upcoming.isNotEmpty()
     val hasCurrent = playback.current != null
-    val shownUpcoming = remember { mutableIntStateOf(CATALOG_PAGE_SIZE) }
-    val visibleUpcoming = remember(playback.upcoming, shownUpcoming.intValue) {
-        playback.upcoming.take(shownUpcoming.intValue)
+    // Saved: a return from another page must still draw the upcoming rows it had.
+    var shownUpcoming by rememberSaveable { mutableStateOf(CATALOG_PAGE_SIZE) }
+    val visibleUpcoming = remember(playback.upcoming, shownUpcoming) {
+        playback.upcoming.take(shownUpcoming)
     }
     val canReorder = visibleUpcoming.size > 1
     // Current row, then the Up next header when there is a tail. The header is the visible home of
@@ -560,7 +561,7 @@ fun QueueScreen(
                             loading = false,
                             onLoadMore = {
                                 moreFocus.onLoadMore(visibleUpcoming.size)
-                                shownUpcoming.intValue += CATALOG_PAGE_SIZE
+                                shownUpcoming += CATALOG_PAGE_SIZE
                             },
                             modifier = Modifier
                                 .listFade(listState, firstQueueItem + visibleUpcoming.size)

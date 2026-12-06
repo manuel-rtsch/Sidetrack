@@ -25,26 +25,6 @@ internal fun LazyListState.captureViewport(focusedRowKey: String?): CategoryView
     focusedRowKey = focusedRowKey
 )
 
-/**
- * Saves the one position a category screen was left at, so a return through the back stack resumes
- * it. Empty when the screen had nothing to resume, which is what a first visit is.
- */
-internal val CategoryViewportSaver: Saver<CategoryViewport?, List<String>> = Saver(
-    save = { position ->
-        position?.let { listOf(it.index.toString(), it.offset.toString(), it.focusedRowKey.orEmpty()) }
-            ?: emptyList()
-    },
-    restore = { saved ->
-        if (saved.size != 3) {
-            null
-        } else {
-            runCatching {
-                CategoryViewport(saved[0].toInt(), saved[1].toInt(), saved[2].ifEmpty { null })
-            }.getOrNull()
-        }
-    }
-)
-
 /** Saves the five viewports as a flat list of strings, so a process restart keeps the cache. */
 internal val CategoryViewportsSaver: Saver<MutableMap<LibraryFilter, CategoryViewport>, List<String>> = Saver(
     save = { viewports ->

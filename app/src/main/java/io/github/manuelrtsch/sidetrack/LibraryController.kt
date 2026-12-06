@@ -63,7 +63,7 @@ internal class LibraryController(
 
     fun ensureCollection(type: CollectionType, id: String) = ensureCollection(mediaKeys.media(type, id))
 
-    fun openCollection(type: CollectionType, id: String) = openCollection(mediaKeys.media(type, id))
+    fun openCollection(type: CollectionType, id: String, reopened: Boolean = false) = openCollection(mediaKeys.media(type, id), reopened)
 
     fun retryCollection(type: CollectionType, id: String) = retryCollection(mediaKeys.media(type, id))
 
@@ -71,15 +71,18 @@ internal class LibraryController(
 
     /**
      * Opens a collection page on its first page, then fetches it if it was never opened. A playlist
-     * paged deeper and left comes back as the batch of rows it opened with.
+     * paged deeper and left comes back as the batch of rows it opened with — unless this is a
+     * return from the page above, where the rows it had are the rows its position points at.
      */
-    fun openCollection(key: MediaKey) {
-        val cacheKey = key.encode()
-        store.update {
-            val collection = it.collections[cacheKey] ?: return@update it
-            if (collection.items.size <= CATALOG_PAGE_SIZE) return@update it
-            val firstPage = collection.copy(items = collection.items.take(CATALOG_PAGE_SIZE), hasMore = true)
-            it.copy(collections = it.collections + (cacheKey to firstPage))
+    fun openCollection(key: MediaKey, reopened: Boolean = false) {
+        if (!reopened) {
+            val cacheKey = key.encode()
+            store.update {
+                val collection = it.collections[cacheKey] ?: return@update it
+                if (collection.items.size <= CATALOG_PAGE_SIZE) return@update it
+                val firstPage = collection.copy(items = collection.items.take(CATALOG_PAGE_SIZE), hasMore = true)
+                it.copy(collections = it.collections + (cacheKey to firstPage))
+            }
         }
         ensureCollection(key)
     }
@@ -180,17 +183,20 @@ internal class LibraryController(
 
     /**
      * Opens the artist's "All songs" page on its first page: a catalogue paged deeper and left
-     * comes back as the batch it opened with, like every other paged list here.
+     * comes back as the batch it opened with, like every other paged list here. A return keeps the
+     * rows; see [open].
      */
-    fun openArtistSongs(artist: Artist) {
+    fun openArtistSongs(artist: Artist, reopened: Boolean = false) {
         val id = artist.id
-        store.update {
-            val songs = it.artistSongs[id] ?: return@update it
-            if (songs.size <= CATALOG_PAGE_SIZE) return@update it
-            it.copy(
-                artistSongs = it.artistSongs + (id to songs.take(CATALOG_PAGE_SIZE)),
-                artistSongHasMore = it.artistSongHasMore + (id to true)
-            )
+        if (!reopened) {
+            store.update {
+                val songs = it.artistSongs[id] ?: return@update it
+                if (songs.size <= CATALOG_PAGE_SIZE) return@update it
+                it.copy(
+                    artistSongs = it.artistSongs + (id to songs.take(CATALOG_PAGE_SIZE)),
+                    artistSongHasMore = it.artistSongHasMore + (id to true)
+                )
+            }
         }
         ensureArtistSongs(artist)
     }
@@ -259,23 +265,26 @@ internal class LibraryController(
 
     /**
      * Opens an artist page on its first page: both the albums and the tracks list are cut back to
-     * the batch they opened with, and both footers offer the rest again.
+     * the batch they opened with, and both footers offer the rest again. A return from the page
+     * above keeps them as they were; see [open].
      */
-    fun openArtist(id: String) {
-        store.update {
-            val albums = it.artistAlbums[id].orEmpty()
-            val tracks = it.artistTracks[id].orEmpty()
-            val moreAlbums = albums.size > CATALOG_PAGE_SIZE
-            val moreTracks = tracks.size > CATALOG_PAGE_SIZE
-            if (!moreAlbums && !moreTracks) {
-                it
-            } else {
-                it.copy(
-                    artistAlbums = if (moreAlbums) it.artistAlbums + (id to albums.take(CATALOG_PAGE_SIZE)) else it.artistAlbums,
-                    artistTracks = if (moreTracks) it.artistTracks + (id to tracks.take(CATALOG_PAGE_SIZE)) else it.artistTracks,
-                    artistAlbumHasMore = if (moreAlbums) it.artistAlbumHasMore + (id to true) else it.artistAlbumHasMore,
-                    artistTrackHasMore = if (moreTracks) it.artistTrackHasMore + (id to true) else it.artistTrackHasMore
-                )
+    fun openArtist(id: String, reopened: Boolean = false) {
+        if (!reopened) {
+            store.update {
+                val albums = it.artistAlbums[id].orEmpty()
+                val tracks = it.artistTracks[id].orEmpty()
+                val moreAlbums = albums.size > CATALOG_PAGE_SIZE
+                val moreTracks = tracks.size > CATALOG_PAGE_SIZE
+                if (!moreAlbums && !moreTracks) {
+                    it
+                } else {
+                    it.copy(
+                        artistAlbums = if (moreAlbums) it.artistAlbums + (id to albums.take(CATALOG_PAGE_SIZE)) else it.artistAlbums,
+                        artistTracks = if (moreTracks) it.artistTracks + (id to tracks.take(CATALOG_PAGE_SIZE)) else it.artistTracks,
+                        artistAlbumHasMore = if (moreAlbums) it.artistAlbumHasMore + (id to true) else it.artistAlbumHasMore,
+                        artistTrackHasMore = if (moreTracks) it.artistTrackHasMore + (id to true) else it.artistTrackHasMore
+                    )
+                }
             }
         }
         ensureArtist(id)
@@ -507,10 +516,14 @@ internal class LibraryController(
      * again on the page it started with, rather than on however far the last visit scrolled, and
      * because the first page is cached this costs no request.
      */
-    fun open(filter: LibraryFilter = store.value.filter) {
-        store.update {
-            val page = it.libraryPages[filter] ?: return@update it
-            if (!page.isExpanded) it else it.copy(libraryPages = it.libraryPages + (filter to page.collapsed(CATALOG_PAGE_SIZE)))
+    fun open(filter: LibraryFilter = store.value.filter, reopened: Boolean = false) {
+        // A return is not an entry: the list keeps the pages the user loaded, because the reading
+        // position the screen kept points at a row among them. Only an entry collapses.
+        if (!reopened) {
+            store.update {
+                val page = it.libraryPages[filter] ?: return@update it
+                if (!page.isExpanded) it else it.copy(libraryPages = it.libraryPages + (filter to page.collapsed(CATALOG_PAGE_SIZE)))
+            }
         }
         ensure(filter)
     }

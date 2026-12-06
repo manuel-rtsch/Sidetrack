@@ -39,9 +39,10 @@ data class LibraryPage(
 /**
  * The page as its list opens: the first [pageSize] rows and the footer back in place.
  *
- * A cached list that was paged deeper is dropped to its first page when its screen is opened
- * again, so coming back to Library, to a playlist or to a search result set never lands on a
- * longer list than the one it opened with. Nothing has to be fetched for that: the first page is
- * already here, and the footer offers the rest back on request.
+ * A cached list that was paged deeper is dropped to its first page when its screen is *entered*,
+ * so opening the Library, a playlist or a search result set never lands on a longer list than the
+ * one it opened with. Nothing has to be fetched for that: the first page is already here, and the
+ * footer offers the rest back on request. A return from a page above is not an entry and keeps the
+ * rows: the reading position the list kept points at one of them.
  */
 internal fun LibraryPage.collapsed(pageSize: Int): LibraryPage = if (items.size <= pageSize) this else copy(items = items.take(pageSize), hasMore = true)
