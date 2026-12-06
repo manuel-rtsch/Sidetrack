@@ -318,6 +318,29 @@ class SdkJellyfinApi(
         Unit
     }
 
+    /**
+     * Whether the playlist already holds the item. Jellyfin answers membership only through the
+     * entry list, so the scan stops at the first page that holds it; the picker asks once per tap.
+     */
+    override suspend fun playlistContains(playlistId: String, itemId: String): Boolean? = call {
+        var start = 0
+        var found = false
+        var done = false
+        while (!done) {
+            val page = api.playlistApi.getPlaylistItems(
+                playlistId = uuid(playlistId),
+                userId = userId,
+                startIndex = start,
+                limit = PLAYLIST_SCAN_PAGE_SIZE,
+                fields = listOf(ItemFields.PARENT_ID)
+            ).content
+            found = page.items.any { it.id.toString() == itemId }
+            done = found || page.items.size < PLAYLIST_SCAN_PAGE_SIZE
+            start += page.items.size
+        }
+        found
+    }
+
     /** The id the server removes this entry by, or null when the item is no longer there. */
     private suspend fun playlistEntryId(playlistId: String, itemId: String, index: Int?): String? {
         val playlist = uuid(playlistId)

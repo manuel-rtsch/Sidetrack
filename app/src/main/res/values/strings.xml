@@ -402,6 +402,8 @@
     <string name="save_to_adding">Adding…</string>
     <string name="save_to_removing">Removing…</string>
     <string name="save_to_added">Added</string>
+    <!-- The membership mark: the check ran on tap and the playlist already holds the track. -->
+    <string name="save_to_already_added">Already added</string>
     <string name="a11y_save_to_liked">Liked</string>
     <string name="a11y_save_to_like">Add to liked songs</string>
     <string name="playlist_creating">Creating…</string>

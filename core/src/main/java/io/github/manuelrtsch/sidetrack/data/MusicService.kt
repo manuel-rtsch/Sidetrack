@@ -206,6 +206,13 @@ interface MediaLibraryWriter {
     suspend fun setSaved(item: MediaKey, saved: Boolean)
     suspend fun setFollowed(artist: MediaKey, followed: Boolean)
 
+    /**
+     * Whether [playlist] already holds [item], the question the add-to-playlist picker asks before
+     * it writes so a track cannot be added twice. `null` means the service cannot answer cheaply
+     * or at all; the caller then keeps the plain "add anyway" behaviour instead of guessing.
+     */
+    suspend fun playlistContains(playlist: MediaKey, item: MediaItem): Boolean? = null
+
     /** Appends [item] to [playlist] and returns the index it landed at, for Undo. */
     suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? = null
 
@@ -241,6 +248,13 @@ interface MediaLibraryWriter {
  * [ClientPlaylistWriter] over this contract.
  */
 interface PlaylistTransport {
+    /**
+     * Whether [playlistId] already holds [itemId]. Null when the client cannot answer, which keeps
+     * the caller on the plain "add anyway" behaviour instead of guessing; see
+     * [MediaLibraryWriter.playlistContains].
+     */
+    suspend fun playlistContains(playlistId: String, itemId: String): Boolean? = null
+
     /** Appends [itemId] to [playlistId]; returns the index it landed at, when the service reports one. */
     suspend fun addToPlaylist(playlistId: String, itemId: String): Int?
 
@@ -266,6 +280,8 @@ interface PlaylistTransport {
 interface ClientPlaylistWriter : MediaLibraryWriter {
     /** The client whose id-level calls perform the writes. */
     val playlistTransport: PlaylistTransport
+
+    override suspend fun playlistContains(playlist: MediaKey, item: MediaItem): Boolean? = playlistTransport.playlistContains(playlist.id, item.id)
 
     override suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? = playlistTransport.addToPlaylist(playlist.id, item.id)
 

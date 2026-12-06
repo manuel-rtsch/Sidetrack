@@ -158,6 +158,12 @@ class SubsonicApi(
         return playlist.copy(actions = PlaylistActions.All)
     }
 
+    /**
+     * One `getPlaylist` answers it: the server hands the whole track list back with the playlist,
+     * and the picker asks only for the playlist the user just tapped.
+     */
+    override suspend fun playlistContains(playlistId: String, itemId: String): Boolean? = playlist(playlistId)?.tracks?.any { it.id == itemId }
+
     override suspend fun addToPlaylist(playlistId: String, songId: String): Int {
         val current = playlist(playlistId)
         // The server decides on a playlist it did not describe. When it did, do not send a write the

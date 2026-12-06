@@ -102,6 +102,13 @@ interface SpotifyLibraryWriter {
     suspend fun setArtistFollowed(id: String, followed: Boolean)
 
     /**
+     * Whether [playlistId] already holds [uri], the question the add-to-playlist picker asks before
+     * it writes. Null means the transport cannot answer; the caller then keeps the plain "add
+     * anyway" behaviour instead of guessing.
+     */
+    suspend fun playlistContains(playlistId: String, uri: String): Boolean? = null
+
+    /**
      * Appends [uri] to [playlistId] and returns the index it landed at, which is what Undo needs.
      * Returns null when the transport cannot edit playlists; callers should hide the action rather
      * than report a failure.

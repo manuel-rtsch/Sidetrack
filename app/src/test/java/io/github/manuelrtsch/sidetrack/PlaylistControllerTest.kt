@@ -97,15 +97,47 @@ class PlaylistControllerTest {
         val target = cached.target
         val cacheKey = target.key.encode()
 
-        val index = cached.controller.add(target, second)
+        val result = cached.controller.add(target, second)
 
-        assertEquals(7, index)
+        assertEquals(PlaylistAddResult.Added(7), result)
         assertEquals(target.key, cached.writer.addedPlaylist)
         assertEquals(second, cached.writer.addedItem)
         assertTrue(cacheKey !in cached.store.value.collections)
         assertEquals(2, cached.store.value.playlistRow("target").trackCount)
         assertEquals(UiText.of(R.string.notice_added_track_to_playlist), cached.store.value.notice)
         assertEquals(NoticeKind.Success, cached.store.value.noticeKind)
+        // A landed add marks the membership, so the picker never offers the same duplicate again.
+        assertTrue(second.key.encode() in cached.store.value.playlistMembership.orEmpty())
+    }
+
+    @Test
+    fun `an add to a playlist that already holds the track writes nothing`() = runTest {
+        val target = playlist("target", PlaylistActions.All)
+        val writer = FakeWriter(contains = true)
+        val state = store()
+        val controller = controller(FakeCatalog(), state, this, writer = writer)
+
+        val result = controller.add(target, second)
+
+        assertEquals(PlaylistAddResult.AlreadyPresent, result)
+        assertEquals(target.key, writer.containsPlaylist)
+        assertEquals(second, writer.containsItem)
+        assertEquals(0, writer.addCalls)
+        // The row earns its checkmark from the mark, not from this visit's added map.
+        assertTrue(target.key.encode() in state.value.playlistMembership[second.key.encode()].orEmpty())
+    }
+
+    @Test
+    fun `a membership check that cannot answer falls through to the add`() = runTest {
+        val target = playlist("target", PlaylistActions.All)
+        val writer = FakeWriter(contains = null)
+        val controller = controller(FakeCatalog(), store(), this, writer = writer)
+
+        val result = controller.add(target, second)
+
+        assertEquals(PlaylistAddResult.Added(3), result)
+        assertEquals(1, writer.containsCalls)
+        assertEquals(1, writer.addCalls)
     }
 
     @Test
@@ -236,7 +268,7 @@ class PlaylistControllerTest {
         val writer = FakeWriter()
         val controller = controller(FakeCatalog(), store(), this, writer = writer)
 
-        assertEquals(null, controller.add(readOnly, first))
+        assertEquals(PlaylistAddResult.Failed, controller.add(readOnly, first))
         assertEquals(0, writer.addCalls)
     }
 
@@ -309,17 +341,17 @@ class PlaylistControllerTest {
         val writer = FakeWriter(gate = CompletableDeferred())
         val controller = controller(FakeCatalog(), store(), this, writer = writer)
 
-        var addedAt: Int? = null
-        val first = launch { addedAt = controller.add(target, second) }
+        var added: PlaylistAddResult? = null
+        val first = launch { added = controller.add(target, second) }
         runCurrent()
         assertEquals(1, writer.addCalls)
 
-        assertNull(controller.add(target, third))
+        assertEquals(PlaylistAddResult.Failed, controller.add(target, third))
         assertEquals(1, writer.addCalls)
 
         (writer.gate as CompletableDeferred<Unit>).complete(Unit)
         first.join()
-        assertEquals(3, addedAt)
+        assertEquals(PlaylistAddResult.Added(3), added)
     }
 
     private fun SidetrackUiState.playlistRow(id: String): Playlist = libraryPages.values
@@ -428,10 +460,15 @@ class PlaylistControllerTest {
 
     private class FakeWriter(
         val addIndex: Int = 3,
+        /** What `playlistContains` answers; null keeps the plain "add anyway" behaviour. */
+        val contains: Boolean? = null,
         /** Holds the write open so a test can press the same button again mid-flight. */
         val gate: CompletableDeferred<Unit>? = null
     ) : MediaLibraryWriter {
         var addCalls = 0
+        var containsCalls = 0
+        var containsPlaylist: MediaKey? = null
+        var containsItem: MediaItem? = null
         var createCalls = 0
         var addedPlaylist: MediaKey? = null
         var addedItem: MediaItem? = null
@@ -452,6 +489,13 @@ class PlaylistControllerTest {
         override suspend fun isFollowed(artist: MediaKey): Boolean? = null
         override suspend fun setSaved(item: MediaKey, saved: Boolean) = Unit
         override suspend fun setFollowed(artist: MediaKey, followed: Boolean) = Unit
+
+        override suspend fun playlistContains(playlist: MediaKey, item: MediaItem): Boolean? {
+            containsCalls++
+            containsPlaylist = playlist
+            containsItem = item
+            return contains
+        }
 
         override suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? {
             addCalls++

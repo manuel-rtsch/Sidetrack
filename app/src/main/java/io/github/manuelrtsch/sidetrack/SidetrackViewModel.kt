@@ -152,6 +152,15 @@ class SidetrackViewModel(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.playlistSlice)
 
+    /**
+     * Which playlists already hold a track, keyed by the track's encoded key. The Add-to picker
+     * indexes it with the track it is adding to mark the rows whose checkmark is already earned.
+     */
+    val playlistMembershipState: StateFlow<Map<String, Set<String>>> = state
+        .map { it.playlistMembership }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.playlistMembership)
+
     /** The writes in flight, so the action that started one can name itself busy. */
     val writesState: StateFlow<WritesUiState> = state
         .map { it.writes }
@@ -382,7 +391,10 @@ class SidetrackViewModel(
 
     fun loadMorePlaylistChoices() = playlists.loadMoreChoices()
 
-    suspend fun addToPlaylist(playlist: Playlist, item: MediaItem): Int? = playlists.add(playlist, item)
+    suspend fun addToPlaylist(playlist: Playlist, item: MediaItem): PlaylistAddResult = playlists.add(playlist, item)
+
+    /** Pre-marks the picker's rows from the session's cache of opened playlists; no request. */
+    fun prefetchPlaylistMembership(track: Track) = playlists.prefetchContained(track)
 
     suspend fun undoAddToPlaylist(playlist: Playlist, item: MediaItem, index: Int): Boolean = playlists.undoAdd(playlist, item, index)
 

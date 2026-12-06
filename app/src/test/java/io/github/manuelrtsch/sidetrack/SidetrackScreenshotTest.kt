@@ -84,7 +84,7 @@ class SidetrackScreenshotTest {
             onLoadMore = {},
             onRetry = {},
             onLike = {},
-            onAdd = { null },
+            onAdd = { PlaylistAddResult.Failed },
             onRemove = { _, _ -> false },
             onDismissNotice = {},
             onDismissNowPlaying = {}

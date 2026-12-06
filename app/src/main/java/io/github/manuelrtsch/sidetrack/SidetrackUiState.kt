@@ -48,6 +48,13 @@ data class SidetrackUiState(
     val savedTrackIds: Set<String> = emptySet(),
     val savedCollectionKeys: Set<String> = emptySet(),
     val followedArtistIds: Set<String> = emptySet(),
+    /**
+     * Which playlists already hold a track, keyed by the track's encoded key with the encoded
+     * playlist keys that hold it as the value. The Add-to picker reads it to mark a row "already
+     * there" instead of offering a duplicate add; it is filled by the membership checks the
+     * picker runs on tap and by the playlists opened this session, never by a bulk scan.
+     */
+    val playlistMembership: Map<String, Set<String>> = emptyMap(),
     val collections: Map<String, Collection> = emptyMap(),
     val artists: Map<String, Artist> = emptyMap(),
     val artistAlbums: Map<String, List<Album>> = emptyMap(),

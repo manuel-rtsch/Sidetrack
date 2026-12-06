@@ -117,6 +117,38 @@ internal fun SidetrackUiState.withPlaylistTrackCount(key: MediaKey, count: Int):
 }
 
 /**
+ * Records that [playlist] already holds the track keyed by [trackKey], so the Add-to picker marks
+ * the row instead of offering a duplicate add. Idempotent: a repeat mark changes nothing.
+ */
+internal fun SidetrackUiState.withContainedPlaylist(trackKey: MediaKey, playlist: MediaKey): SidetrackUiState = withContainedPlaylists(trackKey, setOf(playlist))
+
+/** The set form the picker's cache pre-mark uses: one update for every playlist it found. */
+internal fun SidetrackUiState.withContainedPlaylists(trackKey: MediaKey, playlists: Set<MediaKey>): SidetrackUiState {
+    if (playlists.isEmpty()) return this
+    val track = trackKey.encode()
+    val keys = playlists.mapTo(mutableSetOf()) { it.encode() }
+    val current = playlistMembership[track].orEmpty()
+    if (keys.all { it in current }) return this
+    return copy(playlistMembership = playlistMembership + (track to (current + keys)))
+}
+
+/**
+ * Drops the mark [PlaylistController.undoAdd] just earned back: the playlist no longer holds the
+ * track, so the picker must offer the add again.
+ */
+internal fun SidetrackUiState.withoutContainedPlaylist(trackKey: MediaKey, playlist: MediaKey): SidetrackUiState {
+    val track = trackKey.encode()
+    val playlistKey = playlist.encode()
+    val current = playlistMembership[track] ?: return this
+    val next = current - playlistKey
+    return if (next.isEmpty()) {
+        copy(playlistMembership = playlistMembership - track)
+    } else {
+        copy(playlistMembership = playlistMembership + (track to next))
+    }
+}
+
+/**
  * Patches a renamed playlist in every cached copy: the open page, the library section, a search
  * result and the Add-to picker. The name is the only field a rename changes.
  */

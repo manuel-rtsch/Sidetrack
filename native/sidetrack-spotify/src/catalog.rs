@@ -1974,6 +1974,15 @@ async fn rootlist_content(session: &Session, token: &str) -> Result<SelectedList
     SelectedListContent::parse_from_bytes(&bytes).map_err(|e| e.to_string())
 }
 
+/// Whether the playlist already holds `uri`, the question the add-to-playlist picker asks before
+/// it writes. One playlist metadata fetch, no track hydration: the item list carries the URIs.
+pub async fn playlist_contains(session: &Session, token: &str, id: &str, uri: &str) -> Result<bool, String> {
+    let playlist = playlist_get(session, token, &spotify_uri(id, "playlist")?).await?;
+    let target = SpotifyUri::from_uri(&uri_of(uri, "track")).map_err(|e| format!("invalid URI: {e}"))?;
+    let found = playlist.tracks().any(|item| *item == target);
+    Ok(found)
+}
+
 pub async fn playlist_saved(session: &Session, token: &str, id: &str) -> Result<bool, String> {
     let uri = uri_of(id, "playlist");
     let content = rootlist_content(session, token).await?;

@@ -105,6 +105,8 @@ object NativeBridge : SpotifyNative {
 
     override fun collectionWrite(set: String, uris: String, removed: Boolean): Boolean = isAvailable && runCatching { nativeCollectionWrite(set, uris, removed) }.getOrDefault(false)
 
+    override fun playlistContains(id: String, uri: String): String? = if (isAvailable) runCatching { nativePlaylistContains(id, uri) }.getOrNull() else null
+
     override fun playlistSaved(id: String): String? = if (isAvailable) runCatching { nativePlaylistSaved(id) }.getOrNull() else null
 
     override fun playlistSave(id: String, save: Boolean): Boolean = isAvailable && runCatching { nativePlaylistSave(id, save) }.getOrDefault(false)
@@ -145,6 +147,7 @@ object NativeBridge : SpotifyNative {
     private external fun nativeCatalogSearch(query: String, scopes: String, offset: Long, limit: Long): String?
     private external fun nativeCollectionContains(set: String, uris: String): String?
     private external fun nativeCollectionWrite(set: String, uris: String, removed: Boolean): Boolean
+    private external fun nativePlaylistContains(id: String, uri: String): String?
     private external fun nativePlaylistSaved(id: String): String?
     private external fun nativePlaylistSave(id: String, save: Boolean): Boolean
     private external fun nativePlaylistItemsAdd(id: String, uris: String): String?

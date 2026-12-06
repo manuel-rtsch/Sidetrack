@@ -114,6 +114,29 @@ class YouTubeMusicCatalog(
     }
 
     /**
+     * Whether the playlist already holds the track. YouTube Music answers membership only through
+     * the browse pages, so this walks the playlist's own continuation chain — the same one the page
+     * reads use — and stops at the first page holding it. A playlist too long to finish walking
+     * answers null: the check stays honest about what it saw, and the add proceeds as before.
+     */
+    override suspend fun playlistContains(playlist: MediaKey, item: MediaItem): Boolean? {
+        if (playlist.type != MediaType.Playlist) return null
+        val cursor = cursorFor(collections, playlist.id) { CollectionCursor() }
+        return cursor.mutex.withLock {
+            var calls = 0
+            while (calls < MAX_MEMBERSHIP_CALLS) {
+                val fresh = cursor.rows.page(cursor.rows.rows.size, CATALOG_PAGE_SIZE) { token ->
+                    call("Couldn't check this playlist") { client().collection(playlist.id, token) }.tracks
+                }
+                if (fresh.any { it.videoId == item.id }) return@withLock true
+                if (cursor.rows.done) return@withLock false
+                calls++
+            }
+            null
+        }
+    }
+
+    /**
      * The like endpoint doubles as the save state: YouTube Music's "liked songs" is the library, so a
      * saved track is a liked video. `isSaved` has no cheap answer — the service publishes no status
      * call — and null is the honest one: the library page the app already loaded is the state.
@@ -524,6 +547,13 @@ class YouTubeMusicCatalog(
 
         /** A single call never walks the chain further than this, however far an offset asks. */
         const val MAX_PAGES_PER_CALL = 4
+
+        /**
+         * How many chain-walking calls one membership check makes. Each walks at most
+         * [MAX_PAGES_PER_CALL] pages, so a playlist far longer than this answers "unknown" instead
+         * of holding the tap while the whole list downloads.
+         */
+        const val MAX_MEMBERSHIP_CALLS = 8
 
         /** The playlist id prefix YouTube uses for the mix it builds around a track. */
         const val TRACK_STATION = "RDAMVM"

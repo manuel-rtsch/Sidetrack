@@ -141,9 +141,13 @@ internal fun NavGraphBuilder.libraryGraph(
         val saved by vm.savedState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
         val writes by vm.writesState.collectAsStateWithLifecycle()
+        val membership by vm.playlistMembershipState.collectAsStateWithLifecycle()
         val track = SidetrackAddTarget.get(entry.arguments?.getString("key"))
         LaunchedEffect(Unit) { vm.openPlaylistChoices() }
         LaunchedEffect(track) { track?.let { vm.ensureTrackSaved(it) } }
+        // The cache pre-mark is free and best-effort: rerun it whenever the track or the loaded
+        // choices change, so a page that lands after the track still gets its mark.
+        LaunchedEffect(track, playlists.choices.size) { track?.let(vm::prefetchPlaylistMembership) }
         SaveToScreen(
             track,
             playlists,
@@ -151,6 +155,7 @@ internal fun NavGraphBuilder.libraryGraph(
             chrome,
             adding = writes.targets(TaskKey.Action.Kind.AddToPlaylist),
             removing = writes.targets(TaskKey.Action.Kind.RemoveFromPlaylist),
+            contained = track?.let { membership[it.key.encode()] }.orEmpty(),
             onBack = { nav.popBackStack() },
             onLoadMore = vm::loadMorePlaylistChoices,
             onRetry = vm::retryPlaylistChoices,
@@ -162,7 +167,7 @@ internal fun NavGraphBuilder.libraryGraph(
                 val key = entry.arguments?.getString("key")
                 if (key != null) nav.navigate(createPlaylistRoute(key))
             },
-            onAdd = { playlist -> track?.let { vm.addToPlaylist(playlist, it) } },
+            onAdd = { playlist -> track?.let { vm.addToPlaylist(playlist, it) } ?: PlaylistAddResult.Failed },
             onRemove = { playlist, index -> track?.let { vm.undoAddToPlaylist(playlist, it, index) } ?: false },
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,

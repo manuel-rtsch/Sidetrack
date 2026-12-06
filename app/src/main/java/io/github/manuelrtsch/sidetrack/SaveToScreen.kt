@@ -67,6 +67,12 @@ fun SaveToScreen(
     adding: Set<String> = emptySet(),
     /** The playlists an add is currently being undone; their rows say so. */
     removing: Set<String> = emptySet(),
+    /**
+     * The playlist keys that already hold the track, so their rows carry the checkmark and the
+     * tap writes nothing. Filled by the membership check on tap and by the session's cache of
+     * opened playlists — never by a bulk scan of the account.
+     */
+    contained: Set<String> = emptySet(),
     /** Whether the service can create a playlist, which is what puts the New playlist row there. */
     canCreatePlaylist: Boolean = false,
     onBack: () -> Unit,
@@ -74,7 +80,7 @@ fun SaveToScreen(
     onRetry: () -> Unit,
     onLike: () -> Unit,
     onCreatePlaylist: () -> Unit = {},
-    onAdd: suspend (Playlist) -> Int?,
+    onAdd: suspend (Playlist) -> PlaylistAddResult,
     onRemove: suspend (Playlist, Int) -> Boolean,
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
@@ -88,9 +94,11 @@ fun SaveToScreen(
     LaunchedEffect(pendingUnlike) {
         if (pendingUnlike) unlikeWindow.start() else unlikeWindow.cancel()
     }
-    // Membership is not in the playlist model and asking every provider playlist would be a
-    // request per row. Mark what this visit added instead: the index the writer returned is what
-    // a second press removes, and the count updates from both writes.
+    // Membership is not in the playlist model, and asking every provider playlist up front would
+    // be a request per row. Mark what this visit added instead: the index the writer returned is
+    // what a second press removes, and the count updates from both writes. The checkmarks for
+    // playlists that already held the track come from [contained]: a tap-time membership check and
+    // the session's cache of opened playlists, never a bulk scan.
     var added by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     val choices = playlists.choices
     val resources = LocalContext.current.resources
@@ -226,6 +234,9 @@ fun SaveToScreen(
                 val key = playlist.key.encode()
                 val pending = key in adding
                 val undoing = key in removing
+                // The membership mark outranks the plain row but yields to this visit's own add,
+                // which still offers its Undo; "Already added" is the check that ran on tap.
+                val already = key in contained
                 val addedAt = added[key]
                 LibraryRow(
                     playlist.artRes,
@@ -234,12 +245,13 @@ fun SaveToScreen(
                         pending -> rowSubtext(resources.getString(R.string.save_to_adding))
                         undoing -> rowSubtext(resources.getString(R.string.save_to_removing))
                         addedAt != null -> rowSubtext(resources.getString(R.string.save_to_added))
+                        already -> rowSubtext(resources.getString(R.string.save_to_already_added))
                         else -> playlistRowSubtext(playlist)
                     },
                     Modifier.listFade(listState, index + firstChoiceIndex)
                         .rowFocusTarget(moreFocus, index),
                     artUrl = playlist.artUrl,
-                    trailingContent = if (addedAt != null) {
+                    trailingContent = if (addedAt != null || already) {
                         {
                             SidekitIconImage(
                                 SidekitIcon.Check,
@@ -252,13 +264,17 @@ fun SaveToScreen(
                     }
                 ) {
                     // The registry refuses a second write for the same target; the row says
-                    // "Adding…" or "Removing…" meanwhile so the tap does not look lost.
-                    if (pending || undoing) return@LibraryRow
+                    // "Adding…" or "Removing…" meanwhile so the tap does not look lost. A row
+                    // already holding the track writes nothing at all: the checkmark is the answer.
+                    if (pending || undoing || already) return@LibraryRow
                     scope.launch {
                         if (addedAt != null) {
                             if (onRemove(playlist, addedAt)) added = added - key
                         } else {
-                            onAdd(playlist)?.let { index -> added = added + (key to index) }
+                            when (val result = onAdd(playlist)) {
+                                is PlaylistAddResult.Added -> result.index?.let { added = added + (key to it) }
+                                else -> Unit
+                            }
                         }
                     }
                 }

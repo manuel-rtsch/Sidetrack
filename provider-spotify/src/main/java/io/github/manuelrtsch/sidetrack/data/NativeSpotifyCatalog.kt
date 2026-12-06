@@ -197,6 +197,16 @@ class NativeSpotifyCatalog(
         return runCatching { text.toBooleanStrict() }.getOrNull()
     }
 
+    /**
+     * Whether the playlist already holds the track. One playlist metadata fetch answers it; a
+     * transport that never answers stays null, which keeps the caller on the plain add.
+     */
+    override suspend fun playlistContains(playlistId: String, uri: String): Boolean? = withContext(Dispatchers.IO) {
+        ensureSession()
+        val text = callText { native.playlistContains(playlistId, uri) }
+        runCatching { text.toBooleanStrict() }.getOrNull()
+    }
+
     private suspend fun writeCollection(set: String, uri: String, saved: Boolean) {
         withContext(Dispatchers.IO) {
             ensureSession()

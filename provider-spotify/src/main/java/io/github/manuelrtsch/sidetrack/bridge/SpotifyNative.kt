@@ -65,6 +65,10 @@ interface SpotifyNative {
 
     fun collectionContains(set: String, uris: String): String?
     fun collectionWrite(set: String, uris: String, removed: Boolean): Boolean
+
+    /** Whether the playlist already holds [uri]. Returns `"true"`/`"false"`, or null on failure. */
+    fun playlistContains(id: String, uri: String): String? = null
+
     fun playlistSaved(id: String): String?
     fun playlistSave(id: String, save: Boolean): Boolean
 

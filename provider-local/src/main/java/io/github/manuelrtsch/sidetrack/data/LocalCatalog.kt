@@ -168,6 +168,18 @@ class LocalCatalog(
 
     override suspend fun setFollowed(artist: MediaKey, followed: Boolean) = Unit
 
+    /**
+     * The device's own playlists already carry their whole track list, so the membership question
+     * costs nothing — no file is re-read that the snapshot does not hold anyway.
+     */
+    override suspend fun playlistContains(playlist: MediaKey, item: MediaItem): Boolean? {
+        if (playlist.type != MediaType.Playlist) return null
+        return playlists()
+            .firstOrNull { it.id == playlist.id }
+            ?.tracks
+            ?.any { it.id == item.id }
+    }
+
     override suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? {
         val entries = writableEntries(playlist)
         val track = snapshot().byId[item.id]

@@ -149,6 +149,10 @@ class ResilientSpotifyCatalog(
         writer().setArtistFollowed(id, followed)
     }
 
+    // The membership check is a read, but it rides the same access point as the write it guards:
+    // a degraded process answers null and keeps the plain add, exactly as the Web-only writer does.
+    override suspend fun playlistContains(playlistId: String, uri: String): Boolean? = nativeWriter?.playlistContains(playlistId, uri)
+
     override suspend fun addToPlaylist(playlistId: String, uri: String): Int? = nativeWriter?.addToPlaylist(playlistId, uri)
 
     override suspend fun removeFromPlaylist(playlistId: String, uri: String) {

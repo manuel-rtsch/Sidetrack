@@ -31,6 +31,13 @@ interface JellyfinApi : PlaylistTransport {
     suspend fun markPlayed(id: String)
 
     suspend fun createPlaylist(name: String, itemIds: List<String> = emptyList()): String?
+
+    /**
+     * Whether the playlist already holds [itemId], scanning its entries page by page until found.
+     * Null is the interface default: a client that cannot answer leaves the picker on "add anyway".
+     */
+    override suspend fun playlistContains(playlistId: String, itemId: String): Boolean? = null
+
     override suspend fun addToPlaylist(playlistId: String, itemId: String): Int
     override suspend fun removeFromPlaylist(playlistId: String, itemId: String, index: Int?)
     override suspend fun renamePlaylist(playlistId: String, name: String) = Unit

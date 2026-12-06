@@ -104,8 +104,12 @@ never a third entry. An action that does not fit moves to the page or the list's
   drop the tile rather than fake it. Adding appends and the writer reports the index the service
   placed the row at; the bar says "Added track to playlist" and offers no Undo, because the add is
   a creation and Undo is reserved for destructive edits. The row shows a check for the rest of the
-  visit, and pressing it again removes the occurrence the add placed there. Membership outside this
-  visit would need a request per playlist, so it is not claimed. Episodes are excluded because
+  visit, and pressing it again removes the occurrence the add placed there. A tap also asks the
+  service through `MediaLibraryWriter.playlistContains` whether the playlist already holds the
+  track, so a duplicate is never written: the row takes an "Already added" check and the tap writes
+  nothing. The check rides the tap, never the page open — no bulk scan of the account — and a
+  provider that cannot answer (`null`) keeps the plain add. Playlists opened this session are also
+  pre-marked from the app's own cache, free. Episodes are excluded because
   playlists are track-only. Where `supportsPlaylistCreate` is true the page also offers a
   **New playlist** row directly under the heading, above the playlists: it opens the create form
   with this track already selected as a seed, so the new playlist is made with it. One row and not

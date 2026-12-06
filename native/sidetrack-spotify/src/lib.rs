@@ -523,6 +523,23 @@ pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_
 }
 
 #[no_mangle]
+pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_nativePlaylistContains(
+    mut env: JNIEnv,
+    _this: JObject,
+    id: JString,
+    uri: JString,
+) -> jni::sys::jstring {
+    let (Some(id), Some(uri)) = (string(&mut env, &id), string(&mut env, &uri)) else {
+        return std::ptr::null_mut();
+    };
+    let result = engine::with_session_and_token(|session, token| {
+        engine::run(catalog::playlist_contains(session, token, &id, &uri))
+            .and_then(|contains| serde_json::to_string(&contains).map_err(|e| e.to_string()))
+    });
+    catalog_result(&mut env, result)
+}
+
+#[no_mangle]
 pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_nativePlaylistSave(
     mut env: JNIEnv,
     _this: JObject,

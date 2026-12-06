@@ -121,6 +121,11 @@ class SpotifyMediaLibraryWriter(
         writer.setArtistFollowed(artist.id, followed)
     }
 
+    override suspend fun playlistContains(playlist: MediaKey, item: MediaItem): Boolean? {
+        val uri = item.uri ?: return null
+        return writer.playlistContains(playlist.id, uri)
+    }
+
     override suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? {
         val uri = item.uri ?: return null
         return writer.addToPlaylist(playlist.id, uri)

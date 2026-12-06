@@ -11,6 +11,22 @@ import kotlinx.coroutines.launch
 data class PlaylistRemoval(val item: MediaItem, val index: Int)
 
 /**
+ * The outcome of one add from the picker.
+ *
+ * [Added] carries the index the service placed the track at, for the row's Undo; a service that
+ * does not report a position adds with `null` and the row simply has no Undo. [AlreadyPresent]
+ * means the membership check found the track in the playlist, so nothing was written and the row
+ * earns its checkmark instead. [Failed] means the write did not happen; the reason is in the bar.
+ */
+sealed interface PlaylistAddResult {
+    data class Added(val index: Int?) : PlaylistAddResult
+
+    data object AlreadyPresent : PlaylistAddResult
+
+    data object Failed : PlaylistAddResult
+}
+
+/**
  * The editor's whole draft, committed by one Save press: the name it carries and the entries it
  * took out. The service is not touched until [PlaylistController.saveEdits] runs.
  */
@@ -156,6 +172,25 @@ internal class PlaylistController(
         }
     }
 
+    /**
+     * Marks the playlists already holding [track] from the session's own caches: a playlist page
+     * opened this session knows its track list, so the picker can show its checkmark with no
+     * request at all. Never-opened playlists stay unmarked until a tap asks the service; the
+     * cache is a best-effort pre-mark, because a cached page may only hold its first page.
+     */
+    fun prefetchContained(track: Track) {
+        val state = store.value
+        val marks = state.playlistChoices
+            .filter { playlist ->
+                val cached = state.collections[playlist.key.encode()] ?: return@filter false
+                cached.items.any { it.id == track.id }
+            }
+            .map { it.key }
+            .toSet()
+        if (marks.isEmpty()) return
+        store.update { it.withContainedPlaylists(track.key, marks) }
+    }
+
     private fun invalidateChoices() {
         choicesOffset = 0
         tasks.cancel(TaskKey.PlaylistChoices)
@@ -170,43 +205,52 @@ internal class PlaylistController(
     }
 
     /**
-     * Appends one item and returns the index the service placed it at. Null means nothing was
-     * written; the failure is already in the bar. The add is a creation, so it reports with a
-     * notice and offers no Undo.
+     * Appends one item, unless the playlist already holds it. The membership check runs before the
+     * write, so a track can never be added twice; a service that cannot answer keeps the plain
+     * add. The add is a creation, so it reports with a notice and offers no Undo.
      */
-    suspend fun add(playlist: Playlist, item: MediaItem): Int? = tasks.submit(
+    suspend fun add(playlist: Playlist, item: MediaItem): PlaylistAddResult = tasks.submit(
         action(TaskKey.Action.Kind.AddToPlaylist, playlist.key.encode())
-    ) { addNow(playlist, item) }
+    ) { addNow(playlist, item) } ?: PlaylistAddResult.Failed
 
-    private suspend fun addNow(playlist: Playlist, item: MediaItem): Int? {
+    private suspend fun addNow(playlist: Playlist, item: MediaItem): PlaylistAddResult {
         if (!capabilities().playlistActions(playlist).canAddItems) {
             store.update { it.say(UiText.of(R.string.notice_playlist_read_only)) }
-            return null
+            return PlaylistAddResult.Failed
         }
         val writer = writer ?: run {
             store.update { it.say(UiText.of(R.string.notice_cannot_edit_playlists)) }
-            return null
+            return PlaylistAddResult.Failed
+        }
+        // A duplicate is the one outcome that needs no words: the row takes the checkmark and the
+        // tap writes nothing. A check that cannot run (no answer, or a refused read) falls through
+        // to the add, which is exactly the behaviour a service without the check has always had.
+        if (runCatching { writer.playlistContains(playlist.key, item) }.getOrNull() == true) {
+            store.update { it.withContainedPlaylist(item.key, playlist.key) }
+            return PlaylistAddResult.AlreadyPresent
         }
         return try {
             val index = writer.addToPlaylist(playlist.key, item)
             if (index == null) {
                 store.update { it.say(UiText.of(R.string.notice_cannot_add_to_playlists)) }
+                PlaylistAddResult.Failed
             } else {
                 store.update { state ->
                     val count = state.playlistTrackCount(playlist.key, playlist.trackCount) + 1
                     // The target may already be on the back stack with its old track list cached.
                     state.copy(collections = state.collections - playlist.key.encode())
                         .withPlaylistTrackCount(playlist.key, count)
+                        .withContainedPlaylist(item.key, playlist.key)
                 }
                 // Keep the confirmation a fixed width: a long track title would stretch the bar.
                 store.update { it.say(UiText.of(R.string.notice_added_track_to_playlist), NoticeKind.Success) }
+                PlaylistAddResult.Added(index)
             }
-            index
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             store.update { it.say(catalogNotice(e)) }
-            null
+            PlaylistAddResult.Failed
         }
     }
 
@@ -242,6 +286,7 @@ internal class PlaylistController(
                 val count = (state.playlistTrackCount(playlist.key, playlist.trackCount) - 1).coerceAtLeast(0)
                 state.copy(collections = if (next != null) state.collections + (cacheKey to next) else state.collections)
                     .withPlaylistTrackCount(playlist.key, count)
+                    .withoutContainedPlaylist(item.key, playlist.key)
             }
             true
         } catch (e: CancellationException) {

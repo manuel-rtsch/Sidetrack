@@ -145,6 +145,21 @@ class PlexCatalog(
 
     override suspend fun setFollowed(artist: MediaKey, followed: Boolean) = Unit
 
+    /**
+     * Plex answers membership only through the entry list, so the scan stops at the first page
+     * that holds the track; the picker asks once per tap, never per row.
+     */
+    override suspend fun playlistContains(playlist: MediaKey, item: MediaItem): Boolean? {
+        if (playlist.type != MediaType.Playlist) return null
+        var start = 0
+        while (true) {
+            val page = client().playlistItems(playlist.id, start, PLAYLIST_SCAN_PAGE_SIZE)
+            if (page.items.any { it.ratingKey == item.id }) return true
+            if (page.items.size < PLAYLIST_SCAN_PAGE_SIZE) return false
+            start += page.items.size
+        }
+    }
+
     override suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? {
         client().addToPlaylist(playlist.id, item.id)
         // Plex's add response does not name the inserted position, so the row bar offers no Undo.

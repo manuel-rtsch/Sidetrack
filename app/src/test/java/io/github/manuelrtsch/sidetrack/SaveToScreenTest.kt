@@ -31,7 +31,8 @@ class SaveToScreenTest {
         canCreate: Boolean = false,
         onCreate: () -> Unit = {},
         onLike: () -> Unit = {},
-        onAdd: suspend (Playlist) -> Int? = { null },
+        contained: Set<String> = emptySet(),
+        onAdd: suspend (Playlist) -> PlaylistAddResult = { PlaylistAddResult.Failed },
         onRemove: suspend (Playlist, Int) -> Boolean = { _, _ -> false }
     ) {
         compose.setContent {
@@ -48,6 +49,7 @@ class SaveToScreenTest {
                         onRetry = {},
                         onLike = onLike,
                         onCreatePlaylist = onCreate,
+                        contained = contained,
                         onAdd = onAdd,
                         onRemove = onRemove,
                         onDismissNotice = {},
@@ -106,7 +108,7 @@ class SaveToScreenTest {
 
     @Test
     fun `a playlist row marks itself added after the write lands`() {
-        show(onAdd = { 7 })
+        show(onAdd = { PlaylistAddResult.Added(7) })
 
         compose.onNodeWithText(playlist.name).performClick()
         compose.waitForIdle()
@@ -118,7 +120,7 @@ class SaveToScreenTest {
     fun `pressing an added playlist again undoes that add`() {
         var removedIndex: Int? = null
         show(
-            onAdd = { 7 },
+            onAdd = { PlaylistAddResult.Added(7) },
             onRemove = { _, index ->
                 removedIndex = index
                 true
@@ -134,6 +136,25 @@ class SaveToScreenTest {
 
         assertEquals(7, removedIndex)
         compose.onNodeWithText("Added").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a playlist that already holds the track shows the checkmark and writes nothing`() {
+        var adds = 0
+        show(
+            contained = setOf(playlist.key.encode()),
+            onAdd = {
+                adds++
+                PlaylistAddResult.Added(1)
+            }
+        )
+
+        compose.onNodeWithText("Already added").assertExists()
+        compose.onNodeWithText(playlist.name).performClick()
+        compose.waitForIdle()
+
+        assertEquals(0, adds)
+        compose.onNodeWithText("Already added").assertExists()
     }
 
     @Test
