@@ -272,7 +272,10 @@ fun SaveToScreen(
                     // The registry refuses a second write for the same target; the row says
                     // "Adding…" or "Removing…" meanwhile so the tap does not look lost. A row
                     // already holding the track writes nothing at all: the checkmark is the answer.
-                    if (pending || undoing || already) return@LibraryRow
+                    // Unless this visit's own add placed it: the controller's success mark is the
+                    // same membership the pre-tap check would have found, and the row's "Added"
+                    // state is exactly the offer to take it back.
+                    if (pending || undoing || (already && addedAt == null)) return@LibraryRow
                     scope.launch {
                         if (addedAt != null) {
                             if (onRemove(playlist, addedAt)) added = added - key

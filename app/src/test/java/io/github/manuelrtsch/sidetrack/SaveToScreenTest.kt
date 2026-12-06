@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -31,7 +32,8 @@ class SaveToScreenTest {
         canCreate: Boolean = false,
         onCreate: () -> Unit = {},
         onLike: () -> Unit = {},
-        contained: Set<String> = emptySet(),
+        /** Read inside composition, so a test can flip the mark between taps and recompose. */
+        contained: () -> Set<String> = { emptySet() },
         onAdd: suspend (Playlist) -> PlaylistAddResult = { PlaylistAddResult.Failed },
         onRemove: suspend (Playlist, Int) -> Boolean = { _, _ -> false }
     ) {
@@ -49,7 +51,7 @@ class SaveToScreenTest {
                         onRetry = {},
                         onLike = onLike,
                         onCreatePlaylist = onCreate,
-                        contained = contained,
+                        contained = contained(),
                         onAdd = onAdd,
                         onRemove = onRemove,
                         onDismissNotice = {},
@@ -142,7 +144,7 @@ class SaveToScreenTest {
     fun `a playlist that already holds the track shows the checkmark and writes nothing`() {
         var adds = 0
         show(
-            contained = setOf(playlist.key.encode()),
+            contained = { setOf(playlist.key.encode()) },
             onAdd = {
                 adds++
                 PlaylistAddResult.Added(1)
@@ -155,6 +157,35 @@ class SaveToScreenTest {
 
         assertEquals(0, adds)
         compose.onNodeWithText("Already added").assertExists()
+    }
+
+    @Test
+    fun `an add the controller also marks as membership stays undoable`() {
+        // The real pair: a landed add marks the membership, which feeds this page the same row as
+        // a pre-tap "Already added". The second tap must still undo this visit's add — the mark
+        // is the check's answer for later visits, not a lock on the row just written.
+        val membership = mutableStateOf(emptySet<String>())
+        var removedIndex: Int? = null
+        show(
+            contained = { membership.value },
+            onAdd = {
+                membership.value = setOf(playlist.key.encode())
+                PlaylistAddResult.Added(7)
+            },
+            onRemove = { _, index ->
+                removedIndex = index
+                true
+            }
+        )
+
+        compose.onNodeWithText(playlist.name).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Added").assertExists()
+
+        compose.onNodeWithText(playlist.name).performClick()
+        compose.waitForIdle()
+
+        assertEquals(7, removedIndex)
     }
 
     @Test
