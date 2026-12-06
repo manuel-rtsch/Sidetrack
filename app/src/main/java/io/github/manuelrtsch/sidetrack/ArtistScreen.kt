@@ -81,6 +81,17 @@ fun ArtistScreen(
             tracksFocus.reset()
             albumsFocus.reset()
         }
+        // Opening an album from the list below and coming back lands on the row it was opened
+        // from. The two sections share one position: only the track rows register a key, so an
+        // album row falls back to the slot it stood in.
+        rememberReturnPosition(
+            listState = listState,
+            identity = artist.id,
+            rowKeys = remember(tracks, albums) { mediaRowKeys(tracks) + mediaRowKeys(albums) },
+            cursorKey = rows.focus.focusedKey,
+            requestRow = rows.bar.rows::request,
+            firstRowIndex = tracksBase
+        )
         LoadMoreFocus(tracksFocus, listState, tracks.size, loadingMore, firstItemListIndex = tracksBase)
         LoadMoreFocus(albumsFocus, listState, albums.size, loadingMore, firstItemListIndex = albumsBase)
         val trackKeys = remember(tracks) { mediaRowKeys(tracks) }

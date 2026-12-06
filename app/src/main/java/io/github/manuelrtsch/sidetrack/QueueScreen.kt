@@ -129,13 +129,27 @@ fun QueueScreen(
         focusRestoredTail = false
         rowActions.rows.request(upcomingKeys.first())
     }
-    LaunchedEffect(Unit) {
+    // Coming back from Now Playing or from a row's Save to is not a new visit: the queue keeps the
+    // row the cursor was on, and what it was scrolled to. A queue opened fresh still starts on the
+    // track playing now (or on the first row when nothing is).
+    val placeQueueCursor: () -> Unit = {
         if (playback.current != null) {
             runCatching { currentFocus.requestFocus() }
         } else if (upcomingKeys.isNotEmpty()) {
             runCatching { firstUpcomingFocus.requestFocus() }
         }
+        Unit
     }
+    rememberReturnPosition(
+        listState = listState,
+        identity = "queue",
+        rowKeys = upcomingKeys,
+        cursorKey = gutters.focusedKey,
+        requestRow = rowActions.rows::request,
+        entryFocus = placeQueueCursor,
+        unnamedFocus = placeQueueCursor,
+        firstRowIndex = firstQueueItem
+    )
     LaunchedEffect(clearFocusPending) {
         if (!clearFocusPending) return@LaunchedEffect
         withFrameNanos { }

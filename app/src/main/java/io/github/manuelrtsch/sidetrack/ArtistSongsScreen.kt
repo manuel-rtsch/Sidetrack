@@ -70,6 +70,15 @@ fun ArtistSongsScreen(
         LaunchedEffect(artist.id) { songsFocus.reset() }
         LoadMoreFocus(songsFocus, listState, songs.size, loadingMore, firstItemListIndex = songsBase)
         val songKeys = remember(songs) { mediaRowKeys(songs) }
+        // Coming back from Save to (or from Now Playing) keeps the row the user was on.
+        rememberReturnPosition(
+            listState = listState,
+            identity = artist.id,
+            rowKeys = songKeys,
+            cursorKey = rows.focus.focusedKey,
+            requestRow = rows.bar.rows::request,
+            firstRowIndex = songsBase
+        )
         val focusSpec = ListFocusGlide(padding, listState, rows.focus)
         SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             var rowIndex = 0

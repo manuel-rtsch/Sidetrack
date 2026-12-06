@@ -239,6 +239,16 @@ fun EditPlaylistScreen(
         val listState = rememberLazyListState()
         val focusSpec = ListFocusGlide(padding, listState, gutter)
         val moreFocus = rememberLoadMoreFocus()
+        // The editor outlives a trip to an album or to Now Playing; the draft rows keep the row
+        // that had the cursor.
+        rememberReturnPosition(
+            listState = listState,
+            identity = collection.key.encode(),
+            rowKeys = remember(visible) { visible.map { rowKeys[it.index] } },
+            cursorKey = gutter.focusedKey,
+            requestRow = focusRows::request,
+            firstRowIndex = 2
+        )
         // The form is row 0, the section label row 1, and the playlist's first track row 2.
         LoadMoreFocus(moreFocus, listState, collection.items.size, loadingMore, firstItemListIndex = 2)
         SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {

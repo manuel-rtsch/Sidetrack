@@ -129,10 +129,7 @@ fun ShowScreen(
         val moreFocus = rememberLoadMoreFocus()
         val gutters = rememberRowGutterState()
         val focusSpec = ListFocusGlide(padding, listState, gutters)
-        LaunchedEffect(collection.id) {
-            moreFocus.reset()
-            runCatching { playFocus.requestFocus() }
-        }
+        LaunchedEffect(collection.id) { moreFocus.reset() }
         val latest = collection.items.firstOrNull() as? Episode
         val latestProgress = latest?.let { episodeProgress[it.id] }
         val playLabel = if (latestProgress != null && !latestProgress.completed && latestProgress.positionMs >= EPISODE_MIN_RESUME_MS) {
@@ -142,6 +139,19 @@ fun ShowScreen(
         }
         // Tiles and the metadata line, then the optional show-notes preview, then the episodes.
         val itemsBase = 2 + (if (showNotes.isNotBlank()) 1 else 0)
+        // Coming back from an episode's notes or from Now Playing lands on the episode that was
+        // under the cursor, not on the show's Play tile above it.
+        rememberReturnPosition(
+            listState = listState,
+            identity = collection.id,
+            // The rows are keyed by episode id here, not by media key, so the position resolves
+            // through the same names the rows register with the bar.
+            rowKeys = remember(collection.items) { collection.items.map { it.id } },
+            cursorKey = gutters.focusedKey,
+            requestRow = rowActions.rows::request,
+            entryFocus = { runCatching { playFocus.requestFocus() } },
+            firstRowIndex = itemsBase
+        )
         LoadMoreFocus(
             moreFocus,
             listState,
@@ -293,6 +303,7 @@ private fun EpisodeRow(
     val resume = progress?.takeIf { !it.completed }
     val selected = bar.selection?.key == key
     val rowFocus = remember { FocusRequester() }
+    RegisterRowFocus(bar.rows, key, rowFocus)
     CloseRowActionsWhenDisposed(selected, bar)
     val resources = LocalContext.current.resources
     GutterRow(key, focus, modifier = modifier, content = {

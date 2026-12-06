@@ -193,6 +193,16 @@ same commit that lands a deduplication.
   supply only the policy: `rememberLibraryViewport` saves positions across process death,
   `rememberSearchViewport` drops them per query and corrects the selection. Both hand back the same
   `CategoryViewportState<T>`, so there is one state class, not one per screen.
+- **The back stack has one reading position, `rememberReturnPosition`.** `NavHost` already keeps a
+  destination's `rememberSaveable` state, so the list's slot came back on its own; each list's entry
+  effect then focused its first row and scrolled the page to the top again. The helper captures the
+  slot and the row key as they settle and, on the composition that returns, scrolls and asks the
+  row for the cursor: the remembered row, the one in its slot when that row is gone, or none when
+  the list never had a cursor. A first visit keeps the screen's own entry focus. A destination
+  re-used for another page (a link, a podcast that changed under the route) passes that page as its
+  `identity` and starts at the top. Not taken: a registry of `LazyListState`s keyed by route in the
+  view model, which keeps the scroll but not the cursor — and a keypad that comes back with no row
+  under it has to find its place again by hand.
 - **Paged lists share `TaskRegistry.loadMorePage`.** A list that may not page passes `hasMore =
   false` instead of growing a guard (the library's first page still in flight is exactly that), and
   a page whose list is gone answers with a null notice, which is how a stale search page stays

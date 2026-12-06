@@ -118,10 +118,20 @@ fun CollectionScreen(
         val focusSpec = ListFocusGlide(padding, listState, rows.focus)
         val playFocus = remember { FocusRequester() }
         val moreFocus = rememberLoadMoreFocus()
-        LaunchedEffect(collection.type, collection.id) {
-            moreFocus.reset()
-            runCatching { playFocus.requestFocus() }
-        }
+        LaunchedEffect(collection.type, collection.id) { moreFocus.reset() }
+        // Coming back from Save to, the artwork page or the editor is not a new visit: the rows
+        // keep the slot they were scrolled to and the row that had the cursor keeps it. A page
+        // reached for the first time (or a link that swapped the collection underneath this route)
+        // still starts at the top, on the Play tile.
+        rememberReturnPosition(
+            listState = listState,
+            identity = "${collection.type}/${collection.key.encode()}",
+            rowKeys = entryKeys,
+            cursorKey = rows.focus.focusedKey,
+            requestRow = rows.bar.rows::request,
+            entryFocus = { runCatching { playFocus.requestFocus() } },
+            firstRowIndex = 2
+        )
         LoadMoreFocus(
             moreFocus,
             listState,

@@ -89,6 +89,15 @@ fun HistoryScreen(
         val moreFocus = rememberLoadMoreFocus()
         LoadMoreFocus(moreFocus, listState, visible.size, loading = false, firstItemListIndex = 0)
         val rowKeys = remember(visible) { mediaRowKeys(visible) }
+        // Coming back from Save to (or from Now Playing) keeps the row the cursor was on, and the
+        // slot it was reading at.
+        rememberReturnPosition(
+            listState = listState,
+            identity = "history",
+            rowKeys = rowKeys,
+            cursorKey = gutters.focusedKey,
+            requestRow = rowActions.rows::request
+        )
         SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             // History is local-only and has no empty state: with no entries the list is simply
             // blank. A track can be played again, so the keys carry their occurrence rank.

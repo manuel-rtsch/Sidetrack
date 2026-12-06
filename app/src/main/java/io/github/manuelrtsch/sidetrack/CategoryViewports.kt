@@ -227,6 +227,17 @@ internal fun <T> rememberCategoryViewport(
     onSwitch: (T) -> Unit
 ): CategoryViewportState<T> {
     val lastFocusedRowKey = rememberLastFocusedRowKey(rows, gutters)
+    // Coming back to the page is not a new visit either: the category keeps the row its cursor was
+    // on. The scroll needs no help here (the list restores its own position), and a first entry has
+    // no viewport to resume, so this does nothing on arrival.
+    LaunchedEffect(Unit) {
+        if (branch != CATEGORY_BRANCH_LIST) return@LaunchedEffect
+        val key = viewports[category]?.focusedRowKey ?: return@LaunchedEffect
+        repeat(3) {
+            if (rows.bar.rows.request(key)) return@LaunchedEffect
+            withFrameNanos { }
+        }
+    }
     var pendingViewport by remember { mutableStateOf<CategoryViewport?>(null) }
     // A switch from the category row is browsing, not entering a list: the cursor stays on the row
     // so Left/Right can keep stepping. A switch from a row body (a held arrow) came from the list,
