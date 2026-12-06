@@ -20,6 +20,7 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.ui.RowLinkArrowSize
 
 /**
  * The cap on a playlist name: long enough for a record title, short enough that a pasted paragraph
@@ -153,8 +154,10 @@ fun CreatePlaylistScreen(
                         Modifier.listFade(listState, index + 2),
                         trailingContent = if (chosen) {
                             {
+                                // The row's arrow slot size, the one the Save-to page's mark uses.
                                 SidekitIconImage(
                                     SidekitIcon.Check,
+                                    size = RowLinkArrowSize,
                                     tint = SidekitTheme.colors.successA1
                                 )
                             }

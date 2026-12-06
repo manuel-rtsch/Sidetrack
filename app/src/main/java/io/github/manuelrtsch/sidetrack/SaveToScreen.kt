@@ -24,6 +24,7 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
+import io.github.manuelrtsch.sidetrack.ui.RowLinkArrowSize
 import io.github.manuelrtsch.sidetrack.ui.playlistRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 import kotlinx.coroutines.launch
@@ -251,10 +252,15 @@ fun SaveToScreen(
                     Modifier.listFade(listState, index + firstChoiceIndex)
                         .rowFocusTarget(moreFocus, index),
                     artUrl = playlist.artUrl,
+                    // A tap here adds; it never opens the playlist, so the row wears no "opens"
+                    // chevron. The check is the only trailing mark, sized to the row's arrow slot
+                    // so it sits like the loading record does rather than over it.
+                    showArrow = false,
                     trailingContent = if (addedAt != null || already) {
                         {
                             SidekitIconImage(
                                 SidekitIcon.Check,
+                                size = RowLinkArrowSize,
                                 tint = SidekitTheme.colors.successA1,
                                 contentDescription = null
                             )
