@@ -239,6 +239,9 @@
     <!-- The queue and the explicit-content badge. -->
     <string name="queue_empty">Nothing queued</string>
     <string name="queue_empty_hint">Search to find something to play</string>
+    <!-- The same state under a playing track: the tail is empty, but the screen already has
+         something to play, so the hint asks for an addition instead of a start. -->
+    <string name="queue_empty_playing_hint">Search to find something to add</string>
     <string name="queue_more">More in queue</string>
     <string name="a11y_shuffle_off">Shuffle off</string>
     <string name="a11y_shuffle_on">Shuffle on</string>

@@ -445,6 +445,7 @@ fun QueueScreen(
         // The keypad lift commits as it steps, so cancelling is a move back to where it started.
         BackHandler(enabled = reorderMode) { cancelReorder() }
         BackHandler(enabled = rowActions.selection != null) { rowActions.close() }
+        // Nothing at all: the screen is the empty state, so the queue is not drawn around a block.
         if (!hasCurrent && !hasUpcoming) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 StatusScreen(
@@ -557,6 +558,18 @@ fun QueueScreen(
                     item(key = "egg") {
                         EndOfListEgg(playback.upcoming.size)
                     }
+                }
+            } else if (current != null) {
+                // A track is playing and nothing is up next. Say so where the tail would be, in the
+                // same block every other empty page uses, so an empty queue reads as a state rather
+                // than as a list that failed to draw. The music is still the subject: the block sits
+                // under it and takes no focus, so the keypad has no neighbour to wander onto.
+                item(key = "queueEmpty") {
+                    StatusScreen(
+                        resources.getString(R.string.queue_empty),
+                        Modifier.listFade(listState, currentRow),
+                        hint = resources.getString(R.string.queue_empty_playing_hint)
+                    )
                 }
             }
         }
