@@ -21,13 +21,13 @@ It plays from Spotify, Plex, Jellyfin, any Subsonic-compatible server such as Na
 
 ## Screenshots
 
-| Home | Library | Now Playing |
+| Home | Library | Search |
 | --- | --- | --- |
-| ![Home](app/screenshots/sidetrack_home.png) | ![Library](app/screenshots/sidetrack_library.png) | ![Now Playing](app/screenshots/sidetrack_now_playing.png) |
+| ![Home](app/screenshots/sidetrack_home.png) | ![Library](app/screenshots/sidetrack_library.png) | ![Search](app/screenshots/sidetrack_search.png) |
 
-| Queue | Search | Artist |
+| Artist | Now Playing | Queue |
 | --- | --- | --- |
-| ![Queue](app/screenshots/sidetrack_queue.png) | ![Search](app/screenshots/sidetrack_search.png) | ![Artist](app/screenshots/sidetrack_artist.png) |
+| ![Artist](app/screenshots/sidetrack_artist.png) | ![Now Playing](app/screenshots/sidetrack_now_playing.png) | ![Queue](app/screenshots/sidetrack_queue.png) |
 
 | Keypad guide | Make it yours | Podcast |
 | --- | --- | --- |
