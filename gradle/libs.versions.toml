@@ -12,6 +12,13 @@ lifecycle = "2.11.1"
 robolectric = "4.18.1"
 slf4j = "2.0.20"
 roborazzi = "1.79.0"
+# Baseline profiles: the Gradle plugin collects the rules, the Macrobenchmark library writes them
+# from a device run, and the installer applies them on Android 11 and below, where the platform
+# does not read an APK's profile at install time. The plugin and the Macrobenchmark library ship
+# from the same Jetpack train, so they share one pin.
+baselineprofile = "1.5.0"
+profileinstaller = "1.4.1"
+uiautomator = "2.4.1"
 jellyfin = "1.9.4"
 coroutines = "1.11.0"
 media3 = "1.11.1"
@@ -66,12 +73,17 @@ slf4j-simple = { group = "org.slf4j", name = "slf4j-simple", version.ref = "slf4
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
 roborazzi-junit-rule = { group = "io.github.takahirom.roborazzi", name = "roborazzi-junit-rule", version.ref = "roborazzi" }
+androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "baselineprofile" }
+androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
+androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 sidekit-design = { group = "hrln.interactive.sidekit", name = "sidekit-design", version.ref = "sidekit" }
 sidekit-sdk = { group = "hrln.interactive.sidekit", name = "sidekit-sdk", version.ref = "sidekit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

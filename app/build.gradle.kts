@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kover)
+    alias(libs.plugins.baselineprofile)
 }
 
 // The version the git checkout describes; see buildSrc/GitVersion.kt. Overridable so a CI run
@@ -181,6 +182,27 @@ android {
                 "\"${(project.findProperty("demoPack") as String?) ?: "real"}\""
             )
         }
+        // The Baseline Profile producer's target (`:baselineprofile`). It carries the demo fixture,
+        // so a profile run needs no account for its content, and it is unminified, so the collected
+        // rules name source symbols and R8 can rewrite them into the release's obfuscated names.
+        // Never shipped: it installs beside the release app under its own identity, like the
+        // standalone demo build. The name avoids the `nonMinified` and `benchmark` prefixes the
+        // Baseline Profile plugin reserves for the build types it generates itself.
+        create("fixture") {
+            initWith(getByName("demo"))
+            applicationIdSuffix = ".fixture"
+            versionNameSuffix = "-fixture"
+            manifestPlaceholders["appLabel"] = "Sidetrack Fixture"
+            manifestPlaceholders["sidekitAppId"] = "sidetrack-fixture"
+            manifestPlaceholders["authScheme"] = "sidetrack-fixture"
+            buildConfigField("String", "AUTH_SCHEME", "\"sidetrack-fixture\"")
+            signingConfig = signingConfigs.getByName("debug")
+            // A minified target would record obfuscated names that only that build understands.
+            optimization {
+                enable = false
+            }
+            matchingFallbacks += listOf("demo", "release")
+        }
     }
 
     compileOptions {
@@ -210,6 +232,13 @@ android {
     // the same rows and differ only in the track factory. The demo build cannot see test sources,
     // so the rows live in a directory both source sets include (see FakeCatalog).
     sourceSets["demo"].kotlin.srcDir("src/fixtures/java")
+    // The fixture build is the demo build with optimisation off, so it reuses the mock cover art,
+    // the fake catalogue and the demo pack by directory. Its own source directory stays empty on
+    // purpose: two copies of the pack would only be able to drift apart.
+    sourceSets["fixture"].apply {
+        res.srcDirs("src/debug/res", "src/demo/res")
+        kotlin.srcDirs("src/fixtures/java", "src/demo/java")
+    }
     sourceSets["test"].kotlin.srcDir("src/fixtures/java")
     testOptions {
         unitTests {
@@ -457,6 +486,14 @@ dependencies {
     implementation(libs.jellyfin.core)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // Applies the packaged baseline profile on Android 11 and below. From Android 12 the package
+    // manager installs it at install time; the installer covers the older phones this app still
+    // supports, where the sideloaded APK is otherwise compiled by JIT until background dexopt.
+    implementation(libs.androidx.profileinstaller)
+
+    // The profile producer. `baselineProfile` is the configuration the Baseline Profile plugin
+    // wires to :app's `generate…BaselineProfile` task; it is not packaged into any variant.
+    baselineProfile(project(":baselineprofile"))
 
     testImplementation(libs.junit)
     testImplementation(testFixtures(project(":core")))
@@ -485,6 +522,22 @@ dependencies {
     kover(project(":provider-jellyfin"))
     kover(project(":provider-plex"))
     kover(project(":provider-subsonic"))
+}
+
+// The profile is generated from the fixture variant and stored in `src/main`, so every variant
+// packages it. The variant is unminified while the release is not: R8 rewrites the collected rules
+// into the release's obfuscated names when it assembles, which is why a single source profile is
+// enough (see `baselineProfileRulesRewrite`).
+baselineProfile {
+    saveInSrc = true
+    mergeIntoMain = false
+    variants {
+        // The profile is written into the main source set's own `baselineProfiles` directory, which
+        // every variant packages. `../` because the plugin resolves this against `src/<variant>/`.
+        create("fixture") {
+            baselineProfileOutputDir = "../main/baselineProfiles"
+        }
+    }
 }
 
 kover {

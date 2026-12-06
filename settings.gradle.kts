@@ -54,6 +54,9 @@ dependencyResolutionManagement {
 rootProject.name = "Sidetrack"
 include(":app")
 include(":core")
+// The Baseline Profile producer: an instrumented suite that walks the app on a device and writes
+// the rules :app ships. It is never part of a release build.
+include(":baselineprofile")
 include(":provider-local")
 include(":provider-subsonic")
 include(":provider-jellyfin")
