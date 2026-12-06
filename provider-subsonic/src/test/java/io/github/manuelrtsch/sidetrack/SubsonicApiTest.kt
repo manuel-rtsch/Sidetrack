@@ -56,7 +56,7 @@ class SubsonicApiTest {
         assertFalse(transport.urls.single().contains("sesame"))
     }
 
-    @Test fun `a failed envelope maps the subsonic error code`() = runTest {
+    @Test fun `a rejected password is the credentials, not an expiry`() = runTest {
         val api = SubsonicApi(
             SubsonicCredentials("http://nas.local", "joe", "wrong"),
             transport = FakeTransport { ok("""{"status":"failed","error":{"code":40,"message":"Wrong username or password"}}""") },
@@ -66,8 +66,21 @@ class SubsonicApiTest {
         val error = runCatching { api.ping() }.exceptionOrNull()
 
         assertTrue(error is ServiceException)
-        assertEquals(ServiceFailure.AuthenticationExpired, (error as ServiceException).failure)
+        assertEquals(ServiceFailure.InvalidCredentials, (error as ServiceException).failure)
         assertEquals("Wrong username or password", error.message)
+    }
+
+    @Test fun `a refused operation is not a lost session`() = runTest {
+        fun apiFailing(code: Int) = SubsonicApi(
+            SubsonicCredentials("http://nas.local", "joe", "sesame"),
+            transport = FakeTransport { ok("""{"status":"failed","error":{"code":$code,"message":"Not authorized"}}""") },
+            salt = { "salt" }
+        )
+
+        for (code in listOf(41, 50)) {
+            val error = runCatching { apiFailing(code).ping() }.exceptionOrNull()
+            assertEquals("code $code", ServiceFailure.NotAllowed, (error as ServiceException).failure)
+        }
     }
 
     @Test fun `artists carry stable ids and authenticated cover urls`() = runTest {

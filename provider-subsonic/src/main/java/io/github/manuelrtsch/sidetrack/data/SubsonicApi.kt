@@ -260,9 +260,15 @@ class SubsonicApi(
         else -> "id"
     }
 
+    /**
+     * The Subsonic codes worth naming. 40 is the server saying the token does not match its own
+     * copy of the password — at sign-in that is a typo, later it is a password changed on the
+     * server — and 41/50 are the account being refused the operation rather than losing its
+     * session. Both used to read as an expiry, which sent the user looking for the wrong fix.
+     */
     private fun Int.toFailure(): ServiceFailure = when (this) {
-        40, 41 -> ServiceFailure.AuthenticationExpired
-        50 -> ServiceFailure.AuthenticationExpired
+        40 -> ServiceFailure.InvalidCredentials
+        41, 50 -> ServiceFailure.NotAllowed
         70 -> ServiceFailure.TrackUnavailable
         else -> ServiceFailure.Unknown
     }

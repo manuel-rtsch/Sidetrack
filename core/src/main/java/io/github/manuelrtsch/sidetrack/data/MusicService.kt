@@ -37,6 +37,14 @@ data class ServiceAccount(
 enum class ServiceFailure {
     Unavailable,
     NotConnected,
+
+    /**
+     * The server rejected the username or password it was handed. Kept apart from
+     * [AuthenticationExpired] because the two ask for opposite things: an expiry is the app's
+     * problem and fixes itself when it signs in again, while a rejected password is the answer to
+     * the sign-in the user just typed and there is nothing to wait for.
+     */
+    InvalidCredentials,
     AuthenticationExpired,
     Network,
     RateLimited,

@@ -93,6 +93,7 @@
     <string name="service_no_connection">No internet connection</string>
     <string name="service_not_connected">The service isn\'t connected</string>
     <string name="service_session_expired">Session expired — sign in again</string>
+    <string name="service_wrong_credentials">Wrong username or password</string>
     <string name="service_unreachable">Couldn\'t reach the service</string>
     <string name="service_rate_limited">The service is rate-limiting</string>
     <string name="service_track_unavailable">This track isn\'t available</string>

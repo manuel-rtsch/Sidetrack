@@ -137,7 +137,7 @@ class SdkJellyfinAuthenticator(private val context: Context) : JellyfinAuthentic
         val result = try {
             api.authenticationApi.authenticateUserByName(username, password).content
         } catch (error: Throwable) {
-            throw jellyfinFailure(error)
+            throw jellyfinFailure(error, signIn = true)
         }
         val token = result.accessToken
             ?: throw ServiceException(ServiceFailure.AuthenticationExpired, "Jellyfin did not return a session")
@@ -251,13 +251,18 @@ internal fun requireJellyfinVersion(version: String?) {
  * Maps an SDK failure onto the neutral category the UI explains. Kept out of the database and
  * store code so the mapping can be unit-tested without a server (decision D14: the dev container
  * is where the real responses get checked).
+ *
+ * [signIn] splits the one status that means two things. A 401 while a stored token is being used is
+ * that token expiring; a 401 answering the sign-in the user just typed is the username or password
+ * being wrong, and saying "session expired" over the form that is asking for them sends the user
+ * looking for the wrong fix.
  */
-internal fun jellyfinFailure(error: Throwable): ServiceException = when (error) {
+internal fun jellyfinFailure(error: Throwable, signIn: Boolean = false): ServiceException = when (error) {
     is ServiceException -> error
 
     is InvalidStatusException -> when (error.status) {
         401, 403 -> ServiceException(
-            ServiceFailure.AuthenticationExpired,
+            if (signIn) ServiceFailure.InvalidCredentials else ServiceFailure.AuthenticationExpired,
             "Jellyfin rejected that username or password"
         )
 

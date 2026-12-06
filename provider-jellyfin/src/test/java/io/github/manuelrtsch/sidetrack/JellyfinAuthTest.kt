@@ -172,7 +172,19 @@ class JellyfinAuthTest {
     }
 
     @Test
-    fun `a rejected password maps to an expired session`() {
+    fun `a rejected password at sign-in maps to wrong credentials`() {
+        assertEquals(
+            ServiceFailure.InvalidCredentials,
+            jellyfinFailure(InvalidStatusException(401), signIn = true).failure
+        )
+        assertEquals(
+            ServiceFailure.InvalidCredentials,
+            jellyfinFailure(InvalidStatusException(403), signIn = true).failure
+        )
+    }
+
+    @Test
+    fun `a 401 outside sign-in is an expired session`() {
         assertEquals(ServiceFailure.AuthenticationExpired, jellyfinFailure(InvalidStatusException(401)).failure)
     }
 

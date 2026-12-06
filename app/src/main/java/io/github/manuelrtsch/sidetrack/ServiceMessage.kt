@@ -31,6 +31,10 @@ private fun message(error: Exception, online: Boolean, playback: Boolean): UiTex
             }
         )
 
+    // The form that asked for the account is still on screen, so this names the fields it got
+    // wrong instead of sending the user to look for a session that never expired.
+    ServiceFailure.InvalidCredentials -> UiText.of(R.string.service_wrong_credentials)
+
     ServiceFailure.AuthenticationExpired -> UiText.of(R.string.service_session_expired)
 
     ServiceFailure.Network ->
