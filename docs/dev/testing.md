@@ -84,6 +84,50 @@ instrumented APK, so they are dexed: their test names must be plain camelCase id
 D8 before DEX 040 rejects spaces and always rejects apostrophes. A backticked fixture test name does
 not fail in the unit suite; it fails later, while packaging the androidTest APK.
 
+## Baseline profile
+
+The profile ships as committed rules in `app/src/main/baselineProfiles/`: `baseline-prof.txt` for the
+app and `startup-prof.txt` for the launch. They are the difference between a fresh sideload's first
+scroll running JIT-compiled and running ahead-of-time. Nothing in our distribution chain compiles an
+APK at install — install-time AOT from cloud profiles is a Play feature — so the app has to bring
+the profile itself.
+
+The producer is `:baselineprofile`, a `com.android.test` module. It drives `:app`'s `fixture` build
+type: the demo catalogue, so a run needs no account for its content and repeats identically, and
+unminified, so the collected rules name source symbols. The plugin generates its own
+`nonMinified<Type>` and `benchmark<Type>` twins, which is why the app's producer target is called
+`fixture` rather than `benchmark`. R8 rewrites the collected rules into the release's obfuscated
+names while assembling, and every variant packages the result.
+
+Generation needs a device that allows profile collection: **API 33 or newer, or a rooted API 28+
+device** (`adb root`). The fixture build also has to be signed in once — its content is the demo
+pack, but the session is a real one:
+
+```bash
+./gradlew :app:installNonMinifiedFixture       # then sign in to Spotify on the device
+ANDROID_SERIAL=<serial> ./gradlew :app:generateFixtureBaselineProfile \
+    -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true
+```
+
+The injected flag keeps the connected test task from uninstalling the app when it finishes, which
+would take the account with it. A run takes about four minutes and rewrites both files; read the
+diff before committing, because it moves whenever a journey changes.
+
+## A fresh install stutters until dexopt
+
+A sideloaded build is installed `[status=verify]`: hot code is JIT-compiled on first use, so the
+first pass through the list glide lands inside the animation. It becomes `[status=speed-profile]`
+only after background dexopt has had an idle, charging phone. A smoothness report that calls this a
+regression has to name the state first:
+
+```bash
+adb shell dumpsys package <pkg> | sed -n '/Dexopt state/,/^$/p'
+```
+
+`[status=verify]` (or `[status=extract]`) means the comparison is against a cold build;
+`cmd package compile -m speed -f <pkg>` puts the device in the other state without waiting for the
+charger.
+
 ## Coverage
 
 Coverage is measured with [Kover](https://kotlin.github.io/kotlinx-kover/gradle-plugin/) on the

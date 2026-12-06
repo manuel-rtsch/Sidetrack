@@ -383,3 +383,23 @@ same commit that lands a deduplication.
   licence.
 - **The tests pin the part that is checkable.** `LicencesScreenTest` asserts one box per entry, and
   the notice file is reviewable; whether an APK ships the dependency is a build fact, not a claim.
+
+## The baseline profile comes from a fixture build
+
+- **The rules are committed, not built.** `app/src/main/baselineProfiles/` holds `baseline-prof.txt`
+  and `startup-prof.txt`. Generating them needs a device and a signed-in session, so a build that
+  produced them would be a build that sometimes needs a phone on the desk; a committed file is
+  reviewable in the diff and reproducible by the command in
+  [`../dev/testing.md`](../dev/testing.md).
+- **A dedicated `fixture` build type, not the template's `benchmark`.** The app's producer target
+  carries the demo catalogue, its own application id and `optimization { enable = false }`, because
+  the collected rules are rewritten by R8 for the release and a minified target would record names
+  only that build understands. It cannot be called `benchmark`: `androidx.baselineprofile` creates
+  `benchmark<Type>` and `nonMinified<Type>` itself, and a user build type of either name collides.
+- **Not taken: generating from `release`.** It names obfuscated symbols and needs an account with a
+  library, so a run would depend on whose phone was plugged in. The fixture replaces the library,
+  not the session: a device still has to be signed in once, because Home is behind sign-in.
+- **The profile is generated on the rooted API-31 emulator.** Collection needs API 33+ or a rooted
+  API 28+ device, and the SP-01 is a `user` build with no root. Rules are dex-level, so an
+  `x86_64` emulator produces the same rules the `arm64` phone applies; the journeys' timings are
+  not what the run is for.
