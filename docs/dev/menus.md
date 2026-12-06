@@ -83,6 +83,12 @@ page's three anchors, sitting beside the accent Library/Search bar, so it wears 
 (`TileTone.Accent`) rather than a state tone. No other container may; a second accent tile would
 read as a second anchor.
 
+The **Sign out** row on the Account page is the one container coloured by its press instead of its
+state: `ItemColour.Destructive`, because it is the page's own destructive action and nothing else on
+the page says so. It still asks in the bar before it writes. A list-wide maintenance edit stays a
+menu entry instead (`Clear cache` in Settings' Options): the Account page's subject *is* signing
+out, while Settings' subject is its preferences.
+
 Green means one thing on both: the affirmative state, or the press that commits it. The play tile
 (`TileTone.Play`) and an engaged Shuffle or Repeat (`TileTone.Active`) therefore share the same
 green, and a transport toggle never invents a second "on" tone. Green is never a navigation
@@ -415,11 +421,14 @@ upcoming has lost nothing and leaves the bar alone.
 ## Known gaps
 
 - Some screens still publish no options and show the grey "No options here" button for a moment:
-  Settings, Audio quality, Appearance, Sleep timer, About, Keypad settings, Sign in, the service picker,
-  New playlist, Save to, Notes, Artwork. Empty options are only defensible for transient
-  states (nothing playing, queue reordering).
+  Account, Audio quality, Playback, Appearance, Sleep timer, About, Keypad settings, Sign in, the
+  service picker, New playlist, Save to, Notes, Artwork. Empty options are only defensible for
+  transient states (nothing playing, queue reordering). Settings itself is no longer one of them:
+  its Options bar holds the destructive `Clear cache (69 MB)` entry, labelled with the size it
+  removes. The Account page spends its one action on a full-width `Sign out` row instead, so its
+  Options is empty on purpose.
 - "Now playing" is deliberately absent from Home (its tile is one tap), from the collection pages
-  (whose Options slot is `Play shuffled`), and from every Settings-like screen. A deep settings page — Audio quality, Appearance, Keypad, Keypad module, About — is
+  (whose Options slot is `Play shuffled`), and from every Settings-like screen. A deep settings page — Account, Audio quality, Playback, Appearance, Keypad, Keypad module, About — is
   therefore three or more touch taps from Now Playing, as are New playlist, Save to, Notes
   opened from a show, and Artwork. That is a known cost of keeping a music destination out of a
   form, and the keypad's Y key still covers it.

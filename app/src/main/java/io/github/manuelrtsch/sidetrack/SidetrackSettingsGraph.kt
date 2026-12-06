@@ -44,24 +44,9 @@ internal fun NavGraphBuilder.settingsGraph(
             clearingCache = writes.isRunning(TaskKey.Action.Kind.ClearCache),
             onBack = { nav.popBackStack() },
             onAudioQuality = { nav.navigate(AUDIO_QUALITY) },
-            onNormalization = vm::toggleNormalization,
-            onGapless = vm::toggleGapless,
-            onAutoplay = vm::toggleAutoplay,
+            onPlayback = { nav.navigate(PLAYBACK) },
             onClearCache = vm::clearCache,
-            onConnectAccount = if (account.signedIn && account.linkable && !account.linked) {
-                { nav.navigate(LINK_ACCOUNT) { launchSingleTop = true } }
-            } else {
-                null
-            },
-            onSignOut = {
-                vm.signOut()
-                // Signing out is the only route back to the picker: choosing a service is a
-                // provisioning step, not a setting, so it must not happen behind a live app.
-                nav.navigate(SERVICE_PICKER) {
-                    popUpTo(ROOT) { inclusive = false }
-                    launchSingleTop = true
-                }
-            },
+            onAccount = { nav.navigate(ACCOUNT) },
             onDismissNotice = vm::dismissNotice,
             // A host-backed Sidekit owns the theme and the keypad, so the Keypad row is hidden
             // rather than offering edits the host would ignore. Appearance stays: the host owns
@@ -112,6 +97,53 @@ internal fun NavGraphBuilder.settingsGraph(
             onBack = { nav.popBackStack() },
             backLabel = settingsBackLabel(nav, LocalContext.current.resources),
             onSelect = vm::setAudioQuality,
+            onDismissNotice = vm::dismissNotice
+        )
+    }
+    composable(ACCOUNT) { entry ->
+        val vm = entry.sidetrackViewModel(nav)
+        val account by vm.accountState.collectAsStateWithLifecycle()
+        val chrome by vm.chromeState.collectAsStateWithLifecycle()
+        val context = LocalContext.current
+        val appSession = remember(context) { AppSessions.get(context) }
+        AccountScreen(
+            account,
+            chrome,
+            serviceName = appSession.serviceName,
+            onBack = { nav.popBackStack() },
+            backLabel = settingsBackLabel(nav, LocalContext.current.resources),
+            onSignOut = {
+                vm.signOut()
+                // Signing out is the only route back to the picker: choosing a service is a
+                // provisioning step, not a setting, so it must not happen behind a live app.
+                nav.navigate(SERVICE_PICKER) {
+                    popUpTo(ROOT) { inclusive = false }
+                    launchSingleTop = true
+                }
+            },
+            // A session without the account is still live; this is how it gains one, and the row
+            // is absent for every service whose sign-in *is* the account.
+            onConnectAccount = if (account.signedIn && account.linkable && !account.linked) {
+                { nav.navigate(LINK_ACCOUNT) { launchSingleTop = true } }
+            } else {
+                null
+            },
+            onDismissNotice = vm::dismissNotice
+        )
+    }
+    composable(PLAYBACK) { entry ->
+        val vm = entry.sidetrackViewModel(nav)
+        val account by vm.accountState.collectAsStateWithLifecycle()
+        val chrome by vm.chromeState.collectAsStateWithLifecycle()
+        PlaybackScreen(
+            account,
+            chrome,
+            capabilities = vm.capabilities,
+            onBack = { nav.popBackStack() },
+            backLabel = settingsBackLabel(nav, LocalContext.current.resources),
+            onAutoplay = vm::toggleAutoplay,
+            onNormalization = vm::toggleNormalization,
+            onGapless = vm::toggleGapless,
             onDismissNotice = vm::dismissNotice
         )
     }
@@ -280,6 +312,7 @@ internal fun NavGraphBuilder.settingsGraph(
             }
         }
         val appSession = AppSessions.get(context)
+        val localSettings = remember(context) { SidetrackLocalSettings(context) }
         // The provider describes its own sign-in: a password form with optional public demo
         // defaults, or a browser/custom-tab flow with no fields. No shared code names a service.
         val signInKind = appSession.provider?.signInKind
@@ -290,6 +323,19 @@ internal fun NavGraphBuilder.settingsGraph(
         val webSignIn = signInKind as? SignInKind.Web
         val defaults = (signInKind as? SignInKind.Password)?.defaults?.let {
             PasswordSignInDefaults(it.serverUrl, it.username, it.password)
+        }
+        // Only the address survives sign-out; the form asks for the username and password again.
+        // A demo address is not prefilled, so the untouched-form fallback still fills all three
+        // demo fields instead of leaving the username and password blank beside a real value.
+        val serviceId = appSession.provider?.id
+        val lastServerUrl = remember(serviceId, passwordAuth, defaults) {
+            if (passwordAuth) {
+                serviceId?.let(localSettings::lastServerUrl)
+                    ?.takeUnless { it == defaults?.serverUrl }
+                    .orEmpty()
+            } else {
+                ""
+            }
         }
         // A device library signs in by asking for the media permission. The result is handed to
         // the provider either way: it checks the grant itself and names what is missing.
@@ -309,6 +355,7 @@ internal fun NavGraphBuilder.settingsGraph(
             serviceName = appSession.serviceName.ifEmpty { "your music service" },
             passwordAuth = passwordAuth,
             defaults = defaults,
+            initialServerUrl = lastServerUrl,
             deviceAuth = deviceAuth,
             anonymousAuth = anonymousAuth,
             webSignIn = webSignIn,

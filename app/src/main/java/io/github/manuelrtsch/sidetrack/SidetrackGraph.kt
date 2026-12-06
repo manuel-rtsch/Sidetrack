@@ -120,6 +120,7 @@ internal fun NavBackStackEntry.sidetrackViewModel(nav: NavHostController): Sidet
                         clearArtworkCache = { RemoteArtwork.clear(context) },
                         loadSearchHistory = { localSettings.searchHistory },
                         saveSearchHistory = { localSettings.searchHistory = it },
+                        saveLastServerUrl = { localSettings.rememberServerUrl(runtime.service, it) },
                         resources = context.resources
                     )
                 }

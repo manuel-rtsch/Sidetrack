@@ -212,6 +212,7 @@
     <string name="a11y_clear_search_field">Clear the search field</string>
     <string name="prompt_clear_cache">Clear cache?</string>
     <string name="prompt_clear_cache_description">Clear the cache? Nothing can be brought back</string>
+    <string name="action_sign_out">Sign out</string>
     <string name="prompt_sign_out">Sign out?</string>
     <string name="prompt_sign_out_description">Sign out of your account</string>
 
@@ -245,15 +246,18 @@
     <!-- Settings and its sub-pages. -->
     <string name="settings_title">Settings</string>
     <string name="settings_account">Account</string>
+    <string name="settings_service">Service</string>
     <string name="settings_signed_in">Signed in</string>
     <string name="settings_connect_account">Connect account</string>
     <string name="settings_connect_account_hint">Opens your library, saves and playlists</string>
     <string name="settings_not_signed_in">Not signed in</string>
     <string name="settings_audio_quality">Audio quality</string>
+    <string name="settings_playback">Playback</string>
     <string name="settings_autoplay">Autoplay</string>
     <string name="settings_normalize_volume">Normalize volume</string>
     <string name="settings_gapless">Gapless playback</string>
-    <string name="settings_clear_cache">Clear cache</string>
+    <!-- The size travels in the label, so the Options entry says how much it would clear. -->
+    <string name="settings_clear_cache_size">Clear cache (%1$s)</string>
     <string name="settings_clearing">Clearing…</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_keypad">Keypad</string>

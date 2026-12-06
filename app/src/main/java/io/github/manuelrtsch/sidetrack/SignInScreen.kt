@@ -69,6 +69,11 @@ fun SignInScreen(
     passwordAuth: Boolean = false,
     defaults: PasswordSignInDefaults? = null,
     /**
+     * The server a previous password sign-in used, when this service remembers one. Only the
+     * address is kept; the username and password always start blank.
+     */
+    initialServerUrl: String = "",
+    /**
      * The service is the device's own library: signing in is granting the media permission, so
      * the screen has no fields and the primary action asks the platform instead of a server.
      */
@@ -108,7 +113,7 @@ fun SignInScreen(
     }
     val colors = SidekitTheme.colors
     val focusManager = LocalFocusManager.current
-    var serverUrl by remember { mutableStateOf("") }
+    var serverUrl by remember { mutableStateOf(initialServerUrl) }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     // Typing on the keypad with nothing focused starts in the first blank field, so the form is

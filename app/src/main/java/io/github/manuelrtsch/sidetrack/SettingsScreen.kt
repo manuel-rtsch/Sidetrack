@@ -14,12 +14,12 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
+import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
-
-private enum class SettingsConfirmation { SignOut, ClearCache }
+import hrln.interactive.sidekit.design.icons.SidekitIcon
 
 @Composable
 fun SettingsScreen(
@@ -27,76 +27,72 @@ fun SettingsScreen(
     chrome: ChromeUiState,
     serviceName: String = "",
     capabilities: ServiceCapabilities = ServiceCapabilities.All,
-    /** The clear is still running: the row says so and a second press does nothing. */
+    /** The clear is still running: the option says so and a second press does nothing. */
     clearingCache: Boolean = false,
     onBack: () -> Unit,
     onAudioQuality: () -> Unit,
-    onNormalization: () -> Unit,
-    onGapless: () -> Unit,
-    onAutoplay: () -> Unit,
+    onPlayback: () -> Unit,
     onClearCache: () -> Unit,
-    onSignOut: () -> Unit,
+    onAccount: () -> Unit,
     onDismissNotice: () -> Unit,
     onAppearance: () -> Unit,
     onKeyboard: (() -> Unit)? = null,
     onTutorial: () -> Unit = {},
-    onAbout: () -> Unit = {},
-    /**
-     * Opens the service's own page to connect an account to a live session. Null when this service
-     * cannot add one later, which is every service whose sign-in *is* the account.
-     */
-    onConnectAccount: (() -> Unit)? = null
+    onAbout: () -> Unit = {}
 ) {
-    var confirmation by remember { mutableStateOf<SettingsConfirmation?>(null) }
+    var confirmingClearCache by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val resources = LocalContext.current.resources
     val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val baseActions = remember(back) { listOf(back, SideAction.forward("about", resources.getString(R.string.about_title), onClick = onAbout)) }
     val normal = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
     // A question takes the Back key: Back answers "no" and stays in Settings.
-    PromptBack(live = confirmation != null, onDismiss = { confirmation = null })
-    val actions = when {
-        confirmation == SettingsConfirmation.ClearCache -> confirmBar(
+    PromptBack(live = confirmingClearCache, onDismiss = { confirmingClearCache = false })
+    val actions = if (confirmingClearCache) {
+        confirmBar(
             confirm = confirmAction(
                 "confirmClearCache",
                 UiText.of(R.string.prompt_clear_cache),
                 UiText.of(R.string.prompt_clear_cache_description),
                 LocalContext.current.resources
             ) {
-                confirmation = null
+                confirmingClearCache = false
                 onClearCache()
             },
             resources = LocalContext.current.resources,
-            onCancel = { confirmation = null }
+            onCancel = { confirmingClearCache = false }
         )
-
-        confirmation == SettingsConfirmation.SignOut -> confirmBar(
-            confirm = confirmAction(
-                "confirmSignOut",
-                UiText.of(R.string.prompt_sign_out),
-                UiText.of(R.string.prompt_sign_out_description),
-                LocalContext.current.resources
-            ) {
-                confirmation = null
-                onSignOut()
-            },
-            resources = LocalContext.current.resources,
-            onCancel = { confirmation = null }
-        )
-
-        else -> normal
+    } else {
+        normal
     }
+    // Clearing the cache is an edit to the whole app, not a setting with a value, so it lives in
+    // Options with the size it would remove rather than in the list beside the preferences.
+    val clearCacheOption = SideAction(
+        key = "clearCache",
+        label = if (clearingCache) {
+            resources.getString(R.string.settings_clearing)
+        } else {
+            resources.getString(
+                R.string.settings_clear_cache_size,
+                Formatter.formatShortFileSize(context, account.cacheSizeBytes)
+            )
+        },
+        icon = SidekitIcon.DeleteForever,
+        tone = ActionTone.Destructive,
+        onClick = { if (!clearingCache) confirmingClearCache = true }
+    )
     SidekitScaffold(
         title = resources.getString(R.string.settings_title),
-        actions = actions
+        actions = actions,
+        options = sidetrackOptions(resources, clearCacheOption)
     ) { padding ->
         val listState = rememberLazyListState()
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
         SidekitList(padding, state = listState) {
             // listFade keys off the row's real index in the list. Conditional rows (quality,
-            // normalization, gapless, keyboard) shift every index after them, so advance a counter
-            // as each row is registered instead of hard-coding slots.
+            // keyboard) shift every index after them, so advance a counter as each row is
+            // registered instead of hard-coding slots.
             var rowIndex = 0
             fun LazyListScope.row(key: String, content: @Composable (Modifier) -> Unit) {
                 val index = rowIndex++
@@ -104,9 +100,9 @@ fun SettingsScreen(
             }
 
             row("account") { modifier ->
-                // One row for the whole account: which service this is, and the sign-out it leads
-                // to. A service is chosen once, before sign-in, so there is nothing to switch here;
-                // naming it on the account row says which one signing out would leave.
+                // The account has its own page now: sign-out is destructive (so it lives in that
+                // page's Options) and connecting an account is a second step, not a second meaning
+                // for this row. The value stays to say which service the page would leave.
                 SidetrackItem(
                     resources.getString(R.string.settings_account),
                     modifier.focusRequester(first),
@@ -119,25 +115,10 @@ fun SettingsScreen(
                         else -> serviceName.ifEmpty { resources.getString(R.string.settings_signed_in) }
                     },
                     secondaryToEnd = true,
-                    onClick = if (account.signedIn) {
-                        { confirmation = SettingsConfirmation.SignOut }
-                    } else {
-                        null
-                    }
+                    showLinkArrow = true,
+                    showLinkArrowWithSecondary = true,
+                    onClick = onAccount
                 )
-            }
-            if (account.signedIn && account.linkable && !account.linked && onConnectAccount != null) {
-                row("account-link") { modifier ->
-                    // A second row rather than a second meaning for the first one: the account row is
-                    // the way out of the session, and this is the way to give it the account it lacks.
-                    SidetrackItem(
-                        resources.getString(R.string.settings_connect_account),
-                        modifier,
-                        secondary = resources.getString(R.string.settings_connect_account_hint),
-                        secondaryToEnd = true,
-                        onClick = onConnectAccount
-                    )
-                }
             }
             if (capabilities.supportsQualitySelection) {
                 row("quality") { modifier ->
@@ -152,51 +133,16 @@ fun SettingsScreen(
                     )
                 }
             }
-            row("autoplay") { modifier ->
+            // The playback preferences are one page of their own: three toggles that decide how
+            // the next track starts belong together, and the list keeps the way in rather than
+            // three rows that push Appearance further down for services that support them.
+            row("playback") { modifier ->
                 SidetrackItem(
-                    resources.getString(R.string.settings_autoplay),
+                    resources.getString(R.string.settings_playback),
                     modifier,
-                    secondary = resources.getString(if (account.autoplay) R.string.toggle_on else R.string.toggle_off),
-                    secondaryToEnd = true,
-                    toggleable = account.autoplay,
-                    onClick = onAutoplay
-                )
-            }
-            if (capabilities.supportsNormalization) {
-                row("normalization") { modifier ->
-                    SidetrackItem(
-                        resources.getString(R.string.settings_normalize_volume),
-                        modifier,
-                        secondary = resources.getString(if (account.normalization) R.string.toggle_on else R.string.toggle_off),
-                        secondaryToEnd = true,
-                        toggleable = account.normalization,
-                        onClick = onNormalization
-                    )
-                }
-            }
-            if (capabilities.supportsGapless) {
-                row("gapless") { modifier ->
-                    SidetrackItem(
-                        resources.getString(R.string.settings_gapless),
-                        modifier,
-                        secondary = resources.getString(if (account.gapless) R.string.toggle_on else R.string.toggle_off),
-                        secondaryToEnd = true,
-                        toggleable = account.gapless,
-                        onClick = onGapless
-                    )
-                }
-            }
-            row("cache") { modifier ->
-                SidetrackItem(
-                    resources.getString(R.string.settings_clear_cache),
-                    modifier,
-                    secondary = if (clearingCache) {
-                        resources.getString(R.string.settings_clearing)
-                    } else {
-                        Formatter.formatShortFileSize(context, account.cacheSizeBytes)
-                    },
-                    secondaryToEnd = true,
-                    onClick = { if (!clearingCache) confirmation = SettingsConfirmation.ClearCache }
+                    showLinkArrow = true,
+                    showLinkArrowWithSecondary = true,
+                    onClick = onPlayback
                 )
             }
             row("appearance") { modifier ->

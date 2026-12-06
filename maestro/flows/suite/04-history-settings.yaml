@@ -75,8 +75,12 @@ name: History & Settings
     waitToSettleTimeoutMs: 200
 - assertVisible: "Settings"
 
-# 4. Toggle each playback setting once. The initial state is intentionally not
-# hardcoded, so repeated runs flip the value and still pass.
+# 4. Toggle each playback setting once on its own page. The initial state is
+# intentionally not hardcoded, so repeated runs flip the value and still pass.
+- tapOn:
+    text: "Playback"
+    waitToSettleTimeoutMs: 200
+- assertVisible: "Playback"
 - tapOn:
     text: "Autoplay"
     waitToSettleTimeoutMs: 200
@@ -89,6 +93,10 @@ name: History & Settings
     text: "Gapless playback"
     waitToSettleTimeoutMs: 200
 - assertVisible: "Gapless playback"
+- tapOn:
+    text: "Settings"
+    waitToSettleTimeoutMs: 200
+- assertVisible: "Settings"
 
 # 5. Audio quality: assert all choices, select High, then return to Settings.
 - tapOn:
@@ -106,16 +114,11 @@ name: History & Settings
     waitToSettleTimeoutMs: 200
 - assertVisible: "Settings"
 
-# 6. Cancel the Clear cache confirmation.
-- scrollUntilVisible:
-    element:
-      text: "Clear cache"
-    direction: DOWN
-    speed: 80
-    visibilityPercentage: 60
-    waitToSettleTimeoutMs: 200
+# 6. Clear cache is a destructive Options entry, labelled with the size it
+# would remove. Open Options and cancel its confirmation.
+- pressKey: Remote Menu
 - tapOn:
-    text: "Clear cache"
+    text: "Clear cache.*"
     waitToSettleTimeoutMs: 200
 - assertVisible: "Cancel"
 - assertVisible: "Clear"

@@ -60,6 +60,7 @@ class SidetrackViewModel(
     private val simulatePlayback: Boolean = true,
     private val loadSearchHistory: () -> List<String> = { emptyList() },
     private val saveSearchHistory: (List<String>) -> Unit = {},
+    private val saveLastServerUrl: (String) -> Unit = {},
     private val resources: android.content.res.Resources? = null
 ) : ViewModel() {
     /** The active service's identity; fixtures without a runtime use the local service. */
@@ -306,6 +307,7 @@ class SidetrackViewModel(
         library = library,
         radio = radio,
         hints = hints,
+        rememberServerUrl = saveLastServerUrl,
         tasks = tasks
     )
 

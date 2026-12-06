@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import hrln.interactive.sidekit.design.input.T9Mode
+import io.github.manuelrtsch.sidetrack.ServiceId
 
 /**
  * Sidetrack's standalone settings, used when no compatible Sidekit host is installed.
@@ -56,6 +57,22 @@ internal class SidetrackLocalSettings(context: Context) {
         }
 
     fun observeHeaderFade(onChange: () -> Unit): () -> Unit = observe(KEY_HEADER_FADE, onChange)
+
+    /**
+     * The server a password sign-in reached last, per service. It is not a secret — just the
+     * address — and it is the only part of the credentials that is remembered after sign-out. The
+     * username and password are asked for again.
+     */
+    fun lastServerUrl(service: ServiceId): String? = prefs.getString(serverKey(service), null)
+        ?.takeIf { it.isNotBlank() }
+
+    fun rememberServerUrl(service: ServiceId, url: String) {
+        val trimmed = url.trim()
+        if (trimmed.isEmpty()) return
+        prefs.edit { putString(serverKey(service), trimmed) }
+    }
+
+    private fun serverKey(service: ServiceId): String = "$KEY_LAST_SERVER_URL${service.value}"
 
     /**
      * Recent search terms, newest first. Stored as one string because SharedPreferences' string
@@ -128,6 +145,7 @@ internal class SidetrackLocalSettings(context: Context) {
         private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
         private const val KEY_ONBOARDING_STEP = "onboarding_step"
         private const val KEY_SEARCH_HISTORY = "search_history"
+        private const val KEY_LAST_SERVER_URL = "last_server_url:"
 
         // A query cannot contain a unit separator: the field is single-line and this is not a
         // character the keypad can type.

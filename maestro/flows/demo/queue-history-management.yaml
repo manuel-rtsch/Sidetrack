@@ -45,7 +45,9 @@ name: Queue and History Management
 - pressKey: Remote Menu
 - tapOn: "Settings"
 - assertVisible: "Settings"
+- tapOn: "Playback"
 - tapOn: "Autoplay"
+- tapOn: "Settings"
 - tapOn: "Back"
 - assertVisible: "Sidetrack"
 - scrollUntilVisible:

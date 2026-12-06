@@ -346,11 +346,9 @@ class SidetrackScreenshotTest {
             serviceName = "Spotify",
             onBack = {},
             onAudioQuality = {},
-            onNormalization = {},
-            onGapless = {},
-            onAutoplay = {},
+            onPlayback = {},
             onClearCache = {},
-            onSignOut = {},
+            onAccount = {},
             onDismissNotice = {},
             onAppearance = {},
             onAbout = {}
@@ -363,6 +361,29 @@ class SidetrackScreenshotTest {
             state.chrome,
             onBack = {},
             onSelect = {},
+            onDismissNotice = {}
+        )
+    }
+
+    @Test fun account() = shoot("sidetrack_account") {
+        AccountScreen(
+            state.account.copy(signedIn = true),
+            state.chrome,
+            serviceName = "Spotify",
+            onBack = {},
+            onSignOut = {},
+            onDismissNotice = {}
+        )
+    }
+
+    @Test fun playback() = shoot("sidetrack_playback") {
+        PlaybackScreen(
+            state.account,
+            state.chrome,
+            onBack = {},
+            onAutoplay = {},
+            onNormalization = {},
+            onGapless = {},
             onDismissNotice = {}
         )
     }

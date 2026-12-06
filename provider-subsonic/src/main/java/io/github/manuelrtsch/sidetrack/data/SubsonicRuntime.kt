@@ -33,12 +33,16 @@ class SubsonicRuntime(
         history = family.localStoreName("history"),
         resume = family.localStoreName("resume")
     )
-) {
+),
+    ServerAddressRuntime {
     override val catalog: MediaCatalog = SubsonicCatalog(
         family = family,
         api = { auth.api() },
         settings = { settingsState.value }
     )
+
+    /** The address is safe to show after sign-out; the password stays in [auth]. */
+    override val serverAddress: String? get() = auth.credentials()?.serverUrl
 }
 
 /**

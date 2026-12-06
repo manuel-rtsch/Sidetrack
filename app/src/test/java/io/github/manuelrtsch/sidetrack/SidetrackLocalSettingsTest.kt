@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import hrln.interactive.sidekit.sdk.theme.SharedPreferencesSidekitThemeStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -59,6 +60,26 @@ class SidetrackLocalSettingsTest {
         SidetrackLocalSettings(context).searchHistory = emptyList()
 
         assertTrue(SidetrackLocalSettings(context).searchHistory.isEmpty())
+    }
+
+    @Test fun `the last server is remembered per service`() {
+        val settings = SidetrackLocalSettings(context)
+        settings.rememberServerUrl(ServiceId.Jellyfin, "  https://jellyfin.example.org  ")
+        settings.rememberServerUrl(ServiceId.Navidrome, "http://navidrome:4533")
+
+        assertEquals("https://jellyfin.example.org", settings.lastServerUrl(ServiceId.Jellyfin))
+        assertEquals("http://navidrome:4533", settings.lastServerUrl(ServiceId.Navidrome))
+    }
+
+    @Test fun `a service never signed into has no last server`() {
+        assertNull(SidetrackLocalSettings(context).lastServerUrl(ServiceId.Plex))
+    }
+
+    @Test fun `a blank server is not remembered`() {
+        val settings = SidetrackLocalSettings(context)
+        settings.rememberServerUrl(ServiceId.Jellyfin, "   ")
+
+        assertNull(settings.lastServerUrl(ServiceId.Jellyfin))
     }
 
     @Test fun `an existing install has not seen the welcome yet`() {

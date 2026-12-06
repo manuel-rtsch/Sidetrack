@@ -43,6 +43,8 @@ internal val SLEEP_TIMER = "$ROOT/sleep-timer"
 internal val SETTINGS = "$ROOT/settings"
 internal val SERVICE_PICKER = SIDE_PLAY_SERVICE_PICKER
 internal val AUDIO_QUALITY = "$ROOT/audio-quality"
+internal val ACCOUNT = "$ROOT/account"
+internal val PLAYBACK = "$ROOT/playback"
 internal val SIGN_IN = SIDE_PLAY_SIGN_IN
 
 /** Connecting an account to a session that already exists; not the picker's sign-in gate. */
@@ -107,6 +109,8 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     // in the bar) does.
     HELP,
     AUDIO_QUALITY,
+    ACCOUNT,
+    PLAYBACK,
     APPEARANCE,
     APPEARANCE_THEME,
     APPEARANCE_LAYOUT,

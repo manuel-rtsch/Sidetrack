@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitTheme
@@ -30,7 +31,10 @@ import org.robolectric.annotation.GraphicsMode
 class SignInFieldTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun showSignIn(onPasswordSignIn: (String, String, String) -> Unit = { _, _, _ -> }) {
+    private fun showSignIn(
+        initialServerUrl: String = "",
+        onPasswordSignIn: (String, String, String) -> Unit = { _, _, _ -> }
+    ) {
         compose.setContent {
             SidekitTheme {
                 SidekitCanvas {
@@ -42,6 +46,7 @@ class SignInFieldTest {
                         serviceName = "Navidrome",
                         passwordAuth = true,
                         defaults = PasswordSignInDefaults("demo.example:4533", "demo", "demo"),
+                        initialServerUrl = initialServerUrl,
                         onPasswordSignIn = onPasswordSignIn
                     )
                 }
@@ -71,6 +76,26 @@ class SignInFieldTest {
         field(0).assertTextEquals("a".repeat(SERVER_MAX))
         field(1).performTextInput("b".repeat(USERNAME_MAX + 20))
         field(1).assertTextEquals("b".repeat(USERNAME_MAX))
+    }
+
+    @Test
+    fun `the last server is filled in but the account fields stay blank`() {
+        showSignIn(initialServerUrl = "https://music.example.org")
+        field(0).assertTextEquals("https://music.example.org")
+        field(1).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
+        field(2).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
+    }
+
+    @Test
+    fun `a prefilled server is submitted with the typed account`() {
+        var submitted: Triple<String, String, String>? = null
+        showSignIn("https://music.example.org") { server, user, secret -> submitted = Triple(server, user, secret) }
+        field(1).performTextInput("manuel")
+        field(2).performTextInput("hunter2")
+        field(2).performClick()
+        field(2).performImeAction()
+        compose.waitForIdle()
+        assertEquals(Triple("https://music.example.org", "manuel", "hunter2"), submitted)
     }
 
     @Test

@@ -1,10 +1,13 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.text.format.Formatter
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
@@ -15,8 +18,8 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Clearing the cache cannot be undone by anyone, so the row asks before it writes: the question is
- * the bar, and the close square is the "no".
+ * Clearing the cache cannot be undone by anyone, so the Options entry asks before it writes: the
+ * question is the bar, and the close square is the "no". The entry names the size it would clear.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -24,22 +27,21 @@ class ClearCacheConfirmTest {
     @get:Rule val compose = createComposeRule()
 
     private var cleared = 0
+    private val chrome = ChromeState()
 
     private fun show() {
         compose.setContent {
             SidekitTheme(spacing = SidekitSpacing.Compact) {
-                SidekitCanvas {
+                SidekitCanvas(chrome = chrome) {
                     SettingsScreen(
-                        AccountUiState(),
+                        AccountUiState(cacheSizeBytes = 69L * 1024 * 1024),
                         ChromeUiState(),
                         serviceName = "Spotify",
                         onBack = {},
                         onAudioQuality = {},
-                        onNormalization = {},
-                        onGapless = {},
-                        onAutoplay = {},
+                        onPlayback = {},
                         onClearCache = { cleared += 1 },
-                        onSignOut = {},
+                        onAccount = {},
                         onDismissNotice = {},
                         onAppearance = {}
                     )
@@ -49,13 +51,20 @@ class ClearCacheConfirmTest {
         compose.waitForIdle()
     }
 
-    @Test
-    fun theRowAsksBeforeItClears() {
-        show()
-        compose.onNodeWithText("Clear cache").performClick()
+    private fun openClearCache() {
+        compose.runOnIdle { chrome.toggleOptions() }
         compose.waitForIdle()
+        val size = Formatter.formatShortFileSize(ApplicationProvider.getApplicationContext(), 69L * 1024 * 1024)
+        compose.onNodeWithText("Clear cache ($size)").performClick()
+        compose.waitForIdle()
+    }
 
-        assertEquals("The row only asks", 0, cleared)
+    @Test
+    fun theEntryAsksBeforeItClears() {
+        show()
+        openClearCache()
+
+        assertEquals("The entry only asks", 0, cleared)
         compose.onNodeWithContentDescription("Clear the cache? Nothing can be brought back").assertExists()
 
         compose.onNodeWithContentDescription("Clear the cache? Nothing can be brought back").performClick()
@@ -66,8 +75,7 @@ class ClearCacheConfirmTest {
     @Test
     fun theCloseSquareCancelsAndTouchesNothing() {
         show()
-        compose.onNodeWithText("Clear cache").performClick()
-        compose.waitForIdle()
+        openClearCache()
 
         compose.onNodeWithContentDescription("Cancel").performClick()
         compose.waitForIdle()

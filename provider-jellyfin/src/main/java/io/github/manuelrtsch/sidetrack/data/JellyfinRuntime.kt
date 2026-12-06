@@ -35,7 +35,8 @@ class JellyfinRuntime(
     capabilities = ServiceCapabilities.Jellyfin,
     auth = auth,
     stores = StoreNames.forService("jellyfin")
-) {
+),
+    ServerAddressRuntime {
     @Volatile
     private var client: JellyfinApi? = null
 
@@ -60,6 +61,9 @@ class JellyfinRuntime(
         api = ::api,
         settings = { settingsState.value }
     )
+
+    /** The address is safe to show after sign-out; the token stays in [auth]. */
+    override val serverAddress: String? get() = auth.credentials()?.serverUrl
 
     private val reportScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

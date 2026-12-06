@@ -26,11 +26,9 @@ class SettingsTutorialTest {
                     chrome = ChromeUiState(),
                     onBack = {},
                     onAudioQuality = {},
-                    onNormalization = {},
-                    onGapless = {},
-                    onAutoplay = {},
+                    onPlayback = {},
                     onClearCache = {},
-                    onSignOut = {},
+                    onAccount = {},
                     onDismissNotice = {},
                     onAppearance = {},
                     onTutorial = { opened = true }

@@ -28,7 +28,8 @@ class PlexRuntime(
     capabilities = ServiceCapabilities.Plex,
     auth = auth,
     stores = StoreNames.forService("plex")
-) {
+),
+    ServerAddressRuntime {
     @Volatile
     private var client: PlexApi? = null
 
@@ -49,6 +50,9 @@ class PlexRuntime(
     }
 
     override val catalog: PlexCatalog = PlexCatalog(::api)
+
+    /** The address is safe to show after sign-out; the Plex token stays in [auth]. */
+    override val serverAddress: String? get() = auth.credentials()?.serverUrl
 
     private val reportScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

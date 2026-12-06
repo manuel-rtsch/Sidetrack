@@ -7,6 +7,7 @@ import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
+import io.github.manuelrtsch.sidetrack.data.serverAddress
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -26,10 +27,14 @@ internal class AccountController(
     private val library: LibraryController,
     private val radio: RadioController,
     private val hints: SavedHints,
+    /** Keeps the last server address for the sign-in form; never the username or password. */
+    private val rememberServerUrl: (String) -> Unit = {},
     private val tasks: TaskRegistry
 ) {
 
     fun signOut() {
+        // Keep the address for the next form before the credentials that hold it are cleared.
+        session?.serverAddress?.let(rememberServerUrl)
         tasks.cancelAll()
         session?.signOut()
         if (session == null) clearArtworkCache()
@@ -88,12 +93,14 @@ internal class AccountController(
         tasks.restart(TaskKey.SignIn) {
             try {
                 session.signIn(input)
+                rememberPasswordServer(input)
                 store.update { it.copy(signedIn = true) }
                 load()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: CredentialPersistenceException) {
                 // The session is live for this run; only keeping it for the next launch failed.
+                rememberPasswordServer(input)
                 store.update { it.copy(signedIn = true).say(UiText.of(R.string.notice_credentials_not_stored)) }
                 load()
             } catch (e: Throwable) {
@@ -103,12 +110,22 @@ internal class AccountController(
                 // A service that named its failure is phrased like every other service failure: a
                 // connection that never reached YouTube must not read as a rejected account.
                 val notice = if (e is ServiceException) {
-                    catalogNotice(e, session?.isOnline != false)
+                    catalogNotice(e, session.isOnline)
                 } else {
                     UiText.of(R.string.notice_sign_in_failed)
                 }
                 store.update { it.say(notice) }
             }
+        }
+    }
+
+    /**
+     * Remembers only the address a successful password sign-in used. It is not a credential: the
+     * next sign-in shows it, and the user still has to type the password.
+     */
+    private fun rememberPasswordServer(input: AuthInput) {
+        if (input is AuthInput.Password && input.serverUrl.isNotBlank()) {
+            rememberServerUrl(input.serverUrl.trim())
         }
     }
 

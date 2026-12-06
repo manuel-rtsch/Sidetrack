@@ -92,6 +92,16 @@ interface NativePlaybackRuntime {
     fun consumeHaltStop(uri: String?, playRequestId: Long): Boolean
 }
 
+/**
+ * A runtime whose session is reached at a server address.
+ *
+ * The address is not a secret, so the sign-in form may show it after sign-out. The credentials that
+ * authenticate against it stay inside the provider.
+ */
+interface ServerAddressRuntime {
+    val serverAddress: String?
+}
+
 /** A runtime that exposes audio-quality and DSP preferences. */
 interface QualitySettingsRuntime {
     fun setAudioQuality(quality: AudioQuality)
@@ -124,6 +134,9 @@ fun ServiceRuntime.notePlayRequest(id: Long, uri: String?) {
 }
 
 fun ServiceRuntime.consumeHaltStop(uri: String?, playRequestId: Long): Boolean = (this as? NativePlaybackRuntime)?.consumeHaltStop(uri, playRequestId) ?: false
+
+val ServiceRuntime.serverAddress: String?
+    get() = (this as? ServerAddressRuntime)?.serverAddress
 
 fun ServiceRuntime.setAudioQuality(quality: AudioQuality) {
     (this as? QualitySettingsRuntime)?.setAudioQuality(quality)

@@ -23,7 +23,8 @@ queue and history, so two accounts on one phone never mix.
 ## Services
 
 Spotify signs in through the browser. Server entries take a server address, a username and a
-password. **YouTube Music** signs in on YouTube's own page and works without an account, and
+password. After you sign out, the last server address is filled in for you; the username and
+password always start blank. **YouTube Music** signs in on YouTube's own page and works without an account, and
 **Local library** asks for access to the phone's music library instead of an account.
 
 Navidrome, Nextcloud Music and Subsonic are listed separately because that is the server you run;
