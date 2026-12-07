@@ -4,7 +4,6 @@ import android.util.Log
 import io.github.manuelrtsch.sidetrack.auth.PlexCredentials
 import io.github.manuelrtsch.sidetrack.plex.BuildConfig
 import java.io.IOException
-import java.net.URLEncoder
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -98,7 +97,7 @@ class HttpPlexApi(
     override suspend fun tracks(sectionKey: String, offset: Int, limit: Int, likedOnly: Boolean): PlexPage {
         val path = buildString {
             append("$base/library/sections/")
-            append(encode(sectionKey))
+            append(urlEncode(sectionKey))
             append("/all?type=10")
             append("&X-Plex-Container-Start=")
             append(offset)
@@ -112,11 +111,11 @@ class HttpPlexApi(
     }
 
     override suspend fun albums(sectionKey: String, offset: Int, limit: Int): PlexPage = page(
-        wire.get("$base/library/sections/${encode(sectionKey)}/all?type=9&X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
+        wire.get("$base/library/sections/${urlEncode(sectionKey)}/all?type=9&X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
     )
 
     override suspend fun artists(sectionKey: String, offset: Int, limit: Int): PlexPage = page(
-        wire.get("$base/library/sections/${encode(sectionKey)}/all?type=8&X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
+        wire.get("$base/library/sections/${urlEncode(sectionKey)}/all?type=8&X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
     )
 
     override suspend fun playlists(offset: Int, limit: Int): PlexPage = page(
@@ -124,28 +123,28 @@ class HttpPlexApi(
     )
 
     override suspend fun playlistItems(playlistKey: String, offset: Int, limit: Int): PlexPage = page(
-        wire.get("$base/playlists/${encode(playlistKey)}/items?X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
+        wire.get("$base/playlists/${urlEncode(playlistKey)}/items?X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
     )
 
     override suspend fun item(ratingKey: String): PlexItem? {
-        val container = container(wire.get("$base/library/metadata/${encode(ratingKey)}"))
+        val container = container(wire.get("$base/library/metadata/${urlEncode(ratingKey)}"))
         return container.optJSONArray("Metadata")?.optJSONObject(0)?.toItem()
     }
 
     override suspend fun albumTracks(albumKey: String, offset: Int, limit: Int): PlexPage = page(
-        wire.get("$base/library/metadata/${encode(albumKey)}/children?X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
+        wire.get("$base/library/metadata/${urlEncode(albumKey)}/children?X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
     )
 
     override suspend fun artistAlbums(artistKey: String, offset: Int, limit: Int): PlexPage = page(
-        wire.get("$base/library/metadata/${encode(artistKey)}/children?X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
+        wire.get("$base/library/metadata/${urlEncode(artistKey)}/children?X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
     )
 
     override suspend fun artistTracks(artistKey: String, offset: Int, limit: Int): PlexPage = page(
-        wire.get("$base/library/metadata/${encode(artistKey)}/allLeaves?X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
+        wire.get("$base/library/metadata/${urlEncode(artistKey)}/allLeaves?X-Plex-Container-Start=$offset&X-Plex-Container-Size=$limit")
     )
 
     override suspend fun search(query: String, limit: Int): PlexSearchResult {
-        val container = container(wire.get("$base/hubs/search?query=${encode(query)}&limit=$limit"))
+        val container = container(wire.get("$base/hubs/search?query=${urlEncode(query)}&limit=$limit"))
         val hubs = container.optJSONArray("Hub") ?: JSONArray()
         val result = PlexSearchResult()
         var tracks = result.tracks
@@ -169,27 +168,27 @@ class HttpPlexApi(
     override suspend fun setRating(ratingKey: String, rating: Int) {
         wire.send(
             "PUT",
-            "$base/:/rate?key=${encode(ratingKey)}&identifier=$PLEX_IDENTIFIER&rating=$rating"
+            "$base/:/rate?key=${urlEncode(ratingKey)}&identifier=$PLEX_IDENTIFIER&rating=$rating"
         )
     }
 
     override suspend fun addToPlaylist(playlistKey: String, ratingKey: String) {
         val machine = machineIdentifier()
             ?: throw ServiceException(ServiceFailure.Unknown, "Plex did not return a server identifier")
-        val uri = "$PLEX_SERVER_SCHEME://$machine/$PLEX_IDENTIFIER/library/metadata/${encode(ratingKey)}"
-        wire.send("PUT", "$base/playlists/${encode(playlistKey)}/items?uri=${encode(uri)}")
+        val uri = "$PLEX_SERVER_SCHEME://$machine/$PLEX_IDENTIFIER/library/metadata/${urlEncode(ratingKey)}"
+        wire.send("PUT", "$base/playlists/${urlEncode(playlistKey)}/items?uri=${urlEncode(uri)}")
     }
 
     override suspend fun removeFromPlaylist(playlistKey: String, playlistItemId: String) {
-        wire.send("DELETE", "$base/playlists/${encode(playlistKey)}/items/${encode(playlistItemId)}")
+        wire.send("DELETE", "$base/playlists/${urlEncode(playlistKey)}/items/${urlEncode(playlistItemId)}")
     }
 
     override suspend fun renamePlaylist(playlistKey: String, name: String) {
-        wire.send("PUT", "$base/playlists/${encode(playlistKey)}?title=${encode(name)}")
+        wire.send("PUT", "$base/playlists/${urlEncode(playlistKey)}?title=${urlEncode(name)}")
     }
 
     override suspend fun deletePlaylist(playlistKey: String) {
-        wire.send("DELETE", "$base/playlists/${encode(playlistKey)}")
+        wire.send("DELETE", "$base/playlists/${urlEncode(playlistKey)}")
     }
 
     override suspend fun machineIdentifier(): String? {
@@ -200,12 +199,12 @@ class HttpPlexApi(
     override suspend fun reportTimeline(ratingKey: String, state: String, timeMs: Long, durationMs: Long) {
         wire.send(
             "POST",
-            "$base/:/timeline?ratingKey=${encode(ratingKey)}&state=${encode(state)}&time=$timeMs&duration=$durationMs"
+            "$base/:/timeline?ratingKey=${urlEncode(ratingKey)}&state=${urlEncode(state)}&time=$timeMs&duration=$durationMs"
         )
     }
 
     override suspend fun reportScrobble(ratingKey: String) {
-        wire.send("POST", "$base/:/scrobble?key=${encode(ratingKey)}&identifier=$PLEX_IDENTIFIER")
+        wire.send("POST", "$base/:/scrobble?key=${urlEncode(ratingKey)}&identifier=$PLEX_IDENTIFIER")
     }
 
     override fun streamUrl(partKey: String): String = if (partKey.startsWith("http")) partKey else base + partKey
@@ -266,8 +265,6 @@ class HttpPlexApi(
         )
     }
 
-    private fun encode(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name())
-
     private companion object {
         const val PLEX_IDENTIFIER = "com.plexapp.plugins.library"
         const val PLEX_SERVER_SCHEME = "server"
@@ -299,17 +296,9 @@ class HttpPlexTransport(
         }
         if (!response.isSuccess) {
             Log.w("SidetrackPlex", "HTTP ${response.status} ${url.substringBefore('?')}")
-            throw ServiceException(failureFor(response.status), "Plex returned HTTP ${response.status}")
+            throw ServiceException(ServiceFailure.forHttpStatus(response.status), "Plex returned HTTP ${response.status}")
         }
         return response.body.takeIf { it.isNotBlank() }
-    }
-
-    private fun failureFor(status: Int): ServiceFailure = when (status) {
-        401, 403 -> ServiceFailure.AuthenticationExpired
-        404 -> ServiceFailure.TrackUnavailable
-        429 -> ServiceFailure.RateLimited
-        in 500..599 -> ServiceFailure.Unavailable
-        else -> ServiceFailure.Unknown
     }
 }
 

@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack.data
 
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
-import io.github.manuelrtsch.sidetrack.Page
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.PlaylistActions
 import io.github.manuelrtsch.sidetrack.ServiceId
@@ -13,8 +12,6 @@ import org.json.JSONObject
 
 internal fun md5(value: String): String = MessageDigest.getInstance("MD5").digest(value.toByteArray(Charsets.UTF_8))
     .joinToString("") { "%02x".format(it) }
-
-internal fun <T> pageOf(items: List<T>, offset: Int, limit: Int, total: Int? = null): Page<T> = Page(items = items, total = total, hasMore = if (total != null) offset + items.size < total else items.size >= limit)
 
 internal fun JSONObject?.starred(): Boolean = this?.optString("starred").orEmpty().isNotEmpty()
 

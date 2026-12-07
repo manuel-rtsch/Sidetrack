@@ -222,6 +222,21 @@ same commit that lands a deduplication.
   draws fewer rows than it left cannot restore a position among them. Not taken: keeping the
   position in the view model so the collapse could stop just short of it — two owners of one
   invariant, and the list would still be a length the user never chose.
+- **Providers answer paging, refusal and encoding through `:core`, not per module.** A server page
+  arrives as "these rows, starting here, of that many", so `Page.windowed` reads has-more off the
+  server's own window (`startIndex`/`total` for Jellyfin, `offset`/`total` for Plex, `offset`/`limit`
+  for a requested window via `Page.of`) and `Page.mapRows`/`asEntries` map and widen it once; the
+  four `JellyfinPage.toAlbums()`-shaped clones and Plex's `mapEntries` are gone. The same goes for the
+  three answers every service gives the same way: `ServiceFailure.forHttpStatus` for a protocol that
+  answers in HTTP's own meanings, `notConnected` for the sentence diagnostics carry, and
+  `requireOwnService` for the foreign-row refusal a picker can deliver to any catalog. One `urlEncode`
+  replaced six private encoders, five of which passed `Charsets.UTF_8.name()` and one `"UTF-8"`.
+  What stays with the provider is the part that is *not* the same: Subsonic answers 200 with a code of
+  its own and reads those, Jellyfin separates signing in from browsing and so may name a status
+  differently on either side of that line, and YouTube Music's InnerTube cursor is a wire format.
+  CPD cannot see this class of copy — each idiom is under the 80-token floor on its own — so the
+  measurement here is copies removed, not groups: two `failureFor` tables, one `pageOf`, four page
+  mappers, five encoders and four copies of one user-facing sentence.
 - **Paged lists share `TaskRegistry.loadMorePage`.** A list that may not page passes `hasMore =
   false` instead of growing a guard (the library's first page still in flight is exactly that), and
   a page whose list is gone answers with a null notice, which is how a stale search page stays

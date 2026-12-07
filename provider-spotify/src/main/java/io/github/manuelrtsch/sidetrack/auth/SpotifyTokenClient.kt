@@ -2,8 +2,8 @@ package io.github.manuelrtsch.sidetrack.auth
 
 import io.github.manuelrtsch.sidetrack.data.HTTP_TIMEOUT_MS
 import io.github.manuelrtsch.sidetrack.data.httpFetch
+import io.github.manuelrtsch.sidetrack.data.urlEncode
 import java.io.IOException
-import java.net.URLEncoder
 import org.json.JSONObject
 
 /**
@@ -98,7 +98,7 @@ class HttpSpotifyTokenClient(private val tokenUrl: String = TOKEN_URL) : Spotify
 
     /** `application/x-www-form-urlencoded`, with the same escaping on every value. */
     private fun form(vararg fields: Pair<String, String>): String = fields.joinToString("&") { (name, value) ->
-        "$name=${URLEncoder.encode(value, "UTF-8")}"
+        "$name=${urlEncode(value)}"
     }
 
     companion object {

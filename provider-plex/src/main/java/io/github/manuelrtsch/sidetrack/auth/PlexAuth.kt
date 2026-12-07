@@ -17,11 +17,11 @@ import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import io.github.manuelrtsch.sidetrack.data.httpFetch
 import io.github.manuelrtsch.sidetrack.data.normalizePlexServerUrl
 import io.github.manuelrtsch.sidetrack.data.stringOrNull
+import io.github.manuelrtsch.sidetrack.data.urlEncode
 import io.github.manuelrtsch.sidetrack.plex.BuildConfig
 import io.github.manuelrtsch.sidetrack.storage.GuardedEncryptedStore
 import io.github.manuelrtsch.sidetrack.storage.JsonStore
 import java.io.IOException
-import java.net.URLEncoder
 import java.util.UUID
 import kotlinx.coroutines.delay
 import org.json.JSONArray
@@ -251,13 +251,13 @@ class PlexAuth(
 
     private fun authUrl(pin: PlexPin): String = buildString {
         append("https://app.plex.tv/auth#?clientID=")
-        append(encode(clientIdentifier))
+        append(urlEncode(clientIdentifier))
         append("&code=")
-        append(encode(pin.code))
+        append(urlEncode(pin.code))
         append("&context%5Bdevice%5D%5Bproduct%5D=")
-        append(encode("Sidetrack"))
+        append(urlEncode("Sidetrack"))
         append("&context%5Bdevice%5D%5Bversion%5D=")
-        append(encode(BuildConfig.VERSION_NAME))
+        append(urlEncode(BuildConfig.VERSION_NAME))
         append("&context%5Bdevice%5D%5Bplatform%5D=Android")
         append("&context%5Bdevice%5D%5Bdevice%5D=Sidephone")
     }
@@ -268,8 +268,6 @@ class PlexAuth(
         val userName: String,
         val machineIdentifier: String
     )
-
-    private fun encode(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name())
 }
 
 /**
@@ -388,16 +386,8 @@ class PlexAccountHttpClient(
         }
         if (!response.isSuccess) {
             Log.w("SidetrackPlex", "plex.tv HTTP ${response.status} ${url.substringBefore('?')}")
-            throw ServiceException(failureFor(response.status), "plex.tv returned HTTP ${response.status}")
+            throw ServiceException(ServiceFailure.forHttpStatus(response.status), "plex.tv returned HTTP ${response.status}")
         }
         return response.body
-    }
-
-    private fun failureFor(status: Int): ServiceFailure = when (status) {
-        401, 403 -> ServiceFailure.AuthenticationExpired
-        404 -> ServiceFailure.TrackUnavailable
-        429 -> ServiceFailure.RateLimited
-        in 500..599 -> ServiceFailure.Unavailable
-        else -> ServiceFailure.Unknown
     }
 }

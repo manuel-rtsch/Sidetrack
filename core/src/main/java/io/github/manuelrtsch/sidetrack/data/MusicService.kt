@@ -52,7 +52,25 @@ enum class ServiceFailure {
 
     /** The service understood the request and refused it: the account may not change this item. */
     NotAllowed,
-    Unknown
+    Unknown;
+
+    companion object {
+        /**
+         * What a plain HTTP status reads as, for a service whose wire answers in HTTP's own
+         * meanings: refused credentials, a missing row, a throttled account, an outage.
+         *
+         * A default, not a rule. A protocol that numbers its own failures — Subsonic answers 200
+         * with a code of its own — reads those instead, and a service that separates signing in
+         * from browsing may name the same status differently on either side of that line.
+         */
+        fun forHttpStatus(status: Int): ServiceFailure = when (status) {
+            401, 403 -> AuthenticationExpired
+            404 -> TrackUnavailable
+            429 -> RateLimited
+            in 500..599 -> Unavailable
+            else -> Unknown
+        }
+    }
 }
 
 /**
@@ -108,6 +126,26 @@ class ServiceException(
     message: String,
     cause: Throwable? = null
 ) : Exception(message, cause)
+
+/**
+ * Not signed in to [service], in the words the diagnostics carry. One sentence rather than one per
+ * provider: the app never renders it — [ServiceFailure] is what the UI maps — so what is worth
+ * keeping identical is the part a developer reads in a log, and the service it names.
+ */
+fun notConnected(service: String): ServiceException =
+    ServiceException(ServiceFailure.NotConnected, "Connect $service in Settings")
+
+/**
+ * [item] has to belong to [service], because only that service can resolve it.
+ *
+ * A picker shows several services at once, so a foreign row can reach any catalog; the refusal is
+ * one refusal rather than one per catalog for the same reason [notConnected] is one sentence.
+ */
+fun requireOwnService(item: MediaItem, service: ServiceId) {
+    if (item.service != service) {
+        throw ServiceException(ServiceFailure.TrackUnavailable, "This item belongs to another service")
+    }
+}
 
 /** What a sign-in attempt needs. A browser flow or a self-hosted server's password. */
 sealed interface AuthInput {

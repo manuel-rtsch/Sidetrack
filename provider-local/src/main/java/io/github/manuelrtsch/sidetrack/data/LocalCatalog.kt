@@ -136,9 +136,7 @@ class LocalCatalog(
 
     /** The source is the row itself, so ElapsedTime, buffering and the notification all work. */
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
-        if (item.service != service) {
-            throw ServiceException(ServiceFailure.TrackUnavailable, "This item belongs to another service")
-        }
+        requireOwnService(item, service)
         val track = snapshot().byId[item.id]
             ?: throw ServiceException(ServiceFailure.TrackUnavailable, "${item.title} is no longer on this device")
         return PlaybackSource(id = item.key.encode(), uri = mediaUri(track.id))

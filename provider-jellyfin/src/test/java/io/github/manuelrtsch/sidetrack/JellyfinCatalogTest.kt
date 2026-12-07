@@ -54,6 +54,25 @@ class JellyfinCatalogTest {
         assertTrue(catalog.library(LibrarySection.Shows, 0, 10).items.isEmpty())
     }
 
+    /**
+     * The window is the server's own statement: `startIndex` and `total` are its fields, so has-more
+     * is read off them rather than off the requested limit. A library whose size is a whole number of
+     * pages is where an off-by-one shows — either the last rows come back twice or never come back at
+     * all, and nothing else in the suite would notice.
+     */
+    @Test fun `a library window that reaches the server's total ends the list`() = runTest {
+        api.liked = JellyfinPage(List(2) { track("t$it") }, total = 4, startIndex = 0)
+        assertTrue(catalog.library(LibrarySection.Liked, offset = 0, limit = 2).hasMore)
+
+        // Two of four, starting at two: the window is full and the list is over.
+        api.liked = JellyfinPage(List(2) { track("t${it + 2}") }, total = 4, startIndex = 2)
+        val last = catalog.library(LibrarySection.Liked, offset = 2, limit = 2)
+
+        assertFalse(last.hasMore)
+        assertEquals(4, last.total)
+        assertEquals(listOf("t2", "t3"), last.items.map { (it as Track).id })
+    }
+
     @Test fun `an album collection loads its tracks and artwork`() = runTest {
         api.items["a1"] = album("a1", trackCount = 2)
         api.albumTracks = JellyfinPage(listOf(track("t1"), track("t2")), total = 2)

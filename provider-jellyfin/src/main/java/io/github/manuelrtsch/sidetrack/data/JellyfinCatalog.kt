@@ -17,6 +17,7 @@ import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.albumCollection
+import io.github.manuelrtsch.sidetrack.asEntries
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playlistCollection
 import io.github.manuelrtsch.sidetrack.serverBitrateKbps
@@ -41,18 +42,17 @@ class JellyfinCatalog(
     /** The last resolved playback per item, so the reporter can quote the server's own ids. */
     private val playbackByItem = mutableMapOf<String, JellyfinPlaybackInfo>()
 
-    private fun client(): JellyfinApi = api()
-        ?: throw ServiceException(ServiceFailure.NotConnected, "Connect Jellyfin in Settings")
+    private fun client(): JellyfinApi = api() ?: throw notConnected("Jellyfin")
 
     fun playbackInfo(itemId: String): JellyfinPlaybackInfo? = synchronized(playbackByItem) {
         playbackByItem[itemId]
     }
 
     override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> = when (section) {
-        LibrarySection.Liked -> client().likedSongs(offset, limit).toTracks().asEntries()
-        LibrarySection.Playlists -> client().playlists(offset, limit).toPlaylists().asEntries()
-        LibrarySection.Albums -> client().albums(offset, limit).toAlbums().asEntries()
-        LibrarySection.Artists -> client().favoriteArtists(offset, limit).toArtists().asEntries()
+        LibrarySection.Liked -> client().likedSongs(offset, limit).mapped { item, client -> item.toTrack(client) }.asEntries()
+        LibrarySection.Playlists -> client().playlists(offset, limit).mapped { item, client -> item.toPlaylist(client) }.asEntries()
+        LibrarySection.Albums -> client().albums(offset, limit).mapped { item, client -> item.toAlbum(client) }.asEntries()
+        LibrarySection.Artists -> client().favoriteArtists(offset, limit).mapped { item, client -> item.toArtist(client) }.asEntries()
         LibrarySection.Shows -> Page()
     }
 
@@ -96,9 +96,11 @@ class JellyfinCatalog(
 
     override suspend fun artist(key: MediaKey): Artist? = client().item(key.id)?.toArtist(client())
 
-    override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> = client().artistAlbums(artist.id, offset, limit).toAlbums()
+    override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> = client().artistAlbums(artist.id, offset, limit)
+        .mapped { item, client -> item.toAlbum(client) }
 
-    override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> = client().artistTopTracks(artist.id, offset, limit).toTracks()
+    override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> = client().artistTopTracks(artist.id, offset, limit)
+        .mapped { item, client -> item.toTrack(client) }
 
     override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
         val result = client().search(query, scopes, offset, limit)
@@ -112,9 +114,7 @@ class JellyfinCatalog(
     }
 
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
-        if (item.service != ServiceId.Jellyfin) {
-            throw ServiceException(ServiceFailure.TrackUnavailable, "This item belongs to another service")
-        }
+        requireOwnService(item, ServiceId.Jellyfin)
         val client = client()
         val quality = settings().audioQuality
         // Jellyfin states bitrates in bits per second, unlike Subsonic's kbps `maxBitRate`.
@@ -162,28 +162,17 @@ class JellyfinCatalog(
         return client.item(id)?.toPlaylist(client)
     }
 
-    private fun JellyfinPage.toTracks(): Page<Track> {
+    /**
+     * One server page behind the catalog contract.
+     *
+     * The window is the server's own statement of where the page sits — `startIndex` and `total`
+     * are its fields, not ones Sidetrack asked for — and the client is passed to every row because
+     * a row's artwork URL is minted through it rather than carried in the row.
+     */
+    private fun <R> JellyfinPage.mapped(map: (JellyfinItem, JellyfinApi) -> R): Page<R> {
         val client = client()
-        return Page(items.map { it.toTrack(client) }, total, startIndex + items.size < total)
+        return Page.windowed(items.map { map(it, client) }, startIndex, total)
     }
-
-    private fun JellyfinPage.toAlbums(): Page<Album> {
-        val client = client()
-        return Page(items.map { it.toAlbum(client) }, total, startIndex + items.size < total)
-    }
-
-    private fun JellyfinPage.toArtists(): Page<Artist> {
-        val client = client()
-        return Page(items.map { it.toArtist(client) }, total, startIndex + items.size < total)
-    }
-
-    private fun JellyfinPage.toPlaylists(): Page<Playlist> {
-        val client = client()
-        return Page(items.map { it.toPlaylist(client) }, total, startIndex + items.size < total)
-    }
-
-    /** Widens a provider page to the entry type the library screen holds. */
-    private fun <T : LibraryEntry> Page<T>.asEntries(): Page<LibraryEntry> = Page(items, total, hasMore)
 }
 
 internal fun JellyfinItem.artUrl(client: JellyfinApi): String? = imageTag?.let { client.imageUrl(artItemId, it) }

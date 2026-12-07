@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.data
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -63,6 +64,15 @@ suspend fun httpFetch(
         connection.disconnect()
     }
 }
+
+/**
+ * Percent-encoding for a query value or a path segment, in UTF-8.
+ *
+ * One spelling for every provider: the charset has been a parameter since Java 8 only to please
+ * callers that hold a `String`, and the two spellings this replaces (`Charsets.UTF_8.name()` and
+ * `"UTF-8"`) are the same charset — a third one would not be.
+ */
+fun urlEncode(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name())
 
 private fun headersSnapshot(connection: HttpURLConnection): Map<String, List<String>> = connection.headerFields.entries
     .filter { it.key != null }

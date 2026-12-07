@@ -19,7 +19,6 @@ import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import java.io.IOException
-import java.net.URLEncoder
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -86,7 +85,7 @@ class SpotifyWebApi(
         }
         if (types.isEmpty()) return SearchResults()
         val json = get(
-            "${apiBase}$SEARCH?q=${enc(query.trim())}&type=${types.joinToString(",")}&limit=${limit.coerceIn(1, 50)}&offset=$offset&market=from_token",
+            "${apiBase}$SEARCH?q=${urlEncode(query.trim())}&type=${types.joinToString(",")}&limit=${limit.coerceIn(1, 50)}&offset=$offset&market=from_token",
             token()
         )
         return SearchResults(
@@ -98,7 +97,7 @@ class SpotifyWebApi(
         )
     }
 
-    suspend fun artist(id: String): Artist? = artist(get("${apiBase}$ARTISTS/${enc(id)}", token()))
+    suspend fun artist(id: String): Artist? = artist(get("${apiBase}$ARTISTS/${urlEncode(id)}", token()))
 
     suspend fun albumsBy(
         artist: Artist,
@@ -106,7 +105,7 @@ class SpotifyWebApi(
         limit: Int = CATALOG_PAGE_SIZE
     ): Page<Album> {
         val json = get(
-            "${apiBase}$ARTISTS/${enc(artist.id)}/albums?include_groups=album,single&limit=$limit&offset=$offset&market=from_token",
+            "${apiBase}$ARTISTS/${urlEncode(artist.id)}/albums?include_groups=album,single&limit=$limit&offset=$offset&market=from_token",
             token()
         )
         val albums = json.optJSONArray("items").albums()
@@ -114,7 +113,7 @@ class SpotifyWebApi(
     }
 
     suspend fun topTracks(artist: Artist, offset: Int = 0, limit: Int = CATALOG_PAGE_SIZE): Page<Track> {
-        val json = get("${apiBase}$ARTISTS/${enc(artist.id)}/top-tracks?market=from_token", token())
+        val json = get("${apiBase}$ARTISTS/${urlEncode(artist.id)}/top-tracks?market=from_token", token())
         val tracks = json.optJSONArray("tracks").tracks().drop(offset).take(limit)
         return Page.of(tracks, offset, limit)
     }
@@ -127,7 +126,7 @@ class SpotifyWebApi(
 
     suspend fun songRadio(trackId: String, limit: Int = CATALOG_PAGE_SIZE): List<Track> {
         val json = get(
-            "${apiBase}$RECOMMENDATIONS?seed_tracks=${enc(trackId)}&limit=${limit.coerceIn(1, 100)}&market=from_token",
+            "${apiBase}$RECOMMENDATIONS?seed_tracks=${urlEncode(trackId)}&limit=${limit.coerceIn(1, 100)}&market=from_token",
             token()
         )
         return json.optJSONArray("tracks").tracks()
@@ -135,7 +134,7 @@ class SpotifyWebApi(
 
     suspend fun artistRadio(artistId: String, limit: Int = CATALOG_PAGE_SIZE): List<Track> {
         val json = get(
-            "${apiBase}$RECOMMENDATIONS?seed_artists=${enc(artistId)}&limit=${limit.coerceIn(1, 100)}&market=from_token",
+            "${apiBase}$RECOMMENDATIONS?seed_artists=${urlEncode(artistId)}&limit=${limit.coerceIn(1, 100)}&market=from_token",
             token()
         )
         return json.optJSONArray("tracks").tracks()
@@ -183,9 +182,9 @@ class SpotifyWebApi(
     }
 
     private suspend fun albumCollection(id: String, offset: Int, limit: Int): Collection? {
-        val json = get("${apiBase}$ALBUMS/${enc(id)}", token())
+        val json = get("${apiBase}$ALBUMS/${urlEncode(id)}", token())
         val album = album(json) ?: return null
-        val page = get("${apiBase}$ALBUMS/${enc(id)}/tracks?limit=$limit&offset=$offset", token())
+        val page = get("${apiBase}$ALBUMS/${urlEncode(id)}/tracks?limit=$limit&offset=$offset", token())
         val tracks = page.optJSONArray("items").tracks()
         return Collection(
             type = CollectionType.Album,
@@ -205,9 +204,9 @@ class SpotifyWebApi(
     }
 
     private suspend fun playlistCollection(id: String, offset: Int, limit: Int): Collection? {
-        val json = get("${apiBase}$PLAYLISTS/${enc(id)}", token())
+        val json = get("${apiBase}$PLAYLISTS/${urlEncode(id)}", token())
         val playlist = playlist(json) ?: return null
-        val page = get("${apiBase}$PLAYLISTS/${enc(id)}/tracks?limit=$limit&offset=$offset&market=from_token", token())
+        val page = get("${apiBase}$PLAYLISTS/${urlEncode(id)}/tracks?limit=$limit&offset=$offset&market=from_token", token())
         val tracks = tracks(page)
         return Collection(
             type = CollectionType.Playlist,
@@ -231,9 +230,9 @@ class SpotifyWebApi(
     }
 
     private suspend fun showCollection(id: String, offset: Int, limit: Int): Collection? {
-        val json = get("${apiBase}$SHOWS/${enc(id)}", token())
+        val json = get("${apiBase}$SHOWS/${urlEncode(id)}", token())
         val show = show(json) ?: return null
-        val page = get("${apiBase}$SHOWS/${enc(id)}/episodes?limit=$limit&offset=$offset&market=from_token", token())
+        val page = get("${apiBase}$SHOWS/${urlEncode(id)}/episodes?limit=$limit&offset=$offset&market=from_token", token())
         val items = page.optJSONArray("items") ?: JSONArray()
         val episodes = buildList(items.length()) {
             for (i in 0 until items.length()) {
@@ -462,8 +461,6 @@ class SpotifyWebApi(
                 .getOrElse { fail(SpotifyFailure.Unknown, "Spotify returned an unreadable response") }
         }
     }
-
-    private fun enc(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name())
 
     private fun fail(failure: SpotifyFailure, message: String): Nothing = throw SpotifyGatewayException(failure, message)
 

@@ -301,8 +301,25 @@ data class Page<T>(
             total = total,
             hasMore = if (total != null) offset + items.size < total else items.size >= limit
         )
+
+        /**
+         * A window an endpoint paged itself: [offset] and [total] are the server's own statement of
+         * where this page sits, not a window Sidetrack asked for, so "is there more" is read off
+         * them rather than off a requested limit.
+         */
+        fun <T> windowed(items: List<T>, offset: Int, total: Int): Page<T> = Page(
+            items = items,
+            total = total,
+            hasMore = offset + items.size < total
+        )
     }
+
+    /** The same window with every row mapped. Paging is the endpoint's, so the window is kept. */
+    fun <R> mapRows(transform: (T) -> R): Page<R> = Page(items.map(transform), total, hasMore)
 }
+
+/** Widens a page to the one entry type a library screen holds. */
+fun <T : LibraryEntry> Page<T>.asEntries(): Page<LibraryEntry> = mapRows { it }
 
 data class SearchResults(
     val tracks: List<Track> = emptyList(),

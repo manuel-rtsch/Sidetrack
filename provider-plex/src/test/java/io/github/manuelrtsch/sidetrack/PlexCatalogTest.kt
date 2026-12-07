@@ -6,6 +6,7 @@ import io.github.manuelrtsch.sidetrack.data.PlexKind
 import io.github.manuelrtsch.sidetrack.data.PlexSection
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -55,6 +56,34 @@ class PlexCatalogTest {
         val liked = catalog.library(LibrarySection.Liked, 0, 20).items.single() as Track
         assertEquals("Artist 3", liked.artist)
         assertEquals("http://plex.test:32400/library/metadata/album-3/thumb/1", liked.artUrl)
+    }
+
+    /**
+     * Plex states the window as `offset` and `total`, so a library whose size is a whole number of
+     * pages is where an off-by-one lives: the last page has to say "no more" without dropping the
+     * rows it carries.
+     */
+    @Test fun `the last window of a library reports no more`() = runTest {
+        repeat(4) { api.tracks += trackItem("${it + 1}") }
+
+        assertTrue(catalog.library(LibrarySection.Liked, 0, 2).hasMore)
+
+        val last = catalog.library(LibrarySection.Liked, 2, 2)
+        assertFalse(last.hasMore)
+        assertEquals(4, last.total)
+        assertEquals(listOf("3", "4"), last.items.map { (it as Track).id })
+    }
+
+    /** The artist's two tabs page the same way the library does, and both return a typed page. */
+    @Test fun `the artist's album and top track tabs report the end of their windows`() = runTest {
+        repeat(4) { api.tracks += trackItem("${it + 1}") }
+        repeat(4) { api.albums += PlexItem(ratingKey = "a$it", title = "Album $it", kind = PlexKind.Album) }
+        val artist = MediaKey(ServiceId.Plex, MediaType.Artist, "1")
+
+        assertTrue(catalog.topTracks(artist, 0, 2).hasMore)
+        assertFalse(catalog.topTracks(artist, 2, 2).hasMore)
+        assertTrue(catalog.albums(artist, 0, 2).hasMore)
+        assertFalse(catalog.albums(artist, 2, 2).hasMore)
     }
 
     @Test fun `a server without a music section has empty library pages`() = runTest {

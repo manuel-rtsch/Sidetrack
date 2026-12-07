@@ -17,6 +17,7 @@ import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.albumCollection
+import io.github.manuelrtsch.sidetrack.asEntries
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playlistCollection
 
@@ -33,8 +34,7 @@ class PlexCatalog(
     MediaLibraryWriter {
     override val capabilities: ServiceCapabilities = ServiceCapabilities.Plex
 
-    private fun client(): PlexApi = api()
-        ?: throw ServiceException(ServiceFailure.NotConnected, "Connect Plex in Settings")
+    private fun client(): PlexApi = api() ?: throw notConnected("Plex")
 
     private suspend fun musicSection(): PlexSection? = client().musicSections().firstOrNull()
 
@@ -42,17 +42,13 @@ class PlexCatalog(
         val client = client()
         val music = musicSection() ?: return Page()
         return when (section) {
-            LibrarySection.Liked -> client.tracks(music.key, offset, limit, likedOnly = true)
-                .mapEntries { it.toTrack(client) }
+            LibrarySection.Liked -> client.tracks(music.key, offset, limit, likedOnly = true).asTracks().asEntries()
 
-            LibrarySection.Playlists -> client.playlists(offset, limit)
-                .mapEntries { it.toPlaylist(client) }
+            LibrarySection.Playlists -> client.playlists(offset, limit).asPlaylists().asEntries()
 
-            LibrarySection.Albums -> client.albums(music.key, offset, limit)
-                .mapEntries { it.toAlbum(client) }
+            LibrarySection.Albums -> client.albums(music.key, offset, limit).asAlbums().asEntries()
 
-            LibrarySection.Artists -> client.artists(music.key, offset, limit)
-                .mapEntries { it.toArtist(client) }
+            LibrarySection.Artists -> client.artists(music.key, offset, limit).asArtists().asEntries()
 
             LibrarySection.Shows -> Page()
         }
@@ -97,9 +93,9 @@ class PlexCatalog(
 
     override suspend fun artist(key: MediaKey): Artist? = client().item(key.id)?.toArtist(client())
 
-    override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> = client().artistAlbums(artist.id, offset, limit).mapEntries { it.toAlbum(client()) }
+    override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> = client().artistAlbums(artist.id, offset, limit).asAlbums()
 
-    override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> = client().artistTracks(artist.id, offset, limit).mapEntries { it.toTrack(client()) }
+    override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> = client().artistTracks(artist.id, offset, limit).asTracks()
 
     override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
         val client = client()
@@ -116,9 +112,7 @@ class PlexCatalog(
     }
 
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
-        if (item.service != ServiceId.Plex) {
-            throw ServiceException(ServiceFailure.TrackUnavailable, "This item belongs to another service")
-        }
+        requireOwnService(item, ServiceId.Plex)
         val client = client()
         val partKey = item.uri ?: client.item(item.id)?.partKey
             ?: throw ServiceException(ServiceFailure.TrackUnavailable, "Plex did not return a media part for this track")
@@ -185,11 +179,19 @@ class PlexCatalog(
 
     override suspend fun createPlaylist(name: String, seed: List<MediaKey>): Playlist? = null
 
-    private fun <R> PlexPage.mapEntries(transform: (PlexItem) -> R): Page<R> = Page(
-        items = items.map(transform),
-        total = total,
-        hasMore = offset + items.size < total
-    )
+    /** One server page behind the catalog contract, mapped through the client that serves its rows. */
+    private fun <R> PlexPage.mapped(map: (PlexItem) -> R): Page<R> {
+        val client = client()
+        return Page.windowed(items.map { map(it) }, offset, total)
+    }
+
+    private fun PlexPage.asTracks(): Page<Track> = mapped { it.toTrack(client()) }
+
+    private fun PlexPage.asAlbums(): Page<Album> = mapped { it.toAlbum(client()) }
+
+    private fun PlexPage.asArtists(): Page<Artist> = mapped { it.toArtist(client()) }
+
+    private fun PlexPage.asPlaylists(): Page<Playlist> = mapped { it.toPlaylist(client()) }
 
     private companion object {
         /** Plex's hub search has no pagination; one generous page covers the visible scopes. */

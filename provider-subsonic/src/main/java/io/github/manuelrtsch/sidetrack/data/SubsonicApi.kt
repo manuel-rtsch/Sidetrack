@@ -21,12 +21,12 @@ import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.albumCollection
+import io.github.manuelrtsch.sidetrack.asEntries
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playlistCollection
 import io.github.manuelrtsch.sidetrack.serverBitrateKbps
 import java.io.IOException
-import java.net.URLEncoder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +73,7 @@ class SubsonicApi(
 
     suspend fun album(id: String): Album? = call("getAlbum", "id" to id).optJSONObject("album")?.toAlbum(family.id) { id -> coverUrl(id) }
 
-    suspend fun albumList(offset: Int, limit: Int): Page<Album> = pageOf(
+    suspend fun albumList(offset: Int, limit: Int): Page<Album> = Page.of(
         call(
             "getAlbumList2",
             "type" to "alphabeticalByName",
@@ -132,7 +132,7 @@ class SubsonicApi(
         return response.objects("song").map { it.toTrack(family.id) { id -> coverUrl(id) } }
     }
 
-    suspend fun randomSongs(limit: Int): Page<Track> = pageOf(
+    suspend fun randomSongs(limit: Int): Page<Track> = Page.of(
         call("getRandomSongs", "size" to limit.toString()).optJSONObject("randomSongs").objects("song").map { it.toTrack(family.id) { id -> coverUrl(id) } },
         0,
         limit
@@ -254,11 +254,9 @@ class SubsonicApi(
             add("c" to CLIENT_NAME)
             add("f" to "json")
             addAll(params)
-        }.joinToString("&") { (key, value) -> "${enc(key)}=${enc(value)}" }
+        }.joinToString("&") { (key, value) -> "${urlEncode(key)}=${urlEncode(value)}" }
         return "${credentials.serverUrl}/rest/$method?$query"
     }
-
-    private fun enc(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name())
 
     private fun MediaKey.starParameter(): String = when (type) {
         MediaType.Album -> "albumId"
@@ -304,21 +302,19 @@ class SubsonicCatalog(
     ClientPlaylistWriter {
     override val capabilities: ServiceCapabilities = ServiceCapabilities.Subsonic
 
-    private fun client(): SubsonicApi = api() ?: throw ServiceException(ServiceFailure.NotConnected, "Connect your Subsonic server in Settings")
+    private fun client(): SubsonicApi = api() ?: throw notConnected("your Subsonic server")
 
     override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> = when (section) {
         LibrarySection.Liked -> {
             val all: List<LibraryEntry> = client().starred().filterIsInstance<Track>()
-            pageOf<LibraryEntry>(all.drop(offset).take(limit), offset, limit, all.size)
+            Page.of<LibraryEntry>(all.drop(offset).take(limit), offset, limit, all.size)
         }
 
-        LibrarySection.Playlists -> pageOf<LibraryEntry>(client().playlists().drop(offset).take(limit), offset, limit)
+        LibrarySection.Playlists -> Page.of<LibraryEntry>(client().playlists().drop(offset).take(limit), offset, limit)
 
-        LibrarySection.Albums -> client().albumList(offset, limit).let {
-            Page<LibraryEntry>(it.items, it.total, it.hasMore)
-        }
+        LibrarySection.Albums -> client().albumList(offset, limit).asEntries()
 
-        LibrarySection.Artists -> pageOf<LibraryEntry>(client().artists().drop(offset).take(limit), offset, limit)
+        LibrarySection.Artists -> Page.of<LibraryEntry>(client().artists().drop(offset).take(limit), offset, limit)
 
         LibrarySection.Shows -> Page<LibraryEntry>()
     }
@@ -351,7 +347,7 @@ class SubsonicCatalog(
     override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> {
         val albumIds = client().artist(artist.id)?.albumIds.orEmpty()
         val all = albumIds.drop(offset).take(limit).mapNotNull { client().album(it) }
-        return pageOf(all, offset, limit, albumIds.size)
+        return Page.of(all, offset, limit, albumIds.size)
     }
 
     override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> {
@@ -363,15 +359,13 @@ class SubsonicCatalog(
             client().album(id)?.tracks?.let(tracks::addAll)
             fetched++
         }
-        return pageOf(tracks.drop(offset).take(limit), offset, limit, tracks.size)
+        return Page.of(tracks.drop(offset).take(limit), offset, limit, tracks.size)
     }
 
     override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults = client().search(query, scopes, offset, limit)
 
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
-        if (item.service != family.id) {
-            throw ServiceException(ServiceFailure.TrackUnavailable, "This item belongs to another service")
-        }
+        requireOwnService(item, family.id)
         val current = settings()
         // High is the app default: the server picks its best bitrate, so an existing FLAC stream is not
         // silently capped at 160 kbps. Only an explicit Normal or Max forces a ceiling, and it applies
@@ -395,7 +389,7 @@ class SubsonicCatalog(
             }
             .drop(offset)
             .take(limit)
-        return if (tracks.isNotEmpty()) pageOf(tracks, offset, limit) else client().randomSongs(limit)
+        return if (tracks.isNotEmpty()) Page.of(tracks, offset, limit) else client().randomSongs(limit)
     }
 
     override suspend fun isSaved(item: MediaKey): Boolean? = runCatching {

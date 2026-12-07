@@ -1,7 +1,7 @@
 package io.github.manuelrtsch.sidetrack.auth
 
+import io.github.manuelrtsch.sidetrack.data.urlEncode
 import java.net.URLDecoder
-import java.net.URLEncoder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
@@ -77,7 +77,7 @@ object SpotifyPkce {
             "code_challenge" to challenge
         )
         return parameters.joinToString(separator = "&", prefix = "$AUTHORIZE_URL?") { (name, value) ->
-            "$name=${encode(value)}"
+            "$name=${urlEncode(value)}"
         }
     }
 
@@ -147,6 +147,4 @@ object SpotifyPkce {
 
     /** Form decoding, tolerant of the escapes a stray probe may carry. */
     private fun decode(value: String): String = runCatching { URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
-
-    private fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
 }
