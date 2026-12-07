@@ -51,6 +51,17 @@ val packagedAbis = providers.gradleProperty("sidetrackAbis")
     .map { value -> value.split(',').map(String::trim).filter(String::isNotEmpty) }
     .getOrElse(emptyList())
 
+// Opt-in Compose compiler reports: `-PsidetrackComposeReports=true` writes one file per module
+// under build/compose_reports with every composable's skippability and the classes the compiler
+// considers unstable. Normal builds do not pay for the extra pass or the files.
+val composeReports = providers.gradleProperty("sidetrackComposeReports").isPresent
+composeCompiler {
+    if (composeReports) {
+        reportsDestination = layout.buildDirectory.dir("compose_reports")
+        metricsDestination = layout.buildDirectory.dir("compose_metrics")
+    }
+}
+
 android {
     ndkVersion = "27.1.12297006"
     namespace = "io.github.manuelrtsch.sidetrack"
