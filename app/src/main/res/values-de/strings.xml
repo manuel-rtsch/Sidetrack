@@ -172,7 +172,9 @@
     <string name="a11y_remove_from_history">%1$s aus dem Verlauf entfernen</string>
     <string name="action_move">Verschieben</string>
     <string name="a11y_move_title">%1$s verschieben</string>
-    <string name="action_artist_radio">Künstler-Radio</string>
+    <!-- Zero-width space after the hyphen: the row action's slot is narrow, and without a break
+         opportunity the bar splits "Radio" itself. The label still reads Künstler-Radio. -->
+    <string name="action_artist_radio">Künstler-&#8203;Radio</string>
     <string name="a11y_artist_radio_for">Künstler-Radio für %1$s</string>
     <string name="action_notes">Notizen</string>
     <string name="a11y_read_notes">Notizen zu %1$s lesen</string>
