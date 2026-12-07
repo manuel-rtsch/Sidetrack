@@ -43,7 +43,6 @@ internal fun NavGraphBuilder.settingsGraph(
             capabilities = vm.capabilities,
             clearingCache = writes.isRunning(TaskKey.Action.Kind.ClearCache),
             onBack = { nav.popBackStack() },
-            onAudioQuality = { nav.navigate(AUDIO_QUALITY) },
             onPlayback = { nav.navigate(PLAYBACK) },
             onClearCache = vm::clearCache,
             onAccount = { nav.navigate(ACCOUNT) },
@@ -141,6 +140,7 @@ internal fun NavGraphBuilder.settingsGraph(
             capabilities = vm.capabilities,
             onBack = { nav.popBackStack() },
             backLabel = settingsBackLabel(nav, LocalContext.current.resources),
+            onAudioQuality = { nav.navigate(AUDIO_QUALITY) },
             onAutoplay = vm::toggleAutoplay,
             onNormalization = vm::toggleNormalization,
             onGapless = vm::toggleGapless,
@@ -160,17 +160,11 @@ internal fun NavGraphBuilder.settingsGraph(
     }
     composable(APPEARANCE_LAYOUT) {
         // Only Appearance opens it, so Back names Appearance whichever page opened Appearance.
-        SidetrackLayoutScreen(
-            hostBacked = hostBacked,
-            onBack = { nav.popBackStack() }
-        )
+        SidetrackLayoutScreen(onBack = { nav.popBackStack() })
     }
     composable(APPEARANCE_THEME) {
         // Only Appearance opens the swatches, so Back names it whichever page opened Appearance.
-        SidetrackThemeScreen(
-            hostBacked = hostBacked,
-            onBack = { nav.popBackStack() }
-        )
+        SidetrackThemeScreen(onBack = { nav.popBackStack() })
     }
     composable(KEYBOARD) {
         SidetrackKeyboardScreen(

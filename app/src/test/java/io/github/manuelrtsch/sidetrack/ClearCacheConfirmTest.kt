@@ -38,7 +38,6 @@ class ClearCacheConfirmTest {
                         ChromeUiState(),
                         serviceName = "Spotify",
                         onBack = {},
-                        onAudioQuality = {},
                         onPlayback = {},
                         onClearCache = { cleared += 1 },
                         onAccount = {},

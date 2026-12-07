@@ -97,7 +97,6 @@ class SidetrackActivity : SidetrackKeypadActivity() {
     override val stores: SidekitStores.Stores by lazy {
         val stores = SidekitStores.forHostOrLocal(this, intent, SidetrackLocalSettings.FILE, SidetrackLocalSettings.KEYPAD_FILE)
         // A Sidekit host owns the layout; without one, Sidetrack defaults to compact.
-        if (!stores.isHostBacked) SidetrackLocalSettings(this).applyStandaloneThemeDefaults()
         stores
     }
 
@@ -165,6 +164,9 @@ class SidetrackActivity : SidetrackKeypadActivity() {
         setIntent(intent)
         SidetrackLinks.handle(intent)
     }
+
+    @Composable
+    override fun adaptiveActionBar(): Boolean = rememberAdaptiveActionBar()
 
     @Composable
     override fun SidekitContent() {

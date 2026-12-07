@@ -16,10 +16,11 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 
 /**
- * How playback behaves once a track ends: autoplay, loudness normalization and gapless playback.
- * They are preferences, not destinations, so they sit on their own page rather than in the
- * Settings list, which keeps one row per section. A service that cannot answer a question does
- * not get a dead row: the toggle is absent, exactly as it was in the list.
+ * What playback sounds like and how it carries on: the audio quality streamed, then autoplay,
+ * loudness normalization and gapless playback. They are preferences, not destinations, so they sit
+ * on their own page rather than in the Settings list, which keeps one row per section. A service
+ * that cannot answer a question does not get a dead row: the toggle is absent, exactly as it was
+ * in the list.
  */
 @Composable
 fun PlaybackScreen(
@@ -27,6 +28,7 @@ fun PlaybackScreen(
     chrome: ChromeUiState,
     capabilities: ServiceCapabilities = ServiceCapabilities.All,
     onBack: () -> Unit,
+    onAudioQuality: () -> Unit,
     onAutoplay: () -> Unit,
     onNormalization: () -> Unit,
     onGapless: () -> Unit,
@@ -68,7 +70,28 @@ fun PlaybackScreen(
                 }
             }
 
-            toggleRow("autoplay", R.string.settings_autoplay, account.autoplay, isFirst = true, onToggle = onAutoplay)
+            // Quality leads the page: it is the one choice here that changes the stream itself,
+            // not how a track ends, and it used to sit alone in the Settings list.
+            if (capabilities.supportsQualitySelection) {
+                row("quality") { modifier ->
+                    SidetrackItem(
+                        resources.getString(R.string.settings_audio_quality),
+                        modifier.focusRequester(first),
+                        secondary = account.audioQuality.label.asString(),
+                        secondaryToEnd = true,
+                        showLinkArrow = true,
+                        showLinkArrowWithSecondary = true,
+                        onClick = onAudioQuality
+                    )
+                }
+            }
+            toggleRow(
+                "autoplay",
+                R.string.settings_autoplay,
+                account.autoplay,
+                isFirst = !capabilities.supportsQualitySelection,
+                onToggle = onAutoplay
+            )
             if (capabilities.supportsNormalization) {
                 toggleRow("normalization", R.string.settings_normalize_volume, account.normalization, onToggle = onNormalization)
             }

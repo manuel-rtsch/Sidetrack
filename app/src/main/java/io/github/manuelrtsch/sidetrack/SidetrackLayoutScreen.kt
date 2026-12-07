@@ -13,36 +13,34 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
-import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
 
 /**
- * How much of the screen the lists get, in the two places the space comes from.
+ * The three things that decide how much of a screen the app spends: how tall a row is, how tall
+ * the action bar is, and how much of the screen Now Playing spends on the cover.
  *
- * The rows are two different decisions that shared one page under two words that could not tell
- * them apart: "Compact layout" was Sidekit's chrome — a shorter header and action bar, about a
- * row's worth of body space — while "Compact rows" was Sidetrack's own media rows, 80 dp instead
- * of 100 with a 64 dp cover instead of 80. Both were called compact, and neither said which part of
- * the screen it made compact. On the layout page each row now names its subject and its value:
- * *Header* is Compact or Full, *Rows* is Compact or Spacious.
+ * None is the host's. The chrome used to live here too, as a *Header* choice between compact and
+ * full; that is now fixed (one title line), so the header row is gone. The *Action bar height* row
+ * is the one piece of chrome behaviour left: whether the bar may shrink for the keypad and grow
+ * back for a wrapped label, or stays finger-sized all the time. What remains is Sidetrack's own and
+ * stays editable on a host-backed install.
  *
- * The header row disappears when a Sidekit host is installed, because a host-owned theme store
- * ignores the write; the row density is Sidetrack's own either way, so it stays. That is why the
- * page exists for both installs and only one row is conditional.
+ * Each row names its subject and its value: *Row height* is Compact or Spacious (80 or 100 dp,
+ * with a 64 or 80 dp cover), *Action bar height* is Adaptive or Always tall, and *Now Playing* is
+ * Classic or Backdrop. "Compact" alone could not say which of the three it made compact, which is
+ * what this page exists to fix.
  */
 @Composable
 fun SidetrackLayoutScreen(
-    hostBacked: Boolean,
     onBack: () -> Unit,
     backLabel: String? = null
 ) {
     val context = LocalContext.current.applicationContext
     val resources = context.resources
     val compactRows = rememberCompactRows()
+    val adaptiveBar = rememberAdaptiveActionBar()
+    val backdrop = rememberNowPlayingBackdropSetting()
+    val settings = remember(context) { SidetrackLocalSettings(context) }
     val list = rememberLazyListState()
-    val store = remember(context, hostBacked) { themeStore(context, hostBacked) }
-    val theme = rememberSidekitThemeConfig(store)
-    // With a host the header row is not composed, so the rows row takes the focus instead.
-    val firstKey = if (hostBacked) "rows" else "header"
 
     SidekitScaffold(
         resources.getString(R.string.layout),
@@ -54,25 +52,11 @@ fun SidetrackLayoutScreen(
         fun LazyListScope.layoutRow(key: String, content: @Composable (Modifier) -> Unit) {
             val index = row++
             item(key = key) {
-                content(Modifier.listFade(list, index).then(if (key == firstKey) Modifier.focusRequester(first) else Modifier))
+                content(Modifier.listFade(list, index).then(if (key == "rowHeight") Modifier.focusRequester(first) else Modifier))
             }
         }
         SidekitList(padding, state = list) {
-            if (!hostBacked) {
-                layoutRow("header") { modifier ->
-                    SidetrackItem(
-                        resources.getString(R.string.appearance_layout_header),
-                        modifier,
-                        secondary = resources.getString(
-                            if (theme.compact) R.string.appearance_layout_compact else R.string.appearance_layout_header_full
-                        ),
-                        secondaryToEnd = true,
-                        toggleable = theme.compact,
-                        onClick = { store.writeCompact(!theme.compact) }
-                    )
-                }
-            }
-            layoutRow("rows") { modifier ->
+            layoutRow("rowHeight") { modifier ->
                 SidetrackItem(
                     resources.getString(R.string.appearance_layout_rows),
                     modifier,
@@ -81,7 +65,35 @@ fun SidetrackLayoutScreen(
                     ),
                     secondaryToEnd = true,
                     toggleable = compactRows,
-                    onClick = { SidetrackLocalSettings(context).compactRows = !compactRows }
+                    onClick = { settings.compactRows = !compactRows }
+                )
+            }
+            layoutRow("actionBar") { modifier ->
+                // Not a row density but the same question for the bar: does it follow the input,
+                // or keep one height? Adaptive is the default and the reason the keypad gets a
+                // shorter bar at all.
+                SidetrackItem(
+                    resources.getString(R.string.appearance_layout_action_bar),
+                    modifier,
+                    secondary = resources.getString(
+                        if (adaptiveBar) R.string.appearance_layout_action_bar_adaptive else R.string.appearance_layout_action_bar_tall
+                    ),
+                    secondaryToEnd = true,
+                    toggleable = adaptiveBar,
+                    onClick = { settings.adaptiveActionBar = !adaptiveBar }
+                )
+            }
+            layoutRow("nowPlaying") { modifier ->
+                // A choice of two layouts, not an on/off: the row says which one the page uses.
+                SidetrackItem(
+                    resources.getString(R.string.now_playing),
+                    modifier,
+                    secondary = resources.getString(
+                        if (backdrop.enabled) R.string.appearance_now_playing_backdrop else R.string.appearance_now_playing_classic
+                    ),
+                    secondaryToEnd = true,
+                    toggleable = backdrop.enabled,
+                    onClick = backdrop::toggle
                 )
             }
         }

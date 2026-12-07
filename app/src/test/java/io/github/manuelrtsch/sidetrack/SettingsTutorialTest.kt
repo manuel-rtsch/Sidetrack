@@ -25,7 +25,6 @@ class SettingsTutorialTest {
                     account = AccountUiState(signedIn = true),
                     chrome = ChromeUiState(),
                     onBack = {},
-                    onAudioQuality = {},
                     onPlayback = {},
                     onClearCache = {},
                     onAccount = {},

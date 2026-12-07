@@ -9,7 +9,7 @@ import io.github.manuelrtsch.sidetrack.ServiceId
 /**
  * Sidetrack's standalone settings, used when no compatible Sidekit host is installed.
  *
- * The theme store uses the same file for case colour and compact layout. The input mode lives
+ * The theme store uses the same file for the case colour. The input mode lives
  * here because it belongs to Sidetrack's own shell, not to the SDK's theme contract.
  */
 internal class SidetrackLocalSettings(context: Context) {
@@ -45,6 +45,19 @@ internal class SidetrackLocalSettings(context: Context) {
         }
 
     fun observeCompactRows(onChange: () -> Unit): () -> Unit = observe(KEY_COMPACT_ROWS, onChange)
+
+    /**
+     * Lets the action bar shrink for the keypad, and grow back while a label needs two rows. On by
+     * default: the bar follows the input that presses it, and the row of body space it gives back
+     * is the reason the height is not fixed. Turning it off keeps the finger-sized bar on a keypad.
+     */
+    var adaptiveActionBar: Boolean
+        get() = prefs.getBoolean(KEY_ADAPTIVE_ACTION_BAR, true)
+        set(value) {
+            prefs.edit { putBoolean(KEY_ADAPTIVE_ACTION_BAR, value) }
+        }
+
+    fun observeAdaptiveActionBar(onChange: () -> Unit): () -> Unit = observe(KEY_ADAPTIVE_ACTION_BAR, onChange)
 
     /**
      * Fades the top of a scrolled list into the header. On by default: the shade keeps a list from
@@ -123,15 +136,6 @@ internal class SidetrackLocalSettings(context: Context) {
         }
     }
 
-    /**
-     * Standalone Sidetrack starts in the compact layout. Only writes the default when the choice
-     * has never been saved, so a user who turned compact off keeps that decision.
-     */
-    fun applyStandaloneThemeDefaults() {
-        if (prefs.contains(KEY_COMPACT_LAYOUT)) return
-        prefs.edit { putBoolean(KEY_COMPACT_LAYOUT, true) }
-    }
-
     companion object {
         const val FILE = "sidetrack_settings"
         const val KEYPAD_FILE = "sidetrack_keypad"
@@ -141,6 +145,7 @@ internal class SidetrackLocalSettings(context: Context) {
         // screen, so an install that already turned it on still finds its choice.
         private const val KEY_NOW_PLAYING_BACKDROP = "artwork_backdrop"
         private const val KEY_COMPACT_ROWS = "compact_rows"
+        private const val KEY_ADAPTIVE_ACTION_BAR = "adaptive_action_bar"
         private const val KEY_HEADER_FADE = "header_fade"
         private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
         private const val KEY_ONBOARDING_STEP = "onboarding_step"
@@ -150,8 +155,5 @@ internal class SidetrackLocalSettings(context: Context) {
         // A query cannot contain a unit separator: the field is single-line and this is not a
         // character the keypad can type.
         private const val SEARCH_HISTORY_SEPARATOR = "\u001F"
-
-        // Must match the key SharedPreferencesSidekitThemeStore reads and writes.
-        private const val KEY_COMPACT_LAYOUT = "compact_layout"
     }
 }

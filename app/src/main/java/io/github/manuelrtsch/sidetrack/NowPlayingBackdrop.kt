@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import hrln.interactive.sidekit.design.action.LocalActionBarHeight
 import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitText
@@ -196,7 +197,7 @@ private fun BoxScope.TextShade(block: Rect?, backdropTop: Float?) {
  */
 @Composable
 private fun BoxScope.ChromeScrim(maxHeight: Dp, spacing: SidekitSpacing) {
-    val actionBarTop = maxHeight - spacing.pagePadding - spacing.actionBarHeight
+    val actionBarTop = maxHeight - spacing.pagePadding - LocalActionBarHeight.current
     val transportTop = actionBarTop - spacing.pageGap - spacing.itemHeight
     val scrimHeight = maxHeight - transportTop
     if (scrimHeight <= 0.dp) return
@@ -235,7 +236,7 @@ internal fun ArtworkBackdrop(
             .clipToBounds()
             .onGloballyPositioned { backdropTop = it.boundsInRoot().top }
     ) {
-        val actionBarTop = maxHeight - spacing.pagePadding - spacing.actionBarHeight
+        val actionBarTop = maxHeight - spacing.pagePadding - LocalActionBarHeight.current
         val side = maxOf(maxWidth, actionBarTop)
         // Artwork image (blurred on API 31+)
         BackdropImage(item.artRes, item.artUrl, side, Modifier.align(Alignment.TopCenter))

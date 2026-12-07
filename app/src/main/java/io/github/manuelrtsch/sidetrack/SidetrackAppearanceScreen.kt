@@ -28,7 +28,7 @@ import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
  * With no compatible Sidekit host installed it is the whole screen: the case colour, the layout and
  * Sidetrack's own rows. With a host installed Sidekit owns the theme — it reads `sidekit_settings`
  * and a host-backed theme store ignores writes — so the theme row disappears and what remains is
- * what no host can hold: the row density, the header fade and the Now Playing backdrop.
+ * what no host can hold: the layout page (row height and Now Playing) and the header fade.
  *
  * The two variants are one screen on purpose. They differ only in which rows exist, and the shell
  * they share (the scaffold, the back action, the list and its focus) is the part a second screen
@@ -38,7 +38,7 @@ import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
  *
  * Two pairs of choices are pages of their own, reached from a row that names what it holds. The
  * case colour is a 3×3 swatch grid, which is a chooser and pushed every setting below it off the
- * first screen; the layout is two densities that a pair of toggles could only name "compact" twice.
+ * first screen; the layout page names its two subjects instead of calling both "compact".
  */
 @Composable
 fun SidetrackAppearanceScreen(
@@ -51,14 +51,10 @@ fun SidetrackAppearanceScreen(
     val context = LocalContext.current.applicationContext
     val resources = context.resources
     val headerFade = rememberHeaderFade()
-    val backdrop = rememberNowPlayingBackdropSetting()
     val list = rememberLazyListState()
-    // The store is Sidetrack's local copy either way; only a standalone install edits it, and only
-    // a standalone install seeds it with the compact-layout default. A host-backed install must
-    // not write that seed, or a later uninstall would look like a choice the user never made.
-    val store = remember(context, hostBacked) { themeStore(context, hostBacked) }
-    // An idle reader when hosted: the rows that would show the theme are not composed, and this
-    // keeps the write path (`store.writeCompact`) off the screen entirely in that case.
+    // The store is Sidetrack's local copy either way; only a standalone install edits it.
+    val store = remember(context) { themeStore(context) }
+    // An idle reader when hosted: the theme row is not composed, so nothing offers a write.
     val theme = rememberSidekitThemeConfig(store)
 
     SidekitScaffold(
@@ -97,8 +93,9 @@ fun SidetrackAppearanceScreen(
             }
             if (onLayout != null) {
                 appearanceRow("layout") { modifier ->
-                    // The two densities share one page, and the row that opens it does not try to
-                    // summarise both: a value here would be two words that read as one setting.
+                    // Row height and Now Playing share one page, and the row that opens it does
+                    // not try to summarise both: a value here would be two words that read as one
+                    // setting.
                     SidetrackItem(
                         resources.getString(R.string.layout),
                         modifier,
@@ -118,19 +115,6 @@ fun SidetrackAppearanceScreen(
                     onClick = { SidetrackLocalSettings(context).headerFade = !headerFade }
                 )
             }
-            appearanceRow("nowPlaying") { modifier ->
-                // A choice of two layouts, not an on/off: the row says which one the page uses.
-                SidetrackItem(
-                    resources.getString(R.string.now_playing),
-                    modifier,
-                    secondary = resources.getString(
-                        if (backdrop.enabled) R.string.appearance_now_playing_backdrop else R.string.appearance_now_playing_classic
-                    ),
-                    secondaryToEnd = true,
-                    toggleable = backdrop.enabled,
-                    onClick = backdrop::toggle
-                )
-            }
         }
     }
 }
@@ -141,14 +125,13 @@ fun SidetrackAppearanceScreen(
  */
 @Composable
 fun SidetrackThemeScreen(
-    hostBacked: Boolean,
     onBack: () -> Unit,
     backLabel: String? = null
 ) {
     val context = LocalContext.current.applicationContext
     val resources = context.resources
     val list = rememberLazyListState()
-    val store = remember(context, hostBacked) { themeStore(context, hostBacked) }
+    val store = remember(context) { themeStore(context) }
     val theme = rememberSidekitThemeConfig(store)
 
     SidekitScaffold(
@@ -161,13 +144,13 @@ fun SidetrackThemeScreen(
     }
 }
 
-/** Sidetrack's theme store: writable standalone, read-only when a host owns the theme. */
-internal fun themeStore(context: android.content.Context, hostBacked: Boolean) = if (hostBacked) {
+/**
+ * Sidetrack's local theme store. The case colour is the only theme choice left, and a host owns it:
+ * the row that would edit it is not composed on a host-backed install, so the read side is all
+ * that runs there.
+ */
+internal fun themeStore(context: android.content.Context) =
     SharedPreferencesSidekitThemeStore(context, SidetrackLocalSettings.FILE)
-} else {
-    SidetrackLocalSettings(context).applyStandaloneThemeDefaults()
-    SharedPreferencesSidekitThemeStore(context, SidetrackLocalSettings.FILE)
-}
 
 /** The active case colour's name, or Original for Sidekit's own blue. */
 internal fun themeCaseColourLabel(colour: CaseColour?, context: android.content.Context): String = colour?.label(context) ?: context.getString(R.string.appearance_theme_original)

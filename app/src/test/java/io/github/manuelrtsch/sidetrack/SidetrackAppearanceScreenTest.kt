@@ -55,7 +55,8 @@ class SidetrackAppearanceScreenTest {
         compose.onNodeWithText("Theme").assertExists()
         compose.onNodeWithText("Layout").assertExists()
         compose.onNodeWithText("Header fade").assertExists()
-        compose.onNodeWithText("Now Playing").assertExists()
+        // Row height and Now Playing live on the layout page, not here.
+        compose.onNodeWithText("Now Playing").assertDoesNotExist()
         // The two densities live on their own page now: two rows both called "compact" could not
         // say which part of the screen they made compact.
         compose.onNodeWithText("Header").assertDoesNotExist()
@@ -86,7 +87,7 @@ class SidetrackAppearanceScreenTest {
     fun `the theme page is where the swatches live`() {
         compose.setContent {
             SidekitPreviewFrame {
-                SidetrackThemeScreen(hostBacked = false, onBack = {})
+                SidetrackThemeScreen(onBack = {})
             }
         }
         compose.waitForIdle()
@@ -100,7 +101,8 @@ class SidetrackAppearanceScreenTest {
 
         compose.onNodeWithText("Layout").assertExists()
         compose.onNodeWithText("Header fade").assertExists()
-        compose.onNodeWithText("Now Playing").assertExists()
+        // Row height and Now Playing live on the layout page, not here.
+        compose.onNodeWithText("Now Playing").assertDoesNotExist()
     }
 
     @Test
@@ -121,31 +123,11 @@ class SidetrackAppearanceScreenTest {
     }
 
     @Test
-    fun `the now playing row switches between the classic and backdrop layouts`() {
-        show(hostBacked = true)
-
-        compose.onNodeWithText("Classic").assertExists()
-
-        compose.onNodeWithText("Now Playing").performClick()
+    fun `the layout page holds the Now Playing choice`() {
+        compose.setContent { SidekitPreviewFrame { SidetrackLayoutScreen(onBack = {}) } }
         compose.waitForIdle()
 
-        assertTrue(settings.nowPlayingBackdrop)
-        compose.onNodeWithText("Backdrop").assertExists()
-
-        compose.onNodeWithText("Now Playing").performClick()
-        compose.waitForIdle()
-
-        assertFalse(settings.nowPlayingBackdrop)
+        compose.onNodeWithText("Now Playing").assertExists()
         compose.onNodeWithText("Classic").assertExists()
-    }
-
-    @Test
-    fun `a host-backed screen does not seed the standalone theme default`() {
-        show(hostBacked = true)
-
-        assertFalse(
-            context.getSharedPreferences(SidetrackLocalSettings.FILE, 0)
-                .contains("compact_layout")
-        )
     }
 }

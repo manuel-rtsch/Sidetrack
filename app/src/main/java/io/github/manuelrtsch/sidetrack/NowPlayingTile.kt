@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
+import hrln.interactive.sidekit.design.action.LocalActionBarHeight
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitText
@@ -275,9 +276,9 @@ private fun NowPlayingNoticeContent(item: MediaItem) {
     val density = LocalDensity.current
 
     // Half the bar's spare height is the only margin the cover can keep on all three sides.
-    val margin = ((spacing.actionBarHeight - NoticeArtSize) / 2).coerceAtLeast(0.dp)
+    val margin = ((LocalActionBarHeight.current - NoticeArtSize) / 2).coerceAtLeast(0.dp)
     // Sidekit's slot minus its edge margin, then the cover, its gap and an equal margin on the right.
-    val contentWidth = NoticeBarWidth - spacing.actionBarHeight - NoticeButtonGap - NoticeSlotEdge * 2
+    val contentWidth = NoticeBarWidth - LocalActionBarHeight.current - NoticeButtonGap - NoticeSlotEdge * 2
     val inset = (margin - NoticeSlotEdge).coerceAtLeast(0.dp)
     val textWidth = contentWidth - inset * 2 - NoticeArtSize - NoticeGap
     val style = remember(item.title, textWidth, typography, density) {

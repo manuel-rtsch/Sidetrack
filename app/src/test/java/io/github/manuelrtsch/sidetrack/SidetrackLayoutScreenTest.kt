@@ -1,8 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,9 +14,10 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The layout page holds the two densities that used to be two rows called "compact" something. Each
- * row names its subject and its value, and the header row is the host's to hold: a host-backed theme
- * store ignores the write, so the row must not be there to make the offer.
+ * The layout page holds the three things that decide how much a screen shows: how tall a row is,
+ * whether the action bar follows the input mode, and how much of Now Playing the cover takes.
+ * The header choice that used to live here is gone — the header is one title line — so no row
+ * offers it.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -33,56 +32,39 @@ class SidetrackLayoutScreenTest {
         context.getSharedPreferences(SidetrackLocalSettings.FILE, 0).edit().clear().commit()
     }
 
-    private fun show(hostBacked: Boolean) {
+    private fun show() {
         compose.setContent {
-            SidekitPreviewFrame {
-                SidetrackLayoutScreen(hostBacked = hostBacked, onBack = {})
-            }
+            SidekitPreviewFrame { SidetrackLayoutScreen(onBack = {}) }
         }
         compose.waitForIdle()
     }
 
     @Test
-    fun `standalone names both densities and their values`() {
-        show(hostBacked = false)
+    fun `the page names both settings and their values`() {
+        show()
 
-        compose.onNodeWithText("Header").assertExists()
-        compose.onNodeWithText("Rows").assertExists()
-        // Standalone Sidetrack seeds the compact header, and its rows start spacious.
-        compose.onAllNodesWithText("Compact").assertCountEquals(1)
+        compose.onNodeWithText("Row height").assertExists()
+        compose.onNodeWithText("Bar height").assertExists()
+        compose.onNodeWithText("Now Playing").assertExists()
+        // Rows start spacious, the bar is adaptive, Now Playing starts classic.
         compose.onNodeWithText("Spacious").assertExists()
+        compose.onNodeWithText("Adaptive").assertExists()
+        compose.onNodeWithText("Classic").assertExists()
+        // The header is not a choice any more.
+        compose.onNodeWithText("Header").assertDoesNotExist()
     }
 
     @Test
-    fun `the header row switches between compact and full chrome`() {
-        show(hostBacked = false)
+    fun `the row height row switches the media row density`() {
+        show()
 
-        compose.onNodeWithText("Header").performClick()
-        compose.waitForIdle()
-
-        assertFalse(context.getSharedPreferences(SidetrackLocalSettings.FILE, 0).getBoolean("compact_layout", true))
-        compose.onNodeWithText("Full").assertExists()
-        compose.onNodeWithText("Compact").assertDoesNotExist()
-
-        compose.onNodeWithText("Header").performClick()
-        compose.waitForIdle()
-
-        assertTrue(context.getSharedPreferences(SidetrackLocalSettings.FILE, 0).getBoolean("compact_layout", false))
-        compose.onNodeWithText("Compact").assertExists()
-    }
-
-    @Test
-    fun `the rows row switches the media row density`() {
-        show(hostBacked = false)
-
-        compose.onNodeWithText("Rows").performClick()
+        compose.onNodeWithText("Row height").performClick()
         compose.waitForIdle()
 
         assertTrue(settings.compactRows)
-        // Both densities now read Compact: the header was seeded that way on a standalone install.
-        compose.onAllNodesWithText("Compact").assertCountEquals(2)
+        compose.onNodeWithText("Compact").assertExists()
 
-        compose.onNodeWithText("Rows").performClick()
+        compose.onNodeWithText("Row height").performClick()
         compose.waitForIdle()
 
         assertFalse(settings.compactRows)
@@ -90,15 +72,37 @@ class SidetrackLayoutScreenTest {
     }
 
     @Test
-    fun `a host keeps its header row off the page but leaves the rows row`() {
-        show(hostBacked = true)
+    fun `the action bar row switches between adaptive and always tall`() {
+        show()
 
-        compose.onNodeWithText("Header").assertDoesNotExist()
-        compose.onNodeWithText("Rows").assertExists()
-
-        compose.onNodeWithText("Rows").performClick()
+        compose.onNodeWithText("Bar height").performClick()
         compose.waitForIdle()
 
-        assertTrue(settings.compactRows)
+        assertFalse(settings.adaptiveActionBar)
+        compose.onNodeWithText("Always tall").assertExists()
+
+        // Toggling back returns to the default and writes it through.
+        compose.onNodeWithText("Bar height").performClick()
+        compose.waitForIdle()
+
+        assertTrue(settings.adaptiveActionBar)
+        compose.onNodeWithText("Adaptive").assertExists()
+    }
+
+    @Test
+    fun `the now playing row switches between the classic and backdrop layouts`() {
+        show()
+
+        compose.onNodeWithText("Now Playing").performClick()
+        compose.waitForIdle()
+
+        assertTrue(settings.nowPlayingBackdrop)
+        compose.onNodeWithText("Backdrop").assertExists()
+
+        compose.onNodeWithText("Now Playing").performClick()
+        compose.waitForIdle()
+
+        assertFalse(settings.nowPlayingBackdrop)
+        compose.onNodeWithText("Classic").assertExists()
     }
 }

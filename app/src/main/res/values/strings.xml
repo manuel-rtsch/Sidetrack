@@ -288,11 +288,12 @@
     <string name="appearance_theme_original">Original</string>
     <!-- One word, two pages: the screen's density and the keypad's letter arrangement. -->
     <string name="layout">Layout</string>
-    <string name="appearance_layout_header">Header</string>
-    <string name="appearance_layout_header_full">Full</string>
-    <string name="appearance_layout_rows">Rows</string>
+    <string name="appearance_layout_rows">Row height</string>
     <string name="appearance_layout_rows_spacious">Spacious</string>
     <string name="appearance_layout_compact">Compact</string>
+    <string name="appearance_layout_action_bar">Bar height</string>
+    <string name="appearance_layout_action_bar_adaptive">Adaptive</string>
+    <string name="appearance_layout_action_bar_tall">Always tall</string>
     <string name="appearance_header_fade">Header fade</string>
     <string name="appearance_now_playing_classic">Classic</string>
     <string name="appearance_now_playing_backdrop">Backdrop</string>

@@ -30,7 +30,6 @@ fun SettingsScreen(
     /** The clear is still running: the option says so and a second press does nothing. */
     clearingCache: Boolean = false,
     onBack: () -> Unit,
-    onAudioQuality: () -> Unit,
     onPlayback: () -> Unit,
     onClearCache: () -> Unit,
     onAccount: () -> Unit,
@@ -90,9 +89,9 @@ fun SettingsScreen(
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
         SidekitList(padding, state = listState) {
-            // listFade keys off the row's real index in the list. Conditional rows (quality,
-            // keyboard) shift every index after them, so advance a counter as each row is
-            // registered instead of hard-coding slots.
+            // listFade keys off the row's real index in the list. A conditional row (keyboard)
+            // shifts every index after it, so advance a counter as each row is registered
+            // instead of hard-coding slots.
             var rowIndex = 0
             fun LazyListScope.row(key: String, content: @Composable (Modifier) -> Unit) {
                 val index = rowIndex++
@@ -120,22 +119,9 @@ fun SettingsScreen(
                     onClick = onAccount
                 )
             }
-            if (capabilities.supportsQualitySelection) {
-                row("quality") { modifier ->
-                    SidetrackItem(
-                        resources.getString(R.string.settings_audio_quality),
-                        modifier,
-                        secondary = account.audioQuality.label.asString(),
-                        secondaryToEnd = true,
-                        showLinkArrow = true,
-                        showLinkArrowWithSecondary = true,
-                        onClick = onAudioQuality
-                    )
-                }
-            }
-            // The playback preferences are one page of their own: three toggles that decide how
+            // Playback is one page of its own: audio quality and the three toggles that decide how
             // the next track starts belong together, and the list keeps the way in rather than
-            // three rows that push Appearance further down for services that support them.
+            // four rows that push Appearance further down for services that support them.
             row("playback") { modifier ->
                 SidetrackItem(
                     resources.getString(R.string.settings_playback),

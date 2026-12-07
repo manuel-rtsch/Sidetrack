@@ -24,7 +24,7 @@ import hrln.interactive.sidekit.design.components.listFade
  * cannot be taken back — signing out.
  *
  * The page exists so the Settings list stays a list of preferences: a destructive exit does not
- * belong in a row beside Audio quality, and connecting an account is a second step of the same
+ * belong in a row beside the settings entries, and connecting an account is a second step of the same
  * subject rather than a second meaning for the Account row. There is no status row: the page is
  * only reachable while signed in, and the connect row and sign-out row already describe the two
  * states that can differ.
