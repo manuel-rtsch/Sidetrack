@@ -56,6 +56,9 @@ val packagedAbis = providers.gradleProperty("sidetrackAbis")
 // considers unstable. Normal builds do not pay for the extra pass or the files.
 val composeReports = providers.gradleProperty("sidetrackComposeReports").isPresent
 composeCompiler {
+    // A written stability promise for the :core models, which are immutable but carry collections
+    // the compiler cannot prove about. See compose_stability.conf.
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose_stability.conf"))
     if (composeReports) {
         reportsDestination = layout.buildDirectory.dir("compose_reports")
         metricsDestination = layout.buildDirectory.dir("compose_metrics")
