@@ -60,6 +60,7 @@ internal val APPEARANCE_THEME = "$ROOT/appearance/theme"
 internal val APPEARANCE_LAYOUT = "$ROOT/appearance/layout"
 internal val KEYBOARD = "$ROOT/keyboard"
 internal val KEYPAD_MODULE = "$ROOT/keypad"
+internal val KEYPAD_GUIDE = "$ROOT/keyboard/guide"
 internal val ABOUT = "$ROOT/about"
 internal val CHANGELOG = "$ROOT/changelog"
 internal val CHANGELOG_ENTRY = "$ROOT/changelog/{version}"
@@ -122,6 +123,7 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     APPEARANCE_LAYOUT,
     KEYBOARD,
     KEYPAD_MODULE,
+    KEYPAD_GUIDE,
     ABOUT,
     CHANGELOG,
     CHANGELOG_ENTRY,

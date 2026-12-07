@@ -438,7 +438,11 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun keyboard() = shoot("sidetrack_keyboard") {
-        SidetrackKeyboardScreen(onBack = {})
+        SidetrackKeyboardScreen(onBack = {}, onOpenGuide = {})
+    }
+
+    @Test fun keypadGuidePage() = shoot("sidetrack_keypad_guide_page") {
+        SidetrackKeypadGuideScreen(onBack = {})
     }
 
     @Test fun signIn() = shoot("sidetrack_sign_in") {

@@ -234,21 +234,40 @@ class SidetrackOnboardingTest {
     }
 
     @Test
-    fun theKeyboardGuideStaysClosedUntilAsked() {
+    fun theKeyboardGuideOpensItsOwnPage() {
+        var opened = false
         compose.setContent {
             SidekitPreviewFrame {
-                SidetrackKeyboardScreen(onBack = {})
+                SidetrackKeyboardScreen(onBack = {}, onOpenGuide = { opened = true })
             }
         }
-
-        compose.onNodeWithText("Keypad guide").assertExists()
-        compose.onNodeWithText("Hide").assertDoesNotExist()
 
         compose.onNode(hasScrollToIndexAction())
             .performScrollToNode(hasText("Keypad guide"))
         compose.onNodeWithText("Keypad guide").performSemanticsAction(SemanticsActions.OnClick)
 
-        compose.onNodeWithText("Hide").assertExists()
+        compose.runOnIdle { assertTrue(opened) }
+    }
+
+    @Test
+    fun theGuidePagePrintsTheReferenceWithoutTheSetupChrome() {
+        var back = false
+        compose.setContent {
+            SidekitPreviewFrame {
+                SidetrackKeypadGuideScreen(onBack = { back = true }, backLabel = "Keypad settings")
+            }
+        }
+
+        compose.onNodeWithText("Keypad guide").assertExists()
+        // The setup step's progress badge and intro belong to the flow, not to the reference.
+        compose.onNodeWithText("Step 2 of 3").assertDoesNotExist()
+        compose.onNodeWithText("Tap a key to see what it does on a tap and a hold.").assertDoesNotExist()
+        // The same diagram the setup step prints, reached on its own.
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("OK"))
+        compose.onNodeWithText("OK").assertExists()
+
+        compose.onNodeWithText("Keypad settings").performClick()
+        compose.runOnIdle { assertTrue(back) }
     }
 
     @Test

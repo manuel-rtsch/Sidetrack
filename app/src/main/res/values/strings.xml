@@ -351,8 +351,6 @@
     <string name="keyboard_letters">Letters</string>
     <string name="keyboard_key_mapping">Key mapping</string>
     <string name="keyboard_customise">Customise</string>
-    <string name="keyboard_hide">Hide</string>
-    <string name="keyboard_show">Show</string>
     <string name="keyboard_layout_title">Keypad layout</string>
 
     <string name="keypad_gamepad">Gamepad</string>

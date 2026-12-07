@@ -34,7 +34,6 @@ import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.LocalKeypad
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
-import hrln.interactive.sidekit.sdk.settings.KeypadGuide
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 
@@ -405,6 +404,8 @@ private fun KeypadGuidePage(
 ) {
     val list = rememberLazyListState()
     val resources = LocalContext.current.resources
+    // Read in the page's composition: the guide items are added from the list scope, not a composable.
+    val noteStyle = SidekitTheme.typography.tiny
     SidekitList(padding, state = list) {
         item(key = "progress") { SetupProgress(STEP_GUIDE) }
         item(key = "intro") {
@@ -416,18 +417,7 @@ private fun KeypadGuidePage(
                 maxLines = 2
             )
         }
-        if (customMapping) {
-            item(key = "guideCustom") {
-                SidekitText(
-                    resources.getString(R.string.onboarding_guide_custom),
-                    Modifier.padding(horizontal = 18.dp),
-                    style = SidekitTheme.typography.tiny,
-                    color = SidekitTheme.colors.surfaceA6,
-                    maxLines = 2
-                )
-            }
-        }
-        item(key = "guide") { KeypadGuide(module) }
+        keypadGuideItems(module, customMapping, noteStyle)
     }
 }
 

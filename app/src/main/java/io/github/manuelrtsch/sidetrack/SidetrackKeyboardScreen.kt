@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,24 +9,19 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
-import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.input.KeypadControl
 import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.LocalKeypad
 import hrln.interactive.sidekit.design.input.T9Mode
-import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
 import hrln.interactive.sidekit.sdk.input.applyInputMode
 import hrln.interactive.sidekit.sdk.settings.KeyCaptureScreen
 import hrln.interactive.sidekit.sdk.settings.KeyTesterScreen
-import hrln.interactive.sidekit.sdk.settings.KeypadGuide
 import hrln.interactive.sidekit.sdk.settings.KeypadMappingScreen
 
 private enum class KeyboardPage { Main, Mapping, Capture, Tester }
@@ -38,7 +32,8 @@ fun SidetrackKeyboardScreen(
     onBack: () -> Unit,
     backLabel: String? = null,
     keypadAccessAvailable: Boolean = true,
-    onOpenModulePicker: (() -> Unit)? = null
+    onOpenModulePicker: (() -> Unit)? = null,
+    onOpenGuide: (() -> Unit)? = null
 ) {
     val context = LocalContext.current.applicationContext
     val local = remember(context) { SidetrackLocalSettings(context) }
@@ -72,6 +67,7 @@ fun SidetrackKeyboardScreen(
                 runCatching { accessSettings.launch(SidetrackKeypadAccess.settingsIntent()) }
             },
             onOpenModulePicker = onOpenModulePicker,
+            onOpenGuide = onOpenGuide,
             onInputMode = { next ->
                 local.inputMode = next
                 inputMode = next
@@ -109,11 +105,11 @@ private fun KeyboardSettings(
     keypadBackEnabled: Boolean,
     onEnableKeypadBack: () -> Unit,
     onOpenModulePicker: (() -> Unit)?,
+    onOpenGuide: (() -> Unit)?,
     onInputMode: (T9Mode) -> Unit,
     onMapping: () -> Unit
 ) {
     val list = rememberLazyListState()
-    var showGuide by remember { mutableStateOf(false) }
     val resources = LocalContext.current.resources
     SidekitScaffold(
         resources.getString(R.string.keyboard_title),
@@ -156,27 +152,15 @@ private fun KeyboardSettings(
                     onClick = onMapping
                 )
             }
+            // The guide is a page of its own, shared with the layout picker's guide action, so
+            // this row only has one thing to do: open it.
             item(key = "guideRow") {
                 SidetrackItem(
                     resources.getString(R.string.onboarding_keypad_guide),
-                    secondary = resources.getString(if (showGuide) R.string.keyboard_hide else R.string.keyboard_show),
-                    secondaryToEnd = true,
-                    onClick = { showGuide = !showGuide }
+                    showLinkArrow = true,
+                    showLinkArrowWithSecondary = true,
+                    onClick = onOpenGuide ?: {}
                 )
-            }
-            if (showGuide) {
-                if (custom != null) {
-                    item(key = "guideCustom") {
-                        SidekitText(
-                            resources.getString(R.string.onboarding_guide_custom),
-                            Modifier.padding(horizontal = 18.dp),
-                            style = SidekitTheme.typography.small,
-                            color = SidekitTheme.colors.surfaceA6,
-                            maxLines = 2
-                        )
-                    }
-                }
-                item(key = "guide") { KeypadGuide(module) }
             }
         }
     }

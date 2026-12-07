@@ -177,7 +177,14 @@ internal fun NavGraphBuilder.settingsGraph(
             onBack = { nav.popBackStack() },
             backLabel = settingsBackLabel(nav, LocalContext.current.resources),
             keypadAccessAvailable = !hostBacked,
-            onOpenModulePicker = { nav.navigate(KEYPAD_MODULE) }
+            onOpenModulePicker = { nav.navigate(KEYPAD_MODULE) },
+            onOpenGuide = { nav.navigate(KEYPAD_GUIDE) }
+        )
+    }
+    composable(KEYPAD_GUIDE) {
+        SidetrackKeypadGuideScreen(
+            onBack = { nav.popBackStack() },
+            backLabel = keypadGuideBackLabel(nav, LocalContext.current.resources)
         )
     }
     composable(KEYPAD_MODULE) {
@@ -191,9 +198,9 @@ internal fun NavGraphBuilder.settingsGraph(
             onBack = { nav.popBackStack() },
             onSelect = { module -> selectKeypadModule(keypad, keypadPrefs, module) },
             backLabel = keypadModuleBackLabel(nav, LocalContext.current.resources),
-            // The guide lives on the keypad page: the picker hands the listener to it directly,
-            // instead of making them walk back through Settings to find it.
-            onGuide = { nav.navigate(KEYBOARD) }
+            // The picker opens the guide page itself: a listener who has just changed the module
+            // reads its keys in one press, without walking back through Settings to find them.
+            onGuide = { nav.navigate(KEYPAD_GUIDE) }
         )
     }
     composable(ABOUT) {
@@ -406,6 +413,18 @@ private fun settingsBackLabel(nav: NavHostController, resources: android.content
         // Reached from the layout picker's guide button, so Back names that page, not Settings.
         KEYPAD_MODULE -> R.string.keyboard_layout_title
 
+        else -> R.string.settings_title
+    }
+)
+
+/**
+ * The guide is a page of its own, reached from its Keyboard row and from the layout picker's guide
+ * action, so Back names whichever page opened it.
+ */
+private fun keypadGuideBackLabel(nav: NavHostController, resources: android.content.res.Resources): String = resources.getString(
+    when (nav.previousBackStackEntry?.destination?.route) {
+        KEYBOARD -> R.string.keyboard_title
+        KEYPAD_MODULE -> R.string.keyboard_layout_title
         else -> R.string.settings_title
     }
 )
