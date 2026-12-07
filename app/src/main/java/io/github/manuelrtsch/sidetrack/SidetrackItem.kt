@@ -69,12 +69,20 @@ fun SidetrackItem(
         ) {
             leading?.invoke(this)
             if (icon != null) SidekitIconImage(icon, tint = contentColor)
-            SidekitText(title, color = contentColor, textDecoration = titleDecoration)
+            // An end-aligned value is a state ("On", "Off", a bitrate): it must keep its slot.
+            // The title then takes what is left and ellipsises there, instead of claiming its full
+            // intrinsic width and pushing the value out of the row.
+            val titleModifier = if (secondaryToEnd && secondary != null) Modifier.weight(1f) else Modifier
+            SidekitText(title, titleModifier, color = contentColor, textDecoration = titleDecoration)
             if (secondary != null) {
-                if (secondaryNoEllipsis) Spacer(Modifier.weight(1f))
+                if (!secondaryToEnd && secondaryNoEllipsis) Spacer(Modifier.weight(1f))
                 SidekitText(
                     secondary,
-                    if (secondaryNoEllipsis) Modifier else Modifier.weight(1f),
+                    when {
+                        secondaryToEnd -> Modifier
+                        secondaryNoEllipsis -> Modifier
+                        else -> Modifier.weight(1f)
+                    },
                     color = secondaryColor ?: SidekitTheme.colors.surfaceA6,
                     textAlign = if (secondaryToEnd) TextAlign.End else null
                 )

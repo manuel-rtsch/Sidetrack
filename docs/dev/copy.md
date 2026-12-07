@@ -137,9 +137,10 @@ Decisions worth keeping:
 - `action_queue` is **Einreihen**; the spoken form still names the container
   (*zur Warteschlange hinzufügen*).
 - `search_hint_done` says **Zum Suchen bestätigen** instead of naming a physical *Done* key.
-- `action_artist_radio` carries a zero-width space (`&#8203;`) after the hyphen. The row action's
-  slot is narrow, and without a break opportunity the bar splits *Radio* itself; the ZWSP lets it
-  break as *Künstler-* / *Radio* while the label still reads **Künstler-Radio**.
+- A drawn German compound with an explicit hyphen carries a zero-width space (`&#8203;`) after
+  the hyphen: *Künstler-Radio*, *Titel-Radio*, *Tastenfeld-Einstellungen*, *Sleep-Timer*. Without
+  that break opportunity a narrow row splits the second word itself (*Rad-io*) or pushes the
+  trailing On/Off value out of the row. The ZWSP is invisible and leaves the label unchanged.
 - `collection_load_failed`, `status_not_available`, `notice_list_still_loading` and
   `notice_list_load_failed` begin with the `%1$s` kind noun and never add an article, because
   *Album* (neuter), *Playlist* (feminine), *Sendung* (feminine) and *Künstler* (masculine) take

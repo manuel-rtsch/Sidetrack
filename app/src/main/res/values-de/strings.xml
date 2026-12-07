@@ -3,10 +3,12 @@
     <!-- German translation. Glossary: Track = Titel, Artist = Künstler, Album = Album,
          Playlist = Playlist, Show = Sendung, Liked Songs = Lieblingssongs,
          Queue = Warteschlange, Shuffle = Zufallswiedergabe, Keypad = Tastenfeld,
-         Now Playing = Läuft gerade. app_name is a brand name and is not repeated here. -->
-    <string name="keypad_service_label">Sidetrack-Tastenfeld</string>
-    <string name="keypad_service_description">Macht die obere linke Taste des Sidephone-Tastenfelds systemweit zu Zurück.</string>
-    <string name="keypad_service_summary">Kurz drücken: Zurück; halten: Telefon-App öffnen.</string>
+         Now Playing = Läuft gerade. A drawn compound carries a zero-width space after an
+         explicit hyphen (&#8203;) so a narrow row can break there instead of mid-word.
+         app_name is a brand name and is not repeated here. -->
+    <string name="keypad_service_label">Sidetrack-&#8203;Tastenfeld</string>
+    <string name="keypad_service_description">Macht die obere linke Taste des Sidephone-&#8203;Tastenfelds systemweit zu Zurück.</string>
+    <string name="keypad_service_summary">Kurz drücken: Zurück; halten: Telefon-&#8203;App öffnen.</string>
 
     <!-- Kinds of thing. Shared by the library category row and the search scope list. -->
     <string name="category_tracks">Titel</string>
@@ -36,7 +38,7 @@
     <string name="library_artists_load_failed">Künstler konnten nicht geladen werden</string>
     <string name="library_shows_load_failed">Sendungen konnten nicht geladen werden</string>
     <string name="library_liked_songs_more">Mehr Lieblingssongs</string>
-    <string name="library_no_top_tracks">Keine Top-Titel für diesen Künstler</string>
+    <string name="library_no_top_tracks">Keine Top-&#8203;Titel für diesen Künstler</string>
     <string name="library_no_songs_for_artist">Keine Titel für diesen Künstler</string>
 
     <!-- Search categories. -->
@@ -67,15 +69,15 @@
 
     <!-- Sleep timer: the accessibility sentence on Now Playing, the Home overline and the
          notification suffix. Each surface has its own length budget. -->
-    <string name="sleep_timer">Sleep-Timer</string>
-    <string name="sleep_timer_status_off">Sleep-Timer, nicht gesetzt</string>
-    <string name="sleep_timer_status_end_of_track">Sleep-Timer, pausiert nach diesem Titel</string>
-    <string name="sleep_timer_status_finished">Sleep-Timer beendet, Wiedergabe pausiert</string>
+    <string name="sleep_timer">Sleep-&#8203;Timer</string>
+    <string name="sleep_timer_status_off">Sleep-&#8203;Timer, nicht gesetzt</string>
+    <string name="sleep_timer_status_end_of_track">Sleep-&#8203;Timer, pausiert nach diesem Titel</string>
+    <string name="sleep_timer_status_finished">Sleep-&#8203;Timer beendet, Wiedergabe pausiert</string>
     <string name="sleep_timer_tile_done">Timer beendet</string>
     <string name="sleep_timer_notification_end_of_track">pausiert nach diesem Titel</string>
     <plurals name="sleep_timer_status_countdown">
-        <item quantity="one">Sleep-Timer, pausiert in %1$d Minute</item>
-        <item quantity="other">Sleep-Timer, pausiert in %1$d Minuten</item>
+        <item quantity="one">Sleep-&#8203;Timer, pausiert in %1$d Minute</item>
+        <item quantity="other">Sleep-&#8203;Timer, pausiert in %1$d Minuten</item>
     </plurals>
     <plurals name="sleep_timer_tile_countdown">
         <item quantity="one">%1$d Min. übrig</item>
@@ -103,7 +105,7 @@
 
     <string name="notice_reconnecting">Verbindung wird wiederhergestellt…</string>
     <string name="notice_reconfigure_deferred">Audioeinstellungen gelten, wenn die Wiedergabe pausiert</string>
-    <string name="notice_browsing_degraded">Stöbern über Spotifys Web-API – der Zugangspunkt ist nicht erreichbar</string>
+    <string name="notice_browsing_degraded">Stöbern über Spotifys Web-&#8203;API – der Zugangspunkt ist nicht erreichbar</string>
     <string name="notice_playback_stopped">Wiedergabe gestoppt – Verbindung prüfen</string>
 
     <!-- Controller notices: the transient bar line after an edit, a failed start or a guard. -->
@@ -115,7 +117,7 @@
     <string name="notice_not_on_account">Auf diesem Konto nicht verfügbar</string>
     <string name="notice_end_of_queue">Ende der Warteschlange</string>
     <string name="notice_skipped_unavailable">Übersprungen – dieser Titel ist nicht verfügbar</string>
-    <string name="notice_enter_playlist_name">Playlist-Namen eingeben</string>
+    <string name="notice_enter_playlist_name">Playlist-&#8203;Namen eingeben</string>
     <!-- Refusals stay full sentences, not a "This service cannot %1$s playlists" template: the
          verbs differ in valency ("add to" carries a preposition) and a bare-verb argument is a
          translation hazard. See docs/dev/copy.md. -->
@@ -232,9 +234,9 @@
     <string name="option_open_queue">Warteschlange öffnen</string>
     <!-- The collection pages' Shuffle Play: starts this page on one of its rows. -->
     <string name="option_play_shuffled">Zufällig abspielen</string>
-    <string name="option_song_radio">Titel-Radio</string>
+    <string name="option_song_radio">Titel-&#8203;Radio</string>
     <string name="option_episode_notes">Folgennotizen</string>
-    <string name="option_sleep_timer_on">Sleep-Timer an</string>
+    <string name="option_sleep_timer_on">Sleep-&#8203;Timer an</string>
 
     <!-- Status surfaces. A caller passes a specific title when it has one; these are the
          defaults for a region that only knows it is loading, empty or failed. -->
@@ -265,15 +267,15 @@
     <string name="settings_audio_quality">Audioqualität</string>
     <string name="settings_playback">Wiedergabe</string>
     <string name="settings_autoplay">Autoplay</string>
-    <string name="settings_normalize_volume">Lautstärke anpassen</string>
-    <string name="settings_gapless">Lückenlose Wiedergabe</string>
+    <string name="settings_normalize_volume">Pegel anpassen</string>
+    <string name="settings_gapless">Lückenlos</string>
     <!-- The size travels in the label, so the Options entry says how much it would clear. -->
     <string name="settings_clear_cache_size">Cache leeren (%1$s)</string>
     <string name="settings_clearing">Wird geleert…</string>
     <string name="settings_appearance">Darstellung</string>
     <string name="settings_keypad">Tastenfeld</string>
     <!-- The notification channel the playback service publishes on, named in system settings. -->
-    <string name="notification_channel_playback">Sidetrack-Wiedergabe</string>
+    <string name="notification_channel_playback">Sidetrack-&#8203;Wiedergabe</string>
     <string name="settings_tutorial">Tutorial</string>
     <string name="toggle_on">An</string>
     <string name="toggle_off">Aus</string>
@@ -291,7 +293,7 @@
     <string name="about_sidekit_sdk">Sidekit SDK %1$s</string>
     <string name="about_sidekit_fork">Fork von Harlen Postills Sidekit</string>
     <string name="about_licenses">Lizenzen</string>
-    <string name="license_missing">Dieser Build enthält keinen Lizenztext. Lies stattdessen die LICENSE-Datei im Repository.</string>
+    <string name="license_missing">Dieser Build enthält keinen Lizenztext. Lies stattdessen die LICENSE-&#8203;Datei im Repository.</string>
 
     <string name="appearance_theme">Design</string>
     <string name="appearance_theme_original">Original</string>
@@ -333,11 +335,11 @@
     <string name="signin_waiting_for">Warte auf %1$s…</string>
     <string name="signin_finish_browser">Im Browser abschließen</string>
     <string name="signin_device_subtitle">Spiele die Musik, die schon auf diesem Telefon ist</string>
-    <string name="signin_connect_account">%1$s-Konto verbinden</string>
+    <string name="signin_connect_account">%1$s-&#8203;Konto verbinden</string>
     <!-- Sign-in's fallback for a service that has not named itself yet. The connect sentence is
          whole because "Connect your %1$s account" would say "your" twice. -->
     <string name="service_name_fallback">deinen Musikdienst</string>
-    <string name="signin_connect_account_fallback">Musikdienst-Konto verbinden</string>
+    <string name="signin_connect_account_fallback">Musikdienst-&#8203;Konto verbinden</string>
     <string name="signin_anonymous_subtitle">%1$s durchsuchen und abspielen</string>
     <string name="signin_anonymous_privacy">Kein Konto: Suche und Wiedergabe funktionieren auch abgemeldet.</string>
     <string name="signin_device_privacy">Sidetrack liest nur deine Musikbibliothek.</string>
@@ -352,20 +354,20 @@
     <string name="onboarding_continue">Weiter</string>
     <string name="onboarding_skip_setup">Einrichtung überspringen</string>
     <string name="onboarding_make_it_yours">Mach es zu deinem</string>
-    <string name="onboarding_keypad_guide">Tastenfeld-Anleitung</string>
+    <string name="onboarding_keypad_guide">Tastenfeld-&#8203;Anleitung</string>
     <string name="onboarding_step">Schritt %1$d von %2$d</string>
     <string name="onboarding_guide_intro">Tippe auf eine Taste, um zu sehen, was sie beim Tippen und Halten tut.</string>
     <string name="onboarding_guide_custom">Eine eigene Belegung ist aktiv; die Anleitung zeigt die Standardbeschriftungen des Moduls.</string>
     <string name="onboarding_change_later">Diese Einstellungen kannst du später ändern.</string>
-    <string name="keypad_back_key">Zurück-Taste</string>
+    <string name="keypad_back_key">Zurück-&#8203;Taste</string>
     <string name="keypad_back_off_enable">Aus · Aktivieren</string>
-    <string name="keyboard_title">Tastenfeld-Einstellungen</string>
+    <string name="keyboard_title">Tastenfeld-&#8203;Einstellungen</string>
     <string name="keyboard_input_mode">Eingabemodus</string>
     <string name="keyboard_numbers">Zahlen</string>
     <string name="keyboard_letters">Buchstaben</string>
     <string name="keyboard_key_mapping">Tastenbelegung</string>
     <string name="keyboard_customize">Anpassen</string>
-    <string name="keyboard_layout_title">Tastenfeld-Layout</string>
+    <string name="keyboard_layout_title">Tastenfeld-&#8203;Layout</string>
 
     <string name="keypad_gamepad">Gamepad</string>
     <string name="keypad_custom_suffix"> · angepasst</string>
@@ -398,7 +400,7 @@
     <string name="more_episodes">Mehr Folgen</string>
     <string name="a11y_open_artist">Künstler öffnen</string>
     <string name="artist_all_songs">Alle Titel</string>
-    <string name="artist_top_tracks">Top-Titel</string>
+    <string name="artist_top_tracks">Top-&#8203;Titel</string>
     <string name="a11y_following">Gefolgt</string>
 
     <string name="save_to_title">Titel speichern unter…</string>
@@ -436,7 +438,7 @@
         <item quantity="other">%1$d Folgen</item>
     </plurals>
     <string name="playlist_edit_title">Playlist bearbeiten</string>
-    <string name="playlist_name">Playlist-Name</string>
+    <string name="playlist_name">Playlist-&#8203;Name</string>
     <string name="playlist_name_placeholder">z. B. Sonntagmorgen</string>
     <string name="playlist_start_with">Starten mit</string>
     <string name="playlist_start_with_selected">Starten mit · %1$d ausgewählt</string>
@@ -492,9 +494,9 @@
     <string name="podcast_no_episodes_hint">Diese Sendung hat noch keine Folge veröffentlicht</string>
     <string name="a11y_play_episode">Folge %1$s abspielen</string>
     <string name="radio_starting">Radio wird gestartet</string>
-    <string name="radio_song_failed">Titel-Radio konnte nicht gestartet werden</string>
+    <string name="radio_song_failed">Titel-&#8203;Radio konnte nicht gestartet werden</string>
     <string name="radio_song_none">Kein Radio für diesen Titel</string>
-    <string name="radio_artist_failed">Künstler-Radio konnte nicht gestartet werden</string>
+    <string name="radio_artist_failed">Künstler-&#8203;Radio konnte nicht gestartet werden</string>
     <string name="radio_artist_none">Kein Radio für diesen Künstler</string>
 
     <string name="list_load_more_failed">Mehr konnte nicht angezeigt werden · Erneut versuchen</string> <!-- whole sentence, see save_to_load_failed -->
@@ -548,7 +550,7 @@
     <string name="keypad_key_enter">Enter</string>
     <string name="keypad_key_x">X</string>
     <string name="podcast_episode_number">Folge %1$d</string>
-    <string name="podcast_episode">Podcast-Folge</string>
+    <string name="podcast_episode">Podcast-&#8203;Folge</string>
     <string name="podcast_played">Gehört</string>
     <string name="podcast_minutes_compact">%1$d Min.</string>
     <string name="podcast_minutes_left">Noch %1$d Min.</string>
