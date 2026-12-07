@@ -1,0 +1,556 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- German translation. Glossary: Track = Titel, Artist = Künstler, Album = Album,
+         Playlist = Playlist, Show = Sendung, Liked Songs = Lieblingssongs,
+         Queue = Warteschlange, Shuffle = Zufallswiedergabe, Keypad = Tastenfeld,
+         Now Playing = Läuft gerade. app_name is a brand name and is not repeated here. -->
+    <string name="keypad_service_label">Sidetrack-Tastenfeld</string>
+    <string name="keypad_service_description">Macht die obere linke Taste des Sidephone-Tastenfelds systemweit zu Zurück.</string>
+    <string name="keypad_service_summary">Kurz drücken: Zurück; halten: Telefon-App öffnen.</string>
+
+    <!-- Kinds of thing. Shared by the library category row and the search scope list. -->
+    <string name="category_tracks">Titel</string>
+    <string name="category_artists">Künstler</string>
+    <string name="category_albums">Alben</string>
+    <string name="category_playlists">Playlists</string>
+    <string name="category_shows">Sendungen</string>
+    <string name="category_liked_songs">Lieblingssongs</string>
+    <string name="category_followed_artists">Gefolgte Künstler</string>
+    <!-- Appended to a disabled category button's spoken label: "Shows, Not available". -->
+    <string name="filter_not_available">Nicht verfügbar</string>
+
+    <!-- Library category pages. One sentence per category so a translator can inflect it. -->
+    <string name="library_liked_songs_empty">Keine Lieblingssongs</string>
+    <string name="library_playlists_empty">Keine gespeicherten Playlists</string>
+    <string name="library_albums_empty">Keine gespeicherten Alben</string>
+    <string name="library_artists_empty">Keine gefolgten Künstler</string>
+    <string name="library_shows_empty">Keine gespeicherten Sendungen</string>
+    <string name="library_liked_songs_loading">Lieblingssongs werden geladen…</string>
+    <string name="library_playlists_loading">Playlists werden geladen…</string>
+    <string name="library_albums_loading">Alben werden geladen…</string>
+    <string name="library_artists_loading">Künstler werden geladen…</string>
+    <string name="library_shows_loading">Sendungen werden geladen…</string>
+    <string name="library_liked_songs_load_failed">Lieblingssongs konnten nicht geladen werden</string>
+    <string name="library_playlists_load_failed">Playlists konnten nicht geladen werden</string>
+    <string name="library_albums_load_failed">Alben konnten nicht geladen werden</string>
+    <string name="library_artists_load_failed">Künstler konnten nicht geladen werden</string>
+    <string name="library_shows_load_failed">Sendungen konnten nicht geladen werden</string>
+    <string name="library_liked_songs_more">Mehr Lieblingssongs</string>
+    <string name="library_no_top_tracks">Keine Top-Titel für diesen Künstler</string>
+    <string name="library_no_songs_for_artist">Keine Titel für diesen Künstler</string>
+
+    <!-- Search categories. -->
+    <string name="search_tracks_empty">Keine Titel für „%1$s“</string>
+    <string name="search_artists_empty">Keine Künstler für „%1$s“</string>
+    <string name="search_albums_empty">Keine Alben für „%1$s“</string>
+    <string name="search_playlists_empty">Keine Playlists für „%1$s“</string>
+    <string name="search_shows_empty">Keine Sendungen für „%1$s“</string>
+    <string name="more_tracks">Mehr Titel</string>
+    <string name="more_artists">Mehr Künstler</string>
+    <string name="more_albums">Mehr Alben</string>
+    <string name="more_playlists">Mehr Playlists</string>
+    <string name="more_shows">Mehr Sendungen</string>
+    <string name="search_scope_nothing">Nichts</string>
+    <string name="search_scope_everything">Alles</string>
+    <string name="search_scope_all_but">Alles außer %1$s</string>
+    <string name="list_separator">, </string>
+
+    <!-- Playback modes. -->
+    <string name="repeat_off">Wiederholen: aus</string>
+    <string name="repeat_context">Wiederholen: alles</string>
+    <string name="repeat_track">Wiederholen: Titel</string>
+
+    <!-- Audio quality. "Max" is the value Spotify calls VeryHigh. -->
+    <string name="audio_quality_normal">Normal</string>
+    <string name="audio_quality_high">Hoch</string>
+    <string name="audio_quality_max">Max</string>
+
+    <!-- Sleep timer: the accessibility sentence on Now Playing, the Home overline and the
+         notification suffix. Each surface has its own length budget. -->
+    <string name="sleep_timer">Sleep-Timer</string>
+    <string name="sleep_timer_status_off">Sleep-Timer, nicht gesetzt</string>
+    <string name="sleep_timer_status_end_of_track">Sleep-Timer, pausiert nach diesem Titel</string>
+    <string name="sleep_timer_status_finished">Sleep-Timer beendet, Wiedergabe pausiert</string>
+    <string name="sleep_timer_tile_done">Timer beendet</string>
+    <string name="sleep_timer_notification_end_of_track">pausiert nach diesem Titel</string>
+    <plurals name="sleep_timer_status_countdown">
+        <item quantity="one">Sleep-Timer, pausiert in %1$d Minute</item>
+        <item quantity="other">Sleep-Timer, pausiert in %1$d Minuten</item>
+    </plurals>
+    <plurals name="sleep_timer_tile_countdown">
+        <item quantity="one">%1$d Min. übrig</item>
+        <item quantity="other">%1$d Min. übrig</item>
+    </plurals>
+    <plurals name="sleep_timer_notification_countdown">
+        <item quantity="one">pausiert in %1$d Min.</item>
+        <item quantity="other">pausiert in %1$d Min.</item>
+    </plurals>
+
+    <!-- A failed service call, one line. Catalog and playback share them except where a page's
+         readiness and the transport's readiness need different words. -->
+    <string name="service_unavailable_catalog">Dieser Dienst ist in diesem Build nicht verfügbar</string>
+    <string name="service_unavailable_playback">Wiedergabe in diesem Build nicht verfügbar</string>
+    <string name="service_not_ready">Wiedergabe ist nicht bereit</string>
+    <string name="service_no_connection">Keine Internetverbindung</string>
+    <string name="service_not_connected">Der Dienst ist nicht verbunden</string>
+    <string name="service_session_expired">Sitzung abgelaufen – erneut anmelden</string>
+    <string name="service_wrong_credentials">Falscher Benutzername oder falsches Passwort</string>
+    <string name="service_unreachable">Dienst nicht erreichbar</string>
+    <string name="service_rate_limited">Der Dienst drosselt Anfragen</string>
+    <string name="service_track_unavailable">Dieser Titel ist nicht verfügbar</string>
+    <string name="service_not_allowed">Der Dienst erlaubt das nicht</string>
+    <string name="service_unknown">Etwas ist schiefgelaufen</string>
+
+    <string name="notice_reconnecting">Verbindung wird wiederhergestellt…</string>
+    <string name="notice_reconfigure_deferred">Audioeinstellungen gelten, wenn die Wiedergabe pausiert</string>
+    <string name="notice_browsing_degraded">Stöbern über Spotifys Web-API – der Zugangspunkt ist nicht erreichbar</string>
+    <string name="notice_playback_stopped">Wiedergabe gestoppt – Verbindung prüfen</string>
+
+    <!-- Controller notices: the transient bar line after an edit, a failed start or a guard. -->
+    <string name="notice_start_failed">Wiedergabe konnte nicht gestartet werden</string>
+    <string name="notice_sign_in_unavailable">Anmeldung ist in diesem Build nicht verfügbar</string>
+    <string name="notice_enter_server_and_username">Server und Benutzername eingeben</string>
+    <string name="notice_sign_in_failed">Anmeldung fehlgeschlagen</string>
+    <string name="notice_credentials_not_stored">Angemeldet, aber das Gerät konnte die Sitzung nicht speichern</string>
+    <string name="notice_not_on_account">Auf diesem Konto nicht verfügbar</string>
+    <string name="notice_end_of_queue">Ende der Warteschlange</string>
+    <string name="notice_skipped_unavailable">Übersprungen – dieser Titel ist nicht verfügbar</string>
+    <string name="notice_enter_playlist_name">Playlist-Namen eingeben</string>
+    <!-- Refusals stay full sentences, not a "This service cannot %1$s playlists" template: the
+         verbs differ in valency ("add to" carries a preposition) and a bare-verb argument is a
+         translation hazard. See docs/dev/copy.md. -->
+    <string name="notice_cannot_create_playlists">Dieser Dienst kann keine Playlists erstellen</string>
+    <string name="notice_playlist_read_only">Diese Playlist ist schreibgeschützt</string>
+    <string name="notice_cannot_edit_playlists">Dieser Dienst kann Playlists nicht bearbeiten</string>
+    <string name="notice_cannot_add_to_playlists">Dieser Dienst kann nichts zu Playlists hinzufügen</string>
+    <string name="notice_playlist_cannot_rename">Diese Playlist kann nicht umbenannt werden</string>
+    <string name="notice_cannot_rename_playlists">Dieser Dienst kann Playlists nicht umbenennen</string>
+    <string name="notice_playlist_cannot_delete">Diese Playlist kann nicht gelöscht werden</string>
+    <string name="notice_cannot_delete_playlists">Dieser Dienst kann Playlists nicht löschen</string>
+    <string name="notice_added_track_to_playlist">Titel zur Playlist hinzugefügt</string>
+    <string name="notice_renamed_playlist">Playlist umbenannt</string>
+    <string name="notice_deleted_playlist">Playlist gelöscht</string>
+    <string name="notice_removed_search_term">Suchbegriff entfernt</string>
+    <string name="notice_no_episodes">Noch keine Folgen zum Einreihen</string>
+    <string name="notice_list_still_loading">%1$s wird noch geladen – versuch es erneut</string>
+    <string name="notice_nothing_to_queue">Nichts zum Einreihen</string>
+    <string name="notice_list_load_failed">%1$s konnte nicht vollständig geladen werden – nichts hinzugefügt</string>
+    <string name="notice_playing_loaded">Spielt, was geladen ist – %1$s</string>
+    <string name="notice_no_artist_page">Diese Sammlung hat keine Künstlerseite</string>
+    <string name="notice_nothing_to_clear">Nichts zu leeren</string>
+    <string name="notice_cache_clear_failed">Cache konnte nicht geleert werden</string>
+    <string name="state_nothing_playing">Nichts läuft</string>
+    <string name="notice_radio_no_similar">Keine ähnlichen Titel gefunden</string>
+    <string name="notice_autoplay_no_internet">Keine Internetverbindung – Autoplay gestoppt</string>
+    <string name="notice_autoplay_stopped">%1$s – Autoplay gestoppt</string>
+    <plurals name="notice_added_tracks_to_queue">
+        <item quantity="one">Titel zur Warteschlange hinzugefügt</item>
+        <item quantity="other">%1$d Titel zur Warteschlange hinzugefügt</item>
+    </plurals>
+    <plurals name="notice_added_episodes_to_queue">
+        <item quantity="one">Folge zur Warteschlange hinzugefügt</item>
+        <item quantity="other">%1$d Folgen zur Warteschlange hinzugefügt</item>
+    </plurals>
+
+    <!-- Row and option verbs: one word when the glyph already says the rest, one sentence for the
+         screen reader. A title fills %1$s; it is content and travels as a String argument. -->
+    <string name="action_queue">Einreihen</string>
+    <string name="a11y_add_to_queue">%1$s zur Warteschlange hinzufügen</string>
+    <string name="action_save_to">Speichern unter</string>
+    <string name="a11y_save_to_description">%1$s in Lieblingssongs oder einer Playlist speichern</string>
+    <string name="a11y_save_to_description_saved">Wählen, wo %1$s gespeichert wird; der Titel ist in Lieblingssongs</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_unsave">Entfernen</string>
+    <string name="a11y_save_to_library">%1$s in deiner Bibliothek speichern</string>
+    <string name="a11y_remove_from_library">%1$s aus deiner Bibliothek entfernen</string>
+    <string name="action_follow">Folgen</string>
+    <string name="action_unfollow">Entfolgen</string>
+    <string name="a11y_follow_name">%1$s folgen</string>
+    <string name="a11y_unfollow_name">%1$s entfolgen</string>
+    <string name="action_remove">Entfernen</string>
+    <string name="a11y_remove_from_queue">%1$s aus der Warteschlange entfernen</string>
+    <string name="a11y_remove_from_history">%1$s aus dem Verlauf entfernen</string>
+    <string name="action_move">Verschieben</string>
+    <string name="a11y_move_title">%1$s verschieben</string>
+    <string name="action_artist_radio">Künstler-Radio</string>
+    <string name="a11y_artist_radio_for">Künstler-Radio für %1$s</string>
+    <string name="action_notes">Notizen</string>
+    <string name="a11y_read_notes">Notizen zu %1$s lesen</string>
+    <string name="action_restore_noun">%1$s wiederherstellen</string>
+    <string name="a11y_restore_title_to_library">%1$s in deiner Bibliothek wiederherstellen</string>
+    <!-- The kind of thing an offer names, never the item: "Restore album". A translation may need
+         its own case here, which is why the noun is a resource and not a Kotlin literal. -->
+    <string name="noun_album">Album</string>
+    <string name="noun_playlist">Playlist</string>
+    <string name="noun_show">Sendung</string>
+    <string name="noun_artist">Künstler</string>
+    <string name="noun_collection">Sammlung</string>
+    <string name="action_restore_track">Titel wiederherstellen</string>
+    <string name="a11y_restore_title_to_queue">%1$s in der Warteschlange wiederherstellen</string>
+    <string name="a11y_restore_title_to_history">%1$s im Verlauf wiederherstellen</string>
+    <string name="a11y_close_actions_for">Aktionen für %1$s schließen</string>
+    <!-- The button that opens a row's actions: spoken with the row's own title. -->
+    <string name="a11y_actions_for">Aktionen für %1$s</string>
+    <!-- The noun a show's Queue action names, filled with the show's title. -->
+    <string name="noun_latest_episode">neueste Folge von %1$s</string>
+    <string name="action_try_again">Erneut versuchen</string>
+    <string name="action_dismiss">Schließen</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_dismiss_notice">Hinweis schließen</string>
+    <string name="action_done">Fertig</string>
+    <string name="action_clear">Leeren</string>
+    <string name="a11y_finish_reordering">Neuordnen abschließen</string>
+    <string name="a11y_clear_queue">Warteschlange nach dem aktuellen Titel leeren</string>
+    <string name="a11y_clear_history">Verlauf leeren</string>
+    <string name="prompt_restore_queue">Warteschlange wiederherstellen</string>
+    <string name="a11y_restore_queue_description">Die Warteschlange wiederherstellen, die dieser Tipp ersetzt hat</string>
+    <string name="a11y_restore_queue_cleared">Die gelöschten Titel zurückholen</string>
+
+    <string name="action_restore_playlist">Playlist wiederherstellen</string>
+    <string name="a11y_restore_playlist_description">%1$s behalten und das Löschen abbrechen</string>
+    <string name="a11y_remove_from_playlist">%1$s aus dieser Playlist entfernen</string>
+    <string name="a11y_restore_track_liked">%1$s wieder zu Lieblingssongs hinzufügen</string>
+    <string name="action_restore_search_history">Suchverlauf wiederherstellen</string>
+    <string name="a11y_restore_search_history_description">Deinen Suchverlauf wiederherstellen</string>
+    <string name="action_restore_history">Verlauf wiederherstellen</string>
+    <string name="a11y_restore_history_description">Deinen Wiedergabeverlauf wiederherstellen</string>
+    <string name="action_clear_query">Suchbegriff leeren</string>
+    <string name="a11y_clear_search_field">Suchfeld leeren</string>
+    <string name="prompt_clear_cache">Cache leeren?</string>
+    <string name="prompt_clear_cache_description">Cache leeren? Nichts kann zurückgeholt werden</string>
+    <string name="action_sign_out">Abmelden</string>
+    <string name="prompt_sign_out">Abmelden?</string>
+    <string name="prompt_sign_out_description">Von deinem Konto abmelden</string>
+
+    <string name="now_playing">Läuft gerade</string>
+    <string name="option_about">Über Sidetrack</string>
+    <string name="option_new_playlist">Neue Playlist</string>
+    <string name="option_delete_playlist">Playlist löschen</string>
+    <string name="a11y_delete_title">%1$s löschen</string>
+    <string name="option_open_queue">Warteschlange öffnen</string>
+    <!-- The collection pages' Shuffle Play: starts this page on one of its rows. -->
+    <string name="option_play_shuffled">Zufällig abspielen</string>
+    <string name="option_song_radio">Titel-Radio</string>
+    <string name="option_episode_notes">Folgennotizen</string>
+    <string name="option_sleep_timer_on">Sleep-Timer an</string>
+
+    <!-- Status surfaces. A caller passes a specific title when it has one; these are the
+         defaults for a region that only knows it is loading, empty or failed. -->
+    <string name="status_loading">Wird geladen…</string>
+    <string name="status_still_loading">Wird noch geladen…</string>
+    <string name="status_load_failed">Konnte nicht geladen werden</string>
+    <string name="status_not_available">%1$s ist nicht verfügbar</string>
+
+    <!-- The queue and the explicit-content badge. -->
+    <string name="queue_empty">Warteschlange leer</string>
+    <string name="queue_empty_hint">Suche, um etwas zum Abspielen zu finden</string>
+    <!-- The same state under a playing track: the tail is empty, but the screen already has
+         something to play, so the hint asks for an addition instead of a start. -->
+    <string name="queue_empty_playing_hint">Suche, um etwas hinzuzufügen</string>
+    <string name="queue_more">Mehr in der Warteschlange</string>
+    <string name="a11y_shuffle_off">Zufallswiedergabe aus</string>
+    <string name="a11y_shuffle_on">Zufallswiedergabe an</string>
+    <string name="list_explicit">Explizit</string>
+
+    <!-- Settings and its sub-pages. -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_account">Konto</string>
+    <string name="settings_service">Dienst</string>
+    <string name="settings_signed_in">Angemeldet</string>
+    <string name="settings_connect_account">Konto verbinden</string>
+    <string name="settings_connect_account_hint">Öffnet deine Bibliothek, gespeicherte Titel und Playlists</string>
+    <string name="settings_not_signed_in">Nicht angemeldet</string>
+    <string name="settings_audio_quality">Audioqualität</string>
+    <string name="settings_playback">Wiedergabe</string>
+    <string name="settings_autoplay">Autoplay</string>
+    <string name="settings_normalize_volume">Lautstärke anpassen</string>
+    <string name="settings_gapless">Lückenlose Wiedergabe</string>
+    <!-- The size travels in the label, so the Options entry says how much it would clear. -->
+    <string name="settings_clear_cache_size">Cache leeren (%1$s)</string>
+    <string name="settings_clearing">Wird geleert…</string>
+    <string name="settings_appearance">Darstellung</string>
+    <string name="settings_keypad">Tastenfeld</string>
+    <!-- The notification channel the playback service publishes on, named in system settings. -->
+    <string name="notification_channel_playback">Sidetrack-Wiedergabe</string>
+    <string name="settings_tutorial">Tutorial</string>
+    <string name="toggle_on">An</string>
+    <string name="toggle_off">Aus</string>
+    <string name="action_back">Zurück</string>
+
+    <!-- About. Author names and repository URLs are content, not copy. -->
+    <string name="about_title">Über</string>
+    <string name="about_version">Version</string>
+    <string name="about_version_name">Sidetrack %1$s</string>
+    <string name="about_build">Build %1$d</string>
+    <string name="about_changelog">Changelog</string>
+    <string name="about_source">Quellcode</string>
+    <string name="about_author">Autor</string>
+    <string name="about_sidekit">Mit Sidekit gebaut</string>
+    <string name="about_sidekit_sdk">Sidekit SDK %1$s</string>
+    <string name="about_sidekit_fork">Fork von Harlen Postills Sidekit</string>
+    <string name="about_licenses">Lizenzen</string>
+    <string name="license_missing">Dieser Build enthält keinen Lizenztext. Lies stattdessen die LICENSE-Datei im Repository.</string>
+
+    <string name="appearance_theme">Design</string>
+    <string name="appearance_theme_original">Original</string>
+    <!-- One word, two pages: the screen's density and the keypad's letter arrangement. -->
+    <string name="layout">Layout</string>
+    <string name="appearance_layout_rows">Zeilenhöhe</string>
+    <string name="appearance_layout_rows_spacious">Großzügig</string>
+    <string name="appearance_layout_compact">Kompakt</string>
+    <string name="appearance_layout_action_bar">Leistenhöhe</string>
+    <string name="appearance_layout_action_bar_adaptive">Adaptiv</string>
+    <string name="appearance_layout_action_bar_tall">Immer hoch</string>
+    <string name="appearance_header_fade">Kopfzeile ausblenden</string>
+    <string name="appearance_now_playing_classic">Klassisch</string>
+    <string name="appearance_now_playing_backdrop">Hintergrund</string>
+    <string name="sleep_timer_end_of_track">Titelende</string>
+    <plurals name="sleep_timer_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <plurals name="sleep_timer_remaining">
+        <item quantity="one">%1$d Min.</item>
+        <item quantity="other">%1$d Min.</item>
+    </plurals>
+    <string name="about_version_of">Version %1$s</string>
+    <string name="changelog_missing">Diese Version ist nicht mehr im Changelog. Öffne die Liste erneut, um eine andere zu lesen.</string>
+
+    <!-- Welcome and sign-in. Service names and provider display names are content. -->
+    <string name="welcome_title">Willkommen</string>
+    <string name="welcome_help">Hilfe</string>
+    <string name="welcome_select_instance">Wähle eine Instanz zum Starten</string>
+    <!-- A picker row's value: it cannot be chosen here, and the reason is the build. -->
+    <string name="service_not_in_build">Nicht in diesem Build</string>
+    <string name="signin_title">Anmelden</string>
+    <string name="signin_allow_access">Zugriff erlauben</string>
+    <string name="state_starting">Wird gestartet…</string>
+    <string name="signin_without_account">Ohne Konto</string>
+    <string name="signin_waiting_access">Warte auf Zugriff…</string>
+    <string name="signin_signing_in">Anmeldung läuft…</string>
+    <string name="signin_waiting_for">Warte auf %1$s…</string>
+    <string name="signin_finish_browser">Im Browser abschließen</string>
+    <string name="signin_device_subtitle">Spiele die Musik, die schon auf diesem Telefon ist</string>
+    <string name="signin_connect_account">%1$s-Konto verbinden</string>
+    <!-- Sign-in's fallback for a service that has not named itself yet. The connect sentence is
+         whole because "Connect your %1$s account" would say "your" twice. -->
+    <string name="service_name_fallback">deinen Musikdienst</string>
+    <string name="signin_connect_account_fallback">Musikdienst-Konto verbinden</string>
+    <string name="signin_anonymous_subtitle">%1$s durchsuchen und abspielen</string>
+    <string name="signin_anonymous_privacy">Kein Konto: Suche und Wiedergabe funktionieren auch abgemeldet.</string>
+    <string name="signin_device_privacy">Sidetrack liest nur deine Musikbibliothek.</string>
+    <string name="signin_password_privacy">Das Passwort wird verschlüsselt auf diesem Gerät gespeichert.</string>
+    <string name="signin_browser_privacy">Sidetrack sieht dein Passwort nie.</string>
+    <string name="signin_server">Server</string>
+    <string name="signin_server_placeholder">host:port</string>
+    <string name="signin_username">Benutzername</string>
+    <string name="signin_password">Passwort</string>
+
+    <string name="onboarding_get_started">Loslegen</string>
+    <string name="onboarding_continue">Weiter</string>
+    <string name="onboarding_skip_setup">Einrichtung überspringen</string>
+    <string name="onboarding_make_it_yours">Mach es zu deinem</string>
+    <string name="onboarding_keypad_guide">Tastenfeld-Anleitung</string>
+    <string name="onboarding_step">Schritt %1$d von %2$d</string>
+    <string name="onboarding_guide_intro">Tippe auf eine Taste, um zu sehen, was sie beim Tippen und Halten tut.</string>
+    <string name="onboarding_guide_custom">Eine eigene Belegung ist aktiv; die Anleitung zeigt die Standardbeschriftungen des Moduls.</string>
+    <string name="onboarding_change_later">Diese Einstellungen kannst du später ändern.</string>
+    <string name="keypad_back_key">Zurück-Taste</string>
+    <string name="keypad_back_off_enable">Aus · Aktivieren</string>
+    <string name="keyboard_title">Tastenfeld-Einstellungen</string>
+    <string name="keyboard_input_mode">Eingabemodus</string>
+    <string name="keyboard_numbers">Zahlen</string>
+    <string name="keyboard_letters">Buchstaben</string>
+    <string name="keyboard_key_mapping">Tastenbelegung</string>
+    <string name="keyboard_customize">Anpassen</string>
+    <string name="keyboard_layout_title">Tastenfeld-Layout</string>
+
+    <string name="keypad_gamepad">Gamepad</string>
+    <string name="keypad_custom_suffix"> · angepasst</string>
+    <string name="keypad_go_back">Einen Bildschirm zurückgehen.</string>
+    <string name="keypad_options_detail">Tippen für die Aktionen dieser Seite.</string>
+    <string name="keypad_item_detail">Für Eintragsaktionen ••• drücken.</string>
+    <string name="keypad_center_detail">Tippen zum Abspielen oder Pausieren. Halten zum Bestätigen.</string>
+    <string name="keypad_edges_detail">Links tippen für den vorherigen Titel, rechts für den nächsten.</string>
+    <string name="keypad_tab_back">Tab halten, um einen Bildschirm zurückzugehen.</string>
+    <string name="keypad_enter_options">Enter halten für die Aktionen dieser Seite.</string>
+    <string name="keypad_custom_warning">Eine eigene Belegung ist aktiv, daher können die Aufdrucke abweichen.</string>
+
+    <string name="artwork_none">Kein Cover verfügbar</string>
+    <string name="artwork_none_hint">Für diesen Eintrag gibt es kein Cover.</string>
+    <string name="status_go_back">Zurückgehen und einen anderen Eintrag wählen</string>
+
+    <string name="action_home">Start</string>
+    <string name="action_edit_search">Suche bearbeiten</string>
+    <string name="action_library">Bibliothek</string>
+    <string name="action_search">Suche</string>
+
+    <string name="home_nothing_played">Noch nichts gespielt</string>
+    <string name="home_nothing_played_hint">Suche nach deinem ersten Titel</string>
+    <string name="home_see_more_history">Mehr Verlauf</string>
+    <string name="library_search_hint">Suche, um etwas zum Speichern zu finden</string>
+    <string name="history_title">Verlauf</string>
+    <string name="more_history">Mehr Verlauf</string>
+    <string name="a11y_edit">Bearbeiten</string>
+    <string name="a11y_saved">Gespeichert</string>
+    <string name="more_episodes">Mehr Folgen</string>
+    <string name="a11y_open_artist">Künstler öffnen</string>
+    <string name="artist_all_songs">Alle Titel</string>
+    <string name="artist_top_tracks">Top-Titel</string>
+    <string name="a11y_following">Gefolgt</string>
+
+    <string name="save_to_title">Titel speichern unter…</string>
+    <string name="save_to_track_gone">Dieser Titel ist nicht mehr verfügbar</string>
+    <string name="save_to_track_gone_hint">Zurückgehen und erneut öffnen</string>
+    <string name="save_to_playlists_header">Zu Playlist hinzufügen</string>
+    <!-- Retry footers are whole sentences with the ` · Try again` inside the resource; never a
+         shared suffix concatenated onto another sentence. See docs/dev/copy.md. -->
+    <string name="save_to_load_failed">Playlists konnten nicht geladen werden · Erneut versuchen</string>
+    <string name="save_to_no_playlists">Keine Playlists zum Hinzufügen</string>
+    <string name="save_to_no_playlists_hint">Erstelle eine in der Bibliothek</string>
+    <string name="save_to_no_playlists_create_hint">Erstelle eine mit Neue Playlist</string>
+    <string name="save_to_adding">Wird hinzugefügt…</string>
+    <string name="save_to_removing">Wird entfernt…</string>
+    <string name="save_to_added">Hinzugefügt</string>
+    <!-- The membership mark: the check ran on tap and the playlist already holds the track. -->
+    <string name="save_to_already_added">Bereits hinzugefügt</string>
+    <string name="a11y_save_to_liked">In Lieblingssongs</string>
+    <string name="a11y_save_to_like">Zu Lieblingssongs hinzufügen</string>
+    <string name="playlist_creating">Wird erstellt…</string>
+    <string name="playlist_saving">Wird gespeichert…</string>
+    <string name="action_create">Erstellen</string>
+    <!-- The page header's info line: the credit on the left, the facts on the right. -->
+    <string name="info_based_on">Basiert auf %1$s</string>
+    <plurals name="info_tracks">
+        <item quantity="one">%1$d Titel</item>
+        <item quantity="other">%1$d Titel</item>
+    </plurals>
+    <plurals name="info_albums">
+        <item quantity="one">%1$d Album</item>
+        <item quantity="other">%1$d Alben</item>
+    </plurals>
+    <plurals name="info_episodes">
+        <item quantity="one">%1$d Folge</item>
+        <item quantity="other">%1$d Folgen</item>
+    </plurals>
+    <string name="playlist_edit_title">Playlist bearbeiten</string>
+    <string name="playlist_name">Playlist-Name</string>
+    <string name="playlist_name_placeholder">z. B. Sonntagmorgen</string>
+    <string name="playlist_start_with">Starten mit</string>
+    <string name="playlist_start_with_selected">Starten mit · %1$d ausgewählt</string>
+    <string name="playlist_tracks">Titel · %1$d</string>
+    <string name="playlist_tracks_of">Titel · %1$d von %2$d</string>
+    <string name="playlist_empty">Diese Playlist ist leer.</string>
+    <string name="playlist_add_songs">Titel hinzufügen</string>
+    <string name="playlist_add_songs_recent">Zuletzt gespielt</string>
+    <string name="playlist_add_songs_empty">Keine zuletzt gespielten Titel</string>
+    <string name="playlist_add_songs_empty_hint">Spiele zuerst etwas</string>
+    <string name="search_in">Suchen in</string>
+    <string name="a11y_clear_search_history">Suchverlauf leeren</string>
+    <string name="search_history">Suchverlauf</string>
+    <string name="search_hint_minimum">Mindestens zwei Buchstaben tippen</string>
+    <string name="search_hint_keep_typing">Weiter tippen</string>
+    <string name="search_hint_done">Zum Suchen bestätigen</string>
+    <string name="search_hint_too_short">Weiter tippen, mindestens zwei Buchstaben</string>
+    <string name="search_go_back">Zurück zum Suchfeld</string>
+    <string name="search_searching">Suche nach „%1$s“…</string>
+    <string name="search_failed">Suche fehlgeschlagen</string>
+    <string name="search_try_another">Andere Schreibweise oder anderes Stichwort versuchen</string>
+    <string name="search_categories">Kategorien</string>
+    <string name="search_scope_required">An, erforderlich</string>
+    <string name="a11y_remove_noun">%1$s entfernen</string>
+
+    <string name="loading_album">Album wird geladen</string>
+    <string name="loading_playlist">Playlist wird geladen</string>
+    <string name="loading_show">Sendung wird geladen</string>
+    <string name="loading_songs">Titel werden geladen</string>
+    <string name="collection_load_failed">%1$s konnte nicht geladen werden</string>
+    <string name="notes_show">Notizen anzeigen</string>
+    <string name="artist_songs_load_failed">Titel dieses Künstlers konnten nicht geladen werden</string>
+    <string name="artwork_title">Cover</string>
+    <string name="notes_missing">Diese Notizen sind nicht mehr verfügbar. Öffne die Sendung erneut, um sie zu lesen.</string>
+
+    <string name="a11y_now_playing_like">%1$s zu Lieblingssongs hinzufügen</string>
+    <string name="a11y_now_playing_liked">%1$s ist in Lieblingssongs</string>
+    <string name="now_playing_nothing_hint">Wähle etwas aus deiner Bibliothek</string>
+    <string name="a11y_open_album">Album öffnen</string>
+    <string name="action_previous">Vorheriger</string>
+    <string name="action_next">Nächster</string>
+    <string name="action_play">Abspielen</string>
+    <string name="action_pause">Pausieren</string>
+    <string name="tile_pick_track">Titel wählen</string>
+    <string name="tile_state_failed">Konnte nicht abspielen</string>
+    <string name="a11y_starting_playback">Wiedergabe wird gestartet</string>
+    <string name="a11y_cancel_starting">Wiedergabestart abbrechen</string>
+    <string name="podcast_continue_latest">Neueste Folge fortsetzen</string>
+    <string name="podcast_play_latest">Neueste Folge abspielen</string>
+    <string name="podcast_pause_episode">Folge pausieren</string>
+    <string name="a11y_podcast_read_episode_notes">Vollständige Folgennotizen lesen</string>
+    <string name="podcast_no_episodes">Noch keine Folgen</string>
+    <string name="podcast_no_episodes_hint">Diese Sendung hat noch keine Folge veröffentlicht</string>
+    <string name="a11y_play_episode">Folge %1$s abspielen</string>
+    <string name="radio_starting">Radio wird gestartet</string>
+    <string name="radio_song_failed">Titel-Radio konnte nicht gestartet werden</string>
+    <string name="radio_song_none">Kein Radio für diesen Titel</string>
+    <string name="radio_artist_failed">Künstler-Radio konnte nicht gestartet werden</string>
+    <string name="radio_artist_none">Kein Radio für diesen Künstler</string>
+
+    <string name="list_load_more_failed">Mehr konnte nicht angezeigt werden · Erneut versuchen</string> <!-- whole sentence, see save_to_load_failed -->
+
+    <string name="egg_well_finished">Na, du hast es tatsächlich zu Ende gebracht.</string>
+    <string name="egg_algorithm_break">Selbst der Algorithmus braucht mal eine Pause.</string>
+    <string name="egg_free_time">Du hast eindeutig zu viel Freizeit.</string>
+    <string name="egg_asleep">Okay, schläfst du schon?</string>
+    <string name="egg_touch_grass">Geh Gras anfassen.</string>
+    <string name="egg_battery">Dein Akku fleht um Gnade.</string>
+    <string name="egg_rejoin">Warteschlange leer. Zurück in die Gesellschaft.</string>
+    <string name="egg_hydrate">Keine Musik mehr. Geh was trinken.</string>
+    <string name="egg_traveler">Ende der Straße, Reisender.</string>
+    <string name="egg_new_game_plus">New Game+?</string>
+    <string name="egg_credits">Abspann läuft…</string>
+    <string name="egg_boss_defeated">Boss besiegt: Stille.</string>
+    <string name="a11y_open_show">Sendung öffnen</string>
+    <string name="a11y_view_artwork">Cover ansehen</string>
+    <!-- An artwork tile's description: the item's title, then the word for the picture. -->
+    <string name="a11y_artwork_of">Cover von %1$s</string>
+    <string name="seek_buffering">Puffern…</string>
+    <!-- Two keys on purpose: this one is what the bar draws, where the ellipsis says "still going";
+         the stateDescription above takes the ellipsis off, because punctuation read aloud in
+         place of a position would sound like a pause. Same fact, two grammatical surfaces. -->
+    <string name="a11y_seek_buffering_state">Puffern</string>
+    <string name="a11y_seek">Spulen</string>
+    <!-- The seek bar's state while it is not buffering: position, then the track's length. -->
+    <string name="a11y_seek_position">%1$s von %2$s</string>
+    <string name="playback_playing">Läuft</string>
+    <string name="playback_paused">Pausiert</string>
+    <string name="list_explicit_badge">E</string>
+    <string name="artist_more_songs">Mehr Titel</string>
+    <string name="category_album">Album</string>
+    <string name="loading_artist">Künstler wird geladen</string>
+    <string name="queue_shuffled"> · Zufällig</string>
+    <plurals name="queue_up_next_tracks">
+        <item quantity="one">Als Nächstes · %1$d Titel</item>
+        <item quantity="other">Als Nächstes · %1$d Titel</item>
+    </plurals>
+
+    <string name="a11y_episode_skip_back">Spult %1$d Sekunden zurück</string>
+    <string name="a11y_episode_skip_forward">Spult %1$d Sekunden vor</string>
+    <string name="a11y_episode_previous">Vorherige Folge</string>
+    <string name="a11y_now_playing_notice_description">%1$s wird abgespielt. Läuft gerade öffnen</string>
+    <string name="a11y_dismiss_now_playing_notice">Läuft-gerade-Hinweis schließen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="keypad_key_options">Optionen</string>
+    <string name="keypad_key_center">Mitte</string>
+    <string name="keypad_key_edges">Ränder</string>
+    <string name="keypad_key_tab">Tab</string>
+    <string name="keypad_key_enter">Enter</string>
+    <string name="keypad_key_x">X</string>
+    <string name="podcast_episode_number">Folge %1$d</string>
+    <string name="podcast_episode">Podcast-Folge</string>
+    <string name="podcast_played">Gehört</string>
+    <string name="podcast_minutes_compact">%1$d Min.</string>
+    <string name="podcast_minutes_left">Noch %1$d Min.</string>
+
+    <string name="radio_artist_title">%1$s Radio</string>
+    <string name="radio_based_on">Basiert auf %1$s · %2$d Titel</string>
+</resources>

@@ -102,6 +102,46 @@ not copy and are left alone.
   therefore share one key instead of keeping a shouted copy each — which is also how the policy
   test can see the duplicate.
 
+## Translations
+
+A translation is `app/src/main/res/values-<language>/strings.xml` with the same keys as the
+default file. Keep `app_name` out of a translation (it is a brand name), keep every format
+argument, and use `one`/`other` for German plurals (German has no separate `few`/`many`). The
+gender of a noun that arrives through `%1$s` is unknown to the resource, so a sentence that names
+a kind must avoid an article: `%1$s konnte nicht geladen werden`, not `Dieses %1$s …`.
+
+### German
+
+German copy is informal (*du*), matches the length budget of the English line, and uses this
+glossary:
+
+| English | German |
+| --- | --- |
+| track | Titel |
+| artist | Künstler |
+| album | Album |
+| playlist | Playlist |
+| show | Sendung |
+| liked songs | Lieblingssongs |
+| queue | Warteschlange |
+| shuffle | Zufallswiedergabe |
+| keypad | Tastenfeld |
+| now playing | Läuft gerade |
+| history | Verlauf |
+| sleep timer | Sleep-Timer |
+
+Decisions worth keeping:
+
+- `repeat_context` is **Wiederholen: alles**, not the jargon *Kontext*.
+- `action_unfollow` is **Entfolgen**, chosen over the longer *Nicht mehr folgen*.
+- `action_queue` is **Einreihen**; the spoken form still names the container
+  (*zur Warteschlange hinzufügen*).
+- `search_hint_done` says **Zum Suchen bestätigen** instead of naming a physical *Done* key.
+- `collection_load_failed`, `status_not_available`, `notice_list_still_loading` and
+  `notice_list_load_failed` begin with the `%1$s` kind noun and never add an article, because
+  *Album* (neuter), *Playlist* (feminine), *Sendung* (feminine) and *Künstler* (masculine) take
+  different ones.
+
 ## Resolving in code
 
 - **Compose:** `stringResource(R.string.…)` or `UiText.asString()`. A composable that builds a
