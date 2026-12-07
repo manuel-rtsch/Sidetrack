@@ -107,4 +107,12 @@ JELLYFIN_TEST_USER=demo JELLYFIN_TEST_PASSWORD=demo \
 ```
 
 It skips when the variables are absent and is read-only. A throwaway `jellyfin/jellyfin:12.x`
-container is the reference; never point it at a real instance.
+container is the reference; never point it at a real instance. Anything older is refused at sign-in
+before the suite runs a single case, which is correct and also means an `10.10.x` container proves
+nothing about these tests.
+
+A case in that suite asserts a mapping, so its query has to be one the server ranks that way. An
+album's name returns an `MusicAlbum` hint and no `Audio` one on a healthy library, so the track
+mapping is exercised with a track title and the album mapping with the album's own name scoped to
+`SearchScope.Albums`. Do not widen the assertion to `hints.isNotEmpty()`: it would then pass on a
+wrong `JellyfinKind` and leave `JellyfinCatalog.search`'s per-kind filters unverified.

@@ -11,15 +11,18 @@ names the files it touches, so the item can be picked up without re-deriving the
 The pack rebuilt on the 0.5.0 dispatch and failed at `Smoke-test the published pack`, but the build
 was not at fault: the live index still carried 0.4.4–0.4.6 and every file on the site was the
 Dec 2 deployment, so `deploy-pages` had returned success while nothing had gone live yet. The
-smoke test reads the APK name out of the *local* `repo/index-v2.json` and then fetches it from the
-*hosted* site a second later, so it races the deployment it just made; a cache-busted request
-minutes later still 404'd the new file.
+smoke test used to read the APK name out of the *local* `repo/index-v2.json` and then fetch it from
+the *hosted* site a second later, so it raced the deployment it had just made; a cache-busted
+request minutes later still 404'd the new file. That race is fixed; what remains is the
+re-dispatch, which is only honest after the promotion.
 
 - [ ] Re-dispatch the pack once 0.5.0 is promoted from pre-release. Its fetch script drops
       `prerelease == false` releases only, so a run before the promotion rebuilds 0.4.x and would
       look like a fix.
-- [ ] Make the smoke test wait for the deployment instead of assuming it: poll the index for the
-      version just built, or check the deployment status, before asserting on the APK URL.
+- [x] Make the smoke test wait for the deployment instead of assuming it: `scripts/smoke-test.sh`
+      polls the cache-busted live index until it reports the local build's newest `versionCode`,
+      then reads the APK name out of that live index and range-fetches it. It replaces the inline
+      step, which read the APK name from `repo/index-v2.json` before the site had moved.
 
 ## Promo recording chain
 
@@ -64,3 +67,29 @@ no-`alternative` records.
   before `alternatives`. Test against a retired id.
 - [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from
   Sidetrack's own parser, so a playback-only patch would leave listings lying.
+
+## One gate is red before any of this work
+
+**Where:** `./gradlew cpdCheck` (`:app`)
+
+It fails on a stashed HEAD as well, so it is not a regression from the provider unification, and it
+is not covered by a test that runs offline green: `testDebugUnitTest` plus `cpd` pass at `20f76af1`
+across 1508 tests. `:provider-youtubemusic`'s coverage gate was the other red one and is fixed:
+the module had drifted to 79.19 % line / 65.24 % branch because the search filter and the sign-in
+page expressions arrived uncovered, not because the floor moved. `SearchFilterTest` pins both;
+measured 80.8 % / 65.8 %.
+
+- [ ] `cpdCheck` reports 4 groups / 48 lines in `:app`. The zero-duplication budget in
+      `gradle.properties` is met by every provider, so this is the app's own copy, and lowering a
+      budget is the only move the convention allows.
+
+## Integration-test rough edges
+
+**Where:** `provider-plex/.../PlexIntegrationTest.kt:24`
+
+- [ ] `PlexIntegrationTest.kt:24` documents `:provider-plex:test`, which rejects `--tests` with
+      `Unknown command-line option`. The form that works is `:provider-plex:testDebugUnitTest`.
+- [ ] Read the result XML, never the exit code. These tests `assumeTrue` themselves away when their
+      environment is missing, so a skipped suite prints `BUILD SUCCESSFUL`, and Gradle's cache will
+      re-serve an old `<tests>` block after `--stop`. Force it with `--rerun` and confirm
+      `skipped="0"` and a fresh `timestamp=` in `build/test-results/testDebugUnitTest/*.xml`.

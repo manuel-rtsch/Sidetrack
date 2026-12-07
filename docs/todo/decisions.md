@@ -280,6 +280,31 @@ same commit that lands a deduplication.
   `core/src/testFixtures`. Compose preview helpers stay in `:app`, because `@Preview` and
   `SidekitPreviewFrame` need Compose and the Sidekit design module.
 
+## A live-server suite asserts what its query can rank
+
+- **`addToPlaylist` answers with the server's whole-list length.** Subsonic removes by index into
+the full playlist, so the returned number is the 0-based position of the appended row *in that
+list* — the previous size. It is deliberately not a position in whatever page the caller happens
+to hold: `PlaylistController.add` hands it straight to `removeFromPlaylist`, which only honours it
+if `tracks.getOrNull(index)` is the song, so a page-local index would remove the wrong entry.
+- **The red Subsonic playlist cases were the test, not the write path.** `tracksOf` read one
+  `0..200` page of the playlist and asserted on it, so a 202-track playlist compared 200 rows
+  against the server's untruncated 202. Reproduced on a Navidrome 0.64.2 over 241 tracks: 202-track
+  playlist → `expected:<200> but was:<202>`, 150-track playlist → green, and the fix is to page to
+  the end. Nothing about the write path was wrong, and `addToPlaylist`'s index was never 1-based.
+- **The imported-fixture caveat was a red herring.** Navidrome does treat a file-imported playlist
+  as read-only until its `sync` flag is cleared, but the suite reproduces the failure on a playlist
+  it creates through `createPlaylist`, so the entries were not the cause.
+- **A live-server case pins the mapping its query can produce.** `JellyfinIntegrationTest` asserted
+  an `Audio` hint for a query naming an album; a healthy library ranks that as the album, and
+  `Search/Hints` on Jellyfin 12.4 answers exactly one `MusicAlbum` hint for it. The case now
+  searches a track title for the track mapping and the album's own name scoped to albums for the
+  album mapping, which pins the same two mappings without demanding a ranking the server does not
+  owe.
+- **The live suites run against the versions the app claims.** Jellyfin 10.10.7 cannot run the
+  suite at all — the sign-in probe refuses anything under 12.0 — so a container for these
+  documented runs has to be `jellyfin/jellyfin:12.x`.
+
 ## Build and tooling
 
 - **Sidekit comes from the published GitHub Pages Maven.** The sibling checkout is opt-in with
@@ -288,6 +313,10 @@ same commit that lands a deduplication.
   demo (`verifySpotifyNative`, `verifyReleaseApk`, `scripts/verify-apk.sh`).
 - **One APK per phone ABI** (`arm64-v8a`, `armeabi-v7a`), never a published universal APK.
 - **Screenshots verify by default**; recording is opt-in with `-PsidetrackScreenshotsRecord`.
+- **A coverage floor is met by a test, not by lowering it.** `:provider-youtubemusic` drifted to
+  79.19 % line / 65.24 % branch after the search filter and the sign-in page expressions landed
+  uncovered. The floor stayed at 80/65 and `SearchFilterTest` closed the gap (80.8 % / 65.8 %), as
+  the module's build file records.
 
 ## YouTube Music ships as a provider, and it set the licence
 
