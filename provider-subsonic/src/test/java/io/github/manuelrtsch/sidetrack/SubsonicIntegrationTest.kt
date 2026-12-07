@@ -112,8 +112,27 @@ class SubsonicIntegrationTest {
         return playlist!!
     }
 
-    /** The playlist's tracks, in order — the assertion unit. A size alone hides a rotation. */
-    private suspend fun tracksOf(catalog: SubsonicCatalog, playlist: Playlist): List<Track> = catalog.collection(playlist.key, 0, 200)!!.items.filterIsInstance<Track>()
+    /**
+     * The playlist's tracks, in order — the assertion unit. A size alone hides a rotation.
+     *
+     * Paged to the end rather than read as one fixed page: `SubsonicCatalog.collection` honours the
+     * `limit` it is handed (`tracks.drop(offset).take(limit)`), so one `0..200` read silently
+     * truncates the assertion unit. A playlist longer than that page then compares 200 rows against
+     * a server count that is not truncated — `SubsonicApi.addToPlaylist` returns the whole track
+     * list's length, correctly — and the mismatch reads as an off-by-one in the write path. It is
+     * a fixture that outgrew its page. 200 is the page size, not the playlist's length.
+     */
+    private suspend fun tracksOf(catalog: SubsonicCatalog, playlist: Playlist): List<Track> {
+        val tracks = mutableListOf<Track>()
+        var offset = 0
+        while (true) {
+            val page = catalog.collection(playlist.key, offset, PLAYLIST_PAGE) ?: break
+            tracks += page.items.filterIsInstance<Track>()
+            offset += page.items.size
+            if (!page.hasMore || page.items.isEmpty()) break
+        }
+        return tracks
+    }
 
     /** Tracks the playlist does not already hold, so an edit appends a distinct id. */
     private suspend fun tracksNotIn(api: SubsonicApi, playlist: List<Track>, count: Int): List<Track> {
@@ -129,6 +148,11 @@ class SubsonicIntegrationTest {
     }
 
     private suspend fun trackNotIn(api: SubsonicApi, playlist: List<Track>): Track? = tracksNotIn(api, playlist, count = 1).firstOrNull()
+
+    private companion object {
+        /** One page of a playlist, matching what the app asks for. Not a playlist length. */
+        const val PLAYLIST_PAGE = 200
+    }
 
     @Test fun `catalog reads and edits a playlist`() = runTest {
         requireServer()
