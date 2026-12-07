@@ -5,6 +5,7 @@ import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import io.github.manuelrtsch.sidetrack.auth.SdkJellyfinAuthenticator
 import io.github.manuelrtsch.sidetrack.auth.normalizeJellyfinServerUrl
+import io.github.manuelrtsch.sidetrack.data.JellyfinKind
 import io.github.manuelrtsch.sidetrack.data.SdkJellyfinApi
 import java.net.HttpURLConnection
 import java.net.URL
@@ -72,12 +73,24 @@ class JellyfinIntegrationTest {
 
         val tracks = api.albumTracks(album.id, 0, 10)
         assertTrue(tracks.items.isNotEmpty())
-        assertTrue(tracks.items.first().name.isNotBlank())
-        assertTrue((tracks.items.first().runTimeTicks ?: 0L) > 0L)
+        val track = tracks.items.first()
+        assertTrue(track.name.isNotBlank())
+        assertTrue((track.runTimeTicks ?: 0L) > 0L)
 
-        val search = api.search(album.name, setOf(SearchScope.Tracks, SearchScope.Albums), 0, 5)
-        assertTrue(search.hints.isNotEmpty())
-        assertTrue(search.hints.any { it.kind == io.github.manuelrtsch.sidetrack.data.JellyfinKind.Audio })
+        // The query decides the ranking, so it has to match the kind being asserted. Asking for a
+        // track title and demanding an `Audio` hint asks the server to do what the search is for;
+        // asking with an album's name and demanding `Audio` asked it to rank a track above the
+        // album that owns that exact name, which a healthy library does not do — that assertion
+        // failed against the reference server, not because the adapter was wrong. Both kinds are
+        // still pinned, because `JellyfinCatalog.search` fills `tracks` and `albums` by kind and a
+        // wrong mapping empties a whole section.
+        val byTrack = api.search(track.name, setOf(SearchScope.Tracks), 0, 5)
+        assertTrue("Searching the track title '${track.name}' returned no hint", byTrack.hints.isNotEmpty())
+        assertTrue(byTrack.hints.all { it.kind == JellyfinKind.Audio })
+
+        val byAlbum = api.search(album.name, setOf(SearchScope.Albums), 0, 5)
+        assertTrue("Searching the album name '${album.name}' returned no hint", byAlbum.hints.isNotEmpty())
+        assertTrue(byAlbum.hints.all { it.kind == JellyfinKind.Album })
     }
 
     @Test fun `resolves a stream URL that answers with audio bytes and the auth header`() = runTest {
