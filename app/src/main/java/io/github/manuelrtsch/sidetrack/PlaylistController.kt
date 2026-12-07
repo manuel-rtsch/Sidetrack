@@ -211,10 +211,25 @@ internal class PlaylistController(
      */
     suspend fun add(playlist: Playlist, item: MediaItem): PlaylistAddResult = tasks.submit(
         action(TaskKey.Action.Kind.AddToPlaylist, playlist.key.encode())
-    ) { addNow(playlist, item) } ?: PlaylistAddResult.Failed
+    ) { addNow(playlist.key, capabilities().playlistActions(playlist), playlist.trackCount, item, keepPage = false) } ?: PlaylistAddResult.Failed
 
-    private suspend fun addNow(playlist: Playlist, item: MediaItem): PlaylistAddResult {
-        if (!capabilities().playlistActions(playlist).canAddItems) {
+    /**
+     * Adds from the playlist's own editor: the open page is patched with the new row instead of
+     * being dropped, so the draft the user came from is still there when the picker closes. Two
+     * tracks can be added one after the other because the task names the track too.
+     */
+    suspend fun add(collection: Collection, item: MediaItem): PlaylistAddResult = tasks.submit(
+        action(TaskKey.Action.Kind.AddToPlaylist, "${collection.key.encode()}:${item.key.encode()}")
+    ) { addNow(collection.key, capabilities().playlistActions(collection), collection.totalItems, item, keepPage = true) } ?: PlaylistAddResult.Failed
+
+    private suspend fun addNow(
+        key: MediaKey,
+        actions: PlaylistActions,
+        fallbackCount: Int,
+        item: MediaItem,
+        keepPage: Boolean
+    ): PlaylistAddResult {
+        if (!actions.canAddItems) {
             store.update { it.say(UiText.of(R.string.notice_playlist_read_only)) }
             return PlaylistAddResult.Failed
         }
@@ -225,22 +240,41 @@ internal class PlaylistController(
         // A duplicate is the one outcome that needs no words: the row takes the checkmark and the
         // tap writes nothing. A check that cannot run (no answer, or a refused read) falls through
         // to the add, which is exactly the behaviour a service without the check has always had.
-        if (runCatching { writer.playlistContains(playlist.key, item) }.getOrNull() == true) {
-            store.update { it.withContainedPlaylist(item.key, playlist.key) }
+        if (runCatching { writer.playlistContains(key, item) }.getOrNull() == true) {
+            store.update { it.withContainedPlaylist(item.key, key) }
             return PlaylistAddResult.AlreadyPresent
         }
         return try {
-            val index = writer.addToPlaylist(playlist.key, item)
+            val index = writer.addToPlaylist(key, item)
             if (index == null) {
                 store.update { it.say(UiText.of(R.string.notice_cannot_add_to_playlists)) }
                 PlaylistAddResult.Failed
             } else {
                 store.update { state ->
-                    val count = state.playlistTrackCount(playlist.key, playlist.trackCount) + 1
-                    // The target may already be on the back stack with its old track list cached.
-                    state.copy(collections = state.collections - playlist.key.encode())
-                        .withPlaylistTrackCount(playlist.key, count)
-                        .withContainedPlaylist(item.key, playlist.key)
+                    val count = state.playlistTrackCount(key, fallbackCount) + 1
+                    val cacheKey = key.encode()
+                    val cached = state.collections[cacheKey]
+                    // The editor keeps its page: append the written row and its count, so the
+                    // draft's removal indices still name the same occurrences. The picker drops
+                    // the page instead, because it is not showing it and wants the fresh order.
+                    val patched = cached?.takeIf { keepPage }?.let { page ->
+                        if (page.items.any { it.id == item.id }) {
+                            page
+                        } else {
+                            val items = page.items + item
+                            page.copy(items = items)
+                                .withTrackCount((page.totalItems + 1).coerceAtLeast(items.size))
+                        }
+                    }
+                    state.copy(
+                        collections = when {
+                            patched != null -> state.collections + (cacheKey to patched)
+                            keepPage -> state.collections
+                            else -> state.collections - cacheKey
+                        }
+                    )
+                        .withPlaylistTrackCount(key, count)
+                        .withContainedPlaylist(item.key, key)
                 }
                 // Keep the confirmation a fixed width: a long track title would stretch the bar.
                 store.update { it.say(UiText.of(R.string.notice_added_track_to_playlist), NoticeKind.Success) }

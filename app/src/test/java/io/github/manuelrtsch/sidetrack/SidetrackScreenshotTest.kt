@@ -110,7 +110,20 @@ class SidetrackScreenshotTest {
             state.chrome,
             onBack = {},
             onSave = { true },
+            onAddSongs = {},
             onDelete = { true },
+            onDismissNotice = {},
+            onDismissNowPlaying = {}
+        )
+    }
+
+    @Test fun playlistAdd() = shoot("sidetrack_playlist_add") {
+        PlaylistAddSongsScreen(
+            editablePlaylist().copy(items = emptyList(), totalItems = 0),
+            state.recent.filterIsInstance<Track>(),
+            state.chrome,
+            onBack = {},
+            onAdd = { PlaylistAddResult.Added(0) },
             onDismissNotice = {},
             onDismissNowPlaying = {}
         )

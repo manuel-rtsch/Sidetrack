@@ -115,6 +115,11 @@ never a third entry. An action that does not fit moves to the page or the list's
   with this track already selected as a seed, so the new playlist is made with it. One row and not
   an entry in the bar, because a bar button would sit beside the page's own Back where the rest of
   the screen's destinations do not live.
+- **Add** — the playlist editor's **Add songs** row, present when `canAddItems` is true, opens a
+  picker over the recently played tracks. A row writes as it is pressed; a duplicate takes the
+  checkmark without a second write, and the page keeps the playlist's draft while the picker is
+  open. There is no Undo, because an add is a creation. The picker uses the recent history rather
+  than the global Search state, so opening it cannot replace a search the user left behind.
 - **Remove** — the playlist editor's rows hide their delete glyph until a row is focused or swiped
   left; the revealed gutter square asks in a `Cancel | Remove` confirmation when `canRemoveItems`
   is true. Confirming only stages the removal in the draft. The playlist's page is a playback

@@ -37,6 +37,7 @@ internal val createPlaylistArgs = listOf(
     }
 )
 internal val PLAYLIST_EDIT = "$ROOT/playlist/edit/{key}"
+internal val PLAYLIST_ADD = "$ROOT/playlist/add/{key}"
 internal val SAVE_TO = "$ROOT/add/{key}"
 internal val SEARCH = SIDE_PLAY_SEARCH
 internal val SEARCH_RESULTS = "$ROOT/search/results"
@@ -71,6 +72,7 @@ internal val NOTES = "$ROOT/notes/{key}"
 
 internal fun collectionRoute(key: MediaKey) = "$ROOT/collection/${Uri.encode(key.encode())}"
 internal fun playlistEditRoute(key: MediaKey) = "$ROOT/playlist/edit/${Uri.encode(key.encode())}"
+internal fun playlistAddRoute(key: MediaKey) = "$ROOT/playlist/add/${Uri.encode(key.encode())}"
 internal fun createPlaylistRoute(seed: String? = null) = "$ROOT/playlist/create?seed=${Uri.encode(seed.orEmpty())}"
 internal fun artistRoute(key: MediaKey) = "$ROOT/artist/${Uri.encode(key.encode())}"
 internal fun addToRoute(key: String) = "$ROOT/add/${Uri.encode(key)}"
@@ -98,6 +100,7 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     COLLECTION,
     CREATE_PLAYLIST,
     PLAYLIST_EDIT,
+    PLAYLIST_ADD,
     SAVE_TO,
     ARTIST,
     ARTIST_SONGS,

@@ -40,6 +40,10 @@ internal fun PlaylistNameField(
     name: String,
     onNameChange: (String) -> Unit,
     modifier: Modifier,
+    /** False opens the page at the top instead of putting the cursor in this field. */
+    autoFocus: Boolean = true,
+    /** False keeps the focus on the title while the keypad still walks the rows. */
+    startTypingOnFocus: Boolean = true,
     onDone: () -> Unit
 ) {
     FormField(
@@ -49,10 +53,13 @@ internal fun PlaylistNameField(
         placeholder = stringResource(R.string.playlist_name_placeholder),
         modifier = modifier,
         fieldDescription = stringResource(R.string.playlist_name),
-        // autoFocus gives the field the keypad on entry; after Up / Down the keypad navigates
-        // the form and a letter must not pull focus back into the name.
+        // autoFocus gives the field the entry focus; after Up / Down the keypad navigates the
+        // form and a letter must not pull focus back into the name. A screen that opens on other
+        // work (the editor) starts at the top and leaves the typing strip closed until the field
+        // is typed in.
         focusOnKeypad = false,
-        autoFocus = true,
+        autoFocus = autoFocus,
+        startTypingOnFocus = startTypingOnFocus,
         imeAction = ImeAction.Done,
         // Done finishes the name, it does not submit: the bar's button does that deliberately.
         onDone = onDone,

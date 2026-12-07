@@ -1,7 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -43,6 +43,8 @@ class EditPlaylistScreenTest {
         onSave: (suspend (PlaylistEdits) -> Boolean)? = { true },
         canRename: Boolean = true,
         canRemoveItems: Boolean = true,
+        canAddItems: Boolean = true,
+        onAddSongs: (() -> Unit)? = {},
         onDelete: (suspend () -> Boolean)? = { true },
         onDeleteInBackground: (() -> Unit)? = null,
         onDeleted: () -> Unit = {}
@@ -57,6 +59,8 @@ class EditPlaylistScreenTest {
                         onSave = onSave,
                         canRename = canRename,
                         canRemoveItems = canRemoveItems,
+                        canAddItems = canAddItems,
+                        onAddSongs = onAddSongs,
                         onDelete = onDelete,
                         onDeleteInBackground = onDeleteInBackground,
                         onDeleted = onDeleted,
@@ -79,6 +83,30 @@ class EditPlaylistScreenTest {
         compose.onNodeWithText(playlist.items.first().title).assertExists()
         // Nothing is written until Save, and nothing differs yet.
         compose.onNodeWithText("Save").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the editor opens at the top without focusing the name`() {
+        show()
+
+        compose.onNode(hasSetTextAction()).assertIsNotFocused()
+    }
+
+    @Test
+    fun `Add songs opens the picker where the playlist accepts items`() {
+        var opened = 0
+        show(canAddItems = true, onAddSongs = { opened++ })
+
+        compose.onNodeWithText("Add songs").assertExists().performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun `Add songs is absent where the playlist refuses items`() {
+        show(canAddItems = false)
+
+        compose.onNodeWithText("Add songs").assertDoesNotExist()
     }
 
     @Test
@@ -142,7 +170,7 @@ class EditPlaylistScreenTest {
 
     @Test
     fun `a playlist that cannot remove items shows no rows`() {
-        show(canRemoveItems = false)
+        show(canRemoveItems = false, canAddItems = false)
 
         compose.onNodeWithText(playlist.items.first().title).assertDoesNotExist()
         compose.onNodeWithText("TRACKS · ${playlist.totalItems}").assertDoesNotExist()

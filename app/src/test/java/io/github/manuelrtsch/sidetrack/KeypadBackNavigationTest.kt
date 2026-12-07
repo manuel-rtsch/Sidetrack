@@ -26,9 +26,11 @@ class KeypadBackNavigationTest {
         assertTrue(SAVE_TO in KEYPAD_BACK_ROUTES)
         assertTrue(CREATE_PLAYLIST in KEYPAD_BACK_ROUTES)
         assertTrue(PLAYLIST_EDIT in KEYPAD_BACK_ROUTES)
+        assertTrue(PLAYLIST_ADD in KEYPAD_BACK_ROUTES)
         assertTrue(keypadBackIsLeftAction(SAVE_TO, canPop = true))
         assertTrue(keypadBackIsLeftAction(CREATE_PLAYLIST, canPop = true))
         assertTrue(keypadBackIsLeftAction(PLAYLIST_EDIT, canPop = true))
+        assertTrue(keypadBackIsLeftAction(PLAYLIST_ADD, canPop = true))
     }
 
     @Test

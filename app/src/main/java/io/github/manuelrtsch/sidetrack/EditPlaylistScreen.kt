@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -45,8 +46,12 @@ import kotlinx.coroutines.launch
  *
  * - **Draft.** Nothing on this page writes as it is pressed. The name and the entries staged for
  *   removal stay local until the bar's Save is pressed; Back leaves without writing anything.
- * - **Name.** A form field. Done leaves the field so the keypad can walk the rows; Save is the
- *   only press that writes.
+ * - **Entry.** The page opens at the top with no field focused, so arriving to remove or add does
+ *   not open a text edit the user did not ask for. The name field still leaves its typing strip
+ *   closed until the field is typed in.
+ * - **Name.** Done leaves the field; Save is the only press that writes.
+ * - **Add songs.** A row under the track heading opens the recent-track picker. It is present only
+ *   where the playlist reports [PlaylistActions.canAddItems].
  * - **Rows.** A focused row reveals one red delete gutter, exactly like every other list row's
  *   gutter; a left swipe reveals it on touch. Pressing the square asks in the red confirm bar.
  *   Confirming only takes the row out of the draft; Back leaves the playlist untouched. Rows only
@@ -70,6 +75,10 @@ fun EditPlaylistScreen(
     canRename: Boolean = collection.playlistActions?.canRename == true,
     /** The gated answer from the graph; false leaves the rows out entirely. */
     canRemoveItems: Boolean = collection.playlistActions?.canRemoveItems == true,
+    /** The gated answer from the graph; false hides the Add songs row. */
+    canAddItems: Boolean = collection.playlistActions?.canAddItems == true,
+    /** Opens the recent-track picker. Null hides Add songs. */
+    onAddSongs: (() -> Unit)? = null,
     /** Deletes the playlist after the offer's window. Null hides Delete. */
     onDelete: (suspend () -> Boolean)? = null,
     /** Deletes after the page is left, so a backgrounded editor still finishes the write. */
@@ -88,8 +97,16 @@ fun EditPlaylistScreen(
     val gutter = rememberRowGutterState()
     val canEditName = onSave != null && canRename
     val canRemove = onSave != null && canRemoveItems
+    val canAdd = onSave != null && canAddItems && onAddSongs != null
+    val showTracks = canRemove || canAdd
+    // The add row sits between the track heading and the first track, so every index below it
+    // moves by one only when the row is there.
+    val firstTrackIndex = 2 + if (canAdd) 1 else 0
     var name by rememberSaveable(collection.id) { mutableStateOf(collection.title) }
-    var removed by remember(collection.id) { mutableStateOf(emptySet<Int>()) }
+    // Saved across the trip to the picker: staged removals are a draft, not a page-local secret.
+    var removed by rememberSaveable(collection.id, stateSaver = RemovedIndexesSaver) {
+        mutableStateOf(emptySet<Int>())
+    }
     var pendingDelete by remember(collection.id) { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     // The row the bar is asking about. Confirming it only stages the removal in the draft.
@@ -239,18 +256,19 @@ fun EditPlaylistScreen(
         val listState = rememberLazyListState()
         val focusSpec = ListFocusGlide(padding, listState, gutter)
         val moreFocus = rememberLoadMoreFocus()
-        // The editor outlives a trip to an album or to Now Playing; the draft rows keep the row
-        // that had the cursor.
+        // The editor outlives a trip to an album, Now Playing or the picker; the draft rows keep
+        // the row that had the cursor.
         rememberReturnPosition(
             listState = listState,
             identity = collection.key.encode(),
             rowKeys = remember(visible) { visible.map { rowKeys[it.index] } },
             cursorKey = gutter.focusedKey,
             requestRow = focusRows::request,
-            firstRowIndex = 2
+            firstRowIndex = firstTrackIndex
         )
-        // The form is row 0, the section label row 1, and the playlist's first track row 2.
-        LoadMoreFocus(moreFocus, listState, collection.items.size, loadingMore, firstItemListIndex = 2)
+        // The form is row 0, the section label row 1, the optional Add songs row 2, and the
+        // playlist's first track follows.
+        LoadMoreFocus(moreFocus, listState, collection.items.size, loadingMore, firstItemListIndex = firstTrackIndex)
         SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             item(key = "name") {
                 if (!canEditName) {
@@ -266,11 +284,15 @@ fun EditPlaylistScreen(
                     PlaylistNameField(
                         name,
                         { typed -> name = typed },
-                        Modifier.listFade(listState, 0)
+                        Modifier.listFade(listState, 0),
+                        // The page starts at the top: no auto-focus, no bring-into-view scroll.
+                        // The field still stays quiet until the user types in it.
+                        autoFocus = false,
+                        startTypingOnFocus = false
                     ) { focusManager.clearFocus() }
                 }
             }
-            if (canRemove) {
+            if (showTracks) {
                 item(key = "tracks") {
                     SectionLabel(
                         if (remainingTotal == visible.size) {
@@ -281,87 +303,98 @@ fun EditPlaylistScreen(
                         Modifier.listFade(listState, 1)
                     )
                 }
-                if (visible.isEmpty()) {
-                    item(key = "empty") {
-                        SidekitText(
-                            resources.getString(R.string.playlist_empty),
-                            Modifier
-                                .listFade(listState, 2)
-                                .padding(horizontal = 18.dp, vertical = 12.dp),
-                            style = SidekitTheme.typography.bodySmall,
-                            color = SidekitTheme.colors.surfaceA6
+                if (canAdd) {
+                    item(key = "addSongs") {
+                        TerminalRow(
+                            resources.getString(R.string.playlist_add_songs),
+                            Modifier.listFade(listState, 2),
+                            onClick = onAddSongs
                         )
                     }
                 }
-                itemsIndexed(
-                    visible,
-                    key = { _, entry -> rowKeys[entry.index] },
-                    contentType = { _, entry -> mediaContentType(entry.value) }
-                ) { visibleIndex, entry ->
-                    val index = entry.index
-                    val item = entry.value
-                    val key = rowKeys[index]
-                    val rowFocus = remember(key) { FocusRequester() }
-                    RegisterRowFocus(focusRows, key, rowFocus)
-                    val pageFocus = moreFocus.requesterFor(index)
-                    GutterRow(
-                        key,
-                        gutter,
-                        modifier = Modifier.listFade(listState, visibleIndex + 2),
-                        content = { gutterVisible ->
-                            MediaRow(
-                                item,
-                                gutterRowModifier(
-                                    key,
-                                    selected = false,
-                                    focus = gutter,
-                                    rowFocus = rowFocus,
-                                    focusRequester = pageFocus
-                                ),
-                                index = null,
-                                // The gutter takes the duration's slot while it is showing.
-                                trailing = if (gutterVisible) null else formatListDuration(item.durationMs),
-                                // The row has no second verb here: the gutter square is the only
-                                // thing a press could do.
-                                onClick = { gutter.touchDismissed(key) }
+                if (canRemove) {
+                    if (visible.isEmpty()) {
+                        item(key = "empty") {
+                            SidekitText(
+                                resources.getString(R.string.playlist_empty),
+                                Modifier
+                                    .listFade(listState, firstTrackIndex)
+                                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                                style = SidekitTheme.typography.bodySmall,
+                                color = SidekitTheme.colors.surfaceA6
                             )
                         }
-                    ) {
-                        RowActionSquare(
-                            color = SidekitTheme.colors.dangerA1,
-                            label = resources.getString(R.string.action_remove_noun, item.title),
-                            icon = SidekitIcon.DeleteForever,
-                            modifier = Modifier.gutterSquareFocus(key, gutter),
-                            onClick = {
-                                gutter.touchDismissed(key)
-                                removing = PendingRemoval(
-                                    item = item,
-                                    index = index,
-                                    // The next visible row, else the one above when the last row
-                                    // in the draft goes.
-                                    neighbourKey = nextVisibleKey(collection.items.size, index, removed, rowKeys)
+                    }
+                    itemsIndexed(
+                        visible,
+                        key = { _, entry -> rowKeys[entry.index] },
+                        contentType = { _, entry -> mediaContentType(entry.value) }
+                    ) { visibleIndex, entry ->
+                        val index = entry.index
+                        val item = entry.value
+                        val key = rowKeys[index]
+                        val rowFocus = remember(key) { FocusRequester() }
+                        RegisterRowFocus(focusRows, key, rowFocus)
+                        val pageFocus = moreFocus.requesterFor(index)
+                        GutterRow(
+                            key,
+                            gutter,
+                            modifier = Modifier.listFade(listState, visibleIndex + firstTrackIndex),
+                            content = { gutterVisible ->
+                                MediaRow(
+                                    item,
+                                    gutterRowModifier(
+                                        key,
+                                        selected = false,
+                                        focus = gutter,
+                                        rowFocus = rowFocus,
+                                        focusRequester = pageFocus
+                                    ),
+                                    index = null,
+                                    // The gutter takes the duration's slot while it is showing.
+                                    trailing = if (gutterVisible) null else formatListDuration(item.durationMs),
+                                    // The row has no second verb here: the gutter square is the only
+                                    // thing a press could do.
+                                    onClick = { gutter.touchDismissed(key) }
                                 )
                             }
-                        )
+                        ) {
+                            RowActionSquare(
+                                color = SidekitTheme.colors.dangerA1,
+                                label = resources.getString(R.string.action_remove_noun, item.title),
+                                icon = SidekitIcon.DeleteForever,
+                                modifier = Modifier.gutterSquareFocus(key, gutter),
+                                onClick = {
+                                    gutter.touchDismissed(key)
+                                    removing = PendingRemoval(
+                                        item = item,
+                                        index = index,
+                                        // The next visible row, else the one above when the last row
+                                        // in the draft goes.
+                                        neighbourKey = nextVisibleKey(collection.items.size, index, removed, rowKeys)
+                                    )
+                                }
+                            )
+                        }
                     }
-                }
-                if (collection.hasMore) {
-                    item(key = "more") {
-                        LoadMoreRow(
-                            resources.getString(R.string.more_tracks),
-                            loadingMore,
-                            onLoadMore = {
-                                moreFocus.onLoadMore(collection.items.size)
-                                onLoadMore()
-                            },
-                            Modifier.listFade(listState, visible.size + 2),
-                            focusState = moreFocus,
-                            failed = moreFailed
-                        )
-                    }
-                } else {
-                    item(key = "egg") {
-                        EndOfListEgg(collection.items.size)
+                    if (collection.hasMore) {
+                        item(key = "more") {
+                            LoadMoreRow(
+                                resources.getString(R.string.more_tracks),
+                                loadingMore,
+                                onLoadMore = {
+                                    moreFocus.onLoadMore(collection.items.size)
+                                    onLoadMore()
+                                },
+                                Modifier.listFade(listState, visible.size + firstTrackIndex),
+                                focusState = moreFocus,
+                                failed = moreFailed
+                            )
+                        }
+                    } else {
+                        item(key = "egg") {
+                            EndOfListEgg(collection.items.size)
+                        }
                     }
                 }
             }
@@ -385,4 +418,10 @@ private data class PendingRemoval(
     val item: MediaItem,
     val index: Int,
     val neighbourKey: Any?
+)
+
+/** Keeps the staged removal indices across the trip to the add-songs picker. */
+private val RemovedIndexesSaver = Saver<Set<Int>, IntArray>(
+    save = { it.toIntArray() },
+    restore = { it.toSet() }
 )

@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
@@ -62,6 +63,7 @@ internal fun FormField(
     fieldDescription: String? = null,
     focusOnKeypad: Boolean = false,
     autoFocus: Boolean = false,
+    startTypingOnFocus: Boolean = true,
     keyboardType: KeyboardType = KeyboardType.Text,
     autoCorrectEnabled: Boolean? = null,
     masked: Boolean = false,
@@ -73,8 +75,14 @@ internal fun FormField(
 ) {
     SidekitCard(
         modifier.fillMaxWidth()
-            .heightIn(min = SidekitTheme.spacing.itemHeight)
-            .fieldFocus()
+            // A caption and one line of text do not need the full item height. The compact row token
+            // keeps the field a touch target without spending a third of the screen on it.
+            .heightIn(min = SidekitTheme.spacing.compactRowHeight)
+            .fieldFocus(),
+        contentPadding = PaddingValues(
+            horizontal = SidekitTheme.spacing.itemPadding,
+            vertical = SidekitTheme.spacing.itemContentGap
+        )
     ) {
         Column(Modifier.fillMaxWidth().align(Alignment.CenterStart)) {
             SidekitText(
@@ -93,6 +101,7 @@ internal fun FormField(
                 focusOnKeypad = focusOnKeypad,
                 singleLine = true,
                 autoFocus = autoFocus,
+                startTypingOnFocus = startTypingOnFocus,
                 keyboardType = keyboardType,
                 autoCorrectEnabled = autoCorrectEnabled,
                 masked = masked,

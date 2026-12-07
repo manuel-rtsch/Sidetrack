@@ -429,6 +429,10 @@
     <string name="playlist_tracks">Tracks · %1$d</string>
     <string name="playlist_tracks_of">Tracks · %1$d of %2$d</string>
     <string name="playlist_empty">This playlist is empty.</string>
+    <string name="playlist_add_songs">Add songs</string>
+    <string name="playlist_add_songs_recent">Recently played</string>
+    <string name="playlist_add_songs_empty">No recently played tracks</string>
+    <string name="playlist_add_songs_empty_hint">Play something first</string>
     <string name="search_in">Search in</string>
     <string name="a11y_clear_search_history">Clear search history</string>
     <string name="search_history">Search history</string>

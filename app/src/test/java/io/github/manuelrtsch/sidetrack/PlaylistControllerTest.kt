@@ -111,6 +111,19 @@ class PlaylistControllerTest {
     }
 
     @Test
+    fun `an add from the editor patches the open page and keeps its draft`() = runTest {
+        val cached = cachedTarget(items = listOf(first), writer = FakeWriter(addIndex = 1))
+        val cacheKey = cached.collection.key.encode()
+
+        val result = cached.controller.add(cached.collection, second)
+
+        assertEquals(PlaylistAddResult.Added(1), result)
+        assertEquals(listOf(first, second), cached.store.value.collections[cacheKey]?.items)
+        assertEquals(2, cached.store.value.collections[cacheKey]?.totalItems)
+        assertEquals(2, cached.store.value.playlistRow("target").trackCount)
+    }
+
+    @Test
     fun `an add to a playlist that already holds the track writes nothing`() = runTest {
         val target = playlist("target", PlaylistActions.All)
         val writer = FakeWriter(contains = true)

@@ -393,6 +393,9 @@ class SidetrackViewModel(
 
     suspend fun addToPlaylist(playlist: Playlist, item: MediaItem): PlaylistAddResult = playlists.add(playlist, item)
 
+    /** Adds from the playlist editor and patches the open page so the draft survives the picker. */
+    suspend fun addToPlaylist(collection: Collection, item: MediaItem): PlaylistAddResult = playlists.add(collection, item)
+
     /** Pre-marks the picker's rows from the session's cache of opened playlists; no request. */
     fun prefetchPlaylistMembership(track: Track) = playlists.prefetchContained(track)
 

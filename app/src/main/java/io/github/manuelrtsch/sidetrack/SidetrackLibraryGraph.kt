@@ -349,7 +349,7 @@ internal fun NavGraphBuilder.libraryGraph(
                 collection,
                 chrome,
                 onBack = { nav.popBackStack() },
-                onSave = if (actions.canRename || actions.canRemoveItems) {
+                onSave = if (actions.canRename || actions.canRemoveItems || actions.canAddItems) {
                     { edits -> vm.savePlaylistEdits(collection, edits) }
                 } else {
                     null
@@ -357,6 +357,12 @@ internal fun NavGraphBuilder.libraryGraph(
                 saving = writes.isRunning(TaskKey.Action.Kind.SavePlaylist, collection.key.encode()),
                 canRename = actions.canRename,
                 canRemoveItems = actions.canRemoveItems,
+                canAddItems = actions.canAddItems,
+                onAddSongs = if (actions.canAddItems) {
+                    { nav.navigate(playlistAddRoute(collection.key)) }
+                } else {
+                    null
+                },
                 onDelete = if (actions.canDelete) {
                     { vm.deletePlaylist(collection) }
                 } else {
@@ -373,6 +379,40 @@ internal fun NavGraphBuilder.libraryGraph(
                 onLoadMore = { vm.loadMoreCollection(collection.key) },
                 loadingMore = collection.key.encode() in library.collectionMorePending,
                 moreFailed = collection.key.encode() in library.collectionMoreErrors,
+                onDismissNotice = vm::dismissNotice,
+                onUndoQueueReplace = vm::undoQueueReplace,
+                onDismissNowPlaying = vm::dismissNowPlayingNotice
+            )
+        }
+    }
+    composable(PLAYLIST_ADD, arguments = collectionArgs) { entry ->
+        val vm = entry.sidetrackViewModel(nav)
+        val library by vm.libraryState.collectAsStateWithLifecycle()
+        val playback by vm.playbackState.collectAsStateWithLifecycle()
+        val chrome by vm.chromeState.collectAsStateWithLifecycle()
+        val mediaKey = MediaKey.decode(entry.arguments?.getString("key").orEmpty())
+        val reopened = rememberReopened()
+        LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it, reopened) } }
+        val resources = LocalContext.current.resources
+        val collection = mediaKey?.takeIf { it.type == MediaType.Playlist }?.let { vm.collection(it) }
+        if (collection == null) {
+            val key = mediaKey?.encode()
+            MissingCollectionScreen(
+                onBack = { nav.popBackStack() },
+                loading = key != null && key in library.pendingCollections,
+                loadingTitle = resources.getString(R.string.loading_playlist),
+                error = key?.let(library.collectionErrors::get),
+                errorTitle = resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_playlist)),
+                missingTitle = resources.getString(R.string.status_not_available, resources.getString(R.string.noun_playlist)),
+                onRetry = { mediaKey?.let { vm.retryCollection(it) } }
+            )
+        } else {
+            PlaylistAddSongsScreen(
+                collection,
+                recentTracks = playback.recent.filterIsInstance<Track>(),
+                chrome,
+                onBack = { nav.popBackStack() },
+                onAdd = { vm.addToPlaylist(collection, it) },
                 onDismissNotice = vm::dismissNotice,
                 onUndoQueueReplace = vm::undoQueueReplace,
                 onDismissNowPlaying = vm::dismissNowPlayingNotice
