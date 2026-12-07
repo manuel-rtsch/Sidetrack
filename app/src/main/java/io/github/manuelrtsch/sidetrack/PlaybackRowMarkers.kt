@@ -127,10 +127,13 @@ internal const val ROW_PROGRESS_FILL_TAG = "rowProgressFill"
  * swallow its ends. One step above [RowProgressHeight]: the playing row is the one live line on the
  * list, and the extra 1 dp still leaves 5 dp of air under the 80 dp artwork. The line is drawn over
  * the row's own lower inset, so this does not move the content or the row's pitch.
+ *
+ * A podcast resume point also uses this height: it is a played episode, so it should read at the
+ * weight of the active row rather than as a thinner second class of line.
  */
 internal val RowProgressActiveHeight = 5.dp
 
-/** The line's thickness when it marks a paused track or a podcast resume point. */
+/** The line's thickness when it marks a paused track. */
 internal val RowProgressHeight = 4.dp
 
 /** How much of the line has to be inside the tile at its first visible column. */

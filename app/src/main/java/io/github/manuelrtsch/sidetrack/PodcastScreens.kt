@@ -1,5 +1,11 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,10 +63,14 @@ import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
 import io.github.manuelrtsch.sidetrack.ui.keyScroll
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 
+/** How long the focused episode's notes take to unfold under the card. */
+private const val EPISODE_NOTES_ANIM_MS = 180
+
 /**
  * A podcast show page. It shares the collection header grammar but gives episodes their own row:
- * real publishing number, publication date, running time and the first lines of show notes. The
- * list has no heading: the page title and the play tile already say what it is.
+ * real publishing number, publication date, running time and, below the row under the cursor, a
+ * three-line notes section of its own. The list has no heading: the page title and the play tile
+ * already say what it is.
  */
 @Composable
 fun ShowScreen(
@@ -218,30 +228,52 @@ fun ShowScreen(
                 }
                 rowIndex += 1
             }
-            val base = itemsBase
             // Keyed by episode id, not position: the list is newest-first, so a newly published
-            // episode prepends and every index shifts.
+            // episode prepends and every index shifts. The notes are a second row inside the same
+            // item: below the card, outside its gutter, with the list's own 3 dp between them.
             itemsIndexed(
                 collection.items,
                 key = { _, item -> item.id },
                 contentType = { _, item -> if (item is Track) "track" else "episode" }
             ) { index, item ->
-                val key = item.id
-                val modifier = Modifier.listFade(listState, base + index)
                 if (item is Episode) {
-                    EpisodeRow(
-                        key,
-                        item,
-                        episodeProgress[item.id],
-                        gutters,
-                        rowActions,
-                        modifier,
-                        audio = playback.audioFor(item),
-                        focusRequester = moreFocus.requesterFor(index),
-                        onAddToQueue = onAddItemToQueue,
-                        onNotes = { onEpisodeNotes(item) },
-                        onClick = { onItem(index) }
-                    )
+                    val modifier = Modifier
+                        .fillMaxWidth()
+                        .listFade(listState, itemsBase + index)
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        EpisodeRow(
+                            item.id,
+                            item,
+                            episodeProgress[item.id],
+                            episodeCounter(
+                                maxOf(collection.totalItems, collection.items.size),
+                                index
+                            ),
+                            gutters,
+                            rowActions,
+                            modifier,
+                            audio = playback.audioFor(item),
+                            focusRequester = moreFocus.requesterFor(index),
+                            onAddToQueue = onAddItemToQueue,
+                            onNotes = { onEpisodeNotes(item) },
+                            onClick = { onItem(index) }
+                        )
+                        AnimatedVisibility(
+                            visible = gutters.openKey == item.id && item.description.isNotBlank(),
+                            enter = expandVertically(
+                                animationSpec = tween(durationMillis = EPISODE_NOTES_ANIM_MS)
+                            ) + fadeIn(
+                                animationSpec = tween(durationMillis = EPISODE_NOTES_ANIM_MS / 2)
+                            ),
+                            exit = shrinkVertically(
+                                animationSpec = tween(durationMillis = EPISODE_NOTES_ANIM_MS)
+                            ) + fadeOut(
+                                animationSpec = tween(durationMillis = EPISODE_NOTES_ANIM_MS / 2)
+                            )
+                        ) {
+                            EpisodeNotesRow(item)
+                        }
+                    }
                 }
             }
             rowIndex += collection.items.size
@@ -280,15 +312,18 @@ fun ShowScreen(
 }
 
 /**
- * An episode row: artwork beside the title and real identity, then the notes and the resume line
- * across the full card width, so neither is squeezed into the column next to the artwork. Its
- * single gutter trigger opens the contextual bar with queue and notes.
+ * An episode card: `10 + max(80, 2 x 39 + 2 + 34) + 10 = 134` dp, the list's usual inset around an
+ * 80 dp artwork, the full two-line episode title, its identity line and no notes. The 435 dp body
+ * still fits three rows plus a sliver at a 137 dp pitch. The focused row's notes are a sibling item
+ * below the card, so the card keeps the normal gutter slide without carrying them off-screen.
  */
 @Composable
 private fun EpisodeRow(
     key: Any,
     episode: Episode,
     progress: EpisodeProgress?,
+    /** The row's position in the show, newest highest; always present, unlike the service's number. */
+    counter: Int,
     focus: RowGutterState,
     bar: RowActionBarState,
     modifier: Modifier = Modifier,
@@ -308,8 +343,9 @@ private fun EpisodeRow(
     CloseRowActionsWhenDisposed(selected, bar)
     val resources = LocalContext.current.resources
     GutterRow(key, focus, modifier = modifier, content = {
-        // Free-height card rather than SidekitTile: a podcast row needs the title, its identity,
-        // full-width notes and a progress line, which cannot fit the fixed single-item height.
+        // Free-height card rather than SidekitTile: a podcast row needs the title, its identity
+        // and a progress line, which cannot fit the fixed single-item height. The notes are a
+        // sibling item below, so the normal gutter slide never carries them off-screen.
         Box(
             gutterRowModifier(key, selected, focus, rowFocus, focusRequester, Modifier.fillMaxWidth())
                 .clip(SidekitTheme.shapes.item)
@@ -327,12 +363,7 @@ private fun EpisodeRow(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(
-                        start = ListItemContentInset,
-                        top = ListItemContentInset,
-                        end = ListItemContentInset,
-                        bottom = ListItemContentInset
-                    ),
+                    .padding(ListItemContentInset),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(
@@ -349,27 +380,18 @@ private fun EpisodeRow(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         SidekitText(episode.title, style = SidekitTheme.typography.bodySmall, maxLines = 2)
                         SidekitText(
-                            episodeMetaLine(episode, resources, progress, compactProgress = true),
+                            episodeMetaLine(
+                                episode,
+                                resources,
+                                progress,
+                                compactProgress = true,
+                                counter = counter
+                            ),
                             style = SidekitTheme.typography.caption,
                             color = colors.surfaceA6,
                             maxLines = 1
                         )
                     }
-                }
-                if (notes.isNotBlank()) {
-                    SidekitText(
-                        notes,
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable(
-                                onClickLabel = resources.getString(R.string.a11y_podcast_read_episode_notes),
-                                role = Role.Button,
-                                onClick = onNotes
-                            ),
-                        style = SidekitTheme.typography.caption,
-                        color = colors.surfaceA6,
-                        maxLines = 2
-                    )
                 }
             }
             // Line along the card's own lower edge, its ends tucked under the corner: no spacing,
@@ -403,11 +425,49 @@ private fun EpisodeRow(
 }
 
 /**
+ * The focused episode's notes as their own list row, sibling to the episode card. It lives outside
+ * the card and its gutter, so the normal slide can reveal the action square without taking the
+ * three-line section with it. It takes no focus: the gutter bar already owns the Notes action, and
+ * a focusable row here would pull focus off the episode and close the section it belongs to.
+ */
+@Composable
+private fun EpisodeNotesRow(episode: Episode, modifier: Modifier = Modifier) {
+    val notes = remember(episode.description) { plainPodcastText(episode.description) }
+    val colors = SidekitTheme.colors
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(SidekitTheme.shapes.item)
+            .background(if (episode.playable) colors.surfaceA3 else colors.surfaceA2)
+    ) {
+        SidekitText(
+            notes,
+            Modifier
+                .fillMaxWidth()
+                .padding(ListItemContentInset),
+            style = SidekitTheme.typography.caption,
+            color = colors.surfaceA6,
+            // Three lines always, so the opened section has the same shape for every episode
+            // instead of resizing with the length of its notes.
+            minLines = 3,
+            maxLines = 3
+        )
+    }
+}
+
+/**
  * A thin local resume line under the episode notes; the seek bar owns the playing screen. Drawn by
- * the same [ProgressLine] as the playing row, so the card's corner arc swallows its square ends and
- * the resume point reads as part of the card rather than as a cut-off bar.
+ * the same [ProgressLine] as the playing row, at the same [RowProgressActiveHeight] so a played but
+ * inactive episode reads at the weight of the active row: grey instead of the playing row's accent,
+ * because this is a frozen offset and not the audio moving now. The card's corner arc swallows its
+ * square ends, so the resume point reads as part of the card rather than as a cut-off bar.
  */
 @Composable
 private fun EpisodeProgressBar(fraction: Float, modifier: Modifier = Modifier) {
-    ProgressLine(fraction.coerceIn(0f, 1f), SidekitTheme.colors.emphasisA1, modifier)
+    ProgressLine(
+        fraction.coerceIn(0f, 1f),
+        SidekitTheme.colors.surfaceA6,
+        modifier,
+        height = RowProgressActiveHeight
+    )
 }

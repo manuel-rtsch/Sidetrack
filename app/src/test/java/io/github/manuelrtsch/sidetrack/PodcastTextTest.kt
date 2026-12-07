@@ -74,4 +74,47 @@ class PodcastTextTest {
         assertEquals("Ep. 42 · 9 Apr 2025 · 23m left", episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources, progress))
         assertEquals("Ep. 42 · 9 Apr 2025 · Played", episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources, progress.copy(completed = true)))
     }
+
+    @Test
+    fun `the position counter is the marker every row gets`() {
+        val episode = Episode(
+            id = "e1",
+            title = "The Last Bus",
+            show = "The Long Way Home",
+            showId = "show",
+            published = "2025-04-09",
+            artRes = 0,
+            durationMs = 2_529_000L
+        )
+        val resources = RuntimeEnvironment.getApplication().resources
+
+        assertEquals("#42 · 9 Apr 2025 · 42:09", episodeMetaLine(episode, resources, counter = 42))
+        assertEquals(1, episodeCounter(totalItems = 5, index = 4))
+        assertEquals(5, episodeCounter(totalItems = 5, index = 0))
+        assertEquals(1, episodeCounter(totalItems = 0, index = 0))
+    }
+
+    @Test
+    fun `a published number stays beside the counter only when they differ`() {
+        val episode = Episode(
+            id = "e1",
+            title = "The Last Bus",
+            show = "The Long Way Home",
+            showId = "show",
+            published = "2025-04-09",
+            artRes = 0,
+            durationMs = 2_529_000L,
+            episodeNumber = 42
+        )
+        val resources = RuntimeEnvironment.getApplication().resources
+
+        assertEquals(
+            "#5 · Ep. 42 · 9 Apr 2025 · 42:09",
+            episodeMetaLine(episode, resources, counter = 5)
+        )
+        assertEquals(
+            "#42 · 9 Apr 2025 · 42:09",
+            episodeMetaLine(episode, resources, counter = 42)
+        )
+    }
 }

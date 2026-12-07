@@ -61,17 +61,28 @@ fun plainPodcastText(value: String): String {
 }
 
 /**
- * The one-line identity of an episode: its real publishing number when the service provides it, the
- * publication date and the running time. Never the row's position, because the list is newest-first
- * and that would call the latest episode "1".
+ * The position counter for an episode row: oldest is 1, newest is the show's episode count. The
+ * catalog's lists are newest-first, so index 0 is the newest and counts down from [totalItems].
+ * This is the marker every row gets, including the providers that never send an episode number;
+ * [episodeMetaLine] keeps the service's own number beside it only when the two disagree.
+ */
+fun episodeCounter(totalItems: Int, index: Int): Int = (totalItems - index).coerceAtLeast(1)
+
+/**
+ * The one-line identity of an episode: the row's position counter, its real publishing number when
+ * the service provides a different one, the publication date and the running time. Never the row's
+ * list index as "1", because the list is newest-first and that would call the latest episode "1".
  */
 fun episodeMetaLine(
     episode: Episode,
     resources: android.content.res.Resources,
     progress: EpisodeProgress? = null,
-    compactProgress: Boolean = false
+    compactProgress: Boolean = false,
+    counter: Int? = null
 ): String = buildList {
-    episode.episodeNumber?.takeIf { it > 0 }?.let { add(resources.getString(R.string.podcast_episode_number, it)) }
+    if (counter != null) add(resources.getString(R.string.podcast_episode_counter, counter))
+    episode.episodeNumber?.takeIf { it > 0 && it != counter }
+        ?.let { add(resources.getString(R.string.podcast_episode_number, it)) }
     formatPublishedDate(episode.published)
         .takeIf { it.isNotBlank() && it != resources.getString(R.string.podcast_episode) }
         ?.let(::add)

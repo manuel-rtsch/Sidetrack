@@ -548,6 +548,7 @@
     <string name="keypad_key_enter">Enter</string>
     <string name="keypad_key_x">X</string>
     <string name="podcast_episode_number">Ep. %1$d</string>
+    <string name="podcast_episode_counter">#%1$d</string>
     <string name="podcast_episode">Podcast episode</string>
     <string name="podcast_played">Played</string>
     <string name="podcast_minutes_compact">%1$dm</string>

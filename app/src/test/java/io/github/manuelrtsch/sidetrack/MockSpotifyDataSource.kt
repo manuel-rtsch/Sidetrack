@@ -97,7 +97,11 @@ object MockSpotifyDataSource : SpotifyCatalog {
         }
 
         CollectionType.Show -> show(id)?.let {
-            val items = it.episodes.drop(offset).take(limit)
+            // The real catalog returns episodes newest-first; the mock stores them oldest-first so
+            // the fixtures read like a show's publishing order. Reverse here, not in the fixture,
+            // so tests that walk `Show.episodes` keep their existing meaning.
+            val episodes = it.episodes.reversed()
+            val items = episodes.drop(offset).take(limit)
             Collection(
                 type,
                 id,
@@ -105,8 +109,8 @@ object MockSpotifyDataSource : SpotifyCatalog {
                 it.publisher,
                 it.artRes,
                 items,
-                totalItems = it.episodes.size,
-                hasMore = offset + items.size < it.episodes.size,
+                totalItems = episodes.size,
+                hasMore = offset + items.size < episodes.size,
                 description = it.description,
                 credit = it.publisher,
                 creditKind = CollectionCredit.Publisher

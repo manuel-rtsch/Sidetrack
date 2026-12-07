@@ -131,8 +131,8 @@ class SidetrackScreenshotTest {
 
     @Test fun show() = shoot("sidetrack_show") {
         val show = runBlocking { MockSpotifyDataSource.collection(CollectionType.Show, "long_way_home") }!!
-        // The latest episode is the one playing, so the shot carries both markers a podcast row has:
-        // the chip on the cover and its own resume line.
+        // The latest episode is the one playing, so the shot carries the live progress line and the
+        // position counters the collapsed rows now show.
         val playing = state.playback.copy(
             current = show.items.first(),
             transport = Transport.Playing,
@@ -144,7 +144,7 @@ class SidetrackScreenshotTest {
             playing,
             state.chrome,
             episodeProgress = mapOf(
-                "lw1" to EpisodeProgress("lw1", 1_200_000L, 2_442_000L, 0L, completed = false)
+                "lw5" to EpisodeProgress("lw5", 1_200_000L, 2_529_000L, 0L, completed = false)
             ),
             onBack = {},
             onPlay = {},
