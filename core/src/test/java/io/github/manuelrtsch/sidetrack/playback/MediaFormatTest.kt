@@ -24,4 +24,19 @@ class MediaFormatTest {
     fun `playback durations keep seconds past an hour`() {
         assertEquals("1:02:45", formatDuration(3_765_000))
     }
+
+    @Test
+    fun `a total never shows seconds`() {
+        assertEquals("44m", formatTotalDuration(2_640_000))
+        assertEquals("59m", formatTotalDuration(3_599_000))
+        assertEquals("1h 00m", formatTotalDuration(3_600_000))
+        assertEquals("1h 44m", formatTotalDuration(6_240_000))
+        assertEquals("10h 05m", formatTotalDuration(36_300_000))
+    }
+
+    @Test
+    fun `a total keeps a minute where a list row would round to zero`() {
+        assertEquals("1m", formatTotalDuration(0))
+        assertEquals("1m", formatTotalDuration(20_000))
+    }
 }

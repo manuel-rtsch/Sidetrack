@@ -28,6 +28,9 @@ class MusicBrowseTreeTest {
         assertEquals("Pedro Henrique Sax", head.artist)
         assertEquals("UCRWCThtKHt7MC_cgP61sQYg", head.artistBrowseId)
         assertEquals(1, head.trackCount)
+        // An album's banner totals its tracks the same way a playlist's does: `1 song • 4 minutes,
+        // 50 seconds`.
+        assertEquals("4 minutes, 50 seconds", head.durationText)
         assertNotNull(head.artUrl)
 
         val track = page.tracks.items.single()
@@ -44,6 +47,8 @@ class MusicBrowseTreeTest {
 
         assertEquals("DRUM toto africa", page.head!!.title)
         assertEquals(17, page.head!!.trackCount)
+        // The banner's own line: `17 tracks • 1 hour, 44 minutes`.
+        assertEquals("1 hour, 44 minutes", page.head!!.durationText)
         assertEquals(listOf("pJ8Cn1z4fes", "UQn-7GCh2r0"), page.tracks.items.map(YouTubeTrack::videoId))
         assertEquals(listOf("5:04", "11:30"), page.tracks.items.map(YouTubeTrack::durationText))
         // The continuation lives on the section list, not on the shelf itself.

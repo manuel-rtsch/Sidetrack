@@ -33,6 +33,17 @@ class CollectionInfoTest {
     }
 
     @Test
+    fun `a running time is the third fact`() {
+        assertEquals("1982 · 10 tracks · 44m", infoDetails(1982, "10 tracks", "44m"))
+        assertEquals("17 tracks · 1h 44m", infoDetails(0, "17 tracks", "1h 44m"))
+    }
+
+    @Test
+    fun `a page that names no running time keeps the line it had`() {
+        assertEquals("17 tracks", infoDetails(0, "17 tracks", null))
+    }
+
+    @Test
     fun `a credit that would ellipsise stacks instead`() {
         assertTrue(infoLineStacks(creditWidth = 120, detailsWidth = 80, availableWidth = 200, trailing = 28))
         assertFalse(infoLineStacks(creditWidth = 90, detailsWidth = 80, availableWidth = 200, trailing = 28))

@@ -25,6 +25,7 @@ import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.CollectionCredit
 import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.playback.formatTotalDuration
 
 /**
  * The two halves of a page header's info line: who the page credits, and the facts about it.
@@ -37,8 +38,13 @@ internal data class InfoLineText(val credit: String, val details: String) {
     val isBlank: Boolean get() = credit.isBlank() && details.isBlank()
 }
 
-/** The facts half: the release year when there is one, then how many items the page holds. */
-internal fun infoDetails(year: Int, count: String?): String = listOfNotNull(year.takeIf { it > 0 }?.toString(), count).joinToString(" · ")
+/**
+ * The facts half: the release year when there is one, how many items the page holds, then how long
+ * they run for. Everything after the year is optional; a provider that reports no total running
+ * time simply leaves the third fact out instead of shortening the line.
+ */
+internal fun infoDetails(year: Int, count: String?, duration: String? = null): String =
+    listOfNotNull(year.takeIf { it > 0 }?.toString(), count, duration).joinToString(" · ")
 
 /**
  * The header facts for any collection page. One order and one vocabulary for albums, playlists,
@@ -65,7 +71,12 @@ internal fun collectionInfo(collection: Collection): InfoLineText {
 
         else -> resources.getQuantityString(R.plurals.info_tracks, collection.totalItems, collection.totalItems)
     }
-    val details = infoDetails(collection.year, count)
+    // Only a provider's own figure reaches the line: a sum over the loaded rows would name one page
+    // and read as the whole playlist, and a single track's few seconds is not worth a third fact.
+    val duration = collection.totalDurationMs
+        ?.takeIf { it >= 60_000 }
+        ?.let(::formatTotalDuration)
+    val details = infoDetails(collection.year, count, duration)
     return if (credit.isBlank() && details.isBlank()) {
         InfoLineText(collection.subtitle, "")
     } else {

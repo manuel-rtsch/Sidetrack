@@ -66,7 +66,9 @@ data class YouTubeCollectionHead(
     val artist: String = "",
     val artUrl: String? = null,
     val artistBrowseId: String? = null,
-    val trackCount: Int? = null
+    val trackCount: Int? = null,
+    /** The running time the banner prints — `1 hour, 44 minutes` — which carries no milliseconds. */
+    val durationText: String? = null
 )
 
 data class YouTubeCollectionPage(

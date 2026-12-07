@@ -122,6 +122,28 @@ class SubsonicApiTest {
 
         assertEquals("p1", playlist.id)
         assertNull(playlist.artUrl)
+        // Nothing to report: the row stays without a running time instead of claiming zero.
+        assertNull(playlist.durationMs)
+    }
+
+    @Test fun `a playlist's own duration becomes its running time`() = runTest {
+        val api = SubsonicApi(
+            SubsonicCredentials("http://nas.local", "joe", "sesame"),
+            transport = FakeTransport {
+                ok(
+                    """{"status":"ok","playlists":{"playlist":[
+                        {"id":"p1","name":"Night Drive","songCount":17,"duration":6240}
+                    ]}}"""
+                )
+            },
+            salt = { "salt" }
+        )
+
+        val playlist = api.playlists().single()
+
+        // Subsonic prints seconds; the model carries milliseconds.
+        assertEquals(6_240_000L, playlist.durationMs)
+        assertEquals(17, playlist.trackCount)
     }
 
     @Test fun `search3 maps each requested scope`() = runTest {

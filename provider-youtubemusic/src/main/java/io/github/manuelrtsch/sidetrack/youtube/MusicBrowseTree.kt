@@ -90,7 +90,11 @@ internal object MusicBrowseTree {
             artist = MusicJson.textOf(header["straplineTextOne"]),
             artUrl = MusicJson.artUrlOf(header),
             artistBrowseId = MusicJson.linkedRun(header["straplineTextOne"])?.browseId,
-            trackCount = TRACK_COUNT.find(counts)?.groupValues?.get(1)?.toIntOrNull()
+            trackCount = TRACK_COUNT.find(counts)?.groupValues?.get(1)?.toIntOrNull(),
+            // The same line that names the row count names the running time: `17 tracks • 1 hour,
+            // 44 minutes`. It is prose rather than a duration glyph, so it stays text until the
+            // mapping layer turns it into milliseconds.
+            durationText = TOTAL_DURATION.find(counts)?.value
         )
     }
 
@@ -125,6 +129,14 @@ internal object MusicBrowseTree {
         .asText()
 
     private val TRACK_COUNT = Regex("""(\d+)\s+(?:track|song)s?""")
+
+    /**
+     * The banner's running time, which prints as prose rather than as a duration glyph: `1 hour, 44
+     * minutes`, `45 minutes`, `2 hours`, and on a short album `4 minutes, 50 seconds`.
+     */
+    private val TOTAL_DURATION = Regex(
+        """\d+\s+hours?(?:,\s*\d+\s+minutes?)?|\d+\s+minutes?(?:,\s*\d+\s+seconds?)?|\d+\s+seconds?"""
+    )
 
     private const val ALBUM_PAGE = "MPREb"
 

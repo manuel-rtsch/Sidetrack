@@ -83,7 +83,8 @@ class PlexCatalog(
                     totalItems = total,
                     hasMore = offset + page.items.size < total,
                     actions = playlist.playlistActions,
-                    service = ServiceId.Plex
+                    service = ServiceId.Plex,
+                    totalDurationMs = playlist.durationMs.takeIf { it > 0L }
                 )
             }
 

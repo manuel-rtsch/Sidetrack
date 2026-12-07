@@ -116,7 +116,13 @@ data class Playlist(
     /** What the signed-in user may do to this playlist. The add-to-playlist picker filters on it. */
     val actions: PlaylistActions = PlaylistActions.None,
     val folder: String? = null,
-    val service: ServiceId = ServiceId.Local
+    val service: ServiceId = ServiceId.Local,
+    /**
+     * How long the whole playlist runs, when the service reports it without paging every row.
+     * Spotify has no such field on the playlist itself and librespot's playlist metadata carries
+     * none either, so a row there stays null rather than paying for a full tracklist.
+     */
+    val durationMs: Long? = null
 ) : LibraryEntry {
     override val key: MediaKey get() = MediaKey(service, MediaType.Playlist, id)
 
@@ -185,7 +191,15 @@ data class Collection(
     val year: Int = 0,
     /** What [credit] means, which decides the label the header puts in front of it. */
     val creditKind: CollectionCredit = CollectionCredit.Artist,
-    val service: ServiceId = ServiceId.Local
+    val service: ServiceId = ServiceId.Local,
+    /**
+     * The page's total running time when a provider names it up front.
+     *
+     * It is never summed from [items]: a page holds one [CATALOG_PAGE_SIZE] batch and grows on Load
+     * more, so a sum over what has arrived would read as the total and be wrong by pages. Null
+     * means the service did not say; the header then leaves the fact out.
+     */
+    val totalDurationMs: Long? = null
 ) {
     val key: MediaKey get() = MediaKey(service, type.mediaType, id)
     val kind: MediaType get() = type.mediaType
@@ -207,7 +221,8 @@ fun playlistCollection(
     actions: PlaylistActions?,
     service: ServiceId,
     /** What the page credits; the subtitle doubles as the owner when a provider has no better. */
-    credit: String = subtitle
+    credit: String = subtitle,
+    totalDurationMs: Long? = null
 ): Collection = Collection(
     type = CollectionType.Playlist,
     id = id,
@@ -222,7 +237,8 @@ fun playlistCollection(
     hasMore = hasMore,
     saveable = false,
     playlistActions = actions,
-    service = service
+    service = service,
+    totalDurationMs = totalDurationMs
 )
 
 /**
@@ -235,7 +251,8 @@ fun albumCollection(
     items: List<MediaItem> = album.tracks,
     totalItems: Int = album.trackCount,
     hasMore: Boolean = false,
-    service: ServiceId = album.service
+    service: ServiceId = album.service,
+    totalDurationMs: Long? = null
 ): Collection = Collection(
     type = CollectionType.Album,
     id = album.id,
@@ -250,7 +267,8 @@ fun albumCollection(
     totalItems = totalItems,
     hasMore = hasMore,
     saveable = true,
-    service = service
+    service = service,
+    totalDurationMs = totalDurationMs
 )
 
 /**

@@ -424,6 +424,17 @@ if `tracks.getOrNull(index)` is the song, so a page-local index would remove the
   credit and facts stacked left-aligned, the arrow centred at the right — instead of ellipsising
   the name. Styling is in
   `ui/InfoLine.kt`, so album, playlist, show and radio pages cannot drift apart again.
+- **A running time is a provider's own figure, never a sum.** `Collection.totalDurationMs` and
+  `Playlist.durationMs` are filled only where the service states a total: Subsonic's playlist
+  `duration` (printed in seconds), Plex's playlist composite `duration`, the prose a YouTube Music
+  banner carries (`17 tracks • 1 hour, 44 minutes`, and on a short album `1 song • 4 minutes,
+  50 seconds`), and the local snapshot, whose tracks are already in hand. Spotify and Jellyfin
+  state none, and the page cannot stand in for them: it holds one `CATALOG_PAGE_SIZE` batch and
+  grows on Load more, so a sum over what has arrived would name one page and read as the whole
+  playlist. Null means "not stated" and the header leaves the fact out, exactly as it does for a
+  missing year. `formatTotalDuration` keeps it secondless (`44m`, `1h 44m`) — a total read beside
+  a count is an estimate, not a clock — and the third fact stays in the header: rows are two facts
+  by design, so taking it into a row would cost the playlist's owner.
 - **Rows are a second, two-fact level of the same vocabulary.** `ui/RowSubtext.kt` builds at most
   two facts in priority order and renders them with the row's secondary style; the page header can
   show a third fact, the row cannot. The list context decides what matters first: an album row in

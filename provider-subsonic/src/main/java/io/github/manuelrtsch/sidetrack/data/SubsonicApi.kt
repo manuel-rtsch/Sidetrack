@@ -335,7 +335,8 @@ class SubsonicCatalog(
                 totalItems = playlist.trackCount,
                 hasMore = offset + items.size < playlist.trackCount,
                 actions = playlist.actions,
-                service = family.id
+                service = family.id,
+                totalDurationMs = playlist.durationMs
             )
         }
 

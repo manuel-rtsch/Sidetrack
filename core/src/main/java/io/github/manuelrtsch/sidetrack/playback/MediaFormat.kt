@@ -22,3 +22,16 @@ fun formatListDuration(ms: Long): String {
     val m = (total % 3600) / 60
     return "%dh %02dm".format(h, m)
 }
+
+/**
+ * A whole collection's running time: "44m", "1h 44m".
+ *
+ * This is an estimate read beside a count, not a position read off a clock, so it never carries
+ * seconds and never drops below a minute: [formatListDuration]'s `44:00` would read as a timestamp
+ * in the header, and its `1h 40m` already has the shape the hour case needs.
+ */
+fun formatTotalDuration(ms: Long): String {
+    val minutes = (ms / 60_000).coerceAtLeast(1)
+    if (minutes < 60) return "${minutes}m"
+    return "%dh %02dm".format(minutes / 60, minutes % 60)
+}

@@ -80,7 +80,8 @@ class LocalCatalog(
                 totalItems = playlist.trackCount,
                 hasMore = offset + items.size < playlist.trackCount,
                 actions = playlist.actions,
-                service = service
+                service = service,
+                totalDurationMs = playlist.durationMs
             )
         }
 
@@ -326,7 +327,9 @@ class LocalCatalog(
             artUrl = tracks.firstOrNull()?.artUrl,
             trackCount = tracks.size,
             actions = PlaylistActions.None,
-            service = service
+            service = service,
+            // The snapshot already holds every track, so the total is a sum rather than a request.
+            durationMs = tracks.sumOf { it.durationMs }.takeIf { tracks.isNotEmpty() }
         )
     }
 
@@ -343,7 +346,8 @@ class LocalCatalog(
             trackCount = tracks.size,
             // Sidetrack wrote the file, so it may always rewrite, rename and delete it.
             actions = PlaylistActions.All,
-            service = service
+            service = service,
+            durationMs = tracks.sumOf { it.durationMs }.takeIf { tracks.isNotEmpty() }
         )
     }
 

@@ -113,7 +113,9 @@ internal fun PlexItem.toPlaylist(api: PlexApi): Playlist = Playlist(
     artUrl = api.artUrl(composite),
     trackCount = leafCount ?: 0,
     actions = playlistActions,
-    service = ServiceId.Plex
+    service = ServiceId.Plex,
+    // A playlist composite carries its own total, in milliseconds, beside leafCount.
+    durationMs = durationMs.takeIf { it > 0L }
 )
 
 /** True when Plex's rating convention marks the item as saved/liked (five stars). */

@@ -216,7 +216,9 @@ fun libraryItemFor(collection: Collection): Any? = when (collection.type) {
         artUrl = collection.artUrl,
         trackCount = collection.totalItems,
         actions = collection.playlistActions ?: PlaylistActions.None,
-        service = collection.service
+        service = collection.service,
+        // A page that learned the running time keeps it once it becomes a library row again.
+        durationMs = collection.totalDurationMs
     )
 
     CollectionType.Show -> Show(

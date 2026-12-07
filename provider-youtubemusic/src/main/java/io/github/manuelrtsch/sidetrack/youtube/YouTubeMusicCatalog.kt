@@ -244,7 +244,10 @@ class YouTubeMusicCatalog(
                 type != CollectionType.Playlist -> null
                 hasAccount() -> PlaylistActions.ServerDecides
                 else -> PlaylistActions.None
-            }
+            },
+            // The banner totals the whole playlist, so this one fact does not depend on the page
+            // holding every row. An album banner names no running time, which leaves it null.
+            totalDurationMs = totalDurationMsOf(head?.durationText)
         )
     }
 
@@ -571,6 +574,27 @@ class YouTubeMusicCatalog(
             val numbers = parts.map { it.toLongOrNull() ?: return 0L }
             return numbers.fold(0L) { total, part -> total * 60 + part } * 1_000
         }
+
+        /**
+         * A banner's prose running time — `1 hour, 44 minutes`, `45 minutes`, `2 hours`, and a short
+         * album's `4 minutes, 50 seconds` — back into milliseconds. Null when the banner named no
+         * time at all, which is what a row count without a total looks like.
+         */
+        fun totalDurationMsOf(text: String?): Long? {
+            val value = text?.trim().orEmpty()
+            if (value.isEmpty()) return null
+            val hours = HOURS.find(value)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+            val minutes = MINUTES.find(value)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+            val seconds = SECONDS.find(value)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+            if (hours == 0L && minutes == 0L && seconds == 0L) return null
+            return (hours * 3_600L + minutes * 60L + seconds) * 1_000L
+        }
+
+        private val HOURS = Regex("""(\d+)\s+hours?""")
+
+        private val MINUTES = Regex("""(\d+)\s+minutes?""")
+
+        private val SECONDS = Regex("""(\d+)\s+seconds?""")
     }
 }
 

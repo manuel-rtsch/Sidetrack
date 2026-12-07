@@ -95,6 +95,9 @@ internal fun JSONObject.toPlaylist(service: ServiceId, cover: (String?) -> Strin
         artUrl = cover(optString("coverArt").mediaTextOrNull()),
         trackCount = optInt("songCount", entries.size),
         actions = actions,
-        service = service
+        service = service,
+        // The server totals the playlist itself, in seconds, on both getPlaylists and getPlaylist,
+        // so neither a list row nor a page has to walk its songs to know how long it runs.
+        durationMs = (optLong("duration", 0L) * 1_000L).takeIf { it > 0L }
     )
 }
