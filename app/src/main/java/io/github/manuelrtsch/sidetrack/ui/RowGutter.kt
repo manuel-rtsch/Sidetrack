@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack.ui
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -166,24 +165,29 @@ fun GutterRow(
 ) {
     val squareSize = rememberMediaRowMetrics().height
     val open = state.isOpen(key)
-    val targetGutter = if (open) squareSize else 0.dp
     // Closing for a key step and for a touch are the same slide: the list waits for a key close,
     // so the width and the square should take the same time the wait reserves.
-    val gutter by animateDpAsState(targetGutter, tween(GUTTER_ANIM_MS), label = "rowGutter")
-    val gutterAlpha by animateFloatAsState(
-        if (targetGutter > 0.dp) 1f else 0f,
-        tween(GUTTER_ANIM_MS),
-        label = "rowGutterAlpha"
-    )
+    //
+    // The slide is driven by an [Animatable] read inside graphicsLayer, not by an animated state
+    // read in composition. A row is rebuilt every frame otherwise, which is most of the cost of a
+    // key move; here only the layer redraws. The content still needs a boolean (it swaps the
+    // duration for nothing), so that flag changes only when the slide starts and ends.
+    val gutter = remember { Animatable(if (open) 1f else 0f) }
+    var gutterVisible by remember { mutableStateOf(open) }
+    LaunchedEffect(open) {
+        if (open) gutterVisible = true
+        gutter.animateTo(if (open) 1f else 0f, tween(GUTTER_ANIM_MS))
+        if (!open) gutterVisible = false
+    }
     val density = LocalDensity.current
-    val gutterPx = with(density) { gutter.toPx() }
+    val gutterPx = with(density) { squareSize.toPx() }
     val view = LocalView.current
     var rowHeightPx by remember { mutableStateOf(0) }
     val rowHeight = if (rowHeightPx > 0) with(density) { rowHeightPx.toDp() } else squareSize
     Box(modifier) {
         Box(
             Modifier
-                .graphicsLayer { translationX = -gutterPx }
+                .graphicsLayer { translationX = -gutter.value * gutterPx }
                 .onSizeChanged { rowHeightPx = it.height }
                 .rowSwipeReveal {
                     if (state.touchedKey != key) {
@@ -192,11 +196,11 @@ fun GutterRow(
                     }
                 }
         ) {
-            content(gutter > 0.dp)
+            content(gutterVisible)
         }
         // While a swipe holds the gutter open, a tap on the row closes it rather than starting the
         // item, which is the same contract a swiped-open row had.
-        if (state.touchedKey == key && gutter > 0.dp) {
+        if (state.touchedKey == key && gutterVisible) {
             Box(
                 Modifier
                     .matchParentSize()
@@ -205,15 +209,16 @@ fun GutterRow(
                     }
             )
         }
-        // Composed only while the gutter has width, so a faded-out square can never be tapped.
-        if (gutter > 0.dp) {
+        // Composed only while the gutter is open or sliding, so a faded-out square can never be
+        // tapped.
+        if (gutterVisible) {
             Box(
                 Modifier
                     .align(Alignment.CenterEnd)
                     .height(rowHeight)
                     .graphicsLayer {
-                        alpha = gutterAlpha
-                        translationX = (1f - gutterAlpha) * GUTTER_SLIDE.toPx()
+                        alpha = gutter.value
+                        translationX = (1f - gutter.value) * GUTTER_SLIDE.toPx()
                     }
             ) {
                 square()
