@@ -317,6 +317,14 @@ if `tracks.getOrNull(index)` is the song, so a page-local index would remove the
   79.19 % line / 65.24 % branch after the search filter and the sign-in page expressions landed
   uncovered. The floor stayed at 80/65 and `SearchFilterTest` closed the gap (80.8 % / 65.8 %), as
   the module's build file records.
+- **A green Pages deploy does not mean the site moved.** The 0.5.0 pack dispatch rebuilt fine and
+  then failed its smoke test, because `deploy-pages` had returned success while every URL still
+  answered with the previous deployment. The pack's `scripts/smoke-test.sh` now polls the
+  cache-busted live index until it reports the newest `versionCode` of the build it just made, and
+  only then range-fetches the APK that live index names — versionCode is what tells the two
+  deployments apart, so "the index never reached it" reports as an undeployed build rather than as
+  a missing APK. It also reads the APK name from the live index, not from `repo/`. That run is the
+  publish that put 0.5.0 (versionCode 694, with 0.4.5/0.4.6 kept for stale clients) live.
 
 ## YouTube Music ships as a provider, and it set the licence
 

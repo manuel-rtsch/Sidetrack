@@ -4,26 +4,6 @@ Only actionable, unfinished work lives here. A settled choice and the route not 
 [`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
 names the files it touches, so the item can be picked up without re-deriving the context.
 
-## App pack: the 0.5.0 publish never reached Pages
-
-**Where:** `manuel-rtsch/sidetrack-pack` — `scripts/fetch-apks.sh`, `.github/workflows/publish.yml`
-
-The pack rebuilt on the 0.5.0 dispatch and failed at `Smoke-test the published pack`, but the build
-was not at fault: the live index still carried 0.4.4–0.4.6 and every file on the site was the
-Dec 2 deployment, so `deploy-pages` had returned success while nothing had gone live yet. The
-smoke test used to read the APK name out of the *local* `repo/index-v2.json` and then fetch it from
-the *hosted* site a second later, so it raced the deployment it had just made; a cache-busted
-request minutes later still 404'd the new file. That race is fixed; what remains is the
-re-dispatch, which is only honest after the promotion.
-
-- [ ] Re-dispatch the pack once 0.5.0 is promoted from pre-release. Its fetch script drops
-      `prerelease == false` releases only, so a run before the promotion rebuilds 0.4.x and would
-      look like a fix.
-- [x] Make the smoke test wait for the deployment instead of assuming it: `scripts/smoke-test.sh`
-      polls the cache-busted live index until it reports the local build's newest `versionCode`,
-      then reads the APK name out of that live index and range-fetches it. It replaces the inline
-      step, which read the APK name from `repo/index-v2.json` before the site had moved.
-
 ## Promo recording chain
 
 **Where:** `maestro/flows/`, `maestro/README.md`
