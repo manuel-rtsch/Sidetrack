@@ -61,6 +61,10 @@ dependencies {
 // uncovered is InnerTubeX itself and the live endpoints, which no JVM test can exercise. Measured
 // 78.6% line / 59.7% branch when the provider landed and 80.0% / 65.7% once SABR was served, so the
 // floors are the newer numbers and only move up (docs/dev/testing.md).
+//
+// The module then drifted to 79.19% / 65.24% — under the floor — without a test changing: the
+// search filter and the sign-in page expressions arrived uncovered, and both are pure mapping
+// (`SearchFilterTest`). Measured 80.8% / 65.8% with them, so the floors stay where they are.
 kover {
     reports {
         variant("debug") {
