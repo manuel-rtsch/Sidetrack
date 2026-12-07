@@ -33,7 +33,9 @@ Keys are `snake_case` and read `area_subject`, where `area` is the screen or sha
 
 - One sentence, one key. If the same English sentence appears on two screens, both call the same
   resource. Split a key only when a translation would need a different grammatical context, and
-  leave a comment next to both keys saying why.
+  leave a comment next to both keys saying why. The queue is the documented case: `action_queue`
+  is the add action and `queue_title` the place, so English "Queue" is allowed twice and
+  `UiCopyPolicyTest` names the pair.
 - `action_` is for a visible button label. `a11y_` is for a key that is spoken rather than drawn:
   a `contentDescription`, `onClickLabel`, `stateDescription`, `describeAs`, or a toggle's
   `offLabel`/`onLabel`. Two shapes are spoken by construction — a label passed to `IconTile`,
@@ -134,8 +136,16 @@ Decisions worth keeping:
 
 - `repeat_context` is **Wiederholen: alles**, not the jargon *Kontext*.
 - `action_unfollow` is **Entfolgen**, chosen over the longer *Nicht mehr folgen*.
-- `action_queue` is **Einreihen**; the spoken form still names the container
+- `action_queue` is **Einreihen**, the action; the queue itself is **Warteschlange** and
+  owns `queue_title`, because German separates the verb from the noun. English therefore
+  defines `Queue` twice (`action_queue` and `queue_title`), which is the documented context
+  split `UiCopyPolicyTest` allows. The spoken add form still names the container
   (*zur Warteschlange hinzufügen*).
+- Restore buttons say **zurückholen**, not *wiederherstellen*: the shorter verb fits a button
+  and is the ordinary German for taking an edit back.
+- The Now Playing Options entry is **Queue öffnen** while the page and other labels keep
+  **Warteschlange**. *Warteschlange* is one unbreakable 14-character word and truncates in the
+  two-entry Options bar; the loanword is the only short form that still names the destination.
 - `search_hint_done` says **Zum Suchen bestätigen** instead of naming a physical *Done* key.
 - A drawn German compound with an explicit hyphen carries a zero-width space (`&#8203;`) after
   the hyphen: *Künstler-Radio*, *Titel-Radio*, *Tastenfeld-Einstellungen*, *Sleep-Timer*. Without

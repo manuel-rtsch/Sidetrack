@@ -415,7 +415,7 @@ fun QueueScreen(
         )
     }
     SidekitScaffold(
-        title = resources.getString(R.string.action_queue),
+        title = resources.getString(R.string.queue_title),
         // While reordering, Up/Down nudge the drop slot and Confirm drops. Left/Right are swallowed
         // so focus cannot wander off the lifted row and leave it stranded; Back cancels through the
         // BackHandler below.

@@ -241,6 +241,9 @@
     <string name="status_not_available">This %1$s isn\'t available</string>
 
     <!-- The queue and the explicit-content badge. -->
+    <!-- The queue as a place, not the add action. English reuses "Queue"; German needs a noun
+         here because action_queue is the verb Einreihen. See docs/dev/copy.md. -->
+    <string name="queue_title">Queue</string>
     <string name="queue_empty">Nothing queued</string>
     <string name="queue_empty_hint">Search to find something to play</string>
     <!-- The same state under a playing track: the tail is empty, but the screen already has

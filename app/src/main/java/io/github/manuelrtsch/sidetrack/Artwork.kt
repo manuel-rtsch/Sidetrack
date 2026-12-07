@@ -171,7 +171,7 @@ fun QueueTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
         SidekitIconImage(
             SidekitIcon.QueueMusic,
             size = SidekitTheme.spacing.tileIconSize,
-            contentDescription = LocalContext.current.resources.getString(R.string.action_queue)
+            contentDescription = LocalContext.current.resources.getString(R.string.queue_title)
         )
     }
 }

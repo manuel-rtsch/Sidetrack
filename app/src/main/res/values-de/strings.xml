@@ -158,7 +158,7 @@
          screen reader. A title fills %1$s; it is content and travels as a String argument. -->
     <string name="action_queue">Einreihen</string>
     <string name="a11y_add_to_queue">%1$s zur Warteschlange hinzufügen</string>
-    <string name="action_save_to">Speichern unter</string>
+    <string name="action_save_to">Speichern in</string>
     <string name="a11y_save_to_description">%1$s in Lieblingssongs oder einer Playlist speichern</string>
     <string name="a11y_save_to_description_saved">Wählen, wo %1$s gespeichert wird; der Titel ist in Lieblingssongs</string>
     <string name="action_save">Speichern</string>
@@ -172,7 +172,7 @@
     <string name="action_remove">Entfernen</string>
     <string name="a11y_remove_from_queue">%1$s aus der Warteschlange entfernen</string>
     <string name="a11y_remove_from_history">%1$s aus dem Verlauf entfernen</string>
-    <string name="action_move">Verschieben</string>
+    <string name="action_move">Bewegen</string>
     <string name="a11y_move_title">%1$s verschieben</string>
     <!-- Zero-width space after the hyphen: the row action's slot is narrow, and without a break
          opportunity the bar splits "Radio" itself. The label still reads Künstler-Radio. -->
@@ -180,7 +180,7 @@
     <string name="a11y_artist_radio_for">Künstler-Radio für %1$s</string>
     <string name="action_notes">Notizen</string>
     <string name="a11y_read_notes">Notizen zu %1$s lesen</string>
-    <string name="action_restore_noun">%1$s wiederherstellen</string>
+    <string name="action_restore_noun">%1$s zurückholen</string>
     <string name="a11y_restore_title_to_library">%1$s in deiner Bibliothek wiederherstellen</string>
     <!-- The kind of thing an offer names, never the item: "Restore album". A translation may need
          its own case here, which is why the noun is a resource and not a Kotlin literal. -->
@@ -189,7 +189,7 @@
     <string name="noun_show">Sendung</string>
     <string name="noun_artist">Künstler</string>
     <string name="noun_collection">Sammlung</string>
-    <string name="action_restore_track">Titel wiederherstellen</string>
+    <string name="action_restore_track">Titel zurückholen</string>
     <string name="a11y_restore_title_to_queue">%1$s in der Warteschlange wiederherstellen</string>
     <string name="a11y_restore_title_to_history">%1$s im Verlauf wiederherstellen</string>
     <string name="a11y_close_actions_for">Aktionen für %1$s schließen</string>
@@ -206,19 +206,19 @@
     <string name="a11y_finish_reordering">Neuordnen abschließen</string>
     <string name="a11y_clear_queue">Warteschlange nach dem aktuellen Titel leeren</string>
     <string name="a11y_clear_history">Verlauf leeren</string>
-    <string name="prompt_restore_queue">Warteschlange wiederherstellen</string>
+    <string name="prompt_restore_queue">Warteschlange zurückholen</string>
     <string name="a11y_restore_queue_description">Die Warteschlange wiederherstellen, die dieser Tipp ersetzt hat</string>
     <string name="a11y_restore_queue_cleared">Die gelöschten Titel zurückholen</string>
 
-    <string name="action_restore_playlist">Playlist wiederherstellen</string>
+    <string name="action_restore_playlist">Playlist zurückholen</string>
     <string name="a11y_restore_playlist_description">%1$s behalten und das Löschen abbrechen</string>
     <string name="a11y_remove_from_playlist">%1$s aus dieser Playlist entfernen</string>
     <string name="a11y_restore_track_liked">%1$s wieder zu Lieblingssongs hinzufügen</string>
-    <string name="action_restore_search_history">Suchverlauf wiederherstellen</string>
+    <string name="action_restore_search_history">Suchverlauf zurückholen</string>
     <string name="a11y_restore_search_history_description">Deinen Suchverlauf wiederherstellen</string>
-    <string name="action_restore_history">Verlauf wiederherstellen</string>
+    <string name="action_restore_history">Verlauf zurückholen</string>
     <string name="a11y_restore_history_description">Deinen Wiedergabeverlauf wiederherstellen</string>
-    <string name="action_clear_query">Suchbegriff leeren</string>
+    <string name="action_clear_query">Suche leeren</string>
     <string name="a11y_clear_search_field">Suchfeld leeren</string>
     <string name="prompt_clear_cache">Cache leeren?</string>
     <string name="prompt_clear_cache_description">Cache leeren? Nichts kann zurückgeholt werden</string>
@@ -231,11 +231,11 @@
     <string name="option_new_playlist">Neue Playlist</string>
     <string name="option_delete_playlist">Playlist löschen</string>
     <string name="a11y_delete_title">%1$s löschen</string>
-    <string name="option_open_queue">Warteschlange öffnen</string>
+    <string name="option_open_queue">Queue öffnen</string>
     <!-- The collection pages' Shuffle Play: starts this page on one of its rows. -->
     <string name="option_play_shuffled">Zufällig abspielen</string>
     <string name="option_song_radio">Titel-&#8203;Radio</string>
-    <string name="option_episode_notes">Folgennotizen</string>
+    <string name="option_episode_notes">Folgen-&#8203;Notizen</string>
     <string name="option_sleep_timer_on">Sleep-&#8203;Timer an</string>
 
     <!-- Status surfaces. A caller passes a specific title when it has one; these are the
@@ -246,6 +246,8 @@
     <string name="status_not_available">%1$s ist nicht verfügbar</string>
 
     <!-- The queue and the explicit-content badge. -->
+    <!-- The queue itself, not the add action: action_queue stays Einreihen. -->
+    <string name="queue_title">Warteschlange</string>
     <string name="queue_empty">Warteschlange leer</string>
     <string name="queue_empty_hint">Suche, um etwas zum Abspielen zu finden</string>
     <!-- The same state under a playing track: the tail is empty, but the screen already has
@@ -300,12 +302,12 @@
     <!-- One word, two pages: the screen's density and the keypad's letter arrangement. -->
     <string name="layout">Layout</string>
     <string name="appearance_layout_rows">Zeilenhöhe</string>
-    <string name="appearance_layout_rows_spacious">Großzügig</string>
+    <string name="appearance_layout_rows_spacious">Luftig</string>
     <string name="appearance_layout_compact">Kompakt</string>
     <string name="appearance_layout_action_bar">Leistenhöhe</string>
     <string name="appearance_layout_action_bar_adaptive">Adaptiv</string>
     <string name="appearance_layout_action_bar_tall">Immer hoch</string>
-    <string name="appearance_header_fade">Kopfzeile ausblenden</string>
+    <string name="appearance_header_fade">Kopfzeile verblassen</string>
     <string name="appearance_now_playing_classic">Klassisch</string>
     <string name="appearance_now_playing_backdrop">Hintergrund</string>
     <string name="sleep_timer_end_of_track">Titelende</string>
@@ -403,7 +405,7 @@
     <string name="artist_top_tracks">Top-&#8203;Titel</string>
     <string name="a11y_following">Gefolgt</string>
 
-    <string name="save_to_title">Titel speichern unter…</string>
+    <string name="save_to_title">Titel speichern in…</string>
     <string name="save_to_track_gone">Dieser Titel ist nicht mehr verfügbar</string>
     <string name="save_to_track_gone_hint">Zurückgehen und erneut öffnen</string>
     <string name="save_to_playlists_header">Zu Playlist hinzufügen</string>
@@ -412,7 +414,7 @@
     <string name="save_to_load_failed">Playlists konnten nicht geladen werden · Erneut versuchen</string>
     <string name="save_to_no_playlists">Keine Playlists zum Hinzufügen</string>
     <string name="save_to_no_playlists_hint">Erstelle eine in der Bibliothek</string>
-    <string name="save_to_no_playlists_create_hint">Erstelle eine mit Neue Playlist</string>
+    <string name="save_to_no_playlists_create_hint">Erstelle eine über „Neue Playlist“</string>
     <string name="save_to_adding">Wird hinzugefügt…</string>
     <string name="save_to_removing">Wird entfernt…</string>
     <string name="save_to_added">Hinzugefügt</string>
@@ -540,7 +542,7 @@
     <string name="a11y_episode_skip_back">Spult %1$d Sekunden zurück</string>
     <string name="a11y_episode_skip_forward">Spult %1$d Sekunden vor</string>
     <string name="a11y_episode_previous">Vorherige Folge</string>
-    <string name="a11y_now_playing_notice_description">%1$s wird abgespielt. Läuft gerade öffnen</string>
+    <string name="a11y_now_playing_notice_description">%1$s wird abgespielt. Öffne „Läuft gerade“</string>
     <string name="a11y_dismiss_now_playing_notice">Läuft-gerade-Hinweis schließen</string>
     <string name="action_delete">Löschen</string>
     <string name="keypad_key_options">Optionen</string>
@@ -555,6 +557,6 @@
     <string name="podcast_minutes_compact">%1$d Min.</string>
     <string name="podcast_minutes_left">Noch %1$d Min.</string>
 
-    <string name="radio_artist_title">%1$s Radio</string>
+    <string name="radio_artist_title">%1$s-&#8203;Radio</string>
     <string name="radio_based_on">Basiert auf %1$s · %2$d Titel</string>
 </resources>

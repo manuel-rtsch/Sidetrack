@@ -28,6 +28,13 @@ class UiCopyPolicyTest {
     /** Brand names stay as written in every locale. */
     private val brandOnly = setOf("app_name")
 
+    /**
+     * English reuses a word where a translation needs a different grammatical context. The
+     * queue is the one case: action_queue is the verb "Einreihen", queue_title the noun
+     * "Warteschlange". See docs/dev/copy.md.
+     */
+    private val contextSplits = setOf(setOf("action_queue", "queue_title"))
+
     private val app = moduleDir("app")
 
     private data class Entry(val name: String, val value: String, val translatable: Boolean)
@@ -66,7 +73,7 @@ class UiCopyPolicyTest {
     fun `the same sentence is defined once`() {
         val duplicates = strings()
             .groupBy { it.value.trim() }
-            .filterValues { it.size > 1 }
+            .filterValues { entries -> entries.size > 1 && entries.map { it.name }.toSet() !in contextSplits }
             .map { (value, entries) -> "\"$value\" in ${entries.map { it.name }}" }
 
         assertTrue(
