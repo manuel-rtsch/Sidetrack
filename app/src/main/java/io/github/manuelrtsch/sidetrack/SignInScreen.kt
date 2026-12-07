@@ -65,7 +65,8 @@ fun SignInScreen(
     onBack: () -> Unit,
     onSignIn: () -> Unit,
     onDismissNotice: () -> Unit,
-    serviceName: String = "your music service",
+    /** The service's display name; blank while the picker has not supplied one. */
+    serviceName: String = "",
     passwordAuth: Boolean = false,
     defaults: PasswordSignInDefaults? = null,
     /**
@@ -134,6 +135,7 @@ fun SignInScreen(
         onSignIn
     }
     val resources = LocalContext.current.resources
+    val namedService = serviceName.ifBlank { resources.getString(R.string.service_name_fallback) }
     val primary = when {
         deviceAuth -> onDeviceSignIn
         anonymousAuth -> onAnonymousSignIn
@@ -150,7 +152,7 @@ fun SignInScreen(
         deviceAuth -> resources.getString(R.string.signin_waiting_access)
         anonymousAuth -> resources.getString(R.string.state_starting)
         passwordAuth -> resources.getString(R.string.signin_signing_in)
-        else -> resources.getString(R.string.signin_waiting_for, serviceName)
+        else -> resources.getString(R.string.signin_waiting_for, namedService)
     }
     val pendingHint = if (deviceAuth || passwordAuth || anonymousAuth) {
         null
@@ -194,9 +196,13 @@ fun SignInScreen(
                                 deviceAuth -> resources.getString(R.string.signin_device_subtitle)
 
                                 anonymousAuth ->
-                                    resources.getString(R.string.signin_anonymous_subtitle, serviceName)
+                                    resources.getString(R.string.signin_anonymous_subtitle, namedService)
 
-                                else -> resources.getString(R.string.signin_connect_account, serviceName)
+                                else -> if (serviceName.isBlank()) {
+                                    resources.getString(R.string.signin_connect_account_fallback)
+                                } else {
+                                    resources.getString(R.string.signin_connect_account, serviceName)
+                                }
                             },
                             style = SidekitTheme.typography.bodySmall,
                             maxLines = DESCRIPTION_MAX_LINES

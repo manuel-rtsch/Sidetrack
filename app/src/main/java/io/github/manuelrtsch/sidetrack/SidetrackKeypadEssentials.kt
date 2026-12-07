@@ -114,7 +114,7 @@ internal fun keypadEssentials(module: KeypadModule, resources: android.content.r
         )
 
         KeypadModule.Sundial -> listOf(
-            KeypadEssential(resources.getString(R.string.keypad_key_centre), resources.getString(R.string.keypad_centre_detail), KeypadHabit.Centre),
+            KeypadEssential(resources.getString(R.string.keypad_key_center), resources.getString(R.string.keypad_center_detail), KeypadHabit.Centre),
             KeypadEssential(
                 resources.getString(R.string.keypad_key_edges),
                 resources.getString(R.string.keypad_edges_detail),

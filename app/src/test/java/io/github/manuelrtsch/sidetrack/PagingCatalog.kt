@@ -45,7 +45,7 @@ internal open class PagingCatalog : SpotifyCatalog by MockSpotifyDataSource {
             type = type,
             id = id,
             title = "Long",
-            subtitle = "You · ${rows.size} tracks",
+            subtitle = "You",
             artRes = 0,
             items = items,
             totalItems = rows.size,

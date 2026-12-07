@@ -11,8 +11,9 @@ import org.junit.Test
  * compiler cannot: the manifest's four names stay referenced, every key follows the naming rule,
  * and the same English sentence is not defined twice.
  *
- * The no-literals check arrives with the extraction itself. Until then this class pins what the
- * resource file must look like, not what Kotlin may still contain.
+ * Every sentence the UI can draw now lives in the resource file; this class pins what that file
+ * must look like, not whether Kotlin still holds a literal. A literal that reaches a screen is a
+ * review question, and `copy.md` states the rule.
  */
 class UiCopyPolicyTest {
 

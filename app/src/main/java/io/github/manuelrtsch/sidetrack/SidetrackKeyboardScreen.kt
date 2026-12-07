@@ -147,7 +147,7 @@ private fun KeyboardSettings(
             item(key = "mapping") {
                 SidetrackItem(
                     resources.getString(R.string.keyboard_key_mapping),
-                    secondary = resources.getString(R.string.keyboard_customise),
+                    secondary = resources.getString(R.string.keyboard_customize),
                     secondaryToEnd = true,
                     onClick = onMapping
                 )

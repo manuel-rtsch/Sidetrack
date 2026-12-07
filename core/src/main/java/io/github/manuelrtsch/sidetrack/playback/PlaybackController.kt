@@ -46,7 +46,6 @@ class PlaybackController(
 ) : MediaSessionOwner {
     override val sessionId = "sidetrack"
     override val notificationChannelId = PlaybackNotificationHooks.CHANNEL_ID
-    override val notificationChannelName = PlaybackNotificationHooks.CHANNEL_NAME
     override val notificationId = PlaybackNotificationHooks.NOTIFICATION_ID
 
     @Volatile

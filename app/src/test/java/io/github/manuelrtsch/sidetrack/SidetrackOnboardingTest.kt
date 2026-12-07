@@ -171,7 +171,7 @@ class SidetrackOnboardingTest {
         compose.onNodeWithText("Keypad").performClick()
         compose.onNodeWithText("Sundial").performClick()
         assertSelectedKeypad("Sundial")
-        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Centre"))
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Center"))
         compose.onNodeWithText("Tap to play or pause. Hold to confirm.").assertExists()
     }
 

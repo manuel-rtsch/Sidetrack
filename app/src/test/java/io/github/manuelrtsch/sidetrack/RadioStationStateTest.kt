@@ -19,7 +19,7 @@ class RadioStationStateTest {
         type = CollectionType.Playlist,
         id = "radio:seed",
         title = "Song radio",
-        subtitle = "Based on Seed · 2 tracks",
+        subtitle = "Based on Seed",
         artRes = 0,
         items = emptyList()
     )

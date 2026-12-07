@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.action.LocalHeaderOptionsInset
@@ -113,7 +114,7 @@ private fun EpisodeHeader(episode: Episode, onOpenShow: () -> Unit) {
             Modifier.size(EpisodeCoverSize),
             shape = SidekitTheme.shapes.item,
             bordered = true,
-            contentDescription = "${episode.title} artwork",
+            contentDescription = stringResource(R.string.a11y_artwork_of, episode.title),
             artUrl = episode.artUrl,
             onClick = onOpenShow,
             onClickLabel = resources.getString(R.string.a11y_open_show),

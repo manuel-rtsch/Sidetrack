@@ -81,7 +81,7 @@ object MockSpotifyDataSource : SpotifyCatalog {
         CollectionType.Album -> album(id)?.let {
             val items = it.tracks.drop(offset).take(limit)
             Collection(
-                type, id, it.title, "${it.artist} · ${it.year} · ${it.tracks.size} tracks", it.artRes, items, it.artistId,
+                type, id, it.title, "${it.artist} · ${it.year}", it.artRes, items, it.artistId,
                 totalItems = it.tracks.size, hasMore = offset + items.size < it.tracks.size,
                 credit = it.artist, year = it.year
             )
@@ -90,7 +90,7 @@ object MockSpotifyDataSource : SpotifyCatalog {
         CollectionType.Playlist -> playlist(id)?.let {
             val items = it.tracks.drop(offset).take(limit)
             Collection(
-                type, id, it.name, "${it.owner} · ${it.tracks.size} tracks", it.artRes, items, it.ownerId,
+                type, id, it.name, it.owner, it.artRes, items, it.ownerId,
                 totalItems = it.tracks.size, hasMore = offset + items.size < it.tracks.size,
                 credit = it.owner, creditKind = CollectionCredit.Owner
             )
@@ -102,7 +102,7 @@ object MockSpotifyDataSource : SpotifyCatalog {
                 type,
                 id,
                 it.name,
-                "${it.publisher} · ${it.episodes.size} episodes",
+                it.publisher,
                 it.artRes,
                 items,
                 totalItems = it.episodes.size,

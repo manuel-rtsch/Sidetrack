@@ -144,7 +144,6 @@ class SpotifyPlaybackInstrumentedTest {
 
     private class FakeOwner(override val sessionId: String) : MediaSessionOwner {
         override val notificationChannelId = "channel-$sessionId"
-        override val notificationChannelName = "Channel $sessionId"
         override val notificationId = sessionId.hashCode()
         override var isActive = false
 

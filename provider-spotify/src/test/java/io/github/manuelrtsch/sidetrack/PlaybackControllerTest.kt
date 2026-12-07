@@ -386,7 +386,6 @@ class PlaybackControllerTest {
     private class FakeOwner : MediaSessionOwner {
         override val sessionId = "other"
         override val notificationChannelId = "other"
-        override val notificationChannelName = "Other"
         override val notificationId = 42
         override var isActive = true
             private set

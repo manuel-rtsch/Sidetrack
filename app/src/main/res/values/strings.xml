@@ -188,6 +188,10 @@
     <string name="a11y_restore_title_to_queue">Restore %1$s to the queue</string>
     <string name="a11y_restore_title_to_history">Restore %1$s to history</string>
     <string name="a11y_close_actions_for">Close actions for %1$s</string>
+    <!-- The button that opens a row's actions: spoken with the row's own title. -->
+    <string name="a11y_actions_for">Actions for %1$s</string>
+    <!-- The noun a show's Queue action names, filled with the show's title. -->
+    <string name="noun_latest_episode">latest episode of %1$s</string>
     <string name="action_try_again">Try again</string>
     <string name="action_dismiss">Dismiss</string>
     <string name="action_cancel">Cancel</string>
@@ -265,6 +269,8 @@
     <string name="settings_clearing">Clearing…</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_keypad">Keypad</string>
+    <!-- The notification channel the playback service publishes on, named in system settings. -->
+    <string name="notification_channel_playback">Sidetrack playback</string>
     <string name="settings_tutorial">Tutorial</string>
     <string name="toggle_on">On</string>
     <string name="toggle_off">Off</string>
@@ -282,7 +288,7 @@
     <string name="about_sidekit_sdk">Sidekit SDK %1$s</string>
     <string name="about_sidekit_fork">Fork of Harlen Postill\'s Sidekit</string>
     <string name="about_licenses">Licenses</string>
-    <string name="licence_missing">This build carries no licence text. Read LICENSE in the repository instead.</string>
+    <string name="license_missing">This build carries no license text. Read LICENSE in the repository instead.</string>
 
     <string name="appearance_theme">Theme</string>
     <string name="appearance_theme_original">Original</string>
@@ -325,6 +331,10 @@
     <string name="signin_finish_browser">Finish in the browser</string>
     <string name="signin_device_subtitle">Play the music already on this phone</string>
     <string name="signin_connect_account">Connect your %1$s account</string>
+    <!-- Sign-in's fallback for a service that has not named itself yet. The connect sentence is
+         whole because "Connect your %1$s account" would say "your" twice. -->
+    <string name="service_name_fallback">your music service</string>
+    <string name="signin_connect_account_fallback">Connect your music service account</string>
     <string name="signin_anonymous_subtitle">Search and play %1$s</string>
     <string name="signin_anonymous_privacy">No account: search and playback work signed out.</string>
     <string name="signin_device_privacy">Sidetrack reads your music library and nothing else.</string>
@@ -351,7 +361,7 @@
     <string name="keyboard_numbers">Numbers</string>
     <string name="keyboard_letters">Letters</string>
     <string name="keyboard_key_mapping">Key mapping</string>
-    <string name="keyboard_customise">Customise</string>
+    <string name="keyboard_customize">Customize</string>
     <string name="keyboard_layout_title">Keypad layout</string>
 
     <string name="keypad_gamepad">Gamepad</string>
@@ -359,7 +369,7 @@
     <string name="keypad_go_back">Go back a screen.</string>
     <string name="keypad_options_detail">Tap for this page’s actions.</string>
     <string name="keypad_item_detail">Press ••• for item actions.</string>
-    <string name="keypad_centre_detail">Tap to play or pause. Hold to confirm.</string>
+    <string name="keypad_center_detail">Tap to play or pause. Hold to confirm.</string>
     <string name="keypad_edges_detail">Tap the left edge for the previous track, the right edge for the next.</string>
     <string name="keypad_tab_back">Hold Tab to go back a screen.</string>
     <string name="keypad_enter_options">Hold Enter for this page’s actions.</string>
@@ -447,7 +457,7 @@
     <string name="search_try_another">Try another spelling or keyword</string>
     <string name="search_categories">Categories</string>
     <string name="search_scope_required">On, required</string>
-    <string name="action_remove_noun">Remove %1$s</string>
+    <string name="a11y_remove_noun">Remove %1$s</string>
 
     <string name="loading_album">Loading album</string>
     <string name="loading_playlist">Loading playlist</string>
@@ -500,12 +510,16 @@
     <string name="egg_boss_defeated">Boss defeated: Silence.</string>
     <string name="a11y_open_show">Open show</string>
     <string name="a11y_view_artwork">View artwork</string>
+    <!-- An artwork tile's description: the item's title, then the word for the picture. -->
+    <string name="a11y_artwork_of">%1$s artwork</string>
     <string name="seek_buffering">Buffering…</string>
     <!-- Two keys on purpose: this one is what the bar draws, where the ellipsis says "still going";
          the stateDescription above takes the ellipsis off, because punctuation read aloud in
          place of a position would sound like a pause. Same fact, two grammatical surfaces. -->
     <string name="a11y_seek_buffering_state">Buffering</string>
     <string name="a11y_seek">Seek</string>
+    <!-- The seek bar's state while it is not buffering: position, then the track's length. -->
+    <string name="a11y_seek_position">%1$s of %2$s</string>
     <string name="playback_playing">Playing</string>
     <string name="playback_paused">Paused</string>
     <string name="list_explicit_badge">E</string>
@@ -525,7 +539,7 @@
     <string name="a11y_dismiss_now_playing_notice">Dismiss now playing notice</string>
     <string name="action_delete">Delete</string>
     <string name="keypad_key_options">Options</string>
-    <string name="keypad_key_centre">Centre</string>
+    <string name="keypad_key_center">Center</string>
     <string name="keypad_key_edges">Edges</string>
     <string name="keypad_key_tab">Tab</string>
     <string name="keypad_key_enter">Enter</string>

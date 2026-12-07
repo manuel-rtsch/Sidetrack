@@ -29,7 +29,7 @@ resources and never renders the provider's sentence.
 
 Keys are `snake_case` and read `area_subject`, where `area` is the screen or shared surface:
 `action_`, `a11y_`, `notice_`, `status_`, `screen_`, `field_`, `settings_`, `library_`, `search_`,
-`queue_`, `now_playing_`, `podcast_`, `playback_`, `onboarding_`, `keypad_`, `about_`, `licence_`.
+`queue_`, `now_playing_`, `podcast_`, `playback_`, `onboarding_`, `keypad_`, `about_`, `license_`.
 
 - One sentence, one key. If the same English sentence appears on two screens, both call the same
   resource. Split a key only when a translation would need a different grammatical context, and
@@ -50,6 +50,29 @@ Keys are `snake_case` and read `area_subject`, where `area` is the screen or sha
   two split the rule: that one owns the resource file, this one owns the Kotlin.
 - Prefer a noun that names the kind. The item's name travels in the accessibility label, not in
   the visible action, so a long title cannot push a bar's label out of its slot.
+
+## Spelling
+
+The copy is American English, in the resource file and everywhere else a reader meets a sentence:
+the in-app changelog (`res/raw/changelog.txt`), the store listing under `fastlane/` and
+`metadata/`, and the strings drawn by Compose. British spellings are not used, whichever side of
+the Atlantic a word's etymology favours.
+
+| Use | Not |
+| --- | --- |
+| license, licenses | licence, licences |
+| customize, customization | customise, customisation |
+| normalize, normalization | normalise, normalisation |
+| center | centre |
+| color | colour |
+| labeled, canceled, traveled | labelled, cancelled, travelled |
+| catalog | catalogue |
+| favorite | favourite |
+| gray | grey |
+
+A key whose value changes spelling follows it: `keyboard_customize`, `keypad_key_center`,
+`license_missing`. Identifiers in Kotlin (a class name, an enum entry, a test's own variable) are
+not copy and are left alone.
 
 ## Formatting
 

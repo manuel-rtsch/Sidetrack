@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
@@ -57,12 +58,13 @@ internal fun GutterMeatball(
     bar: RowActionBarState,
     rowFocus: FocusRequester,
     actions: List<RowAction>,
-    label: String = "Actions for $title"
+    /** Overrides the spoken label; null uses the row's own title. */
+    label: String? = null
 ) {
     val squareFocus = Modifier.gutterSquareFocus(key, focus)
     RowActionSquare(
         color = SidekitTheme.colors.surfaceA4,
-        label = label,
+        label = label ?: stringResource(R.string.a11y_actions_for, title),
         content = { MeatballIcon() },
         modifier = squareFocus,
         onClick = {

@@ -36,6 +36,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -134,6 +135,12 @@ fun Seek(
     fun finishKeySeek() {
         keyTargetMs = null
     }
+    // Read once: the bar's state and its spoken position are the same fact.
+    val positionLabel = stringResource(
+        R.string.a11y_seek_position,
+        formatDuration(shownPositionMs),
+        formatDuration(durationMs)
+    )
     Box(
         modifier
             .fillMaxWidth()
@@ -245,7 +252,7 @@ fun Seek(
                         stateDescription = if (buffering) {
                             resources.getString(R.string.a11y_seek_buffering_state)
                         } else {
-                            "${formatDuration(shownPositionMs)} of ${formatDuration(durationMs)}"
+                            positionLabel
                         }
                         progressBarRangeInfo = ProgressBarRangeInfo(shownFraction, 0f..1f)
                         setProgress { target ->

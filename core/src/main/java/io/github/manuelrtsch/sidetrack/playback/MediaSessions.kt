@@ -15,9 +15,6 @@ interface MediaSessionOwner {
     /** Notification channel this owner publishes on. */
     val notificationChannelId: String
 
-    /** User-visible name of [notificationChannelId], used when the channel is created. */
-    val notificationChannelName: String
-
     /** Notification id this owner publishes on. */
     val notificationId: Int
 

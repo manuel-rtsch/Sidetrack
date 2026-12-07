@@ -3,14 +3,14 @@ YouTube Music joins as a fifth source and Sidetrack becomes GPL-3.0-only. The de
 gaplessly at each track's own loudness, the sleep timer fades out instead of cutting, and a
 collection page can start its own queue shuffled.
 - Sidetrack is GPL-3.0-only from this release on, because the YouTube Music provider links
-  InnerTubeX; releases up to 0.4.6 stay MIT, and the Licences page in About carries the text.
+  InnerTubeX; releases up to 0.4.6 stay MIT, and the Licenses page in About carries the text.
 - YouTube Music searches, browses, plays and starts radio without an account, and its library,
   likes and playlist edits arrive when you sign in on YouTube's own page.
 - A refused YouTube track says it is unavailable instead of reporting a network error, and a
   track YouTube only streams its own way still plays.
 - The phone's own library plays gaplessly, and each file plays at the loudness its ReplayGain tag
   asks for.
-- The sleep timer fades the music out over five seconds, on top of loudness normalisation.
+- The sleep timer fades the music out over five seconds, on top of loudness normalization.
 - Play shuffled starts the album, playlist or station you are reading on one of its rows, with
   every other row behind it; the page keeps its order for turning shuffle off.
 - Every list glides its focused row into the same slot, and an artist row says how many albums it
@@ -25,12 +25,12 @@ collection page can start its own queue shuffled.
   item.
 
 0.4.6 | 30 Nov 2026
-Every row action is labelled, a row tap plays the item without costing you the queue, and an owned
+Every row action is labeled, a row tap plays the item without costing you the queue, and an owned
 playlist is edited as a draft you Save. The queue's keypad move keeps the cursor on the row you are
 carrying, and the app now installs on Android 9.
 - The app runs on Android 9, the version an SP-01 ships with, and the local library keeps its
   playlists as .m3u8 files in Music/Sidetrack there.
-- A row holds at most two actions and both are labelled: Unsave | Queue, Queue | Remove from this
+- A row holds at most two actions and both are labeled: Unsave | Queue, Queue | Remove from this
   playlist, Follow | Queue on an artist. Save to opens a page with Liked Songs and every playlist
   that takes items, and unliking offers Restore track.
 - A row tap plays that item now on every list; the interrupted track goes to history, so Next
@@ -135,12 +135,12 @@ updates in place, so nothing needs reinstalling.
 - Search keeps results per query and category, so switching scope no longer replaces all five lists.
 - The Welcome screen teaches the keypad that is actually attached, and pressing a key lights up the
   matching row.
-- Every Options bar and row action menu comes from one shared definition, and colour follows what an
+- Every Options bar and row action menu comes from one shared definition, and color follows what an
   entry does.
 
 0.4.0 | 19 Nov 2026
 Navidrome and Jellyfin join Spotify, and the app splits into provider modules: each service brings
-its own sign-in, catalogue and playback behind one neutral interface.
+its own sign-in, catalog and playback behind one neutral interface.
 - Navidrome and other Subsonic-compatible servers are a second source beside Spotify.
 - Jellyfin signs in with its own username and password and plays through the shared player.
 - Every service declares which library sections, search scopes and actions it offers. What it cannot

@@ -16,7 +16,7 @@ class SidetrackKeypadEssentialsTest {
     fun theSundialTeachesNavigationAndPlayback() {
         val essentials = keypadEssentials(KeypadModule.Sundial, RuntimeEnvironment.getApplication().resources)
 
-        assertEquals(listOf("Centre", "Edges", "Tab", "Enter", "•••"), essentials.map { it.key })
+        assertEquals(listOf("Center", "Edges", "Tab", "Enter", "•••"), essentials.map { it.key })
         assertTrue(essentials.any { it.detail == "Tap to play or pause. Hold to confirm." })
         assertTrue(essentials.any { it.detail.contains("left edge") && it.detail.contains("next") })
     }

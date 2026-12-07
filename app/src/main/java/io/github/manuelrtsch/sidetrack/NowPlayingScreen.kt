@@ -26,6 +26,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -275,7 +276,7 @@ private fun SongNowPlayingBody(
                 Modifier.size(art),
                 shape = SidekitTheme.shapes.item,
                 bordered = true,
-                contentDescription = "${track.title} artwork",
+                contentDescription = stringResource(R.string.a11y_artwork_of, track.title),
                 artUrl = track.artUrl,
                 onClick = onAlbum,
                 onClickLabel = resources.getString(R.string.a11y_open_album)

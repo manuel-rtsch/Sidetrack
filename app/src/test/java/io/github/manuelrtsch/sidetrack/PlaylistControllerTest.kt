@@ -189,21 +189,21 @@ class PlaylistControllerTest {
     }
 
     @Test
-    fun `a removal patches the count the playlist page prints`() = runTest {
-        val cached = cachedTarget(listOf(first, second, third), subtitle = "You · 3 tracks")
+    fun `a removal patches the count the playlist page holds`() = runTest {
+        val cached = cachedTarget(listOf(first, second, third))
         val cacheKey = cached.collection.key.encode()
 
         cached.controller.remove(cached.collection, second, 1)
         advanceUntilIdle()
 
-        // Providers print the count in the subtitle (Spotify: "You · 3 tracks"); the page renders
-        // that string, so dropping rows without rewriting it left the header stale until a reload.
-        assertEquals("You · 2 tracks", cached.store.value.collections.getValue(cacheKey).subtitle)
+        // The page's count drives the header's plural, so dropping a row without patching it left
+        // the header reading one track too many until a reload.
+        assertEquals(2, cached.store.value.collections.getValue(cacheKey).totalItems)
     }
 
     @Test
-    fun `the editor's removals patch the count the playlist page prints`() = runTest {
-        val cached = cachedTarget(listOf(first, second, third), subtitle = "Chill · You · 3 tracks")
+    fun `the editor's removals patch the count the playlist page holds`() = runTest {
+        val cached = cachedTarget(listOf(first, second, third))
         val cacheKey = cached.collection.key.encode()
 
         assertTrue(
@@ -213,12 +213,11 @@ class PlaylistControllerTest {
             )
         )
 
-        // Only the trailing count is rewritten: the folder prefix the rootlist adds stays put.
-        assertEquals("Chill · You · 1 tracks", cached.store.value.collections.getValue(cacheKey).subtitle)
+        assertEquals(1, cached.store.value.collections.getValue(cacheKey).totalItems)
     }
 
     @Test
-    fun `a subtitle without a printed count is left alone`() = runTest {
+    fun `a removal leaves the subtitle to the provider`() = runTest {
         val cached = cachedTarget(listOf(first, second), subtitle = "You")
         val cacheKey = cached.collection.key.encode()
 

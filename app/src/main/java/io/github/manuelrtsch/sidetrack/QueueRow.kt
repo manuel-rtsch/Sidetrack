@@ -23,6 +23,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import hrln.interactive.sidekit.design.components.listFade
@@ -177,7 +178,7 @@ internal fun QueueUpcomingRow(
                 // on its right; its width stays the same, as with a touch swipe.
                 modifier = Modifier.graphicsLayer { translationX = -gutterPx },
                 action = SwipeAction(
-                    label = "Actions for ${item.title}",
+                    label = stringResource(R.string.a11y_actions_for, item.title),
                     icon = SidekitIcon.Apps,
                     iconRes = R.drawable.ic_more_horiz,
                     color = SidekitTheme.colors.surfaceA4,
@@ -255,7 +256,7 @@ internal fun QueueUpcomingRow(
                         // would close the gutter it is drawn in.
                         GutterMode.Actions -> RowActionSquare(
                             color = SidekitTheme.colors.surfaceA4,
-                            label = "Actions for ${item.title}",
+                            label = stringResource(R.string.a11y_actions_for, item.title),
                             modifier = Modifier.gutterSquareFocus(key, host.gutters),
                             content = { MeatballIcon() },
                             onClick = { host.openRowActions(index, item) }

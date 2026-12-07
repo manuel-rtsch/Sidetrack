@@ -353,7 +353,7 @@ internal fun NavGraphBuilder.settingsGraph(
             },
             onSignIn = vm::signIn,
             onDismissNotice = vm::dismissNotice,
-            serviceName = appSession.serviceName.ifEmpty { "your music service" },
+            serviceName = appSession.serviceName,
             passwordAuth = passwordAuth,
             defaults = defaults,
             initialServerUrl = lastServerUrl,

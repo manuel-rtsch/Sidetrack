@@ -266,7 +266,7 @@ fun ShowGutterRow(
         rowActions(
             // A show queues its latest episode, and says `Queue` like every other row: the
             // description names the episode, the notice says an episode landed.
-            addToQueueRowAction("latest episode of ${show.name}", onClick = onAddLatestToQueue),
+            addToQueueRowAction(stringResource(R.string.noun_latest_episode, show.name), onClick = onAddLatestToQueue),
             bar.membershipAction(
                 key,
                 show.name,

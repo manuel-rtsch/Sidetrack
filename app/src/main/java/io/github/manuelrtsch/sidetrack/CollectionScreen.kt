@@ -154,7 +154,7 @@ fun CollectionScreen(
                     )
                     ArtworkTile(
                         collection.artRes,
-                        "${collection.title} artwork",
+                        stringResource(R.string.a11y_artwork_of, collection.title),
                         Modifier.weight(1f),
                         collection.artUrl,
                         onClick = onArtwork

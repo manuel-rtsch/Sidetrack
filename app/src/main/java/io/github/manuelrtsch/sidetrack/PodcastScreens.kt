@@ -31,6 +31,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -175,7 +176,7 @@ fun ShowScreen(
                     )
                     ArtworkTile(
                         collection.artRes,
-                        "${collection.title} artwork",
+                        stringResource(R.string.a11y_artwork_of, collection.title),
                         Modifier.weight(1f),
                         collection.artUrl,
                         onClick = onArtwork

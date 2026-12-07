@@ -38,7 +38,7 @@ class PlaybackService : Service() {
             manager.createNotificationChannel(
                 NotificationChannel(
                     PlaybackNotificationHooks.CHANNEL_ID,
-                    PlaybackNotificationHooks.CHANNEL_NAME,
+                    getString(R.string.notification_channel_playback),
                     NotificationManager.IMPORTANCE_LOW
                 ).apply { setShowBadge(false) }
             )

@@ -32,8 +32,13 @@ class SpokenCopyNamingTest {
         """(contentDescription|onClickLabel|stateDescription|offLabel|onLabel|describeAs|description)\s*=|onClick\(label"""
     )
 
-    /** Openers whose every argument is spoken: an icon-only tile, or a text tile's skip glyph. */
-    private val spokenCall = Regex("""\b(IconTile|SkipTile|SidekitIconItem)\(""")
+    /**
+     * Openers whose every argument is spoken: an icon-only tile, a text tile's skip glyph, an
+     * artwork tile whose second argument describes the picture, a row-action square whose
+     * label is its `contentDescription`/`onClickLabel` and nothing else, and the swipe reveal's
+     * action block, which is the same square reached by a gesture.
+     */
+    private val spokenCall = Regex("""\b(IconTile|SkipTile|SidekitIconItem|ArtworkTile|RowActionSquare|SwipeAction)\(""")
 
     private enum class Kind { Spoken, Drawn, Indirect }
 

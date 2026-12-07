@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
@@ -330,7 +331,7 @@ private fun SaveToTiles(
     SidekitItemRow(modifier) {
         ArtworkTile(
             track.artRes,
-            "${track.title} artwork",
+            stringResource(R.string.a11y_artwork_of, track.title),
             Modifier.weight(1f),
             track.artUrl
         )

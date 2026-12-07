@@ -138,7 +138,9 @@ class SpotifyWebApiHttpTest {
         val collection = api().collection(CollectionType.Album, "al1", offset = 1, limit = 2)!!
 
         assertEquals("Signals", collection.title)
-        assertEquals("Aurora Vale · 2024 · 5 tracks", collection.subtitle)
+        // The count is the page's own field; the subtitle carries only what the service names.
+        assertEquals("Aurora Vale · 2024", collection.subtitle)
+        assertEquals(5, collection.totalItems)
         assertEquals("ar1", collection.artistId)
         assertEquals("http://img/a.jpg", collection.artUrl)
         assertEquals(5, collection.totalItems)
@@ -161,7 +163,7 @@ class SpotifyWebApiHttpTest {
         val collection = api().collection(CollectionType.Playlist, "pl1")!!
 
         assertEquals("Late Night", collection.title)
-        assertEquals("Manuel · 2 tracks", collection.subtitle)
+        assertEquals("Manuel", collection.subtitle)
         assertEquals("u1", collection.artistId)
         assertEquals(2, collection.totalItems)
         assertFalse(collection.hasMore)
@@ -209,7 +211,7 @@ class SpotifyWebApiHttpTest {
         val collection = api().collection(CollectionType.Show, "sh1")!!
 
         assertEquals("Deep Field", collection.title)
-        assertEquals("Aurora · 4 episodes", collection.subtitle)
+        assertEquals("Aurora", collection.subtitle)
         assertEquals("Notes", collection.description)
         assertEquals("sh1", collection.id)
         val episode = collection.items.single() as Episode

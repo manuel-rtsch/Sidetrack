@@ -12,7 +12,6 @@ import android.content.Context
  */
 object PlaybackNotificationHooks {
     const val CHANNEL_ID = "sidetrack"
-    const val CHANNEL_NAME = "Sidetrack playback"
     const val NOTIFICATION_ID = 0x6D76
 
     /** Rebuilds the notification for a state-only change, such as a sleep-timer minute tick. */

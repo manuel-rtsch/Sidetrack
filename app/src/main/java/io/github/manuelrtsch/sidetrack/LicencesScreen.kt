@@ -110,7 +110,7 @@ internal fun LicenceTextScreen(software: String, onBack: () -> Unit) {
         title = software,
         body = body,
         label = stringResource(R.string.about_licenses),
-        missingHint = stringResource(R.string.licence_missing),
+        missingHint = stringResource(R.string.license_missing),
         onBack = onBack,
         backLabel = stringResource(R.string.about_licenses)
     )

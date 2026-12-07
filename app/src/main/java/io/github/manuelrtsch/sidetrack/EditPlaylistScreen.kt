@@ -361,7 +361,7 @@ fun EditPlaylistScreen(
                         ) {
                             RowActionSquare(
                                 color = SidekitTheme.colors.dangerA1,
-                                label = resources.getString(R.string.action_remove_noun, item.title),
+                                label = resources.getString(R.string.a11y_remove_noun, item.title),
                                 icon = SidekitIcon.DeleteForever,
                                 modifier = Modifier.gutterSquareFocus(key, gutter),
                                 onClick = {

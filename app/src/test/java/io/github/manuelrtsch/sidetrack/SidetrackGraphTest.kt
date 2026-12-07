@@ -22,8 +22,10 @@ class SidetrackGraphTest {
         val route = artworkRoute(0, "null", "null")
         assertTrue(route.contains("url=&"))
         assertFalse(route.contains("url=null"))
-        assertTrue(route.contains("label=artwork"))
+        // A blank label is the screen's own default (`artwork_title`), never the literal "artwork".
+        assertTrue(route.contains("label=&"))
         assertFalse(route.contains("label=null"))
+        assertFalse(route.contains("label=artwork"))
     }
 
     @Test fun `the notification action asks for now playing`() {

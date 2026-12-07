@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
@@ -128,7 +129,7 @@ fun TrackRow(
         val squareFocus = Modifier.gutterSquareFocus(key, rows.focus)
         RowActionSquare(
             color = SidekitTheme.colors.surfaceA4,
-            label = "Actions for ${track.title}",
+            label = stringResource(R.string.a11y_actions_for, track.title),
             content = { MeatballIcon() },
             modifier = squareFocus,
             onClick = {

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitScaffold
@@ -128,7 +129,7 @@ internal fun ArtistTiles(
         )
         ArtworkTile(
             artist.artRes,
-            "${artist.name} artwork",
+            stringResource(R.string.a11y_artwork_of, artist.name),
             Modifier.weight(1f),
             artist.artUrl,
             onClick = onArtwork
