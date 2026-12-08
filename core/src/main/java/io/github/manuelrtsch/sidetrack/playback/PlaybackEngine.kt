@@ -170,7 +170,15 @@ sealed interface PlaybackEvent {
         override val playRequestId: Long = -1L
     ) : PlaybackEvent
 
-    data class Unavailable(override val uri: String?) : PlaybackEvent {
+    /**
+     * The player could not play this item. [transient] says the failure was about reaching the
+     * audio rather than about the item: librespot's refusal is always about the item, while a
+     * Media3 player distinguishes a dead connection from a source it will not play.
+     */
+    data class Unavailable(
+        override val uri: String?,
+        val transient: Boolean = false
+    ) : PlaybackEvent {
         override val playRequestId: Long = -1L
     }
 

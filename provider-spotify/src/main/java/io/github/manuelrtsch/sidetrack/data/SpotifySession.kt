@@ -61,6 +61,8 @@ class SpotifySession(
     private val playbackContext: CoroutineContext = Dispatchers.Main.immediate
 ) : ServiceRuntime,
     NativePlaybackRuntime,
+    ReconnectablePlaybackRuntime,
+    PlaybackEntitlementRuntime,
     QualitySettingsRuntime,
     CacheRuntime {
     override val service: ServiceId = ServiceId.Spotify
@@ -315,6 +317,49 @@ class SpotifySession(
         }) { halting = false }
     }
 
+    /**
+     * The plan `/me` reported, or null while it is unknown. Read once per session: it decides
+     * whether a refusal is about the item or about the account, and it is never the reason to
+     * stop playback by itself.
+     */
+    @Volatile
+    private var accountProduct: String? = null
+
+    @Volatile
+    private var planRead = false
+
+    override val playbackEntitled: Boolean
+        get() = accountProduct?.let { it.equals("premium", ignoreCase = true) } != false
+
+    /**
+     * Reads the plan once per session. A failure leaves it unknown rather than counting as free:
+     * an unreadable `/me` must not stop playback that works.
+     */
+    private suspend fun readAccountPlan(force: Boolean = false) {
+        if (planRead && !force) return
+        planRead = true
+        val account = runCatching { webApi.account() }.getOrElse {
+            SidetrackDebug.log("account plan unavailable", it)
+            return
+        }
+        accountProduct = account.product
+        SidetrackDebug.log("account plan=${account.product ?: "unknown"}")
+        connectDiagnostics?.record(
+            "account ${account.displayName ?: account.id.orEmpty()} plan=${account.product ?: "unknown"}"
+        )
+    }
+
+    /**
+     * Rebuilds the access point for a load that was refused. A refusal is very often a connection
+     * that died quietly: librespot keeps answering `Unavailable` on it for every track long after
+     * the socket stopped working, and only notices much later. The stall path already rebuilds for
+     * that reason, so a refusal does the same before it gives up on the item.
+     */
+    override suspend fun reconnectPlayback() {
+        SidetrackDebug.log("reconnectPlayback: rebuilding the access point after a refusal")
+        connectForPlayback(forceReconnect = true)
+    }
+
     init {
         demo?.seed(history, queue)
         if (nativeAvailable) {
@@ -329,6 +374,7 @@ class SpotifySession(
             ?: throw IllegalArgumentException("Spotify needs a browser sign-in")
         auth.signIn(browser.openBrowser)
         _signedIn.value = true
+        readAccountPlan(force = true)
     }
 
     override fun signOut() {
@@ -351,6 +397,9 @@ class SpotifySession(
         }
         auth.clear()
         clearCaches()
+        // The next sign-in is another account, whose plan is not this one's.
+        accountProduct = null
+        planRead = false
         _signedIn.value = false
     }
 
@@ -390,6 +439,11 @@ class SpotifySession(
         SidetrackDebug.log("session.play begin key=${key.encode()} uri=$uri positionMs=$positionMs gapless=$gapless forceReconnect=$forceReconnect")
         // A new start supersedes the close path, even with the old player's stopped event still queued.
         halting = false
+        // Once per session, before the first load: a restored session never signed in again, and
+        // the plan is what tells a refusal about the item from a refusal about the account. It is
+        // awaited here rather than fetched in the background so the first refusal cannot arrive
+        // while the answer is still on the wire; a failure leaves it unknown and costs nothing.
+        readAccountPlan()
         connectForPlayback(forceReconnect)
         SidetrackDebug.log("session.play connected; starting playback")
         val keepAudioSink = gapless && _settings.value.gapless && positionMs == 0L

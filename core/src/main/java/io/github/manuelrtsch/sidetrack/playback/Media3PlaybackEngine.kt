@@ -165,7 +165,17 @@ class Media3PlaybackEngine(
             // A refused item is queued as Unavailable so the owner skips it. It must not go through
             // onFailure: that is the librespot drain's reconnect path, and this player has no drain
             // to reconnect — it would stop playback and leave the item in place.
-            events.add(PlaybackEvent.Unavailable(activeSource?.uri))
+            //
+            // The event says which kind of refusal it is, because the owner's answer differs: an
+            // item that will not play is skipped, a connection that failed keeps the queue where
+            // it is. Every Media3 service shares this mapping, so a dropped download used to read
+            // as "this track isn't available" and skip.
+            events.add(
+                PlaybackEvent.Unavailable(
+                    activeSource?.uri,
+                    transient = error.isTransientPlaybackFailure()
+                )
+            )
         }
 
         override fun onItemTransition(source: PlaybackSource) {

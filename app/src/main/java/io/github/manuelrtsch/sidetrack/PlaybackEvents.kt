@@ -22,7 +22,8 @@ internal class PlaybackEvents(
     private val store: UiStateStore,
     private val matchesCurrent: (String?) -> Boolean,
     private val onEnded: () -> Unit,
-    private val onUnavailable: () -> Unit,
+    /** [PlaybackEvent.Unavailable.transient] decides whether the item or the connection failed. */
+    private val onUnavailable: (Boolean) -> Unit,
     private val onStarted: () -> Unit = {}
 ) {
     fun handle(event: PlaybackEvent) {
@@ -182,7 +183,7 @@ internal class PlaybackEvents(
                 clock.endStart()
                 clock.clearSeek()
                 transport.idle()
-                onUnavailable()
+                onUnavailable(event.transient)
             }
 
             is PlaybackEvent.Unknown -> Unit

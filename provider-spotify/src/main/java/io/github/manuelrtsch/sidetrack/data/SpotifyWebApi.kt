@@ -462,11 +462,28 @@ class SpotifyWebApi(
         }
     }
 
+    /**
+     * The account behind the token.
+     *
+     * `/me` is the only endpoint that reports the plan, and the plan is the one account fact
+     * playback depends on: Spotify refuses every load for an account that may not stream, with the
+     * same answer it gives for a removed track. Nothing else in the app reads this object.
+     */
+    suspend fun account(): SpotifyAccount {
+        val json = get("$apiBase$ME", token())
+        return SpotifyAccount(
+            id = json.optString("id").takeIf { it.isNotEmpty() },
+            displayName = json.optString("display_name").takeIf { it.isNotEmpty() },
+            product = json.optString("product").takeIf { it.isNotEmpty() }
+        )
+    }
+
     private fun fail(failure: SpotifyFailure, message: String): Nothing = throw SpotifyGatewayException(failure, message)
 
     private companion object {
         const val API = "https://api.spotify.com/v1"
         const val SEARCH = "/search"
+        const val ME = "/me"
         const val ME_TRACKS = "/me/tracks"
         const val ME_PLAYLISTS = "/me/playlists"
         const val ME_ALBUMS = "/me/albums"
@@ -478,4 +495,17 @@ class SpotifyWebApi(
         const val SHOWS = "/shows"
         const val RECOMMENDATIONS = "/recommendations"
     }
+}
+
+/**
+ * The account a token belongs to. [product] is Spotify's own name for the plan (`premium`, `free`,
+ * `open`) and is null when the token may not read the profile.
+ */
+data class SpotifyAccount(
+    val id: String?,
+    val displayName: String?,
+    val product: String?
+) {
+    /** Premium is the one plan that streams audio; an unread plan is not a refusal. */
+    val streamsAudio: Boolean get() = product == null || product.equals("premium", ignoreCase = true)
 }

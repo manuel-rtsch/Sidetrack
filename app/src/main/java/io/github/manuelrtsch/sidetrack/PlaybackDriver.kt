@@ -10,6 +10,8 @@ import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import io.github.manuelrtsch.sidetrack.data.consumeHaltStop
 import io.github.manuelrtsch.sidetrack.data.halting
 import io.github.manuelrtsch.sidetrack.data.notePlayRequest
+import io.github.manuelrtsch.sidetrack.data.playbackEntitled
+import io.github.manuelrtsch.sidetrack.data.reconnectPlayback
 import io.github.manuelrtsch.sidetrack.playback.POSITION_TICK_MS
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
 import kotlin.math.abs
@@ -43,6 +45,9 @@ internal class PlaybackDriver(
     /** The one reload each attempt gets when the service refuses its item; see [onPlaybackUnavailable]. */
     private val unavailableRetries = UnavailableRetries()
 
+    /** Refusals that follow one another without a start in between; see [onPlaybackUnavailable]. */
+    private val refusals = RefusalStreak()
+
     private val events = PlaybackEvents(
         clock = clock,
         transport = transport,
@@ -53,7 +58,10 @@ internal class PlaybackDriver(
         matchesCurrent = ::matchesCurrent,
         onEnded = ::onPlaybackEnded,
         onUnavailable = ::onPlaybackUnavailable,
-        onStarted = unavailableRetries::reset
+        onStarted = {
+            unavailableRetries.reset()
+            refusals.reset()
+        }
     )
 
     private val service: ServiceId get() = session?.service ?: ServiceId.Local
@@ -65,7 +73,27 @@ internal class PlaybackDriver(
     private val seeks = SeekBundler(scope, SEEK_BUNDLE_WINDOW_MS, dispatch = { target ->
         // The offset that actually reached the provider, which is what a run of presses costs.
         SidetrackDebug.log("seek dispatch target=$target")
-        session?.seek(target)
+        val current = store.value.current
+        if (current != null && session?.playback?.current == null && current.service != ServiceId.Local) {
+            // Nothing is loaded on the player: a restored queue that nothing has started yet, or a
+            // reconnect that has not rebuilt it. The player answers a seek in that state with an
+            // error (librespot has no player object at all), so the seek is a start instead, at
+            // the offset asked for. It is what [togglePlayPause] does, for the same reason.
+            SidetrackDebug.log("seek with no player: starting ${current.key.encode()} at $target")
+            startRemote(current, target, resuming = target > 0L)
+        } else {
+            try {
+                session?.seek(target)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A seam in the player's life (a reconnect replacing it, an item being replaced)
+                // drops the target rather than the process. The bar is already where the user put
+                // it and the next start sends its own position, so the sound catches up.
+                SidetrackDebug.log("seek dispatch failed", e)
+                store.update { it.say(playbackNotice(e)) }
+            }
+        }
     })
 
     private var autoplayJob: Job? = null
@@ -296,7 +324,9 @@ internal class PlaybackDriver(
 
     fun seekTo(positionMs: Long) {
         val current = store.value.current ?: return
-        val target = positionMs.coerceIn(0L, current.durationMs)
+        // A duration of zero means "not known yet" (a restored item, a stream without metadata):
+        // clamping to it would turn every seek into a jump to the start.
+        val target = positionMs.coerceIn(0L, current.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE)
         val now = SystemClock.elapsedRealtime()
         SidetrackDebug.log("viewModel.seekTo target=$target current=${clock.value}")
         clock.beginSeek(target)
@@ -349,31 +379,88 @@ internal class PlaybackDriver(
     }
 
     /**
-     * The service refused this item: Spotify answers a regional or removed track this way, and so
-     * does a fetch or a decrypt that failed on the way. The two are indistinguishable from the
-     * event, and only the first is permanent, so the refusal buys the item one reload.
+     * The service refused this item.
      *
-     * A second refusal for the same attempt is treated like a finished track — skip, autoplay
-     * included — because by then the item really is not playable, or the service is. Retrying
-     * again is what would let the stall detector read the refusal as a dead connection and reload
-     * the same item until playback gives up. [UnavailableRetries] is released by the first
-     * confirmed start, so a retry that works leaves the next refusal to play out normally.
-     * Repeat-track deliberately does not apply.
+     * Spotify answers a regional or removed track this way; so does a fetch or a decrypt that
+     * failed on the way; and so does a player whose access point died without noticing, which is
+     * the one of the three that no reload could ever fix. They are indistinguishable from the
+     * event alone, so the refusal buys the item one reload — and that reload rebuilds the session
+     * first ([reconnectPlayback]), because a reload sent into the connection that just refused it
+     * is refused again. That is what turned one dead access point into a queue that skipped to the
+     * end on its own.
+     *
+     * A second refusal for the same attempt is therefore the item or the service saying no, and
+     * the queue moves on as it would after a finished track — with three deliberate differences
+     * from the path that caused the field reports:
+     *
+     * - a *transient* refusal is not a refusal of the item, so the queue stays where it is and the
+     *   bar says the connection stopped playback;
+     * - an account the service has confirmed cannot stream audio stops the queue with that reason
+     *   instead of a skip, because every further item is refused for the same cause;
+     * - a run of [RefusalStreak.LIMIT] refusals with no confirmed start between them stops the
+     *   queue and says so, instead of walking the library and Autoplay's fresh tracks after it.
+     *
+     * The refused item does not enter the history either: it never played. [UnavailableRetries] and
+     * [RefusalStreak] are both released by the first confirmed start, so an item that plays after
+     * a retry leaves the next refusal to play out normally. Repeat-track deliberately does not
+     * apply.
      */
-    fun onPlaybackUnavailable() {
+    fun onPlaybackUnavailable(transient: Boolean) {
         val skipped = store.value.current
         val key = skipped?.key?.encode()
         if (skipped != null && unavailableRetries.claim(key)) {
-            SidetrackDebug.log("unavailable: reloading $key once before skipping")
-            startRemote(skipped, 0L)
+            SidetrackDebug.log("unavailable: reloading $key once before skipping (transient=$transient)")
+            reloadAfterRefusal(skipped)
+            return
+        }
+        if (transient) {
+            // The item did not refuse; the connection did. The same item plays once the connection
+            // does, so the queue keeps its place instead of stepping over tracks that were never
+            // the problem — the user presses play again when the network is back.
+            SidetrackDebug.log("unavailable: transient failure, holding ${key.orEmpty()}")
+            effects.stopAtQueueEnd(UiText.of(R.string.notice_playback_stopped))
+            return
+        }
+        if (session?.playbackEntitled == false) {
+            // Nothing about this item is wrong and no skip can fix it: the account cannot stream.
+            SidetrackDebug.log("unavailable: account cannot stream audio, stopping")
+            effects.stopAtQueueEnd(UiText.of(R.string.notice_playback_needs_premium))
+            return
+        }
+        if (!refusals.allow()) {
+            SidetrackDebug.log("unavailable: ${RefusalStreak.LIMIT} refusals in a row, stopping")
+            effects.stopAtQueueEnd(UiText.of(R.string.notice_playback_stopped))
             return
         }
         SidetrackDebug.log("unavailable: skipping on from $key")
-        advance(auto = true, forceContextLoop = false)
+        advance(auto = true, forceContextLoop = false, refused = true)
         // Announced after the advance, which clears the notice on its way in, and only when the
         // queue really moved: the end-of-queue and autoplay messages must not be overwritten.
         if (store.value.current !== skipped) {
             store.update { it.say(UiText.of(R.string.notice_skipped_unavailable)) }
+        }
+    }
+
+    /**
+     * Retries a refused item on a rebuilt connection, at the offset it was refused at.
+     *
+     * The reconnect is what a plain reload was missing: librespot answers a load on a dead access
+     * point with the same `Unavailable` it answers a removed track with, and the session is not
+     * marked invalid until well after that, so the reload was reliably sent into the dead
+     * connection and reliably refused. The stall path next door already rebuilds for that reason;
+     * this is the same repair for the same cause.
+     *
+     * Starting where the item was refused rather than at 0 keeps a mid-track refusal from
+     * rewinding the track it is trying to save. The store is read again after the rebuild because
+     * a reconnect can take seconds and the user may have chosen something else meanwhile.
+     */
+    private fun reloadAfterRefusal(item: MediaItem) {
+        val at = clock.value.coerceIn(0L, item.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE)
+        scope.launch {
+            val rebuilt = session?.reconnectPlayback() == true
+            if (store.value.current?.id != item.id) return@launch
+            SidetrackDebug.log("unavailable: reload after reconnect=$rebuilt at $at")
+            startRemote(item, at, resuming = at > 0L)
         }
     }
 
@@ -404,18 +491,27 @@ internal class PlaybackDriver(
         }
     }
 
-    fun advance(auto: Boolean, forceContextLoop: Boolean) {
+    /**
+     * [refused] marks a move the service caused by refusing the item: it did not finish, so it is
+     * not an episode to file as finished and not a track for the history the user actually played.
+     */
+    fun advance(auto: Boolean, forceContextLoop: Boolean, refused: Boolean = false) {
         // Playback moved on by itself, so the replaced queue is no longer what the bar talks about.
         clearReplacedQueue()
         val s = store.value
         val current = s.current ?: return
-        if (auto) effects.markEpisodeFinished(current)
+        if (auto && !refused) effects.markEpisodeFinished(current)
         val hasNext = s.upcoming.isNotEmpty()
         if (!hasNext && forceContextLoop) {
             val snapshot = queue.next(auto = true)
             val next = snapshot.current
             val resume = next?.let(effects::itemStartPosition) ?: 0L
-            effects.applyQueue(snapshot, positionMs = resume, playing = next?.playable == true)
+            effects.applyQueue(
+                snapshot,
+                positionMs = resume,
+                playing = next?.playable == true,
+                recordPrevious = !refused
+            )
             next?.let { startRemote(it, resume, gapless = auto && store.value.gapless, resuming = resume > 0L) }
             return
         }
@@ -428,7 +524,12 @@ internal class PlaybackDriver(
         if (snapshot.current !== current) {
             val next = snapshot.current
             val resume = next?.let(effects::itemStartPosition) ?: 0L
-            effects.applyQueue(snapshot, positionMs = resume, playing = next?.playable == true)
+            effects.applyQueue(
+                snapshot,
+                positionMs = resume,
+                playing = next?.playable == true,
+                recordPrevious = !refused
+            )
             next?.let { startRemote(it, resume, gapless = auto && store.value.gapless, resuming = resume > 0L) }
         } else {
             clock.set(0L)

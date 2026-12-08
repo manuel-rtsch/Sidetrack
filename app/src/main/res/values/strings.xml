@@ -114,6 +114,7 @@
     <string name="notice_not_on_account">Not available on this account</string>
     <string name="notice_end_of_queue">End of queue</string>
     <string name="notice_skipped_unavailable">Skipped — this track isn\'t available</string>
+    <string name="notice_playback_needs_premium">Spotify playback needs Premium — this account can\'t stream tracks</string>
     <string name="notice_enter_playlist_name">Enter a playlist name</string>
     <!-- Refusals stay full sentences, not a "This service cannot %1$s playlists" template: the
          verbs differ in valency ("add to" carries a preposition) and a bare-verb argument is a

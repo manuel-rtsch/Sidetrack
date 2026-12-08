@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import io.github.manuelrtsch.sidetrack.playback.POSITION_TICK_MS
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -37,7 +38,7 @@ internal class PlaybackTicker(
                         store.state.map { it.isPlaying }.first { it }
                         while (store.value.isPlaying) {
                             delay(POSITION_TICK_MS)
-                            driver.tick()
+                            guarded { driver.tick() }
                         }
                     }
                 }
@@ -49,7 +50,11 @@ internal class PlaybackTicker(
                 while (true) {
                     delay(if (store.value.isPlaying) EVENT_POLL_ACTIVE_MS else EVENT_POLL_IDLE_MS)
                     val event = withContext(Dispatchers.IO) { runtime.playback.pollEvent() } ?: continue
-                    driver.handlePlaybackEvent(event)
+                    // The pump is a loop, not a request: an exception raised while applying an
+                    // event would reach the default handler as a fatal exception and take the
+                    // process with it, losing the queue over one malformed event. A dropped event
+                    // is recoverable; a dead process is not.
+                    guarded { driver.handlePlaybackEvent(event) }
                 }
             }
             scope.launch {
@@ -61,10 +66,26 @@ internal class PlaybackTicker(
                     }.first { it }
                     while (uiVisible.value && store.value.isPlaying && !store.value.isBuffering) {
                         delay(POSITION_TICK_MS)
-                        clock.advanceTick()
+                        guarded { clock.advanceTick() }
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Runs one loop step so a thrown exception cannot end the loop or the process.
+     *
+     * Cancellation is the one exception that must travel: these loops live in a scope whose
+     * lifetime is the ViewModel's, and swallowing a cancel would leave them spinning.
+     */
+    private inline fun guarded(step: () -> Unit) {
+        try {
+            step()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            SidetrackDebug.log("playback tick failed", e)
         }
     }
 }

@@ -1,0 +1,260 @@
+package io.github.manuelrtsch.sidetrack
+
+import io.github.manuelrtsch.sidetrack.data.EpisodeMetaRepository
+import io.github.manuelrtsch.sidetrack.data.EpisodeProgressRepository
+import io.github.manuelrtsch.sidetrack.data.HistoryRepository
+import io.github.manuelrtsch.sidetrack.data.PlaybackEntitlementRuntime
+import io.github.manuelrtsch.sidetrack.data.QueueRepository
+import io.github.manuelrtsch.sidetrack.data.ReconnectablePlaybackRuntime
+import io.github.manuelrtsch.sidetrack.data.ServiceException
+import io.github.manuelrtsch.sidetrack.data.ServiceFailure
+import io.github.manuelrtsch.sidetrack.test.SilentMediaCatalog
+import io.github.manuelrtsch.sidetrack.test.SilentServiceRuntime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * What the queue does when the service refuses an item.
+ *
+ * The field reports behind this suite: every track skipped on its own after a while, and a seek
+ * pressed before anything had started taking the process down. The two share a cause — a player
+ * that is not there — and the fixes share a rule: a refusal is not evidence about the item until
+ * the connection has been rebuilt and the item has been asked for again.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class PlaybackRefusalTest {
+
+    @Test
+    fun `a refusal is retried on a rebuilt connection, not on the one that refused`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.start()
+
+        harness.driver.onPlaybackUnavailable(transient = false)
+        advanceUntilIdle()
+
+        // The reload has to reach a live access point: a second load on the dead one is the bug.
+        assertEquals(listOf("reconnect"), harness.session.reconnects)
+        assertEquals(T1.id to 0L, harness.session.loads.last())
+        assertEquals(T1.id, harness.store.value.current?.id)
+    }
+
+    @Test
+    fun `a second refusal skips the item without filing it as played`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.start()
+
+        harness.driver.onPlaybackUnavailable(transient = false)
+        advanceUntilIdle()
+        harness.driver.onPlaybackUnavailable(transient = false)
+        advanceUntilIdle()
+
+        assertEquals(T2.id, harness.store.value.current?.id)
+        // It never sounded, so it is not a track the user played.
+        assertTrue(harness.store.value.recent.isEmpty())
+        assertTrue(harness.history.items().isEmpty())
+        assertEquals(UiText.of(R.string.notice_skipped_unavailable), harness.store.value.notice)
+    }
+
+    @Test
+    fun `a run of refusals stops the queue instead of walking it`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.start()
+
+        // Two loads and a skip per item: the queue would otherwise reach the end of the library
+        // and Autoplay's fresh tracks after it.
+        repeat(RefusalStreak.LIMIT * 2) {
+            harness.driver.onPlaybackUnavailable(transient = false)
+            advanceUntilIdle()
+        }
+
+        assertEquals(T3.id, harness.store.value.current?.id)
+        assertEquals(Transport.Idle, harness.store.value.transport)
+        assertEquals(UiText.of(R.string.notice_playback_stopped), harness.store.value.notice)
+    }
+
+    @Test
+    fun `a transient failure keeps the queue where it is`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.start()
+
+        harness.driver.onPlaybackUnavailable(transient = true)
+        advanceUntilIdle()
+        harness.driver.onPlaybackUnavailable(transient = true)
+        advanceUntilIdle()
+
+        // The item did not refuse; the connection did. Skipping would step over tracks that were
+        // never the problem.
+        assertEquals(T1.id, harness.store.value.current?.id)
+        assertEquals(UiText.of(R.string.notice_playback_stopped), harness.store.value.notice)
+    }
+
+    @Test
+    fun `an account that cannot stream stops the queue with that reason`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.session.playbackEntitled = false
+        harness.start()
+
+        harness.driver.onPlaybackUnavailable(transient = false)
+        advanceUntilIdle()
+        harness.driver.onPlaybackUnavailable(transient = false)
+        advanceUntilIdle()
+
+        assertEquals(T1.id, harness.store.value.current?.id)
+        assertEquals(UiText.of(R.string.notice_playback_needs_premium), harness.store.value.notice)
+    }
+
+    @Test
+    fun `a seek before anything is loaded starts the item at the offset`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        // A restored queue: the store has an item, the player has none — the state the process
+        // used to die in.
+        harness.store.update { it.copy(current = T1, upcoming = listOf(T2)) }
+        assertNull(harness.session.playback.current)
+
+        harness.driver.seekTo(10_000L)
+        advanceUntilIdle()
+
+        assertEquals(listOf(T1.id to 10_000L), harness.session.loads)
+        assertTrue(harness.session.seeks.isEmpty())
+    }
+
+    @Test
+    fun `a seek the player refuses is a notice, not a crash`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.store.update { it.copy(current = T1) }
+        harness.session.playback.setNowPlaying(T1, 0L)
+        harness.session.refuseSeeks = true
+
+        harness.driver.seekTo(10_000L)
+        advanceUntilIdle()
+
+        assertNotNull(harness.store.value.notice)
+        assertEquals(Transport.Idle, harness.store.value.transport)
+    }
+
+    @Test
+    fun `a seek on an item of unknown length is not a rewind`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        // An item restored from disk carries no duration until the service reports one; clamping
+        // to it used to send every seek to the start.
+        harness.store.update { it.copy(current = T1.copy(durationMs = 0L)) }
+        harness.session.playback.setNowPlaying(T1, 0L)
+
+        harness.driver.seekTo(30_000L)
+        advanceUntilIdle()
+
+        assertEquals(listOf(30_000L), harness.session.seeks)
+    }
+
+    // A stand-in for the player: it records the calls the driver makes and refuses a seek the way
+    // librespot does when nothing is loaded.
+    private class FailingSession :
+        SilentServiceRuntime(ServiceId.Spotify),
+        ReconnectablePlaybackRuntime,
+        PlaybackEntitlementRuntime {
+
+        val reconnects = mutableListOf<String>()
+        val loads = mutableListOf<Pair<String, Long>>()
+        val seeks = mutableListOf<Long>()
+        var refuseSeeks = false
+
+        /** What /me said; true until a plan is known. */
+        override var playbackEntitled: Boolean = true
+
+        override suspend fun reconnectPlayback() {
+            reconnects += "reconnect"
+        }
+
+        override suspend fun play(item: MediaItem, positionMs: Long, gapless: Boolean) {
+            loads += item.id to positionMs
+        }
+
+        override suspend fun seek(positionMs: Long) {
+            if (refuseSeeks) throw ServiceException(ServiceFailure.NotConnected, "Playback is not ready")
+            seeks += positionMs
+        }
+    }
+
+    private class Harness(
+        val store: UiStateStore,
+        val queue: QueueRepository,
+        val history: HistoryRepository,
+        val session: FailingSession,
+        val driver: PlaybackDriver,
+        private val items: List<Track>
+    ) {
+        /** Puts the queue on its first item the way a page Play does. */
+        fun start() {
+            driver.beginPlayback(queue.play(items, 0), items.first(), notify = false)
+        }
+    }
+
+    private fun harness(scope: TestScope): Harness {
+        val store = UiStateStore(SidetrackUiState())
+        val coroutineScope: CoroutineScope = scope.backgroundScope
+        val queue = QueueRepository()
+        val history = HistoryRepository()
+        val session = FailingSession()
+        val clock = PlaybackClock(
+            snapshot = { store.value },
+            onPosition = {},
+            onPlaying = {},
+            onEpisodeProgress = {}
+        )
+        val transport = TransportState(store, coroutineScope)
+        val effects = PlaybackEffects(
+            store = store,
+            queue = queue,
+            history = history,
+            episodes = EpisodeProgressRepository(),
+            episodeMeta = EpisodeMetaRepository(),
+            clock = clock,
+            transport = transport,
+            // The refusal paths are about the queue and the store; the platform media session is
+            // not part of what they decide.
+            playback = { null },
+            resumePoint = { null },
+            scope = coroutineScope
+        )
+        val driver = PlaybackDriver(
+            store = store,
+            clock = clock,
+            transport = transport,
+            effects = effects,
+            notifier = Notifier(store),
+            queue = queue,
+            session = session,
+            catalog = SilentMediaCatalog(),
+            mediaKeys = MediaKeys(ServiceId.Spotify),
+            ensureTrackSaved = {},
+            scope = coroutineScope
+        )
+        return Harness(store, queue, history, session, driver, listOf(T1, T2, T3))
+    }
+
+    private companion object {
+        fun track(id: String) = Track(
+            id = id,
+            title = id,
+            artist = "Artist",
+            artistId = "artist",
+            albumId = "album",
+            artRes = 0,
+            durationMs = 180_000L,
+            service = ServiceId.Spotify
+        )
+
+        val T1 = track("t1")
+        val T2 = track("t2")
+        val T3 = track("t3")
+    }
+}

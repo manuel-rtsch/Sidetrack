@@ -84,6 +84,34 @@ interface LinkableAccountRuntime {
     val linkAccountKind: SignInKind?
 }
 
+/**
+ * A runtime whose player connection can die without the session admitting it.
+ *
+ * An access point that stopped answering still looks connected until librespot gives up on it,
+ * which it does long after the first track failed: the player answers a load on the dead
+ * connection with the same `Unavailable` it answers a removed track with. A reload therefore has
+ * to rebuild the connection first, or it is refused for the same reason it was asked for.
+ */
+interface ReconnectablePlaybackRuntime {
+    /** Rebuilds the player connection. The next play starts on a live one. */
+    suspend fun reconnectPlayback()
+}
+
+/**
+ * A session whose service will not stream audio for this account's plan.
+ *
+ * Spotify reports it per track: a free account is refused every load, and the refusal is
+ * indistinguishable from a track that was taken down. The owner needs the difference to stop the
+ * queue with a reason rather than skip through it.
+ */
+interface PlaybackEntitlementRuntime {
+    /**
+     * False only when the service has *confirmed* the account cannot play audio. Unknown answers
+     * true, so a plan that was never read cannot stop playback that works.
+     */
+    val playbackEntitled: Boolean
+}
+
 /** A runtime backed by a native player that can report its own availability and halt state. */
 interface NativePlaybackRuntime {
     val nativeAvailable: Boolean
@@ -125,6 +153,12 @@ interface CacheRuntime {
 
 val ServiceRuntime.nativeAvailable: Boolean
     get() = (this as? NativePlaybackRuntime)?.nativeAvailable ?: false
+
+/** Rebuilds the connection when the runtime has one; a failure is reported, not thrown. */
+suspend fun ServiceRuntime.reconnectPlayback(): Boolean = (this as? ReconnectablePlaybackRuntime)?.let { runCatching { it.reconnectPlayback() }.isSuccess } ?: false
+
+val ServiceRuntime.playbackEntitled: Boolean
+    get() = (this as? PlaybackEntitlementRuntime)?.playbackEntitled ?: true
 
 val ServiceRuntime.halting: Boolean
     get() = (this as? NativePlaybackRuntime)?.halting ?: false
