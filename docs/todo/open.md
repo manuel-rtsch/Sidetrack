@@ -77,3 +77,6 @@ no-`alternative` records.
   before `alternatives`. Test against a retired id.
 - [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from
   Sidetrack's own parser, so a playback-only patch would leave listings lying.
+- [ ] If it lands here before upstream takes it, it becomes a commit on the fork's `sidetrack`
+  branch with a row in `native/sidetrack-spotify/README.md`; do not re-introduce a copy under
+  `native/vendor/` (see [`decisions.md`](decisions.md#librespot-is-pinned-to-a-fork-commit-not-to-a-release)).

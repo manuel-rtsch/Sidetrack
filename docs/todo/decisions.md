@@ -495,3 +495,33 @@ if `tracks.getOrNull(index)` is the song, so a page-local index would remove the
   API 28+ device, and the SP-01 is a `user` build with no root. Rules are dex-level, so an
   `x86_64` emulator produces the same rules the `arm64` phone applies; the journeys' timings are
   not what the run is for.
+
+## librespot is pinned to a fork commit, not to a release
+
+- **The release is the lag, not the project.** Upstream tagged 0.8.0 in November 2025; `dev` is 40+
+  commits and ~38 merged PRs ahead of it, with 116 PRs still open. Staying on the release meant
+  hand-vendoring fixes that were already committed, and missing ones that were never released.
+- **A pinned `rev`, never a branch.** All four librespot crates come from
+  `github.com/manuel-rtsch/librespot` at one commit in `native/sidetrack-spotify/Cargo.toml`. A
+  `branch = "dev"` dependency would move with someone else's push; a `rev` moves only when the
+  fork is rebased and the lockfile is re-resolved in the same change.
+- **The fork is a tracking fork.** Its `sidetrack` branch is upstream `dev` plus one commit per
+  downstream patch, each naming the upstream PR that retires it. `native/sidetrack-spotify/README.md`
+  holds the table of patch → drop condition. Nothing here is a permanent fork of librespot; it is
+  the reviewable form of what used to be a copy under `native/vendor/librespot-core`.
+- **`native/vendor/hyper-proxy2` stays a vendored crate.** It is one dependency bump inside a
+  registry crate that has no other patches and no upstream PR this app can wait on; forking a second
+  repository to carry four lines would be more to rebase, not less.
+- **Not taken: an ever-growing patch set on 0.8.0.** Each vendored diff is invisible in review and
+  asks the next person to re-apply it by hand; the README already warned about exactly that for
+  `hyper-proxy2`.
+- **Not taken: a hard fork with divergent history.** Sidetrack does not change librespot's
+  behaviour, it consumes newer fixes. Diverging would make catching up a merge instead of a rebase,
+  and the next release (whenever it comes) would be a conflict rather than a fast-forward.
+- **Not taken: chasing every open PR.** Only the ones matching evidence in the app are candidates —
+  audio-key retry (#1748, #1763), stalled-download retry (#1791), reconnect and queue preservation
+  (#1765, #1782, #1783, #1789, #1790), versioned storage resolution (#1738). Crossfade, MPRIS and
+  CLI work is not this app's problem.
+- **Ask upstream first.** An issue offering to test a release candidate costs nothing; an upstream
+  release deletes the fork. The `canonical_uri` work in [`open.md`](open.md) is the first patch that
+  should be offered there before it lives here.

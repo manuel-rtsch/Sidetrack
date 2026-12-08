@@ -54,6 +54,9 @@ reads when the access point is unreachable. The capability matrix is in
 
 ## Playback
 
+- librespot comes from a pinned commit of the downstream fork, not from crates.io: upstream's last
+  release trails `dev` by months of merged fixes. `native/sidetrack-spotify/README.md` names the
+  pin, every patch the fork carries and the condition that retires it.
 - `LibrespotPlaybackEngine` drives the native gateway and the PCM sink. It is deliberately only a
   transport: the media session, notification, audio focus and sleep timer stay in
   `PlaybackController`.
