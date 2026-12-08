@@ -90,10 +90,21 @@ fun episodeMetaLine(
     if (progressLabel != null) {
         add(progressLabel)
     } else {
-        formatDuration(episode.durationMs).takeIf { it.isNotBlank() }?.let(::add)
+        episodeDuration(episode.durationMs).takeIf { it.isNotBlank() }?.let(::add)
     }
     if (episode.explicit) add(resources.getString(R.string.list_explicit_badge))
 }.joinToString(" · ")
+
+/**
+ * The row's running time: "42:09" under an hour, then "1h:40m". Seconds are noise beside a
+ * publication date once an episode is long enough to state its hours, and the shorter form keeps
+ * the identity line from crowding the rest of the metadata.
+ */
+private fun episodeDuration(ms: Long): String {
+    val total = (ms / 1000).coerceAtLeast(0)
+    if (total < 3600) return formatDuration(ms)
+    return "%dh:%02dm".format(total / 3600, (total % 3600) / 60)
+}
 
 /** "Played" or the rounded time left, once there is enough progress to be worth reporting. */
 fun episodeProgressLabel(

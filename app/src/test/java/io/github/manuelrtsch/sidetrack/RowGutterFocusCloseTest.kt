@@ -8,7 +8,9 @@ import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import java.time.Duration
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,6 +58,36 @@ class RowGutterFocusCloseTest {
         settle()
         assertEquals("the new row opens after its settle", "b", state().openKey)
         assertNull("the close marker is spent once the new gutter opens", state().focusClosingKey)
+    }
+
+    @Test
+    fun `a focused row alone does not open its detail`() {
+        show()
+        compose.runOnIdle { state().rowFocused("a") }
+        settle()
+        assertEquals("a", state().openKey)
+        assertFalse("the row keeps its square closed until the keypad enters it", state().isDetailOpen("a"))
+    }
+
+    @Test
+    fun `the detail follows the focus into the gutter square`() {
+        show()
+        compose.runOnIdle { state().rowFocused("a") }
+        settle()
+
+        compose.runOnIdle { state().gutterFocused("a") }
+        assertTrue("the square now owns the keypad focus", state().isDetailOpen("a"))
+
+        compose.runOnIdle { state().gutterUnfocused("a") }
+        assertFalse("leaving the square closes the detail again", state().isDetailOpen("a"))
+    }
+
+    @Test
+    fun `a swipe opens the detail as soon as the square is revealed`() {
+        show()
+        compose.runOnIdle { state().reveal("a") }
+        assertTrue(state().isDetailOpen("a"))
+        assertEquals("the swipe does not wait for a focus settle", null, state().openKey)
     }
 
     @Test

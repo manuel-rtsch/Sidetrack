@@ -63,6 +63,10 @@ open class RowGutterState(private var listState: LazyListState? = null) {
     var touchedKey: Any? by mutableStateOf(null)
         internal set
 
+    /** The row whose gutter square holds the keypad focus, or null while the row itself does. */
+    var gutterFocusedKey: Any? by mutableStateOf(null)
+        internal set
+
     /**
      * The row whose gutter closed because the focus moved on. The list waits for that close before
      * it starts gliding, so the sideways motion belongs to the row alone and the two never read as
@@ -78,6 +82,23 @@ open class RowGutterState(private var listState: LazyListState? = null) {
     fun isOpen(key: Any): Boolean {
         val touched = touchedKey
         return if (touched != null) touched == key else openKey == key
+    }
+
+    /**
+     * True while [key]'s extra detail, such as an episode's notes, should be showing. A key move
+     * only opens it once the focus has crossed into the gutter square itself; a swipe opens it as
+     * soon as the square is revealed, since there is no focus ring to wait for.
+     */
+    fun isDetailOpen(key: Any): Boolean = touchedKey == key || (openKey == key && gutterFocusedKey == key)
+
+    /** Marks [key]'s gutter square as the keypad's current target. */
+    fun gutterFocused(key: Any) {
+        gutterFocusedKey = key
+    }
+
+    /** Clears [key]'s square focus once the keypad leaves it. */
+    fun gutterUnfocused(key: Any) {
+        if (gutterFocusedKey == key) gutterFocusedKey = null
     }
 
     fun rowFocused(key: Any) {
@@ -238,10 +259,14 @@ fun Modifier.gutterSquareFocus(key: Any, state: RowGutterState): Modifier {
         when {
             focus.isFocused -> {
                 squareHadFocus = true
+                state.gutterFocused(key)
                 state.rowFocused(key)
             }
 
-            squareHadFocus -> state.rowUnfocused(key)
+            squareHadFocus -> {
+                state.gutterUnfocused(key)
+                state.rowUnfocused(key)
+            }
         }
     }
 }

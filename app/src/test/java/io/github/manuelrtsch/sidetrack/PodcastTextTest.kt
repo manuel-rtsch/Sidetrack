@@ -58,6 +58,24 @@ class PodcastTextTest {
     }
 
     @Test
+    fun episodeMetaDropsSecondsOnceTheEpisodeRunsPastAnHour() {
+        val episode = Episode(
+            id = "e1",
+            title = "The Long Way",
+            show = "The Long Way Home",
+            showId = "show",
+            published = "2025-04-09",
+            artRes = 0,
+            durationMs = 6_000_000L,
+            episodeNumber = 42
+        )
+        assertEquals(
+            "Ep. 42 · 9 Apr 2025 · 1h:40m",
+            episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources)
+        )
+    }
+
+    @Test
     fun episodeMetaShowsLocalProgressInsteadOfDuration() {
         val episode = Episode(
             id = "e1",

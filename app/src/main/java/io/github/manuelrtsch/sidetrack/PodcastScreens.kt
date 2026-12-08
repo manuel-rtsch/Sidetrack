@@ -259,7 +259,7 @@ fun ShowScreen(
                             onClick = { onItem(index) }
                         )
                         AnimatedVisibility(
-                            visible = gutters.openKey == item.id && item.description.isNotBlank(),
+                            visible = gutters.isDetailOpen(item.id) && item.description.isNotBlank(),
                             enter = expandVertically(
                                 animationSpec = tween(durationMillis = EPISODE_NOTES_ANIM_MS)
                             ) + fadeIn(
@@ -444,7 +444,10 @@ private fun EpisodeNotesRow(episode: Episode, modifier: Modifier = Modifier) {
             notes,
             Modifier
                 .fillMaxWidth()
-                .padding(ListItemContentInset),
+                .padding(ListItemContentInset)
+                // A couple of pixels more at each side than the row above, so the notes read as
+                // their own inset block under the artwork instead of starting on its edge.
+                .padding(horizontal = 2.dp),
             style = SidekitTheme.typography.caption,
             color = colors.surfaceA6,
             // Three lines always, so the opened section has the same shape for every episode
