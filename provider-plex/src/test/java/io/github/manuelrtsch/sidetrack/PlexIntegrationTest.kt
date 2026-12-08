@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 /**
  * Opt-in smoke test against a real Plex Media Server with a music library.
  *
- * `PLEX_TEST_URL=http://127.0.0.1:32400 PLEX_TEST_TOKEN=... ./gradlew :provider-plex:test \
+ * `PLEX_TEST_URL=http://127.0.0.1:32400 PLEX_TEST_TOKEN=... ./gradlew :provider-plex:testDebugUnitTest \
  *   -PsidetrackIntegration --tests '*PlexIntegrationTest'`
  *
  * Skips without those variables, so CI and normal local runs stay offline.

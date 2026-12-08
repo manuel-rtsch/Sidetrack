@@ -92,36 +92,36 @@ no-`alternative` records.
 - [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from
   Sidetrack's own parser, so a playback-only patch would leave listings lying.
 
-## One gate is red before any of this work
+## Duplication and formatting gates
 
-**Where:** `./gradlew cpdCheck` (`:app`)
+Both are green again; the history is kept so the next red run knows where to look. The duplication
+failure also stood on a stashed HEAD, so it was not a regression from the provider unification,
+while `testDebugUnitTest` plus `cpd` passed at `20f76af1` across 1508 tests. `:provider-youtubemusic`'s
+coverage gate was the other red one and is fixed: the module had drifted to 79.19 % line / 65.24 %
+branch because the search filter and the sign-in page expressions arrived uncovered, not because the
+floor moved. `SearchFilterTest` pins both; measured 80.8 % / 65.8 %.
 
-It fails on a stashed HEAD as well, so it is not a regression from the provider unification, and it
-is not covered by a test that runs offline green: `testDebugUnitTest` plus `cpd` pass at `20f76af1`
-across 1508 tests. `:provider-youtubemusic`'s coverage gate was the other red one and is fixed:
-the module had drifted to 79.19 % line / 65.24 % branch because the search filter and the sign-in
-page expressions arrived uncovered, not because the floor moved. `SearchFilterTest` pins both;
-measured 80.8 % / 65.8 %.
-
-- [ ] `cpdCheck` reports 5 groups / 66 lines in `:app` after the sync, one more than the 4 / 48
-      recorded here before it. The zero-duplication budget in `gradle.properties` is met by every
-      provider, so this is the app's own copy, and lowering a budget is the only move the
-      convention allows. The groups are `SidetrackLibraryGraph` (playlist screens), the
-      `AudioQuality`/`Playback`/`Account`/`Settings` scaffold preamble, and none of them were
-      introduced by the playback work.
-- [ ] `spotlessCheck` is red at `5275454d` on four files that `spotlessApply` rewraps:
+- [x] `cpdCheck` reported 5 groups / 66 lines in `:app` after the sync, one more than the 4 / 48
+      recorded before it. The zero-duplication budget in `gradle.properties` is met by every
+      provider, so this was the app's own copy and the budget could not absorb it. Cleared by
+      extracting `SettingsPage` and `ScreenRows` (in `SettingsPageChrome.kt`) for the
+      `AudioQuality`/`Playback`/`Account`/`Settings` scaffold and list preamble, and
+      `PlaylistRoute` for the edit/add playlist lookup in `SidetrackLibraryGraph`.
+- [x] `spotlessCheck` was red at `5275454d` on four files that `spotlessApply` rewraps:
       `app/.../SidetrackAppearanceScreen.kt`, `app/.../ui/InfoLine.kt`,
-      `provider-plex/.../PlexCatalog.kt` and `provider-plex/.../PlexTransportTest.kt`. Run
-      `spotlessApply` once and commit the result on its own, so the fix is not mixed into a
-      feature.
+      `provider-plex/.../PlexCatalog.kt` and `provider-plex/.../PlexTransportTest.kt` (plus
+      `core/.../MusicService.kt`, which drifted since). `spotlessApply` was run once; commit those
+      rewraps on their own, apart from a feature.
 
 ## Integration-test rough edges
 
 **Where:** `provider-plex/.../PlexIntegrationTest.kt:24`
 
-- [ ] `PlexIntegrationTest.kt:24` documents `:provider-plex:test`, which rejects `--tests` with
-      `Unknown command-line option`. The form that works is `:provider-plex:testDebugUnitTest`.
-- [ ] Read the result XML, never the exit code. These tests `assumeTrue` themselves away when their
+- [x] `PlexIntegrationTest.kt:24` documents `:provider-plex:test`, which rejects `--tests` with
+      `Unknown command-line option`. The form that works is `:provider-plex:testDebugUnitTest`; the
+      KDoc now names it.
+- [x] Read the result XML, never the exit code. These tests `assumeTrue` themselves away when their
       environment is missing, so a skipped suite prints `BUILD SUCCESSFUL`, and Gradle's cache will
       re-serve an old `<tests>` block after `--stop`. Force it with `--rerun` and confirm
-      `skipped="0"` and a fresh `timestamp=` in `build/test-results/testDebugUnitTest/*.xml`.
+      `skipped="0"` and a fresh `timestamp=` in `build/test-results/testDebugUnitTest/*.xml`. This is
+      now written down in `docs/dev/testing.md` next to the integration run command.

@@ -23,6 +23,11 @@ run by name: see [providers/jellyfin.md](providers/jellyfin.md) and
 [providers/plex.md](providers/plex.md) for the variables. The Subsonic suite reads
 `NAVIDROME_TEST_URL`, `NAVIDROME_TEST_USER` and `NAVIDROME_TEST_PASSWORD`.
 
+A skipped integration suite still prints `BUILD SUCCESSFUL`, so the exit code cannot say whether a
+run proved anything. Read `build/test-results/testDebugUnitTest/*.xml` instead: `skipped="0"` and a
+fresh `timestamp=` on the `<testsuite>` mean the suite actually ran. Gradle re-serves a cached
+`<tests>` block after `--stop`, so add `--rerun` when the result has to be current.
+
 ## Where tests live
 
 | Module | Scope |
