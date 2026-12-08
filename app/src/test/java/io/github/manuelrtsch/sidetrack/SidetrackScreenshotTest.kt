@@ -47,6 +47,10 @@ class SidetrackScreenshotTest {
         HomeShot(state.copy(transport = Transport.Paused), SleepTimerState.Countdown(30, 1_800_000L, 23))
     }
 
+    @Test fun homeEmpty() = shoot("sidetrack_home_empty") {
+        HomeShot(state.copy(recent = emptyList()), SleepTimerState.Off)
+    }
+
     @Test fun homeSleepTimerFinished() = shoot("sidetrack_home_sleep_timer_finished") {
         HomeShot(state.copy(transport = Transport.Paused), SleepTimerState.Finished)
     }
@@ -335,6 +339,28 @@ class SidetrackScreenshotTest {
         QueueScreen(
             // A queue that has been playing for a while, so the current row's line is visible.
             state.playback.at(80_000L),
+            state.chrome,
+            onBack = {},
+            onNowPlaying = {},
+            onSleepTimer = {},
+            onJump = {},
+            onMoveUpcoming = { _, _ -> },
+            onCommitReorder = {},
+            onRemove = { -1 },
+            onClearUpcoming = { emptyList() },
+            onRestoreUpcoming = {},
+            onRestoreRemoved = { _, _ -> },
+            onShuffle = {},
+            onDismissNotice = {},
+            onDismissNowPlaying = {}
+        )
+    }
+
+    @Test fun queueEmptyTail() = shoot("sidetrack_queue_empty_tail") {
+        QueueScreen(
+            // The current row is playing and nothing is up next, so the status block has the page
+            // below it to centre in instead of a list item's unbounded height.
+            state.playback.at(80_000L).copy(upcoming = emptyList()),
             state.chrome,
             onBack = {},
             onNowPlaying = {},

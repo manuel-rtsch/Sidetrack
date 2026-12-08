@@ -91,18 +91,6 @@ private fun VinylRecord(angle: Float, modifier: Modifier = Modifier) {
 }
 
 /**
- * Where a status block is placed, and therefore who owns its centring.
- *
- * [Page] fills the space the host gives it and centres the block there — the whole page, or a
- * region a screen carved out for it (the library's area under its filter row). [Inline] wraps the
- * block and lets the host place it, for a list item whose height is unbounded.
- */
-enum class StatusPlacement {
-    Page,
-    Inline
-}
-
-/**
  * One node for a whole status block: the title is what it *is*, the hint is its state.
  *
  * The record, title and hint are drawn separately, so without this TalkBack would read the
@@ -120,32 +108,28 @@ private fun Modifier.statusBlock(title: String, hint: String?, live: Boolean): M
  * The one layout every status surface goes through: record, title and hint, one padding and one
  * gap for loading and settled states alike.
  *
- * A [StatusPlacement.Page] block centres in the space it is given. It only scrolls when the host
- * gives it a bounded height: a list item measures with an infinite maximum, and a scrollable
- * column there would crash the list. The scroll child itself measures with an infinite maximum, so
- * on its own it would wrap and [Arrangement.Center] would have nothing to distribute — the block
- * would stick to the top as soon as it overflowed. Holding the scrollable column to the box's
- * height as a minimum keeps it centred while it fits and scrolls it from the top when it does not.
+ * The block always fills the space it is given and centres in it, so a page block and a region a
+ * screen carved out (the library under its filter row, the queue below its now-playing row) use the
+ * same rules. It only scrolls when the host gives it a bounded height: a list item measures with an
+ * infinite maximum, and a scrollable column there would crash the list. The scroll child itself
+ * measures with an infinite maximum, so on its own it would wrap and [Arrangement.Center] would
+ * have nothing to distribute — the block would stick to the top as soon as it overflowed. Holding
+ * the scrollable column to the box's height as a minimum keeps it centred while it fits and scrolls
+ * it from the top when it does not.
  */
 @Composable
 private fun StatusLayout(
     title: String,
     hint: String?,
     modifier: Modifier = Modifier,
-    placement: StatusPlacement = StatusPlacement.Page,
     live: Boolean = false,
     artwork: Boolean = true,
     angle: Float = 0f
 ) {
     val colors = SidekitTheme.colors
     val scrollState = rememberScrollState()
-    BoxWithConstraints(
-        modifier.then(
-            if (placement == StatusPlacement.Page) Modifier.fillMaxSize() else Modifier.fillMaxWidth()
-        ),
-        contentAlignment = Alignment.Center
-    ) {
-        val bounded = placement == StatusPlacement.Page && maxHeight != Dp.Infinity
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val bounded = maxHeight != Dp.Infinity
         val fit = if (bounded) {
             Modifier.verticalScroll(scrollState).heightIn(min = maxHeight)
         } else {
@@ -196,8 +180,7 @@ private fun StatusLayout(
 fun LoadingScreen(
     modifier: Modifier = Modifier,
     title: String? = null,
-    hint: String? = null,
-    placement: StatusPlacement = StatusPlacement.Page
+    hint: String? = null
 ) {
     val shownTitle = title ?: stringResource(R.string.status_loading)
     val transition = rememberInfiniteTransition(label = "record")
@@ -210,14 +193,7 @@ fun LoadingScreen(
         ),
         label = "recordAngle"
     )
-    StatusLayout(
-        shownTitle,
-        hint,
-        modifier,
-        placement,
-        live = true,
-        angle = angle
-    )
+    StatusLayout(shownTitle, hint, modifier, live = true, angle = angle)
 }
 
 /**
@@ -228,9 +204,8 @@ fun LoadingScreen(
  * target there, and the two belong together. That leaves the block free to show only the record,
  * title and hint.
  *
- * The block centres in whatever space it is given; [placement] is how a list item says it has no
- * space of its own to centre in. The record is a uniform 128 dp on every surface: one size
- * everywhere rather than one that shrinks with the available height.
+ * The block fills and centres in whatever space it is given. The record is a uniform 128 dp on
+ * every surface: one size everywhere rather than one that shrinks with the available height.
  */
 @Composable
 fun StatusScreen(
@@ -239,10 +214,9 @@ fun StatusScreen(
     hint: String? = null,
     artwork: Boolean = true,
     /** A state that just changed (a failure) is announced; a settled empty page is not. */
-    announce: Boolean = false,
-    placement: StatusPlacement = StatusPlacement.Page
+    announce: Boolean = false
 ) {
-    StatusLayout(title, hint, modifier, placement, live = announce, artwork = artwork)
+    StatusLayout(title, hint, modifier, live = announce, artwork = artwork)
 }
 
 /** How long a first load may run before the surface admits it is slow. */
@@ -270,8 +244,7 @@ internal fun LoadSurface(
     error: UiText? = null,
     errorTitle: String? = null,
     emptyTitle: String? = null,
-    emptyHint: String? = null,
-    placement: StatusPlacement = StatusPlacement.Page
+    emptyHint: String? = null
 ) {
     // A slow request gets one honest sentence after a while, without a second state machine: the
     // timer only matters while this surface is showing a load.
@@ -287,18 +260,16 @@ internal fun LoadSurface(
         loading -> LoadingScreen(
             modifier,
             title = loadingTitle,
-            hint = if (slow) stringResource(R.string.status_still_loading) else loadingHint,
-            placement = placement
+            hint = if (slow) stringResource(R.string.status_still_loading) else loadingHint
         )
 
         error != null -> StatusScreen(
             errorTitle ?: stringResource(R.string.status_load_failed),
             modifier,
             hint = error.asString(),
-            announce = true,
-            placement = placement
+            announce = true
         )
 
-        emptyTitle != null -> StatusScreen(emptyTitle, modifier, hint = emptyHint, placement = placement)
+        emptyTitle != null -> StatusScreen(emptyTitle, modifier, hint = emptyHint)
     }
 }

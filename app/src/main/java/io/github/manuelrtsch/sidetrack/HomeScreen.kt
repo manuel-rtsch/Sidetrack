@@ -2,7 +2,10 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -140,42 +143,52 @@ fun SidetrackHomeScreen(
         rowActions.DismissOnScroll(listState)
         val rowKeys = remember(recent) { mediaRowKeys(recent) }
         val focusSpec = ListFocusGlide(padding, listState, recentGutters)
-        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
-            item(key = "tiles") {
-                SidekitItemRow(Modifier.listFade(listState, 0)) {
-                    NowPlayingTile(playback.current, playback.transport, sleepTimer, onNowPlaying, Modifier.weight(1f))
-                    QueueTile(onOpenQueue, Modifier.width(SidekitTheme.spacing.itemHeight))
-                }
+
+        @Composable
+        fun Tiles(modifier: Modifier = Modifier) {
+            SidekitItemRow(modifier) {
+                NowPlayingTile(playback.current, playback.transport, sleepTimer, onNowPlaying, Modifier.weight(1f))
+                QueueTile(onOpenQueue, Modifier.width(SidekitTheme.spacing.itemHeight))
             }
+        }
+        if (recent.isEmpty()) {
+            // The page is the two top rows and a status block. The block is not a list item: a
+            // LazyColumn measures its items with an unbounded height, so the block would pin itself
+            // under the history label instead of centring in the space left below it.
+            val gap = SidekitTheme.spacing.itemOuterGap
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                Tiles()
+                Spacer(Modifier.height(gap))
+                SectionLabel(resources.getString(R.string.history_title))
+                Spacer(Modifier.height(gap))
+                StatusScreen(
+                    resources.getString(R.string.home_nothing_played),
+                    Modifier.weight(1f),
+                    hint = resources.getString(R.string.home_nothing_played_hint)
+                )
+            }
+            return@SidekitScaffold
+        }
+        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
+            item(key = "tiles") { Tiles(Modifier.listFade(listState, 0)) }
             item(key = "recentLabel") { SectionLabel(resources.getString(R.string.history_title)) }
-            if (recent.isEmpty()) {
-                item(key = "empty") {
-                    StatusScreen(
-                        resources.getString(R.string.home_nothing_played),
-                        Modifier.listFade(listState, 1),
-                        hint = resources.getString(R.string.home_nothing_played_hint),
-                        placement = StatusPlacement.Inline
-                    )
-                }
-            } else {
-                itemsIndexed(
-                    recent,
-                    key = { index, _ -> rowKeys[index] },
-                    contentType = { _, item -> mediaContentType(item) }
-                ) { index, item ->
-                    val key = rowKeys[index]
-                    HistoryRow(
-                        key,
-                        item,
-                        recentGutters,
-                        rowActions,
-                        Modifier.listFade(listState, index + 2),
-                        audio = playback.audioFor(item),
-                        onAddToQueue = onAddToQueue,
-                        onRemove = onRemoveHistory,
-                        onClick = { onPlay(item) }
-                    )
-                }
+            itemsIndexed(
+                recent,
+                key = { index, _ -> rowKeys[index] },
+                contentType = { _, item -> mediaContentType(item) }
+            ) { index, item ->
+                val key = rowKeys[index]
+                HistoryRow(
+                    key,
+                    item,
+                    recentGutters,
+                    rowActions,
+                    Modifier.listFade(listState, index + 2),
+                    audio = playback.audioFor(item),
+                    onAddToQueue = onAddToQueue,
+                    onRemove = onRemoveHistory,
+                    onClick = { onPlay(item) }
+                )
             }
             if (hasMoreHistory) {
                 val moreIndex = recent.size + 2

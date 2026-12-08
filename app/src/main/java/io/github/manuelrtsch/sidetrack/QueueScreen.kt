@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -475,6 +476,26 @@ fun QueueScreen(
             firstItemListIndex = firstQueueItem
         )
         val current = playback.current
+        // A playing row with nothing up next is not a list item. A LazyColumn item measures with
+        // an unbounded height, so the same block pinned itself to the top of the leftover instead
+        // of centring in it. Take the one row out of the list and let the block have the rest.
+        if (current != null && !hasUpcoming) {
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                MediaRow(
+                    current,
+                    Modifier.focusRequester(currentFocus),
+                    subtext = rowSubtext(resources.getString(R.string.now_playing)),
+                    audio = playback.audioFor(current),
+                    onClick = onNowPlaying
+                )
+                StatusScreen(
+                    resources.getString(R.string.queue_empty),
+                    Modifier.weight(1f),
+                    hint = resources.getString(R.string.queue_empty_playing_hint)
+                )
+            }
+            return@SidekitScaffold
+        }
         // Remembered on the collaborators alone: the values that change per frame go through bind,
         // as snapshot state the rows read, so a new current or a focus move no longer rebuilds the
         // host and invalidates every row handed it.
@@ -570,19 +591,6 @@ fun QueueScreen(
                     item(key = "egg") {
                         EndOfListEgg(playback.upcoming.size)
                     }
-                }
-            } else if (current != null) {
-                // A track is playing and nothing is up next. Say so where the tail would be, in the
-                // same block every other empty page uses, so an empty queue reads as a state rather
-                // than as a list that failed to draw. The music is still the subject: the block sits
-                // under it and takes no focus, so the keypad has no neighbour to wander onto.
-                item(key = "queueEmpty") {
-                    StatusScreen(
-                        resources.getString(R.string.queue_empty),
-                        Modifier.listFade(listState, currentRow),
-                        hint = resources.getString(R.string.queue_empty_playing_hint),
-                        placement = StatusPlacement.Inline
-                    )
                 }
             }
         }
