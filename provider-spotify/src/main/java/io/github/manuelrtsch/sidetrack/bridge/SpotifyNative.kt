@@ -44,6 +44,16 @@ interface SpotifyNative {
     fun setVolume(multiplier: Float) = Unit
 
     fun load(uri: String, positionMs: Long, autoplay: Boolean): Boolean
+
+    /**
+     * The account's plan as librespot read it from the login `ProductInfo` packet: `"premium"`,
+     * `"free"`, … Null when the session has no attributes yet, or when the bridge is absent.
+     *
+     * The playback transport already holds this, so asking it costs no request; the Web API is
+     * only a fallback, and it is a separate, rate-limited quota.
+     */
+    fun accountType(): String? = null
+
     fun play(): Boolean
     fun pause(): Boolean
     fun stop(): Boolean

@@ -85,6 +85,8 @@ object NativeBridge : SpotifyNative {
 
     override fun pollEvent(): String? = if (isAvailable) runCatching { nativePollEvent() }.getOrNull() else null
 
+    override fun accountType(): String? = if (isAvailable) runCatching { nativeAccountType() }.getOrNull() else null
+
     override fun catalogLibrary(filter: String, offset: Long, limit: Long): String? = if (isAvailable) runCatching { nativeCatalogLibrary(filter, offset, limit) }.getOrNull() else null
 
     override fun catalogCollection(kind: String, id: String, offset: Long, limit: Long): String? = if (isAvailable) runCatching { nativeCatalogCollection(kind, id, offset, limit) }.getOrNull() else null
@@ -137,6 +139,7 @@ object NativeBridge : SpotifyNative {
     private external fun nativeDrainAudio()
     private external fun nativeAudioFormat(): String?
     private external fun nativePollEvent(): String?
+    private external fun nativeAccountType(): String?
     private external fun nativeCatalogLibrary(filter: String, offset: Long, limit: Long): String?
     private external fun nativeCatalogCollection(kind: String, id: String, offset: Long, limit: Long): String?
     private external fun nativeCatalogArtist(id: String): String?

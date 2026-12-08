@@ -290,6 +290,18 @@ pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_
     }
 }
 
+/// The account's plan from the session's own login attributes, or null while it is unknown.
+#[no_mangle]
+pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_nativeAccountType(
+    mut env: JNIEnv,
+    _this: JObject,
+) -> jstring {
+    match engine::account_type() {
+        Some(value) => new_string(&mut env, &value),
+        None => std::ptr::null_mut(),
+    }
+}
+
 #[no_mangle]
 pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_nativePollEvent(
     env: JNIEnv,

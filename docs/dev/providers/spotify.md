@@ -60,6 +60,11 @@ reads when the access point is unreachable. The capability matrix is in
 - `LibrespotPlaybackEngine` drives the native gateway and the PCM sink. It is deliberately only a
   transport: the media session, notification, audio focus and sleep timer stay in
   `PlaybackController`.
+- **The plan is a local read.** `playbackEntitled` decides whether a refusal is about the item or
+  about the account. librespot parses the login `ProductInfo` packet and keeps the attributes on
+  the session, so the bridge answers `accountType()` without a request. `GET /me` remains only as
+  the fallback for a session that has not received that packet: it is a separate, rate-limited
+  quota, and asking it first made a 429 the first line of every session's log.
 - `AudioQuality` maps to the bitrate handed to the native player: `Normal` 96, `High` 160, `Max`
   320 kbit/s. The native audio cache is capped at 1 GiB and evicts least-recently-used entries.
 - **Normalization and gapless rebuild the player.** Both are `PlayerConfig` fields that librespot

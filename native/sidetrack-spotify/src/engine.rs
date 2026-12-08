@@ -193,6 +193,20 @@ pub fn connect(access_token: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// The account's plan, which librespot already parsed from the login `ProductInfo` packet and
+/// keeps on the session (`type` = `premium`, `free`, …). Reading it here costs no request, so the
+/// app does not have to ask `GET /me` — a separate, rate-limited quota — for a fact the playback
+/// transport already holds.
+///
+/// `None` before the session is authenticated, or when the packet carried no type.
+pub fn account_type() -> Option<String> {
+    let session = {
+        let guard = state().lock().ok()?;
+        guard.session.clone()?
+    };
+    session.get_user_attribute("type")
+}
+
 pub fn set_access_token(access_token: &str) -> Result<(), String> {
     let mut guard = state().lock().map_err(|_| "STATE_LOCK".to_string())?;
     let (changed, invalid) = {

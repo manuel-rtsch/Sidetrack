@@ -77,6 +77,28 @@ class SpotifySessionNativeTest {
         session.playback.stop()
     }
 
+    @Test fun `the plan is the session's own attribute, read once and not from the Web API`() = runBlocking {
+        native.plan = "free"
+        val session = session()
+
+        session.play(track("a").key, "spotify:track:a")
+        session.play(track("b").key, "spotify:track:b")
+
+        assertFalse(session.playbackEntitled)
+        assertEquals(1, native.calls.count { it == "accountType" })
+        session.playback.stop()
+    }
+
+    @Test fun `a premium plan from the session keeps playback entitled`() = runBlocking {
+        native.plan = "premium"
+        val session = session()
+
+        session.play(track("a").key, "spotify:track:a")
+
+        assertTrue(session.playbackEntitled)
+        session.playback.stop()
+    }
+
     @Test fun `a second play reuses the live session and only re-checks the token`() = runBlocking {
         val session = session()
         session.play(track("a").key, "spotify:track:a")
@@ -382,6 +404,14 @@ class SpotifySessionNativeTest {
         var tokenRotated = false
         var connectFails = false
         var catalogArtistJson: String? = null
+
+        /** What the session's login attributes say the plan is; null models a session without them. */
+        var plan: String? = null
+
+        override fun accountType(): String? {
+            calls += "accountType"
+            return plan
+        }
 
         override val isAvailable: Boolean get() = true
         override fun initialize() = true

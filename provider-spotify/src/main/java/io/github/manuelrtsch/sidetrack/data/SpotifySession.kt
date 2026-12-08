@@ -318,9 +318,9 @@ class SpotifySession(
     }
 
     /**
-     * The plan `/me` reported, or null while it is unknown. Read once per session: it decides
-     * whether a refusal is about the item or about the account, and it is never the reason to
-     * stop playback by itself.
+     * The account's plan, or null while it is unknown. Read once per session: it decides whether a
+     * refusal is about the item or about the account, and it is never the reason to stop playback
+     * by itself.
      */
     @Volatile
     private var accountProduct: String? = null
@@ -333,17 +333,33 @@ class SpotifySession(
 
     /**
      * Reads the plan once per session. A failure leaves it unknown rather than counting as free:
-     * an unreadable `/me` must not stop playback that works.
+     * an unreadable answer must not stop playback that works.
+     *
+     * The playback transport already knows: librespot parses the `ProductInfo` packet during login
+     * and keeps its attributes on the session, so the plan is a local read. `GET /me` is only the
+     * fallback for a session that has not received the packet yet, because it is a separate,
+     * rate-limited quota — a 429 there used to be the first thing every session logged.
      */
-    private suspend fun readAccountPlan(force: Boolean = false) {
-        if (planRead && !force) return
+    private suspend fun readAccountPlan() {
+        if (planRead) return
         planRead = true
+        val nativePlan = if (nativeAvailable) {
+            runCatching { native.accountType() }.getOrNull()?.takeIf { it.isNotEmpty() }
+        } else {
+            null
+        }
+        if (nativePlan != null) {
+            accountProduct = nativePlan
+            SidetrackDebug.log("account plan=$nativePlan (session attributes)")
+            connectDiagnostics?.record("account plan=$nativePlan")
+            return
+        }
         val account = runCatching { webApi.account() }.getOrElse {
             SidetrackDebug.log("account plan unavailable", it)
             return
         }
         accountProduct = account.product
-        SidetrackDebug.log("account plan=${account.product ?: "unknown"}")
+        SidetrackDebug.log("account plan=${account.product ?: "unknown"} (web api)")
         connectDiagnostics?.record(
             "account ${account.displayName ?: account.id.orEmpty()} plan=${account.product ?: "unknown"}"
         )
@@ -374,7 +390,8 @@ class SpotifySession(
             ?: throw IllegalArgumentException("Spotify needs a browser sign-in")
         auth.signIn(browser.openBrowser)
         _signedIn.value = true
-        readAccountPlan(force = true)
+        // The plan is not read here: it lives on the session, which does not exist until the first
+        // start connects one, and asking the Web API before that is the request this replaced.
     }
 
     override fun signOut() {
@@ -439,12 +456,13 @@ class SpotifySession(
         SidetrackDebug.log("session.play begin key=${key.encode()} uri=$uri positionMs=$positionMs gapless=$gapless forceReconnect=$forceReconnect")
         // A new start supersedes the close path, even with the old player's stopped event still queued.
         halting = false
-        // Once per session, before the first load: a restored session never signed in again, and
-        // the plan is what tells a refusal about the item from a refusal about the account. It is
-        // awaited here rather than fetched in the background so the first refusal cannot arrive
-        // while the answer is still on the wire; a failure leaves it unknown and costs nothing.
-        readAccountPlan()
         connectForPlayback(forceReconnect)
+        // Once per session, after the connect and before the first load: a restored session never
+        // signed in again, and the plan is what tells a refusal about the item from a refusal
+        // about the account. It has to follow the connect because the answer is the session's own
+        // login attributes; it is awaited rather than fetched in the background so the first
+        // refusal cannot arrive while the answer is still on the wire.
+        readAccountPlan()
         SidetrackDebug.log("session.play connected; starting playback")
         val keepAudioSink = gapless && _settings.value.gapless && positionMs == 0L
         withContext(playbackContext) { playback.start(key, uri, positionMs, keepAudioSink, headers) }

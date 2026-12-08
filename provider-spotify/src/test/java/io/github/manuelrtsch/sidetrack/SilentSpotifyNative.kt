@@ -33,6 +33,7 @@ open class SilentSpotifyNative : SpotifyNative {
     override fun drainAudio() = Unit
     override fun audioFormat(): String? = null
     override fun pollEvent(): String? = null
+    override fun accountType(): String? = null
 
     override fun catalogLibrary(filter: String, offset: Long, limit: Long): String? = null
     override fun catalogCollection(kind: String, id: String, offset: Long, limit: Long): String? = null
