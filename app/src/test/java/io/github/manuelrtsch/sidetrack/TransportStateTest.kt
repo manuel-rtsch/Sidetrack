@@ -60,6 +60,56 @@ class TransportStateTest {
     }
 
     @Test
+    fun `a fetch that never arrives fails instead of buffering forever`() = runTest {
+        val transport = TransportState(store, this)
+        var timedOut = 0
+
+        transport.starting {}
+        transport.buffering(true) { timedOut++ }
+        assertEquals(Transport.Buffering, store.value.transport)
+
+        // The start's own budget is not enough here: the fetch has its own, longer one, and it is
+        // the only thing that can end a buffering state that never becomes audio.
+        advanceTimeBy(TransportState.BUFFERING_WATCHDOG_MS + 1)
+        runCurrent()
+
+        assertEquals(1, timedOut)
+        assertEquals(Transport.Failed(UiText.of(R.string.notice_playback_stalled)), store.value.transport)
+    }
+
+    @Test
+    fun `buffering hands the start's watchdog on instead of leaving nothing armed`() = runTest {
+        val transport = TransportState(store, this)
+        var startTimedOut = 0
+
+        transport.starting { startTimedOut++ }
+        advanceTimeBy(TransportState.START_WATCHDOG_MS / 2)
+        transport.buffering(true)
+        advanceTimeBy(TransportState.START_WATCHDOG_MS)
+        runCurrent()
+
+        // The start budget passed while the fetch was still allowed its own, so the start must not
+        // be blamed; the phase is still the fetch.
+        assertEquals(0, startTimedOut)
+        assertEquals(Transport.Buffering, store.value.transport)
+    }
+
+    @Test
+    fun `a fetch that starts playing cancels its budget`() = runTest {
+        val transport = TransportState(store, this)
+        var timedOut = 0
+
+        transport.starting {}
+        transport.buffering(true) { timedOut++ }
+        transport.buffering(false)
+        advanceTimeBy(TransportState.BUFFERING_WATCHDOG_MS + 1)
+        runCurrent()
+
+        assertEquals(0, timedOut)
+        assertEquals(Transport.Playing, store.value.transport)
+    }
+
+    @Test
     fun `a paused item does not turn buffering into playing`() = runTest {
         val transport = TransportState(store, this)
 

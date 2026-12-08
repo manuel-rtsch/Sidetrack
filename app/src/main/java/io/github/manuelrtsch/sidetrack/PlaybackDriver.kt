@@ -690,13 +690,7 @@ internal class PlaybackDriver(
         seeks.cancel()
         if (item.service == ServiceId.Local) return
         SidetrackDebug.log("viewModel.startRemote key=${item.key.encode()} positionMs=$positionMs gapless=$gapless resuming=$resuming")
-        // Nothing is audible until the play call or a player event says so. A start that does
-        // neither must not leave the now-playing UI claiming to play forever.
-        transport.starting {
-            clock.endStart()
-            store.update { it.copy(nowPlayingNotice = null).say(UiText.of(R.string.notice_start_failed)) }
-        }
-        clock.beginStart(positionMs, resumeFor = item.id.takeIf { resuming })
+        armStartWatch(item, positionMs, resuming)
         session.playback.setNowPlaying(item, positionMs)
         scope.launch {
             try {
@@ -708,9 +702,90 @@ internal class PlaybackDriver(
             } catch (e: Exception) {
                 SidetrackDebug.log("viewModel.startRemote failed", e)
                 clock.endStart()
-                transport.failed(playbackNotice(e))
-                store.update { it.copy(nowPlayingNotice = null).say(playbackNotice(e)) }
+                startAfterRefusal(item, positionMs, gapless, resuming, e)
             }
         }
+    }
+
+    /**
+     * Nothing is audible until the play call or a player event says so, and a start that does
+     * neither must not leave the now-playing UI claiming to play forever.
+     */
+    private fun armStartWatch(item: MediaItem, positionMs: Long, resuming: Boolean) {
+        transport.starting {
+            clock.endStart()
+            store.update { it.copy(nowPlayingNotice = null).say(UiText.of(R.string.notice_start_failed)) }
+        }
+        clock.beginStart(positionMs, resumeFor = item.id.takeIf { resuming })
+    }
+
+    /**
+     * A start the service refused, retried once on a rebuilt connection.
+     *
+     * The refusal path for a *running* queue rebuilds before it retries; a start used to be the one
+     * place a refusal was final. That is the shape the field reports had: pressing play answered
+     * `TrackUnavailable` (a dead access point answers exactly like a removed track) or
+     * `NotConnected` (a session the gateway believes in with no player behind it), the notice said
+     * so, and the app sat on "Couldn't play" with nothing left to try. The rebuild is the same
+     * repair: a refused item buys one reload, and this one spends it on a fresh connection.
+     *
+     * The budget is [unavailableRetries], shared with the refusal path, so a session that is dead in
+     * every way cannot spend two retries on one item.
+     */
+    private suspend fun startAfterRefusal(
+        item: MediaItem,
+        positionMs: Long,
+        gapless: Boolean,
+        resuming: Boolean,
+        error: Exception
+    ) {
+        val refusal = (error as? ServiceException)?.failure
+        val key = item.key.encode()
+        // Recorded durably: a release build has no log to ask for.
+        Diagnostics.note("start refused service=${service.value} id=$key failure=$refusal")
+        val retryable =
+            refusal == ServiceFailure.TrackUnavailable || refusal == ServiceFailure.NotConnected
+        if (!retryable || !unavailableRetries.claim(key)) {
+            reportStartFailure(error)
+            return
+        }
+        val session = session ?: run {
+            reportStartFailure(error)
+            return
+        }
+        val rebuilt = session.reconnectPlayback() == true
+        SidetrackDebug.log("viewModel.startRemote retrying after reconnect=$rebuilt")
+        // The rebuild can take seconds, and the user may have chosen something else meanwhile.
+        if (store.value.current?.id != item.id) return
+        armStartWatch(item, positionMs, resuming)
+        try {
+            session.play(item, positionMs, gapless)
+            SidetrackDebug.log("viewModel.startRemote retry returned")
+            if (resuming) releaseResumeHold(item, positionMs)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            SidetrackDebug.log("viewModel.startRemote retry failed", e)
+            clock.endStart()
+            reportStartFailure(e)
+        }
+    }
+
+    private fun reportStartFailure(error: Exception) {
+        val notice = startFailureNotice(error)
+        transport.failed(notice)
+        store.update { it.copy(nowPlayingNotice = null).say(notice) }
+    }
+
+    /**
+     * A refusal at start that is the account's is not about the track: it says so, as the running
+     * path does, instead of blaming an item the user will keep trying to play.
+     */
+    private fun startFailureNotice(error: Exception): UiText = if (session?.playbackEntitled == false &&
+        (error as? ServiceException)?.failure == ServiceFailure.TrackUnavailable
+    ) {
+        UiText.of(R.string.notice_playback_needs_premium)
+    } else {
+        playbackNotice(error)
     }
 }

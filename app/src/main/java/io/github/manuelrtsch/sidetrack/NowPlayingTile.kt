@@ -108,6 +108,9 @@ fun NowPlayingTile(
 /**
  * The tile's eyebrow: the play/pause glyph and the one line of state text.
  *
+ * A failure says why, in the same one line: the message on [Transport.Failed] is the copy the
+ * notice bar would have shown, and it is short by construction (`docs/dev/copy.md`).
+ *
  * The sleep timer is collected here rather than in [NowPlayingTile] so its once-a-minute countdown
  * only recomposes this row: the artwork and title stay put while the timer ticks. It also takes
  * only whether there is a current item, not the item itself, so changing track does not rebuild
@@ -150,9 +153,12 @@ private fun NowPlayingOverline(
         }
 
         // A start that ended without audio must not fall back to "PAUSED": nothing was paused.
+        // The reason is what makes the label useful: "couldn't play" cannot tell a missing
+        // connection from an account that cannot stream, and a screenshot of the old label left
+        // the field reports unreadable. One line, so the reason is kept short at the source.
         transport is Transport.Failed -> {
             overlineIcon = null
-            overlineLabel = resources.getString(R.string.tile_state_failed)
+            overlineLabel = transport.message.asString()
         }
 
         timer == SleepTimerState.Finished && timerLabel != null -> {

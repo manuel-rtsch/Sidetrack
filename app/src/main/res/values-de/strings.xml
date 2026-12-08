@@ -110,6 +110,7 @@
 
     <!-- Controller notices: the transient bar line after an edit, a failed start or a guard. -->
     <string name="notice_start_failed">Wiedergabe konnte nicht gestartet werden</string>
+    <string name="notice_playback_stalled">Wiedergabe hängt</string>
     <string name="notice_sign_in_unavailable">Anmeldung ist in diesem Build nicht verfügbar</string>
     <string name="notice_enter_server_and_username">Server und Benutzername eingeben</string>
     <string name="notice_sign_in_failed">Anmeldung fehlgeschlagen</string>
@@ -117,7 +118,7 @@
     <string name="notice_not_on_account">Auf diesem Konto nicht verfügbar</string>
     <string name="notice_end_of_queue">Ende der Warteschlange</string>
     <string name="notice_skipped_unavailable">Übersprungen – dieser Titel ist nicht verfügbar</string>
-    <string name="notice_playback_needs_premium">Spotify-Wiedergabe braucht Premium – dieses Konto kann keine Titel streamen</string>
+    <string name="notice_playback_needs_premium">Spotify-Wiedergabe braucht Premium</string>
     <string name="notice_enter_playlist_name">Playlist-&#8203;Namen eingeben</string>
     <!-- Refusals stay full sentences, not a "This service cannot %1$s playlists" template: the
          verbs differ in valency ("add to" carries a preposition) and a bare-verb argument is a
@@ -488,7 +489,6 @@
     <string name="action_play">Abspielen</string>
     <string name="action_pause">Pausieren</string>
     <string name="tile_pick_track">Titel wählen</string>
-    <string name="tile_state_failed">Konnte nicht abspielen</string>
     <string name="a11y_starting_playback">Wiedergabe wird gestartet</string>
     <string name="a11y_cancel_starting">Wiedergabestart abbrechen</string>
     <string name="podcast_continue_latest">Neueste Folge fortsetzen</string>

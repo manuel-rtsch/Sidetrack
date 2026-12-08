@@ -46,14 +46,7 @@ internal class TransportState(
     /** A start is in flight; nothing is audible yet. */
     fun starting(onTimeout: () -> Unit) {
         set(Transport.Starting)
-        watchdog?.cancel()
-        watchdog = scope.launch {
-            delay(watchdogMs)
-            if (store.value.transport == Transport.Starting) {
-                onTimeout()
-                set(Transport.Failed(UiText.of(R.string.notice_start_failed)))
-            }
-        }
+        arm(Transport.Starting, watchdogMs, onTimeout)
     }
 
     fun playing() = settle(Transport.Playing)
@@ -67,12 +60,18 @@ internal class TransportState(
     /**
      * A buffering report is only meaningful while an item is being fetched to play. A paused item
      * that reports buffering is the player's memory of the generation before the pause.
+     *
+     * Entering buffering hands the start's watchdog to a longer one instead of disarming it. The
+     * field reports showed the old shape's cost: the first buffering report cancelled the only
+     * bound there was, so a fetch that never arrived left the screen on "Buffering…" with no
+     * timeout, no message and a play button that still offered to pause.
      */
-    fun buffering(active: Boolean) {
+    fun buffering(active: Boolean, onTimeout: () -> Unit = {}) {
         val current = store.value.transport
         if (active) {
             if (current == Transport.Starting || current == Transport.Playing || current == Transport.Buffering) {
-                settle(Transport.Buffering)
+                set(Transport.Buffering)
+                arm(Transport.Buffering, BUFFERING_WATCHDOG_MS, onTimeout)
             }
         } else if (current == Transport.Buffering) {
             settle(Transport.Playing)
@@ -97,6 +96,33 @@ internal class TransportState(
         set(phase)
     }
 
+    /**
+     * Ends [phase] in [Transport.Failed] if it is still current after its budget.
+     *
+     * Arming replaces any budget already running, because the phase that is being waited for has
+     * changed. The phase is checked again after the delay: an event that arrived in between settled
+     * the state, and a settled state is never overwritten by a timer.
+     */
+    private fun arm(phase: Transport, budgetMs: Long, onTimeout: () -> Unit) {
+        watchdog?.cancel()
+        watchdog = scope.launch {
+            delay(budgetMs)
+            if (store.value.transport != phase) return@launch
+            onTimeout()
+            set(
+                Transport.Failed(
+                    UiText.of(
+                        if (phase == Transport.Buffering) {
+                            R.string.notice_playback_stalled
+                        } else {
+                            R.string.notice_start_failed
+                        }
+                    )
+                )
+            )
+        }
+    }
+
     private fun set(phase: Transport) = store.update { it.copy(transport = phase) }
 
     companion object {
@@ -105,5 +131,15 @@ internal class TransportState(
          * provider connect (Spotify's native handshake), so that provider's specific error wins.
          */
         const val START_WATCHDOG_MS = 30_000L
+
+        /**
+         * How long a fetch may report buffering before the UI stops claiming it is on its way.
+         *
+         * Deliberately longer than [START_WATCHDOG_MS]: a start that reports buffering has a known
+         * failure path behind it (the connect budget, then the stall recovery), and the label must
+         * not change while that path is still allowed to succeed. A player that does start later
+         * settles the phase itself, so a false alarm costs one label, not a track.
+         */
+        const val BUFFERING_WATCHDOG_MS = 45_000L
     }
 }

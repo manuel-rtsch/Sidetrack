@@ -113,6 +113,63 @@ class PlaybackRefusalTest {
     }
 
     @Test
+    fun `a start the service refuses is retried on a rebuilt connection`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.session.refusePlays = 1
+
+        harness.driver.play(listOf(T1, T2, T3), 0)
+        advanceUntilIdle()
+
+        // Pressing play is where most users meet a dead access point, and the start used to be the
+        // one refusal that was final.
+        assertEquals(listOf("reconnect"), harness.session.reconnects)
+        assertEquals(listOf(T1.id to 0L), harness.session.loads)
+        assertTrue(harness.store.value.transport !is Transport.Failed)
+    }
+
+    @Test
+    fun `a start refused twice says why instead of only Couldn't play`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.session.refusePlays = 2
+
+        harness.driver.play(listOf(T1, T2, T3), 0)
+        advanceUntilIdle()
+
+        val failed = harness.store.value.transport as Transport.Failed
+        assertEquals(UiText.of(R.string.service_track_unavailable), failed.message)
+        assertEquals(UiText.of(R.string.service_track_unavailable), harness.store.value.notice)
+        // The budget is spent, and the queue stays on the item the user asked for.
+        assertEquals(T1.id, harness.store.value.current?.id)
+    }
+
+    @Test
+    fun `a start refused for an account that cannot stream says Premium`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.session.playbackEntitled = false
+        harness.session.refusePlays = 2
+
+        harness.driver.play(listOf(T1, T2, T3), 0)
+        advanceUntilIdle()
+
+        assertEquals(UiText.of(R.string.notice_playback_needs_premium), harness.store.value.notice)
+    }
+
+    @Test
+    fun `a start refused without a connection is not retried`() = runTest(UnconfinedTestDispatcher()) {
+        val harness = harness(this)
+        harness.session.refusePlays = 5
+        harness.session.playFailure = ServiceFailure.Network
+
+        harness.driver.play(listOf(T1, T2, T3), 0)
+        advanceUntilIdle()
+
+        // Nothing about a rebuild helps a radio that is off, and the retry would cost a walk
+        // through every access point.
+        assertTrue(harness.session.reconnects.isEmpty())
+        assertEquals(UiText.of(R.string.service_unreachable), harness.store.value.notice)
+    }
+
+    @Test
     fun `a seek before anything is loaded starts the item at the offset`() = runTest(UnconfinedTestDispatcher()) {
         val harness = harness(this)
         // A restored queue: the store has an item, the player has none — the state the process
@@ -167,6 +224,10 @@ class PlaybackRefusalTest {
         val seeks = mutableListOf<Long>()
         var refuseSeeks = false
 
+        /** How many starts to refuse before one is allowed to load, and how it is refused. */
+        var refusePlays = 0
+        var playFailure = ServiceFailure.TrackUnavailable
+
         /** What /me said; true until a plan is known. */
         override var playbackEntitled: Boolean = true
 
@@ -175,6 +236,10 @@ class PlaybackRefusalTest {
         }
 
         override suspend fun play(item: MediaItem, positionMs: Long, gapless: Boolean) {
+            if (refusePlays > 0) {
+                refusePlays--
+                throw ServiceException(playFailure, "refused")
+            }
             loads += item.id to positionMs
         }
 

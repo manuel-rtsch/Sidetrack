@@ -39,7 +39,12 @@ internal class SidetrackSessionWiring(
         scope.launch {
             runtime.playback.buffering.collect { buffering ->
                 if (!buffering) clock.anchorCurrent()
-                transport.buffering(buffering)
+                // A fetch that never arrives keeps the ticking bar and the pause button while
+                // nothing is audible. The bound says so instead of letting it look like progress.
+                transport.buffering(buffering) {
+                    clock.endStart()
+                    onNotice(UiText.of(R.string.notice_playback_stalled))
+                }
             }
         }
         scope.launch {
