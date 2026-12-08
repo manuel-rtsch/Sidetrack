@@ -101,6 +101,12 @@ fun SidetrackAboutScreen(
     // The build number stays out of the screenshot: the plain tag is enough until it is asked
     // for, and a commit-count build number would change the image on every build.
     var showBuild by rememberSaveable { mutableStateOf(false) }
+    // One local provider query per visit, not per recomposition: whether there is anything to send
+    // decides what the row says, and offering a share sheet that opens empty is worse than saying
+    // so on the row.
+    val share = remember(context) {
+        runCatching { Diagnostics.shareIntent(context) }.getOrNull()
+    }
 
     SidekitScaffold(
         title = resources.getString(R.string.about_title),
@@ -193,6 +199,25 @@ fun SidetrackAboutScreen(
                         style = SidekitTheme.typography.caption,
                         color = SidekitTheme.colors.surfaceA6,
                         maxLines = Int.MAX_VALUE
+                    )
+                }
+            }
+            row("diagnostics") { modifier ->
+                // The reports a user can actually send: the two files under Download/Sidetrack. The
+                // row is the whole instruction, so a bug report no longer needs adb or a path.
+                if (share != null) {
+                    SidetrackItem(
+                        resources.getString(R.string.about_diagnostics),
+                        modifier,
+                        showLinkArrow = true,
+                        onClick = { runCatching { context.startActivity(Intent.createChooser(share, null)) } }
+                    )
+                } else {
+                    SidetrackItem(
+                        resources.getString(R.string.about_diagnostics),
+                        modifier,
+                        secondary = resources.getString(R.string.about_diagnostics_empty),
+                        secondaryToEnd = true
                     )
                 }
             }

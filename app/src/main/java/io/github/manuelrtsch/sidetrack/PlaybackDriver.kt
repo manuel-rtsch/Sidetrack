@@ -408,6 +408,12 @@ internal class PlaybackDriver(
     fun onPlaybackUnavailable(transient: Boolean) {
         val skipped = store.value.current
         val key = skipped?.key?.encode()
+        // Recorded durably, not just to the debug log: a release build has no log to ask for, and
+        // this line plus the connect reasons beside it is what makes a report diagnosable.
+        Diagnostics.note(
+            "refused service=${service.value} id=${key.orEmpty()} transient=$transient " +
+                "entitled=${session?.playbackEntitled != false} uri=${skipped?.uri.orEmpty()}"
+        )
         if (skipped != null && unavailableRetries.claim(key)) {
             SidetrackDebug.log("unavailable: reloading $key once before skipping (transient=$transient)")
             reloadAfterRefusal(skipped)

@@ -40,6 +40,26 @@ object SidetrackDebug {
     val enabled: Boolean get() = always || Log.isLoggable(TAG, Log.DEBUG)
 
     /**
+     * The last [RECENT_LINES] lines, kept whether or not the file is on, so a crash report written
+     * by a release build still carries the playback that led to it.
+     *
+     * Only lines whose text was already built are kept: the lazy variant exists to not allocate
+     * while a tag is off, so it is skipped rather than remembered as an empty entry.
+     */
+    private val recent = java.util.concurrent.ConcurrentLinkedDeque<String>()
+
+    /**
+     * The recent lines, oldest first. It is a snapshot: the log keeps running while a report is
+     * written.
+     */
+    fun recentLines(): List<String> = recent.toList()
+
+    private fun remember(line: String) {
+        recent.addLast(line)
+        while (recent.size > RECENT_LINES) recent.pollFirst()
+    }
+
+    /**
      * Starts mirroring [log] into `<external files>/logs/sidetrack.log`.
      *
      * Safe to call more than once; the previous writer is closed. [always] keeps the file going
@@ -58,6 +78,7 @@ object SidetrackDebug {
     }
 
     fun log(message: String) {
+        remember(message)
         if (!enabled) return
         Log.d(TAG, message)
         file?.write(message)
@@ -81,10 +102,14 @@ object SidetrackDebug {
     }
 
     fun log(message: String, error: Throwable) {
+        remember("$message: ${error.message ?: error.javaClass.simpleName}")
         if (!enabled) return
         Log.d(TAG, message, error)
         file?.write("$message\n${Log.getStackTraceString(error)}")
     }
+
+    /** How many lines [recentLines] keeps: enough to hold one track's worth of events. */
+    const val RECENT_LINES = 240
 }
 
 /**
