@@ -4,7 +4,51 @@ Only actionable, unfinished work lives here. A settled choice and the route not 
 [`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
 names the files it touches, so the item can be picked up without re-deriving the context.
 
-## Promo recording chain
+## Field reports: four causes found, the reports still open
+
+**Where:** `app/.../PlaybackDriver.kt`, `core/.../Media3PlaybackEngine.kt`,
+`provider-spotify/.../SpotifySession.kt`, `provider-youtubemusic/.../YouTubeMusicCatalog.kt`
+
+Three reports against 0.5.0 described one symptom each, and together they had four causes in the
+code: the refusal path rebuilt nothing (so one dead access point skipped the whole queue), every
+Media3 error was reported as a refusal (so a dropped connection cost the user their place), a seek
+with no player attached threw inside a `viewModelScope` launch (so the app died), and a signed URL
+was reused until it 403'd. Each is fixed and pinned by a test; what is still open is whether *these*
+reports were those bugs.
+
+- [ ] Ask the next reporter whether a force-stop (or a reboot) lets the same queue play. Yes pins
+      the fault to in-process session and player state, which is what the fixes above repair; no
+      means the account or the content, which needs the trace instead of a fix.
+- [ ] Ask for the two files About now shares. A refusal leaves a line naming the service, the URI,
+      whether it was transient and whether the account was entitled, and a crash leaves the build,
+      the device and the last 240 log lines. That distinguishes the four causes without a guess.
+- [ ] Confirm on a device that a Spotify refusal now reconnects once and then stops with
+      "Playback stopped" instead of walking the queue, and that YouTube Music survives a pause long
+      enough for its signed URL to expire. Neither has been reproduced against the real services.
+- [ ] `notice_playback_needs_premium` is only reachable with a free account, which no dev device
+      here has. Read `/me` output from a free account once before trusting the message.
+
+## The published Sidekit is behind the checked-in code
+
+**Where:** `gradle/libs.versions.toml:37`, `settings.gradle.kts:23`, and five `:app` files
+
+`main` at `5275454d` does not compile against the published `sidekit-design` 1.14.0:
+`FormField.kt` calls `contentPadding` and `startTypingOnFocus`, `NowPlayingTile.kt` and
+`NowPlayingBackdrop.kt` read `LocalActionBarHeight`, and `SidetrackActivity.kt` overrides
+`adaptiveActionBar`. None of them exist in the artifact on SidekitPages, and the AAR there is
+byte-identical to the cached one, so this is not a stale download. They exist on Sidekit's
+`origin/main` (5d3f98f3, 6f76637a), which was never released.
+
+Consequence: `./gradlew testDebugUnitTest` fails at the compile step for anyone who does not have a
+sibling Sidekit checkout on that branch, and a release cut from `main` would too. This work was
+built and tested with `-PsidetrackLocalSidekit=true` against `Sidekit` `origin/main` at `97ac6c9d`.
+
+- [ ] Cut and publish a Sidekit release with the action-bar height and the text-field parameters,
+      then bump `sidekit` in `gradle/libs.versions.toml` and drop this section.
+- [ ] Decide whether the reproduction should be recorded: a composite build is the only way the
+      gate runs today, and nothing in the repo says so.
+
+## Promo recording chain## Promo recording chain
 
 **Where:** `maestro/flows/`, `maestro/README.md`
 
@@ -59,9 +103,17 @@ the module had drifted to 79.19 % line / 65.24 % branch because the search filte
 page expressions arrived uncovered, not because the floor moved. `SearchFilterTest` pins both;
 measured 80.8 % / 65.8 %.
 
-- [ ] `cpdCheck` reports 4 groups / 48 lines in `:app`. The zero-duplication budget in
-      `gradle.properties` is met by every provider, so this is the app's own copy, and lowering a
-      budget is the only move the convention allows.
+- [ ] `cpdCheck` reports 5 groups / 66 lines in `:app` after the sync, one more than the 4 / 48
+      recorded here before it. The zero-duplication budget in `gradle.properties` is met by every
+      provider, so this is the app's own copy, and lowering a budget is the only move the
+      convention allows. The groups are `SidetrackLibraryGraph` (playlist screens), the
+      `AudioQuality`/`Playback`/`Account`/`Settings` scaffold preamble, and none of them were
+      introduced by the playback work.
+- [ ] `spotlessCheck` is red at `5275454d` on five files that `spotlessApply` rewraps:
+      `core/.../data/MusicService.kt`, `app/.../SidetrackAppearanceScreen.kt`,
+      `app/.../ui/InfoLine.kt`, `provider-plex/.../PlexCatalog.kt` and
+      `provider-plex/.../PlexTransportTest.kt`. Run
+      `spotlessApply` once and commit the result on its own, so the fix is not mixed into a feature.
 
 ## Integration-test rough edges
 
