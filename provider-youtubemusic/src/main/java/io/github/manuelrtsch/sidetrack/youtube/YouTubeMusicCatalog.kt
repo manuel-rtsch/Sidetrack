@@ -339,7 +339,14 @@ class YouTubeMusicCatalog(
         val stream = call("Couldn't resolve this track") { client().resolve(item.id, audioQuality()) }
         // A SABR-only extraction hands back no URL. Offering the row and failing at the player
         // would read as a bug in playback; naming the reason here reads as what it is.
-        return stream.source ?: throw ServiceException(ServiceFailure.TrackUnavailable, stream.refusal)
+        val source = stream.source
+            ?: throw ServiceException(ServiceFailure.TrackUnavailable, stream.refusal)
+        // googlevideo URLs are signed and short-lived. Carrying the expiry is what lets a resume
+        // after a long pause resolve again instead of replaying a URL the CDN now answers with a
+        // 403 — which is indistinguishable from a track that was taken down.
+        return stream.expiresInSeconds?.let {
+            source.copy(expiresAtMs = System.currentTimeMillis() + it * 1_000L)
+        } ?: source
     }
 
     /** One scope's rows, paged on that scope's own token chain. */

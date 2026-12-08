@@ -18,8 +18,25 @@ data class PlaybackSource(
     val id: String,
     val uri: String,
     val headers: Map<String, String> = emptyMap(),
-    val replayGainDb: Float? = null
-)
+    val replayGainDb: Float? = null,
+    /**
+     * When the URL stops being accepted, for services that sign theirs. Null means the URL does
+     * not expire, which is every service whose audio is not fetched from a signed CDN link.
+     */
+    val expiresAtMs: Long? = null
+) {
+    /** True once the signed URL is past its expiry: a paused item needs a fresh one to resume. */
+    fun expired(nowMs: Long = System.currentTimeMillis()): Boolean = expiresAtMs?.let { nowMs > it } == true
+}
+
+/**
+ * Whether a resume can reuse the source the player already holds.
+ *
+ * A paused item keeps its prepared source, which is what makes resuming instant. For a service
+ * that signs its URLs the source outlives its signature, and resuming on it is answered with a
+ * 403 that reads exactly like a track the service no longer has.
+ */
+fun PlaybackSource?.needsRefresh(nowMs: Long = System.currentTimeMillis()): Boolean = this == null || expired(nowMs)
 
 /**
  * Engine-owned playback state. The controller mirrors the parts the UI needs, but the engine is

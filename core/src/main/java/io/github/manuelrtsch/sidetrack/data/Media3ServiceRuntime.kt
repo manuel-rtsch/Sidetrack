@@ -13,6 +13,7 @@ import io.github.manuelrtsch.sidetrack.playback.ExoPlayerMedia3Player
 import io.github.manuelrtsch.sidetrack.playback.Media3PlaybackEngine
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
+import io.github.manuelrtsch.sidetrack.playback.needsRefresh
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -175,7 +176,10 @@ abstract class Media3ServiceRuntime(
 
     override suspend fun resume(): Boolean {
         val current = playback.current
-        if (current != null && playback.engine.state.value.source == null) {
+        // A source the player no longer holds has to be resolved again; so has one whose signed
+        // URL has expired, or the resume is answered with a 403 that the owner can only read as a
+        // track the service took down.
+        if (current != null && playback.engine.state.value.source.needsRefresh()) {
             val source = catalog.resolvePlaybackSource(current)
             playback.start(
                 current.key,
