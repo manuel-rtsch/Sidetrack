@@ -1,19 +1,12 @@
 package io.github.manuelrtsch.sidetrack
 
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
-import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
@@ -27,27 +20,22 @@ fun AudioQualityScreen(
     onDismissNotice: () -> Unit,
     backLabel: String = ""
 ) {
-    val resources = LocalContext.current.resources
-    val label = backLabel.ifEmpty { resources.getString(R.string.settings_title) }
-    val baseActions = remember(label, onBack) {
-        listOf(SideAction.back("back", label, onBack))
-    }
-    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
-    SidekitScaffold(
-        title = resources.getString(R.string.settings_audio_quality),
-        actions = actions
+    SettingsPage(
+        R.string.settings_audio_quality,
+        chrome,
+        onBack,
+        onDismissNotice,
+        backLabel = backLabel
     ) { padding ->
-        val listState = rememberLazyListState()
-        val first = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-        SidekitList(padding, modifier = Modifier.selectableGroup(), state = listState) {
+        val rows = rememberScreenRows()
+        SidekitList(padding, modifier = Modifier.selectableGroup(), state = rows.state) {
             AudioQuality.entries.forEachIndexed { index, quality ->
                 val selected = quality == account.audioQuality
                 item(key = quality.name) {
                     SidetrackItem(
                         quality.label.asString(),
-                        Modifier.listFade(listState, index).then(
-                            if (index == 0) Modifier.focusRequester(first) else Modifier
+                        Modifier.listFade(rows.state, index).then(
+                            if (index == 0) Modifier.focusRequester(rows.first) else Modifier
                         ),
                         secondary = "${quality.bitrateKbps} kbps",
                         secondaryToEnd = true,

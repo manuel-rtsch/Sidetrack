@@ -1,15 +1,10 @@
 package io.github.manuelrtsch.sidetrack
 
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
@@ -17,7 +12,6 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.ItemColour
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
-import hrln.interactive.sidekit.design.components.listFade
 
 /**
  * The account behind the session: which service it is, the way to add an account, and — because it
@@ -70,45 +64,39 @@ fun AccountScreen(
         title = resources.getString(R.string.settings_account),
         actions = actions
     ) { padding ->
-        val listState = rememberLazyListState()
-        val first = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-        SidekitList(padding, state = listState) {
-            var rowIndex = 0
-            fun LazyListScope.row(key: String, content: @Composable (Modifier) -> Unit) {
-                val index = rowIndex++
-                item(key = key) { content(Modifier.listFade(listState, index)) }
-            }
-
-            row("service") { modifier ->
-                SidetrackItem(
-                    resources.getString(R.string.settings_service),
-                    modifier.focusRequester(first),
-                    secondary = serviceName.ifEmpty { resources.getString(R.string.settings_not_signed_in) },
-                    secondaryToEnd = true
-                )
-            }
-            if (onConnectAccount != null) {
-                row("account-link") { modifier ->
+        val rows = rememberScreenRows()
+        SidekitList(padding, state = rows.state) {
+            with(rows) {
+                row("service") { modifier ->
                     SidetrackItem(
-                        resources.getString(R.string.settings_connect_account),
-                        modifier,
-                        secondary = resources.getString(R.string.settings_connect_account_hint),
-                        secondaryToEnd = true,
-                        onClick = onConnectAccount
+                        resources.getString(R.string.settings_service),
+                        modifier.focusRequester(rows.first),
+                        secondary = serviceName.ifEmpty { resources.getString(R.string.settings_not_signed_in) },
+                        secondaryToEnd = true
                     )
                 }
-            }
-            if (account.signedIn) {
-                row("sign-out") { modifier ->
-                    // The page's own subject, and its only action: a full-width destructive row
-                    // rather than an Options entry, which touch users would have to discover.
-                    SidetrackItem(
-                        resources.getString(R.string.action_sign_out),
-                        modifier,
-                        colour = ItemColour.Destructive,
-                        onClick = { confirmingSignOut = true }
-                    )
+                if (onConnectAccount != null) {
+                    row("account-link") { modifier ->
+                        SidetrackItem(
+                            resources.getString(R.string.settings_connect_account),
+                            modifier,
+                            secondary = resources.getString(R.string.settings_connect_account_hint),
+                            secondaryToEnd = true,
+                            onClick = onConnectAccount
+                        )
+                    }
+                }
+                if (account.signedIn) {
+                    row("sign-out") { modifier ->
+                        // The page's own subject, and its only action: a full-width destructive row
+                        // rather than an Options entry, which touch users would have to discover.
+                        SidetrackItem(
+                            resources.getString(R.string.action_sign_out),
+                            modifier,
+                            colour = ItemColour.Destructive,
+                            onClick = { confirmingSignOut = true }
+                        )
+                    }
                 }
             }
         }

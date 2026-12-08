@@ -1,16 +1,11 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.text.format.Formatter
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
@@ -18,7 +13,6 @@ import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
-import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 
 @Composable
@@ -85,82 +79,73 @@ fun SettingsScreen(
         actions = actions,
         options = sidetrackOptions(resources, clearCacheOption)
     ) { padding ->
-        val listState = rememberLazyListState()
-        val first = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
-        SidekitList(padding, state = listState) {
-            // listFade keys off the row's real index in the list. A conditional row (keyboard)
-            // shifts every index after it, so advance a counter as each row is registered
-            // instead of hard-coding slots.
-            var rowIndex = 0
-            fun LazyListScope.row(key: String, content: @Composable (Modifier) -> Unit) {
-                val index = rowIndex++
-                item(key = key) { content(Modifier.listFade(listState, index)) }
-            }
-
-            row("account") { modifier ->
-                // The account has its own page now: sign-out is destructive (so it lives in that
-                // page's Options) and connecting an account is a second step, not a second meaning
-                // for this row. The value stays to say which service the page would leave.
-                SidetrackItem(
-                    resources.getString(R.string.settings_account),
-                    modifier.focusRequester(first),
-                    secondary = when {
-                        !account.signedIn -> resources.getString(R.string.settings_not_signed_in)
-
-                        // A session without the account is the visitor one, not a broken sign-in.
-                        account.linkable && !account.linked -> resources.getString(R.string.signin_without_account)
-
-                        else -> serviceName.ifEmpty { resources.getString(R.string.settings_signed_in) }
-                    },
-                    secondaryToEnd = true,
-                    showLinkArrow = true,
-                    showLinkArrowWithSecondary = true,
-                    onClick = onAccount
-                )
-            }
-            // Playback is one page of its own: audio quality and the three toggles that decide how
-            // the next track starts belong together, and the list keeps the way in rather than
-            // four rows that push Appearance further down for services that support them.
-            row("playback") { modifier ->
-                SidetrackItem(
-                    resources.getString(R.string.settings_playback),
-                    modifier,
-                    showLinkArrow = true,
-                    showLinkArrowWithSecondary = true,
-                    onClick = onPlayback
-                )
-            }
-            row("appearance") { modifier ->
-                SidetrackItem(
-                    resources.getString(R.string.settings_appearance),
-                    modifier,
-                    showLinkArrow = true,
-                    showLinkArrowWithSecondary = true,
-                    onClick = onAppearance
-                )
-            }
-            if (onKeyboard != null) {
-                row("keyboard") { modifier ->
+        val rows = rememberScreenRows()
+        SidekitList(padding, state = rows.state) {
+            with(rows) {
+                row("account") { modifier ->
+                    // The account has its own page now: sign-out is destructive (so it lives in that
+                    // page's Options) and connecting an account is a second step, not a second meaning
+                    // for this row. The value stays to say which service the page would leave.
                     SidetrackItem(
-                        resources.getString(R.string.settings_keypad),
+                        resources.getString(R.string.settings_account),
+                        modifier.focusRequester(rows.first),
+                        secondary = when {
+                            !account.signedIn -> resources.getString(R.string.settings_not_signed_in)
+
+                            // A session without the account is the visitor one, not a broken sign-in.
+                            account.linkable && !account.linked -> resources.getString(R.string.signin_without_account)
+
+                            else -> serviceName.ifEmpty { resources.getString(R.string.settings_signed_in) }
+                        },
+                        secondaryToEnd = true,
+                        showLinkArrow = true,
+                        showLinkArrowWithSecondary = true,
+                        onClick = onAccount
+                    )
+                }
+                // Playback is one page of its own: audio quality and the three toggles that decide
+                // how the next track starts belong together, and the list keeps the way in rather
+                // than four rows that push Appearance further down for services that support them.
+                row("playback") { modifier ->
+                    SidetrackItem(
+                        resources.getString(R.string.settings_playback),
                         modifier,
                         showLinkArrow = true,
                         showLinkArrowWithSecondary = true,
-                        onClick = onKeyboard
+                        onClick = onPlayback
                     )
                 }
-            }
-            // The Welcome page is useful after setup too: reopening it re-reads the attached
-            // keypad and lets a listener revise the module without clearing app data.
-            row("tutorial") { modifier ->
-                SidetrackItem(
-                    resources.getString(R.string.settings_tutorial),
-                    modifier,
-                    showLinkArrow = true,
-                    showLinkArrowWithSecondary = true,
-                    onClick = onTutorial
-                )
+                row("appearance") { modifier ->
+                    SidetrackItem(
+                        resources.getString(R.string.settings_appearance),
+                        modifier,
+                        showLinkArrow = true,
+                        showLinkArrowWithSecondary = true,
+                        onClick = onAppearance
+                    )
+                }
+                if (onKeyboard != null) {
+                    row("keyboard") { modifier ->
+                        SidetrackItem(
+                            resources.getString(R.string.settings_keypad),
+                            modifier,
+                            showLinkArrow = true,
+                            showLinkArrowWithSecondary = true,
+                            onClick = onKeyboard
+                        )
+                    }
+                }
+                // The Welcome page is useful after setup too: reopening it re-reads the attached
+                // keypad and lets a listener revise the module without clearing app data.
+                row("tutorial") { modifier ->
+                    SidetrackItem(
+                        resources.getString(R.string.settings_tutorial),
+                        modifier,
+                        showLinkArrow = true,
+                        showLinkArrowWithSecondary = true,
+                        onClick = onTutorial
+                    )
+                }
             }
         }
     }
