@@ -134,6 +134,12 @@ decision here is overturned, the commit that overturns it updates this page.
   `RadioUiState.songStation` / `artistStation`; a station seeded for another artist stays off.
 - **One renderer.** `LoadSurface` owns loading/error/empty plus the 8 s "Still loading…" hint; retry
   lives in the action bar.
+- **One layout, one centring policy.** `StatusLayout` draws the record, title and hint (one 128 dp
+  record, one padding, one gap for loading and settled states). `StatusPlacement.Page` fills the
+  space the host gives and centres the block there; `Inline` wraps it for a list item, whose
+  height is unbounded. The scrollable column holds the host's height as a minimum, so it centres
+  while it fits and scrolls from the top when it does not — screens no longer wrap the surface in
+  their own centring `Box`, and a load no longer shifts the block when it settles.
 - A failed load-more page becomes a retry row and keeps the list. Retry on click only, never scroll.
 - Writes run under `TaskKey.Action(kind, target)` and refuse a second press. `SideAction` has no
   disabled state, so the pending label plus that refusal is the guard.

@@ -503,14 +503,13 @@ internal fun SearchResultsScreen(
             return@SidekitScaffold
         }
         if (failed || loading) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                LoadSurface(
-                    loading = loading,
-                    loadingTitle = resources.getString(R.string.search_searching, query),
-                    error = if (failed) search.searchError else null,
-                    errorTitle = resources.getString(R.string.search_failed)
-                )
-            }
+            LoadSurface(
+                loading = loading,
+                loadingTitle = resources.getString(R.string.search_searching, query),
+                modifier = Modifier.fillMaxSize().padding(padding),
+                error = if (failed) search.searchError else null,
+                errorTitle = resources.getString(R.string.search_failed)
+            )
             return@SidekitScaffold
         }
         CategoryMediaList(

@@ -177,13 +177,11 @@ fun NowPlayingScreen(
             if (current == null) {
                 // The same status block the queue and the library use: vinyl, title and hint, so an
                 // empty Now Playing reads like every other empty page instead of a bare line of text.
-                Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                    StatusScreen(
-                        resources.getString(R.string.state_nothing_playing),
-                        Modifier.fillMaxWidth(),
-                        hint = resources.getString(R.string.now_playing_nothing_hint)
-                    )
-                }
+                StatusScreen(
+                    resources.getString(R.string.state_nothing_playing),
+                    Modifier.fillMaxSize().padding(padding),
+                    hint = resources.getString(R.string.now_playing_nothing_hint)
+                )
             } else {
                 when (val item = current) {
                     is Track -> if (backdropped) {

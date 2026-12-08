@@ -86,12 +86,11 @@ fun SidetrackArtworkScreen(
     // a header above the action bar.
     SidekitScaffold(title = null, actions = actions) { padding ->
         if (unavailable) {
-            Box(Modifier.fillMaxSize().padding(padding)) {
-                StatusScreen(
-                    resources.getString(R.string.artwork_none),
-                    hint = resources.getString(R.string.artwork_none_hint)
-                )
-            }
+            StatusScreen(
+                resources.getString(R.string.artwork_none),
+                Modifier.fillMaxSize().padding(padding),
+                hint = resources.getString(R.string.artwork_none_hint)
+            )
         } else {
             SidekitList(padding, state = listState) {
                 item(key = "artwork") {

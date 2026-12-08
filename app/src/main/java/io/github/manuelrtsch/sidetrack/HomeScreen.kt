@@ -153,7 +153,8 @@ fun SidetrackHomeScreen(
                     StatusScreen(
                         resources.getString(R.string.home_nothing_played),
                         Modifier.listFade(listState, 1),
-                        hint = resources.getString(R.string.home_nothing_played_hint)
+                        hint = resources.getString(R.string.home_nothing_played_hint),
+                        placement = StatusPlacement.Inline
                     )
                 }
             } else {

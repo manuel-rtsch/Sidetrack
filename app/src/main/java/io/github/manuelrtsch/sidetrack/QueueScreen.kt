@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -16,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -462,12 +460,11 @@ fun QueueScreen(
         BackHandler(enabled = rowActions.selection != null) { rowActions.close() }
         // Nothing at all: the screen is the empty state, so the queue is not drawn around a block.
         if (!hasCurrent && !hasUpcoming) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                StatusScreen(
-                    resources.getString(R.string.queue_empty),
-                    hint = resources.getString(R.string.queue_empty_hint)
-                )
-            }
+            StatusScreen(
+                resources.getString(R.string.queue_empty),
+                Modifier.fillMaxSize().padding(padding),
+                hint = resources.getString(R.string.queue_empty_hint)
+            )
             return@SidekitScaffold
         }
         LoadMoreFocus(
@@ -583,7 +580,8 @@ fun QueueScreen(
                     StatusScreen(
                         resources.getString(R.string.queue_empty),
                         Modifier.listFade(listState, currentRow),
-                        hint = resources.getString(R.string.queue_empty_playing_hint)
+                        hint = resources.getString(R.string.queue_empty_playing_hint),
+                        placement = StatusPlacement.Inline
                     )
                 }
             }

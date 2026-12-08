@@ -64,19 +64,15 @@ internal fun MissingCollectionScreen(
         title = title ?: stringResource(R.string.app_name),
         actions = sidetrackBack(stringResource(R.string.action_back), onBack) + listOfNotNull(retry?.let { retryAction(it, LocalContext.current.resources) })
     ) { padding ->
-        androidx.compose.foundation.layout.Box(
-            androidx.compose.ui.Modifier.fillMaxSize().padding(padding),
-            contentAlignment = androidx.compose.ui.Alignment.Center
-        ) {
-            LoadSurface(
-                loading = loading,
-                loadingTitle = loadingTitle ?: stringResource(R.string.status_loading),
-                error = error,
-                errorTitle = errorTitle ?: stringResource(R.string.status_load_failed),
-                emptyTitle = missingTitle ?: stringResource(R.string.status_not_available, stringResource(R.string.noun_collection)),
-                emptyHint = stringResource(R.string.status_go_back)
-            )
-        }
+        LoadSurface(
+            loading = loading,
+            loadingTitle = loadingTitle ?: stringResource(R.string.status_loading),
+            modifier = androidx.compose.ui.Modifier.fillMaxSize().padding(padding),
+            error = error,
+            errorTitle = errorTitle ?: stringResource(R.string.status_load_failed),
+            emptyTitle = missingTitle ?: stringResource(R.string.status_not_available, stringResource(R.string.noun_collection)),
+            emptyHint = stringResource(R.string.status_go_back)
+        )
     }
 }
 

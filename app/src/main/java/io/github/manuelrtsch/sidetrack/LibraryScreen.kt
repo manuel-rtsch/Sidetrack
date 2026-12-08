@@ -1,6 +1,5 @@
 package io.github.manuelrtsch.sidetrack
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -120,9 +118,9 @@ internal fun LibraryScreen(
         )
         val switchFilter = viewport.switch
         if (items.isEmpty()) {
-            // The filter row stays above the status block, and the block centres in what is left
-            // of the page. It shrinks its record to fit; a full-size one would push the text off
-            // the bottom under the five square filters.
+            // The filter row stays above the status block, and the block centres in the region
+            // left over: the weight carves that region out, the surface centres in it. The record
+            // stays its one 128 dp size and the surface scrolls if the region is ever too short.
             Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
                 LibraryFilterRow(
                     filter,
@@ -132,19 +130,15 @@ internal fun LibraryScreen(
                     acceptsFocus = rows.bar.selection == null
                 )
                 Spacer(Modifier.height(SidekitTheme.spacing.pageGap))
-                Box(
-                    Modifier.weight(1f).fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    LoadSurface(
-                        loading = loading,
-                        loadingTitle = filter.loading.asString(),
-                        error = library.libraryError,
-                        errorTitle = filter.loadFailed.asString(),
-                        emptyTitle = filter.empty.asString(),
-                        emptyHint = resources.getString(R.string.library_search_hint)
-                    )
-                }
+                LoadSurface(
+                    loading = loading,
+                    loadingTitle = filter.loading.asString(),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    error = library.libraryError,
+                    errorTitle = filter.loadFailed.asString(),
+                    emptyTitle = filter.empty.asString(),
+                    emptyHint = resources.getString(R.string.library_search_hint)
+                )
             }
         } else {
             CategoryMediaList(

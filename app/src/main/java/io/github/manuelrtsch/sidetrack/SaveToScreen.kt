@@ -1,6 +1,5 @@
 package io.github.manuelrtsch.sidetrack
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -12,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -145,12 +143,11 @@ fun SaveToScreen(
     }
     SidekitScaffold(title = resources.getString(R.string.save_to_title), actions = actions) { padding ->
         if (track == null) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                StatusScreen(
-                    resources.getString(R.string.save_to_track_gone),
-                    hint = resources.getString(R.string.save_to_track_gone_hint)
-                )
-            }
+            StatusScreen(
+                resources.getString(R.string.save_to_track_gone),
+                Modifier.fillMaxSize().padding(padding),
+                hint = resources.getString(R.string.save_to_track_gone_hint)
+            )
             return@SidekitScaffold
         }
         val listState = rememberLazyListState()

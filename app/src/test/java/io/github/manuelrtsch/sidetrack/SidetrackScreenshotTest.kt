@@ -405,6 +405,48 @@ class SidetrackScreenshotTest {
         LoadingScreen(title = "Loading artist")
     }
 
+    @Test fun statusEmpty() = shoot("sidetrack_status_empty") {
+        StatusScreen("Nothing here", hint = "A hint line")
+    }
+
+    @Test fun libraryEmpty() = shoot("sidetrack_library_empty") {
+        LibraryShot(
+            state.copy(
+                filter = LibraryFilter.Albums,
+                libraryPages = mapOf(LibraryFilter.Albums to LibraryPage(emptyList())),
+                librarySections = mapOf(LibraryFilter.Albums to emptyList())
+            )
+        )
+    }
+
+    @Test fun nowPlayingEmpty() = shoot("sidetrack_now_playing_empty") {
+        NowPlayingScreen(
+            state.playback.copy(current = null),
+            state.saved,
+            state.chrome,
+            playbackPositionMs = MutableStateFlow(0L),
+            sleepTimer = MutableStateFlow(SleepTimerState.Off),
+            onBack = {},
+            onPlayPause = {},
+            onPrevious = {},
+            onNext = {},
+            onSeek = {},
+            onSkipBack = {},
+            onSkipForward = {},
+            onShuffle = {},
+            onRepeat = {},
+            onSave = {},
+            onOpenQueue = {},
+            onRadio = {},
+            onAlbum = {},
+            onShow = {},
+            onArtist = {},
+            onSleepTimer = {},
+            onEpisodeNotes = {},
+            onDismissNotice = {}
+        )
+    }
+
     @Test fun onboarding() = shoot("sidetrack_welcome") {
         SidetrackOnboardingContent(
             module = KeypadModule.T9,

@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusDirection
@@ -175,9 +173,7 @@ fun SignInScreen(
         if (pending) {
             // The form's values live above this branch, so a failed attempt returns to the fields
             // exactly as they were submitted.
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                LoadingScreen(title = pendingTitle, hint = pendingHint)
-            }
+            LoadingScreen(Modifier.fillMaxSize().padding(padding), title = pendingTitle, hint = pendingHint)
             return@SidekitScaffold
         }
         val listState = rememberLazyListState()
