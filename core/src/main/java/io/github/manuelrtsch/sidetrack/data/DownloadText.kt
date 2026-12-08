@@ -41,9 +41,9 @@ object DownloadText {
         // MediaStore.Downloads is Android 10+, and so is writing there without a storage grant.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             runCatching { appendToDownloads(app, fileName, text, maxBytes) }
-                .onFailure { runCatching { fallback.appendText(text) } }
+                .onFailure { runCatching { appendCapped(fallback, text, maxBytes) } }
         } else {
-            runCatching { fallback.appendText(text) }
+            runCatching { appendCapped(fallback, text, maxBytes) }
         }
     }
 
@@ -118,6 +118,13 @@ object DownloadText {
             put(MediaStore.MediaColumns.RELATIVE_PATH, relative)
         }
         return resolver.insert(collection, values) ?: error("no item for $relative$fileName")
+    }
+
+    /** The app-folder copy keeps the same bound as the Downloads one, or it is a leak instead. */
+    private fun appendCapped(file: File, text: String, maxBytes: Long) {
+        if (file.exists() && file.length() + text.length > maxBytes) file.delete()
+        file.parentFile?.mkdirs()
+        file.appendText(text)
     }
 
     private fun relative(fileName: String) = "${Environment.DIRECTORY_DOWNLOADS}/$DIRECTORY/"
