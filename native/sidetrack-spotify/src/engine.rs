@@ -503,11 +503,7 @@ pub fn poll_event() -> Option<String> {
 }
 
 fn uri(value: &SpotifyUri) -> String {
-    format!(
-        "spotify:{}:{}",
-        value.item_type(),
-        value.to_id().unwrap_or_default()
-    )
+    format!("spotify:{}:{}", value.item_type(), value.to_id())
 }
 
 /// The player, when one is attached; `None` for the commands that treat its absence as "done".

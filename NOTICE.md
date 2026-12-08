@@ -83,9 +83,10 @@ SOFTWARE.
 
 ### librespot (MIT)
 
-The Spotify playback engine in `native/sidetrack-spotify` links librespot, vendored with one patch
-under `native/vendor/librespot-core`. The upstream licence ships with that crate as
-`native/sidetrack-spotify/LICENSE-librespot`:
+The Spotify playback engine in `native/sidetrack-spotify` links librespot from the downstream fork
+`github.com/manuel-rtsch/librespot`, pinned by commit in `Cargo.toml`; its `sidetrack` branch is
+upstream `dev` plus the patches listed in `native/sidetrack-spotify/README.md`. The upstream licence
+ships with this tree as `native/sidetrack-spotify/LICENSE-librespot`:
 
 ```
 The MIT License (MIT)

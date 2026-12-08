@@ -484,7 +484,7 @@ private fun JSONArray?.episodes(show: Show?): List<Episode> = buildList {
 
 /**
  * How librespot's HTTP client renders a non-2xx answer: `Response status code: 502 Bad Gateway`.
- * The vendored copy formats it in `native/vendor/librespot-core/src/http_client.rs`, so an error
- * that matches did reach the service and is not a transport failure.
+ * librespot formats it in its own `core/src/http_client.rs`, so an error that matches did reach
+ * the service and is not a transport failure.
  */
 private val STATUS_CODE = Regex("""Response status code: \d{3}""")

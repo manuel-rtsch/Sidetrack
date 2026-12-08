@@ -207,7 +207,7 @@ struct SearchJson {
 }
 
 fn id_of(uri: &SpotifyUri) -> String {
-    uri.to_id().unwrap_or_default()
+    uri.to_id()
 }
 
 fn uri_of(id: &str, kind: &str) -> String {
@@ -230,17 +230,12 @@ fn image_url(images: &Images) -> Option<String> {
     ];
     for size in preferred {
         if let Some(image) = images.iter().find(|image| image.size == size) {
-            return image
-                .id
-                .to_base16()
-                .ok()
-                .map(|id| format!("https://i.scdn.co/image/{id}"));
+            return Some(format!("https://i.scdn.co/image/{}", image.id.to_base16()));
         }
     }
     images
         .first()
-        .and_then(|image| image.id.to_base16().ok())
-        .map(|id| format!("https://i.scdn.co/image/{id}"))
+        .map(|image| format!("https://i.scdn.co/image/{}", image.id.to_base16()))
 }
 
 fn artist_name_and_id(artist: Option<&librespot_metadata::Artist>) -> (String, String) {
@@ -573,7 +568,7 @@ async fn metadata_bytes(
 ) -> Result<Bytes, String> {
     let request = BatchedEntityRequest {
         entity_request: vec![EntityRequest {
-            entity_uri: uri.to_uri().map_err(|e| e.to_string())?,
+            entity_uri: uri.to_uri(),
             query: vec![ExtensionQuery {
                 extension_kind: EnumOrUnknown::new(kind),
                 ..Default::default()
@@ -620,7 +615,7 @@ async fn metadata_map_chunk(
     let mut entity_request = Vec::with_capacity(uris.len());
     for uri in uris {
         entity_request.push(EntityRequest {
-            entity_uri: uri.to_uri().map_err(|e| e.to_string())?,
+            entity_uri: uri.to_uri(),
             query: vec![ExtensionQuery {
                 extension_kind: EnumOrUnknown::new(kind),
                 ..Default::default()
@@ -728,7 +723,7 @@ where
         Ok(metadata) => uris
             .iter()
             .map(|uri| {
-                let key = uri.to_uri().ok()?;
+                let key = uri.to_uri();
                 metadata.get(&key).and_then(|bytes| parse(bytes, uri))
             })
             .collect(),
@@ -902,7 +897,7 @@ async fn playlist_get(
     token: &str,
     uri: &SpotifyUri,
 ) -> Result<Playlist, String> {
-    let id = uri.to_id().map_err(|e| e.to_string())?;
+    let id = uri.to_id();
     let bytes = sp_request(
         session,
         token,
@@ -1000,9 +995,7 @@ fn radio_track_uris<'a>(
         if !matches!(uri, SpotifyUri::Track { .. }) {
             continue;
         }
-        let Ok(text) = uri.to_uri() else {
-            continue;
-        };
+        let text = uri.to_uri();
         if text == seed_uri || !seen.insert(text) {
             continue;
         }
@@ -2614,7 +2607,7 @@ async fn station(
     seed: SpotifyUri,
     limit: usize,
 ) -> Result<String, String> {
-    let seed_uri = seed.to_uri().map_err(|e| e.to_string())?;
+    let seed_uri = seed.to_uri();
     let response = session
         .spclient()
         .get_radio_for_track(&seed)
@@ -2655,7 +2648,7 @@ fn station_json(playlist_id: Option<String>, tracks: Vec<TrackJson>) -> Result<S
 /// The base62 id of a playlist URI, which is what the rootlist write expects.
 fn playlist_id_of(uri: &str) -> Option<String> {
     match SpotifyUri::from_uri(uri).ok()? {
-        SpotifyUri::Playlist { id, .. } => id.to_base62().ok(),
+        SpotifyUri::Playlist { id, .. } => Some(id.to_base62()),
         _ => None,
     }
 }
@@ -2873,7 +2866,7 @@ mod tests {
         let uris: Vec<String> =
             radio_track_uris("spotify:track:4uLU6hMCjMI75M1A2tKUQC", &tracks, 50)
                 .iter()
-                .filter_map(|uri| uri.to_uri().ok())
+                .map(|uri| uri.to_uri())
                 .collect();
         assert_eq!(
             uris,
