@@ -132,8 +132,7 @@ class ServiceException(
  * provider: the app never renders it — [ServiceFailure] is what the UI maps — so what is worth
  * keeping identical is the part a developer reads in a log, and the service it names.
  */
-fun notConnected(service: String): ServiceException =
-    ServiceException(ServiceFailure.NotConnected, "Connect $service in Settings")
+fun notConnected(service: String): ServiceException = ServiceException(ServiceFailure.NotConnected, "Connect $service in Settings")
 
 /**
  * [item] has to belong to [service], because only that service can resolve it.

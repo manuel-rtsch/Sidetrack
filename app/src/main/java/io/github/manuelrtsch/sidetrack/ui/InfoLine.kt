@@ -43,8 +43,7 @@ internal data class InfoLineText(val credit: String, val details: String) {
  * they run for. Everything after the year is optional; a provider that reports no total running
  * time simply leaves the third fact out instead of shortening the line.
  */
-internal fun infoDetails(year: Int, count: String?, duration: String? = null): String =
-    listOfNotNull(year.takeIf { it > 0 }?.toString(), count, duration).joinToString(" · ")
+internal fun infoDetails(year: Int, count: String?, duration: String? = null): String = listOfNotNull(year.takeIf { it > 0 }?.toString(), count, duration).joinToString(" · ")
 
 /**
  * The header facts for any collection page. One order and one vocabulary for albums, playlists,

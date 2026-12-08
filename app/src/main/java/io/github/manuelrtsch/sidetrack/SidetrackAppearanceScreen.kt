@@ -149,8 +149,7 @@ fun SidetrackThemeScreen(
  * the row that would edit it is not composed on a host-backed install, so the read side is all
  * that runs there.
  */
-internal fun themeStore(context: android.content.Context) =
-    SharedPreferencesSidekitThemeStore(context, SidetrackLocalSettings.FILE)
+internal fun themeStore(context: android.content.Context) = SharedPreferencesSidekitThemeStore(context, SidetrackLocalSettings.FILE)
 
 /** The active case colour's name, or Original for Sidekit's own blue. */
 internal fun themeCaseColourLabel(colour: CaseColour?, context: android.content.Context): String = colour?.label(context) ?: context.getString(R.string.appearance_theme_original)

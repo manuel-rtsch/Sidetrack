@@ -43,13 +43,9 @@ class PlexCatalog(
         val music = musicSection() ?: return Page()
         return when (section) {
             LibrarySection.Liked -> client.tracks(music.key, offset, limit, likedOnly = true).asTracks().asEntries()
-
             LibrarySection.Playlists -> client.playlists(offset, limit).asPlaylists().asEntries()
-
             LibrarySection.Albums -> client.albums(music.key, offset, limit).asAlbums().asEntries()
-
             LibrarySection.Artists -> client.artists(music.key, offset, limit).asArtists().asEntries()
-
             LibrarySection.Shows -> Page()
         }
     }
