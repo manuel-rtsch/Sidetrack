@@ -109,11 +109,11 @@ measured 80.8 % / 65.8 %.
       convention allows. The groups are `SidetrackLibraryGraph` (playlist screens), the
       `AudioQuality`/`Playback`/`Account`/`Settings` scaffold preamble, and none of them were
       introduced by the playback work.
-- [ ] `spotlessCheck` is red at `5275454d` on five files that `spotlessApply` rewraps:
-      `core/.../data/MusicService.kt`, `app/.../SidetrackAppearanceScreen.kt`,
-      `app/.../ui/InfoLine.kt`, `provider-plex/.../PlexCatalog.kt` and
-      `provider-plex/.../PlexTransportTest.kt`. Run
-      `spotlessApply` once and commit the result on its own, so the fix is not mixed into a feature.
+- [ ] `spotlessCheck` is red at `5275454d` on four files that `spotlessApply` rewraps:
+      `app/.../SidetrackAppearanceScreen.kt`, `app/.../ui/InfoLine.kt`,
+      `provider-plex/.../PlexCatalog.kt` and `provider-plex/.../PlexTransportTest.kt`. Run
+      `spotlessApply` once and commit the result on its own, so the fix is not mixed into a
+      feature.
 
 ## Integration-test rough edges
 
