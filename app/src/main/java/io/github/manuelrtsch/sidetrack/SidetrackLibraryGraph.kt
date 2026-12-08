@@ -1,11 +1,13 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -323,27 +325,9 @@ internal fun NavGraphBuilder.libraryGraph(
         }
     }
     composable(PLAYLIST_EDIT, arguments = collectionArgs) { entry ->
-        val vm = entry.sidetrackViewModel(nav)
-        val library by vm.libraryState.collectAsStateWithLifecycle()
-        val chrome by vm.chromeState.collectAsStateWithLifecycle()
-        val writes by vm.writesState.collectAsStateWithLifecycle()
-        val mediaKey = MediaKey.decode(entry.arguments?.getString("key").orEmpty())
-        val reopened = rememberReopened()
-        LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it, reopened) } }
-        val resources = LocalContext.current.resources
-        val collection = mediaKey?.takeIf { it.type == MediaType.Playlist }?.let { vm.collection(it) }
-        if (collection == null) {
-            val key = mediaKey?.encode()
-            MissingCollectionScreen(
-                onBack = { nav.popBackStack() },
-                loading = key != null && key in library.pendingCollections,
-                loadingTitle = resources.getString(R.string.loading_playlist),
-                error = key?.let(library.collectionErrors::get),
-                errorTitle = resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_playlist)),
-                missingTitle = resources.getString(R.string.status_not_available, resources.getString(R.string.noun_playlist)),
-                onRetry = { mediaKey?.let { vm.retryCollection(it) } }
-            )
-        } else {
+        PlaylistRoute(entry, nav) { vm, library, collection ->
+            val chrome by vm.chromeState.collectAsStateWithLifecycle()
+            val writes by vm.writesState.collectAsStateWithLifecycle()
             val actions = vm.playlistActions(collection)
             EditPlaylistScreen(
                 collection,
@@ -386,27 +370,9 @@ internal fun NavGraphBuilder.libraryGraph(
         }
     }
     composable(PLAYLIST_ADD, arguments = collectionArgs) { entry ->
-        val vm = entry.sidetrackViewModel(nav)
-        val library by vm.libraryState.collectAsStateWithLifecycle()
-        val playback by vm.playbackState.collectAsStateWithLifecycle()
-        val chrome by vm.chromeState.collectAsStateWithLifecycle()
-        val mediaKey = MediaKey.decode(entry.arguments?.getString("key").orEmpty())
-        val reopened = rememberReopened()
-        LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it, reopened) } }
-        val resources = LocalContext.current.resources
-        val collection = mediaKey?.takeIf { it.type == MediaType.Playlist }?.let { vm.collection(it) }
-        if (collection == null) {
-            val key = mediaKey?.encode()
-            MissingCollectionScreen(
-                onBack = { nav.popBackStack() },
-                loading = key != null && key in library.pendingCollections,
-                loadingTitle = resources.getString(R.string.loading_playlist),
-                error = key?.let(library.collectionErrors::get),
-                errorTitle = resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_playlist)),
-                missingTitle = resources.getString(R.string.status_not_available, resources.getString(R.string.noun_playlist)),
-                onRetry = { mediaKey?.let { vm.retryCollection(it) } }
-            )
-        } else {
+        PlaylistRoute(entry, nav) { vm, _, collection ->
+            val playback by vm.playbackState.collectAsStateWithLifecycle()
+            val chrome by vm.chromeState.collectAsStateWithLifecycle()
             PlaylistAddSongsScreen(
                 collection,
                 recentTracks = playback.recent.filterIsInstance<Track>(),
@@ -624,6 +590,41 @@ internal fun NavGraphBuilder.libraryGraph(
             missingHint = LocalContext.current.resources.getString(R.string.notes_missing),
             onBack = { nav.popBackStack() }
         )
+    }
+}
+
+/**
+ * A playlist route: the ViewModel and library it shares, the playlist the key names, and the
+ * missing-collection page when there is none. The edit and add pages open the same playlist and
+ * differ only in what they draw once it is loaded, so the lookup and the failure page live here
+ * rather than twice.
+ */
+@Composable
+private fun PlaylistRoute(
+    entry: NavBackStackEntry,
+    nav: NavHostController,
+    content: @Composable (SidetrackViewModel, LibraryUiState, Collection) -> Unit
+) {
+    val vm = entry.sidetrackViewModel(nav)
+    val library by vm.libraryState.collectAsStateWithLifecycle()
+    val mediaKey = MediaKey.decode(entry.arguments?.getString("key").orEmpty())
+    val reopened = rememberReopened()
+    LaunchedEffect(mediaKey) { mediaKey?.let { vm.openCollection(it, reopened) } }
+    val resources = LocalContext.current.resources
+    val collection = mediaKey?.takeIf { it.type == MediaType.Playlist }?.let { vm.collection(it) }
+    if (collection == null) {
+        val key = mediaKey?.encode()
+        MissingCollectionScreen(
+            onBack = { nav.popBackStack() },
+            loading = key != null && key in library.pendingCollections,
+            loadingTitle = resources.getString(R.string.loading_playlist),
+            error = key?.let(library.collectionErrors::get),
+            errorTitle = resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_playlist)),
+            missingTitle = resources.getString(R.string.status_not_available, resources.getString(R.string.noun_playlist)),
+            onRetry = { mediaKey?.let { vm.retryCollection(it) } }
+        )
+    } else {
+        content(vm, library, collection)
     }
 }
 
