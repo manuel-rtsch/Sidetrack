@@ -14,6 +14,10 @@ import androidx.navigation.compose.composable
 import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.LocalKeypad
 import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
+import io.github.manuelrtsch.sidetrack.account.AccountScreen
+import io.github.manuelrtsch.sidetrack.account.PasswordSignInDefaults
+import io.github.manuelrtsch.sidetrack.account.SignInScreen
+import io.github.manuelrtsch.sidetrack.account.WebSignInScreen
 import io.github.manuelrtsch.sidetrack.auth.LocalAudioPermission
 import io.github.manuelrtsch.sidetrack.data.AppSessions
 import io.github.manuelrtsch.sidetrack.data.KnownServices

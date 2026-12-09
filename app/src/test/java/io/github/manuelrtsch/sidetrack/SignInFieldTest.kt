@@ -15,6 +15,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.account.PasswordSignInDefaults
+import io.github.manuelrtsch.sidetrack.account.SERVER_MAX
+import io.github.manuelrtsch.sidetrack.account.SignInScreen
+import io.github.manuelrtsch.sidetrack.account.USERNAME_MAX
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

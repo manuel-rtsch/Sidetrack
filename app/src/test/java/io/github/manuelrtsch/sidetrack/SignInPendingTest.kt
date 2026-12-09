@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.account.SignInScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

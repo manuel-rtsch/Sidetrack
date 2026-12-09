@@ -1,5 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.account.hasAuthCookie
+import io.github.manuelrtsch.sidetrack.account.isCookiePage
+import io.github.manuelrtsch.sidetrack.account.jsString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

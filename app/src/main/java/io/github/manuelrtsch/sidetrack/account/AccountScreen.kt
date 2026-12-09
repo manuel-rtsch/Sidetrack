@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.account
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,6 +12,16 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.ItemColour
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
+import io.github.manuelrtsch.sidetrack.AccountUiState
+import io.github.manuelrtsch.sidetrack.ChromeUiState
+import io.github.manuelrtsch.sidetrack.PromptBack
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.UiText
+import io.github.manuelrtsch.sidetrack.confirmAction
+import io.github.manuelrtsch.sidetrack.confirmBar
+import io.github.manuelrtsch.sidetrack.noticeBar
+import io.github.manuelrtsch.sidetrack.rememberScreenRows
 
 /**
  * The account behind the session: which service it is, the way to add an account, and — because it

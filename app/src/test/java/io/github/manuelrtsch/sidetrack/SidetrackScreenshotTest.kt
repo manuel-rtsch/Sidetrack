@@ -6,6 +6,9 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import hrln.interactive.sidekit.design.input.KeypadModule
+import io.github.manuelrtsch.sidetrack.account.AccountScreen
+import io.github.manuelrtsch.sidetrack.account.PasswordSignInDefaults
+import io.github.manuelrtsch.sidetrack.account.SignInScreen
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
 import io.github.manuelrtsch.sidetrack.data.KnownServices
 import io.github.manuelrtsch.sidetrack.data.NavidromeDemo
