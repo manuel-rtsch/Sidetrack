@@ -8,21 +8,21 @@
 #
 # The allowlist matches the encoded payload, not the file or the rule: a real secret pasted into
 # the same fixture, or anywhere else in the repository, is still reported.
+#
+# The table is spelled `[allowlist]`, singular, on purpose. `gitleaks-action` pins gitleaks 8.24.3,
+# which predates the `[[allowlists]]` list and *silently ignores it*: a config in the newer form
+# passes a hand-run `gitleaks detect` and still fails CI on these two fixtures. 8.25 and later read
+# the singular form too, so one table keeps both the action and a local run honest. Merging the two
+# entries is part of the same constraint — 8.24.3 allows one allowlist table, not a list of them.
 
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "YouTube sort-option entity keys in the recorded InnerTube fixtures"
+[allowlist]
+description = "Recorded InnerTube sort-option entity keys and a cipher transformation name, which the key rule reads as a credential"
 regexTarget = "match"
 regexes = [
   '''dXNpY19zb3J0X29wdGlvbl9jb21tYW5kX2VudGl0eV9rZXlf''',
   '''music_sort_option_command_entity_key''',
-]
-
-[[allowlists]]
-description = "A cipher transformation name, which the key rule reads as a key"
-regexTarget = "match"
-regexes = [
   '''AES/GCM/NoPadding''',
 ]
