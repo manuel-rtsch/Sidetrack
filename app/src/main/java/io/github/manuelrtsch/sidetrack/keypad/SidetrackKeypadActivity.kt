@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.keypad
 
 import android.view.KeyEvent
 import hrln.interactive.sidekit.sdk.app.SidekitActivity

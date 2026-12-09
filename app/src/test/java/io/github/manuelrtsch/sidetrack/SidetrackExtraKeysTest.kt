@@ -3,9 +3,10 @@ package io.github.manuelrtsch.sidetrack
 import android.os.Looper
 import android.view.InputDevice
 import android.view.KeyEvent
-import io.github.manuelrtsch.sidetrack.SidetrackExtraKeys.Companion.CAT_DELETE_SCAN
-import io.github.manuelrtsch.sidetrack.SidetrackExtraKeys.Companion.CAT_MIC_MUTE
-import io.github.manuelrtsch.sidetrack.SidetrackExtraKeys.Companion.CAT_MIC_MUTE_SCAN
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackExtraKeys
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackExtraKeys.Companion.CAT_DELETE_SCAN
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackExtraKeys.Companion.CAT_MIC_MUTE
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackExtraKeys.Companion.CAT_MIC_MUTE_SCAN
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

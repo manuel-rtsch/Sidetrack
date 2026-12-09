@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.keypad
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,6 +23,9 @@ import hrln.interactive.sidekit.sdk.input.applyInputMode
 import hrln.interactive.sidekit.sdk.settings.KeyCaptureScreen
 import hrln.interactive.sidekit.sdk.settings.KeyTesterScreen
 import hrln.interactive.sidekit.sdk.settings.KeypadMappingScreen
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.SidetrackLocalSettings
 
 private enum class KeyboardPage { Main, Mapping, Capture, Tester }
 

@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.keypad
 
 import android.view.InputDevice
 import android.view.KeyEvent

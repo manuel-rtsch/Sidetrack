@@ -20,6 +20,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.input.Keypad
 import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.T9Words
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeyboardScreen
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadGuideScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertFalse

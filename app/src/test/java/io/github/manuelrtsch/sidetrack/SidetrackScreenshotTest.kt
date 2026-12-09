@@ -9,6 +9,9 @@ import hrln.interactive.sidekit.design.input.KeypadModule
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
 import io.github.manuelrtsch.sidetrack.data.KnownServices
 import io.github.manuelrtsch.sidetrack.data.NavidromeDemo
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeyboardScreen
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadGuideScreen
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadModuleScreen
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking

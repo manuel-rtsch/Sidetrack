@@ -19,6 +19,10 @@ import io.github.manuelrtsch.sidetrack.data.AppSessions
 import io.github.manuelrtsch.sidetrack.data.KnownServices
 import io.github.manuelrtsch.sidetrack.data.SignInKind
 import io.github.manuelrtsch.sidetrack.data.linkAccountKind
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeyboardScreen
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadGuideScreen
+import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadModuleScreen
+import io.github.manuelrtsch.sidetrack.keypad.selectKeypadModule
 import kotlinx.coroutines.launch
 
 internal fun NavGraphBuilder.settingsGraph(

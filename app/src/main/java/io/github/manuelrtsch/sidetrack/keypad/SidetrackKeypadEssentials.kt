@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.keypad
 
 import android.view.KeyEvent
 import androidx.compose.foundation.background
@@ -28,6 +28,7 @@ import hrln.interactive.sidekit.design.input.SystemKeys
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.design.theme.contentColorFor
 import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
+import io.github.manuelrtsch.sidetrack.R
 
 /**
  * The habit a welcome row teaches. Rows are compared by habit, not by their printed label, so a

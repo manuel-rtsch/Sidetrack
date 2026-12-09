@@ -3,6 +3,10 @@ package io.github.manuelrtsch.sidetrack
 import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.input.KeypadModule
+import io.github.manuelrtsch.sidetrack.keypad.KeypadHabit
+import io.github.manuelrtsch.sidetrack.keypad.keypadEssentials
+import io.github.manuelrtsch.sidetrack.keypad.keypadHabitForKey
+import io.github.manuelrtsch.sidetrack.keypad.keypadModuleLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
