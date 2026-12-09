@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,6 +54,8 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.ui.PauseUndoWhileHidden
 import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
+import io.github.manuelrtsch.sidetrack.ui.InfoLine
+import io.github.manuelrtsch.sidetrack.ui.InfoLineText
 import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
@@ -433,6 +436,15 @@ internal fun SearchResultsScreen(
     val includedScopes = remember(supportedScopes, search.searchScopes) {
         includedSearchScopes(supportedScopes, search.searchScopes).toSet()
     }
+    // The category row alone cannot say why a type is missing: a filtered search names what it
+    // reads, and this line is the one tap back to the chooser.
+    val filterSummary = remember(supportedScopes, search.searchScopes, resources) {
+        if (supportedScopes.any { it !in search.searchScopes }) {
+            searchScopeSummary(supportedScopes, search.searchScopes, resources) { it.label.resolve(resources) }
+        } else {
+            null
+        }
+    }
     var scope by rememberSaveable { mutableStateOf(SearchScope.entries.firstOrNull { it in includedScopes } ?: SearchScope.Tracks) }
     val query = search.query.trim()
     val hasQuery = query.length >= 2
@@ -458,6 +470,9 @@ internal fun SearchResultsScreen(
     // The screen root uses it to swallow the repeats and the release.
     val holdGate = remember { CategoryHoldGate() }
     val showFilters = hasQuery && !loading && !failed
+    // The first category is fetched before the others. A tab opened while its first page is still
+    // on the way has no page yet, which is not the same as a category with no matches.
+    val scopePending = scope !in search.loadedScopes && search.searchPending
     // A failure replaces the list, so drop an in-flight page: a retry must not read its result set
     // as a page that just arrived.
     LaunchedEffect(failed) { if (failed) moreFocus.reset() }
@@ -478,6 +493,7 @@ internal fun SearchResultsScreen(
             supportedScopes = supportedScopes,
             includedScopes = includedScopes,
             showFilters = showFilters,
+            scopePending = scopePending,
             failed = failed,
             results = results,
             listState = listState,
@@ -536,33 +552,50 @@ internal fun SearchResultsScreen(
             // Like the library, the category row is the first list item, so it scrolls away with
             // the content.
             categoryRow = { modifier ->
-                ContentFilterRow(
-                    filters = SearchScope.entries,
-                    selected = scope,
-                    icon = { it.icon },
-                    label = { it.label.resolve(resources) },
-                    onSelect = viewport.switch,
-                    focusRequesters = filterFocus,
-                    // A row action bar owns the focus while it is open: leaving the category
-                    // buttons focusable let touch-mode exit select one and dispose that very row.
-                    acceptsFocus = rows.bar.selection == null,
-                    // An unanswerable category stays for the row's shape but takes no click and no
-                    // focus: it would only ever show an empty list.
-                    enabled = { it in supportedScopes && it in search.searchScopes },
-                    disabledLabel = {
-                        resources.getString(if (it in supportedScopes) R.string.toggle_off else R.string.filter_not_available)
-                    },
-                    modifier = modifier
-                )
+                Column(modifier) {
+                    if (filterSummary != null) {
+                        InfoLine(
+                            text = InfoLineText(resources.getString(R.string.search_in), filterSummary),
+                            // A row action bar owns the focus while it is open, like the category
+                            // buttons below this line.
+                            onClick = if (rows.bar.selection == null) onScopes else null,
+                            onClickLabel = resources.getString(R.string.a11y_change_search_categories)
+                        )
+                    }
+                    ContentFilterRow(
+                        filters = SearchScope.entries,
+                        selected = scope,
+                        icon = { it.icon },
+                        label = { it.label.resolve(resources) },
+                        onSelect = viewport.switch,
+                        focusRequesters = filterFocus,
+                        // A row action bar owns the focus while it is open: leaving the category
+                        // buttons focusable let touch-mode exit select one and dispose that very row.
+                        acceptsFocus = rows.bar.selection == null,
+                        // An unanswerable category stays for the row's shape but takes no click and no
+                        // focus: it would only ever show an empty list.
+                        enabled = { it in supportedScopes && it in search.searchScopes },
+                        disabledLabel = {
+                            resources.getString(if (it in supportedScopes) R.string.toggle_off else R.string.filter_not_available)
+                        }
+                    )
+                }
             },
             // Search is about finding a result; the duration is not part of that decision and
             // costs the title a large part of the row.
             empty = { modifier ->
-                EmptyMessage(
-                    scope.noResults(query).asString(),
-                    modifier,
-                    hint = resources.getString(R.string.search_try_another)
-                )
+                if (scopePending) {
+                    EmptyMessage(
+                        resources.getString(R.string.search_searching, query),
+                        modifier
+                    )
+                } else {
+                    EmptyMessage(
+                        scope.noResults(query).asString(),
+                        modifier,
+                        hint = resources.getString(R.string.search_try_another)
+                    )
+                }
             },
             showDuration = false
         )

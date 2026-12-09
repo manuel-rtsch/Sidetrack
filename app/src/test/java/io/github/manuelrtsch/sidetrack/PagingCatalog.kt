@@ -18,6 +18,7 @@ internal open class PagingCatalog : SpotifyCatalog by MockSpotifyDataSource {
     val albumOffsets = mutableListOf<Int>()
     val topTrackOffsets = mutableListOf<Int>()
     val searchOffsets = mutableListOf<Int>()
+    val searchCalls = mutableListOf<Set<SearchScope>>()
     val artistSongOffsets = mutableListOf<Int>()
 
     var failPages = false
@@ -72,6 +73,7 @@ internal open class PagingCatalog : SpotifyCatalog by MockSpotifyDataSource {
 
     override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
         searchOffsets += offset
+        searchCalls += scopes
         return SearchResults(
             tracks = if (SearchScope.Tracks in scopes) page(offset, limit) else emptyList()
         )

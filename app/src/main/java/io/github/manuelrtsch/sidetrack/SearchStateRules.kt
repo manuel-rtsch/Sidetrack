@@ -21,6 +21,17 @@ private fun SidetrackUiState.withSearchPage(scope: SearchScope, page: LibraryPag
 )
 
 /**
+ * The scopes a stored choice leaves valid for the active service, in the row's own order.
+ *
+ * A choice made on another service may name a category this one cannot answer, and a choice with
+ * nothing valid left is no choice at all: both fall back to everything the service supports.
+ */
+internal fun restoredSearchScopes(stored: Set<SearchScope>?, supported: Set<SearchScope>): Set<SearchScope> {
+    val kept = SearchScope.entries.filterTo(LinkedHashSet()) { it in supported && stored?.contains(it) == true }
+    return if (kept.isEmpty()) supported else kept
+}
+
+/**
  * Writes a first page for [scope] into the active query's cache.
  *
  * A first page never collapses a list the user has already paged deeper into: if the cache for

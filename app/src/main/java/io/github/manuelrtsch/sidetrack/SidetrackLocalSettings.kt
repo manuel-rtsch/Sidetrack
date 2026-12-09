@@ -87,6 +87,8 @@ internal class SidetrackLocalSettings(context: Context) {
 
     private fun serverKey(service: ServiceId): String = "$KEY_LAST_SERVER_URL${service.value}"
 
+    private fun searchScopesKey(service: ServiceId): String = "$KEY_SEARCH_SCOPES${service.value}"
+
     /**
      * Recent search terms, newest first. Stored as one string because SharedPreferences' string
      * set has no order, and a search history is only useful in the order it was searched.
@@ -101,6 +103,26 @@ internal class SidetrackLocalSettings(context: Context) {
                 putString(KEY_SEARCH_HISTORY, value.joinToString(SEARCH_HISTORY_SEPARATOR))
             }
         }
+
+    /**
+     * The search categories the user left switched on for [service], or null when they have never
+     * chosen. Per service, because a category one service cannot answer is not a choice on it.
+     */
+    fun searchScopes(service: ServiceId): Set<SearchScope>? {
+        val stored = prefs.getString(searchScopesKey(service), null) ?: return null
+        return stored.split(SCOPE_SEPARATOR).mapNotNullTo(LinkedHashSet()) { name ->
+            SearchScope.entries.firstOrNull { it.name == name }
+        }
+    }
+
+    fun rememberSearchScopes(service: ServiceId, scopes: Set<SearchScope>) {
+        prefs.edit {
+            putString(
+                searchScopesKey(service),
+                SearchScope.entries.filter { it in scopes }.joinToString(SCOPE_SEPARATOR) { it.name }
+            )
+        }
+    }
 
     private fun observe(key: String, onChange: () -> Unit): () -> Unit {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changed ->
@@ -150,10 +172,15 @@ internal class SidetrackLocalSettings(context: Context) {
         private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
         private const val KEY_ONBOARDING_STEP = "onboarding_step"
         private const val KEY_SEARCH_HISTORY = "search_history"
+        private const val KEY_SEARCH_SCOPES = "search_scopes:"
         private const val KEY_LAST_SERVER_URL = "last_server_url:"
 
         // A query cannot contain a unit separator: the field is single-line and this is not a
         // character the keypad can type.
         private const val SEARCH_HISTORY_SEPARATOR = "\u001F"
+
+        // Scope names are enum identifiers: no comma in them. Kept as a list so the stored value
+        // stays readable and one unknown name cannot discard the rest.
+        private const val SCOPE_SEPARATOR = ","
     }
 }

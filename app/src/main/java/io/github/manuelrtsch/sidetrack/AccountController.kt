@@ -135,7 +135,6 @@ internal class AccountController(
             // Recently played is local-only: no first-party history endpoint, no Web API quota.
             it.copy(recent = history.items())
         }
-        library.loadSections()
     }
 
     fun clear() {

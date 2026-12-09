@@ -452,6 +452,7 @@
     <string name="playlist_add_songs_empty">No recently played tracks</string>
     <string name="playlist_add_songs_empty_hint">Play something first</string>
     <string name="search_in">Search in</string>
+    <string name="a11y_change_search_categories">Change search categories</string>
     <string name="a11y_clear_search_history">Clear search history</string>
     <string name="search_history">Search history</string>
     <string name="search_hint_minimum">Type at least two letters</string>

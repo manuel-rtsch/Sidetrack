@@ -657,8 +657,8 @@ internal class LibraryController(
     }
 
     /**
-     * Warms every library category after sign-in, publishing each one as it arrives. The open
-     * category goes first so leaving Home for the Library lands on the page the user is waiting
+     * Warms every library category once the Library is open, publishing each one as it arrives.
+     * The open category goes first so entering the Library lands on the page the user is waiting
      * for, not at the end of a five-category queue.
      *
      * It is a cache warmer, not a page: a preview failure is stored on its category (where the

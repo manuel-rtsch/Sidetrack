@@ -63,8 +63,8 @@ class ListPagingResetTest {
         advanceUntilIdle()
         assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.libraryItems.size)
 
-        // The library's own preload fetches every category once, so the request count is read
-        // around the re-entry rather than from the start.
+        // Read the request count around the re-entry rather than from the start: only the
+        // re-entry's own requests are what this test is about.
         val fetched = catalog.libraryOffsets.size
         vm.openLibrary()
         advanceUntilIdle()
@@ -151,7 +151,8 @@ class ListPagingResetTest {
 
         assertEquals(CATALOG_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
         assertTrue(scope in vm.state.value.searchHasMore)
-        assertEquals(listOf(0, CATALOG_PAGE_SIZE), catalog.searchOffsets)
+        // The first request is the open category; the second is every other category at once.
+        assertEquals(listOf(0, 0, CATALOG_PAGE_SIZE), catalog.searchOffsets)
     }
 
     @Test fun `the library warm-up shares one request with an opened category`() = runTest(dispatcher) {
@@ -168,6 +169,8 @@ class ListPagingResetTest {
         // The category opens before the warm-up gets to it, and is still in flight. Asking again
         // must join that request, not launch a second first page for the same category.
         vm.openLibrary()
+        runCurrent()
+        vm.warmLibrarySections()
         runCurrent()
         vm.openLibrary()
         runCurrent()

@@ -75,7 +75,10 @@ internal fun NavGraphBuilder.libraryGraph(
         // category is missing, failed, or older than the cache window. Coming back from a playlist
         // is therefore a repaint, not a round trip — and keeps the pages the user had loaded.
         val reopened = rememberReopened()
-        LaunchedEffect(Unit) { vm.openLibrary(reopened) }
+        LaunchedEffect(Unit) {
+            vm.openLibrary(reopened)
+            vm.warmLibrarySections()
+        }
         LibraryScreen(
             library,
             saved,

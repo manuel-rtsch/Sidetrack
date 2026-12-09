@@ -133,11 +133,30 @@ private fun PlaylistActions.gatedBy(capabilities: ServiceCapabilities) = Playlis
 )
 
 /**
+ * How a service's search API answers a set of categories.
+ */
+enum class SearchScopeStrategy {
+    /** Several categories travel in one request: ask for the open one, then the rest together. */
+    Batched,
+
+    /** One category per request: ask for the open one, then the rest one at a time. */
+    PerScope,
+
+    /** A request returns every category it finds: ask once for the enabled set. */
+    Whole
+}
+
+/**
  * What a service can do. The UI asks these questions instead of asking which service is active.
  */
 data class ServiceCapabilities(
     val librarySections: Set<LibrarySection>,
     val searchScopes: Set<SearchScope>,
+    /**
+     * How many categories one search request can cover. Plex and the device library answer every
+     * category in one call; YouTube Music answers exactly one; the rest can batch several.
+     */
+    val searchScopeStrategy: SearchScopeStrategy = SearchScopeStrategy.Batched,
     val supportsPodcasts: Boolean = false,
     val supportsRadio: Boolean = false,
     val supportsFollowArtist: Boolean = false,
@@ -255,6 +274,7 @@ data class ServiceCapabilities(
                 SearchScope.Albums,
                 SearchScope.Playlists
             ),
+            searchScopeStrategy = SearchScopeStrategy.Whole,
             supportsPlaylistEdit = true,
             supportsPlaylistCreate = true,
             supportsPlaylistRename = true,
@@ -288,6 +308,7 @@ data class ServiceCapabilities(
                 LibrarySection.Artists
             ),
             searchScopes = setOf(SearchScope.Tracks, SearchScope.Albums, SearchScope.Artists, SearchScope.Playlists),
+            searchScopeStrategy = SearchScopeStrategy.PerScope,
             supportsRadio = true,
             supportsArtistSongs = true,
             supportsPlaylistEdit = true,
@@ -316,6 +337,7 @@ data class ServiceCapabilities(
                 SearchScope.Albums,
                 SearchScope.Playlists
             ),
+            searchScopeStrategy = SearchScopeStrategy.Whole,
             supportsPlaylistEdit = true,
             supportsPlaylistRename = true,
             supportsPlaylistDelete = true,

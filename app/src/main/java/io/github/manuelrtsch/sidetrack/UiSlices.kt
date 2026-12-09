@@ -117,6 +117,8 @@ data class SearchUiState(
     val searchError: UiText? = null,
     val searchHasMore: Set<SearchScope> = emptySet(),
     val searchMorePending: Set<SearchScope> = emptySet(),
+    /** Categories whose first page has arrived for this query. */
+    val loadedScopes: Set<SearchScope> = emptySet(),
     /** Failed "load more" requests: the category kept its rows, so the footer offers the retry. */
     val searchMoreErrors: Map<SearchScope, UiText> = emptyMap(),
     val searchScopes: Set<SearchScope> = SearchScope.entries.toSet(),
@@ -292,6 +294,7 @@ val SidetrackUiState.search: SearchUiState
         searchPending = runningTasks.any { it is TaskKey.Search },
         searchError = searchError,
         searchHasMore = searchHasMore,
+        loadedScopes = searchPagesForQuery.keys,
         searchMorePending = runningTasks.filterIsInstance<TaskKey.SearchMore>()
             .mapTo(mutableSetOf()) { it.scope },
         searchMoreErrors = taskFailures.byKey<TaskKey.SearchMore>().mapKeys { (task, _) -> task.scope },

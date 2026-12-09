@@ -32,6 +32,8 @@ internal fun rememberSearchViewport(
     supportedScopes: Set<SearchScope>,
     includedScopes: Set<SearchScope>,
     showFilters: Boolean,
+    /** The open category's first page is still on the way; its empty list is not a verdict yet. */
+    scopePending: Boolean,
     failed: Boolean,
     results: SearchResults,
     listState: LazyListState,
@@ -70,12 +72,13 @@ internal fun rememberSearchViewport(
 
     // A query may return nothing in the selected category, and toggling categories can remove the
     // selected one entirely. Move the selection rather than letting the row and the list disagree;
-    // the scope-change effect in the viewport puts the cursor on the row it chose.
-    LaunchedEffect(query, includedScopes, results) {
+    // the scope-change effect in the viewport puts the cursor on the row it chose. A category whose
+    // first page has not arrived yet is not empty, so it is never skipped while its request runs.
+    LaunchedEffect(query, includedScopes, results, scopePending) {
         if (scope !in includedScopes) {
             SearchScope.entries.firstOrNull { it in includedScopes }
                 ?.let { if (it != scope) setScope(it) }
-        } else if (results.sizeFor(scope) == 0) {
+        } else if (!scopePending && results.sizeFor(scope) == 0) {
             SearchScope.entries.firstOrNull {
                 it in supportedScopes && it in includedScopes && results.sizeFor(it) > 0
             }?.let { if (it != scope) setScope(it) }

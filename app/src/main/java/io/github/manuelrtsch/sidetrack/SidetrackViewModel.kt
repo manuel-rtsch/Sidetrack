@@ -60,6 +60,8 @@ class SidetrackViewModel(
     private val simulatePlayback: Boolean = true,
     private val loadSearchHistory: () -> List<String> = { emptyList() },
     private val saveSearchHistory: (List<String>) -> Unit = {},
+    private val loadSearchScopes: () -> Set<SearchScope>? = { null },
+    private val saveSearchScopes: (Set<SearchScope>) -> Unit = {},
     private val saveLastServerUrl: (String) -> Unit = {},
     private val resources: android.content.res.Resources? = null
 ) : ViewModel() {
@@ -86,7 +88,9 @@ class SidetrackViewModel(
     private val store = UiStateStore(
         SidetrackUiState(
             signedIn = session?.signedIn?.value ?: false,
-            searchScopes = supportedScopes,
+            // A stored choice from another service may name a category this one cannot answer;
+            // the rule drops those and falls back to everything this service supports.
+            searchScopes = restoredSearchScopes(loadSearchScopes(), supportedScopes),
             searchHistory = loadSearchHistory()
         )
     )
@@ -324,8 +328,10 @@ class SidetrackViewModel(
         store = store,
         catalog = catalog,
         supportedScopes = { supportedScopes },
+        searchStrategy = { capabilities.searchScopeStrategy },
         online = { session?.isOnline != false },
         saveSearchHistory = saveSearchHistory,
+        saveSearchScopes = saveSearchScopes,
         tasks = tasks
     )
 
@@ -584,6 +590,12 @@ class SidetrackViewModel(
      * only runs when that category is missing or ageing.
      */
     fun openLibrary(reopened: Boolean = false) = library.open(reopened = reopened)
+
+    /**
+     * Warms the remaining library categories, one after another, once the Library is actually on
+     * screen. Starting it at sign-in spent the requests on a screen the user might never open.
+     */
+    fun warmLibrarySections() = library.loadSections()
 
     fun retryLibrary() = library.retry()
 

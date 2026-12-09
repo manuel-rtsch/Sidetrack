@@ -11,9 +11,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * The search screen's state machine: the query's lifecycle, the per-category paging and the
  * empty-query reset.
  *
- * Search is the one feature that pages five result lists at once, so its rules (a stale response
- * must not land in a newer query, a scroll position only extends its own category) are worth
- * reading without the library paging code around them.
+ * Search can page several result lists at once, so its rules (a stale response must not land in a
+ * newer query, a scroll position only extends its own category) are worth reading without the
+ * library paging code around them.
  */
 internal class SearchController(
     private val store: UiStateStore,
@@ -21,7 +21,14 @@ internal class SearchController(
     private val supportedScopes: () -> Set<SearchScope>,
     private val online: () -> Boolean,
     private val saveSearchHistory: (List<String>) -> Unit,
-    private val tasks: TaskRegistry
+    private val tasks: TaskRegistry,
+    /** Remembers the chosen scopes for the next launch; tests and fixtures may ignore it. */
+    private val saveSearchScopes: (Set<SearchScope>) -> Unit = {},
+    /**
+     * How many categories one request can cover. Batched asks for the open category and then the
+     * rest together; PerScope asks for them one at a time; Whole asks once for the enabled set.
+     */
+    private val searchStrategy: () -> SearchScopeStrategy = { SearchScopeStrategy.Batched }
 ) {
 
     /**
@@ -35,8 +42,14 @@ internal class SearchController(
 
     /**
      * Runs the search for the state's current query. Nothing types into it: the landing screen
-     * submits a term once, and a scope toggle re-runs it, so a request never follows a keystroke
-     * and there is no debounce to wait out.
+     * submits a term once, and a scope toggle only re-runs a query that was already searched, so a
+     * request never follows a keystroke and there is no debounce to wait out.
+     *
+     * The category the screen opens on is fetched first, so its list paints without waiting for the
+     * others. The rest follow: one combined call when the service can batch types, one call per
+     * category when it cannot, or nothing more when the first call already covered every category.
+     * A failure late in the sweep leaves the rows that did arrive and becomes a notice; a sweep that
+     * produced nothing becomes the screen's error and retry.
      */
     fun search() {
         // A new attempt replaces the category pages it is about to refetch; a page still arriving
@@ -53,23 +66,30 @@ internal class SearchController(
         store.update { it.copy(searchError = null) }
         tasks.restart(TaskKey.Search(query)) {
             val scopes = store.value.searchScopes
+            val ordered = SearchScope.entries.filter { it in scopes }
+            if (ordered.isEmpty()) return@restart
             var failure: UiText? = null
-            val results = try {
-                if (store.value.signedIn) catalog.search(query, scopes, 0, CATALOG_PAGE_SIZE) else SearchResults()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                failure = catalogNotice(e)
-                SearchResults()
-            }
-            store.update {
-                if (it.query == query && it.searchScopes == scopes) {
-                    val empty = results.isEmpty
+
+            suspend fun fetch(scopesToFetch: Set<SearchScope>) {
+                val results = try {
+                    if (store.value.signedIn) {
+                        catalog.search(query, scopesToFetch, 0, CATALOG_PAGE_SIZE)
+                    } else {
+                        SearchResults()
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (failure == null) failure = catalogNotice(e)
+                    return
+                }
+                store.update { state ->
+                    if (state.query != query || state.searchScopes != scopes) return@update state
                     // Each returned category becomes a first page in this query's cache. A category
                     // that is already paged deeper keeps its rows: a search triggered by toggling a
                     // scope must not flatten the lists it left untouched.
-                    var next = it
-                    for (scope in scopes) {
+                    var next = state
+                    for (scope in scopesToFetch) {
                         next = next.withSearchFirstPage(
                             scope = scope,
                             items = results.itemsFor(scope),
@@ -77,15 +97,37 @@ internal class SearchController(
                             error = null
                         )
                     }
-                    next = next.copy(
-                        searchError = if (empty) failure else null
-                    )
-                    // A failed search with old results stays a notice; an empty one becomes the
-                    // screen's fallback so the retry action is visible.
-                    if (empty || failure == null) next else next.say(failure)
-                } else {
-                    it
+                    next
                 }
+            }
+
+            val strategy = searchStrategy()
+            if (strategy == SearchScopeStrategy.Whole) {
+                // The request already answers every category, so narrowing it would only repeat it.
+                fetch(ordered.toSet())
+            } else {
+                fetch(setOf(ordered.first()))
+                val rest = ordered.drop(1)
+                if (rest.isNotEmpty() && store.value.query == query) {
+                    if (strategy == SearchScopeStrategy.PerScope) {
+                        for (scope in rest) {
+                            if (store.value.query != query) return@restart
+                            fetch(setOf(scope))
+                        }
+                    } else {
+                        fetch(rest.toSet())
+                    }
+                }
+            }
+
+            val failureText = failure
+            store.update { state ->
+                if (state.query != query || state.searchScopes != scopes) return@update state
+                val empty = state.searchResults.isEmpty
+                val next = state.copy(searchError = if (empty) failureText else null)
+                // A failed sweep with old results stays a notice; an empty one becomes the
+                // screen's fallback so the retry action is visible.
+                if (empty || failureText == null) next else next.say(failureText)
             }
         }
     }
@@ -96,11 +138,11 @@ internal class SearchController(
     }
 
     /**
-     * Opens the result set on its first page. Every category of this query is cut back to
-     * [CATALOG_PAGE_SIZE] rows and reports more again, so re-entering the results never lands on a
-     * longer list than the one they opened with, and no request is made for it: the first page of
-     * each category is already cached under the query. [reopened] is a return rather than an entry
-     * and leaves the result set as long as the user left it.
+     * Opens the result set on its first page. Every category of this query that has arrived is cut
+     * back to [CATALOG_PAGE_SIZE] rows and reports more again, so re-entering the results never
+     * lands on a longer list than the one they opened with. Categories still on the way are left
+     * alone; the sweep fills them in. [reopened] is a return rather than an entry and leaves the
+     * result set as long as the user left it.
      */
     fun openResults(reopened: Boolean = false) {
         // A return to the results keeps the pages the user loaded: a result set cut back to its
@@ -230,7 +272,14 @@ internal class SearchController(
         val current = store.value.searchScopes
         val next = toggledSearchScopes(current, scope)
         if (next == current) return
+        // On the landing screen the field may hold only a draft, and searching it here would fetch
+        // pages the submit is about to drop. A query that already has a result set (or one still
+        // arriving, or a failure to retry) is what a toggle refreshes.
+        val searched = store.value.searchPagesForQuery.isNotEmpty() ||
+            store.value.searchError != null ||
+            tasks.isRunning(TaskKey.Search(store.value.query))
         store.update { it.copy(searchScopes = next) }
-        search()
+        saveSearchScopes(next)
+        if (searched) search()
     }
 }

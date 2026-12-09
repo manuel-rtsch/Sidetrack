@@ -28,4 +28,34 @@ class SearchScopesToggleTest {
             toggledSearchScopes(scopes, SearchScope.Albums)
         )
     }
+
+    @Test
+    fun `a stored choice keeps the categories the service supports`() {
+        val stored = setOf(SearchScope.Albums, SearchScope.Tracks)
+
+        assertEquals(
+            setOf(SearchScope.Tracks, SearchScope.Albums),
+            restoredSearchScopes(stored, SearchScope.entries.toSet())
+        )
+    }
+
+    @Test
+    fun `a stored choice from another service drops what it cannot answer`() {
+        val subsonic = ServiceCapabilities.Subsonic.availableSearchScopes
+
+        assertEquals(
+            setOf(SearchScope.Tracks),
+            restoredSearchScopes(setOf(SearchScope.Tracks, SearchScope.Shows), subsonic)
+        )
+    }
+
+    @Test
+    fun `a stored choice with nothing valid left is everything supported`() {
+        val subsonic = ServiceCapabilities.Subsonic.availableSearchScopes
+
+        assertEquals(
+            subsonic,
+            restoredSearchScopes(setOf(SearchScope.Shows), subsonic)
+        )
+    }
 }
