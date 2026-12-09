@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
+import android.content.IntentFilter
+import android.media.AudioManager
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
@@ -27,9 +29,18 @@ import io.github.manuelrtsch.sidetrack.resolve
 class PlaybackService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private val becomingNoisyReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent?) {
+            if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
+                AppSessions.get(context).playbackOrNull?.pause()
+            }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         running = this
+        registerReceiver(becomingNoisyReceiver, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
         // Only the channel here, and deliberately without resolving AppSessions: building the
         // session constructs the native library, reads the encrypted credential store and touches
         // disk, none of which may sit inside the five second foreground-service deadline.
@@ -108,6 +119,7 @@ class PlaybackService : Service() {
     }
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(becomingNoisyReceiver) }
         if (running === this) running = null
         foreground = false
         super.onDestroy()

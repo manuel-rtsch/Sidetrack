@@ -72,9 +72,9 @@ internal class SpotifyStallRecovery(
             recoveries.removeFirst()
         }
         if (recoveries.size >= STALL_RECOVERY_LIMIT) {
-            SidetrackDebug.log("recoverPlayback giving up after ${recoveries.size} attempts")
-            playback.pause()
-            playback.emitNotice(PlaybackNotice.PlaybackStopped)
+            SidetrackDebug.log("recoverPlayback skipping after ${recoveries.size} attempts")
+            recoveries.clear()
+            runCatching { playback.fallbackNext?.invoke() }
             return
         }
         if (online?.value == false) {
@@ -108,12 +108,21 @@ internal class SpotifyStallRecovery(
                     playback.emitNotice(null)
                 }
                 .onFailure {
-                    SidetrackDebug.log("recoverPlayback failed", it)
-                    playback.pause()
-                    playback.emitNotice(PlaybackNotice.PlaybackStopped)
-                    if (online?.value == false) {
-                        awaitNetwork(key, uri, positionMs, playback.transportGeneration)
-                    }
+                    SidetrackDebug.log("recoverPlayback failed, attempting reconnect", it)
+                    runCatching { play(key, uri, positionMs.coerceAtLeast(0L), true) }
+                        .onSuccess {
+                            awaitingNetwork?.cancel()
+                            awaitingNetwork = null
+                            playback.emitNotice(null)
+                        }
+                        .onFailure { t2 ->
+                            SidetrackDebug.log("recoverPlayback reconnect failed", t2)
+                            playback.pause()
+                            playback.emitNotice(PlaybackNotice.PlaybackStopped)
+                            if (online?.value == false) {
+                                awaitNetwork(key, uri, positionMs, playback.transportGeneration)
+                            }
+                        }
                 }
         }
     }
@@ -146,9 +155,9 @@ internal class SpotifyStallRecovery(
 
     private companion object {
         /** Stall recoveries allowed inside the window before playback gives up and says so. */
-        const val STALL_RECOVERY_LIMIT = 3
+        const val STALL_RECOVERY_LIMIT = 5
 
         /** Window for [STALL_RECOVERY_LIMIT]; a one-off hiccup must not lock the user out. */
-        const val STALL_RECOVERY_WINDOW_MS = 5 * 60_000L
+        const val STALL_RECOVERY_WINDOW_MS = 10 * 60_000L
     }
 }
