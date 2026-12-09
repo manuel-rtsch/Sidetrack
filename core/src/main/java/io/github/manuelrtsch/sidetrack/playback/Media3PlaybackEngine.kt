@@ -1,6 +1,8 @@
 package io.github.manuelrtsch.sidetrack.playback
 
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
+import android.os.Handler
+import android.os.Looper
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -116,12 +118,35 @@ class Media3PlaybackEngine(
     @Volatile
     private var activeSource: PlaybackSource? = null
 
+    /** Guards the single retry in [Media3PlayerListener.onPlayerError]. */
+    private var retriedError = false
+
+    private val watchdogHandler = Handler(Looper.getMainLooper())
+    private var watchdogRunnable: Runnable? = null
+
+    private fun scheduleStallWatchdog() {
+        cancelStallWatchdog()
+        val runnable = Runnable {
+            SidetrackDebug.log("media3 stall watchdog fired")
+            _state.update { it.copy(isPlaying = false, isBuffering = false) }
+            events.add(PlaybackEvent.Unavailable(activeSource?.uri))
+        }
+        watchdogRunnable = runnable
+        watchdogHandler.postDelayed(runnable, 15_000L)
+    }
+
+    private fun cancelStallWatchdog() {
+        watchdogRunnable?.let { watchdogHandler.removeCallbacks(it) }
+        watchdogRunnable = null
+    }
+
     private val listener = object : Media3PlayerListener {
         override fun onStatusChanged(status: Media3PlayerStatus) {
             when (status) {
                 Media3PlayerStatus.Buffering -> {
                     _state.update { it.copy(isBuffering = true) }
                     events.add(PlaybackEvent.Loading(activeSource?.uri, _state.value.positionMs))
+                    scheduleStallWatchdog()
                 }
 
                 Media3PlayerStatus.Ready -> _state.update { it.copy(isBuffering = false) }
@@ -161,6 +186,22 @@ class Media3PlaybackEngine(
 
         override fun onPlayerError(error: Throwable) {
             SidetrackDebug.log("media3 player error", error)
+            val source = activeSource
+            val current = player
+            // One retry before giving up: transient network/decoder hiccups should not kill the
+            // track. Metrolist does this via RecoveryResourceResult + budget; here we keep it simple.
+            if (source != null && current != null && !retriedError) {
+                retriedError = true
+                SidetrackDebug.log("media3 player error: retrying source ${source.uri}")
+                try {
+                    current.prepare(source, _state.value.positionMs, playWhenReady = true)
+                    _state.update { it.copy(isPlaying = true, isBuffering = true) }
+                    return
+                } catch (t: Throwable) {
+                    SidetrackDebug.log("media3 retry failed", t)
+                }
+            }
+            retriedError = false
             _state.update { it.copy(isPlaying = false, isBuffering = false) }
             // A refused item is queued as Unavailable so the owner skips it. It must not go through
             // onFailure: that is the librespot drain's reconnect path, and this player has no drain
@@ -195,6 +236,7 @@ class Media3PlaybackEngine(
     override suspend fun start(source: PlaybackSource, positionMs: Long, keepAudioSink: Boolean) {
         SidetrackDebug.log("media3.start uri=${source.uri} positionMs=$positionMs")
         activeSource = source
+        retriedError = false
         _state.update {
             it.copy(source = source, isPlaying = true, positionMs = positionMs, isBuffering = false)
         }
@@ -266,6 +308,7 @@ class Media3PlaybackEngine(
         )
         releasePlayer()
         activeSource = source
+        retriedError = false
         _state.update {
             it.copy(source = source, isPlaying = wasPlaying, positionMs = positionMs, isBuffering = false)
         }

@@ -1,5 +1,7 @@
 package io.github.manuelrtsch.sidetrack.data
 
+import io.github.manuelrtsch.sidetrack.SidetrackDebug
+
 import android.content.Context
 import hrln.interactive.sidekit.sdk.media.RemoteArtwork
 import hrln.interactive.sidekit.sdk.media.Thumbnails
@@ -162,7 +164,11 @@ abstract class Media3ServiceRuntime(
     protected open fun onSignedOut() = Unit
 
     override suspend fun play(item: MediaItem, positionMs: Long, gapless: Boolean) {
-        val source = catalog.resolvePlaybackSource(item)
+        val source = runCatching { catalog.resolvePlaybackSource(item) }.getOrElse {
+            SidetrackDebug.log("media3 resolve failed", it)
+            playback.pause()
+            return
+        }
         playback.start(
             item.key,
             source.uri,
