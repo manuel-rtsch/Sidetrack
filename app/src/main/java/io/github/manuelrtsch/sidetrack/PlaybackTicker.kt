@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import io.github.manuelrtsch.sidetrack.playback.POSITION_TICK_MS
+import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -52,8 +53,8 @@ internal class PlaybackTicker(
                     // A seek or reconnect emits several events at once. Applying only one per poll
                     // left the confirmation (or the end) behind a backlog; drain a bounded batch so
                     // a burst is caught up with in the tick it belongs to.
-                    var drained = 0
-                    while (drained < EVENT_DRAIN_LIMIT) {
+                    val batch = ArrayList<PlaybackEvent>(EVENT_DRAIN_LIMIT)
+                    while (batch.size < EVENT_DRAIN_LIMIT) {
                         // A failed native poll must not kill the pump: the next tick tries again.
                         val event = try {
                             withContext(Dispatchers.IO) { runtime.playback.pollEvent() }
@@ -63,12 +64,14 @@ internal class PlaybackTicker(
                             SidetrackDebug.log("playback event poll failed", e)
                             null
                         } ?: break
+                        batch.add(event)
+                    }
+                    for (event in batch.forApplication()) {
                         // The pump is a loop, not a request: an exception raised while applying an
                         // event would reach the default handler as a fatal exception and take the
                         // process with it, losing the queue over one malformed event. A dropped
                         // event is recoverable; a dead process is not.
                         guarded { driver.handlePlaybackEvent(event) }
-                        drained++
                     }
                 }
             }
@@ -103,4 +106,19 @@ internal class PlaybackTicker(
             SidetrackDebug.log("playback tick failed", e)
         }
     }
+}
+
+/**
+ * The events of one drained batch that are worth applying, in the order they arrived.
+ *
+ * A burst is mostly positions: a seek or a reconnect reports where the player is several times
+ * on its way to the confirmation. Every one of them writes the same clock, so applying all of
+ * them means the UI walks through offsets the batch has already left behind while the one event
+ * that matters waits behind them. Only the last position in the batch describes where playback
+ * ended up; everything else is applied as it arrived.
+ */
+internal fun List<PlaybackEvent>.forApplication(): List<PlaybackEvent> {
+    val lastPosition = indexOfLast { it is PlaybackEvent.Position }
+    if (lastPosition < 0) return this
+    return filterIndexed { index, event -> event !is PlaybackEvent.Position || index == lastPosition }
 }
