@@ -12,6 +12,7 @@ import io.github.manuelrtsch.sidetrack.data.NavidromeDemo
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeyboardScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadGuideScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadModuleScreen
+import io.github.manuelrtsch.sidetrack.onboarding.SidetrackOnboardingContent
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking

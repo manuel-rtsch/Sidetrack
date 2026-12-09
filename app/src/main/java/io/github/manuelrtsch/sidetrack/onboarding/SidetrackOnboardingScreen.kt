@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.onboarding
 
 import android.content.Intent
 import android.view.KeyEvent
@@ -41,7 +41,13 @@ import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadModuleScreen
 import io.github.manuelrtsch.sidetrack.keypad.keypadGuideItems
 import io.github.manuelrtsch.sidetrack.keypad.keypadHabitForKey
 import io.github.manuelrtsch.sidetrack.keypad.keypadModuleLabel
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.SidetrackDebug
+import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.SidetrackLocalSettings
+import io.github.manuelrtsch.sidetrack.aboutOption
 import io.github.manuelrtsch.sidetrack.keypad.selectKeypadModule
+import io.github.manuelrtsch.sidetrack.sidetrackOptions
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 

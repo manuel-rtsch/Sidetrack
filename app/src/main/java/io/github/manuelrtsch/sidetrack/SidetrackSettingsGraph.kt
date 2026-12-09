@@ -23,6 +23,7 @@ import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeyboardScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadGuideScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadModuleScreen
 import io.github.manuelrtsch.sidetrack.keypad.selectKeypadModule
+import io.github.manuelrtsch.sidetrack.onboarding.SidetrackOnboardingScreen
 import kotlinx.coroutines.launch
 
 internal fun NavGraphBuilder.settingsGraph(

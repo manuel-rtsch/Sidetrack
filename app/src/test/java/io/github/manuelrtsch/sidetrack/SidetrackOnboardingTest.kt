@@ -22,6 +22,7 @@ import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.T9Words
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeyboardScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadGuideScreen
+import io.github.manuelrtsch.sidetrack.onboarding.SidetrackOnboardingScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertFalse
