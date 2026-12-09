@@ -92,9 +92,12 @@ for abi in "${packaged_abis[@]}"; do
     fail "lib/$abi/$BRIDGE_SO is only $size bytes; that is not a librespot build"
   grep -aqF "$BRIDGE_SYMBOL" "$so" ||
     fail "lib/$abi/$BRIDGE_SO does not export $BRIDGE_SYMBOL"
-  # Linked Rust, not a stub: the bridge pulls in librespot itself.
-  grep -aqF "librespot-core" "$so" ||
-    fail "lib/$abi/$BRIDGE_SO has no librespot-core references"
+  # Linked Rust, not a stub: the bridge pulls in librespot itself. The crates come from the
+  # `manuel-rtsch/librespot` git pin, so their source paths read `librespot-<hash>/core/…`; the
+  # vendored `native/vendor/librespot-core` copy this used to match is gone. Either layout is
+  # librespot, and a stub exports the JNI symbol with no librespot source path at all.
+  grep -aqE 'librespot-(core|[0-9a-f]{8})' "$so" ||
+    fail "lib/$abi/$BRIDGE_SO has no librespot references"
 done
 
 printf 'verify-apk: %s ok — %s %s (%s), signed, bridge for %s\n' \
