@@ -25,8 +25,16 @@ internal data class Format(
  *
  * The platform minimum is a latency figure, not a jitter budget: it holds a few tens of
  * milliseconds, so any pause in decoding (a track's first fetch, a route change, a GC on the UI
- * process) drains it and AudioFlinger marks the track as underrun. A few hundred milliseconds
- * comfortably covers those stalls; seeking flushes it, so nothing waits behind it.
+ * process) drains it and AudioFlinger marks the track as underrun. The cushion here is measured in
+ * seconds instead, because the interruptions that matter on this device are seconds long: an
+ * access point that stops answering mid-track leaves librespot waiting on a fetch that does
+ * recover, and the only thing that decides whether the listener hears that is how much PCM was
+ * already queued ahead of the speaker.
+ *
+ * The cushion is paid for once, at the start of a track, and not at every track: [prefillBytes]
+ * is a fixed short target, so playback begins as quickly as it did with a shallow track and the
+ * track keeps filling behind the speaker from there. Seeking flushes it, so nothing waits behind
+ * it.
  */
 internal class AudioTrackBuilder(
     private val native: SpotifyNative,
@@ -45,7 +53,16 @@ internal class AudioTrackBuilder(
         bytesPerSecond = 0
     }
 
-    fun prefillBytes(): Int = (bufferBytes / PREFILL_DIVISOR).coerceAtLeast(MIN_PREFILL_BYTES)
+    /**
+     * How much PCM a track needs before it plays: a short fixed time, not half the cushion.
+     *
+     * Tying this to [bufferBytes] made every start wait for half of a deep buffer, which is the
+     * one place the cushion would be noticeable. A quarter second is enough to cover the write
+     * loop's own latency; the rest of the cushion fills while the track is already sounding.
+     */
+    fun prefillBytes(): Int = (bytesPerSecond * PREFILL_MS / 1_000L).toInt()
+        .coerceAtLeast(MIN_PREFILL_BYTES)
+        .coerceAtMost(bufferBytes.takeIf { it > 0 } ?: Int.MAX_VALUE)
 
     /**
      * The least a track may be started with when the prefill deadline expires first. Enough to
@@ -112,18 +129,23 @@ internal class AudioTrackBuilder(
         }
     }
 
-    private companion object {
+    internal companion object {
         /**
-         * How much PCM the AudioTrack holds. Bigger than the platform minimum on purpose: it is
-         * the cushion that turns a stall in decoding into a late buffer instead of an underrun.
+         * How much PCM the AudioTrack holds. Much bigger than the platform minimum on purpose: it
+         * is the cushion that turns a stall in decoding into a late buffer instead of an audible
+         * gap, and it is what keeps a fetch that stalls for a second or two inaudible.
+         *
+         * 1.5 s survives the interruptions seen in the field (a Bluetooth route that re-negotiates,
+         * an access point that has to be asked twice) without keeping enough audio queued behind
+         * the speaker to feel like a lag on pause or seek: both flush the track.
          */
-        const val TARGET_BUFFER_MS = 400
+        const val TARGET_BUFFER_MS = 1_500
+
+        /** How much PCM a track starts with. Independent of the cushion, so a deep track is fast. */
+        const val PREFILL_MS = 250L
 
         /** The floor a track may start with once the prefill deadline expired. */
         const val MIN_START_MS = 100L
-
-        /** Start playing once the track holds a PREFILL_DIVISORth of its buffer; two means half. */
-        const val PREFILL_DIVISOR = 2
 
         /** Floor for the prefill target, so a small track still starts with something queued. */
         const val MIN_PREFILL_BYTES = 8 * 1024

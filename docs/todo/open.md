@@ -146,10 +146,19 @@ no-`alternative` records.
 ## Spotify playback resilience
 
 **Where:** `provider-spotify/.../data/SpotifyStallRecovery.kt`, `SpotifySession.kt`,
-`playback/SpotifyAudioSink.kt`, `core/.../playback/PlaybackController.kt`.
+`playback/SpotifyAudioSink.kt`, `playback/SpotifyAudioTrack.kt`,
+`core/.../playback/PlaybackController.kt`.
 
-- [ ] Full session reconnect on repeated failures (partially done: stall recovery now retries once).
+The split is deliberate: a short drought must be survived by the buffer, and only a pipeline that
+is really gone may spend an attempt. The sink's `AudioTrack` holds 1.5 s of PCM while a track still
+starts after 250 ms, its playing stall budget (6 s) is longer than that cushion, and the recovery
+budget stops playback visibly instead of walking the queue.
+
+- [ ] Know about a dead access point before the audio runs dry. librespot shuts the session down on
+a missed keep-alive and never reconnects it itself ("TODO: Optionally reconnect" in
+`core/src/session.rs`); a session-disconnect signal would let the reconnect start while the
+cushion is still playing, which is the only way a short AP outage costs no audio at all. Needs the
+native bridge to forward it and a device check.
 - [ ] Audio focus ducking/resume for notifications and calls (partially present in PlaybackController).
-- [ ] `ACTION_AUDIO_BECOMING_NOISY` receiver to auto-pause on headphone unplug.
 - [ ] Report playback progress/scrobbles to Spotify (currently none).
 - [ ] Playlist creation and writes while degraded (intentionally absent).

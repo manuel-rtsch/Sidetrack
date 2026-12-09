@@ -18,6 +18,12 @@ import kotlinx.coroutines.launch
  * When the access-point connection dies, librespot stops producing PCM and nothing in the player
  * notices: the app keeps reporting a playing track while delivering silence. Recovery reloads the
  * item where the user left it and gives up visibly after a few attempts instead of looping.
+ *
+ * The attempt budget is a backstop, not the repair: the sink's own cushion and its starve budget
+ * ([io.github.manuelrtsch.sidetrack.playback.SpotifyAudioSink.PLAYING_STARVE_TIMEOUT_MS]) exist so
+ * a fetch that recovers on its own never reaches this class at all. Only a pipeline that is really
+ * gone spends an attempt here, and spending them must not walk the queue: a stall is the
+ * connection's fault, so a skipped track would be a track nobody asked to skip.
  */
 internal class SpotifyStallRecovery(
     private val playback: PlaybackController,
@@ -72,9 +78,13 @@ internal class SpotifyStallRecovery(
             recoveries.removeFirst()
         }
         if (recoveries.size >= STALL_RECOVERY_LIMIT) {
-            SidetrackDebug.log("recoverPlayback skipping after ${recoveries.size} attempts")
+            // Every attempt this window was spent on the same silence. A skip would move the queue
+            // for a connection that is still broken, which is how one dead access point used to
+            // walk a whole library; stopping says what happened and leaves the queue where it was.
+            SidetrackDebug.log("recoverPlayback giving up after ${recoveries.size} attempts")
             recoveries.clear()
-            runCatching { playback.fallbackNext?.invoke() }
+            playback.pause()
+            playback.emitNotice(PlaybackNotice.PlaybackStopped)
             return
         }
         if (online?.value == false) {
@@ -148,7 +158,13 @@ internal class SpotifyStallRecovery(
     }
 
     private companion object {
-        /** Stall recoveries allowed inside the window before playback gives up and says so. */
+        /**
+         * Stall recoveries allowed inside the window before playback gives up and says so.
+         *
+         * With a cushion that absorbs a one- or two-second drought, a stall that reaches recovery
+         * is a connection that is gone; five attempts inside ten minutes still covers a mobile link
+         * that flaps, without spending the budget on hiccups that recover themselves.
+         */
         const val STALL_RECOVERY_LIMIT = 5
 
         /** Window for [STALL_RECOVERY_LIMIT]; a one-off hiccup must not lock the user out. */
