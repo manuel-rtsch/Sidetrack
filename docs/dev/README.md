@@ -57,7 +57,9 @@ playback log from the phone.
 - Kotlin changes go through `./gradlew spotlessApply`.
 - Run the default test gate; run `./gradlew coverage` when you touch tested code or a floor.
 - Re-record screenshots only for screens you changed.
-- If the change alters a menu, an action bar or a row gutter, follow [`menus.md`](menus.md).
+- If the change alters a media action, a menu entry or a row verb, follow [`menus.md`](menus.md).
+  If it alters the shared bar grammar, tone roles, prompt family or gutter contract, change
+  Sidekit's design contract first; this repository does not own those rules.
 - If it alters what a provider can do, update [`provider-capabilities.md`](provider-capabilities.md)
   and the provider note under [`providers/`](providers/).
 - If it changes how the app is used, update [`../user/README.md`](../user/README.md); if it is
@@ -69,7 +71,7 @@ playback log from the phone.
 | --- | --- |
 | [`architecture.md`](architecture.md) | module boundaries, contracts, persistence, adding a provider |
 | [`testing.md`](testing.md) | suites, coverage floors, device logs, where a test belongs |
-| [`menus.md`](menus.md) | the one menu primitive, row actions, tones, focus order |
+| [`menus.md`](menus.md) | Sidetrack's media row verbs, playback gestures and Now Playing choices; the shared grammar is Sidekit's design contract |
 | [`spotify-auth.md`](spotify-auth.md) | the clean-room specification the Spotify sign-in package was written from, and its provenance |
 | [`provider-capabilities.md`](provider-capabilities.md) | what each service implements, and what it deliberately does not |
 | [`providers/`](providers/) | sign-in, catalog, playback and reporting for each service, in one template |

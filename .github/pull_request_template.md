@@ -42,13 +42,13 @@ first and the diff second. -->
 
 ## Docs
 
-<!-- Which of docs/architecture.md, docs/menus.md, docs/provider-capabilities.md, docs/testing.md,
-docs/releasing.md changed, and why. A release note lands in docs/releases/<version>.md on the tag,
-not here. -->
+<!-- Which of docs/dev/architecture.md, docs/dev/menus.md, docs/dev/provider-capabilities.md,
+docs/dev/testing.md, docs/dev/releasing.md changed, and why. A shared UI rule is changed in
+Sidekit's docs/design/ instead. A release note lands in docs/releases/<version>.md on the tag, not here. -->
 
 ## Boundaries
 
-- [ ] Providers depend on `:core` only, and `:core` names a service only through `ServiceId` (`docs/architecture.md`)
-- [ ] A new destination or row action follows the Options bar rules in `docs/menus.md`
+- [ ] Providers depend on `:core` only, and `:core` names a service only through `ServiceId` (`docs/dev/architecture.md`)
+- [ ] A new destination or row action follows Sidekit's design contract and the media rules in `docs/dev/menus.md`
 - [ ] No local-only files are included: `AGENTS.md`, `docs/.adb-without-cable.md`, `keystore.properties`, `local.properties`, `crash-logs/`, `/tools/pmd/`
 - [ ] New third-party code is licensed compatibly and pinned by version, action or SHA

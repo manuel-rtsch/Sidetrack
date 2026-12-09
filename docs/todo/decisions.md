@@ -5,12 +5,12 @@ decision here is overturned, the commit that overturns it updates this page.
 
 ## Menus and the two-slot row bar
 
-- **Shape says the class.** A destination is a wide, labelled button in Options; no option is a
-  square. Squares belong to stateful controls beside Back (Save, Shuffle, the sleep timer) and to
-  the close square.
-- **Tone says what the press does.** Accent while live, green for a toggle that is on, red for
-  destroy, grey for notices and Cancel. A membership removal is red even though its state is on.
-- **Order.** Destinations, then list-wide controls, Now playing last, destructive always last.
+The generic rules this section originally settled — shape says the class, tone says what the press
+does, the menu order, the prompt family — now live in Sidekit's design contract
+([`Sidekit/docs/design/`](https://github.com/manuel-rtsch/Sidekit/tree/main/docs/design)). This
+section keeps only the choices that are Sidetrack's own. Where a rule below depends on the contract,
+the contract wins.
+
 - **Now Playing is two options and three controls.** Options: `Open queue` and the item's own
   shortcut (`Song radio` for a track, `Episode notes` for an episode). Bar: Back, Save, sleep timer.
 - **Save is the like square, not a way into Save-to.** Both write Liked Songs; playlist targets stay

@@ -20,7 +20,7 @@ deeper.
 | Area | Who it is for | What belongs there |
 | --- | --- | --- |
 | [`user/`](user/README.md) | people running Sidetrack | first run, service support, features, keypad, limits, troubleshooting |
-| [`dev/`](dev/README.md) | people building or changing Sidetrack | setup, architecture, testing, release process, UI conventions, provider notes |
+| [`dev/`](dev/README.md) | people building or changing Sidetrack | setup, architecture, testing, release process, Sidetrack's media UI conventions, provider notes |
 | [`todo/`](todo/open.md) | maintainers | open tasks ([`open.md`](todo/open.md)) and settled decisions ([`decisions.md`](todo/decisions.md)) |
 | [`releases/`](releases/README.md) | users and maintainers | the published notes for each version |
 
@@ -33,7 +33,11 @@ Start with [`dev/README.md`](dev/README.md) if you are new to the codebase.
   used, also update [`user/README.md`](user/README.md).
 - **A module, contract or data-flow change** updates [`dev/architecture.md`](dev/architecture.md).
 - **A test command, suite or coverage floor** updates [`dev/testing.md`](dev/testing.md).
-- **A menu, action bar or row-gutter convention** updates [`dev/menus.md`](dev/menus.md).
+- **A shared UI rule** — bar grammar, tone roles, prompts, the row gutter, keypad or touch
+  behaviour — belongs to Sidekit's design contract, not this repository. Change it in
+  [`Sidekit/docs/design/`](https://github.com/manuel-rtsch/Sidekit/tree/main/docs/design) and let
+  Sidetrack follow.
+- **A Sidetrack media action, row verb or Now Playing choice** updates [`dev/menus.md`](dev/menus.md).
 - **A provider capability** updates [`dev/provider-capabilities.md`](dev/provider-capabilities.md);
   a non-obvious wire decision goes in that provider's note under [`dev/providers/`](dev/providers/).
 - **New work** goes in [`todo/open.md`](todo/open.md) as an unchecked item. When it is settled,

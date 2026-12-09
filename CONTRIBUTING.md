@@ -56,16 +56,19 @@ These are not style preferences; CI and review enforce them.
    an Options entry, and a touch equivalent. If it cannot have one, the PR says why.
 2. **Providers depend on `:core`, never the reverse.** `:core` names a service only through
    `ServiceId` and the capability sets; only `:app` knows every provider. Read
-   [docs/architecture.md](docs/architecture.md) before moving anything across that line.
+   [docs/dev/architecture.md](docs/dev/architecture.md) before moving anything across that line.
 3. **One menu primitive.** Screens publish `SideAction`s; there are no Material menus, dropdowns or
-   sheets. [docs/menus.md](docs/menus.md) has the shape and tone rules.
+   sheets. The shared shape, tone and prompt rules are Sidekit's design contract
+   ([`Sidekit/docs/design/`](https://github.com/manuel-rtsch/Sidekit/tree/main/docs/design));
+   [docs/dev/menus.md](docs/dev/menus.md) has the media vocabulary Sidetrack adds to it.
 4. **Pure logic belongs in `:core`.** A test that needs a `Context` or Compose belongs in the module
    that owns the code. Provider behavior is tested in the provider module, not in `:app`.
 5. **Coverage floors are a ratchet.** Raise a floor when a change earns coverage; never lower one to
-   absorb a regression. The floors and what runs them are in [docs/testing.md](docs/testing.md).
+   absorb a regression. The floors and what runs them are in [docs/dev/testing.md](docs/dev/testing.md).
 6. **Formatting is automated.** `./gradlew spotlessApply` before you push; ktlint is the arbiter.
 7. **Documentation is part of the change.** When behavior moves, the matching file moves with it:
-   `docs/architecture.md`, `docs/menus.md`, `docs/provider-capabilities.md`, `docs/testing.md`.
+   `docs/dev/architecture.md`, `docs/dev/menus.md`, `docs/dev/provider-capabilities.md`,
+   `docs/dev/testing.md`. A change to a shared UI rule belongs in Sidekit's design contract instead.
 8. **Local-only files stay out of git.** `AGENTS.md`, `docs/.adb-without-cable.md`,
    `keystore.properties`, `local.properties`, `crash-logs/` and `tools/pmd/` are ignored, and a PR
    that carries one is a `.gitignore` bug to fix rather than a file to review.
