@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack
 import android.os.SystemClock
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
+import io.github.manuelrtsch.sidetrack.playlist.SavedHints
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

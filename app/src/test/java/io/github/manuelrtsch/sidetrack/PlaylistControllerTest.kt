@@ -5,6 +5,10 @@ import hrln.interactive.sidekit.design.action.NoticeKind
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.MediaLibraryWriter
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
+import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddResult
+import io.github.manuelrtsch.sidetrack.playlist.PlaylistController
+import io.github.manuelrtsch.sidetrack.playlist.PlaylistEdits
+import io.github.manuelrtsch.sidetrack.playlist.PlaylistRemoval
 import io.github.manuelrtsch.sidetrack.test.SilentMediaCatalog
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch

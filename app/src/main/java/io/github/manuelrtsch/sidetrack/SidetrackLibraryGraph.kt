@@ -11,6 +11,11 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import io.github.manuelrtsch.sidetrack.playlist.CreatePlaylistScreen
+import io.github.manuelrtsch.sidetrack.playlist.EditPlaylistScreen
+import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddResult
+import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddSongsScreen
+import io.github.manuelrtsch.sidetrack.playlist.SaveToScreen
 import io.github.manuelrtsch.sidetrack.podcast.ShowScreen
 import io.github.manuelrtsch.sidetrack.podcast.plainPodcastText
 import kotlinx.coroutines.launch

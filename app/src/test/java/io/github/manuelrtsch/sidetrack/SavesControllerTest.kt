@@ -2,6 +2,8 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.manuelrtsch.sidetrack.data.MediaLibraryWriter
+import io.github.manuelrtsch.sidetrack.playlist.SavedHints
+import io.github.manuelrtsch.sidetrack.playlist.SavesController
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
