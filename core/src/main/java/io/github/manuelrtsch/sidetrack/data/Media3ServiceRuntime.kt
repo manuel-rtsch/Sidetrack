@@ -1,7 +1,5 @@
 package io.github.manuelrtsch.sidetrack.data
 
-import io.github.manuelrtsch.sidetrack.SidetrackDebug
-
 import android.content.Context
 import hrln.interactive.sidekit.sdk.media.RemoteArtwork
 import hrln.interactive.sidekit.sdk.media.Thumbnails
@@ -10,6 +8,7 @@ import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.RepeatMode
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.auth.CredentialPersistenceException
 import io.github.manuelrtsch.sidetrack.playback.ExoPlayerMedia3Player
 import io.github.manuelrtsch.sidetrack.playback.Media3PlaybackEngine
