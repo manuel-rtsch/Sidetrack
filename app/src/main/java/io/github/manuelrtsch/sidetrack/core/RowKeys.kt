@@ -11,9 +11,13 @@ import io.github.manuelrtsch.sidetrack.app.with
 // across an insertion, a deletion or a page of history. The identity is the service-scoped
 // MediaKey: an id alone is only unique within its type and its service.
 
-/** The identity of a row; anything that is not a [MediaItem] falls back to its own string form. */
+/**
+ * The identity of a row. Every [LibraryEntry] — playable or a container — uses its service-scoped
+ * [LibraryEntry.key], so an album or playlist keeps its identity when its metadata changes.
+ * Anything that is not a library entry falls back to its own string form.
+ */
 internal fun mediaRowKey(item: Any): String = when (item) {
-    is MediaItem -> item.key.encode()
+    is LibraryEntry -> item.key.encode()
     else -> item.toString()
 }
 

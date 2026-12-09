@@ -47,15 +47,16 @@ import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.section
 import io.github.manuelrtsch.sidetrack.ui.GUTTER_ANIM_MS
 import io.github.manuelrtsch.sidetrack.ui.GUTTER_SLIDE
+import io.github.manuelrtsch.sidetrack.ui.ListReorderState
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.QueueIndication
-import io.github.manuelrtsch.sidetrack.ui.QueueReorderState
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
 import io.github.manuelrtsch.sidetrack.ui.SwipeAction
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
+import io.github.manuelrtsch.sidetrack.ui.reorderLiftDraw
 
 /**
  * What a queue row reads: the collaborators that outlive the screen, and the few values the screen
@@ -69,7 +70,7 @@ import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
  */
 internal class QueueRowHost(
     val listState: LazyListState,
-    val reorder: QueueReorderState,
+    val reorder: ListReorderState,
     val swipes: SwipeRevealGroup,
     val rowActions: RowActionBarState,
     /** Which row owns the gutter, shared with every other row list. */
@@ -175,15 +176,9 @@ internal fun QueueUpcomingRow(
                     }
                 )
                 .zIndex(if (pickedUp) 1f else 0f)
-                .graphicsLayer {
-                    // The queue reorders as the finger crosses each row, so only
-                    // the picked-up row is offset: it is the one under the finger.
-                    translationY = if (pickedUp) host.reorder.drawTranslation(key) else 0f
-                    if (pickedUp) {
-                        scaleX = 1.02f
-                        scaleY = 1.02f
-                    }
-                }
+                // The list reorders as the finger crosses each row; the shared draw modifier
+                // offsets only the picked-up row and gives it the lift's slight scale.
+                .reorderLiftDraw(host.reorder, key, liftedScale = 1.02f)
         ) {
             SidekitSwipeRow(
                 key = key,

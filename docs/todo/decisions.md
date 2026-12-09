@@ -228,6 +228,23 @@ the contract wins.
   because `MusicService` has no batch `isSaved`. Not taken: a batch capability on the service
   contract.
 
+## Manual Library order
+
+- **One reorder engine, used directly by the queue.** `ListReorderState`,
+  `listReorderGestures`, `ListReorderAutoScroll`, `ListRowBand`, `listReorderKey` and
+  `ReorderCursorReturn` are provider-neutral. The queue and the reorder tests call those names
+  directly; there is no queue-only compatibility layer for the Library to diverge from.
+- **A row's identity is `LibraryEntry.key.encode()`.** `mediaRowKey` handles every library entry,
+  including albums, playlists, artists and shows, before falling back to `toString()`; collection
+  metadata changes therefore cannot rename a saved row. Occurrence ranking stays in
+  `mediaRowKeys`/`StableRowKeys` for lists that can contain duplicates.
+- **The lift guard is content, not a queue length.** `ReorderLift` holds an optional identity plus
+  the captured row keys. The queue supplies the playing item as that identity; a list with none
+  uses `ReorderLift.forRows`, and an appended page still leaves the lift intact.
+- **Drawing a lift is a modifier.** `Modifier.reorderLiftDraw(state, key)` reads the live layout
+  translation, so any media row wrapper can follow the finger without copying the queue's graphics
+  layer.
+
 ## Code duplication
 
 PMD CPD at 80 tokens, `--ignore-identifiers --ignore-literals`, budget

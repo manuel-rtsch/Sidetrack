@@ -13,7 +13,7 @@ import org.junit.Test
  * screen's Back/Undo and shuffle handling depend on. The touch drag needs a laid-out list; its
  * slot math is pinned through the keypad path and the no-op case here.
  */
-class QueueReorderTest {
+class ListReorderTest {
     private val pitch = 64f
 
     @Test fun `a lift starts on the picked row and has not moved yet`() {
@@ -204,5 +204,5 @@ class QueueReorderTest {
         assertEquals(1, state.from)
     }
 
-    private fun state() = QueueReorderState(LazyListState(), pitchPx = pitch)
+    private fun state() = ListReorderState(LazyListState(), pitchPx = pitch)
 }

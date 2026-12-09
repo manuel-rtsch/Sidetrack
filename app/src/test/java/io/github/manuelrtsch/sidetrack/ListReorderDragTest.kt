@@ -23,9 +23,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.ui.QueueReorderAutoScroll
-import io.github.manuelrtsch.sidetrack.ui.QueueReorderState
-import io.github.manuelrtsch.sidetrack.ui.queueReorderGestures
+import io.github.manuelrtsch.sidetrack.ui.ListReorderAutoScroll
+import io.github.manuelrtsch.sidetrack.ui.ListReorderState
+import io.github.manuelrtsch.sidetrack.ui.listReorderGestures
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -38,7 +38,7 @@ import org.junit.runner.RunWith
  * measured against. These tests lay out a padded list and drive the state the gesture drives.
  */
 @RunWith(AndroidJUnit4::class)
-class QueueReorderDragTest {
+class ListReorderDragTest {
     @get:Rule val compose = createComposeRule()
 
     private val topPadding = 120.dp
@@ -278,7 +278,7 @@ class QueueReorderDragTest {
     }
 
     /** Lays the padded list out and returns a state measured against the rows it really drew. */
-    private fun layOut(count: Int): QueueReorderState {
+    private fun layOut(count: Int): ListReorderState {
         rows.clear()
         rows.addAll((0 until count).map { "row$it" })
         compose.setContent {
@@ -294,14 +294,14 @@ class QueueReorderDragTest {
             }
         }
         compose.waitForIdle()
-        return QueueReorderState(listState, pitchPx = pitch(listState.layoutInfo))
+        return ListReorderState(listState, pitchPx = pitch(listState.layoutInfo))
     }
 
     /** The row height plus the gap, read from the layout instead of assuming a density. */
     private fun pitch(info: androidx.compose.foundation.lazy.LazyListLayoutInfo): Float = (info.visibleItemsInfo[1].offset - info.visibleItemsInfo[0].offset).toFloat()
 
     /** Where the row is actually drawn: its slot's top plus the translation the layer applies. */
-    private fun drawnTop(state: QueueReorderState, key: String): Float {
+    private fun drawnTop(state: ListReorderState, key: String): Float {
         val top = listState.layoutInfo.visibleItemsInfo.first { it.key == key }.offset.toFloat()
         return top + state.drawTranslation(key)
     }
@@ -321,22 +321,22 @@ class QueueReorderDragTest {
         val rows = mutableStateListOf(*(0 until count).map { "row$it" }.toTypedArray())
         val listState = LazyListState()
         val moves = mutableListOf<Pair<Int, Int>>()
-        lateinit var reorder: QueueReorderState
+        lateinit var reorder: ListReorderState
         compose.setContent {
             val density = LocalDensity.current
             val state = remember {
-                QueueReorderState(listState, with(density) { (rowHeight + gap).toPx() })
+                ListReorderState(listState, with(density) { (rowHeight + gap).toPx() })
             }
             reorder = state
             if (autoScroll) {
-                QueueReorderAutoScroll(state) { from, to ->
+                ListReorderAutoScroll(state) { from, to ->
                     moves += from to to
                     rows.add(to, rows.removeAt(from))
                 }
             }
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize().testTag("list").queueReorderGestures(
+                modifier = Modifier.fillMaxSize().testTag("list").listReorderGestures(
                     state = state,
                     firstItem = firstItem,
                     count = rows.size,
@@ -369,6 +369,6 @@ class QueueReorderDragTest {
         val rows: MutableList<String>,
         val listState: LazyListState,
         val moves: MutableList<Pair<Int, Int>>,
-        val reorder: QueueReorderState
+        val reorder: ListReorderState
     )
 }

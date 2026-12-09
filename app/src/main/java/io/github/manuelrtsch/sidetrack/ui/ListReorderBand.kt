@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack.playback
+package io.github.manuelrtsch.sidetrack.ui
 
 import android.os.SystemClock
 import android.view.KeyEvent
@@ -12,16 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.platform.LocalDensity
-import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.core.cancel
-import io.github.manuelrtsch.sidetrack.core.playback
-import io.github.manuelrtsch.sidetrack.core.rememberMediaRowPitch
-import io.github.manuelrtsch.sidetrack.ui.FOCUS_GLIDE_MS
-import io.github.manuelrtsch.sidetrack.ui.GUTTER_ANIM_MS
-import io.github.manuelrtsch.sidetrack.ui.HOLD_WINDOW_MS
-import io.github.manuelrtsch.sidetrack.ui.QueueReorderState
-import io.github.manuelrtsch.sidetrack.ui.ROW_FOCUS_DELAY_MS
-import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.rememberMediaRowPitch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -39,7 +30,7 @@ import kotlinx.coroutines.launch
 internal fun parkImmediately(composed: Boolean, sinceLastFocusMs: Long): Boolean = !composed || sinceLastFocusMs <= HOLD_WINDOW_MS
 
 /**
- * Keeps the focused or lifted queue row inside a band below the scaffold's top padding.
+ * Keeps the focused or lifted row inside a band below the scaffold's top padding.
  *
  * One step reads as a sequence rather than one jerky move: the row that lost focus closes its
  * gutter, then the list glides until the new row sits one slot below the title, then that row's
@@ -47,11 +38,11 @@ internal fun parkImmediately(composed: Boolean, sinceLastFocusMs: Long): Boolean
  * scrub stays continuous. A held key bypasses the sequence and parks in the same frame, because
  * there the focus would otherwise outrun the list and lose the row.
  */
-internal class QueueRowBand(
+internal class ListRowBand(
     private val listState: LazyListState,
     private val pitchPx: Float,
     private val bandTop: Float,
-    private val firstQueueItem: Int,
+    private val firstItem: Int,
     private val scope: CoroutineScope,
     private val gutters: RowGutterState,
     private val nowMs: () -> Long = SystemClock::uptimeMillis
@@ -60,13 +51,13 @@ internal class QueueRowBand(
     private var lastFocusAtMs: Long? = null
     private var glide: Job? = null
 
-    /** Keeps an upcoming row at the focus slot. [index] is its slot in the upcoming tail. */
-    fun keep(index: Int, key: Any) = keepItem(key, upcomingIndex = index)
+    /** Keeps a reorderable row at the focus slot. [index] is its slot in the reorderable span. */
+    fun keep(index: Int, key: Any) = keepItem(key, reorderIndex = index)
 
-    /** Keeps any other focus target (the now-playing row or the pagination footer) at the slot. */
-    fun keepKey(key: Any) = keepItem(key, upcomingIndex = null)
+    /** Keeps any other focus target (a non-reorderable row such as a now-playing row or a footer) at the slot. */
+    fun keepKey(key: Any) = keepItem(key, reorderIndex = null)
 
-    private fun keepItem(key: Any, upcomingIndex: Int?) {
+    private fun keepItem(key: Any, reorderIndex: Int?) {
         val info = listState.layoutInfo
         val item = info.visibleItemsInfo.firstOrNull { it.key == key }
         val now = nowMs()
@@ -75,7 +66,7 @@ internal class QueueRowBand(
         if (item != null) {
             // Exactly FocusBand's slot: the item's own measured height, not the row token. A row
             // sized differently from the token otherwise parks a few pixels off from every other
-            // list, which is what makes the queue feel like it has its own scroll.
+            // list, which is what makes the list feel like it has its own scroll.
             val target = bandTop + item.size + info.mainAxisItemSpacing
             if (abs(item.offset - target) <= 1f) {
                 glide?.cancel()
@@ -90,8 +81,8 @@ internal class QueueRowBand(
                     -(item.size + info.mainAxisItemSpacing)
                 )
 
-                upcomingIndex != null -> listState.requestScrollToItem(
-                    firstQueueItem + upcomingIndex,
+                reorderIndex != null -> listState.requestScrollToItem(
+                    firstItem + reorderIndex,
                     -pitchPx.roundToInt()
                 )
             }
@@ -126,7 +117,7 @@ internal class QueueRowBand(
         if (index < 0) {
             lastKept = -1
         } else if (index != lastKept) {
-            val lifted = firstQueueItem + index
+            val lifted = firstItem + index
             listState.requestScrollToItem(if (index == 0) 0 else lifted - 1)
             lastKept = index
         }
@@ -134,18 +125,18 @@ internal class QueueRowBand(
 }
 
 @Composable
-internal fun rememberQueueRowBand(
+internal fun rememberListRowBand(
     padding: PaddingValues,
     listState: LazyListState,
     gutters: RowGutterState,
-    firstQueueItem: Int
-): QueueRowBand {
+    firstItem: Int
+): ListRowBand {
     val density = LocalDensity.current
     val pitch = with(density) { rememberMediaRowPitch().toPx() }
     val top = with(density) { padding.calculateTopPadding().toPx() }
     val scope = rememberCoroutineScope()
-    return remember(listState, pitch, top, firstQueueItem, gutters, scope) {
-        QueueRowBand(listState, pitch, top, firstQueueItem, scope, gutters)
+    return remember(listState, pitch, top, firstItem, gutters, scope) {
+        ListRowBand(listState, pitch, top, firstItem, scope, gutters)
     }
 }
 
@@ -154,9 +145,9 @@ internal fun rememberQueueRowBand(
  * swallowed so focus cannot wander off the lifted row and strand it. Returns whether the key was
  * consumed.
  */
-internal fun queueReorderKey(
+internal fun listReorderKey(
     event: ComposeKeyEvent,
-    reorder: QueueReorderState,
+    reorder: ListReorderState,
     onMove: (Int, Int) -> Unit,
     onFinish: () -> Unit
 ): Boolean {

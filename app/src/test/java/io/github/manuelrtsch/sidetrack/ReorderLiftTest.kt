@@ -58,6 +58,14 @@ class ReorderLiftTest {
     }
 
     @Test
+    fun aListWithoutAPlaybackIdentityGuardsOnlyItsRows() {
+        val lift = ReorderLift.forRows(tail)
+
+        assertTrue(lift.stillHolds(null, tail + listOf("d#0")))
+        assertFalse(lift.stillHolds("now", tail))
+    }
+
+    @Test
     fun aDuplicateRowIsItsOwnSlot() {
         // Same track twice: the occurrence key is what makes the second one a different row, so
         // removing the first leaves a tail whose prefix does not match.

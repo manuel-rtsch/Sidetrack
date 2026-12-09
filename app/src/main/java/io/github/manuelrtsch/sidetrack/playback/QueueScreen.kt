@@ -67,20 +67,20 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.core.sleepTimerOption
 import io.github.manuelrtsch.sidetrack.core.toggleAction
-import io.github.manuelrtsch.sidetrack.ui.QueueReorderAutoScroll
+import io.github.manuelrtsch.sidetrack.ui.ListReorderAutoScroll
+import io.github.manuelrtsch.sidetrack.ui.ReorderCursorHome
+import io.github.manuelrtsch.sidetrack.ui.ReorderCursorReturn
 import io.github.manuelrtsch.sidetrack.ui.ReorderLift
+import io.github.manuelrtsch.sidetrack.ui.ReorderModeBackHandler
+import io.github.manuelrtsch.sidetrack.ui.listReorderGestures
+import io.github.manuelrtsch.sidetrack.ui.listReorderKey
 import io.github.manuelrtsch.sidetrack.ui.longPressHaptic
-import io.github.manuelrtsch.sidetrack.ui.queueReorderGestures
-import io.github.manuelrtsch.sidetrack.ui.rememberQueueReorderState
+import io.github.manuelrtsch.sidetrack.ui.rememberListReorderState
+import io.github.manuelrtsch.sidetrack.ui.rememberListRowBand
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
+import io.github.manuelrtsch.sidetrack.ui.reorderModeActions
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
-
-/** How many frames a closed mode asks its row for the cursor before letting the bar keep it. */
-private const val CURSOR_TRIES = 8
-
-/** The row a list mode hands the cursor to when it closes, and the slot that row now stands in. */
-private data class CursorHome(val key: Any, val index: Int)
 
 @Composable
 fun QueueScreen(
@@ -112,12 +112,12 @@ fun QueueScreen(
     // row in it, so the mode abandons instead of moving a stranger (see [ReorderLift]).
     var lift by remember { mutableStateOf<ReorderLift?>(null) }
     // Where the cursor goes when the mode closes: the row it placed, or the row it put back.
-    var cursorHome by remember { mutableStateOf<CursorHome?>(null) }
+    var cursorHome by remember { mutableStateOf<ReorderCursorHome?>(null) }
     // Above the scaffold because its key handler needs them, and the rows share the same list state.
     val listState = rememberLazyListState()
     val rowActions = rememberRowActionBarState()
     rowActions.DismissOnScroll(listState)
-    val reorder = rememberQueueReorderState(listState)
+    val reorder = rememberListReorderState(listState)
     // Touch swipes and the keypad gutter share the right edge: one group lets a keypad move dismiss
     // an open swipe instead of leaving two action buttons on screen.
     val swipes = rememberSwipeRevealGroup()
@@ -208,7 +208,7 @@ fun QueueScreen(
     // Leaving the mode hands the cursor to the row it was about, at the slot that row now stands
     // in. A mode that had no row to name leaves nothing focused: the list must not pick a neighbour
     // for the user. Nothing about the order changes here; each way out decides that for itself.
-    val leaveReorderMode: (CursorHome?) -> Unit = { home ->
+    val leaveReorderMode: (ReorderCursorHome?) -> Unit = { home ->
         reorder.end()
         reorderMode = false
         lift = null
@@ -223,7 +223,7 @@ fun QueueScreen(
             val moved = reorder.hasMoved
             val key = reorder.liftedKey()
             val placed = reorder.from
-            leaveReorderMode(if (key != null && placed != null) CursorHome(key, placed) else null)
+            leaveReorderMode(if (key != null && placed != null) ReorderCursorHome(key, placed) else null)
             if (moved) onCommitReorder()
         }
     }
@@ -241,7 +241,7 @@ fun QueueScreen(
                 if (key == null) {
                     null
                 } else {
-                    CursorHome(key, if (restores) origin else current ?: origin)
+                    ReorderCursorHome(key, if (restores) origin else current ?: origin)
                 }
             )
             if (moved) {
@@ -275,35 +275,17 @@ fun QueueScreen(
         if (gutters.focusedKey != liftedKey) rowActions.rows.request(liftedKey)
     }
     // A row the list has not composed has no requester to ask, and a long move can leave the row
-    // that was placed pages away from the viewport, so it is scrolled in before the cursor is asked
-    // for it. The row above is the target, as in the mode itself: Sidekit parks a focused row one
-    // place down, and scrolling to that neighbour keeps the cursor from moving the list again.
-    LaunchedEffect(cursorHome) {
-        val home = cursorHome ?: return@LaunchedEffect
-        cursorHome = null
-        val composed = listState.layoutInfo.visibleItemsInfo.any { it.key == home.key }
-        if (!composed) {
-            val last = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
-            listState.scrollToItem((firstQueueItem + home.index - 1).coerceIn(0, last))
-            withFrameNanos { }
-        }
-        // The bar swaps its buttons out in the frame the mode ends and can take the cursor back on
-        // the way: the row is asked until it reports the focus, and the loop leaves as soon as it
-        // has it, so an answer that already landed is not re-asked.
-        repeat(CURSOR_TRIES) {
-            val cursor = gutters.focusedKey
-            if (cursor == home.key) return@LaunchedEffect
-            // A cursor that has arrived on another row is the user's: leave it where they put it.
-            if (cursor != null) return@LaunchedEffect
-            if (rowActions.rows.request(home.key)) {
-                // A row that kept the focus through the mode reports no change, so the request's
-                // success is what says the cursor is on it: publish it for the gutter to settle on.
-                gutters.rowFocused(home.key)
-                return@LaunchedEffect
-            }
-            withFrameNanos { }
-        }
-    }
+    // that was placed pages away from the viewport, so the shared return helper scrolls it in and
+    // asks for the cursor until the row has it.
+    ReorderCursorReturn(
+        home = cursorHome,
+        listState = listState,
+        firstItem = firstQueueItem,
+        focusedKey = { gutters.focusedKey },
+        requestRow = rowActions.rows::request,
+        publishFocus = gutters::rowFocused,
+        onHandled = { cursorHome = null }
+    )
     val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     // Removing offers Undo in the bar but drops the focus: the list must not choose a neighbour for
     // the user. The index identifies the occurrence, so duplicates are safe.
@@ -415,15 +397,7 @@ fun QueueScreen(
     // The bar owns the offer, its window and the cursor's way back on every screen that takes an
     // edit back, so the queue only says what came off and how it returns.
     val actions = if (reorderMode) {
-        listOf(
-            SideAction.cancel("cancelReorder", resources.getString(R.string.action_cancel), onClick = cancelReorder),
-            SideAction(
-                "doneReorder",
-                resources.getString(R.string.action_done),
-                contentDescription = resources.getString(R.string.a11y_finish_reordering),
-                onClick = finishReorder
-            )
-        )
+        reorderModeActions(cancelReorder, finishReorder)
     } else {
         rowActionBarActions(rowActions, normal, resources)
     }
@@ -458,20 +432,20 @@ fun QueueScreen(
         modifier = Modifier
             .dismissRowActionsOnVerticalKey(rowActions)
             .onPreviewKeyEvent { event ->
-                reorderMode && queueReorderKey(event, reorder, moveUpcoming, finishReorder)
+                reorderMode && listReorderKey(event, reorder, moveUpcoming, finishReorder)
             },
         actions = actions,
         options = options
     ) { padding ->
         val view = LocalView.current
-        QueueReorderAutoScroll(reorder, moveUpcoming)
+        ListReorderAutoScroll(reorder, moveUpcoming)
         // Keep the focused or moved row in view, parked one place down rather than at the very top
         // so the track it is about to pass stays visible above it (at the head of the queue that
         // neighbour is the now-playing row). The band owns the scroll so one step reads as a
         // sequence: the row that lost focus settles its gutter, then the list glides, then the
         // next row's square arrives. A held key parks in the same frame instead, so the focus
         // never outruns the list.
-        val band = rememberQueueRowBand(padding, listState, gutters, firstQueueItem)
+        val band = rememberListRowBand(padding, listState, gutters, firstQueueItem)
         val keepRowInBand: (Int, Any) -> Unit = { index, key -> band.keep(index, key) }
         val keepInView = if (reorderMode) reorder.to else -1
         SideEffect { band.trackLift(keepInView) }
@@ -494,7 +468,7 @@ fun QueueScreen(
             onDispose { onKeypadBackOverride(null) }
         }
         // The keypad lift commits as it steps, so cancelling is a move back to where it started.
-        BackHandler(enabled = reorderMode) { cancelReorder() }
+        ReorderModeBackHandler(active = reorderMode, onCancel = cancelReorder)
         BackHandler(enabled = rowActions.selection != null) { rowActions.close() }
         // Nothing at all: the screen is the empty state, so the queue is not drawn around a block.
         if (!hasCurrent && !hasUpcoming) {
@@ -558,7 +532,7 @@ fun QueueScreen(
         )
         // The lift is one gesture on the list, not one per row: a row leaves composition as
         // soon as the list scrolls it out, and its gesture would end the drag with it.
-        val reorderGestures = Modifier.queueReorderGestures(
+        val reorderGestures = Modifier.listReorderGestures(
             state = reorder,
             firstItem = firstQueueItem,
             count = visibleUpcoming.size,

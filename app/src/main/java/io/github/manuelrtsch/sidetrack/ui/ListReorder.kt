@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -29,27 +30,27 @@ import io.github.manuelrtsch.sidetrack.core.rememberMediaRowPitch
 import kotlin.math.roundToInt
 
 /**
- * Pick-up-and-drop reordering of the queue's upcoming tail, touch only; the keypad works the same
+ * Pick-up-and-drop reordering of a list's reorderable span, touch only; the keypad works the same
  * state, [step]ping the data so the row scrolls into view in the same measure pass ([origin] for
  * Back).
  *
  * The touch drag is a single gesture on the list, not one per row. A row's own pointer input dies
  * the moment the list disposes that row, and a drag past the viewport edges does exactly that, so
- * the lift is owned by [queueReorderGestures], which the list container keeps for its whole life.
+ * the lift is owned by [listReorderGestures], which the list container keeps for its whole life.
  * The finger's position is all the gesture records; the slot and the row's draw offset are read
  * from the layout every frame, so the row rides the finger no matter what the data or the scroll
  * does underneath it.
  */
 @Stable
-class QueueReorderState internal constructor(
+class ListReorderState internal constructor(
     internal val listState: LazyListState,
     private val pitchPx: Float
 ) {
-    /** Upcoming index currently picked up, or null when nothing is being dragged. */
+    /** Reorderable index currently picked up, or null when nothing is being dragged. */
     var from by mutableStateOf<Int?>(null)
         private set
 
-    /** Upcoming index the picked-up row would drop into; -1 while idle. */
+    /** Reorderable index the picked-up row would drop into; -1 while idle. */
     var to by mutableIntStateOf(-1)
         private set
 
@@ -61,11 +62,11 @@ class QueueReorderState internal constructor(
     var keypad by mutableStateOf(false)
         private set
 
-    /** Upcoming index the keypad lift started from; -1 while idle. Back restores it. */
+    /** Reorderable index the keypad lift started from; -1 while idle. Back restores it. */
     var origin by mutableIntStateOf(-1)
         private set
 
-    /** Whether this lift actually changed the order. A no-op drop must not alter shuffle. */
+    /** Whether this lift actually changed the order. A no-op drop must not commit a change. */
     var hasMoved by mutableStateOf(false)
         private set
 
@@ -79,7 +80,7 @@ class QueueReorderState internal constructor(
     private var startOffset = 0f
     private var count = 0
 
-    /** The list index of upcoming slot 0, so a measured row can name the slot it stands for. */
+    /** The list index of reorderable slot 0, so a measured row can name the slot it stands for. */
     private var firstItem = 0
 
     /** The list key of the row being lifted. */
@@ -137,7 +138,7 @@ class QueueReorderState internal constructor(
 
     /**
      * Keypad move: steps the lifted row one slot and hands back the move the caller must commit to
-     * the queue, or null at the ends. The data move is immediate so the list can scroll the row
+     * the list, or null at the ends. The data move is immediate so the list can scroll the row
      * into view in the same measure pass; [origin] remembers where it started.
      */
     internal fun step(delta: Int): Pair<Int, Int>? {
@@ -175,7 +176,7 @@ class QueueReorderState internal constructor(
     /**
      * Keeps the viewport still while the data is reordered. LazyList remembers the first visible
      * row by key and, when a reorder moves that row, shifts the whole list a row to keep it in
-     * place: near the head of the queue the row being dragged *is* the first visible one, so every
+     * place: near the head of the list the row being dragged *is* the first visible one, so every
      * slot it crossed threw the list a row down and, because the slot is read from the layout, the
      * next frame read it back and threw it up again — a visible flicker for as long as the finger
      * held at the edge. Asking for the position the list already has drops that memory, so a
@@ -292,7 +293,7 @@ class QueueReorderState internal constructor(
      * Keeps a long drag alive past the viewport edges: while the finger is near the top or the
      * bottom of the visible content, scroll a fraction of the way to the edge per frame. The
      * scroll moves the slots under the row, so the slot it covers is read again every frame and
-     * the row keeps advancing through the queue while the finger is held still.
+     * the row keeps advancing through the list while the finger is held still.
      */
     internal suspend fun autoScroll(onMove: (Int, Int) -> Unit = { _, _ -> }) {
         var lastFrame = 0L
@@ -311,7 +312,7 @@ class QueueReorderState internal constructor(
     /**
      * How far to scroll this frame, in pixels: nothing in the middle of the list, rising to a
      * capped speed as the finger goes past an edge. A finger held beyond the edge keeps scrolling
-     * at full speed, so the row can be carried the length of the queue without lifting.
+     * at full speed, so the row can be carried the length of the list without lifting.
      */
     private fun autoScrollStep(info: LazyListLayoutInfo, elapsedMillis: Float): Float {
         if (elapsedMillis <= 0f) return 0f
@@ -363,14 +364,14 @@ internal fun clampToViewport(
 
 /** One long-press drag at a time, measured against the SideKit row pitch. */
 @Composable
-fun rememberQueueReorderState(listState: LazyListState): QueueReorderState {
+fun rememberListReorderState(listState: LazyListState): ListReorderState {
     val pitch = with(LocalDensity.current) { rememberMediaRowPitch().toPx() }
-    return remember(listState, pitch) { QueueReorderState(listState, pitch) }
+    return remember(listState, pitch) { ListReorderState(listState, pitch) }
 }
 
 /** Runs the auto-scroll loop for as long as a row is picked up. */
 @Composable
-fun QueueReorderAutoScroll(state: QueueReorderState, onMove: (Int, Int) -> Unit = { _, _ -> }) {
+fun ListReorderAutoScroll(state: ListReorderState, onMove: (Int, Int) -> Unit = { _, _ -> }) {
     // The effect outlives the composition that started it; read the current callback.
     val latestOnMove by rememberUpdatedState(onMove)
     LaunchedEffect(state.active) {
@@ -379,19 +380,19 @@ fun QueueReorderAutoScroll(state: QueueReorderState, onMove: (Int, Int) -> Unit 
 }
 
 /**
- * Long press anywhere in the list to pick up the upcoming row under the finger, then drag. The
+ * Long press anywhere in the list to pick up the reorderable row under the finger, then drag. The
  * gesture is declared once on the list container rather than on each row: a row leaves
  * composition as soon as the list scrolls it out, and a gesture that lives on the row dies with
  * it, which ended long drags the moment they reached an edge. Reading the finger in the
  * [PointerEventPass.Initial] pass lets the lift claim the gesture before the list scrolls or the
  * row's swipe reveals an action.
  *
- * @param firstItem the list index of upcoming slot 0.
- * @param count the number of upcoming slots that can be lifted.
+ * @param firstItem the list index of reorderable slot 0.
+ * @param count the number of reorderable slots that can be lifted.
  */
 @Composable
-fun Modifier.queueReorderGestures(
-    state: QueueReorderState,
+fun Modifier.listReorderGestures(
+    state: ListReorderState,
     firstItem: Int,
     count: Int,
     onPickUp: () -> Unit = {},
@@ -406,7 +407,7 @@ fun Modifier.queueReorderGestures(
     return pointerInput(state) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            // Another lift (a keypad reorder) or a queue too short to reorder owns the screen.
+            // Another lift (a keypad reorder) or a list too short to reorder owns the screen.
             if (state.active || latestCount <= 1) return@awaitEachGesture
             // A finger that travels before the press is complete is scrolling, not picking a row
             // up: leave the gesture to the list.
@@ -416,11 +417,11 @@ fun Modifier.queueReorderGestures(
             val hit = info.visibleItemsInfo.lastOrNull { it.offset <= pointer }
                 ?: info.visibleItemsInfo.firstOrNull()
                 ?: return@awaitEachGesture
-            val upcoming = hit.index - latestFirst
-            if (upcoming !in 0 until latestCount) return@awaitEachGesture
+            val slot = hit.index - latestFirst
+            if (slot !in 0 until latestCount) return@awaitEachGesture
             val gesture = Any()
             state.begin(
-                index = upcoming,
+                index = slot,
                 count = latestCount,
                 listOffset = hit.offset.toFloat(),
                 owner = gesture,
@@ -479,27 +480,47 @@ private suspend fun AwaitPointerEventScope.awaitLongPress(down: PointerInputChan
 private fun LazyListLayoutInfo.toItemOffset(pointerY: Float): Float = pointerY - beforeContentPadding
 
 /**
- * What a reorder was started against: the item that was playing, and the upcoming rows that existed
- * then, by occurrence key.
+ * What a reorder was started against: an optional identity that must not change underneath it
+ * (the queue's playing item, for example), and the reorderable rows that existed then, by key.
  *
- * The lift must not survive the queue moving underneath it -- the slot it names would hold another
+ * The lift must not survive the list moving underneath it -- the slot it names would hold another
  * row, and cancelling would move a stranger. Appending a page is the one change that leaves those
  * slots alone: "Load more" adds keys past them, so the lift stays. Comparing the captured keys
- * rather than the tail's length is what tells the two apart.
+ * rather than the span's length is what tells the two apart.
+ *
+ * A list with no playback identity of its own passes null, or uses [forRows].
  */
 internal data class ReorderLift(
-    /** The id of the item that was playing, or null when nothing was. */
-    val currentId: String?,
-    /** The upcoming rows the lift was started on, by occurrence key. */
+    /** The identity that must stay the same, or null when the caller has none. */
+    val identity: Any?,
+    /** The reorderable rows the lift was started on, by occurrence key. */
     val keys: Set<String>
 ) {
     /**
-     * Whether [upcomingKeys] still holds this lift. A removal, an insert above the lift or a new
-     * current item all move a slot and end it; a reorder of the same rows does not.
+     * Whether [rowKeys] still holds this lift. A removal, an insert above the lift or a new
+     * identity all move a slot and end it; a reorder of the same rows does not.
      */
-    fun stillHolds(currentId: String?, upcomingKeys: List<String>): Boolean = currentId == this.currentId && upcomingKeys.take(keys.size).toSet() == keys
+    fun stillHolds(identity: Any?, rowKeys: List<String>): Boolean = identity == this.identity && rowKeys.take(keys.size).toSet() == keys
 
     companion object {
-        fun of(currentId: String?, upcomingKeys: List<String>) = ReorderLift(currentId, upcomingKeys.toSet())
+        fun of(identity: Any?, rowKeys: List<String>) = ReorderLift(identity, rowKeys.toSet())
+
+        /** A lift for a list that has no playback identity to guard. */
+        fun forRows(rowKeys: List<String>) = ReorderLift(null, rowKeys.toSet())
     }
+}
+
+/**
+ * Draws a lifted row by the translation the state reads from the live layout. Any media row
+ * wrapper can follow the same rule without owning its own graphics layer.
+ */
+internal fun Modifier.reorderLiftDraw(
+    state: ListReorderState,
+    key: Any?,
+    liftedScale: Float = 1f
+): Modifier = graphicsLayer {
+    val lifted = state.isLifted(key)
+    translationY = state.drawTranslation(key)
+    scaleX = if (lifted) liftedScale else 1f
+    scaleY = if (lifted) liftedScale else 1f
 }
