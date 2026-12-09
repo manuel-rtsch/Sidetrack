@@ -55,8 +55,8 @@ class SidetrackAppearanceScreenTest {
         compose.onNodeWithText("Theme").assertExists()
         compose.onNodeWithText("Layout").assertExists()
         compose.onNodeWithText("Header fade").assertExists()
-        // Row height and Now Playing live on the layout page, not here.
-        compose.onNodeWithText("Now Playing").assertDoesNotExist()
+        // Now Playing lives here, below the header fade; row height lives on the layout page.
+        compose.onNodeWithText("Now Playing").assertExists()
         // The two densities live on their own page now: two rows both called "compact" could not
         // say which part of the screen they made compact.
         compose.onNodeWithText("Header").assertDoesNotExist()
@@ -101,8 +101,8 @@ class SidetrackAppearanceScreenTest {
 
         compose.onNodeWithText("Layout").assertExists()
         compose.onNodeWithText("Header fade").assertExists()
-        // Row height and Now Playing live on the layout page, not here.
-        compose.onNodeWithText("Now Playing").assertDoesNotExist()
+        // Row height lives on the layout page; Now Playing is Sidetrack's own and stays here.
+        compose.onNodeWithText("Now Playing").assertExists()
     }
 
     @Test
@@ -123,11 +123,21 @@ class SidetrackAppearanceScreenTest {
     }
 
     @Test
-    fun `the layout page holds the Now Playing choice`() {
-        compose.setContent { SidekitPreviewFrame { SidetrackLayoutScreen(onBack = {}) } }
+    fun `the now playing row switches between the classic and backdrop layouts`() {
+        show(hostBacked = false)
+
+        compose.onNodeWithText("Classic").assertExists()
+
+        compose.onNodeWithText("Now Playing").performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText("Now Playing").assertExists()
+        assertTrue(settings.nowPlayingBackdrop)
+        compose.onNodeWithText("Backdrop").assertExists()
+
+        compose.onNodeWithText("Now Playing").performClick()
+        compose.waitForIdle()
+
+        assertFalse(settings.nowPlayingBackdrop)
         compose.onNodeWithText("Classic").assertExists()
     }
 }

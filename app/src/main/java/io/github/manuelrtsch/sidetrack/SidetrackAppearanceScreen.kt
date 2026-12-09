@@ -28,7 +28,8 @@ import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
  * With no compatible Sidekit host installed it is the whole screen: the case colour, the layout and
  * Sidetrack's own rows. With a host installed Sidekit owns the theme — it reads `sidekit_settings`
  * and a host-backed theme store ignores writes — so the theme row disappears and what remains is
- * what no host can hold: the layout page (row height and Now Playing) and the header fade.
+ * what no host can hold: the layout page (row height and bar height), the header fade, and the
+ * Now Playing choice.
  *
  * The two variants are one screen on purpose. They differ only in which rows exist, and the shell
  * they share (the scaffold, the back action, the list and its focus) is the part a second screen
@@ -51,6 +52,7 @@ fun SidetrackAppearanceScreen(
     val context = LocalContext.current.applicationContext
     val resources = context.resources
     val headerFade = rememberHeaderFade()
+    val backdrop = rememberNowPlayingBackdropSetting()
     val list = rememberLazyListState()
     // The store is Sidetrack's local copy either way; only a standalone install edits it.
     val store = remember(context) { themeStore(context) }
@@ -65,11 +67,9 @@ fun SidetrackAppearanceScreen(
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
         // The page's first row takes focus on entry, as on every settings page: which row that is
         // depends on the theme row a host removes.
-        val firstKey = when {
-            !hostBacked && onTheme != null -> "theme"
-            onLayout != null -> "layout"
-            else -> "headerFade"
-        }
+        // The layout row is last, so the first row is the theme on a standalone install and the
+        // header fade everywhere else.
+        val firstKey = if (!hostBacked && onTheme != null) "theme" else "headerFade"
         var row = 0
         fun LazyListScope.appearanceRow(key: String, content: @Composable (Modifier) -> Unit) {
             val index = row++
@@ -91,20 +91,6 @@ fun SidetrackAppearanceScreen(
                     )
                 }
             }
-            if (onLayout != null) {
-                appearanceRow("layout") { modifier ->
-                    // Row height and Now Playing share one page, and the row that opens it does
-                    // not try to summarise both: a value here would be two words that read as one
-                    // setting.
-                    SidetrackItem(
-                        resources.getString(R.string.layout),
-                        modifier,
-                        showLinkArrow = true,
-                        showLinkArrowWithSecondary = true,
-                        onClick = onLayout
-                    )
-                }
-            }
             appearanceRow("headerFade") { modifier ->
                 SidetrackItem(
                     resources.getString(R.string.appearance_header_fade),
@@ -114,6 +100,36 @@ fun SidetrackAppearanceScreen(
                     toggleable = headerFade,
                     onClick = { SidetrackLocalSettings(context).headerFade = !headerFade }
                 )
+            }
+            appearanceRow("nowPlaying") { modifier ->
+                // A choice of two layouts, not an on/off: the row says which one the page uses.
+                // It lives here, below the header fade, rather than on the layout page: it decides
+                // how much of the Now Playing screen the cover spends, not how dense a list is.
+                SidetrackItem(
+                    resources.getString(R.string.now_playing),
+                    modifier,
+                    secondary = resources.getString(
+                        if (backdrop.enabled) R.string.appearance_now_playing_backdrop else R.string.appearance_now_playing_classic
+                    ),
+                    secondaryToEnd = true,
+                    toggleable = backdrop.enabled,
+                    onClick = backdrop::toggle
+                )
+            }
+            if (onLayout != null) {
+                appearanceRow("layout") { modifier ->
+                    // Row height and bar height share one page, and the row that opens it does
+                    // not try to summarise them: a value here would be two words that read as one
+                    // setting. It comes last: the page opens with the toggles, and the one page
+                    // link is where the eye reaches for it last.
+                    SidetrackItem(
+                        resources.getString(R.string.layout),
+                        modifier,
+                        showLinkArrow = true,
+                        showLinkArrowWithSecondary = true,
+                        onClick = onLayout
+                    )
+                }
             }
         }
     }

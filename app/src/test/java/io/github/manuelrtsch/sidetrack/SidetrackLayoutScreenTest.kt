@@ -14,10 +14,10 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The layout page holds the three things that decide how much a screen shows: how tall a row is,
- * whether the action bar follows the input mode, and how much of Now Playing the cover takes.
- * The header choice that used to live here is gone — the header is one title line — so no row
- * offers it.
+ * The layout page holds the things that decide how much a screen shows: how tall a row is and
+ * whether the action bar follows the input mode. The header choice that used to live here is gone —
+ * the header is one title line — so no row offers it, and the Now Playing choice moved to the
+ * Appearance parent screen, below the header fade.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -45,13 +45,12 @@ class SidetrackLayoutScreenTest {
 
         compose.onNodeWithText("Row height").assertExists()
         compose.onNodeWithText("Bar height").assertExists()
-        compose.onNodeWithText("Now Playing").assertExists()
-        // Rows start spacious, the bar is adaptive, Now Playing starts classic.
+        // Rows start spacious, the bar is adaptive.
         compose.onNodeWithText("Spacious").assertExists()
         compose.onNodeWithText("Adaptive").assertExists()
-        compose.onNodeWithText("Classic").assertExists()
-        // The header is not a choice any more.
+        // The header is not a choice any more, and Now Playing lives on the Appearance parent.
         compose.onNodeWithText("Header").assertDoesNotExist()
+        compose.onNodeWithText("Now Playing").assertDoesNotExist()
     }
 
     @Test
@@ -87,22 +86,5 @@ class SidetrackLayoutScreenTest {
 
         assertTrue(settings.adaptiveActionBar)
         compose.onNodeWithText("Adaptive").assertExists()
-    }
-
-    @Test
-    fun `the now playing row switches between the classic and backdrop layouts`() {
-        show()
-
-        compose.onNodeWithText("Now Playing").performClick()
-        compose.waitForIdle()
-
-        assertTrue(settings.nowPlayingBackdrop)
-        compose.onNodeWithText("Backdrop").assertExists()
-
-        compose.onNodeWithText("Now Playing").performClick()
-        compose.waitForIdle()
-
-        assertFalse(settings.nowPlayingBackdrop)
-        compose.onNodeWithText("Classic").assertExists()
     }
 }

@@ -15,8 +15,10 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 
 /**
- * The three things that decide how much of a screen the app spends: how tall a row is, how tall
- * the action bar is, and how much of the screen Now Playing spends on the cover.
+ * The things that decide how much of a screen the app spends: how tall a row is and how tall
+ * the action bar is. The *Now Playing* choice used to live here too; it now sits on the Appearance
+ * parent screen, below the header fade, because it decides how much of the Now Playing screen the
+ * cover spends rather than how much of a list screen a row takes.
  *
  * None is the host's. The chrome used to live here too, as a *Header* choice between compact and
  * full; that is now fixed (one title line), so the header row is gone. The *Action bar height* row
@@ -25,9 +27,8 @@ import hrln.interactive.sidekit.design.components.listFade
  * stays editable on a host-backed install.
  *
  * Each row names its subject and its value: *Row height* is Compact or Spacious (80 or 100 dp,
- * with a 64 or 80 dp cover), *Action bar height* is Adaptive or Always tall, and *Now Playing* is
- * Classic or Backdrop. "Compact" alone could not say which of the three it made compact, which is
- * what this page exists to fix.
+ * with a 64 or 80 dp cover) and *Action bar height* is Adaptive or Always tall. "Compact" alone
+ * could not say which of the two it made compact, which is what this page exists to fix.
  */
 @Composable
 fun SidetrackLayoutScreen(
@@ -38,7 +39,6 @@ fun SidetrackLayoutScreen(
     val resources = context.resources
     val compactRows = rememberCompactRows()
     val adaptiveBar = rememberAdaptiveActionBar()
-    val backdrop = rememberNowPlayingBackdropSetting()
     val settings = remember(context) { SidetrackLocalSettings(context) }
     val list = rememberLazyListState()
 
@@ -81,19 +81,6 @@ fun SidetrackLayoutScreen(
                     secondaryToEnd = true,
                     toggleable = adaptiveBar,
                     onClick = { settings.adaptiveActionBar = !adaptiveBar }
-                )
-            }
-            layoutRow("nowPlaying") { modifier ->
-                // A choice of two layouts, not an on/off: the row says which one the page uses.
-                SidetrackItem(
-                    resources.getString(R.string.now_playing),
-                    modifier,
-                    secondary = resources.getString(
-                        if (backdrop.enabled) R.string.appearance_now_playing_backdrop else R.string.appearance_now_playing_classic
-                    ),
-                    secondaryToEnd = true,
-                    toggleable = backdrop.enabled,
-                    onClick = backdrop::toggle
                 )
             }
         }
