@@ -164,10 +164,18 @@ abstract class Media3ServiceRuntime(
     protected open fun onSignedOut() = Unit
 
     override suspend fun play(item: MediaItem, positionMs: Long, gapless: Boolean) {
-        val source = runCatching { catalog.resolvePlaybackSource(item) }.getOrElse {
-            SidetrackDebug.log("media3 resolve failed", it)
+        // Resolving is the network step, and it fails for reasons the owner already knows how to
+        // answer: a transient resolve is retried, a refused item is reported. Swallowing it here
+        // left the transport on "Starting" until its 30 s watchdog, with no retry and no reason.
+        val source = try {
+            catalog.resolvePlaybackSource(item)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            SidetrackDebug.log("media3 resolve failed", error)
+            // The previous item must not keep sounding under a title the user just replaced.
             playback.pause()
-            return
+            throw error
         }
         playback.start(
             item.key,

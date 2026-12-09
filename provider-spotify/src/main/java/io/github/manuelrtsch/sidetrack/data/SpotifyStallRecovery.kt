@@ -100,29 +100,23 @@ internal class SpotifyStallRecovery(
         playbackScope.launch {
             // A stall usually means the access-point connection is dead even when librespot has
             // not marked the session invalid yet, so rebuild it instead of reloading on the same
-            // connection and stalling again.
+            // connection and stalling again. `forceReconnect = true` already rebuilds the session,
+            // so a second identical call would only dial twice for the same failure.
             runCatching { play(key, uri, positionMs.coerceAtLeast(0L), true) }
                 .onSuccess {
                     awaitingNetwork?.cancel()
                     awaitingNetwork = null
                     playback.emitNotice(null)
                 }
-                .onFailure {
-                    SidetrackDebug.log("recoverPlayback failed, attempting reconnect", it)
-                    runCatching { play(key, uri, positionMs.coerceAtLeast(0L), true) }
-                        .onSuccess {
-                            awaitingNetwork?.cancel()
-                            awaitingNetwork = null
-                            playback.emitNotice(null)
-                        }
-                        .onFailure { t2 ->
-                            SidetrackDebug.log("recoverPlayback reconnect failed", t2)
-                            playback.pause()
-                            playback.emitNotice(PlaybackNotice.PlaybackStopped)
-                            if (online?.value == false) {
-                                awaitNetwork(key, uri, positionMs, playback.transportGeneration)
-                            }
-                        }
+                .onFailure { failure ->
+                    SidetrackDebug.log("recoverPlayback failed", failure)
+                    playback.pause()
+                    playback.emitNotice(PlaybackNotice.PlaybackStopped)
+                    // Only a lost connection is worth waiting for; anything else needs the user
+                    // (or a later stall) to try again rather than a tight reconnect loop.
+                    if (online?.value == false) {
+                        awaitNetwork(key, uri, positionMs, playback.transportGeneration)
+                    }
                 }
         }
     }

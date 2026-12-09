@@ -29,6 +29,17 @@ internal const val EVENT_POLL_ACTIVE_MS = 300L
 internal const val EVENT_POLL_IDLE_MS = 3_000L
 
 /**
+ * Events applied per poll before the ticker yields again.
+ *
+ * One event per 300 ms cannot keep up with a seek or a reconnect, which emit a burst of loading,
+ * seeked and position events at once. The backlog delayed the one event that mattered (the
+ * confirmation or the end), and a process that lost its activity for a while came back to a queue
+ * of stale positions. Draining a bounded batch clears the burst without letting one poll walk an
+ * unbounded queue.
+ */
+internal const val EVENT_DRAIN_LIMIT = 32
+
+/**
  * A native position event this far from the UI clock is treated as a real seek from another
  * client. Smaller differences are the decoder's normal lead over the speaker, and adopting them
  * would make the bar jump forward every time an event arrives.

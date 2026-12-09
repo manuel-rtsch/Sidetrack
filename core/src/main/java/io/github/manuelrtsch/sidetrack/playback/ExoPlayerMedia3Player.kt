@@ -179,6 +179,12 @@ class ExoPlayerMedia3Player(
         override fun createDataSource(): DataSource {
             val http = DefaultHttpDataSource.Factory()
                 .setUserAgent(userAgent)
+                // The default 8 s read timeout is shorter than a SABR segment fetch or a slow
+                // mobile first byte, and ExoPlayer answers that timeout with an error the user
+                // reads as a broken track. The engine's stall watchdog still catches a stream
+                // that really is dead, so a generous read timeout only covers the slow case.
+                .setConnectTimeoutMs(CONNECT_TIMEOUT_MS)
+                .setReadTimeoutMs(READ_TIMEOUT_MS)
                 // Subsonic servers commonly redirect to a CDN or another host.
                 .setAllowCrossProtocolRedirects(true)
                 .setDefaultRequestProperties(headers)
@@ -211,5 +217,14 @@ class ExoPlayerMedia3Player(
 
     private companion object {
         const val DEFAULT_USER_AGENT = "Sidetrack"
+
+        /** A redirect chain or a slow CDN handshake must not fail the track. */
+        const val CONNECT_TIMEOUT_MS = 15_000
+
+        /**
+         * Long enough for a SABR segment fetch or a stalled-but-recovering mobile link. A stream
+         * that is truly dead is reported by the engine's stall watchdog, not by this timeout.
+         */
+        const val READ_TIMEOUT_MS = 30_000
     }
 }

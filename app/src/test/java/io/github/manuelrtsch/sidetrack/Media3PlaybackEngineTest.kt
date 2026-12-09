@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.os.Looper
 import io.github.manuelrtsch.sidetrack.playback.Media3PlaybackEngine
 import io.github.manuelrtsch.sidetrack.playback.Media3Player
 import io.github.manuelrtsch.sidetrack.playback.Media3PlayerListener
@@ -11,6 +12,7 @@ import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.test.TestAudioStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -20,7 +22,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
+@RunWith(RobolectricTestRunner::class)
 class Media3PlaybackEngineTest {
     @Test fun `start prepares the HTTP source with its headers`() = runTest {
         val player = FakeMedia3Player()
@@ -124,6 +130,11 @@ class Media3PlaybackEngineTest {
 
         player.emitError(IllegalStateException("decoder"))
 
+        // The engine spends its one retry on the first error instead of reporting the item.
+        assertEquals("http://host/a", player.prepared?.uri)
+
+        player.emitError(IllegalStateException("decoder"))
+
         // The owner skips the item from the event; treating it as a silent drain would stop the
         // player and retry the same unplayable source.
         assertNull(failure)
@@ -147,6 +158,82 @@ class Media3PlaybackEngineTest {
         val engine = Media3PlaybackEngine { FakeMedia3Player() }
 
         assertFalse(engine.resume(0L))
+    }
+
+    @Test fun `a buffer that resolves does not later report a stall`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val source = PlaybackSource("a", "http://host/a")
+        engine.start(source, 0L)
+
+        player.emitStatus(Media3PlayerStatus.Buffering)
+        assertEquals(PlaybackEvent.Loading(source.uri, 0L), engine.pollEvent())
+        player.emitStatus(Media3PlayerStatus.Ready)
+
+        // Past the engine's stall budget: the item already recovered, so nothing may fire.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(20))
+
+        assertNull(engine.pollEvent())
+        assertTrue(engine.state.value.isPlaying)
+        assertFalse(engine.state.value.isBuffering)
+    }
+
+    @Test fun `a buffer that never resolves reports a transient stall`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val source = PlaybackSource("a", "http://host/a")
+        engine.start(source, 0L)
+
+        player.emitStatus(Media3PlayerStatus.Buffering)
+        assertEquals(PlaybackEvent.Loading(source.uri, 0L), engine.pollEvent())
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(20))
+
+        assertEquals(PlaybackEvent.Unavailable(source.uri, transient = true), engine.pollEvent())
+        assertFalse(engine.state.value.isPlaying)
+    }
+
+    @Test fun `resuming after the player ended replays from the start`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val source = PlaybackSource("a", "http://host/a")
+        engine.start(source, 0L)
+        player.emitStatus(Media3PlayerStatus.Ended)
+        engine.pollEvent()
+
+        val resumed = engine.resume(42_000L)
+
+        assertTrue(resumed)
+        assertEquals(source, player.prepared)
+        assertEquals(0L, player.preparedPosition)
+        assertTrue(player.preparedPlayWhenReady)
+        assertTrue(engine.state.value.isPlaying)
+    }
+
+    @Test fun `resuming a stopped player keeps its offset`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val source = PlaybackSource("a", "http://host/a")
+        engine.start(source, 0L)
+        player.emitStatus(Media3PlayerStatus.Idle)
+
+        val resumed = engine.resume(42_000L)
+
+        assertTrue(resumed)
+        assertEquals(42_000L, player.preparedPosition)
+    }
+
+    @Test fun `an error retries at the player's own position`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val source = PlaybackSource("a", "http://host/a")
+        engine.start(source, 0L)
+        player.currentPositionValue = 77_000L
+
+        player.emitError(IllegalStateException("transient"))
+
+        assertEquals(source, player.prepared)
+        assertEquals(77_000L, player.preparedPosition)
     }
 
     @Test fun `reconfigure releases the old player and reloads the source`() = runTest {
@@ -236,6 +323,24 @@ class Media3PlaybackEngineTest {
         assertEquals(second, engine.state.value.source)
     }
 
+    @Test fun `a gapless start of a re-resolved url does not prepare it again`() = runTest {
+        val player = FakeMedia3Player()
+        val engine = Media3PlaybackEngine { player }
+        val first = PlaybackSource("a", "http://host/a")
+        val preloaded = PlaybackSource("b", "http://host/b?sig=old")
+        engine.start(first, 0L)
+        player.emitTransition(preloaded)
+        engine.pollEvent()
+
+        // Re-resolving the same item yields a fresh signed URL; it is still the same item.
+        val reResolved = PlaybackSource("b", "http://host/b?sig=new")
+        engine.start(reResolved, 0L, keepAudioSink = true)
+
+        assertEquals(first.uri, player.prepared?.uri)
+        assertEquals(PlaybackEvent.Playing(reResolved.uri, 0L), engine.pollEvent())
+        assertEquals(reResolved, engine.state.value.source)
+    }
+
     @Test fun `the sleep fade volume reaches the player`() = runTest {
         val player = FakeMedia3Player()
         val engine = Media3PlaybackEngine { player }
@@ -300,12 +405,16 @@ class Media3PlaybackEngineTest {
         val preloads = mutableListOf<Pair<String, PlaybackSource>>()
         var currentUriValue: String? = null
         var lastVolume = 1f
+        var currentPositionValue: Long = 0L
+        var statusValue: Media3PlayerStatus = Media3PlayerStatus.Idle
 
         override fun prepare(source: PlaybackSource, startPositionMs: Long, playWhenReady: Boolean) {
             prepared = source
             preparedPosition = startPositionMs
             preparedPlayWhenReady = playWhenReady
             currentUriValue = source.uri
+            currentPositionValue = startPositionMs
+            statusValue = Media3PlayerStatus.Buffering
             wantsToPlay = playWhenReady
         }
 
@@ -329,6 +438,7 @@ class Media3PlaybackEngineTest {
 
         override fun seekTo(positionMs: Long) {
             seekedTo = positionMs
+            currentPositionValue = positionMs
             // ExoPlayer reports a seek as a position discontinuity; mirror that here.
             listener?.onPositionDiscontinuity(positionMs)
         }
@@ -338,19 +448,24 @@ class Media3PlaybackEngineTest {
         }
 
         override val isPlaying: Boolean = false
-        override val currentPositionMs: Long = 0L
-        override val status: Media3PlayerStatus = Media3PlayerStatus.Idle
+        override val currentPositionMs: Long get() = currentPositionValue
+        override val status: Media3PlayerStatus get() = statusValue
 
         /** What ExoPlayer would say it wants, which stays true through a refill. */
         var wantsToPlay: Boolean = false
         override val playWhenReady: Boolean get() = wantsToPlay
 
-        fun emitStatus(status: Media3PlayerStatus) = listener?.onStatusChanged(status)
+        fun emitStatus(status: Media3PlayerStatus) {
+            statusValue = status
+            listener?.onStatusChanged(status)
+        }
+
         fun emitIsPlaying(isPlaying: Boolean) = listener?.onIsPlayingChanged(isPlaying)
         fun emitError(error: Throwable) = listener?.onPlayerError(error)
 
         fun emitTransition(source: PlaybackSource) {
             currentUriValue = source.uri
+            currentPositionValue = 0L
             listener?.onItemTransition(source)
         }
     }

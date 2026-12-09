@@ -124,18 +124,41 @@ class Media3PlaybackEngine(
     private val watchdogHandler = Handler(Looper.getMainLooper())
     private var watchdogRunnable: Runnable? = null
 
+    /**
+     * Bumped by every arm/cancel so a callback that was already dispatched cannot report a stall
+     * for a player that has since recovered. Both the callback and the cancel run on the main
+     * thread, but the check also covers the removeCallbacks race.
+     */
+    private var watchdogGeneration = 0L
+
+    /**
+     * Arms the stall budget while the player is buffering.
+     *
+     * The budget is cancelled the moment the player reaches `Ready`, resumes playing, ends or
+     * errors. Without that, a buffering event that resolved normally still fired the timer later
+     * and declared the (now healthy) item unavailable — the queue then skipped a track that was
+     * playing, which is exactly the "it skipped by itself" report.
+     */
     private fun scheduleStallWatchdog() {
         cancelStallWatchdog()
+        val generation = watchdogGeneration
         val runnable = Runnable {
+            if (generation != watchdogGeneration) return@Runnable
+            // A Ready callback can be queued behind this runnable; only a player that is still
+            // buffering is actually stalled.
+            if (player?.status != Media3PlayerStatus.Buffering) return@Runnable
             SidetrackDebug.log("media3 stall watchdog fired")
             _state.update { it.copy(isPlaying = false, isBuffering = false) }
-            events.add(PlaybackEvent.Unavailable(activeSource?.uri))
+            // A stall is the connection or the fetch, not the item: reporting it as transient keeps
+            // the queue in place instead of walking it.
+            events.add(PlaybackEvent.Unavailable(activeSource?.uri, transient = true))
         }
         watchdogRunnable = runnable
-        watchdogHandler.postDelayed(runnable, 15_000L)
+        watchdogHandler.postDelayed(runnable, STALL_WATCHDOG_MS)
     }
 
     private fun cancelStallWatchdog() {
+        watchdogGeneration++
         watchdogRunnable?.let { watchdogHandler.removeCallbacks(it) }
         watchdogRunnable = null
     }
@@ -149,20 +172,30 @@ class Media3PlaybackEngine(
                     scheduleStallWatchdog()
                 }
 
-                Media3PlayerStatus.Ready -> _state.update { it.copy(isBuffering = false) }
+                Media3PlayerStatus.Ready -> {
+                    // Audio can flow again: the buffering budget no longer describes anything.
+                    cancelStallWatchdog()
+                    _state.update { it.copy(isBuffering = false) }
+                }
 
                 Media3PlayerStatus.Ended -> {
+                    cancelStallWatchdog()
                     _state.update { it.copy(isPlaying = false, isBuffering = false) }
                     events.add(PlaybackEvent.Ended(activeSource?.uri))
                     _ended.tryEmit(activeSource?.uri)
                 }
 
-                Media3PlayerStatus.Idle -> _state.update { it.copy(isBuffering = false) }
+                Media3PlayerStatus.Idle -> {
+                    cancelStallWatchdog()
+                    _state.update { it.copy(isBuffering = false) }
+                }
             }
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             _state.update { it.copy(isPlaying = isPlaying) }
+            // Sound is coming out: whatever was buffering is no longer a stall.
+            if (isPlaying) cancelStallWatchdog()
             // A refill is not a pause. ExoPlayer reports isPlaying=false while it buffers even
             // though it still means to play, and the buffering channel already tells the UI it is
             // waiting; a Paused event here would show the play button for the whole refill, once
@@ -186,15 +219,20 @@ class Media3PlaybackEngine(
 
         override fun onPlayerError(error: Throwable) {
             SidetrackDebug.log("media3 player error", error)
+            cancelStallWatchdog()
             val source = activeSource
             val current = player
+            // Retry where the player actually was, not where the engine last anchored: a failure
+            // during playback leaves the anchor at the last discontinuity (often the track start),
+            // and retrying there would replay the item from the beginning.
+            val retryAt = current?.currentPositionMs?.takeIf { it >= 0L } ?: _state.value.positionMs
             // One retry before giving up: transient network/decoder hiccups should not kill the
             // track. Metrolist does this via RecoveryResourceResult + budget; here we keep it simple.
             if (source != null && current != null && !retriedError) {
                 retriedError = true
-                SidetrackDebug.log("media3 player error: retrying source ${source.uri}")
+                SidetrackDebug.log("media3 player error: retrying source ${source.uri} at $retryAt")
                 try {
-                    current.prepare(source, _state.value.positionMs, playWhenReady = true)
+                    current.prepare(source, retryAt, playWhenReady = true)
                     _state.update { it.copy(isPlaying = true, isBuffering = true) }
                     return
                 } catch (t: Throwable) {
@@ -227,6 +265,10 @@ class Media3PlaybackEngine(
             // may be equal when the queue repeats a track back to back; the transition still
             // happened.
             activeSource = source
+            // A new item gets its own single retry: the previous item's spent one says nothing
+            // about this source.
+            retriedError = false
+            cancelStallWatchdog()
             _state.update { it.copy(source = source, positionMs = 0L, isBuffering = false) }
             events.add(PlaybackEvent.Ended(previous?.uri))
             _ended.tryEmit(previous?.uri)
@@ -235,14 +277,21 @@ class Media3PlaybackEngine(
 
     override suspend fun start(source: PlaybackSource, positionMs: Long, keepAudioSink: Boolean) {
         SidetrackDebug.log("media3.start uri=${source.uri} positionMs=$positionMs")
+        cancelStallWatchdog()
+        val previous = activeSource
         activeSource = source
         retriedError = false
         _state.update {
             it.copy(source = source, isPlaying = true, positionMs = positionMs, isBuffering = false)
         }
         // A gapless hand-off: the player is already sounding this item, so preparing it again would
-        // create the gap the queue was built to remove. Confirm the start to the owner instead.
-        if (keepAudioSink && player?.currentUri == source.uri) {
+        // create the gap the queue was built to remove. The preloaded item was resolved earlier, so
+        // a re-resolve can hand back a different signed URL for the same item (a fresh SABR loopback
+        // port, a re-signed googlevideo link); compare the stable item id as well as the URI.
+        val currentUri = player?.currentUri
+        val alreadyOnItem = currentUri != null &&
+            (currentUri == source.uri || (previous?.id == source.id && currentUri == previous.uri))
+        if (keepAudioSink && alreadyOnItem) {
             events.add(PlaybackEvent.Playing(source.uri, positionMs))
             return
         }
@@ -257,18 +306,38 @@ class Media3PlaybackEngine(
 
     override suspend fun resume(positionMs: Long): Boolean {
         val player = player ?: return false
-        if (activeSource == null) return false
+        val source = activeSource ?: return false
+        // A player that was stopped, ended or failed reports Idle or Ended, and play() alone does
+        // nothing because no source is prepared behind it. Re-prepare the same item: a finished
+        // item replays from the start, a stopped one resumes where it was.
+        if (player.status == Media3PlayerStatus.Idle || player.status == Media3PlayerStatus.Ended) {
+            val at = if (player.status == Media3PlayerStatus.Ended) 0L else positionMs
+            return try {
+                retriedError = false
+                player.prepare(source, at, playWhenReady = true)
+                _state.update {
+                    it.copy(isPlaying = true, positionMs = at, isBuffering = false)
+                }
+                true
+            } catch (t: Throwable) {
+                SidetrackDebug.log("media3.resume could not re-prepare the source", t)
+                _state.update { it.copy(isPlaying = false) }
+                false
+            }
+        }
         _state.update { it.copy(isPlaying = true, positionMs = positionMs) }
         player.play()
         return true
     }
 
     override suspend fun pause() {
+        cancelStallWatchdog()
         _state.update { it.copy(isPlaying = false, isBuffering = false) }
         player?.pause()
     }
 
     override suspend fun stop() {
+        cancelStallWatchdog()
         _state.update { it.copy(isPlaying = false, isBuffering = false) }
         player?.stop()
     }
@@ -306,6 +375,7 @@ class Media3PlaybackEngine(
         SidetrackDebug.log(
             "media3.reconfigure uri=${source?.uri} positionMs=$positionMs wasPlaying=$wasPlaying"
         )
+        cancelStallWatchdog()
         releasePlayer()
         activeSource = source
         retriedError = false
@@ -334,6 +404,7 @@ class Media3PlaybackEngine(
     override suspend fun pollEvent(): PlaybackEvent? = events.poll()
 
     override fun invalidateCommands() {
+        cancelStallWatchdog()
         _state.update { it.copy(isPlaying = false, isBuffering = false) }
     }
 
@@ -357,5 +428,17 @@ class Media3PlaybackEngine(
             runCatching { it.release() }
         }
         player = null
+    }
+
+    private companion object {
+        /**
+         * How long the player may sit in buffering before the fetch is called dead.
+         *
+         * Longer than a slow first byte and shorter than the transport's own buffering label, so
+         * the engine's report is the one that reaches the owner. It is cancelled the instant the
+         * player reaches Ready, resumes playing, ends or errors, so it only ever describes a
+         * buffering that never resolved.
+         */
+        const val STALL_WATCHDOG_MS = 15_000L
     }
 }

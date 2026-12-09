@@ -49,12 +49,27 @@ internal class PlaybackTicker(
                 // off to a slow heartbeat when idle so this does not run forever on the main path.
                 while (true) {
                     delay(if (store.value.isPlaying) EVENT_POLL_ACTIVE_MS else EVENT_POLL_IDLE_MS)
-                    val event = withContext(Dispatchers.IO) { runtime.playback.pollEvent() } ?: continue
-                    // The pump is a loop, not a request: an exception raised while applying an
-                    // event would reach the default handler as a fatal exception and take the
-                    // process with it, losing the queue over one malformed event. A dropped event
-                    // is recoverable; a dead process is not.
-                    guarded { driver.handlePlaybackEvent(event) }
+                    // A seek or reconnect emits several events at once. Applying only one per poll
+                    // left the confirmation (or the end) behind a backlog; drain a bounded batch so
+                    // a burst is caught up with in the tick it belongs to.
+                    var drained = 0
+                    while (drained < EVENT_DRAIN_LIMIT) {
+                        // A failed native poll must not kill the pump: the next tick tries again.
+                        val event = try {
+                            withContext(Dispatchers.IO) { runtime.playback.pollEvent() }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            SidetrackDebug.log("playback event poll failed", e)
+                            null
+                        } ?: break
+                        // The pump is a loop, not a request: an exception raised while applying an
+                        // event would reach the default handler as a fatal exception and take the
+                        // process with it, losing the queue over one malformed event. A dropped
+                        // event is recoverable; a dead process is not.
+                        guarded { driver.handlePlaybackEvent(event) }
+                        drained++
+                    }
                 }
             }
             scope.launch {
