@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,8 +21,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -72,6 +69,11 @@ fun MediaRow(
      * lower edge, plus "Playing" or "Paused" for a screen reader. Null leaves the row plain.
      */
     audio: RowAudio? = null,
+    /**
+     * Non-null marks the item as saved or followed. On a cover it is the lower-right chip; on a
+     * numbered row it joins the info line. Null wherever the page already answers the question.
+     */
+    savedBadge: SavedBadge? = null,
     /** Non-null turns the row into a checkbox with this checked state; [onClick] toggles it. */
     checked: Boolean? = null,
     onClick: () -> Unit
@@ -82,9 +84,9 @@ fun MediaRow(
     val actionRevealed = LocalSwipeActionRevealed.current
     SidekitTile(
         modifier = modifier.fillMaxWidth().height(metrics.height)
-            // The chip is decoration; the row is what a screen reader reads, and the queue's state
-            // is not otherwise spoken anywhere in a list.
-            .playbackState(audio)
+            // The chips are decoration; the row is what a screen reader reads, and neither the
+            // playback nor the membership state is spoken anywhere else in a list.
+            .rowState(audio, savedBadge)
             .then(
                 if (checked != null) {
                     Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })
@@ -100,9 +102,9 @@ fun MediaRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (showArt) {
-                // The cover's own outline, applied to the whole square so the chip below it is
-                // trimmed by the same arc: a chip drawn to the square's edges inherits the
-                // artwork's corner instead of squaring it back off.
+                // Clipped as one square so the badge over the artwork is trimmed by the same arc:
+                // a chip drawn to the square's edges inherits the cover's corner instead of
+                // squaring it back off.
                 Box(Modifier.size(metrics.artworkSize).clip(metrics.artworkShape)) {
                     Cover(
                         item.artRes,
@@ -111,21 +113,12 @@ fun MediaRow(
                         artUrl = item.artUrl,
                         requestSquare = metrics.artworkSize
                     )
-                    // Over the artwork rather than beside the artist: the marker costs the text
-                    // block no width and reads as a sticker on the cover.
-                    if (item.explicit) {
-                        ExplicitBadge(
-                            metrics.explicitBadgeSize,
-                            metrics.explicitBadgeStyle,
-                            // Flush with the cover's lower-left corner: the chip fills the
-                            // rounded corner's cutout and reads as part of the artwork rather
-                            // than a sticker floating inside it. Its outer corner is square and
-                            // left to the parent clip, so the chip's border is the cover's arc.
-                            // Lower-left is also where [PlaybackChip] sits, so both markers share
-                            // one corner: they never meet on a row, because exclusive is a
-                            // track's fact and the playing chip is a collection's.
-                            onCover = true,
-                            modifier = Modifier.align(Alignment.BottomStart)
+                    if (savedBadge != null) {
+                        SavedBadgeChip(
+                            metrics.badgeSize,
+                            savedBadge,
+                            BadgeCorner.LowerRight,
+                            Modifier.align(Alignment.BottomEnd)
                         )
                     }
                 }
@@ -143,15 +136,22 @@ fun MediaRow(
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(metrics.textGap)) {
                 SidekitText(item.title, style = metrics.titleStyle, maxLines = 1)
-                if (!showArt && item.explicit) {
-                    // Without a cover the badge needs a home; keep it before the artist so the
-                    // secondary line still starts with the marker instead of a stray "· E".
+                // Explicit is static metadata and always opens the info line; the saved mark only
+                // joins it when there is no cover to carry the chip. Both are facts about the item
+                // beside its artist and year, not the playback state the corners were first
+                // reserved for. Before the subtext (rather than after it) keeps the line starting
+                // with the markers instead of a stray "· E".
+                val inlineSaved = savedBadge.takeIf { !showArt }
+                if (item.explicit || inlineSaved != null) {
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(BadgeGap)
                     ) {
-                        ExplicitBadge(metrics.explicitBadgeSize, metrics.explicitBadgeStyle)
+                        if (item.explicit) ExplicitBadge(metrics.inlineBadgeSize, metrics.inlineBadgeStyle)
+                        if (inlineSaved != null) {
+                            SavedBadgeChip(metrics.inlineBadgeSize, inlineSaved, BadgeCorner.None)
+                        }
                         RowSubtext(subtext, Modifier.weight(1f))
                     }
                 } else {
@@ -179,9 +179,9 @@ fun MediaRow(
         }
         // Along the row's own lower edge, its ends tucked under the item's corner: the row already
         // has a height the list is solved for (see [MediaRowMetrics]), so the line is drawn over it
-        // and the pitch does not move. One mark and not two: an item row is marked by the offset it is
-        // at, the way a podcast row already is, and a chip on the cover as well would put two
-        // accents on the one row that already has the loudest cue on the screen.
+        // and the pitch does not move. The line is the row's only *playback* mark: an item row is
+        // marked by the offset it is at, the way a podcast row already is. A membership chip may
+        // still sit on the cover beside it, because that answers a different question.
         if (audio != null) {
             RowPlaybackLine(audio, item.durationMs, Modifier.align(Alignment.BottomCenter))
         }
@@ -199,27 +199,30 @@ private fun String.isHourDuration(): Boolean {
 }
 
 /**
- * The explicit-content marker: a small dark chip in the artwork's corner. It carries its own
- * semantics so a screen reader still hears "Explicit" after the title and artist are merged.
+ * The gap between an info-line chip and what it opens: the chip ends where a word would, so the
+ * line reads as "E · Aurora Vale" rather than as a badge parked beside a sentence.
+ */
+private val BadgeGap = 6.dp
+
+/**
+ * The explicit-content marker: a small dark chip that opens a row's info line. It keeps the
+ * [rowBadgeShape] of a badge that stands on its own — uniform rounding, no corner left for a
+ * cover to clip — and carries its own semantics so a screen reader still hears "Explicit" after
+ * the title and artist are merged.
  */
 @Composable
 private fun ExplicitBadge(
     size: Dp,
     style: TextStyle,
-    modifier: Modifier = Modifier,
-    /** True when the chip sits in the cover's lower-left corner, where the cover clips it. */
-    onCover: Boolean = false
+    modifier: Modifier = Modifier
 ) {
     val explicitLabel = stringResource(R.string.list_explicit)
-    Box(
-        modifier
-            .size(size)
-            .clip(rowBadgeShape(size, onCover = onCover))
-            .background(SidekitTheme.colors.surfaceA1.copy(alpha = 0.82f))
-            .clearAndSetSemantics { contentDescription = explicitLabel },
-        contentAlignment = Alignment.Center
-    ) {
-        SidekitText(LocalContext.current.resources.getString(R.string.list_explicit_badge), style = style, color = SidekitTheme.colors.light)
+    RowBadge(size, label = explicitLabel, modifier = modifier) {
+        SidekitText(
+            LocalContext.current.resources.getString(R.string.list_explicit_badge),
+            style = style,
+            color = SidekitTheme.colors.light
+        )
     }
 }
 
@@ -249,6 +252,8 @@ fun LibraryRow(
      * playlist it came from — so it gets the chip and never the progress line.
      */
     audio: RowAudio? = null,
+    /** Non-null marks the collection as saved or the artist as followed; see [SavedBadge]. */
+    savedBadge: SavedBadge? = null,
     /** Replaces the trailing arrow; used by lists that mark a row's state instead of opening it. */
     trailingContent: (@Composable () -> Unit)? = null,
     onClick: () -> Unit
@@ -256,7 +261,7 @@ fun LibraryRow(
     val colors = SidekitTheme.colors
     val metrics = rememberMediaRowMetrics()
     SidekitTile(
-        modifier.fillMaxWidth().height(metrics.height).playbackState(audio),
+        modifier.fillMaxWidth().height(metrics.height).rowState(audio, savedBadge),
         color = colors.surfaceA3,
         onClick = onClick
     ) {
@@ -269,7 +274,15 @@ fun LibraryRow(
         ) {
             Box(Modifier.size(metrics.artworkSize).clip(metrics.artworkShape)) {
                 Cover(artRes, Modifier.fillMaxSize(), shape = metrics.artworkShape, artUrl = artUrl, requestSquare = metrics.artworkSize)
-                if (audio != null) PlaybackChip(metrics.explicitBadgeSize, Modifier.align(Alignment.BottomStart))
+                if (audio != null) PlaybackChip(metrics.badgeSize, Modifier.align(Alignment.BottomStart))
+                if (savedBadge != null) {
+                    SavedBadgeChip(
+                        metrics.badgeSize,
+                        savedBadge,
+                        BadgeCorner.LowerRight,
+                        Modifier.align(Alignment.BottomEnd)
+                    )
+                }
             }
             Spacer(Modifier.width(metrics.contentGap))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(metrics.textGap)) {

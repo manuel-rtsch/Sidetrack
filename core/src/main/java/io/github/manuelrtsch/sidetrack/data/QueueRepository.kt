@@ -38,9 +38,10 @@ class QueueRepository(
          *
          * A track does not know which album or playlist it was played from — no provider reports
          * that, and a playlist of another service's tracks would answer no — so the origin is
-         * recorded by the one gesture that starts a collection: [play]. A row tap ([playNow]) keeps
-         * it only while the picked item belongs to that context, because the page tile would
-         * otherwise claim a queue it no longer owns.
+         * recorded by the page that owns the gesture: [play] for its Play tile, and a row tap
+         * ([playNow]) for the page the row was tapped on. A row tap from elsewhere keeps the old
+         * origin only while the picked item belongs to that context, so a page tile never claims a
+         * queue it no longer owns.
          */
         val origin: MediaKey? = null
     )
@@ -157,13 +158,23 @@ class QueueRepository(
      * up and Previous returns to the interrupted item. [play] and [playShuffled] are the only
      * gestures that replace a queue, and [jumpTo] the one that keeps the rows a skip passed.
      *
-     * The context is adopted only when [item] belongs to it, which is what keeps the page tile of
-     * the album you tapped on showing Pause; a track picked from somewhere else starts a context of
-     * its own, and the page mark is dropped with it because no page owns the queue any more.
+     * A caller that knows the page the row was tapped on passes it as [origin]; that page's library
+     * row can then mark the playing track even though the queue itself was not replaced. Without
+     * one, the context is adopted only when [item] belongs to it, which is what keeps the page tile
+     * of the album you tapped on showing Pause; a track picked from somewhere else starts a context
+     * of its own, and the page mark is dropped with it because no page owns the queue any more.
      */
-    fun playNow(item: MediaItem): Snapshot {
+    fun playNow(item: MediaItem, origin: MediaKey? = null): Snapshot {
         if (!item.playable) return snapshot
-        if (item.key == snapshot.current?.key) return snapshot
+        if (item.key == snapshot.current?.key) {
+            // The item is already playing, but a row tap can still name the page it came from.
+            // That is what lets a playlist row mark a track the queue did not start with.
+            return if (origin != null && origin != snapshot.origin) {
+                commit(snapshot.copy(origin = origin))
+            } else {
+                snapshot
+            }
+        }
         val previous = snapshot.current
 
         // The picked track is about to play, so an occurrence further down would only play twice.
@@ -181,7 +192,7 @@ class QueueRepository(
                 history = (listOfNotNull(previous) + snapshot.history).take(HISTORY_LIMIT),
                 shuffleBackup = backup,
                 context = if (belongs) snapshot.context else listOf(item),
-                origin = snapshot.origin.takeIf { belongs }
+                origin = origin ?: snapshot.origin.takeIf { belongs }
             )
         )
     }

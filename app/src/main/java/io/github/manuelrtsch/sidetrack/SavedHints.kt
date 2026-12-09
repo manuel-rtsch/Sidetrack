@@ -37,6 +37,8 @@ internal class SavedHints(
 
     fun collectionTouched(key: String): Boolean = key in collections
 
+    fun followTouched(key: String): Boolean = key in follows
+
     /** The server's answer for this collection, or null when the user already decided it. */
     suspend fun savedCollection(key: MediaKey, cacheKey: String): Boolean? = if (cacheKey in collections) null else runCatching { writer()?.isSaved(key) }.getOrNull()
 

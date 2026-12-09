@@ -612,16 +612,29 @@ internal class PlaybackDriver(
      * and Previous returns to it. Every list row is this gesture — album, playlist, artist, radio,
      * episode; the page's own Play tile is the anchor that takes the page instead ([play]), because
      * a tap on a row asks for that item, not for the page's queue.
+     *
+     * [origin] is the page the row was tapped on. It does not replace the queue the way [play]
+     * does, but it does tell the library which page the current track came from, so that page's
+     * row can carry the playing marker.
      */
-    fun playNow(item: MediaItem) {
+    fun playNow(item: MediaItem, origin: MediaKey? = null) {
         if (!readyToPlay(item)) return
         clearReplacedQueue()
         if (store.value.current?.id == item.id) {
+            if (origin != null && queue.snapshot.origin != origin) {
+                // Re-tapping the playing row adopts its page without restarting the item.
+                effects.applyQueue(
+                    queue.playNow(item, origin),
+                    playing = store.value.isPlaying,
+                    syncNowPlaying = false,
+                    recordPrevious = false
+                )
+            }
             if (!store.value.isPlaying) togglePlayPause()
             store.update { it.copy(notice = null) }
             return
         }
-        beginPlayback(queue.playNow(item), item)
+        beginPlayback(queue.playNow(item, origin), item)
     }
 
     fun playEpisode(episode: Episode, origin: MediaKey? = null) = playItem(episode, origin)

@@ -45,7 +45,8 @@ data class PlaybackUiState(
      * is never mistaken for another. A collection row asks whether the content it holds is playing:
      * an album or a show by the ids its tracks carry (both can be empty on some services, which is
      * why the emptiness is checked and not just the match), an artist by the track's artist id, and
-     * a playlist by the origin of the queue, because no track knows which playlist it came from.
+     * a playlist by the origin of the queue, because no track knows which playlist it came from;
+     * the page records that origin when its Play tile starts it or when one of its rows is tapped.
      */
     fun audioFor(entry: LibraryEntry): RowAudio? = when (entry) {
         is MediaItem -> if (current?.key == entry.key) rowAudio() else null

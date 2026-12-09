@@ -33,9 +33,16 @@ internal fun MediaListRow(
     showDuration: Boolean = true,
     /** The saved and followed sets, so a collection row can show its membership toggle's state. */
     saved: SavedUiState,
+    /**
+     * Whether a row wears its saved/followed mark. False wherever the page already answers the
+     * question — every library category is all-saved by definition — so the mark is information,
+     * not decoration. Search is the surface that turns it on.
+     */
+    showMembership: Boolean = false,
     /** The verbs this row offers: what the service can do, and what the row does with them. */
     actions: MediaRowActions
 ) {
+    val badge = if (showMembership) savedBadge(item, saved) else null
     when (item) {
         is Track -> TrackRow(
             key,
@@ -45,6 +52,7 @@ internal fun MediaListRow(
             bodyModifier,
             showDuration = showDuration,
             audio = playback.audioFor(item),
+            savedBadge = badge,
             focusRequester = focusRequester
         ) { actions.onTrack(item) }
 
@@ -57,6 +65,7 @@ internal fun MediaListRow(
             bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
+            savedBadge = badge,
             saved = item.key.encode() in saved.savedCollectionKeys,
             onSave = { actions.onSaveCollection(item) },
             onAddToQueue = { actions.onQueuePlaylist(item) },
@@ -72,6 +81,7 @@ internal fun MediaListRow(
             bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
+            savedBadge = badge,
             saved = item.key.encode() in saved.savedCollectionKeys,
             onSave = { actions.onSaveCollection(item) },
             onAddToQueue = { actions.onQueueAlbum(item) },
@@ -87,6 +97,7 @@ internal fun MediaListRow(
             bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
+            savedBadge = badge,
             canFollow = actions.canFollow,
             canRadio = actions.canRadio,
             followed = item.key.encode() in saved.followedArtistIds,
@@ -104,6 +115,7 @@ internal fun MediaListRow(
             bodyModifier = bodyModifier,
             focusRequester = focusRequester,
             audio = playback.audioFor(item),
+            savedBadge = badge,
             saved = item.key.encode() in saved.savedCollectionKeys,
             onSave = { actions.onSaveCollection(item) },
             onAddLatestToQueue = { actions.onAddLatestShowToQueue(item) },

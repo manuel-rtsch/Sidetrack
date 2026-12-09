@@ -43,18 +43,41 @@ internal val ItemCornerRadius = 36.dp
 fun artworkShapeFor(inset: Dp): RoundedCornerShape = RoundedCornerShape((ItemCornerRadius - inset).coerceAtLeast(0.dp))
 
 /**
- * A row badge's outline. Every badge sits in the cover's lower-left corner, so only that corner
- * needs a special shape: [onCover] leaves it square and the cover's clip trims it, so the badge's
- * border follows the artwork's own arc instead of squaring off the corner and making the cover
- * look larger than it is. False is the badge that stands on its own (the explicit marker beside a
- * row's artist when there is no cover), which keeps a uniform radius.
+ * The corner a row badge sits in. Only a chip drawn on a cover needs one: the cover's own clip
+ * trims the corner it occupies into the artwork's arc, and the chip rounds only the corner that
+ * faces the artwork's center.
  */
-internal fun rowBadgeShape(size: Dp, onCover: Boolean): RoundedCornerShape {
+enum class BadgeCorner {
+    /** A badge that stands on its own: uniform rounding, nothing to face or clip it. */
+    None,
+
+    /** The cover's lower-left: [PlaybackChip]. */
+    LowerLeft,
+
+    /** The cover's lower-right: the saved/followed mark. */
+    LowerRight
+}
+
+/**
+ * A row badge's outline. [PlaybackChip] sits in the cover's lower-left and the saved mark in its
+ * lower-right, so only the corner facing the artwork's center is rounded — top-right for the
+ * lower-left chip, top-left for the lower-right one. The chip is otherwise square: the corner it
+ * occupies is trimmed by the cover's clip, which lets its border follow the artwork's own arc
+ * instead of squaring off the corner and making the cover look larger than it is, and the two
+ * edge-facing corners stay hard so the chip reads as a tab tucked into that corner rather than as a
+ * floating rounded button. [BadgeCorner.None] is the badge that stands on its own — the explicit
+ * or saved marker that opens a row's info line — which keeps a uniform radius because it has no
+ * cover center to face.
+ */
+internal fun rowBadgeShape(size: Dp, corner: BadgeCorner = BadgeCorner.None): RoundedCornerShape {
     val radius = size * 0.3f
-    return if (onCover) {
-        RoundedCornerShape(topStart = radius, topEnd = radius, bottomEnd = radius, bottomStart = 0.dp)
-    } else {
-        RoundedCornerShape(radius)
+    return when (corner) {
+        BadgeCorner.None -> RoundedCornerShape(radius)
+
+        // Square on every side but the one facing the artwork's center.
+        BadgeCorner.LowerLeft -> RoundedCornerShape(topEnd = radius)
+
+        BadgeCorner.LowerRight -> RoundedCornerShape(topStart = radius)
     }
 }
 
@@ -117,16 +140,21 @@ private val TrailingGap = 8.dp
 private val TrackNumberWidth = 30.dp
 
 /**
- * How much of the cover's width a badge takes: [PlaybackChip] and the explicit chip are the same
- * size, and at two-fifths of the artwork both the "E" and the three bars are readable at arm's
- * length instead of being a texture on the corner. 80 dp gives 32 dp, the compact 64 gives 26
- * after rounding: the canvas pins 1 dp to 1 px, so a fractional 25.6 would only be rounded by the
- * layout anyway.
+ * The cover chip's size. A little over two-fifths of the artwork, so the three bars are readable
+ * at arm's length and get a little more air from the chip's edge. Whole dp on purpose: the canvas
+ * pins 1 dp to 1 px.
  */
-private const val BADGE_WIDTH_FRACTION = 0.4f
+private val SpaciousBadgeSize = 34.dp
+private val CompactBadgeSize = 28.dp
 
-/** [artwork]'s two-fifths, as a whole dp, so the chip lands on the pixel the canvas draws. */
-private fun badgeSize(artwork: Dp): Dp = (artwork.value * BADGE_WIDTH_FRACTION).roundToInt().dp
+/**
+ * The info line's chip is three-quarters of the corner chip: beside a caption the full cover chip
+ * reads as a button rather than a marker, while this still leaves the "E" legible at arm's length.
+ */
+private const val INLINE_BADGE_FRACTION = 0.75f
+
+/** [badge]'s three-quarters, rounded to a whole dp so the chip lands on the pixel the canvas draws. */
+private fun inlineBadgeSize(badge: Dp): Dp = (badge.value * INLINE_BADGE_FRACTION).roundToInt().dp
 
 /**
  * The measured sizes of a media row. Both branches name every value, so a row reads one object
@@ -154,9 +182,11 @@ data class MediaRowMetrics(
     val trackNumberStyle: TextStyle,
     /** For a three-digit index, which would otherwise overflow the narrowed number column. */
     val trackNumberDenseStyle: TextStyle,
-    /** The explicit chip's size, and [PlaybackChip]'s: [BADGE_WIDTH_FRACTION] of [artworkSize]. */
-    val explicitBadgeSize: Dp,
-    val explicitBadgeStyle: TextStyle
+    /** The cover chip's size, [PlaybackChip]'s: 34 dp spacious, 28 dp compact. */
+    val badgeSize: Dp,
+    /** The explicit chip's size on the info line: a step under [badgeSize]. */
+    val inlineBadgeSize: Dp,
+    val inlineBadgeStyle: TextStyle
 )
 
 /** The metrics for the rows currently on screen, following the compact-rows setting. */
@@ -186,12 +216,13 @@ fun rememberMediaRowMetrics(): MediaRowMetrics {
                 trailingStyle = typography.tiny.copy(fontFeatureSettings = "tnum"),
                 trackNumberStyle = typography.tiny,
                 trackNumberDenseStyle = typography.tiny.copy(fontSize = 18.sp, lineHeight = 22.sp),
-                explicitBadgeSize = badgeSize(CompactArtworkSize),
-                // One step under the tiny label: the chip is a marker, not text, and the glyph
-                // should sit inside the cover's corner arc rather than fill it.
-                explicitBadgeStyle = typography.tiny.copy(
-                    fontSize = 17.sp,
-                    lineHeight = 20.sp,
+                badgeSize = CompactBadgeSize,
+                inlineBadgeSize = inlineBadgeSize(CompactBadgeSize),
+                // One step under the tiny label: the chip is a marker, not text, and three-quarters
+                // of the corner chip is as small as the letter stays readable in the info line.
+                inlineBadgeStyle = typography.tiny.copy(
+                    fontSize = 14.sp,
+                    lineHeight = 17.sp,
                     fontWeight = FontWeight.Medium
                 )
             )
@@ -212,12 +243,12 @@ fun rememberMediaRowMetrics(): MediaRowMetrics {
                 trailingStyle = typography.small.copy(fontFeatureSettings = "tnum"),
                 trackNumberStyle = typography.tiny,
                 trackNumberDenseStyle = typography.tiny.copy(fontSize = 18.sp, lineHeight = 22.sp),
-                explicitBadgeSize = badgeSize(SpaciousArtworkSize),
-                // One step under the tiny label: the chip is a marker, not text, and the glyph
-                // should sit inside the cover's corner arc rather than fill it.
-                explicitBadgeStyle = typography.tiny.copy(
-                    fontSize = 20.sp,
-                    lineHeight = 24.sp,
+                badgeSize = SpaciousBadgeSize,
+                inlineBadgeSize = inlineBadgeSize(SpaciousBadgeSize),
+                // Three-quarters of the corner chip: a marker beside the artist, not a button.
+                inlineBadgeStyle = typography.tiny.copy(
+                    fontSize = 16.sp,
+                    lineHeight = 19.sp,
                     fontWeight = FontWeight.Medium
                 )
             )

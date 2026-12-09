@@ -60,6 +60,32 @@ class QueueRepositoryTest {
         assertEquals(listOf("z"), queue.snapshot.context.map { it.id })
     }
 
+    @Test fun `a row tap on a page records that page as the origin`() {
+        val queue = QueueRepository(Random(1))
+        val playlist = MediaKey(ServiceId.Spotify, MediaType.Playlist, "pl-1")
+        queue.play(tracks, 0, MediaKey(ServiceId.Spotify, MediaType.Album, "album-1"))
+
+        queue.playNow(tracks[2], playlist)
+
+        // The queue tail is still the user's, but the page the track was tapped on is what the
+        // library should mark as playing.
+        assertEquals(playlist, queue.snapshot.origin)
+        // The picked occurrence leaves the tail; the rest of the user's queue stays.
+        assertEquals(listOf("b", "d"), queue.snapshot.upcoming.map { it.id })
+    }
+
+    @Test fun `tapping the playing row again adopts its page without a queue change`() {
+        val queue = QueueRepository(Random(1))
+        val playlist = MediaKey(ServiceId.Spotify, MediaType.Playlist, "pl-1")
+        queue.play(tracks, 1)
+        val before = queue.snapshot
+
+        queue.playNow(tracks[1], playlist)
+
+        assertEquals(playlist, queue.snapshot.origin)
+        assertEquals(before.copy(origin = playlist), queue.snapshot)
+    }
+
     @Test fun `moving through the queue keeps the origin it was started from`() {
         val queue = QueueRepository(Random(1))
         val album = MediaKey(ServiceId.Spotify, MediaType.Album, "album-1")

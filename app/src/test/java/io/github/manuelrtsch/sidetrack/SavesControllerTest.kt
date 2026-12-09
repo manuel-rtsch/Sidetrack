@@ -71,6 +71,56 @@ class SavesControllerTest {
         assertFalse(store.value.runningTasks.any { it is TaskKey.Action })
     }
 
+    @Test
+    fun `a result page's membership is read once per item and never awaited`() = runTest {
+        val store = UiStateStore(SidetrackUiState(signedIn = true))
+        val album = Album(
+            id = "album",
+            title = "Album",
+            artist = "Artist",
+            artistId = "artist",
+            year = 2024,
+            artRes = 0,
+            tracks = listOf(track)
+        )
+        val writer = MembershipWriter(
+            savedKeys = setOf(track.key.encode(), album.key.encode()),
+            followedKeys = setOf(artist.key.encode())
+        )
+        val controller = controller(store, this, writer)
+
+        // Fire and forget: the state fills in as the answers arrive, not before.
+        controller.lookUpMembership(listOf(track, album, artist))
+        assertEquals(emptySet<String>(), store.value.savedTrackIds)
+        advanceUntilIdle()
+
+        assertEquals(setOf(track.key.encode()), store.value.savedTrackIds)
+        assertEquals(setOf(album.key.encode()), store.value.savedCollectionKeys)
+        assertEquals(setOf(artist.key.encode()), store.value.followedArtistIds)
+        assertEquals(3, writer.lookups)
+
+        // The state already answers all three, so a second page load asks nothing.
+        controller.lookUpMembership(listOf(track, album, artist))
+        advanceUntilIdle()
+        assertEquals(3, writer.lookups)
+    }
+
+    @Test
+    fun `an item the user just saved is not asked about again`() = runTest {
+        val store = UiStateStore(SidetrackUiState(signedIn = true))
+        val writer = MembershipWriter(savedKeys = setOf(track.key.encode()), followedKeys = emptySet())
+        val controller = controller(store, this, writer)
+
+        controller.toggleSaved(track)
+        advanceUntilIdle()
+        val afterToggle = writer.lookups
+
+        controller.lookUpMembership(listOf(track))
+        advanceUntilIdle()
+
+        assertEquals("the optimistic write already answered for the row", afterToggle, writer.lookups)
+    }
+
     private fun controller(store: UiStateStore, scope: kotlinx.coroutines.CoroutineScope, writer: MediaLibraryWriter): SavesController {
         val mediaKeys = MediaKeys(ServiceId.Navidrome)
         return SavesController(
@@ -84,7 +134,7 @@ class SavesControllerTest {
         )
     }
 
-    private class FailingWriter(private val fail: Boolean = true) : MediaLibraryWriter {
+    private open class FailingWriter(private val fail: Boolean = true) : MediaLibraryWriter {
         override suspend fun isSaved(item: MediaKey): Boolean? = null
         override suspend fun isFollowed(artist: MediaKey): Boolean? = null
         override suspend fun setSaved(item: MediaKey, saved: Boolean) {
@@ -100,5 +150,23 @@ class SavesControllerTest {
         override suspend fun renamePlaylist(playlist: MediaKey, name: String): Boolean = false
         override suspend fun deletePlaylist(playlist: MediaKey): Boolean = false
         override suspend fun createPlaylist(name: String, seed: List<MediaKey>): Playlist? = null
+    }
+
+    /** Answers membership from fixed sets and counts the questions, so a lookup can be asserted. */
+    private class MembershipWriter(
+        private val savedKeys: Set<String>,
+        private val followedKeys: Set<String>
+    ) : FailingWriter(fail = false) {
+        var lookups = 0
+
+        override suspend fun isSaved(item: MediaKey): Boolean? {
+            lookups += 1
+            return item.encode() in savedKeys
+        }
+
+        override suspend fun isFollowed(artist: MediaKey): Boolean? {
+            lookups += 1
+            return artist.encode() in followedKeys
+        }
     }
 }

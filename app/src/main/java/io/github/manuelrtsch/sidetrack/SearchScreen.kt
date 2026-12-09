@@ -597,7 +597,10 @@ internal fun SearchResultsScreen(
                     )
                 }
             },
-            showDuration = false
+            showDuration = false,
+            // A result list is the one place the page cannot say whether a row is saved or
+            // followed, so each row wears its own answer.
+            showMembership = true
         )
     }
 }

@@ -280,9 +280,12 @@ internal fun NavGraphBuilder.libraryGraph(
                 onPlayPause = vm::togglePlayPause,
                 onItem = { index ->
                     // A row asks for that track, not for the page's queue: the page Play tile is
-                    // the anchor that starts the collection (and offers the old queue back).
+                    // the anchor that starts the collection (and offers the old queue back). A
+                    // playlist is also named so its library row can mark the track as playing;
+                    // album and show rows already mark by the ids their items carry.
                     collection.items.getOrNull(index)?.let { item ->
-                        nav.openTrack(vm, item) { vm.playNow(item) }
+                        val origin = collection.key.takeIf { collection.type == CollectionType.Playlist }
+                        nav.openTrack(vm, item) { vm.playNow(item, origin) }
                     }
                 },
                 onSave = { vm.toggleSaved(collection) },

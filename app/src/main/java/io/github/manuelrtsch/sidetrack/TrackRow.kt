@@ -101,6 +101,8 @@ fun TrackRow(
     subtext: RowSubtextText = mediaRowSubtext(track),
     /** Non-null marks this as the track playing now; see [RowAudio]. */
     audio: RowAudio? = null,
+    /** Non-null marks the track as saved; see [SavedBadge]. */
+    savedBadge: SavedBadge? = null,
     focusRequester: FocusRequester? = null,
     onClick: () -> Unit
 ) {
@@ -116,6 +118,7 @@ fun TrackRow(
             showArt = showArt,
             subtext = subtext,
             audio = audio,
+            savedBadge = savedBadge,
             // The square gets the right edge while it is visible.
             trailing = if (gutterVisible || !showDuration) null else formatListDuration(track.durationMs),
             onClick = {

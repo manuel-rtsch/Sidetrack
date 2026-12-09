@@ -74,7 +74,9 @@ internal fun CategoryMediaList(
     /** The page's in-list empty row; null on a screen that draws its empty state elsewhere. */
     empty: (@Composable (Modifier) -> Unit)? = null,
     /** False where the duration is not part of the decision, such as search. */
-    showDuration: Boolean = true
+    showDuration: Boolean = true,
+    /** True where the list must say which rows are saved; search, where the page does not. */
+    showMembership: Boolean = false
 ) {
     LoadMoreFocus(moreFocus, listState, items.size, page.morePending, firstItemListIndex = FIRST_CONTENT_ROW_INDEX)
     val rowKeys = remember(items) { mediaRowKeys(items) }
@@ -131,6 +133,7 @@ internal fun CategoryMediaList(
                 },
                 showDuration = showDuration,
                 saved = saved,
+                showMembership = showMembership,
                 actions = actions
             )
         }

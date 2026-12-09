@@ -42,6 +42,8 @@ fun ArtistGutterRow(
     focusRequester: FocusRequester? = null,
     /** Non-null marks an artist whose tracks are playing; see [RowAudio]. */
     audio: RowAudio? = null,
+    /** Non-null marks the artist as followed; see [SavedBadge]. */
+    savedBadge: SavedBadge? = null,
     /** False on a service that cannot follow, which drops the Membership slot. */
     canFollow: Boolean = true,
     /** False on a service that cannot build a station, which drops the row's first slot. */
@@ -65,6 +67,7 @@ fun ArtistGutterRow(
             plainModifier,
             artUrl = artist.artUrl,
             audio = audio,
+            savedBadge = savedBadge,
             onClick = onClick
         )
         return
@@ -97,6 +100,7 @@ fun ArtistGutterRow(
                 artUrl = artist.artUrl,
                 showArrow = !gutterVisible,
                 audio = audio,
+                savedBadge = savedBadge,
                 onClick = {
                     focus.touchDismissed(key)
                     onClick()
@@ -158,6 +162,8 @@ fun AlbumGutterRow(
     /** Non-null marks an album whose tracks are playing; see [RowAudio]. */
     audio: RowAudio? = null,
     saved: Boolean = false,
+    /** Non-null marks the collection as saved; see [SavedBadge]. */
+    savedBadge: SavedBadge? = null,
     onSave: () -> Unit = {},
     onAddToQueue: () -> Unit,
     onClick: () -> Unit
@@ -184,6 +190,7 @@ fun AlbumGutterRow(
         bodyModifier,
         focusRequester,
         audio,
+        savedBadge,
         onClick
     )
 }
@@ -204,6 +211,8 @@ fun PlaylistGutterRow(
     /** Non-null marks the playlist the queue was started from; see [RowAudio]. */
     audio: RowAudio? = null,
     saved: Boolean = false,
+    /** Non-null marks the collection as saved; see [SavedBadge]. */
+    savedBadge: SavedBadge? = null,
     onSave: () -> Unit = {},
     onAddToQueue: () -> Unit,
     onClick: () -> Unit
@@ -230,6 +239,7 @@ fun PlaylistGutterRow(
         bodyModifier,
         focusRequester,
         audio,
+        savedBadge,
         onClick
     )
 }
@@ -251,6 +261,8 @@ fun ShowGutterRow(
     /** Non-null marks a show whose episodes are playing; see [RowAudio]. */
     audio: RowAudio? = null,
     saved: Boolean = false,
+    /** Non-null marks the collection as saved; see [SavedBadge]. */
+    savedBadge: SavedBadge? = null,
     onSave: () -> Unit = {},
     onAddLatestToQueue: () -> Unit,
     onClick: () -> Unit
@@ -279,6 +291,7 @@ fun ShowGutterRow(
         bodyModifier,
         focusRequester,
         audio,
+        savedBadge,
         onClick
     )
 }
@@ -298,6 +311,7 @@ private fun LibraryCollectionGutterRow(
     bodyModifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
     audio: RowAudio? = null,
+    savedBadge: SavedBadge? = null,
     onClick: () -> Unit
 ) {
     val selected = bar.selection?.key == key
@@ -316,6 +330,7 @@ private fun LibraryCollectionGutterRow(
                 artUrl = artUrl,
                 showArrow = !gutterVisible,
                 audio = audio,
+                savedBadge = savedBadge,
                 onClick = {
                     focus.touchDismissed(key)
                     onClick()

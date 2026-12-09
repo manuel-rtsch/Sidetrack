@@ -332,7 +332,10 @@ class SidetrackViewModel(
         online = { session?.isOnline != false },
         saveSearchHistory = saveSearchHistory,
         saveSearchScopes = saveSearchScopes,
-        tasks = tasks
+        tasks = tasks,
+        // A search page's saved/followed state is otherwise never read: the library's loader is
+        // the only other caller, and search results do not pass through it.
+        lookUpMembership = saves::lookUpMembership
     )
 
     private val sessionWiring = session?.let {
@@ -420,7 +423,7 @@ class SidetrackViewModel(
 
     fun deletePlaylistInBackground(collection: Collection) = playlists.deleteInBackground(collection)
 
-    fun playNow(item: MediaItem) = driver.playNow(item)
+    fun playNow(item: MediaItem, origin: MediaKey? = null) = driver.playNow(item, origin)
 
     fun play(items: List<MediaItem>, index: Int) = driver.play(items, index)
 

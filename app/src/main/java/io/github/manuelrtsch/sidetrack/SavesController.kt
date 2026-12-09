@@ -152,17 +152,75 @@ internal class SavesController(
     }
 
     /**
-     * Reads a track's saved state when it first becomes relevant: starting it, or opening its
-     * row's gutter. Idempotent, so a list can call it on every reveal.
+     * Reads a track's saved state when it first becomes relevant: starting it, opening its row's
+     * gutter, or landing on a search page. Idempotent, so a list can call it on every reveal.
      */
-    fun ensureTrackSaved(track: Track) {
+    fun ensureTrackSaved(track: Track) = ensureMembership(
+        key = track.key,
+        members = { it.savedTrackIds },
+        withMembers = { state, ids -> state.copy(savedTrackIds = ids) },
+        touched = { hints.trackTouched(track.key.encode()) },
+        read = { writer -> writer.isSaved(track.key) }
+    )
+
+    /** Reads a collection's saved state; see [ensureTrackSaved]. */
+    fun ensureCollectionSaved(key: MediaKey) = ensureMembership(
+        key = key,
+        members = { it.savedCollectionKeys },
+        withMembers = { state, keys -> state.copy(savedCollectionKeys = keys) },
+        touched = { hints.collectionTouched(key.encode()) },
+        read = { writer -> writer.isSaved(key) }
+    )
+
+    /** Reads an artist's followed state; the artist page's Follow tile and a search row share it. */
+    fun ensureArtistFollowed(key: MediaKey) = ensureMembership(
+        key = key,
+        members = { it.followedArtistIds },
+        withMembers = { state, ids -> state.copy(followedArtistIds = ids) },
+        touched = { hints.followTouched(key.encode()) },
+        read = { writer -> writer.isFollowed(key) }
+    )
+
+    /**
+     * Reads membership for one page of results in one go. Fire-and-forget and idempotent per item,
+     * so a search can call it on every page it lands: a service with no writer answers nothing,
+     * and a service that cannot answer an item leaves the row plain rather than guessing.
+     */
+    fun lookUpMembership(items: List<Any>) {
+        items.forEach { item ->
+            when (item) {
+                is Track -> ensureTrackSaved(item)
+                is Album -> ensureCollectionSaved(item.key)
+                is Playlist -> ensureCollectionSaved(item.key)
+                is Show -> ensureCollectionSaved(item.key)
+                is Artist -> ensureArtistFollowed(item.key)
+                else -> Unit
+            }
+        }
+    }
+
+    /**
+     * The one lookup behind all three facts: the set it lands in, the word the service is asked,
+     * and the touched set that keeps a stale answer from undoing a tap. A lookup already answered
+     * by the state — or already decided by the user — makes no request at all.
+     */
+    private fun ensureMembership(
+        key: MediaKey,
+        members: (SidetrackUiState) -> Set<String>,
+        withMembers: (SidetrackUiState, Set<String>) -> SidetrackUiState,
+        touched: () -> Boolean,
+        read: suspend (MediaLibraryWriter) -> Boolean?
+    ) {
         val writer = writer ?: return
-        val savedKey = track.key.encode()
-        if (savedKey in store.value.savedTrackIds || hints.trackTouched(savedKey)) return
+        val cacheKey = key.encode()
+        if (cacheKey in members(store.value) || touched()) return
         scope.launch {
-            val saved = runCatching { writer.isSaved(track.key) }.getOrNull() ?: return@launch
-            if (saved && !hints.trackTouched(savedKey)) {
-                store.update { it.copy(savedTrackIds = it.savedTrackIds + savedKey) }
+            val saved = runCatching { read(writer) }.getOrNull() ?: return@launch
+            if (touched()) return@launch
+            store.update { state ->
+                val next = members(state).toMutableSet()
+                if (saved) next.add(cacheKey) else next.remove(cacheKey)
+                withMembers(state, next)
             }
         }
     }

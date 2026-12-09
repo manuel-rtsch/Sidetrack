@@ -28,7 +28,12 @@ internal class SearchController(
      * How many categories one request can cover. Batched asks for the open category and then the
      * rest together; PerScope asks for them one at a time; Whole asks once for the enabled set.
      */
-    private val searchStrategy: () -> SearchScopeStrategy = { SearchScopeStrategy.Batched }
+    private val searchStrategy: () -> SearchScopeStrategy = { SearchScopeStrategy.Batched },
+    /**
+     * Reads each landed page's saved/followed state, so a result row can wear its mark. A page is
+     * handed over item by item and never awaited: the badge fills in when the answer arrives.
+     */
+    private val lookUpMembership: (List<Any>) -> Unit = {}
 ) {
 
     /**
@@ -82,6 +87,12 @@ internal class SearchController(
                 } catch (e: Exception) {
                     if (failure == null) failure = catalogNotice(e)
                     return
+                }
+                // The rows are about to exist, so their membership can be asked for now. A stale
+                // sweep is dropped by the update below; asking first is harmless, and the lookups
+                // are idempotent per item.
+                if (store.value.query == query) {
+                    for (scope in scopesToFetch) lookUpMembership(results.itemsFor(scope))
                 }
                 store.update { state ->
                     if (state.query != query || state.searchScopes != scopes) return@update state
@@ -167,6 +178,7 @@ internal class SearchController(
             // list appends, and a short slice is where the list ends.
             fetch = { offset, limit ->
                 val more = catalog.search(query, setOf(scope), offset, limit)
+                lookUpMembership(more.itemsFor(scope))
                 Page(items = more.itemsFor(scope), hasMore = more.sizeFor(scope) >= limit)
             },
             // The rows stay and so does the footer: the page did not arrive, which is not the same

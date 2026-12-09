@@ -6,7 +6,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,22 +71,35 @@ class MediaRowTest {
     }
 
     @Test
-    fun `an explicit track puts the marker on the artwork instead of the artist line`() {
+    fun `an explicit track marks the info line beside the artist, not the cover`() {
         val track = MockSpotifyDataSource.track("ns5")!!
         showRow(track)
 
-        compose.onNodeWithContentDescription("Explicit", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Aurora Vale").assertExists()
+        // The chip opens the artist line: same vertical centre as the subtext and to the left of
+        // it. Both are read from the unmerged tree, because the row merges its children.
+        val badge = compose.onNodeWithContentDescription("Explicit", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val artist = compose.onNodeWithText("Aurora Vale", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val title = compose.onNodeWithText("Low Tide", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue("the chip should share the artist line", abs(badge.center.y - artist.center.y) < 2f)
+        assertTrue("the chip should start the line", badge.right <= artist.left + 2f)
+        assertTrue("the chip should sit in the text column, not on the cover", badge.left >= title.left - 2f)
         compose.onNodeWithText("Aurora Vale · E").assertDoesNotExist()
     }
 
     @Test
-    fun `an index row without artwork still shows the explicit marker`() {
+    fun `a numbered row without artwork marks the info line the same way`() {
         val track = MockSpotifyDataSource.track("rw3")!!
         showRow(track, index = 2, showArt = false)
 
-        compose.onNodeWithContentDescription("Explicit", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("The Static Coast").assertExists()
+        val badge = compose.onNodeWithContentDescription("Explicit", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val artist = compose.onNodeWithText("The Static Coast", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue("the chip should share the artist line", abs(badge.center.y - artist.center.y) < 2f)
+        assertTrue("the chip should start the line", badge.right <= artist.left + 2f)
         compose.onNodeWithText("The Static Coast · E").assertDoesNotExist()
     }
 }

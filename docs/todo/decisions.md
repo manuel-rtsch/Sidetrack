@@ -180,6 +180,42 @@ the contract wins.
 - Row identity lives in `StableRowKeys` and is unit-tested there; focus behaviour has no Compose
   harness.
 
+## Row markers: facts on the info line, states on the cover
+
+- **The explicit chip opens the info line, with or without artwork.** It is static metadata like
+  the artist and the year, not a state, so it belongs in the row's fact line; on the cover's
+  lower-left corner it competed with the one element the eye scans first, and it borrowed the
+  corner the playing chip reads as its own. The no-cover fallback already had this shape, so the
+  two branches collapsed into one.
+- **The info-line chip is three-quarters of the corner chip** (`inlineBadgeSize` /
+  `inlineBadgeStyle`, 26 dp spacious and 21 dp compact, against `badgeSize`'s 34/28). At full size
+  beside a caption it read as a button. Not taken: keeping it on the cover and only shrinking it
+  there — the corner is the wrong place for a permanent fact.
+- **One meaning per corner.** `PlaybackChip` keeps the cover's lower-left and the saved/followed
+  chip takes the lower-right (`BadgeCorner` names the corner, so each leaves one square for the
+  cover's arc). Each cover chip rounds only the one corner facing the artwork's center — top-right
+  for the lower-left chip, top-left for the lower-right one — so it reads as a tab tucked into the
+  corner rather than a rounded button floating over it; the other two corners stay hard. A
+  numbered row has no cover, so both fact chips stand in the info line, explicit first, and keep
+  the uniform radius because they have no center to face.
+- **The saved chip is shown in search results only.** Search is the one list whose page cannot
+  answer whether a row is saved; a library category is all-saved by definition and a collection
+  page can run to hundreds of rows, where a per-item lookup becomes hundreds of requests. The
+  flag is `showMembership`, from `SearchScreen` through `CategoryMediaList` to `MediaListRow`.
+  Not taken: history, the save-to picker or collection pages in this phase.
+- **The glyph names the vocabulary**: heart for a saved track, bookmark for a saved album,
+  playlist or show, `SidekitIcon.Artist` for a followed artist. One chip shape, one size for both
+  corners, and the glyph at 60% of it.
+- **The chip is silenced; the row says the word.** `SavedBadge` carries a `@StringRes` label and
+  the tile's `stateDescription` speaks it (`Saved`/`Following`), joined with playback by
+  `a11y_row_state` when the row is also playing. A row that is neither says nothing.
+- **Search reads membership per page, never awaited.** `SearchController(lookUpMembership)` hands
+  each landed page to `SavesController.lookUpMembership`, which dispatches by type into one
+  `ensureMembership` lookup. It is fire-and-forget and idempotent, skips anything the state already
+  answers or `SavedHints` says the user touched, and one 20-row page costs 20 service questions
+  because `MusicService` has no batch `isSaved`. Not taken: a batch capability on the service
+  contract.
+
 ## Code duplication
 
 PMD CPD at 80 tokens, `--ignore-identifiers --ignore-literals`, budget

@@ -59,15 +59,34 @@ data class RowAudio(
 )
 
 /**
- * The row's own report of its playback, for a screen reader. The chip on the cover is silenced
- * (it would otherwise be read twice), so the state has to be announced by the row that carries it.
+ * The separator between two row states. Read once and spoken by [rowState] below, so the key
+ * reaches the user as a state description rather than as a drawn label.
+ */
+private val rowStateLabel = R.string.a11y_row_state
+
+/**
+ * The row's own report of its state, for a screen reader. The chips on the cover are silenced (they
+ * would otherwise be read twice), so playback and membership are announced by the row that carries
+ * them. Membership comes second: the playing row is the louder fact, and "Playing, Saved" is the
+ * order a listener needs.
  */
 @Composable
-fun Modifier.playbackState(audio: RowAudio?): Modifier {
-    if (audio == null) return this
-    val label = stringResource(if (audio.playing) R.string.playback_playing else R.string.playback_paused)
+fun Modifier.rowState(audio: RowAudio?, saved: SavedBadge?): Modifier {
+    if (audio == null && saved == null) return this
+    val playback = audio?.let {
+        stringResource(if (it.playing) R.string.playback_playing else R.string.playback_paused)
+    }
+    val membership = saved?.let { stringResource(it.label) }
+    val label = when {
+        playback != null && membership != null -> stringResource(rowStateLabel, playback, membership)
+        else -> playback ?: membership.orEmpty()
+    }
     return semantics { stateDescription = label }
 }
+
+/** A surface with playback state but no membership of its own, such as a podcast card. */
+@Composable
+fun Modifier.playbackState(audio: RowAudio?): Modifier = rowState(audio, saved = null)
 
 /** The chip's node, so a test can tell a marked collection from an unmarked one. */
 internal const val ROW_CHIP_TAG = "rowChip"
@@ -77,13 +96,14 @@ internal const val ROW_CHIP_TAG = "rowChip"
  * a letter.
  *
  * It is drawn rather than iconed because Sidekit has no equaliser glyph; the bars are the same
- * idea as [PlayingBars] on the Now Playing tile, held still. It takes [MediaRowMetrics.explicitBadgeSize],
- * so the marker is two-fifths of the cover wide rather than a speck on it. It shares the lower-left
- * corner with the explicit badge: a collection row can never be explicit, and a track row carries
- * the progress line rather than this chip, so the two never meet. Its lower-left corner is square
- * and the cover's clip rounds it, so the chip ends on the artwork's own arc. Silenced for a screen
- * reader: the row it sits on says "Playing" in its own state description, and a chip that
- * announced itself too would be read twice.
+ * idea as [PlayingBars] on the Now Playing tile, held still. It takes [MediaRowMetrics.badgeSize],
+ * so the marker is two-fifths of the cover wide rather than a speck on it. The cover's lower-left
+ * corner is its alone: the explicit marker moved to the row's info line, and a track row carries
+ * the progress line rather than this chip, so no second badge competes for the corner. Only its
+ * top-right corner is rounded — the one facing the artwork's center — while its lower-left corner
+ * stays square for the cover's clip, so the chip ends on the artwork's own arc. Silenced for a
+ * screen reader: the row it sits on says "Playing" in its own state
+ * description, and a chip that announced itself too would be read twice.
  */
 @Composable
 fun PlaybackChip(size: Dp, modifier: Modifier = Modifier) {
@@ -91,7 +111,7 @@ fun PlaybackChip(size: Dp, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(size)
-            .clip(rowBadgeShape(size, onCover = true))
+            .clip(rowBadgeShape(size, BadgeCorner.LowerLeft))
             .background(SidekitTheme.colors.surfaceA1.copy(alpha = 0.82f))
             .testTag(ROW_CHIP_TAG)
             .clearAndSetSemantics { }

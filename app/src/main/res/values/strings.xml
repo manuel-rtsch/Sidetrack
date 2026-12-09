@@ -529,6 +529,9 @@
     <string name="a11y_seek_position">%1$s of %2$s</string>
     <string name="playback_playing">Playing</string>
     <string name="playback_paused">Paused</string>
+    <!-- Two row states in one announcement: playback first, then membership. The separator lives
+         here so a translator can move it, and neither word is repeated in a second resource. -->
+    <string name="a11y_row_state">%1$s, %2$s</string>
     <string name="list_explicit_badge">E</string>
     <string name="artist_more_songs">More songs</string>
     <string name="category_album">Album</string>
