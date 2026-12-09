@@ -31,6 +31,59 @@ class SidetrackScreenshotTest {
 
     private val state = screenshotState()
 
+    // The Now Playing shots differ only in what is playing and where in it the playhead sits; the
+    // rest of the wiring is the same set of no-op callbacks.
+    @Composable
+    private fun NowPlayingScreenShot(playback: PlaybackUiState, positionMs: Long) {
+        NowPlayingScreen(
+            playback,
+            state.saved,
+            state.chrome,
+            playbackPositionMs = MutableStateFlow(positionMs),
+            sleepTimer = MutableStateFlow(SleepTimerState.Off),
+            onBack = {},
+            onPlayPause = {},
+            onPrevious = {},
+            onNext = {},
+            onSeek = {},
+            onSkipBack = {},
+            onSkipForward = {},
+            onShuffle = {},
+            onRepeat = {},
+            onSave = {},
+            onOpenQueue = {},
+            onRadio = {},
+            onAlbum = {},
+            onShow = {},
+            onArtist = {},
+            onSleepTimer = {},
+            onEpisodeNotes = {},
+            onDismissNotice = {}
+        )
+    }
+
+    // The two queue shots differ only in the playback they are handed (a full tail, then no tail).
+    @Composable
+    private fun QueueScreenShot(playback: PlaybackUiState) {
+        QueueScreen(
+            playback,
+            state.chrome,
+            onBack = {},
+            onNowPlaying = {},
+            onSleepTimer = {},
+            onJump = {},
+            onMoveUpcoming = { _, _ -> },
+            onCommitReorder = {},
+            onRemove = { -1 },
+            onClearUpcoming = { emptyList() },
+            onRestoreUpcoming = {},
+            onRestoreRemoved = { _, _ -> },
+            onShuffle = {},
+            onDismissNotice = {},
+            onDismissNowPlaying = {}
+        )
+    }
+
     @Test fun home() = shoot("sidetrack_home") {
         HomeShot(state, SleepTimerState.Off)
     }
@@ -170,31 +223,7 @@ class SidetrackScreenshotTest {
 
     @Test fun nowPlayingEpisode() = shoot("sidetrack_now_playing_episode") {
         val episode = MockSpotifyDataSource.shows.first().episodes.last()
-        NowPlayingScreen(
-            state.copy(current = episode, transport = Transport.Playing).playback,
-            state.copy(current = episode, transport = Transport.Playing).saved,
-            state.copy(current = episode, transport = Transport.Playing).chrome,
-            playbackPositionMs = MutableStateFlow(68_000L),
-            sleepTimer = MutableStateFlow(SleepTimerState.Off),
-            onBack = {},
-            onPlayPause = {},
-            onPrevious = {},
-            onNext = {},
-            onSeek = {},
-            onSkipBack = {},
-            onSkipForward = {},
-            onShuffle = {},
-            onRepeat = {},
-            onSave = {},
-            onOpenQueue = {},
-            onRadio = {},
-            onAlbum = {},
-            onShow = {},
-            onArtist = {},
-            onSleepTimer = {},
-            onEpisodeNotes = {},
-            onDismissNotice = {}
-        )
+        NowPlayingScreenShot(state.copy(current = episode, transport = Transport.Playing).playback, 68_000L)
     }
 
     @Test fun notes() = shoot("sidetrack_notes") {
@@ -336,46 +365,14 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun queue() = shoot("sidetrack_queue") {
-        QueueScreen(
-            // A queue that has been playing for a while, so the current row's line is visible.
-            state.playback.at(80_000L),
-            state.chrome,
-            onBack = {},
-            onNowPlaying = {},
-            onSleepTimer = {},
-            onJump = {},
-            onMoveUpcoming = { _, _ -> },
-            onCommitReorder = {},
-            onRemove = { -1 },
-            onClearUpcoming = { emptyList() },
-            onRestoreUpcoming = {},
-            onRestoreRemoved = { _, _ -> },
-            onShuffle = {},
-            onDismissNotice = {},
-            onDismissNowPlaying = {}
-        )
+        // A queue that has been playing for a while, so the current row's line is visible.
+        QueueScreenShot(state.playback.at(80_000L))
     }
 
     @Test fun queueEmptyTail() = shoot("sidetrack_queue_empty_tail") {
-        QueueScreen(
-            // The current row is playing and nothing is up next, so the status block has the page
-            // below it to centre in instead of a list item's unbounded height.
-            state.playback.at(80_000L).copy(upcoming = emptyList()),
-            state.chrome,
-            onBack = {},
-            onNowPlaying = {},
-            onSleepTimer = {},
-            onJump = {},
-            onMoveUpcoming = { _, _ -> },
-            onCommitReorder = {},
-            onRemove = { -1 },
-            onClearUpcoming = { emptyList() },
-            onRestoreUpcoming = {},
-            onRestoreRemoved = { _, _ -> },
-            onShuffle = {},
-            onDismissNotice = {},
-            onDismissNowPlaying = {}
-        )
+        // The current row is playing and nothing is up next, so the status block has the page
+        // below it to centre in instead of a list item's unbounded height.
+        QueueScreenShot(state.playback.at(80_000L).copy(upcoming = emptyList()))
     }
 
     @Test fun settings() = shoot("sidetrack_settings") {
@@ -446,31 +443,7 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun nowPlayingEmpty() = shoot("sidetrack_now_playing_empty") {
-        NowPlayingScreen(
-            state.playback.copy(current = null),
-            state.saved,
-            state.chrome,
-            playbackPositionMs = MutableStateFlow(0L),
-            sleepTimer = MutableStateFlow(SleepTimerState.Off),
-            onBack = {},
-            onPlayPause = {},
-            onPrevious = {},
-            onNext = {},
-            onSeek = {},
-            onSkipBack = {},
-            onSkipForward = {},
-            onShuffle = {},
-            onRepeat = {},
-            onSave = {},
-            onOpenQueue = {},
-            onRadio = {},
-            onAlbum = {},
-            onShow = {},
-            onArtist = {},
-            onSleepTimer = {},
-            onEpisodeNotes = {},
-            onDismissNotice = {}
-        )
+        NowPlayingScreenShot(state.playback.copy(current = null), 0L)
     }
 
     @Test fun onboarding() = shoot("sidetrack_welcome") {
