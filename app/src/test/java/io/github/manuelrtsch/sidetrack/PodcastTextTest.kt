@@ -1,6 +1,9 @@
 package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
+import io.github.manuelrtsch.sidetrack.podcast.episodeCounter
+import io.github.manuelrtsch.sidetrack.podcast.episodeMetaLine
+import io.github.manuelrtsch.sidetrack.podcast.plainPodcastText
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment

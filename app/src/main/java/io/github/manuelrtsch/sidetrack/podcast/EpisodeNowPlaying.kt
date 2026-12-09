@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.podcast
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +22,19 @@ import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.Cover
+import io.github.manuelrtsch.sidetrack.Episode
+import io.github.manuelrtsch.sidetrack.IconTile
+import io.github.manuelrtsch.sidetrack.NowPlayingSeek
+import io.github.manuelrtsch.sidetrack.PODCAST_SKIP_MS
+import io.github.manuelrtsch.sidetrack.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.SkipTile
+import io.github.manuelrtsch.sidetrack.StartingTile
+import io.github.manuelrtsch.sidetrack.TileTone
+import io.github.manuelrtsch.sidetrack.Transport
+import io.github.manuelrtsch.sidetrack.focusRequesterOrNothing
+import io.github.manuelrtsch.sidetrack.isPlaying
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
 import kotlinx.coroutines.flow.StateFlow
 
