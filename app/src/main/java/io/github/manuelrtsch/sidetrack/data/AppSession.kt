@@ -9,6 +9,9 @@ import io.github.manuelrtsch.sidetrack.auth.EncryptedSpotifyCredentialStore
 import io.github.manuelrtsch.sidetrack.auth.LocalAuth
 import io.github.manuelrtsch.sidetrack.auth.LocalServiceId
 import io.github.manuelrtsch.sidetrack.auth.SpotifyAuth
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import io.github.manuelrtsch.sidetrack.storage.GuardedEncryptedStore
 import io.github.manuelrtsch.sidetrack.youtube.YouTubeMusicProvider

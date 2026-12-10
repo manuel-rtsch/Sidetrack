@@ -15,9 +15,9 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackItem
-import io.github.manuelrtsch.sidetrack.chrome
-import io.github.manuelrtsch.sidetrack.label
-import io.github.manuelrtsch.sidetrack.rememberCompactRows
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.rememberCompactRows
 import io.github.manuelrtsch.sidetrack.say
 import io.github.manuelrtsch.sidetrack.with
 

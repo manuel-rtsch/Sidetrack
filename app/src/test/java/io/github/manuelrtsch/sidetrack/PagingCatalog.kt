@@ -1,5 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.more
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import io.github.manuelrtsch.sidetrack.data.SpotifyCatalog

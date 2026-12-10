@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.core.saved
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

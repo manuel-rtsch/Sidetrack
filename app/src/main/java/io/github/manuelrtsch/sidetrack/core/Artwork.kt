@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -28,8 +28,12 @@ import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.media.RemoteArtworkImage
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
+import io.github.manuelrtsch.sidetrack.mediaTextOrNull
+import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.CancellationException
 
 /** Square artwork: remote when the catalog has a URL, otherwise a local fixture or icon. */

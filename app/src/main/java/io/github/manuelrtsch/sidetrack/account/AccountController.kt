@@ -6,9 +6,13 @@ import io.github.manuelrtsch.sidetrack.SidetrackUiState
 import io.github.manuelrtsch.sidetrack.TaskKey
 import io.github.manuelrtsch.sidetrack.TaskRegistry
 import io.github.manuelrtsch.sidetrack.UiStateStore
-import io.github.manuelrtsch.sidetrack.UiText
 import io.github.manuelrtsch.sidetrack.auth.CredentialPersistenceException
 import io.github.manuelrtsch.sidetrack.catalogNotice
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.account
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.data.AuthInput
 import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.QueueRepository

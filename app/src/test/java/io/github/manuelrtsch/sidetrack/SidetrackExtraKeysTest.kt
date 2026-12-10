@@ -3,6 +3,8 @@ package io.github.manuelrtsch.sidetrack
 import android.os.Looper
 import android.view.InputDevice
 import android.view.KeyEvent
+import io.github.manuelrtsch.sidetrack.core.delete
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackExtraKeys
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackExtraKeys.Companion.CAT_DELETE_SCAN
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackExtraKeys.Companion.CAT_MIC_MUTE

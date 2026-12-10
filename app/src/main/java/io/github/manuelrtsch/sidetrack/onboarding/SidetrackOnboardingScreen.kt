@@ -37,7 +37,9 @@ import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.SidetrackItem
-import io.github.manuelrtsch.sidetrack.aboutOption
+import io.github.manuelrtsch.sidetrack.core.aboutOption
+import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
+import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.keypad.KeypadEssentials
 import io.github.manuelrtsch.sidetrack.keypad.KeypadHabit
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadAccess
@@ -47,7 +49,6 @@ import io.github.manuelrtsch.sidetrack.keypad.keypadHabitForKey
 import io.github.manuelrtsch.sidetrack.keypad.keypadModuleLabel
 import io.github.manuelrtsch.sidetrack.keypad.selectKeypadModule
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
-import io.github.manuelrtsch.sidetrack.sidetrackOptions
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 

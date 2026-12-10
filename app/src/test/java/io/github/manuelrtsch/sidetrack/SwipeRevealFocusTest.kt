@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
 import io.github.manuelrtsch.sidetrack.ui.SwipeAction
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup

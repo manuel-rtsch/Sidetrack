@@ -3,6 +3,8 @@ package io.github.manuelrtsch.sidetrack
 import android.content.Context
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadAccess
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 import org.junit.Assert.assertEquals

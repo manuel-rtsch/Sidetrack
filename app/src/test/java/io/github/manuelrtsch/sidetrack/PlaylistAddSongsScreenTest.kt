@@ -7,6 +7,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddResult
 import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddSongsScreen
 import kotlinx.coroutines.runBlocking

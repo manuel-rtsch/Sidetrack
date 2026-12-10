@@ -8,12 +8,12 @@ import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.SidetrackUiState
 import io.github.manuelrtsch.sidetrack.Track
-import io.github.manuelrtsch.sidetrack.UiText
-import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.mediaRowKey
+import io.github.manuelrtsch.sidetrack.core.more
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.library.LibraryPage
-import io.github.manuelrtsch.sidetrack.mediaRowKey
-import io.github.manuelrtsch.sidetrack.more
-import io.github.manuelrtsch.sidetrack.search
 import io.github.manuelrtsch.sidetrack.with
 
 // The pure half of search paging: how server pages fold into the per-query, per-category cache.

@@ -1,9 +1,9 @@
 package io.github.manuelrtsch.sidetrack.playback
 
-import io.github.manuelrtsch.sidetrack.loading
-import io.github.manuelrtsch.sidetrack.playback
+import io.github.manuelrtsch.sidetrack.core.loading
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.with
-import io.github.manuelrtsch.sidetrack.writes
 
 // Timing constants for the playback path.
 //

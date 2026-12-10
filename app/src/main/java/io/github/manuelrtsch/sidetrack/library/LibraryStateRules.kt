@@ -8,17 +8,17 @@ import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.LibraryFilter
 import io.github.manuelrtsch.sidetrack.MediaKey
-import io.github.manuelrtsch.sidetrack.MediaKeys
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.PlaylistActions
 import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.SidetrackUiState
 import io.github.manuelrtsch.sidetrack.Track
-import io.github.manuelrtsch.sidetrack.library
-import io.github.manuelrtsch.sidetrack.libraryItemId
+import io.github.manuelrtsch.sidetrack.core.MediaKeys
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.libraryItemId
+import io.github.manuelrtsch.sidetrack.core.saved
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.playlistActions
-import io.github.manuelrtsch.sidetrack.saved
-import io.github.manuelrtsch.sidetrack.search
 import io.github.manuelrtsch.sidetrack.section
 
 // The pure half of the library: how server pages, save toggles and follow toggles fold into

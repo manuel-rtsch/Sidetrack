@@ -2,6 +2,12 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.NoticeKind
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.delete
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.saved
+import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.MediaLibraryWriter
 import io.github.manuelrtsch.sidetrack.library.LibraryPage

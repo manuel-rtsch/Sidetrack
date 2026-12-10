@@ -3,6 +3,8 @@ package io.github.manuelrtsch.sidetrack
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.playback.notificationSuffix
 import io.github.manuelrtsch.sidetrack.playback.statusDescription

@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import io.github.manuelrtsch.sidetrack.saved
+import io.github.manuelrtsch.sidetrack.core.saved
 
 /**
  * Reads the saved *Action bar height* choice and observes later changes to it.

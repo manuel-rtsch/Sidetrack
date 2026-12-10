@@ -1,5 +1,13 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.core.ArtworkTile
+import io.github.manuelrtsch.sidetrack.core.IconTile
+import io.github.manuelrtsch.sidetrack.core.PendingRestore
+import io.github.manuelrtsch.sidetrack.core.SkipTile
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.more
+import io.github.manuelrtsch.sidetrack.core.resolve
+import io.github.manuelrtsch.sidetrack.core.restoreAction
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test

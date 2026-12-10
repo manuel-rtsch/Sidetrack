@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
@@ -11,6 +11,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
@@ -21,6 +24,7 @@ import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
 import io.github.manuelrtsch.sidetrack.ui.Settle
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
+import io.github.manuelrtsch.sidetrack.with
 
 /** The row whose gutter is showing in a track list. */
 @Stable

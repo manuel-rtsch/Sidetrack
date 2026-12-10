@@ -27,12 +27,17 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
-import io.github.manuelrtsch.sidetrack.ChromeUiState
-import io.github.manuelrtsch.sidetrack.FormField
 import io.github.manuelrtsch.sidetrack.LoadingScreen
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.FormField
+import io.github.manuelrtsch.sidetrack.core.account
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.noticeBar
 import io.github.manuelrtsch.sidetrack.data.SignInKind
-import io.github.manuelrtsch.sidetrack.noticeBar
 import io.github.manuelrtsch.sidetrack.settings.DESCRIPTION_MAX_LINES
 
 /**

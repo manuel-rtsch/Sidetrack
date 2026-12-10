@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -32,10 +32,13 @@ import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.say
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
 import io.github.manuelrtsch.sidetrack.ui.stopHoldAtListEnd
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * A compact navigation row for list-level actions such as "See more", "Search in" and the

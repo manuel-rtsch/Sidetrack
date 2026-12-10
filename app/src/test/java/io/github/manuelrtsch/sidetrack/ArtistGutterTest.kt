@@ -4,6 +4,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
+import io.github.manuelrtsch.sidetrack.core.ArtistGutterRow
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.resolve
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

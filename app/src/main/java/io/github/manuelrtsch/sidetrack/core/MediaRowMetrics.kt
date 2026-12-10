@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -20,6 +20,7 @@ import io.github.manuelrtsch.sidetrack.library.categoryCell
 import io.github.manuelrtsch.sidetrack.playback.PlaybackChip
 import io.github.manuelrtsch.sidetrack.playback.RowPlaybackLine
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
+import io.github.manuelrtsch.sidetrack.with
 import kotlin.math.roundToInt
 
 /**

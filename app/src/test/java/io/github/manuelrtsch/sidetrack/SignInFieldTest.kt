@@ -19,6 +19,8 @@ import io.github.manuelrtsch.sidetrack.account.PasswordSignInDefaults
 import io.github.manuelrtsch.sidetrack.account.SERVER_MAX
 import io.github.manuelrtsch.sidetrack.account.SignInScreen
 import io.github.manuelrtsch.sidetrack.account.USERNAME_MAX
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.account
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

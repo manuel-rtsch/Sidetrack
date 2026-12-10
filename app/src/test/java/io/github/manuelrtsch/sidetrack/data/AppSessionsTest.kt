@@ -3,6 +3,8 @@ package io.github.manuelrtsch.sidetrack.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.core.delete
+import io.github.manuelrtsch.sidetrack.core.empty
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals

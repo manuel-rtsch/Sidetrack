@@ -6,8 +6,8 @@ import androidx.core.content.edit
 import hrln.interactive.sidekit.design.input.T9Mode
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.ServiceId
-import io.github.manuelrtsch.sidetrack.label
-import io.github.manuelrtsch.sidetrack.search
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.search
 
 /**
  * Sidetrack's standalone settings, used when no compatible Sidekit host is installed.

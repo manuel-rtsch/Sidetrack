@@ -12,9 +12,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.platform.LocalDensity
-import io.github.manuelrtsch.sidetrack.cancel
-import io.github.manuelrtsch.sidetrack.playback
-import io.github.manuelrtsch.sidetrack.rememberMediaRowPitch
+import io.github.manuelrtsch.sidetrack.core.cancel
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.rememberMediaRowPitch
 import io.github.manuelrtsch.sidetrack.ui.FOCUS_GLIDE_MS
 import io.github.manuelrtsch.sidetrack.ui.GUTTER_ANIM_MS
 import io.github.manuelrtsch.sidetrack.ui.HOLD_WINDOW_MS

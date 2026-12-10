@@ -38,7 +38,6 @@ import io.github.manuelrtsch.sidetrack.SERVICE_PICKER
 import io.github.manuelrtsch.sidetrack.SETTINGS
 import io.github.manuelrtsch.sidetrack.SIGN_IN
 import io.github.manuelrtsch.sidetrack.TaskKey
-import io.github.manuelrtsch.sidetrack.account
 import io.github.manuelrtsch.sidetrack.account.AccountScreen
 import io.github.manuelrtsch.sidetrack.account.PasswordSignInDefaults
 import io.github.manuelrtsch.sidetrack.account.SignInScreen
@@ -46,7 +45,11 @@ import io.github.manuelrtsch.sidetrack.account.WebSignInScreen
 import io.github.manuelrtsch.sidetrack.auth.LocalAudioPermission
 import io.github.manuelrtsch.sidetrack.changelogArgs
 import io.github.manuelrtsch.sidetrack.changelogEntryRoute
-import io.github.manuelrtsch.sidetrack.chrome
+import io.github.manuelrtsch.sidetrack.core.account
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.data.AppSessions
 import io.github.manuelrtsch.sidetrack.data.KnownServices
 import io.github.manuelrtsch.sidetrack.data.SignInKind
@@ -55,14 +58,12 @@ import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeyboardScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadGuideScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadModuleScreen
 import io.github.manuelrtsch.sidetrack.keypad.selectKeypadModule
-import io.github.manuelrtsch.sidetrack.library
 import io.github.manuelrtsch.sidetrack.licenceTextArgs
 import io.github.manuelrtsch.sidetrack.licenceTextRoute
 import io.github.manuelrtsch.sidetrack.onboarding.SidetrackOnboardingScreen
 import io.github.manuelrtsch.sidetrack.playback.PlaybackScreen
 import io.github.manuelrtsch.sidetrack.sidetrackViewModel
 import io.github.manuelrtsch.sidetrack.with
-import io.github.manuelrtsch.sidetrack.writes
 import kotlinx.coroutines.launch
 
 internal fun NavGraphBuilder.settingsGraph(

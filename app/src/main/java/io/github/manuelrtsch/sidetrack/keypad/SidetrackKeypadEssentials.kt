@@ -29,6 +29,7 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.design.theme.contentColorFor
 import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.core.label
 
 /**
  * The habit a welcome row teaches. Rows are compared by habit, not by their printed label, so a

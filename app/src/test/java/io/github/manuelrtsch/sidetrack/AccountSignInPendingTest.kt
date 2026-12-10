@@ -2,6 +2,8 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.lifecycle.viewModelScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.core.account
+import io.github.manuelrtsch.sidetrack.core.cancel
 import io.github.manuelrtsch.sidetrack.data.AuthInput
 import io.github.manuelrtsch.sidetrack.data.SpotifyMediaCatalog
 import io.github.manuelrtsch.sidetrack.test.SilentServiceRuntime

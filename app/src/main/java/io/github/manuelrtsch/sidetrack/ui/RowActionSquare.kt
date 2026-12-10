@@ -20,7 +20,9 @@ import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
-import io.github.manuelrtsch.sidetrack.rememberMediaRowMetrics
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.more
+import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
 
 /** How long the gutter takes to open or close. */
 const val GUTTER_ANIM_MS = 160

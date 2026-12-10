@@ -13,6 +13,7 @@ import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.invalidateDraw
 import hrln.interactive.sidekit.design.theme.drawFocusRing
+import io.github.manuelrtsch.sidetrack.core.cancel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 

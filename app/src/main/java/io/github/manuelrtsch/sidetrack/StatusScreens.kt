@@ -43,6 +43,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.asString
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.loading
+import io.github.manuelrtsch.sidetrack.core.search
 import kotlinx.coroutines.delay
 
 /** The record is one size on every status surface: it never shrinks with the space it is given. */

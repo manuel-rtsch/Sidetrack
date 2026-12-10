@@ -37,9 +37,9 @@ import io.github.manuelrtsch.sidetrack.BuildConfig
 import io.github.manuelrtsch.sidetrack.Diagnostics
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackItem
-import io.github.manuelrtsch.sidetrack.empty
-import io.github.manuelrtsch.sidetrack.label
-import io.github.manuelrtsch.sidetrack.sidetrackBack
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.ui.InlineLinkArrowSize
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.with

@@ -14,6 +14,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.core.Cover
+import io.github.manuelrtsch.sidetrack.core.delete
 import java.io.File
 import org.junit.Rule
 import org.junit.Test

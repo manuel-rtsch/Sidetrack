@@ -10,6 +10,8 @@ import io.github.manuelrtsch.sidetrack.SearchResults
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.search
 
 /**
  * The two read paths every fixed catalog needs, shared by the demo packs and the screenshot

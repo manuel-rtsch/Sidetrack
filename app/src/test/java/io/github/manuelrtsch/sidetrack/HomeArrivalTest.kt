@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.motion.BodyEntrance
+import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.library.HomeArrival
 import org.junit.Assert.assertTrue
 import org.junit.Rule

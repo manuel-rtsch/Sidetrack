@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.ui.unit.dp
+import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.library.categoryCell
 import org.junit.Assert.assertTrue
 import org.junit.Test

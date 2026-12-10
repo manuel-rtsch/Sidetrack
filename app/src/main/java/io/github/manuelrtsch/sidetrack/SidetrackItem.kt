@@ -27,6 +27,7 @@ import hrln.interactive.sidekit.design.components.container
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.design.theme.contentColorFor
+import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 
 /**

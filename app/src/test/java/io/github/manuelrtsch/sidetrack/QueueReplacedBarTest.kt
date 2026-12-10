@@ -6,6 +6,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.PROMPT_CLOSE_KEY
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.more
+import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

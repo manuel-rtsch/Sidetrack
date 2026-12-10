@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.core.label
 
 /** One turn of the record. Fast enough to read as work in flight, slow enough to follow. */
 private const val SPIN_CYCLE_MS = 800

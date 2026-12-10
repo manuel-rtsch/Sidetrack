@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import hrln.interactive.sidekit.design.action.NoticeKind
+import io.github.manuelrtsch.sidetrack.core.UiText
 
 /**
  * The transient bar message: the one line at the bottom of the screen that reports a failed save,

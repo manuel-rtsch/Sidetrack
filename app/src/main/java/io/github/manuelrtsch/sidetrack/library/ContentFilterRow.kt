@@ -26,17 +26,17 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.LibraryFilter
-import io.github.manuelrtsch.sidetrack.LocalCompactRows
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.TileTone
-import io.github.manuelrtsch.sidetrack.empty
-import io.github.manuelrtsch.sidetrack.label
-import io.github.manuelrtsch.sidetrack.library
-import io.github.manuelrtsch.sidetrack.likeGlyph
-import io.github.manuelrtsch.sidetrack.loading
-import io.github.manuelrtsch.sidetrack.rememberMediaRowMetrics
-import io.github.manuelrtsch.sidetrack.resolve
-import io.github.manuelrtsch.sidetrack.search
+import io.github.manuelrtsch.sidetrack.core.LocalCompactRows
+import io.github.manuelrtsch.sidetrack.core.TileTone
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.likeGlyph
+import io.github.manuelrtsch.sidetrack.core.loading
+import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
+import io.github.manuelrtsch.sidetrack.core.resolve
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.with
 
 // The shared square category row. Library and Search both attach it, so focus order and the

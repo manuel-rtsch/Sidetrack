@@ -21,7 +21,7 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackItem
-import io.github.manuelrtsch.sidetrack.playback
+import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerDurations
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import kotlinx.coroutines.flow.StateFlow

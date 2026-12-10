@@ -1,7 +1,15 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import android.content.res.Resources
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.AudioQuality
+import io.github.manuelrtsch.sidetrack.LibraryFilter
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.RepeatMode
+import io.github.manuelrtsch.sidetrack.SearchScope
+import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.search.includedSearchScopes
+
 /**
  * The words for core's display vocabulary. `:core` names the category (`LibraryFilter.Albums`);
  * the app owns the sentence, because a translation is a property of the UI and not of the domain.

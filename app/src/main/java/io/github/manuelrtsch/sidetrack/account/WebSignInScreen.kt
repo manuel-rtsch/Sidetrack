@@ -30,10 +30,15 @@ import androidx.compose.ui.viewinterop.AndroidView
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.theme.SidekitTheme
-import io.github.manuelrtsch.sidetrack.ChromeUiState
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.account
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.noticeBar
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.data.SignInKind
-import io.github.manuelrtsch.sidetrack.noticeBar
 import org.json.JSONTokener
 
 /**

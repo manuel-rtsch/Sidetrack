@@ -2,7 +2,7 @@ package io.github.manuelrtsch.sidetrack.settings
 
 import androidx.annotation.RawRes
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.ReadingScreen
+import io.github.manuelrtsch.sidetrack.core.ReadingScreen
 import io.github.manuelrtsch.sidetrack.with
 
 /**

@@ -1,5 +1,10 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.saved
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.data.KnownServices
 import io.github.manuelrtsch.sidetrack.data.SpotifyLibraryWriter
 import io.github.manuelrtsch.sidetrack.data.SpotifyMediaCatalog

@@ -1,10 +1,10 @@
 package io.github.manuelrtsch.sidetrack.playback
 
 import android.os.SystemClock
-import io.github.manuelrtsch.sidetrack.cancel
-import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.core.cancel
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.library.collapsed
-import io.github.manuelrtsch.sidetrack.playback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

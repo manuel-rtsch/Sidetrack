@@ -5,7 +5,6 @@ import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.CollectionCredit
 import io.github.manuelrtsch.sidetrack.CollectionType
-import io.github.manuelrtsch.sidetrack.MediaKeys
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.ServiceId
@@ -14,17 +13,18 @@ import io.github.manuelrtsch.sidetrack.TaskKey
 import io.github.manuelrtsch.sidetrack.TaskRegistry
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.UiStateStore
-import io.github.manuelrtsch.sidetrack.UiText
-import io.github.manuelrtsch.sidetrack.account
 import io.github.manuelrtsch.sidetrack.catalogNotice
+import io.github.manuelrtsch.sidetrack.core.MediaKeys
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.account
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.resolve
+import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
-import io.github.manuelrtsch.sidetrack.library
-import io.github.manuelrtsch.sidetrack.playback
 import io.github.manuelrtsch.sidetrack.playlist.SavedHints
-import io.github.manuelrtsch.sidetrack.resolve
-import io.github.manuelrtsch.sidetrack.saved
 import kotlinx.coroutines.CancellationException
 
 /**

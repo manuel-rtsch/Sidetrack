@@ -9,6 +9,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import hrln.interactive.sidekit.design.action.ActionTone
+import io.github.manuelrtsch.sidetrack.core.RowActionBarState
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.rememberRowActionBarState
+import io.github.manuelrtsch.sidetrack.core.resolve
+import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import java.time.Duration

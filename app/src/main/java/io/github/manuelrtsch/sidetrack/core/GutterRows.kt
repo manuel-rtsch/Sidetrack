@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.border
@@ -11,6 +11,12 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.Artist
+import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.Playlist
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
@@ -23,6 +29,7 @@ import io.github.manuelrtsch.sidetrack.ui.artistRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.playlistRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.showRowSubtext
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * An artist row in a library or search list. Its gutter publishes the row's own verb first -

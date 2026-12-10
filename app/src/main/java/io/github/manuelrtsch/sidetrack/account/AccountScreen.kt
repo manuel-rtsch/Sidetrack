@@ -12,15 +12,18 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.ItemColour
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
-import io.github.manuelrtsch.sidetrack.AccountUiState
-import io.github.manuelrtsch.sidetrack.ChromeUiState
-import io.github.manuelrtsch.sidetrack.PromptBack
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackItem
-import io.github.manuelrtsch.sidetrack.UiText
-import io.github.manuelrtsch.sidetrack.confirmAction
-import io.github.manuelrtsch.sidetrack.confirmBar
-import io.github.manuelrtsch.sidetrack.noticeBar
+import io.github.manuelrtsch.sidetrack.core.AccountUiState
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.PromptBack
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.account
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.confirmAction
+import io.github.manuelrtsch.sidetrack.core.confirmBar
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.noticeBar
 import io.github.manuelrtsch.sidetrack.settings.rememberScreenRows
 
 /**

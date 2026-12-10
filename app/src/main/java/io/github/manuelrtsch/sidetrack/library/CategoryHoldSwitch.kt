@@ -16,9 +16,9 @@ import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.action.LocalChrome
 import hrln.interactive.sidekit.design.input.HoldToAct
 import hrln.interactive.sidekit.design.input.KeypadTiming
-import io.github.manuelrtsch.sidetrack.chrome
-import io.github.manuelrtsch.sidetrack.library
-import io.github.manuelrtsch.sidetrack.search
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.with
 
 // The held-arrow category switch: a tap keeps its old gutter meaning, a hold steps one category.

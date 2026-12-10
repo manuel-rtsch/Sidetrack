@@ -13,6 +13,12 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.core.SavedUiState
+import io.github.manuelrtsch.sidetrack.core.TrackRow
+import io.github.manuelrtsch.sidetrack.core.TrackRowFocusState
+import io.github.manuelrtsch.sidetrack.core.TrackRows
+import io.github.manuelrtsch.sidetrack.core.rememberTrackRows
+import io.github.manuelrtsch.sidetrack.core.resolve
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

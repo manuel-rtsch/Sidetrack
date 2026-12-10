@@ -5,8 +5,10 @@ import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.TaskKey
 import io.github.manuelrtsch.sidetrack.TaskRegistry
 import io.github.manuelrtsch.sidetrack.UiStateStore
-import io.github.manuelrtsch.sidetrack.UiText
-import io.github.manuelrtsch.sidetrack.cancel
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.cancel
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.data.HistoryEntry
 import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
@@ -16,7 +18,6 @@ import io.github.manuelrtsch.sidetrack.data.clearAudioCache
 import io.github.manuelrtsch.sidetrack.data.setAudioQuality
 import io.github.manuelrtsch.sidetrack.data.setGapless
 import io.github.manuelrtsch.sidetrack.data.setNormalization
-import io.github.manuelrtsch.sidetrack.empty
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEffects
 import io.github.manuelrtsch.sidetrack.say
 import kotlinx.coroutines.CancellationException

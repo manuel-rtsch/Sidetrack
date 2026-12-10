@@ -1,4 +1,10 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
+
+import io.github.manuelrtsch.sidetrack.Episode
+import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.MediaKey
+import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.with
 
 // One row identity for every list. The lazy-list key, the gutter/focus key a row publishes and the
 // key the viewport state stores are the same string, so a row keeps its identity — and its cursor —

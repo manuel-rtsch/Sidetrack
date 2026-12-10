@@ -7,6 +7,17 @@ import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.NoticeKind
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.PROMPT_CLOSE_KEY
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.confirmAction
+import io.github.manuelrtsch.sidetrack.core.confirmBar
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.noticeBar
+import io.github.manuelrtsch.sidetrack.core.restoreAction
+import io.github.manuelrtsch.sidetrack.core.restoreBar
+import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

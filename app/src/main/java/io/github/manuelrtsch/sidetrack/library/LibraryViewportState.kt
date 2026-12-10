@@ -6,11 +6,11 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.FocusRequester
 import io.github.manuelrtsch.sidetrack.LibraryFilter
-import io.github.manuelrtsch.sidetrack.LibraryUiState
-import io.github.manuelrtsch.sidetrack.LoadMoreFocusState
-import io.github.manuelrtsch.sidetrack.TrackRows
-import io.github.manuelrtsch.sidetrack.library
-import io.github.manuelrtsch.sidetrack.loading
+import io.github.manuelrtsch.sidetrack.core.LibraryUiState
+import io.github.manuelrtsch.sidetrack.core.LoadMoreFocusState
+import io.github.manuelrtsch.sidetrack.core.TrackRows
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.with
 

@@ -17,11 +17,11 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackActivity
 import io.github.manuelrtsch.sidetrack.SidetrackLinks
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.resolve
+import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.data.AppSessions
-import io.github.manuelrtsch.sidetrack.library
-import io.github.manuelrtsch.sidetrack.playback
-import io.github.manuelrtsch.sidetrack.resolve
-import io.github.manuelrtsch.sidetrack.saved
 import io.github.manuelrtsch.sidetrack.with
 
 /**

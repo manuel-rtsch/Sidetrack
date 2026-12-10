@@ -2,8 +2,8 @@ package io.github.manuelrtsch.sidetrack.playback
 
 import android.os.SystemClock
 import io.github.manuelrtsch.sidetrack.SidetrackUiState
-import io.github.manuelrtsch.sidetrack.playback
-import io.github.manuelrtsch.sidetrack.writes
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.writes
 import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -17,6 +17,8 @@ import hrln.interactive.sidekit.design.action.LocalChrome
 import hrln.interactive.sidekit.design.action.NoticeKind
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.with
 
 /*
  * The three prompts an edit can raise, in one bar shape: what the user has to decide takes the

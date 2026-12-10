@@ -1,5 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.ui.infoDetails
 import io.github.manuelrtsch.sidetrack.ui.infoLineStacks
 import org.junit.Assert.assertEquals

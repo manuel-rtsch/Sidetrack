@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.account.PasswordSignInDefaults
 import io.github.manuelrtsch.sidetrack.account.passwordSignInValues
+import io.github.manuelrtsch.sidetrack.core.account
 import io.github.manuelrtsch.sidetrack.data.NavidromeDemo
 import org.junit.Assert.assertEquals
 import org.junit.Test

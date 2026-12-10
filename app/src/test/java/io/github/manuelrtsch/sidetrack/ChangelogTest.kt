@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.settings.ChangelogEntry
 import io.github.manuelrtsch.sidetrack.settings.ChangelogEntryScreen
 import io.github.manuelrtsch.sidetrack.settings.ChangelogScreen

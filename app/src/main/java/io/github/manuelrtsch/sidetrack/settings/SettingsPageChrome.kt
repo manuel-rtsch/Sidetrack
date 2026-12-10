@@ -13,11 +13,11 @@ import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
-import io.github.manuelrtsch.sidetrack.ChromeUiState
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.chrome
-import io.github.manuelrtsch.sidetrack.label
-import io.github.manuelrtsch.sidetrack.noticeBar
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.noticeBar
 
 /**
  * A Settings-style page: one entry point under Settings, a Back action that names the page it

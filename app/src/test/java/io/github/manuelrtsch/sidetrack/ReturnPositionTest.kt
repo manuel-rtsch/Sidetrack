@@ -1,5 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.core.returnRowKey
+import io.github.manuelrtsch.sidetrack.core.visibleReturnRowKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

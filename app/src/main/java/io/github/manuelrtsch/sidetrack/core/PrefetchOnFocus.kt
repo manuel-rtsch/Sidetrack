@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

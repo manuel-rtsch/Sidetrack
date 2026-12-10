@@ -3,6 +3,13 @@ package io.github.manuelrtsch.sidetrack
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.saved
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.library.ArtistScreen
 import io.github.manuelrtsch.sidetrack.library.LibraryPage
 import io.github.manuelrtsch.sidetrack.library.LibraryScreen

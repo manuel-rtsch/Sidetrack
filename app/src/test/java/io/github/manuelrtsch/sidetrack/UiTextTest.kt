@@ -3,6 +3,8 @@ package io.github.manuelrtsch.sidetrack
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.resolve
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

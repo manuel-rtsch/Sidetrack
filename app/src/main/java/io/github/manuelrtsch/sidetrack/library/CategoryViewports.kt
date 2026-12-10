@@ -18,16 +18,16 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import io.github.manuelrtsch.sidetrack.LoadMoreFocusState
-import io.github.manuelrtsch.sidetrack.RowFocusRegistry
-import io.github.manuelrtsch.sidetrack.TrackRows
-import io.github.manuelrtsch.sidetrack.empty
-import io.github.manuelrtsch.sidetrack.library
-import io.github.manuelrtsch.sidetrack.loading
-import io.github.manuelrtsch.sidetrack.mediaRowKey
-import io.github.manuelrtsch.sidetrack.more
-import io.github.manuelrtsch.sidetrack.saved
-import io.github.manuelrtsch.sidetrack.search
+import io.github.manuelrtsch.sidetrack.core.LoadMoreFocusState
+import io.github.manuelrtsch.sidetrack.core.RowFocusRegistry
+import io.github.manuelrtsch.sidetrack.core.TrackRows
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.loading
+import io.github.manuelrtsch.sidetrack.core.mediaRowKey
+import io.github.manuelrtsch.sidetrack.core.more
+import io.github.manuelrtsch.sidetrack.core.saved
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.with
 

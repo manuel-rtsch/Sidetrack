@@ -9,6 +9,17 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.LibraryUiState
+import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.core.SavedUiState
+import io.github.manuelrtsch.sidetrack.core.SearchUiState
+import io.github.manuelrtsch.sidetrack.core.account
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.saved
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.library.CollectionScreen
 import io.github.manuelrtsch.sidetrack.library.LibraryPage
 import io.github.manuelrtsch.sidetrack.library.LibraryScreen

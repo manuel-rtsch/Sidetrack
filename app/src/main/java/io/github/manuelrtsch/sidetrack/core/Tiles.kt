@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.RowScope
@@ -17,9 +17,14 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.MediaKey
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.RepeatMode
+import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.playback.PODCAST_SKIP_MS
 import io.github.manuelrtsch.sidetrack.playback.Transport
 import io.github.manuelrtsch.sidetrack.playback.isPlaying
+import io.github.manuelrtsch.sidetrack.say
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 
 /**

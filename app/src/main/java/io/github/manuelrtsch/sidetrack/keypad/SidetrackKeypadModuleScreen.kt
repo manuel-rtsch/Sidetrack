@@ -19,7 +19,7 @@ import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackItem
-import io.github.manuelrtsch.sidetrack.keypadGuideAction
+import io.github.manuelrtsch.sidetrack.core.keypadGuideAction
 
 /**
  * The four keypad layouts Sidekit understands, as a one-list picker: choosing a row applies it and

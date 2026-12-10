@@ -6,6 +6,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.core.MediaRow
+import io.github.manuelrtsch.sidetrack.core.SavedUiState
+import io.github.manuelrtsch.sidetrack.core.TrackRow
+import io.github.manuelrtsch.sidetrack.core.rememberTrackRows
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

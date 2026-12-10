@@ -1,5 +1,12 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
+import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
+import io.github.manuelrtsch.sidetrack.Page
+import io.github.manuelrtsch.sidetrack.SidetrackUiState
+import io.github.manuelrtsch.sidetrack.TaskKey
+import io.github.manuelrtsch.sidetrack.TaskRegistry
+import io.github.manuelrtsch.sidetrack.UiStateStore
+import io.github.manuelrtsch.sidetrack.say
 import kotlinx.coroutines.CancellationException
 
 /**

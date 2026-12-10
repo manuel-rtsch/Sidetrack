@@ -1,6 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
 import hrln.interactive.sidekit.design.theme.SidekitColors
+import io.github.manuelrtsch.sidetrack.core.TileTone
+import io.github.manuelrtsch.sidetrack.core.transportToggleTone
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

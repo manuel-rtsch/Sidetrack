@@ -1,6 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
 import hrln.interactive.sidekit.design.action.NoticeKind
+import io.github.manuelrtsch.sidetrack.core.UiText
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.data.SpotifyMediaCatalog
 import io.github.manuelrtsch.sidetrack.search.SearchController
 import kotlinx.coroutines.CoroutineScope

@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.ui
 
 import androidx.compose.foundation.lazy.LazyListState
+import io.github.manuelrtsch.sidetrack.core.cancel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

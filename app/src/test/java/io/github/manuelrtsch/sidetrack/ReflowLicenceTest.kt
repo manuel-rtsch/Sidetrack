@@ -1,5 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.core.ReadingScreen
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.settings.reflowLicence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

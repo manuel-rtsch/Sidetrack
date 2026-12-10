@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
@@ -30,11 +30,14 @@ import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.playback.PlaybackChip
 import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.playback.RowPlaybackLine
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.playback.playbackState
+import io.github.manuelrtsch.sidetrack.section
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.ui.LinkArrowGap
 import io.github.manuelrtsch.sidetrack.ui.LocalSwipeActionRevealed
@@ -42,6 +45,7 @@ import io.github.manuelrtsch.sidetrack.ui.RowSubtext
 import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
+import io.github.manuelrtsch.sidetrack.with
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {

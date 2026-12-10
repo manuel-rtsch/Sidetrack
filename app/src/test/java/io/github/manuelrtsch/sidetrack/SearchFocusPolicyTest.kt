@@ -1,5 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.search.searchFieldAutoFocus
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

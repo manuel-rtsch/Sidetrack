@@ -10,16 +10,16 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
-import io.github.manuelrtsch.sidetrack.AccountUiState
 import io.github.manuelrtsch.sidetrack.AudioQuality
-import io.github.manuelrtsch.sidetrack.ChromeUiState
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackItem
-import io.github.manuelrtsch.sidetrack.account
-import io.github.manuelrtsch.sidetrack.asString
-import io.github.manuelrtsch.sidetrack.chrome
-import io.github.manuelrtsch.sidetrack.label
-import io.github.manuelrtsch.sidetrack.more
+import io.github.manuelrtsch.sidetrack.core.AccountUiState
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
+import io.github.manuelrtsch.sidetrack.core.account
+import io.github.manuelrtsch.sidetrack.core.asString
+import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.label
+import io.github.manuelrtsch.sidetrack.core.more
 
 @Composable
 fun AudioQualityScreen(

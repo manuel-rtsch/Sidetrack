@@ -12,8 +12,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.manuelrtsch.sidetrack.SidetrackViewModel
+import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.data.AppSessions
-import io.github.manuelrtsch.sidetrack.playback
 import io.github.manuelrtsch.sidetrack.playback.PlaybackNotificationHooks
 import io.github.manuelrtsch.sidetrack.with
 

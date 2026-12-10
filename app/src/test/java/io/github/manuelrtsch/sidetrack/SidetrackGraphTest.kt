@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.content.Intent
+import io.github.manuelrtsch.sidetrack.core.label
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
