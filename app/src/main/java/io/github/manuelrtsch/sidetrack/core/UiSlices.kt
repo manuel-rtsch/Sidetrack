@@ -22,6 +22,7 @@ import io.github.manuelrtsch.sidetrack.app.TaskKey
 import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.library.LibraryPage
+import io.github.manuelrtsch.sidetrack.library.orderedItems
 import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.playback.Transport
 import io.github.manuelrtsch.sidetrack.playback.isPlaying
@@ -98,6 +99,7 @@ private val FrozenPosition: StateFlow<Long> = MutableStateFlow(0L)
 data class LibraryUiState(
     val libraryPages: Map<LibraryFilter, LibraryPage> = emptyMap(),
     val librarySections: Map<LibraryFilter, List<Any>> = emptyMap(),
+    val libraryOrders: Map<LibraryFilter, List<String>> = emptyMap(),
     val librarySectionHasMore: Set<LibraryFilter> = emptySet(),
     /** Categories fetching their first page with nothing cached to show meanwhile. */
     val libraryPendingPages: Set<LibraryFilter> = emptySet(),
@@ -128,7 +130,10 @@ data class LibraryUiState(
     val artistSongsErrors: Map<String, UiText> = emptyMap(),
     val artistSongsMoreErrors: Map<String, UiText> = emptyMap()
 ) {
-    val libraryItems: List<Any> get() = libraryPages[filter]?.items.orEmpty()
+    val libraryItems: List<Any>
+        get() = libraryPages[filter]
+            ?.orderedItems(libraryOrders[filter].orEmpty())
+            .orEmpty()
     val libraryHasMore: Boolean get() = libraryPages[filter]?.hasMore == true
     val libraryError: UiText? get() = libraryPages[filter]?.error
     val libraryLoading: Boolean get() = filter in libraryPendingPages
@@ -287,6 +292,7 @@ val SidetrackUiState.library: LibraryUiState
     get() = LibraryUiState(
         libraryPages = libraryPages,
         librarySections = librarySections,
+        libraryOrders = libraryOrders,
         librarySectionHasMore = librarySectionHasMore,
         // The paging flags are projections of the record now: one writer for the work in flight,
         // and the same identity on the controller side and the footer side.

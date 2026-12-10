@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.core
 
 import io.github.manuelrtsch.sidetrack.Episode
+import io.github.manuelrtsch.sidetrack.LibraryEntry
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.Track

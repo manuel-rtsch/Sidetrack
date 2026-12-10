@@ -25,6 +25,8 @@ import io.github.manuelrtsch.sidetrack.core.openQueueOption
 import io.github.manuelrtsch.sidetrack.core.playShuffledOption
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.playlistCreateOption
+import io.github.manuelrtsch.sidetrack.core.reorderOption
+import io.github.manuelrtsch.sidetrack.core.resetOrderOption
 import io.github.manuelrtsch.sidetrack.core.settingsOption
 import io.github.manuelrtsch.sidetrack.core.showNotesAction
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
@@ -81,6 +83,18 @@ class OptionsBuilderTest {
             "Creating a playlist writes something, so it is the accent action",
             playlistPage(ServiceCapabilities.Device).first().tone == ActionTone.Primary
         )
+    }
+
+    @Test
+    fun orderNeedsTwoRowsAndResetNamesItsCategory() {
+        assertNull("a single row has no order to set", reorderOption(1, resources) {})
+        val reorder = reorderOption(2, resources) {}!!
+        assertEquals("Order", reorder.label)
+        assertEquals(ActionTone.Primary, reorder.tone)
+
+        val reset = resetOrderOption(LibraryFilter.Albums, resources) {}
+        assertEquals("Reset order", reset.label)
+        assertEquals("Reset Albums order", reset.contentDescription)
     }
 
     @Test

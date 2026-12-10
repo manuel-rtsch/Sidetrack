@@ -2,8 +2,10 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.tooling.preview.Preview
+import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.input.Keypad
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
@@ -15,11 +17,16 @@ annotation class SidephonePreview
 
 /**
  * A composition shaped like the app shell. [keypad] stands in for the keypad Sidekit attaches in
- * `SidekitActivity`, which a screen can read through `LocalKeypad`.
+ * `SidekitActivity`, which a screen can read through `LocalKeypad`. [chrome] is the shell's own
+ * state, so a test can open the Options menu the screen supplies without reaching into it.
  */
 @Composable
-fun SidekitPreviewFrame(keypad: Keypad? = null, content: @Composable () -> Unit) {
+fun SidekitPreviewFrame(
+    keypad: Keypad? = null,
+    chrome: ChromeState = remember { ChromeState() },
+    content: @Composable () -> Unit
+) {
     CompositionLocalProvider(LocalInspectionMode provides true) {
-        SidekitTheme(spacing = SidekitSpacing.Compact) { SidekitCanvas(keypad = keypad) { content() } }
+        SidekitTheme(spacing = SidekitSpacing.Compact) { SidekitCanvas(keypad = keypad, chrome = chrome) { content() } }
     }
 }

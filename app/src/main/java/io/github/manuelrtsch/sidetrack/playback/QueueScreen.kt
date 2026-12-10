@@ -70,6 +70,7 @@ import io.github.manuelrtsch.sidetrack.core.toggleAction
 import io.github.manuelrtsch.sidetrack.ui.ListReorderAutoScroll
 import io.github.manuelrtsch.sidetrack.ui.ReorderCursorHome
 import io.github.manuelrtsch.sidetrack.ui.ReorderCursorReturn
+import io.github.manuelrtsch.sidetrack.ui.ReorderFinish
 import io.github.manuelrtsch.sidetrack.ui.ReorderLift
 import io.github.manuelrtsch.sidetrack.ui.ReorderModeBackHandler
 import io.github.manuelrtsch.sidetrack.ui.listReorderGestures
@@ -397,7 +398,7 @@ fun QueueScreen(
     // The bar owns the offer, its window and the cursor's way back on every screen that takes an
     // edit back, so the queue only says what came off and how it returns.
     val actions = if (reorderMode) {
-        reorderModeActions(cancelReorder, finishReorder)
+        reorderModeActions(ReorderFinish.Moving, cancelReorder, finishReorder)
     } else {
         rowActionBarActions(rowActions, normal, resources)
     }

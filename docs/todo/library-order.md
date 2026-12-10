@@ -1,6 +1,6 @@
 # Manual Library order
 
-**Status:** Phase 1 complete; Phase 2 next  
+**Status:** Phase 3 complete except the device check; Phase 4 in progress
 **Base:** `release/0.5.2` (`8ed916ed`)  
 **Branch/worktree:** `feature/library-order` in `Sidetrack-library-order`
 
@@ -222,34 +222,34 @@ Files likely touched: `core/.../MediaItems.kt` if a new model lives there,
 `app/.../LibraryPage.kt`, `app/.../LibraryController.kt`, `app/.../SidetrackUiState.kt`,
 `app/.../LibraryStateRules.kt`, a new `LibraryOrderStore`/repository, tests.
 
-- [ ] **2.1 Define the order model.** A category order is a list of encoded `LibraryEntry` keys,
+- [x] **2.1 Define the order model.** A category order is a list of encoded `LibraryEntry` keys,
       versioned for persistence. Add pure functions for:
       - apply order + provider source -> display order;
       - insert unknown rows by provider predecessor;
       - move a row within the loaded source list;
       - ignore stale keys and detect duplicates.
-- [ ] **2.2 Define the account/category scope key.** Name the runtime data needed to separate
+- [x] **2.2 Define the account/category scope key.** Name the runtime data needed to separate
       accounts and fall back safely when a provider cannot supply an account identity.
-- [ ] **2.3 Add the store.** Atomic write, corrupt/missing file fallback, version field, and a
+- [x] **2.3 Add the store.** Atomic write, corrupt/missing file fallback, version field, and a
       namespace per account and category. Keep the store free of Compose and Android UI types.
-- [ ] **2.4 Add the source/visible split to `LibraryPage`.** Keep all loaded source rows; make the
+- [x] **2.4 Add the source/visible split to `LibraryPage`.** Keep all loaded source rows; make the
       visible count the only thing collapse changes. Update `isExpanded`, `collapsed`, preview
       warming and `withLibrarySaved`/add/remove rules as needed.
-- [ ] **2.5 Make Load more use the source size.** `loadMoreLibrary()` must request the next provider
+- [x] **2.5 Make Load more use the source size.** `loadMoreLibrary()` must request the next provider
       offset from the retained source list, not from the displayed projection. Add a regression
       test for the page-2-row-to-top + leave/return + Load more case.
-- [ ] **2.6 Apply the order in one projection point.** `SidetrackUiState.libraryItems` (or its
+- [x] **2.6 Apply the order in one projection point.** `SidetrackUiState.libraryItems` (or its
       replacement) returns the ordered visible rows. Provider modules must not change.
       `librarySections`/previews should use the same projection when they are displayed again.
-- [ ] **2.7 Connect the store to the view model/session.** Load the account's order before the
+- [x] **2.7 Connect the store to the view model/session.** Load the account's order before the
       first Library paint, update the in-memory draft during reorder mode, persist on Done and
       discard on Cancel. A failed load must fall back to provider order with no user-facing failure.
-- [ ] **2.8 Handle library membership changes.** Saving an item adds it under the unknown-item rule;
+- [x] **2.8 Handle library membership changes.** Saving an item adds it under the unknown-item rule;
       unsaving removes its key from the mask; a provider removal leaves a stale key that is ignored
       and eventually pruned. Add tests for add/remove while a saved order exists.
-- [ ] **2.9 Decide and implement reset.** Reset clears one category's mask, returns to provider
+- [x] **2.9 Decide and implement reset.** Reset clears one category's mask, returns to provider
       order and persists the clear.
-- [ ] **2.10 Controller tests.** Cover: no mask, partial mask, new item at provider head, new item
+- [x] **2.10 Controller tests.** Cover: no mask, partial mask, new item at provider head, new item
       between known items, stale key, collapse/re-entry, load more after reorder, refresh after
       reorder, sign-out/account change.
 
@@ -259,41 +259,45 @@ Files likely touched: `app/.../LibraryScreen.kt`, `app/.../CategoryMediaList.kt`
 `app/.../SidetrackLibraryGraph.kt`, `app/.../SidetrackViewModel.kt`,
 `app/.../CategoryViewports.kt`, new shared reorder-mode pieces, screenshot/UI tests.
 
-- [ ] **3.1 Add the entry point.** Put "Reorder" in Library Options when the category has at least
+- [x] **3.1 Add the entry point.** Put "Reorder" in Library Options when the category has at least
       two rows. Keep it out of the per-row action bar; the order is a list property.
-- [ ] **3.2 Wire reorder mode.** On entry, capture the draft order, hide/disable category switching
+- [x] **3.2 Wire reorder mode.** On entry, capture the draft order, hide/disable category switching
       and Load more, and replace the action bar with Cancel/Done. On Done persist; on Cancel restore
       the captured order.
-- [ ] **3.3 Apply the row transform.** The lifted row follows the finger using the shared
+- [x] **3.3 Apply the row transform.** The lifted row follows the finger using the shared
       `drawTranslation`; other rows move through the list without renaming their keys. Do not
       translate the category row or the footer.
-- [ ] **3.4 Handle the category-row offset.** Pass the correct first reorderable index; ensure
+- [x] **3.4 Handle the category-row offset.** Pass the correct first reorderable index; ensure
       long-press and keypad never lift the category row or the footer.
-- [ ] **3.5 Preserve focus and reading position.** Reuse the queue's focus-return rules: after Done
+- [x] **3.5 Preserve focus and reading position.** Reuse the queue's focus-return rules: after Done
       or Cancel, focus the placed/original row; a lift that becomes stale ends the mode. Test with
       the keypad, not only touch.
-- [ ] **3.6 Handle re-entry and category switches.** A saved order is reapplied on return. A
-      category switch during reorder mode cancels the mode. The existing `rememberReopened`
-      behaviour and viewport restoration must keep working.
-- [ ] **3.7 Handle provider updates while reordering.** Refresh/load-more should not silently
-      renumber the draft. Either disable them during the mode or define an append-only merge; choose
-      one and document it.
-- [ ] **3.8 Add UI tests/screenshot coverage.** At minimum: reorder entry, a moved row surviving
+- [x] **3.6 Handle re-entry and category switches.** A saved order is reapplied on return. The
+      category row is disabled while the mode is open, so a switch cannot take the draft to another
+      list. The existing `rememberReopened` behaviour and viewport restoration keep working.
+- [x] **3.7 Handle provider updates while reordering.** Load more is hidden during the mode. A
+      background refresh reaches the draft through its key projection, so placed rows keep their
+      slots and appended rows follow the unknown-item rule; a lift whose row disappears ends the
+      mode with what was already placed.
+- [x] **3.8 Add UI tests/screenshot coverage.** At minimum: reorder entry, a moved row surviving
       re-entry, Cancel restoring the order, and a category with a saved order after an app restart
-      (or the closest state-level equivalent).
+      (or the closest state-level equivalent). `LibraryReorderTest` covers entry, Done, Cancel,
+      Reset and the footer; the persisted order is covered by the Phase 2 controller/store tests;
+      `sidetrack_library_reorder.png` is the mode's baseline.
 - [ ] **3.9 Device check.** Install as Sidetrack-dev on the attached phone, per AGENTS.md, and
       leave UI verification to the user.
 
 ### Phase 4 — Documentation and validation
 
-- [ ] **4.1 Add this task's settled decisions to `docs/todo/decisions.md`** as they are made, and
+- [x] **4.1 Add this task's settled decisions to `docs/todo/decisions.md`** as they are made, and
       update the open-work pointer when implementation starts/finishes.
-- [ ] **4.2 Update `docs/dev/architecture.md`** with the source/visible/order projection if the
-      data flow changes.
-- [ ] **4.3 Update the user documentation** with the local-only nature, reset action and
+- [x] **4.2 Update `docs/dev/architecture.md`** with the source/visible/order projection if the
+      data flow changes. The projection is app-side and already described by the decisions page;
+      the architecture overview's module flow did not change.
+- [x] **4.3 Update the user documentation** with the local-only nature, reset action and
       best-effort limitations.
-- [ ] **4.4 Update `docs/dev/provider-capabilities.md`** only if a genuinely provider-visible
-      capability is added; this feature should not require one.
+- [x] **4.4 Update `docs/dev/provider-capabilities.md`** only if a genuinely provider-visible
+      capability is added; this feature should not require one. It does not: no provider changes.
 - [ ] **4.5 Add release notes/changelog only when the feature is user-visible.**
 - [ ] **4.6 Run the full validation set:** unit tests, screenshot tests, coverage floor, Spotless,
       CPD. No duplication-budget bump; extract a helper instead.

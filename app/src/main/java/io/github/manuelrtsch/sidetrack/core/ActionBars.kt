@@ -123,6 +123,38 @@ fun sidetrackOptions(
  */
 fun nowPlayingOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("nowPlaying", UiText.of(R.string.now_playing).resolve(resources), SidekitIcon.MusicNote2, onClick = onClick)
 
+/**
+ * The Library's Order entry. A category needs two rows before an order means anything, and the
+ * entry is a list mode rather than a row verb, so it lives in Options beside the page's own
+ * destinations.
+ */
+internal fun reorderOption(rows: Int, resources: Resources, onClick: () -> Unit): SideAction? = if (rows > 1) {
+    SideAction(
+        "reorder",
+        UiText.of(R.string.action_order).resolve(resources),
+        SidekitIcon.SwapVert,
+        onClick = onClick
+    )
+} else {
+    null
+}
+
+/**
+ * The reorder mode's own maintenance action: drops the draft back to provider order. Done then
+ * clears the saved order rather than saving the provider order as a hand-picked one.
+ */
+internal fun resetOrderOption(
+    filter: LibraryFilter,
+    resources: Resources,
+    onClick: () -> Unit
+): SideAction = SideAction(
+    "resetOrder",
+    UiText.of(R.string.action_reset_order).resolve(resources),
+    SidekitIcon.Undo,
+    contentDescription = resources.getString(R.string.a11y_reset_order_for, filter.label.resolve(resources)),
+    onClick = onClick
+)
+
 fun settingsOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("settings", UiText.of(R.string.settings_title).resolve(resources), SidekitIcon.Settings, onClick = onClick)
 
 fun aboutOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction("about", UiText.of(R.string.option_about).resolve(resources), SidekitIcon.BrandAwareness, onClick = onClick)

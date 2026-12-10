@@ -134,10 +134,10 @@ class QueueReorderFocusTest {
         compose.waitForIdle()
 
         // Reaching Done means the cursor left the row for the bar first.
-        compose.onNodeWithContentDescription("Finish reordering").requestFocus()
+        compose.onNodeWithContentDescription("Finish moving").requestFocus()
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Finish reordering").assertIsFocused()
-        compose.onNodeWithContentDescription("Finish reordering").performClick()
+        compose.onNodeWithContentDescription("Finish moving").assertIsFocused()
+        compose.onNodeWithContentDescription("Finish moving").performClick()
         compose.waitForIdle()
 
         compose.onNodeWithText(title).assertIsFocused()

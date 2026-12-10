@@ -84,8 +84,9 @@ class ListPagingResetTest {
         advanceUntilIdle()
 
         assertEquals(fetched + 1, catalog.libraryOffsets.size)
-        assertEquals(CATALOG_PAGE_SIZE, catalog.libraryOffsets.last())
-        assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.libraryItems.size)
+        // The source kept both pages, so the next request starts after everything already loaded.
+        assertEquals(CATALOG_PAGE_SIZE * 2, catalog.libraryOffsets.last())
+        assertEquals(CATALOG_PAGE_SIZE * 2 + 5, vm.state.value.libraryItems.size)
     }
 
     @Test fun `a collection reopens on its first page without refetching it`() = runTest(dispatcher) {
@@ -156,7 +157,11 @@ class ListPagingResetTest {
         vm.openSearchResults()
         advanceUntilIdle()
 
-        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.searchPagesForQuery[scope]!!.items.size)
+        // The source keeps both pages; entry only shortens what the list draws from it.
+        val page = vm.state.value.searchPagesForQuery[scope]!!
+        assertEquals(CATALOG_PAGE_SIZE, page.visibleItems.size)
+        assertEquals(CATALOG_PAGE_SIZE * 2, page.items.size)
+        assertEquals(CATALOG_PAGE_SIZE, vm.state.value.searchResults.tracks.size)
         assertTrue(scope in vm.state.value.searchHasMore)
         // The first request is the open category; the second is every other category at once.
         assertEquals(listOf(0, 0, CATALOG_PAGE_SIZE), catalog.searchOffsets)

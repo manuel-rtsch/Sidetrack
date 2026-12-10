@@ -62,7 +62,9 @@ import io.github.manuelrtsch.sidetrack.data.nativeAvailable
 import io.github.manuelrtsch.sidetrack.data.setAudioQuality
 import io.github.manuelrtsch.sidetrack.data.setGapless
 import io.github.manuelrtsch.sidetrack.data.setNormalization
+import io.github.manuelrtsch.sidetrack.library.InMemoryLibraryOrderStore
 import io.github.manuelrtsch.sidetrack.library.LibraryController
+import io.github.manuelrtsch.sidetrack.library.LibraryOrderStore
 import io.github.manuelrtsch.sidetrack.playback.PODCAST_SKIP_MS
 import io.github.manuelrtsch.sidetrack.playback.PlaybackClock
 import io.github.manuelrtsch.sidetrack.playback.PlaybackDriver
@@ -124,6 +126,7 @@ class SidetrackViewModel(
     private val loadSearchScopes: () -> Set<SearchScope>? = { null },
     private val saveSearchScopes: (Set<SearchScope>) -> Unit = {},
     private val saveLastServerUrl: (String) -> Unit = {},
+    private val libraryOrderStore: LibraryOrderStore = InMemoryLibraryOrderStore(),
     private val resources: android.content.res.Resources? = null
 ) : ViewModel() {
     /** The active service's identity; fixtures without a runtime use the local service. */
@@ -319,6 +322,7 @@ class SidetrackViewModel(
         supportedFilters = { supportedFilters },
         online = { session?.isOnline != false },
         hints = hints,
+        orderStore = libraryOrderStore,
         notify = { notifier.say(it) },
         tasks = tasks,
         scope = viewModelScope
@@ -654,6 +658,12 @@ class SidetrackViewModel(
      * only runs when that category is missing or ageing.
      */
     fun openLibrary(reopened: Boolean = false) = library.open(reopened = reopened)
+
+    /** Commits a manual order for the open category; persistence happens here, never mid-drag. */
+    fun saveLibraryOrder(keys: List<String>) = library.saveOrder(keys = keys)
+
+    /** Clears the open category's manual order and returns it to provider order. */
+    fun resetLibraryOrder() = library.resetOrder()
 
     /**
      * Warms the remaining library categories, one after another, once the Library is actually on

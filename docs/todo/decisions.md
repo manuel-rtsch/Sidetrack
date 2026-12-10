@@ -244,6 +244,47 @@ the contract wins.
 - **Drawing a lift is a modifier.** `Modifier.reorderLiftDraw(state, key)` reads the live layout
   translation, so any media row wrapper can follow the finger without copying the queue's graphics
   layer.
+- **The page keeps a source list and a visible prefix.** `LibraryPage.items` is every loaded
+  provider row in provider order; `visibleCount` is what the list draws. Entry collapses only the
+  prefix, the order mask is applied to the full source and then cut to that prefix, and Load more
+  takes its offset from the source size. A page-2 row can therefore move to the top without a
+  provider row being skipped.
+- **The order is a versioned binary file with a service/server/category scope.** It is written
+  atomically on Done or Reset, and a corrupt, missing or unknown-version file reads as no order.
+  The account is not in the key: an account change clears the saved orders, the documented
+  fallback for providers that expose no stable account identity synchronously. The store is
+  synchronous and free of Compose/UI types.
+- **Unknown rows follow their provider predecessor.** A row the mask does not name stays with the
+  nearest known row that preceded it in provider order; rows before the first known row stay at the
+  head. An empty mask leaves provider order untouched, stale keys are ignored, and a duplicate mask
+  key never duplicates a row.
+- **Reset clears one category.** `LibraryController.resetOrder` removes that category's mask and
+  persists the clear; there is no global reset in the first pass. In the Order mode Reset is a
+  draft edit, not an immediate write: Done commits the clear, Cancel restores the saved order.
+- **Order is an Options entry, not a row verb.** A category needs two rows, so the entry appears
+  only then; Reset order lives in the mode's Options because it is a property of the draft. A
+  category switch or Load more is disabled while the mode is open, and a tap on a row body no
+  longer navigates. The list-wide control keeps the Options order: entries are destinations first,
+  list-wide controls next, Now Playing last.
+- **Options has two slots in the Library.** Playlists spends one on New playlist, so when Order
+  is also offered that category drops the Now Playing shortcut; every other category keeps
+  Order and Now Playing. The Now Playing screen and the Y key are unaffected.
+- **A long press is the in-mode pick-up, not the entry.** Holding a row outside the mode would
+  lift it without the Cancel/Done contract, so the only entry is Options. Inside the mode a hold
+  picks a row up, and a touch may take over a keypad lift; the screen keeps its own "changed"
+  flag because the lift resets its own on takeover.
+- **The draft is keys, not items.** The mode projects the live source through a draft key list, so
+  a provider refresh cannot renumber the rows the user has placed. Done writes the full loaded
+  source's order (not only the visible prefix); a no-op Done leaves an existing mask untouched.
+- **The Library says Order; the queue says Move.** The mode title reads `Order <category>` (Liked
+  Songs shortens to `Order Songs` and Artists to `Order Artists`), the entry is Options → Order, and Done is read as
+  "Finish ordering". The queue's row verb and Done stay Move / "Finish moving". The five category
+  buttons are not shown while ordering.
+- **The mode opens unlifted, on the first row.** The first row takes the cursor without opening its
+  gutter. Enter or a tap picks that row up and shows the queue's two bare arrows; Up/Down move it
+  and Enter puts it down at its current slot without leaving the mode. Done commits the draft,
+  while Cancel and Back abort it. The bottom bar stays a normal touch target, and the D-pad can
+  still walk to it when nothing is lifted.
 
 ## Code duplication
 

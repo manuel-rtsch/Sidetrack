@@ -57,8 +57,12 @@ Requirements:
 ## What you can do
 
 - Browse and search liked tracks, playlists, albums and artists.
+- Order a Library category by hand: **Options → Order**. The title names the category and the
+  first row is focused; press Enter or tap a row to pick it up, move it with Up/Down, then press
+  Enter again to put it down. **Done** saves the order, **Cancel**/Back restores it. **Options →
+  Reset order** inside the mode puts the category back in the service's own order.
 - Control playback with the phone's own keys, the lock screen or the notification.
-- Queue tracks, reorder them and see what played before.
+- Queue tracks, move them and see what played before.
 - Play one track from an album without losing your queue. If a tap replaces the queue,
   **Restore queue** offers it back for 8 seconds.
 - Start a song radio from whatever is playing, except on Plex.
@@ -98,6 +102,9 @@ keypad and announced as "not available". The row never reflows between services.
 - **Plex** does not offer radio.
 - The **Local library** has no service to ask for loudness normalisation or gapless playback, so
   both are off for that source.
+- **A Library order is local to Sidetrack.** No service stores it, another client will not see it,
+  and rows the service adds later keep the service's own position until you arrange them again.
+  Signing out clears the saved orders.
 
 ## Troubleshooting
 

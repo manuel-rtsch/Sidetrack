@@ -147,6 +147,8 @@ internal class AccountController(
 
     fun load() {
         if (!store.value.signedIn) return
+        // The server-scoped order can only be chosen once the session can name its server.
+        library.reloadOrders()
         store.update {
             // Recently played is local-only: no first-party history endpoint, no Web API quota.
             it.copy(recent = history.items())
@@ -164,6 +166,7 @@ internal class AccountController(
             it.copy(
                 recent = emptyList(),
                 libraryPages = emptyMap(),
+                libraryOrders = emptyMap(),
                 librarySections = emptyMap(),
                 librarySectionHasMore = emptySet(),
                 searchError = null,

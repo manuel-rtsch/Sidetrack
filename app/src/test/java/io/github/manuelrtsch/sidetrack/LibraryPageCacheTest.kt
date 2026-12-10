@@ -3,8 +3,10 @@ package io.github.manuelrtsch.sidetrack
 import io.github.manuelrtsch.sidetrack.app.SidetrackUiState
 import io.github.manuelrtsch.sidetrack.core.MediaKeys
 import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.mediaRowKey
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.library.LibraryPage
+import io.github.manuelrtsch.sidetrack.library.collapsed
 import io.github.manuelrtsch.sidetrack.library.withLibraryItemAdded
 import io.github.manuelrtsch.sidetrack.library.withLibraryItemRemoved
 import org.junit.Assert.assertEquals
@@ -73,6 +75,42 @@ class LibraryPageCacheTest {
 
         assertTrue(removed.libraryItems.isEmpty())
         assertTrue(removed.libraryPages.getValue(LibraryFilter.Playlists).hasMore)
+    }
+
+    @Test
+    fun `a save extends the visible prefix and an unsave drops its saved key`() {
+        val newPlaylist = MockSpotifyDataSource.playlists.drop(1).first()
+        val opened = state(
+            LibraryFilter.Playlists to LibraryPage(
+                items = listOf(playlist, albums.first()),
+                visibleCount = 1
+            )
+        ).copy(
+            libraryOrders = mapOf(
+                LibraryFilter.Playlists to listOf(mediaRowKey(newPlaylist), mediaRowKey(playlist))
+            )
+        )
+
+        val saved = opened.withLibraryItemAdded(LibraryFilter.Playlists, newPlaylist, keys)
+        assertEquals(2, saved.libraryPages.getValue(LibraryFilter.Playlists).visibleCount)
+
+        val removed = saved.withLibraryItemRemoved(LibraryFilter.Playlists, newPlaylist.id, keys)
+        assertEquals(
+            listOf(mediaRowKey(playlist)),
+            removed.libraryOrders[LibraryFilter.Playlists]
+        )
+    }
+
+    @Test
+    fun `entry shortens the visible prefix without dropping the source`() {
+        val firstPage = List(CATALOG_PAGE_SIZE) { playlist }
+        val page = LibraryPage(firstPage + playlist)
+
+        val collapsed = page.collapsed(CATALOG_PAGE_SIZE)
+
+        assertEquals(CATALOG_PAGE_SIZE, collapsed.visibleItems.size)
+        assertEquals(CATALOG_PAGE_SIZE + 1, collapsed.items.size)
+        assertTrue(collapsed.hasMore)
     }
 
     @Test

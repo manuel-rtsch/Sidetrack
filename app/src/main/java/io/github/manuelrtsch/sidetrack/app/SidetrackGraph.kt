@@ -42,12 +42,14 @@ import io.github.manuelrtsch.sidetrack.core.retryAction
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.data.AppSessions
+import io.github.manuelrtsch.sidetrack.library.FileLibraryOrderStore
 import io.github.manuelrtsch.sidetrack.library.libraryGraph
 import io.github.manuelrtsch.sidetrack.playback.AskForNotificationsOnPlayback
 import io.github.manuelrtsch.sidetrack.playback.playbackGraph
 import io.github.manuelrtsch.sidetrack.playback.playbackState
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 import io.github.manuelrtsch.sidetrack.settings.settingsGraph
+import java.io.File
 import java.io.IOException
 
 /**
@@ -65,7 +67,7 @@ fun NavGraphBuilder.sidetrackGraph(
     onHomeArrived: () -> Unit = {}
 ) {
     navigation(startDestination = startDestination, route = ROOT) {
-        libraryGraph(nav, holdHomeForStartup, onHomeArrived)
+        libraryGraph(nav, holdHomeForStartup, onHomeArrived, onKeypadBackOverride)
         playbackGraph(nav, onKeypadBackOverride)
         settingsGraph(nav, hostBacked, onKeypadBackOverride)
     }
@@ -104,6 +106,9 @@ internal fun NavBackStackEntry.sidetrackViewModel(nav: NavHostController): Sidet
     val parent = remember(this) { nav.getBackStackEntry(ROOT) }
     val context = LocalContext.current.applicationContext
     val localSettings = remember(context) { SidetrackLocalSettings(context) }
+    val libraryOrderStore = remember(context) {
+        FileLibraryOrderStore(File(context.filesDir, "sidetracks-library-order.bin"))
+    }
     val appSession = remember(context) { AppSessions.get(context) }
     // Observe the selected service so provisioning it recreates the ViewModel for its runtime.
     appSession.active.collectAsStateWithLifecycle()
@@ -124,7 +129,7 @@ internal fun NavBackStackEntry.sidetrackViewModel(nav: NavHostController): Sidet
     val vm = viewModel<SidetrackViewModel>(
         parent,
         key = "sidetrack-${runtime.service.value}",
-        factory = remember(runtime, openBrowser, context) {
+        factory = remember(runtime, openBrowser, context, libraryOrderStore) {
             viewModelFactory {
                 initializer {
                     SidetrackViewModel(
@@ -142,6 +147,7 @@ internal fun NavBackStackEntry.sidetrackViewModel(nav: NavHostController): Sidet
                         loadSearchScopes = { localSettings.searchScopes(runtime.service) },
                         saveSearchScopes = { localSettings.rememberSearchScopes(runtime.service, it) },
                         saveLastServerUrl = { localSettings.rememberServerUrl(runtime.service, it) },
+                        libraryOrderStore = libraryOrderStore,
                         resources = context.resources
                     )
                 }

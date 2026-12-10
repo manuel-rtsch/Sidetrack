@@ -12,6 +12,9 @@ import io.github.manuelrtsch.sidetrack.R
 /** How many frames a closed mode asks its row for the cursor before letting the bar keep it. */
 private const val CURSOR_TRIES = 8
 
+/** The verb the Library and the queue use for their mode: Ordering and Moving respectively. */
+internal enum class ReorderFinish { Ordering, Moving }
+
 /**
  * The row a reorder mode hands the cursor to when it closes, and the slot that row now stands in.
  * A shared shape so every reorderable list returns focus the way the queue does.
@@ -24,6 +27,7 @@ internal data class ReorderCursorHome(val key: Any, val index: Int)
  */
 @Composable
 internal fun reorderModeActions(
+    finish: ReorderFinish,
     onCancel: () -> Unit,
     onFinish: () -> Unit
 ): List<SideAction> {
@@ -33,7 +37,9 @@ internal fun reorderModeActions(
         SideAction(
             "doneReorder",
             resources.getString(R.string.action_done),
-            contentDescription = resources.getString(R.string.a11y_finish_reordering),
+            contentDescription = resources.getString(
+                if (finish == ReorderFinish.Ordering) R.string.a11y_finish_ordering else R.string.a11y_finish_moving
+            ),
             onClick = onFinish
         )
     )
@@ -43,6 +49,39 @@ internal fun reorderModeActions(
 @Composable
 internal fun ReorderModeBackHandler(active: Boolean, onCancel: () -> Unit) {
     BackHandler(enabled = active) { onCancel() }
+}
+
+/**
+ * Puts the cursor on the row a reorder mode opens on, once the list has composed it. The list is
+ * parked at the head first, because the row that names the mode's first slot may be off screen.
+ */
+@Composable
+internal fun ReorderInitialFocus(
+    key: Any?,
+    listState: LazyListState,
+    firstItem: Int,
+    focusedKey: () -> Any?,
+    requestRow: (Any) -> Boolean,
+    onHandled: () -> Unit
+) {
+    LaunchedEffect(key, listState, firstItem) {
+        val target = key ?: return@LaunchedEffect
+        if (listState.layoutInfo.visibleItemsInfo.none { it.key == target }) {
+            listState.requestScrollToItem(firstItem)
+            withFrameNanos { }
+        }
+        repeat(CURSOR_TRIES) {
+            // Keep asking until the row reports the focus, not merely until the request lands: the
+            // bar the mode just replaced can take the cursor back on the frame it recomposes.
+            requestRow(target)
+            withFrameNanos { }
+            if (focusedKey() == target) {
+                onHandled()
+                return@LaunchedEffect
+            }
+        }
+        onHandled()
+    }
 }
 
 /**

@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
+import io.github.manuelrtsch.sidetrack.playback.LiftArrows
+import io.github.manuelrtsch.sidetrack.playback.LiftedGutter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeout
@@ -70,6 +73,12 @@ open class RowGutterState(private var listState: LazyListState? = null) {
         internal set
 
     /**
+     * True while a list-level mode owns the rows, such as the Library's reorder. The gutters stay
+     * shut because their squares would sit under the same finger the mode is using.
+     */
+    var suspended: Boolean by mutableStateOf(false)
+
+    /**
      * The row whose gutter closed because the focus moved on. The list waits for that close before
      * it starts gliding, so the sideways motion belongs to the row alone and the two never read as
      * one diagonal move.
@@ -82,6 +91,7 @@ open class RowGutterState(private var listState: LazyListState? = null) {
      * while the focus sits on another would otherwise open two gutters.
      */
     fun isOpen(key: Any): Boolean {
+        if (suspended) return false
         val touched = touchedKey
         return if (touched != null) touched == key else openKey == key
     }
@@ -91,7 +101,7 @@ open class RowGutterState(private var listState: LazyListState? = null) {
      * only opens it once the focus has crossed into the gutter square itself; a swipe opens it as
      * soon as the square is revealed, since there is no focus ring to wait for.
      */
-    fun isDetailOpen(key: Any): Boolean = touchedKey == key || (openKey == key && gutterFocusedKey == key)
+    fun isDetailOpen(key: Any): Boolean = !suspended && (touchedKey == key || (openKey == key && gutterFocusedKey == key))
 
     /** Marks [key]'s gutter square as the keypad's current target. */
     fun gutterFocused(key: Any) {
@@ -187,7 +197,14 @@ fun GutterRow(
     square: @Composable () -> Unit
 ) {
     val squareSize = rememberMediaRowMetrics().height
-    val open = state.isOpen(key)
+    // A lifted row owns the same edge: the square gives way to the two bare arrows, and the row
+    // slides left by their narrower width instead of the square's. Nothing else about the row
+    // changes, so a list that can reorder reads like the queue while it is being arranged.
+    val lift = LocalListLift.current?.takeIf { it.isLifted(key) }
+    val lifted = lift != null
+    val open = state.isOpen(key) || lifted
+    val density = LocalDensity.current
+    val targetPx = with(density) { (if (lifted) LiftedGutter else squareSize).toPx() }
     // Closing for a key step and for a touch are the same slide: the list waits for a key close,
     // so the width and the square should take the same time the wait reserves.
     //
@@ -195,22 +212,21 @@ fun GutterRow(
     // read in composition. A row is rebuilt every frame otherwise, which is most of the cost of a
     // key move; here only the layer redraws. The content still needs a boolean (it swaps the
     // duration for nothing), so that flag changes only when the slide starts and ends.
-    val gutter = remember { Animatable(if (open) 1f else 0f) }
+    val gutter = remember { Animatable(if (open) targetPx else 0f) }
     var gutterVisible by remember { mutableStateOf(open) }
-    LaunchedEffect(open) {
+    LaunchedEffect(open, targetPx) {
         if (open) gutterVisible = true
-        gutter.animateTo(if (open) 1f else 0f, tween(GUTTER_ANIM_MS))
+        gutter.animateTo(if (open) targetPx else 0f, tween(GUTTER_ANIM_MS))
         if (!open) gutterVisible = false
     }
-    val density = LocalDensity.current
-    val gutterPx = with(density) { squareSize.toPx() }
+    val gutterAlpha = if (targetPx > 0f) (gutter.value / targetPx).coerceIn(0f, 1f) else 0f
     val view = LocalView.current
     var rowHeightPx by remember { mutableStateOf(0) }
     val rowHeight = if (rowHeightPx > 0) with(density) { rowHeightPx.toDp() } else squareSize
     Box(modifier) {
         Box(
             Modifier
-                .graphicsLayer { translationX = -gutter.value * gutterPx }
+                .graphicsLayer { translationX = -gutter.value }
                 .onSizeChanged { rowHeightPx = it.height }
                 .rowSwipeReveal {
                     if (state.touchedKey != key) {
@@ -239,12 +255,20 @@ fun GutterRow(
                 Modifier
                     .align(Alignment.CenterEnd)
                     .height(rowHeight)
+                    .width(if (lifted) LiftedGutter else squareSize)
                     .graphicsLayer {
-                        alpha = gutter.value
-                        translationX = (1f - gutter.value) * GUTTER_SLIDE.toPx()
-                    }
+                        alpha = gutterAlpha
+                        translationX = (1f - gutterAlpha) * GUTTER_SLIDE.toPx()
+                    },
+                // The two arrows are one block centred on the row, as in the queue. A square
+                // fills this slot, so centring changes nothing for it.
+                contentAlignment = Alignment.Center
             ) {
-                square()
+                if (lift != null) {
+                    LiftArrows(up = lift.canStep(-1), down = lift.canStep(1))
+                } else {
+                    square()
+                }
             }
         }
     }

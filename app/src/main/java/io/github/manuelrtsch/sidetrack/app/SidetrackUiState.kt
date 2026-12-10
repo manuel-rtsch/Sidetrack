@@ -21,6 +21,7 @@ import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.library.LibraryPage
+import io.github.manuelrtsch.sidetrack.library.orderedItems
 import io.github.manuelrtsch.sidetrack.playback.Transport
 import io.github.manuelrtsch.sidetrack.playback.isPlaying
 import io.github.manuelrtsch.sidetrack.search.searchResultsFor
@@ -45,6 +46,8 @@ data class SidetrackUiState(
     val taskFailures: Map<TaskKey, UiText> = emptyMap(),
     /** Every category opened this session, so switching back paints without a fetch. */
     val libraryPages: Map<LibraryFilter, LibraryPage> = emptyMap(),
+    /** The saved manual order for the active service, keyed by category. */
+    val libraryOrders: Map<LibraryFilter, List<String>> = emptyMap(),
     val librarySections: Map<LibraryFilter, List<Any>> = emptyMap(),
     val librarySectionHasMore: Set<LibraryFilter> = emptySet(),
     /** Cached search pages keyed by query, then by category, so a scope toggle never drops the
@@ -126,8 +129,12 @@ data class SidetrackUiState(
     val isBuffering: Boolean get() = transport == Transport.Buffering
 
     // The open category is a projection of [libraryPages]: the cache is the only copy of the rows,
-    // so a page that arrives for a category the user has left is still worth keeping.
-    val libraryItems: List<Any> get() = libraryPages[filter]?.items.orEmpty()
+    // so a page that arrives for a category the user has left is still worth keeping. The order
+    // overlay is applied here, once, after the provider has answered and before the list draws.
+    val libraryItems: List<Any>
+        get() = libraryPages[filter]
+            ?.orderedItems(libraryOrders[filter].orEmpty())
+            .orEmpty()
     val libraryHasMore: Boolean get() = libraryPages[filter]?.hasMore == true
 
     /** Set when the open category could not load and has no items to show. */

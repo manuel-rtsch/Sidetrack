@@ -16,6 +16,7 @@ import io.github.manuelrtsch.sidetrack.app.SidetrackUiState
 import io.github.manuelrtsch.sidetrack.core.MediaKeys
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.libraryItemId
+import io.github.manuelrtsch.sidetrack.core.mediaRowKey
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.playlistActions
@@ -82,7 +83,10 @@ internal fun SidetrackUiState.withLibraryItemAdded(
         libraryPages = if (page == null) {
             libraryPages
         } else {
-            libraryPages + (filter to page.copy(items = listOf(item) + page.items.filterNot { libraryItemId(it) == id }))
+            val items = listOf(item) + page.items.filterNot { libraryItemId(it) == id }
+            val added = items.size > page.items.size
+            val visibleCount = (page.visibleCount + if (added) 1 else 0).coerceAtMost(items.size)
+            libraryPages + (filter to page.copy(items = items, visibleCount = visibleCount))
         }
     )
 }
@@ -97,18 +101,31 @@ internal fun SidetrackUiState.withLibraryItemRemoved(
 
     val page = libraryPages[filter]
     val removedFromPage = page?.items?.any(::matches) == true
+    val removedKeys = (page?.items.orEmpty() + librarySections[filter].orEmpty())
+        .filter(::matches)
+        .mapTo(mutableSetOf(), ::mediaRowKey)
+    val order = libraryOrders[filter]?.takeIf { removedKeys.isNotEmpty() }?.filterNot { it in removedKeys }
     return copy(
         librarySections = librarySections.mapValues { (section, items) ->
             if (section == filter) items.filterNot(::matches) else items
         },
+        libraryOrders = if (order == null) libraryOrders else libraryOrders + (filter to order),
         libraryPages = if (page == null) {
             libraryPages
         } else {
+            val items = if (removedFromPage) page.items.filterNot(::matches) else page.items
+            val removedIndex = page.items.indexOfFirst(::matches)
+            val visibleCount = if (removedIndex >= 0 && removedIndex < page.visibleCount) {
+                page.visibleCount - 1
+            } else {
+                page.visibleCount
+            }
             libraryPages + (
                 filter to page.copy(
-                    items = if (removedFromPage) page.items.filterNot(::matches) else page.items,
+                    items = items,
                     // Removing a row makes space for the next server page, even when the list was full.
-                    hasMore = if (removedFromPage) true else page.hasMore
+                    hasMore = if (removedFromPage) true else page.hasMore,
+                    visibleCount = visibleCount.coerceIn(0, items.size)
                 )
                 )
         }

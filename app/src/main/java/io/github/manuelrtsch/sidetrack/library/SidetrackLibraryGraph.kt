@@ -103,7 +103,8 @@ import kotlinx.coroutines.launch
 internal fun NavGraphBuilder.libraryGraph(
     nav: NavHostController,
     holdHomeForStartup: () -> Boolean = { false },
-    onHomeArrived: () -> Unit = {}
+    onHomeArrived: () -> Unit = {},
+    onKeypadBackOverride: ((() -> Boolean)?) -> Unit = {}
 ) {
     composable(HOME) { entry ->
         val vm = entry.sidetrackViewModel(nav)
@@ -186,7 +187,10 @@ internal fun NavGraphBuilder.libraryGraph(
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit)
+            onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
+            onSaveOrder = vm::saveLibraryOrder,
+            onResetOrder = vm::resetLibraryOrder,
+            onKeypadBackOverride = onKeypadBackOverride
         )
     }
     composable(CREATE_PLAYLIST, arguments = createPlaylistArgs) { entry ->

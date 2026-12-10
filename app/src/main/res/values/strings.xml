@@ -9,6 +9,7 @@
 
     <!-- Kinds of thing. Shared by the library category row and the search scope list. -->
     <string name="category_tracks">Tracks</string>
+    <string name="category_songs">Songs</string>
     <string name="category_artists">Artists</string>
     <string name="category_albums">Albums</string>
     <string name="category_playlists">Playlists</string>
@@ -200,7 +201,12 @@
     <string name="action_dismiss_notice">Dismiss the notice</string>
     <string name="action_done">Done</string>
     <string name="action_clear">Clear</string>
-    <string name="a11y_finish_reordering">Finish reordering</string>
+    <string name="action_order">Order</string>
+    <string name="order_title">Order %1$s</string>
+    <string name="action_reset_order">Reset order</string>
+    <string name="a11y_reset_order_for">Reset %1$s order</string>
+    <string name="a11y_finish_ordering">Finish ordering</string>
+    <string name="a11y_finish_moving">Finish moving</string>
     <string name="a11y_clear_queue">Clear the queue after the current track</string>
     <string name="a11y_clear_history">Clear history</string>
     <string name="prompt_restore_queue">Restore queue</string>

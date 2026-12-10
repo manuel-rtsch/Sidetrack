@@ -10,6 +10,7 @@ import io.github.manuelrtsch.sidetrack.LibraryFilter
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.Page
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.TaskKey
@@ -31,6 +32,11 @@ import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
+import io.github.manuelrtsch.sidetrack.data.serverAddress
+import io.github.manuelrtsch.sidetrack.library.LibraryOrderRepository
+import io.github.manuelrtsch.sidetrack.library.LibraryOrderStore
+import io.github.manuelrtsch.sidetrack.library.orderLibraryItems
+import io.github.manuelrtsch.sidetrack.library.orderedItems
 import io.github.manuelrtsch.sidetrack.playback.PlaybackDriver
 import io.github.manuelrtsch.sidetrack.playlist.SavedHints
 import io.github.manuelrtsch.sidetrack.section
@@ -54,6 +60,7 @@ internal class LibraryController(
     private val supportedFilters: () -> Set<LibraryFilter>,
     private val online: () -> Boolean,
     private val hints: SavedHints,
+    private val orderStore: LibraryOrderStore,
     private val notify: (UiText) -> Unit,
     private val now: () -> Long = { SystemClock.elapsedRealtime() },
     private val tasks: TaskRegistry,
@@ -61,6 +68,17 @@ internal class LibraryController(
 ) {
 
     private var librarySectionsJob: Job? = null
+
+    private val orders = LibraryOrderRepository(
+        store = orderStore,
+        service = { session?.service ?: ServiceId.Local },
+        serverAddress = { session?.serverAddress }
+    )
+
+    init {
+        // The order is loaded before the first library projection can paint.
+        store.update { it.copy(libraryOrders = orders.forFilters()) }
+    }
 
     private fun catalogNotice(error: Exception): UiText = catalogNotice(error, online())
 
@@ -78,6 +96,8 @@ internal class LibraryController(
     fun reset() {
         librarySectionsJob?.cancel()
         tasks.cancelWhere(::isPage)
+        // An order belongs to the account that made it; see LibraryOrderRepository.clearAll.
+        orders.clearAll()
     }
 
     fun collection(type: CollectionType, id: String): Collection? = collection(mediaKeys.media(type, id))
@@ -625,12 +645,13 @@ internal class LibraryController(
             // metadata failed to load, and an item-based check would then hide the next page.
             val count = page.total ?: page.items.size
             val hasMore = page.hasMore || count > CATALOG_PAGE_SIZE
+            val section = orderLibraryItems(items, orders.forFilter(filter))
             store.update {
                 it.withLibrarySaved(filter, items).copy(
                     // Stored under its own category even when the user has moved on: that is the
                     // point of the cache, and it makes a fast round trip free.
                     libraryPages = it.libraryPages + (filter to LibraryPage(items, hasMore, now())),
-                    librarySections = it.librarySections + (filter to items),
+                    librarySections = it.librarySections + (filter to section),
                     librarySectionHasMore = if (hasMore) {
                         it.librarySectionHasMore + filter
                     } else {
@@ -671,7 +692,9 @@ internal class LibraryController(
         if (cached != null && cached.error == null) {
             store.update {
                 it.copy(
-                    librarySections = it.librarySections + (filter to cached.items.take(CATALOG_PAGE_SIZE)),
+                    librarySections = it.librarySections + (
+                        filter to cached.orderedItems(orders.forFilter(filter)).take(CATALOG_PAGE_SIZE)
+                        ),
                     librarySectionHasMore = if (cached.hasMore) {
                         it.librarySectionHasMore + filter
                     } else {
@@ -732,11 +755,30 @@ internal class LibraryController(
                 } else {
                     val merged = (current.items + next).distinctBy(::mediaRowKey)
                     state.withLibrarySaved(filter, merged).copy(
-                        libraryPages = state.libraryPages + (filter to current.copy(items = merged, hasMore = more))
+                        libraryPages = state.libraryPages + (
+                            filter to current.copy(items = merged, hasMore = more, visibleCount = merged.size)
+                            )
                     )
                 }
             }
         )
+    }
+
+    /** Saves one category's draft order; the caller commits only on Done. */
+    fun saveOrder(filter: LibraryFilter = store.value.filter, keys: List<String>) {
+        orders.save(filter, keys)
+        store.update { it.copy(libraryOrders = orders.forFilters()) }
+    }
+
+    /** Clears one category's saved order and returns the list to provider order. */
+    fun resetOrder(filter: LibraryFilter = store.value.filter) {
+        orders.clear(filter)
+        store.update { it.copy(libraryOrders = orders.forFilters()) }
+    }
+
+    /** Reloads the active account's orders after a sign-in or server change. */
+    fun reloadOrders() {
+        store.update { it.copy(libraryOrders = orders.forFilters()) }
     }
 
     /** Revalidates the open category, for the error page's retry action. */

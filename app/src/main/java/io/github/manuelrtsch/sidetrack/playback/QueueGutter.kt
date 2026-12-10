@@ -1,6 +1,9 @@
 package io.github.manuelrtsch.sidetrack.playback
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
@@ -19,6 +22,18 @@ internal val LiftedIconSize = 24.dp
 
 /** What the queue's gutter is showing beside a row: nothing, the lift's arrows or its actions. */
 internal enum class GutterMode { Lifted, Actions }
+
+/** The two bare arrows beside a picked-up row, in the order they travel. */
+@Composable
+internal fun LiftArrows(up: Boolean, down: Boolean) {
+    Column(
+        Modifier.width(LiftedGutter),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (up) ReorderArrow(up = true, size = LiftedIconSize)
+        if (down) ReorderArrow(up = false, size = LiftedIconSize)
+    }
+}
 
 /**
  * A directional symbol beside a picked-up row. It is inert — one shows which way the row can

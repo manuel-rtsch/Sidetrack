@@ -2,9 +2,12 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.input.KeypadModule
 import io.github.manuelrtsch.sidetrack.account.AccountScreen
 import io.github.manuelrtsch.sidetrack.account.PasswordSignInDefaults
@@ -125,6 +128,21 @@ class SidetrackScreenshotTest {
 
     @Test fun library() = shoot("sidetrack_library") {
         LibraryShot(state)
+    }
+
+    /** The Library's order mode: the bar becomes Cancel / Done and the list is the draft. */
+    @Test
+    fun libraryReorder() {
+        val chrome = ChromeState()
+        compose.setContent { SidekitPreviewFrame(chrome = chrome) { LibraryShot(state) } }
+        compose.waitForIdle()
+        compose.runOnIdle { chrome.toggleOptions() }
+        compose.waitForIdle()
+        compose.onNodeWithText("Order").performClick()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(300)
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("screenshots/sidetrack_library_reorder.png")
     }
 
     @Test fun saveTo() = shoot("sidetrack_save_to") {

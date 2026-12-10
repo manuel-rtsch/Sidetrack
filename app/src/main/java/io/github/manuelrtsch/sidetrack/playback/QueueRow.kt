@@ -6,8 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -253,13 +251,10 @@ internal fun QueueUpcomingRow(
                     when (shownGutter) {
                         // A lifted row shows the bare arrows, as Arrange apps does:
                         // the row is the thing being moved, the arrows show where.
-                        GutterMode.Lifted -> Column(
-                            Modifier.align(Alignment.CenterEnd).width(LiftedGutter),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            if (index > 0) ReorderArrow(up = true, size = LiftedIconSize)
-                            if (index < host.lastIndex) ReorderArrow(up = false, size = LiftedIconSize)
-                        }
+                        GutterMode.Lifted -> LiftArrows(
+                            up = index > 0,
+                            down = index < host.lastIndex
+                        )
 
                         // The square reports itself as the row, or the focus moving into it
                         // would close the gutter it is drawn in.

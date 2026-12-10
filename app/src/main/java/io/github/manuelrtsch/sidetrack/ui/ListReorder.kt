@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,6 +70,12 @@ class ListReorderState internal constructor(
     /** Whether this lift actually changed the order. A no-op drop must not commit a change. */
     var hasMoved by mutableStateOf(false)
         private set
+
+    /** Whether the lift can travel [delta] slots; the arrows beside a lifted row use this. */
+    internal fun canStep(delta: Int): Boolean {
+        val current = from ?: return false
+        return (current + delta) in 0 until count
+    }
 
     /** Where the finger is along the list, in item-offset space — free to leave the viewport. */
     private var finger = 0f
@@ -362,6 +369,12 @@ internal fun clampToViewport(
     return visualTop.coerceIn(viewportStart, lowest)
 }
 
+/**
+ * The lift a list is drawing, if any. A gutter reads it to replace its square with the two bare
+ * arrows on the row the user is moving, so every reorderable list shows the same evidence.
+ */
+val LocalListLift = compositionLocalOf<ListReorderState?> { null }
+
 /** One long-press drag at a time, measured against the SideKit row pitch. */
 @Composable
 fun rememberListReorderState(listState: LazyListState): ListReorderState {
@@ -407,8 +420,12 @@ fun Modifier.listReorderGestures(
     return pointerInput(state) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            // Another lift (a keypad reorder) or a list too short to reorder owns the screen.
-            if (state.active || latestCount <= 1) return@awaitEachGesture
+            // A touch lift owns the gesture until the finger lets go. A keypad lift does not: a
+            // finger that holds a row is an explicit choice to move that row by hand, and taking
+            // the lift over is what lets a mode entered from Options be dragged without leaving it.
+            if (state.active && !state.keypad) return@awaitEachGesture
+            // A list too short to reorder owns nothing.
+            if (latestCount <= 1) return@awaitEachGesture
             // A finger that travels before the press is complete is scrolling, not picking a row
             // up: leave the gesture to the list.
             if (!awaitLongPress(down)) return@awaitEachGesture

@@ -46,9 +46,15 @@ internal fun MediaListRow(
      */
     showMembership: Boolean = false,
     /** The verbs this row offers: what the service can do, and what the row does with them. */
-    actions: MediaRowActions
+    actions: MediaRowActions,
+    /**
+     * While a reorder owns the list, a tap on the row body picks that row up instead of leaving the
+     * page. Null leaves the row's own destination in place.
+     */
+    reorderClick: ((Any) -> Unit)? = null
 ) {
     val badge = if (showMembership) savedBadge(item, saved) else null
+    val pickUp = reorderClick
     when (item) {
         is Track -> TrackRow(
             key,
@@ -60,7 +66,7 @@ internal fun MediaListRow(
             audio = playback.audioFor(item),
             savedBadge = badge,
             focusRequester = focusRequester
-        ) { actions.onTrack(item) }
+        ) { if (pickUp != null) pickUp(item) else actions.onTrack(item) }
 
         is Playlist -> PlaylistGutterRow(
             key = key,
@@ -75,7 +81,7 @@ internal fun MediaListRow(
             saved = item.key.encode() in saved.savedCollectionKeys,
             onSave = { actions.onSaveCollection(item) },
             onAddToQueue = { actions.onQueuePlaylist(item) },
-            onClick = { actions.onPlaylist(item) }
+            onClick = { if (pickUp != null) pickUp(item) else actions.onPlaylist(item) }
         )
 
         is Album -> AlbumGutterRow(
@@ -91,7 +97,7 @@ internal fun MediaListRow(
             saved = item.key.encode() in saved.savedCollectionKeys,
             onSave = { actions.onSaveCollection(item) },
             onAddToQueue = { actions.onQueueAlbum(item) },
-            onClick = { actions.onAlbum(item) }
+            onClick = { if (pickUp != null) pickUp(item) else actions.onAlbum(item) }
         )
 
         is Artist -> ArtistGutterRow(
@@ -109,7 +115,7 @@ internal fun MediaListRow(
             followed = item.key.encode() in saved.followedArtistIds,
             onFollow = { actions.onFollow(item) },
             onRadio = { actions.onRadio(item) },
-            onClick = { actions.onArtist(item) }
+            onClick = { if (pickUp != null) pickUp(item) else actions.onArtist(item) }
         )
 
         is Show -> ShowGutterRow(
@@ -125,7 +131,7 @@ internal fun MediaListRow(
             saved = item.key.encode() in saved.savedCollectionKeys,
             onSave = { actions.onSaveCollection(item) },
             onAddLatestToQueue = { actions.onAddLatestShowToQueue(item) },
-            onClick = { actions.onShow(item) }
+            onClick = { if (pickUp != null) pickUp(item) else actions.onShow(item) }
         )
     }
 }

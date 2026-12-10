@@ -63,11 +63,16 @@ fun ArtistGutterRow(
 ) {
     val selected = bar.selection?.key == key
     val rowFocus = remember { FocusRequester() }
+    RegisterRowFocus(bar.rows, key, rowFocus)
     CloseRowActionsWhenDisposed(selected, bar)
     if (!canFollow && !canRadio) {
-        val plainModifier = modifier.then(bodyModifier).let { base ->
-            if (focusRequester != null) base.focusRequester(focusRequester) else base
-        }
+        val plainModifier = modifier.then(bodyModifier)
+            .onFocusChanged { state ->
+                if (state.isFocused) focus.rowFocused(key) else focus.rowUnfocused(key)
+            }
+            .let { base ->
+                if (focusRequester != null) base.focusRequester(focusRequester) else base
+            }
         LibraryRow(
             artist.artRes,
             artist.name,
@@ -324,6 +329,7 @@ private fun LibraryCollectionGutterRow(
 ) {
     val selected = bar.selection?.key == key
     val rowFocus = remember { FocusRequester() }
+    RegisterRowFocus(bar.rows, key, rowFocus)
     CloseRowActionsWhenDisposed(selected, bar)
     GutterRow(
         key,

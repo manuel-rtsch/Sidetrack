@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.zIndex
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
@@ -36,7 +38,11 @@ import io.github.manuelrtsch.sidetrack.core.requesterFor
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
+import io.github.manuelrtsch.sidetrack.ui.ListReorderState
+import io.github.manuelrtsch.sidetrack.ui.LocalListLift
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.ui.listReorderGestures
+import io.github.manuelrtsch.sidetrack.ui.reorderLiftDraw
 
 // The body both category screens draw: the square category row as the first list item, one media
 // row per item with the fade, the cursor and the prefetch each of them needs, and the pagination
@@ -95,6 +101,17 @@ internal fun CategoryMediaList(
     holdSwitch: Modifier,
     /** The square category buttons, in the list's own slot. */
     categoryRow: @Composable (Modifier) -> Unit,
+    /**
+     * Non-null while a reorder owns the list. The rows follow the lift, the list stops gliding to
+     * the focused row, and the pagination footer waits until the mode ends.
+     */
+    reorder: ListReorderState? = null,
+    /** A drop moved one reorderable slot to another. */
+    onReorderMove: (Int, Int) -> Unit = { _, _ -> },
+    /** A finger picked a row up; the screen closes its other surfaces. */
+    onReorderPickUp: () -> Unit = {},
+    /** A tap on a row body picks that row up instead of leaving the screen. */
+    onReorderClick: ((Any) -> Unit)? = null,
     /** The page's in-list empty row; null on a screen that draws its empty state elsewhere. */
     empty: (@Composable (Modifier) -> Unit)? = null,
     /** False where the duration is not part of the decision, such as search. */
@@ -105,84 +122,113 @@ internal fun CategoryMediaList(
     LoadMoreFocus(moreFocus, listState, items.size, page.morePending, firstItemListIndex = FIRST_CONTENT_ROW_INDEX)
     val rowKeys = remember(items) { mediaRowKeys(items) }
     // The category row and the media rows draw from two different gutter states, so both drive
-    // the same list motion.
-    val focusSpec = ListFocusGlide(padding, listState, rows.focus, gutters)
-    SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
-        // The category row is the first list item, not a header above the list: it scrolls away
-        // with the content and shares the list fade with the rows below it.
-        item(key = "filters") {
-            categoryRow(
-                Modifier.listFade(listState, CATEGORY_ROW_LIST_INDEX)
-                    .padding(bottom = SidekitTheme.spacing.pageGap)
-            )
-        }
-        if (items.isEmpty()) {
-            if (empty != null) {
-                item(key = "empty") {
-                    empty(Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX))
+    // the same list motion. A reorder moves the rows itself (and the band tracks the lift), so the
+    // focus glide must stay out of the way while the mode is open.
+    val focusSpec = if (reorder != null) {
+        Modifier
+    } else {
+        ListFocusGlide(padding, listState, rows.focus, gutters)
+    }
+    val reorderGestures = if (reorder != null) {
+        Modifier.listReorderGestures(
+            state = reorder,
+            firstItem = FIRST_CONTENT_ROW_INDEX,
+            count = items.size,
+            onPickUp = onReorderPickUp,
+            onDrop = onReorderMove
+        )
+    } else {
+        Modifier
+    }
+    CompositionLocalProvider(LocalListLift provides reorder) {
+        SidekitList(padding, modifier = focusSpec.then(reorderGestures), state = listState, focusScroll = false) {
+            // The category row is the first list item, not a header above the list: it scrolls away
+            // with the content and shares the list fade with the rows below it. While a reorder
+            // owns the list its five buttons are not a destination, so the slot stays empty to
+            // keep every media row's list index unchanged.
+            item(key = "filters") {
+                if (reorder == null) {
+                    categoryRow(
+                        Modifier.listFade(listState, CATEGORY_ROW_LIST_INDEX)
+                            .padding(bottom = SidekitTheme.spacing.pageGap)
+                    )
                 }
             }
-            return@SidekitList
-        }
-        itemsIndexed(
-            items,
-            key = { index, _ -> rowKeys[index] },
-            contentType = { _, item -> mediaContentType(item) }
-        ) { index, item ->
-            var modifier: Modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
-            if (index == 0) modifier = modifier.then(firstRowModifier)
-            // Only a page that has one is warmed: a track has no page of its own.
-            val entry = item as? LibraryEntry
-            modifier = modifier.prefetchOnFocus(
-                key = rowKeys[index],
-                enabled = entry is Album || entry is Playlist || entry is Show
-            ) {
-                if (entry != null) actions.onPrefetch(entry)
+            if (items.isEmpty()) {
+                if (empty != null) {
+                    item(key = "empty") {
+                        empty(Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX))
+                    }
+                }
+                return@SidekitList
             }
-            MediaListRow(
-                key = rowKeys[index],
-                item = item,
-                modifier = modifier,
-                bodyModifier = holdSwitch,
-                rows = rows,
-                gutters = gutters,
-                playback = playback,
-                // Every row carries its own focus target, so the load-more requester travels with
-                // a row instead of riding a wrapper that has no focusable. A restored row takes
-                // the shared restore requester.
-                focusRequester = if (index == restoreFocusIndex) {
-                    restoreFocus
-                } else {
-                    moreFocus.requesterFor(index)
-                },
-                showDuration = showDuration,
-                saved = saved,
-                showMembership = showMembership,
-                actions = actions
-            )
-        }
-        if (page.hasMore) {
-            item(key = "more") {
-                LoadMoreRow(
-                    page.moreLabel,
-                    page.morePending,
-                    onLoadMore = {
-                        moreFocus.onLoadMore(items.size)
-                        page.onLoadMore()
+            itemsIndexed(
+                items,
+                key = { index, _ -> rowKeys[index] },
+                contentType = { _, item -> mediaContentType(item) }
+            ) { index, item ->
+                var modifier: Modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
+                // Up from the first row cannot climb to a category row the reorder hides.
+                if (index == 0 && reorder == null) modifier = modifier.then(firstRowModifier)
+                if (reorder != null) {
+                    val lifted = reorder.isLifted(rowKeys[index])
+                    modifier = modifier
+                        .zIndex(if (lifted) 1f else 0f)
+                        .reorderLiftDraw(reorder, rowKeys[index], liftedScale = 1.02f)
+                }
+                // Only a page that has one is warmed: a track has no page of its own.
+                val entry = item as? LibraryEntry
+                modifier = modifier.prefetchOnFocus(
+                    key = rowKeys[index],
+                    enabled = entry is Album || entry is Playlist || entry is Show
+                ) {
+                    if (entry != null) actions.onPrefetch(entry)
+                }
+                MediaListRow(
+                    key = rowKeys[index],
+                    item = item,
+                    modifier = modifier,
+                    bodyModifier = holdSwitch,
+                    rows = rows,
+                    gutters = gutters,
+                    playback = playback,
+                    reorderClick = if (reorder != null) onReorderClick else null,
+                    // Every row carries its own focus target, so the load-more requester travels with
+                    // a row instead of riding a wrapper that has no focusable. A restored row takes
+                    // the shared restore requester.
+                    focusRequester = if (index == restoreFocusIndex) {
+                        restoreFocus
+                    } else {
+                        moreFocus.requesterFor(index)
                     },
-                    // The footer sits one slot past the last row, which is the category row plus
-                    // the page. The offset is computed here rather than carried in a counter: the
-                    // lazy DSL runs an item's content later, so a mutated index would fade by the
-                    // wrong one.
-                    Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + items.size),
-                    focusState = moreFocus,
-                    failed = page.moreFailed
+                    showDuration = showDuration,
+                    saved = saved,
+                    actions = actions
                 )
             }
-        } else {
-            // The end earned an egg only when the page was long enough to deserve one.
-            item(key = "egg") {
-                EndOfListEgg(items.size)
+            if (page.hasMore && reorder == null) {
+                item(key = "more") {
+                    LoadMoreRow(
+                        page.moreLabel,
+                        page.morePending,
+                        onLoadMore = {
+                            moreFocus.onLoadMore(items.size)
+                            page.onLoadMore()
+                        },
+                        // The footer sits one slot past the last row, which is the category row plus
+                        // the page. The offset is computed here rather than carried in a counter: the
+                        // lazy DSL runs an item's content later, so a mutated index would fade by the
+                        // wrong one.
+                        Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + items.size),
+                        focusState = moreFocus,
+                        failed = page.moreFailed
+                    )
+                }
+            } else if (reorder == null) {
+                // The end earned an egg only when the page was long enough to deserve one.
+                item(key = "egg") {
+                    EndOfListEgg(items.size)
+                }
             }
         }
     }

@@ -25,11 +25,11 @@ import io.github.manuelrtsch.sidetrack.library.LibraryPage
 
 /** Turns a query's per-category pages into the flat result set the search screen renders. */
 internal fun searchResultsFor(pages: Map<SearchScope, LibraryPage>): SearchResults = SearchResults(
-    tracks = pages[SearchScope.Tracks]?.items?.filterIsInstance<Track>().orEmpty(),
-    artists = pages[SearchScope.Artists]?.items?.filterIsInstance<Artist>().orEmpty(),
-    albums = pages[SearchScope.Albums]?.items?.filterIsInstance<Album>().orEmpty(),
-    playlists = pages[SearchScope.Playlists]?.items?.filterIsInstance<Playlist>().orEmpty(),
-    shows = pages[SearchScope.Shows]?.items?.filterIsInstance<Show>().orEmpty()
+    tracks = pages[SearchScope.Tracks]?.visibleItems?.filterIsInstance<Track>().orEmpty(),
+    artists = pages[SearchScope.Artists]?.visibleItems?.filterIsInstance<Artist>().orEmpty(),
+    albums = pages[SearchScope.Albums]?.visibleItems?.filterIsInstance<Album>().orEmpty(),
+    playlists = pages[SearchScope.Playlists]?.visibleItems?.filterIsInstance<Playlist>().orEmpty(),
+    shows = pages[SearchScope.Shows]?.visibleItems?.filterIsInstance<Show>().orEmpty()
 )
 
 private fun SidetrackUiState.withSearchPage(scope: SearchScope, page: LibraryPage): SidetrackUiState = copy(
@@ -79,10 +79,12 @@ internal fun SidetrackUiState.withSearchMorePage(
     fetchedAt: Long = System.currentTimeMillis()
 ): SidetrackUiState {
     val existing = searchPagesForQuery[scope] ?: return this
+    val items = (existing.items + next).distinctBy { mediaRowKey(it) }
     val merged = existing.copy(
-        items = (existing.items + next).distinctBy { mediaRowKey(it) },
+        items = items,
         hasMore = hasMore,
-        fetchedAt = fetchedAt
+        fetchedAt = fetchedAt,
+        visibleCount = items.size
     )
     return withSearchPage(scope, merged)
 }

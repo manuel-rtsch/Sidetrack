@@ -12,6 +12,7 @@
 
     <!-- Kinds of thing. Shared by the library category row and the search scope list. -->
     <string name="category_tracks">Titel</string>
+    <string name="category_songs">Titel</string>
     <string name="category_artists">Künstler</string>
     <string name="category_albums">Alben</string>
     <string name="category_playlists">Playlists</string>
@@ -205,7 +206,12 @@
     <string name="action_dismiss_notice">Hinweis schließen</string>
     <string name="action_done">Fertig</string>
     <string name="action_clear">Leeren</string>
-    <string name="a11y_finish_reordering">Neuordnen abschließen</string>
+    <string name="action_order">Ordnen</string>
+    <string name="order_title">%1$s ordnen</string>
+    <string name="action_reset_order">Reihenfolge zurücksetzen</string>
+    <string name="a11y_reset_order_for">Reihenfolge von %1$s zurücksetzen</string>
+    <string name="a11y_finish_ordering">Ordnen abschließen</string>
+    <string name="a11y_finish_moving">Verschieben abschließen</string>
     <string name="a11y_clear_queue">Warteschlange nach dem aktuellen Titel leeren</string>
     <string name="a11y_clear_history">Verlauf leeren</string>
     <string name="prompt_restore_queue">Warteschlange zurückholen</string>

@@ -12,7 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.platform.LocalDensity
-import io.github.manuelrtsch.sidetrack.rememberMediaRowPitch
+import io.github.manuelrtsch.sidetrack.core.rememberMediaRowPitch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -140,10 +140,20 @@ internal fun rememberListRowBand(
     }
 }
 
+/** True for the key that presses Enter on this screen: centre, Enter or numpad Enter. */
+internal fun isConfirmKey(event: ComposeKeyEvent): Boolean {
+    val native = event.nativeKeyEvent
+    return native.action == KeyEvent.ACTION_DOWN && when (native.keyCode) {
+        KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> true
+        else -> false
+    }
+}
+
 /**
- * The keypad bindings of reorder mode: Up/Down nudge the drop slot, Confirm drops, Left/Right are
- * swallowed so focus cannot wander off the lifted row and strand it. Returns whether the key was
- * consumed.
+ * The keypad bindings of a lifted row: Up/Down nudge the drop slot, Confirm drops it, Left/Right
+ * are swallowed so focus cannot wander off the lifted row and strand it. Returns whether the key
+ * was consumed. A mode that is open but has not lifted a row keeps normal focus navigation, so the
+ * caller handles picking a row up before calling this.
  */
 internal fun listReorderKey(
     event: ComposeKeyEvent,
@@ -151,6 +161,7 @@ internal fun listReorderKey(
     onMove: (Int, Int) -> Unit,
     onFinish: () -> Unit
 ): Boolean {
+    if (!reorder.active) return false
     val native = event.nativeKeyEvent
     if (native.action != KeyEvent.ACTION_DOWN) return false
     return when (native.keyCode) {

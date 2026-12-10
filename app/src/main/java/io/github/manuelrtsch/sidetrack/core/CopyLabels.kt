@@ -29,6 +29,21 @@ val LibraryFilter.label: UiText
         }
     )
 
+/**
+ * What the Library's Order mode names. Liked Songs and Artists drop their qualifiers: the mode
+ * title already says what is being done, and the shorter noun keeps it on the header line.
+ */
+val LibraryFilter.orderTitle: UiText
+    get() = UiText.of(
+        when (this) {
+            LibraryFilter.LikedSongs -> R.string.category_songs
+            LibraryFilter.Playlists -> R.string.category_playlists
+            LibraryFilter.Albums -> R.string.category_albums
+            LibraryFilter.Artists -> R.string.category_artists
+            LibraryFilter.Shows -> R.string.category_shows
+        }
+    )
+
 val LibraryFilter.empty: UiText
     get() = UiText.of(
         when (this) {
