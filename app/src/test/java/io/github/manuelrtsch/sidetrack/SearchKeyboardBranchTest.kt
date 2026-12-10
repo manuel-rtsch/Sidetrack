@@ -10,6 +10,7 @@ import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.search.SearchScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

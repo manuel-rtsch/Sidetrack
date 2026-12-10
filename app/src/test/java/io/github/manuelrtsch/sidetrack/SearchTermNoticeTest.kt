@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack
 
 import hrln.interactive.sidekit.design.action.NoticeKind
 import io.github.manuelrtsch.sidetrack.data.SpotifyMediaCatalog
+import io.github.manuelrtsch.sidetrack.search.SearchController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals

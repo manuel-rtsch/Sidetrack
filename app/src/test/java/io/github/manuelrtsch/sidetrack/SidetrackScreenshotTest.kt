@@ -22,6 +22,8 @@ import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddResult
 import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddSongsScreen
 import io.github.manuelrtsch.sidetrack.playlist.SaveToScreen
 import io.github.manuelrtsch.sidetrack.podcast.ShowScreen
+import io.github.manuelrtsch.sidetrack.search.SearchResultsScreen
+import io.github.manuelrtsch.sidetrack.search.SearchScreen
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule

@@ -9,6 +9,8 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.search.SearchResultsScreen
+import io.github.manuelrtsch.sidetrack.search.SearchScreen
 import kotlinx.coroutines.runBlocking
 
 /**

@@ -1,4 +1,6 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.search
+
+import io.github.manuelrtsch.sidetrack.search
 
 /** How many search terms the screen keeps. Long enough to cover a session, short enough to scan. */
 const val SEARCH_HISTORY_LIMIT = 16

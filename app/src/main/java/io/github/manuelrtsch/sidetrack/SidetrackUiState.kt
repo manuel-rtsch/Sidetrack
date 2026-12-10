@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import hrln.interactive.sidekit.design.action.NoticeKind
+import io.github.manuelrtsch.sidetrack.search.searchResultsFor
 
 data class SidetrackUiState(
     val signedIn: Boolean = false,

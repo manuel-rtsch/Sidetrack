@@ -3,6 +3,8 @@ package io.github.manuelrtsch.sidetrack
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.search.searchFieldStateDescription
+import io.github.manuelrtsch.sidetrack.search.searchHint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

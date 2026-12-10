@@ -26,6 +26,8 @@ import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.T9Words
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.search.SearchScopesScreen
+import io.github.manuelrtsch.sidetrack.search.SearchScreen
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

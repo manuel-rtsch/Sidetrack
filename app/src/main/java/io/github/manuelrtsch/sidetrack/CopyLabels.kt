@@ -1,7 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.content.res.Resources
-
+import io.github.manuelrtsch.sidetrack.search.includedSearchScopes
 /**
  * The words for core's display vocabulary. `:core` names the category (`LibraryFilter.Albums`);
  * the app owns the sentence, because a translation is a property of the UI and not of the domain.

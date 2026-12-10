@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.search.restoredSearchScopes
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

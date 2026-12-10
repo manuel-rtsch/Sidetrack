@@ -18,6 +18,9 @@ import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddSongsScreen
 import io.github.manuelrtsch.sidetrack.playlist.SaveToScreen
 import io.github.manuelrtsch.sidetrack.podcast.ShowScreen
 import io.github.manuelrtsch.sidetrack.podcast.plainPodcastText
+import io.github.manuelrtsch.sidetrack.search.SearchResultsScreen
+import io.github.manuelrtsch.sidetrack.search.SearchScopesScreen
+import io.github.manuelrtsch.sidetrack.search.SearchScreen
 import kotlinx.coroutines.launch
 
 internal fun NavGraphBuilder.libraryGraph(

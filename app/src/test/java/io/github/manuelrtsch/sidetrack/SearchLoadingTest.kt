@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.search.SearchResultsScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

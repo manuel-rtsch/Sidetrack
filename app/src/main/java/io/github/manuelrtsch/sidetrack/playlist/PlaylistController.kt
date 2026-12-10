@@ -22,7 +22,7 @@ import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.MediaLibraryWriter
 import io.github.manuelrtsch.sidetrack.playlistActions
 import io.github.manuelrtsch.sidetrack.say
-import io.github.manuelrtsch.sidetrack.searchResultsFor
+import io.github.manuelrtsch.sidetrack.search.searchResultsFor
 import io.github.manuelrtsch.sidetrack.withContainedPlaylist
 import io.github.manuelrtsch.sidetrack.withContainedPlaylists
 import io.github.manuelrtsch.sidetrack.withPlaylistRemoved

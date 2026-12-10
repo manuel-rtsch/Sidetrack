@@ -17,6 +17,7 @@ import hrln.interactive.sidekit.design.input.Keypad
 import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.T9Words
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.search.SearchScreen
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
