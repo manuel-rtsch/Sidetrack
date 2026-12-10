@@ -10,6 +10,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.core.BadgeCorner
+import io.github.manuelrtsch.sidetrack.core.LibraryRow
+import io.github.manuelrtsch.sidetrack.core.MediaRow
+import io.github.manuelrtsch.sidetrack.core.SAVED_BADGE_TAG
+import io.github.manuelrtsch.sidetrack.core.SavedBadge
+import io.github.manuelrtsch.sidetrack.core.SavedUiState
+import io.github.manuelrtsch.sidetrack.core.likeGlyph
+import io.github.manuelrtsch.sidetrack.core.rowBadgeShape
+import io.github.manuelrtsch.sidetrack.core.savedBadge
+import io.github.manuelrtsch.sidetrack.playback.ROW_CHIP_TAG
+import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals

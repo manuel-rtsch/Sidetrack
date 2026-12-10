@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.components.SidekitItem
 import hrln.interactive.sidekit.design.components.SidekitList
+import io.github.manuelrtsch.sidetrack.core.LoadMoreRow
+import io.github.manuelrtsch.sidetrack.core.SeeMoreRow
 import io.github.manuelrtsch.sidetrack.ui.HoldAtListEnd
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

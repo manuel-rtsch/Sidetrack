@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.core
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -17,6 +17,13 @@ import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.Artist
+import io.github.manuelrtsch.sidetrack.MediaKey
+import io.github.manuelrtsch.sidetrack.Playlist
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.Show
+import io.github.manuelrtsch.sidetrack.Track
 
 /** The saved/followed chip's test tag: the one way a test can find a silenced decorative badge. */
 internal const val SAVED_BADGE_TAG = "savedBadge"
