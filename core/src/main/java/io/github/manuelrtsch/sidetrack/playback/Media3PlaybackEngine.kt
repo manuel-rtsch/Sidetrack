@@ -1,8 +1,8 @@
 package io.github.manuelrtsch.sidetrack.playback
 
-import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import android.os.Handler
 import android.os.Looper
+import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
