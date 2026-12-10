@@ -3,8 +3,10 @@ package io.github.manuelrtsch.sidetrack.data
 import android.content.Context
 import android.util.Log
 import io.github.manuelrtsch.sidetrack.BuildConfig
-import io.github.manuelrtsch.sidetrack.DemoContentSource
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.app.DemoContentSource
+import io.github.manuelrtsch.sidetrack.app.say
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.auth.EncryptedSpotifyCredentialStore
 import io.github.manuelrtsch.sidetrack.auth.LocalAuth
 import io.github.manuelrtsch.sidetrack.auth.LocalServiceId

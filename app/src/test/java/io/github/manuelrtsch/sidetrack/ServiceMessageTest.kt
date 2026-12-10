@@ -1,6 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.app.catalogNotice
+import io.github.manuelrtsch.sidetrack.app.playbackNotice
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure

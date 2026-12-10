@@ -14,12 +14,12 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.app.SidetrackItem
+import io.github.manuelrtsch.sidetrack.app.say
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.rememberCompactRows
-import io.github.manuelrtsch.sidetrack.say
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * The things that decide how much of a screen the app spends: how tall a row is and how tall

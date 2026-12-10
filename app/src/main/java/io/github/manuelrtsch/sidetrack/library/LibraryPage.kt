@@ -1,11 +1,11 @@
 package io.github.manuelrtsch.sidetrack.library
 
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.search
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * How long a fetched library category counts as current. Coming back to it inside this window

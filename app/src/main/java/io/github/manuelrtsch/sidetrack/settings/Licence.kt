@@ -2,8 +2,8 @@ package io.github.manuelrtsch.sidetrack.settings
 
 import androidx.annotation.RawRes
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ReadingScreen
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * One row of the Licences page: what Sidetrack ships, under which licence, and — where the app can

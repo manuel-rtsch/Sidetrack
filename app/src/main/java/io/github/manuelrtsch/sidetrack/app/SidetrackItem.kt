@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

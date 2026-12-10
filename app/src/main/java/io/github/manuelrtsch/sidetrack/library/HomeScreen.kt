@@ -33,11 +33,12 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.motion.BodyEntrance
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Album
-import io.github.manuelrtsch.sidetrack.LoadingScreen
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.RECENT_PREVIEW_SIZE
-import io.github.manuelrtsch.sidetrack.StatusScreen
+import io.github.manuelrtsch.sidetrack.app.LoadingScreen
+import io.github.manuelrtsch.sidetrack.app.StatusScreen
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.HistoryRow
@@ -65,7 +66,6 @@ import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.section
 import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
-import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.flow.StateFlow
 
 /**

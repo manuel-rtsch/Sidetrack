@@ -1,7 +1,7 @@
 package io.github.manuelrtsch.sidetrack.settings
 
-import io.github.manuelrtsch.sidetrack.ROUTE_TARGET_CAPACITY
 import io.github.manuelrtsch.sidetrack.Show
+import io.github.manuelrtsch.sidetrack.app.ROUTE_TARGET_CAPACITY
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.saved
 import java.util.LinkedHashMap

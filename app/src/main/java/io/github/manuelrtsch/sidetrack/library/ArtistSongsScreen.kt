@@ -10,10 +10,10 @@ import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
 import io.github.manuelrtsch.sidetrack.Artist
-import io.github.manuelrtsch.sidetrack.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.LoadMoreRow

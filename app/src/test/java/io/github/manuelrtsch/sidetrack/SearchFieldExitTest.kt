@@ -17,6 +17,7 @@ import hrln.interactive.sidekit.design.input.Keypad
 import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.T9Words
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.SearchUiState
 import io.github.manuelrtsch.sidetrack.core.search

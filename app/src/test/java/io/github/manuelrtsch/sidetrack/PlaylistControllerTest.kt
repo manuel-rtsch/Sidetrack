@@ -2,6 +2,10 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.NoticeKind
+import io.github.manuelrtsch.sidetrack.app.SidetrackUiState
+import io.github.manuelrtsch.sidetrack.app.TaskRegistry
+import io.github.manuelrtsch.sidetrack.app.UiStateStore
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.library

@@ -1,6 +1,9 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.content.Intent
+import io.github.manuelrtsch.sidetrack.app.KEYPAD_BACK_ROUTES
+import io.github.manuelrtsch.sidetrack.app.SidetrackLinks
+import io.github.manuelrtsch.sidetrack.app.artworkRoute
 import io.github.manuelrtsch.sidetrack.core.label
 import org.junit.After
 import org.junit.Assert.assertFalse

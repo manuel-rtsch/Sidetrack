@@ -51,11 +51,13 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Collection
-import io.github.manuelrtsch.sidetrack.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
+import io.github.manuelrtsch.sidetrack.app.say
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ArtworkTile
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.CloseRowActionsWhenDisposed

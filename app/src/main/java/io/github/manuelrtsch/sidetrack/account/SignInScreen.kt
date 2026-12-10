@@ -27,8 +27,9 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
-import io.github.manuelrtsch.sidetrack.LoadingScreen
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.LoadingScreen
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.FormField
 import io.github.manuelrtsch.sidetrack.core.account

@@ -12,7 +12,7 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.app.SidetrackItem
 import io.github.manuelrtsch.sidetrack.core.AccountUiState
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.account

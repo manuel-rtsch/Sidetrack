@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.view.KeyEvent
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.keypad.MediaKeyCommand
 import io.github.manuelrtsch.sidetrack.keypad.MediaKeyTransport
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackMediaKeys

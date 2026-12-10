@@ -7,10 +7,12 @@ import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SearchResults
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.SearchScopeStrategy
-import io.github.manuelrtsch.sidetrack.TaskKey
-import io.github.manuelrtsch.sidetrack.TaskRegistry
-import io.github.manuelrtsch.sidetrack.UiStateStore
-import io.github.manuelrtsch.sidetrack.catalogNotice
+import io.github.manuelrtsch.sidetrack.app.TaskKey
+import io.github.manuelrtsch.sidetrack.app.TaskRegistry
+import io.github.manuelrtsch.sidetrack.app.UiStateStore
+import io.github.manuelrtsch.sidetrack.app.catalogNotice
+import io.github.manuelrtsch.sidetrack.app.say
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.empty
@@ -21,9 +23,7 @@ import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.library.collapsed
-import io.github.manuelrtsch.sidetrack.say
 import io.github.manuelrtsch.sidetrack.toggledSearchScopes
-import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

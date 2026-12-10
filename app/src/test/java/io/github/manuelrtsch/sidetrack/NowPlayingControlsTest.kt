@@ -11,6 +11,7 @@ import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.saved

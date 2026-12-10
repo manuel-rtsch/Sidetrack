@@ -33,12 +33,12 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.say
+import io.github.manuelrtsch.sidetrack.app.say
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
 import io.github.manuelrtsch.sidetrack.ui.stopHoldAtListEnd
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * A compact navigation row for list-level actions such as "See more", "Search in" and the

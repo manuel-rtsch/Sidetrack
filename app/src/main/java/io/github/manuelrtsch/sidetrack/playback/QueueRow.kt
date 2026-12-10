@@ -31,6 +31,7 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.CloseRowActionsWhenDisposed
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocusState
 import io.github.manuelrtsch.sidetrack.core.MediaRow
@@ -55,7 +56,6 @@ import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
 import io.github.manuelrtsch.sidetrack.ui.SwipeAction
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * What a queue row reads: the collaborators that outlive the screen, and the few values the screen

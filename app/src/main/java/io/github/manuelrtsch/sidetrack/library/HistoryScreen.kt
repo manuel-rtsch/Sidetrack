@@ -17,9 +17,10 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
-import io.github.manuelrtsch.sidetrack.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.HistoryRow
@@ -48,7 +49,6 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * The full recently played list. Home previews one page of it; this screen shows the rest in the

@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import io.github.manuelrtsch.sidetrack.SearchResults
 import io.github.manuelrtsch.sidetrack.SearchScope
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocusState
 import io.github.manuelrtsch.sidetrack.core.TrackRows
 import io.github.manuelrtsch.sidetrack.core.chrome
@@ -25,7 +26,6 @@ import io.github.manuelrtsch.sidetrack.library.CategoryViewport
 import io.github.manuelrtsch.sidetrack.library.CategoryViewportState
 import io.github.manuelrtsch.sidetrack.library.rememberCategoryViewport
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
-import io.github.manuelrtsch.sidetrack.with
 
 // The search page's reading-position policy: positions are dropped when the query changes, the
 // selection is corrected when a category has nothing to show, and a page that opens on cached

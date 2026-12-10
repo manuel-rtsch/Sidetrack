@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.keypad
 import android.view.InputDevice
 import android.view.KeyEvent
 import hrln.interactive.sidekit.design.input.HoldToAct
+import io.github.manuelrtsch.sidetrack.app.SidetrackActivity
 
 /**
  * The Cat S22 Flip's two keys beside its D-pad, translated for Sidetrack.

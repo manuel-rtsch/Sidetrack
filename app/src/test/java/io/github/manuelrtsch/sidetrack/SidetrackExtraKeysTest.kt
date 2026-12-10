@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack
 import android.os.Looper
 import android.view.InputDevice
 import android.view.KeyEvent
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackExtraKeys

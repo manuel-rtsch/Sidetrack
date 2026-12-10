@@ -28,9 +28,10 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
 import io.github.manuelrtsch.sidetrack.Collection
-import io.github.manuelrtsch.sidetrack.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.LoadMoreRow

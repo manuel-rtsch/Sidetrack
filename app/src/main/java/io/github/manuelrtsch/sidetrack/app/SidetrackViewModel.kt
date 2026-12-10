@@ -1,9 +1,28 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hrln.interactive.sidekit.design.action.NoticeKind
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.Artist
+import io.github.manuelrtsch.sidetrack.AudioQuality
+import io.github.manuelrtsch.sidetrack.Collection
+import io.github.manuelrtsch.sidetrack.CollectionType
+import io.github.manuelrtsch.sidetrack.Episode
+import io.github.manuelrtsch.sidetrack.LibraryEntry
+import io.github.manuelrtsch.sidetrack.LibraryFilter
+import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.MediaKey
+import io.github.manuelrtsch.sidetrack.Playlist
+import io.github.manuelrtsch.sidetrack.PlaylistActions
+import io.github.manuelrtsch.sidetrack.SearchScope
+import io.github.manuelrtsch.sidetrack.ServiceCapabilities
+import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.Show
+import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.account.AccountController
+import io.github.manuelrtsch.sidetrack.availableLibraryFilters
+import io.github.manuelrtsch.sidetrack.availableSearchScopes
 import io.github.manuelrtsch.sidetrack.core.AccountUiState
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.LibraryUiState
@@ -60,6 +79,7 @@ import io.github.manuelrtsch.sidetrack.playlist.PlaylistController
 import io.github.manuelrtsch.sidetrack.playlist.PlaylistEdits
 import io.github.manuelrtsch.sidetrack.playlist.SavedHints
 import io.github.manuelrtsch.sidetrack.playlist.SavesController
+import io.github.manuelrtsch.sidetrack.playlistActions
 import io.github.manuelrtsch.sidetrack.search.SearchController
 import io.github.manuelrtsch.sidetrack.search.restoredSearchScopes
 import io.github.manuelrtsch.sidetrack.settings.SettingsController

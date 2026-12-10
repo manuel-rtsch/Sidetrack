@@ -19,9 +19,10 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.LibraryFilter
-import io.github.manuelrtsch.sidetrack.LoadSurface
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.LoadSurface
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.LibraryUiState
@@ -50,7 +51,6 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * The Library: one category at a time, chosen from a row of five square filter buttons under

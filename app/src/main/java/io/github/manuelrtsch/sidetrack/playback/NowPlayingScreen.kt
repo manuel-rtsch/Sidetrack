@@ -42,8 +42,9 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.StatusScreen
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.StatusScreen
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.Cover
 import io.github.manuelrtsch.sidetrack.core.IconTile
@@ -75,7 +76,6 @@ import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.podcast.EpisodeNowPlayingBody
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
-import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.flow.StateFlow
 
 /**

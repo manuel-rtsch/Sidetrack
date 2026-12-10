@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.app
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -24,6 +24,9 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.navigation
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.sdk.media.RemoteArtwork
+import io.github.manuelrtsch.sidetrack.Artist
+import io.github.manuelrtsch.sidetrack.MediaKey
+import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.LibraryUiState
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState

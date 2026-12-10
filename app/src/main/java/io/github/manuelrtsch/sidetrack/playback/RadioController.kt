@@ -8,12 +8,12 @@ import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.ServiceId
-import io.github.manuelrtsch.sidetrack.SidetrackUiState
-import io.github.manuelrtsch.sidetrack.TaskKey
-import io.github.manuelrtsch.sidetrack.TaskRegistry
 import io.github.manuelrtsch.sidetrack.Track
-import io.github.manuelrtsch.sidetrack.UiStateStore
-import io.github.manuelrtsch.sidetrack.catalogNotice
+import io.github.manuelrtsch.sidetrack.app.SidetrackUiState
+import io.github.manuelrtsch.sidetrack.app.TaskKey
+import io.github.manuelrtsch.sidetrack.app.TaskRegistry
+import io.github.manuelrtsch.sidetrack.app.UiStateStore
+import io.github.manuelrtsch.sidetrack.app.catalogNotice
 import io.github.manuelrtsch.sidetrack.core.MediaKeys
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.account

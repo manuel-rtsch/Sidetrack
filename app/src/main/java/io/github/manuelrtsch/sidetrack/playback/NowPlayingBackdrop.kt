@@ -67,6 +67,7 @@ import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.empty
@@ -77,7 +78,6 @@ import io.github.manuelrtsch.sidetrack.data.ArtworkImages
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
-import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 

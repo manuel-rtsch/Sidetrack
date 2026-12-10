@@ -11,8 +11,8 @@ import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.PlaylistActions
 import io.github.manuelrtsch.sidetrack.Show
-import io.github.manuelrtsch.sidetrack.SidetrackUiState
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.SidetrackUiState
 import io.github.manuelrtsch.sidetrack.core.MediaKeys
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.libraryItemId

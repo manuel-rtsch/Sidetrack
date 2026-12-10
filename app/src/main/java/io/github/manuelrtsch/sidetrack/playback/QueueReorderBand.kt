@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.input.key.KeyEvent as ComposeKeyEvent
 import androidx.compose.ui.platform.LocalDensity
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.cancel
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberMediaRowPitch
@@ -21,7 +22,6 @@ import io.github.manuelrtsch.sidetrack.ui.HOLD_WINDOW_MS
 import io.github.manuelrtsch.sidetrack.ui.QueueReorderState
 import io.github.manuelrtsch.sidetrack.ui.ROW_FOCUS_DELAY_MS
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
-import io.github.manuelrtsch.sidetrack.with
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope

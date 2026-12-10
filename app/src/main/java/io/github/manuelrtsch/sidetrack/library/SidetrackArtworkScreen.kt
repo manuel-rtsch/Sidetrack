@@ -37,7 +37,8 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.media.RemoteArtwork
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.StatusScreen
+import io.github.manuelrtsch.sidetrack.app.StatusScreen
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.library
@@ -47,7 +48,6 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
-import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.CancellationException
 
 /**

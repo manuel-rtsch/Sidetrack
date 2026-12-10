@@ -22,6 +22,7 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.MAX_ROW_ACTIONS
 import io.github.manuelrtsch.sidetrack.core.PROMPT_CLOSE_KEY
 import io.github.manuelrtsch.sidetrack.core.PendingRestore

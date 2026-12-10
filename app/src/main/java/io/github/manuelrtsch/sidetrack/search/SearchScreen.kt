@@ -56,12 +56,14 @@ import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
-import io.github.manuelrtsch.sidetrack.LoadSurface
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SearchResults
 import io.github.manuelrtsch.sidetrack.SearchScope
-import io.github.manuelrtsch.sidetrack.SidetrackItem
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.LoadSurface
+import io.github.manuelrtsch.sidetrack.app.SidetrackItem
+import io.github.manuelrtsch.sidetrack.app.say
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.EmptyMessage
@@ -104,14 +106,12 @@ import io.github.manuelrtsch.sidetrack.library.CategoryMediaList
 import io.github.manuelrtsch.sidetrack.library.CategoryPageState
 import io.github.manuelrtsch.sidetrack.library.ContentFilterRow
 import io.github.manuelrtsch.sidetrack.library.consumeCategoryHoldRepeats
-import io.github.manuelrtsch.sidetrack.say
 import io.github.manuelrtsch.sidetrack.ui.InfoLine
 import io.github.manuelrtsch.sidetrack.ui.InfoLineText
 import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * The search landing screen: type a term, choose where to look, or pick a recent search.

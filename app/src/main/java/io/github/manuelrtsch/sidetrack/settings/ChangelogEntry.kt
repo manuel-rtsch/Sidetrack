@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.with
+import io.github.manuelrtsch.sidetrack.app.with
 
 /**
  * One release in the in-app changelog. The text lives in `res/raw/changelog.txt` rather than in

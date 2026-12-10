@@ -36,13 +36,13 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.BuildConfig
 import io.github.manuelrtsch.sidetrack.Diagnostics
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.app.SidetrackItem
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.ui.InlineLinkArrowSize
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
-import io.github.manuelrtsch.sidetrack.with
 
 /** Where Sidetrack's source lives; the author row's "Source code" opens it in a browser. */
 internal const val SOURCE_CODE_URL = "https://github.com/manuel-rtsch/Sidetrack"

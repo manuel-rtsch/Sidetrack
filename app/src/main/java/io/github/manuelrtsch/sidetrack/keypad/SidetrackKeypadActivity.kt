@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.keypad
 
 import android.view.KeyEvent
 import hrln.interactive.sidekit.sdk.app.SidekitActivity
+import io.github.manuelrtsch.sidetrack.app.SidetrackActivity
 import io.github.manuelrtsch.sidetrack.core.chrome
 
 /**

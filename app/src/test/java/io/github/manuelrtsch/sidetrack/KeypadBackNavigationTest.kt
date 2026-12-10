@@ -1,5 +1,15 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.app.CREATE_PLAYLIST
+import io.github.manuelrtsch.sidetrack.app.KEYPAD_BACK_ROUTES
+import io.github.manuelrtsch.sidetrack.app.PLAYLIST_ADD
+import io.github.manuelrtsch.sidetrack.app.PLAYLIST_EDIT
+import io.github.manuelrtsch.sidetrack.app.SAVE_TO
+import io.github.manuelrtsch.sidetrack.app.SIDE_PLAY_ONBOARDING
+import io.github.manuelrtsch.sidetrack.app.SIDE_PLAY_SIGN_IN
+import io.github.manuelrtsch.sidetrack.app.SIDE_PLAY_START
+import io.github.manuelrtsch.sidetrack.app.keypadBackIsLeftAction
+import io.github.manuelrtsch.sidetrack.app.with
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

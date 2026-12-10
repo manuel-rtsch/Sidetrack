@@ -12,10 +12,11 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Album
-import io.github.manuelrtsch.sidetrack.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.LibraryEntry
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.Show
+import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocusState
 import io.github.manuelrtsch.sidetrack.core.LoadMoreRow
@@ -36,7 +37,6 @@ import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
-import io.github.manuelrtsch.sidetrack.with
 
 // The body both category screens draw: the square category row as the first list item, one media
 // row per item with the fade, the cursor and the prefetch each of them needs, and the pagination

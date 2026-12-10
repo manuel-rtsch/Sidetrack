@@ -1,4 +1,8 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.app
+
+import io.github.manuelrtsch.sidetrack.BuildConfig
+import io.github.manuelrtsch.sidetrack.DemoContent
+import io.github.manuelrtsch.sidetrack.SidetrackDebug
 
 /**
  * The demo pack this build carries, or null in every normal build.

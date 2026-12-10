@@ -7,6 +7,7 @@ import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.aboutOption
 import io.github.manuelrtsch.sidetrack.core.addToQueueOption
 import io.github.manuelrtsch.sidetrack.core.artistRadioAction

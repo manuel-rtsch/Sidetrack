@@ -32,6 +32,7 @@ import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.playback.PlaybackChip
 import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.playback.RowPlaybackLine
@@ -45,7 +46,6 @@ import io.github.manuelrtsch.sidetrack.ui.RowSubtext
 import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
-import io.github.manuelrtsch.sidetrack.with
 
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {

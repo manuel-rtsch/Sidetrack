@@ -16,6 +16,7 @@ import hrln.interactive.sidekit.design.components.listFade
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ArtworkTile
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.ContextPlayTile
@@ -33,7 +34,6 @@ import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackBar
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * The chrome shared by an artist page and its "All songs" page: the contextual row actions sit on

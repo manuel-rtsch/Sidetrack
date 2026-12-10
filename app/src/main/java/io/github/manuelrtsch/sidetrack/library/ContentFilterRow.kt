@@ -27,6 +27,7 @@ import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.LibraryFilter
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.LocalCompactRows
 import io.github.manuelrtsch.sidetrack.core.TileTone
 import io.github.manuelrtsch.sidetrack.core.empty
@@ -37,7 +38,6 @@ import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
 import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.core.search
-import io.github.manuelrtsch.sidetrack.with
 
 // The shared square category row. Library and Search both attach it, so focus order and the
 // disabled-slot behaviour stay identical across the two pages.

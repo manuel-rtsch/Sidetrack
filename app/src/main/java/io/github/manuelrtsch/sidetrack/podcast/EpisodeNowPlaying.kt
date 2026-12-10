@@ -24,6 +24,7 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.Cover
 import io.github.manuelrtsch.sidetrack.core.IconTile
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState

@@ -28,13 +28,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ItemCornerRadius
 import io.github.manuelrtsch.sidetrack.core.MediaRowMetrics
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rowBadgeShape
-import io.github.manuelrtsch.sidetrack.with
 import kotlin.math.ceil
 import kotlin.math.sqrt
 import kotlinx.coroutines.flow.StateFlow

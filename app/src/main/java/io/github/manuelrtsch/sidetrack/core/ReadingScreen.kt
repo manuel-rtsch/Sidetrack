@@ -33,8 +33,8 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.ui.keyScroll
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * A page of plain text that is read rather than acted on: episode notes, and a release in the

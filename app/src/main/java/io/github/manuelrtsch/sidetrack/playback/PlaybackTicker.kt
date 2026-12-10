@@ -1,12 +1,12 @@
 package io.github.manuelrtsch.sidetrack.playback
 
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
-import io.github.manuelrtsch.sidetrack.UiStateStore
+import io.github.manuelrtsch.sidetrack.app.UiStateStore
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.cancel
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import io.github.manuelrtsch.sidetrack.playback.POSITION_TICK_MS
-import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

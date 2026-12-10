@@ -22,7 +22,7 @@
         tools:node="remove" />
 
     <application
-        android:name=".SidetrackApp"
+        android:name="io.github.manuelrtsch.sidetrack.app.SidetrackApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
@@ -34,7 +34,7 @@
         android:usesCleartextTraffic="true">
 
         <activity
-            android:name=".SidetrackActivity"
+            android:name="io.github.manuelrtsch.sidetrack.app.SidetrackActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection|touchscreen|colorMode|mcc|mnc"
             android:exported="true"
             android:launchMode="singleTask"

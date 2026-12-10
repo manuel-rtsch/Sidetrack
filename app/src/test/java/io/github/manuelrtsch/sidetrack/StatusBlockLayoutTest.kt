@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.app.StatusScreen
 import io.github.manuelrtsch.sidetrack.core.more
 import org.junit.Assert.assertTrue
 import org.junit.Rule

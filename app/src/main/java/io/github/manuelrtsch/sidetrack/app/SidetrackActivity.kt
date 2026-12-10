@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.app
 
 import android.content.Intent
 import android.os.Bundle
@@ -20,6 +20,7 @@ import hrln.interactive.sidekit.sdk.SidekitStores
 import hrln.interactive.sidekit.sdk.config.SidekitConfigClient
 import hrln.interactive.sidekit.sdk.input.applyInputMode
 import hrln.interactive.sidekit.sdk.system.KeypadSystemBack
+import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.core.LocalCompactRows
 import io.github.manuelrtsch.sidetrack.core.LocalPromptBack
 import io.github.manuelrtsch.sidetrack.core.empty
@@ -35,6 +36,7 @@ import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadActivity
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackMediaKeys
 import io.github.manuelrtsch.sidetrack.library.HomeArrival
 import io.github.manuelrtsch.sidetrack.playback.PlaybackService
+import io.github.manuelrtsch.sidetrack.section
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 import io.github.manuelrtsch.sidetrack.settings.rememberAdaptiveActionBar
 import io.github.manuelrtsch.sidetrack.settings.rememberHeaderFade

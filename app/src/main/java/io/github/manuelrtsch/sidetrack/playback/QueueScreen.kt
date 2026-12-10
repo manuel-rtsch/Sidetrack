@@ -31,10 +31,11 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
-import io.github.manuelrtsch.sidetrack.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.StatusScreen
+import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
+import io.github.manuelrtsch.sidetrack.app.StatusScreen
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocus
@@ -74,7 +75,6 @@ import io.github.manuelrtsch.sidetrack.ui.rememberQueueReorderState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
-import io.github.manuelrtsch.sidetrack.with
 
 /** How many frames a closed mode asks its row for the cursor before letting the bar keep it. */
 private const val CURSOR_TRIES = 8

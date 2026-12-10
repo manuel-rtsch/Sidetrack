@@ -15,14 +15,14 @@ import android.os.Build
 import android.os.IBinder
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.SidetrackActivity
-import io.github.manuelrtsch.sidetrack.SidetrackLinks
+import io.github.manuelrtsch.sidetrack.app.SidetrackActivity
+import io.github.manuelrtsch.sidetrack.app.SidetrackLinks
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.data.AppSessions
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * Keeps Sidetrack playing when SideKit is not in front. It mirrors [PlaybackController]'s media

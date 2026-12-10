@@ -1,6 +1,6 @@
 package io.github.manuelrtsch.sidetrack.core
 
-import io.github.manuelrtsch.sidetrack.with
+import io.github.manuelrtsch.sidetrack.app.with
 
 /**
  * How many times a refused load may be retried before the queue moves on.

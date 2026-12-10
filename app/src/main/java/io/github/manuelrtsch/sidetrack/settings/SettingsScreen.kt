@@ -16,7 +16,9 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
-import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.app.SidetrackItem
+import io.github.manuelrtsch.sidetrack.app.say
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.AccountUiState
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.PromptBack
@@ -30,8 +32,6 @@ import io.github.manuelrtsch.sidetrack.core.noticeBar
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
-import io.github.manuelrtsch.sidetrack.say
-import io.github.manuelrtsch.sidetrack.with
 
 @Composable
 fun SettingsScreen(

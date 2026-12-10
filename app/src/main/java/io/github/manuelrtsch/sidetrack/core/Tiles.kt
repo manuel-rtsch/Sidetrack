@@ -21,10 +21,10 @@ import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.RepeatMode
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.playback.PODCAST_SKIP_MS
 import io.github.manuelrtsch.sidetrack.playback.Transport
 import io.github.manuelrtsch.sidetrack.playback.isPlaying
-import io.github.manuelrtsch.sidetrack.say
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 
 /**

@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.app
 
 import io.github.manuelrtsch.sidetrack.core.UnavailableRetries
 import io.github.manuelrtsch.sidetrack.core.account

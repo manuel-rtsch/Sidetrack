@@ -16,9 +16,10 @@ import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
-import io.github.manuelrtsch.sidetrack.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.IconTile
 import io.github.manuelrtsch.sidetrack.core.LibraryRow
@@ -48,7 +49,6 @@ import io.github.manuelrtsch.sidetrack.ui.AlbumRowContext
 import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.albumRowSubtext
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
-import io.github.manuelrtsch.sidetrack.with
 
 @Composable
 fun ArtistScreen(

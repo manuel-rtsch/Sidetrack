@@ -8,8 +8,8 @@ import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
-import io.github.manuelrtsch.sidetrack.with
 
 /**
  * One row of a media list, whatever the item is: the tile, its gutter and the verbs that belong to

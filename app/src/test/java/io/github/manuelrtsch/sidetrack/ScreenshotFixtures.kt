@@ -3,6 +3,8 @@ package io.github.manuelrtsch.sidetrack
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import io.github.manuelrtsch.sidetrack.app.SidetrackUiState
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.empty

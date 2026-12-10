@@ -11,10 +11,12 @@ import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Show
-import io.github.manuelrtsch.sidetrack.TaskKey
-import io.github.manuelrtsch.sidetrack.TaskRegistry
-import io.github.manuelrtsch.sidetrack.UiStateStore
-import io.github.manuelrtsch.sidetrack.catalogNotice
+import io.github.manuelrtsch.sidetrack.app.TaskKey
+import io.github.manuelrtsch.sidetrack.app.TaskRegistry
+import io.github.manuelrtsch.sidetrack.app.UiStateStore
+import io.github.manuelrtsch.sidetrack.app.catalogNotice
+import io.github.manuelrtsch.sidetrack.app.say
+import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.MediaKeys
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.library
@@ -25,8 +27,6 @@ import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.library.LibraryController
-import io.github.manuelrtsch.sidetrack.say
-import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.CancellationException
 
 /**

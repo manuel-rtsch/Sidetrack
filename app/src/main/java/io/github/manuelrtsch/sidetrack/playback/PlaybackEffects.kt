@@ -4,7 +4,8 @@ import android.os.SystemClock
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
-import io.github.manuelrtsch.sidetrack.UiStateStore
+import io.github.manuelrtsch.sidetrack.app.UiStateStore
+import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.cancel
 import io.github.manuelrtsch.sidetrack.core.empty
@@ -16,7 +17,6 @@ import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.data.ResumePoint
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
-import io.github.manuelrtsch.sidetrack.say
 import io.github.manuelrtsch.sidetrack.section
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

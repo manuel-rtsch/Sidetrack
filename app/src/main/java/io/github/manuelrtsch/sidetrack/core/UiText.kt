@@ -6,7 +6,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import io.github.manuelrtsch.sidetrack.with
+import io.github.manuelrtsch.sidetrack.app.with
 
 /**
  * One piece of user-facing copy, kept as a resource reference until the moment it is drawn.
