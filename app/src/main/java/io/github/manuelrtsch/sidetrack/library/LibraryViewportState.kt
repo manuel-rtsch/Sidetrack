@@ -1,11 +1,18 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.focus.FocusRequester
+import io.github.manuelrtsch.sidetrack.LibraryFilter
+import io.github.manuelrtsch.sidetrack.LibraryUiState
+import io.github.manuelrtsch.sidetrack.LoadMoreFocusState
+import io.github.manuelrtsch.sidetrack.TrackRows
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.loading
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.with
 
 // The library's reading-position policy: which category is open, which branch it is drawing, and
 // that its positions survive process death. The choreography itself is shared with Search in

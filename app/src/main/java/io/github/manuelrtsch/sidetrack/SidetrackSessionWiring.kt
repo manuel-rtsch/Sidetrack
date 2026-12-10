@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.account.AccountController
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
+import io.github.manuelrtsch.sidetrack.library.LibraryController
 import io.github.manuelrtsch.sidetrack.playback.PlaybackNotice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

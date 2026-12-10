@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
@@ -35,8 +35,19 @@ import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.media.RemoteArtwork
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.StatusScreen
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
+import io.github.manuelrtsch.sidetrack.empty
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.loading
+import io.github.manuelrtsch.sidetrack.mediaTextOrNull
+import io.github.manuelrtsch.sidetrack.retryAction
+import io.github.manuelrtsch.sidetrack.sidetrackBack
+import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.CancellationException
 
 /**

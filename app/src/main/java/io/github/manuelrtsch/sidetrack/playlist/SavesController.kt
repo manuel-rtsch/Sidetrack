@@ -18,11 +18,11 @@ import io.github.manuelrtsch.sidetrack.UiStateStore
 import io.github.manuelrtsch.sidetrack.UiText
 import io.github.manuelrtsch.sidetrack.catalogNotice
 import io.github.manuelrtsch.sidetrack.data.MediaLibraryWriter
-import io.github.manuelrtsch.sidetrack.libraryFilterFor
-import io.github.manuelrtsch.sidetrack.libraryItemFor
+import io.github.manuelrtsch.sidetrack.library.libraryFilterFor
+import io.github.manuelrtsch.sidetrack.library.libraryItemFor
+import io.github.manuelrtsch.sidetrack.library.withLibraryItemAdded
+import io.github.manuelrtsch.sidetrack.library.withLibraryItemRemoved
 import io.github.manuelrtsch.sidetrack.say
-import io.github.manuelrtsch.sidetrack.withLibraryItemAdded
-import io.github.manuelrtsch.sidetrack.withLibraryItemRemoved
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch

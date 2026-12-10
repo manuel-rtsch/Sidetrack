@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +23,21 @@ import hrln.interactive.sidekit.design.components.SidekitIconItem
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.Artist
+import io.github.manuelrtsch.sidetrack.LibraryFilter
+import io.github.manuelrtsch.sidetrack.LocalCompactRows
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.TileTone
+import io.github.manuelrtsch.sidetrack.empty
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.likeGlyph
+import io.github.manuelrtsch.sidetrack.loading
+import io.github.manuelrtsch.sidetrack.rememberMediaRowMetrics
+import io.github.manuelrtsch.sidetrack.resolve
+import io.github.manuelrtsch.sidetrack.search
+import io.github.manuelrtsch.sidetrack.with
 
 // The shared square category row. Library and Search both attach it, so focus order and the
 // disabled-slot behaviour stay identical across the two pages.

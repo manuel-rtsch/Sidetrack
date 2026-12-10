@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -13,6 +13,27 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
+import io.github.manuelrtsch.sidetrack.Artist
+import io.github.manuelrtsch.sidetrack.ArtworkTile
+import io.github.manuelrtsch.sidetrack.ChromeUiState
+import io.github.manuelrtsch.sidetrack.ContextPlayTile
+import io.github.manuelrtsch.sidetrack.DismissOnScroll
+import io.github.manuelrtsch.sidetrack.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.SavedUiState
+import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.TrackRows
+import io.github.manuelrtsch.sidetrack.chrome
+import io.github.manuelrtsch.sidetrack.dismissRowActionsOnVerticalKey
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.playback
+import io.github.manuelrtsch.sidetrack.rememberTrackRows
+import io.github.manuelrtsch.sidetrack.rowActionBarActions
+import io.github.manuelrtsch.sidetrack.saved
+import io.github.manuelrtsch.sidetrack.sidetrackBack
+import io.github.manuelrtsch.sidetrack.sidetrackBar
+import io.github.manuelrtsch.sidetrack.sidetrackOptions
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * The chrome shared by an artist page and its "All songs" page: the contextual row actions sit on

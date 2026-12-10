@@ -4,6 +4,7 @@ import hrln.interactive.sidekit.design.action.NoticeKind
 import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
+import io.github.manuelrtsch.sidetrack.library.LibraryController
 import kotlinx.coroutines.CancellationException
 
 /**

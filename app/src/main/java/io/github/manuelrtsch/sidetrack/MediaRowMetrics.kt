@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.library.categoryCell
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 import kotlin.math.roundToInt
 

@@ -21,6 +21,7 @@ import io.github.manuelrtsch.sidetrack.data.nativeAvailable
 import io.github.manuelrtsch.sidetrack.data.setAudioQuality
 import io.github.manuelrtsch.sidetrack.data.setGapless
 import io.github.manuelrtsch.sidetrack.data.setNormalization
+import io.github.manuelrtsch.sidetrack.library.LibraryController
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddResult

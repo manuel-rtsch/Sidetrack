@@ -12,12 +12,12 @@ import io.github.manuelrtsch.sidetrack.TaskRegistry
 import io.github.manuelrtsch.sidetrack.UiStateStore
 import io.github.manuelrtsch.sidetrack.UiText
 import io.github.manuelrtsch.sidetrack.catalogNotice
-import io.github.manuelrtsch.sidetrack.collapsed
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.delete
 import io.github.manuelrtsch.sidetrack.empty
 import io.github.manuelrtsch.sidetrack.label
 import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.library.collapsed
 import io.github.manuelrtsch.sidetrack.loadMorePage
 import io.github.manuelrtsch.sidetrack.more
 import io.github.manuelrtsch.sidetrack.say

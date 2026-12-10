@@ -9,12 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
-import io.github.manuelrtsch.sidetrack.CATEGORY_BRANCH_EMPTY
-import io.github.manuelrtsch.sidetrack.CATEGORY_BRANCH_LIST
-import io.github.manuelrtsch.sidetrack.CATEGORY_BRANCH_TOP
-import io.github.manuelrtsch.sidetrack.CategoryHoldGate
-import io.github.manuelrtsch.sidetrack.CategoryViewport
-import io.github.manuelrtsch.sidetrack.CategoryViewportState
 import io.github.manuelrtsch.sidetrack.LoadMoreFocusState
 import io.github.manuelrtsch.sidetrack.SearchResults
 import io.github.manuelrtsch.sidetrack.SearchScope
@@ -22,7 +16,13 @@ import io.github.manuelrtsch.sidetrack.TrackRows
 import io.github.manuelrtsch.sidetrack.chrome
 import io.github.manuelrtsch.sidetrack.empty
 import io.github.manuelrtsch.sidetrack.library
-import io.github.manuelrtsch.sidetrack.rememberCategoryViewport
+import io.github.manuelrtsch.sidetrack.library.CATEGORY_BRANCH_EMPTY
+import io.github.manuelrtsch.sidetrack.library.CATEGORY_BRANCH_LIST
+import io.github.manuelrtsch.sidetrack.library.CATEGORY_BRANCH_TOP
+import io.github.manuelrtsch.sidetrack.library.CategoryHoldGate
+import io.github.manuelrtsch.sidetrack.library.CategoryViewport
+import io.github.manuelrtsch.sidetrack.library.CategoryViewportState
+import io.github.manuelrtsch.sidetrack.library.rememberCategoryViewport
 import io.github.manuelrtsch.sidetrack.search
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.with

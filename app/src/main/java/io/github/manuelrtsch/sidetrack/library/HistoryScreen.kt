@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -16,8 +16,39 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
+import io.github.manuelrtsch.sidetrack.ChromeUiState
+import io.github.manuelrtsch.sidetrack.DismissOnScroll
+import io.github.manuelrtsch.sidetrack.EndOfListEgg
+import io.github.manuelrtsch.sidetrack.HistoryRow
+import io.github.manuelrtsch.sidetrack.LoadMoreFocus
+import io.github.manuelrtsch.sidetrack.LoadMoreRow
+import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.PendingRestore
+import io.github.manuelrtsch.sidetrack.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.UiText
+import io.github.manuelrtsch.sidetrack.chrome
+import io.github.manuelrtsch.sidetrack.dismissRowActionsOnVerticalKey
+import io.github.manuelrtsch.sidetrack.empty
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.loading
+import io.github.manuelrtsch.sidetrack.mediaContentType
+import io.github.manuelrtsch.sidetrack.mediaRowKeys
+import io.github.manuelrtsch.sidetrack.playback
+import io.github.manuelrtsch.sidetrack.rememberLoadMoreFocus
+import io.github.manuelrtsch.sidetrack.rememberReturnPosition
+import io.github.manuelrtsch.sidetrack.rememberRowActionBarState
+import io.github.manuelrtsch.sidetrack.requesterFor
+import io.github.manuelrtsch.sidetrack.rowActionBarActions
+import io.github.manuelrtsch.sidetrack.rowActions
+import io.github.manuelrtsch.sidetrack.sidetrackActions
+import io.github.manuelrtsch.sidetrack.sidetrackBack
+import io.github.manuelrtsch.sidetrack.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * The full recently played list. Home previews one page of it; this screen shows the rest in the

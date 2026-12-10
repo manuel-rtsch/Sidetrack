@@ -15,6 +15,11 @@ import io.github.manuelrtsch.sidetrack.data.NavidromeDemo
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeyboardScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadGuideScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadModuleScreen
+import io.github.manuelrtsch.sidetrack.library.ArtistSongsScreen
+import io.github.manuelrtsch.sidetrack.library.HistoryScreen
+import io.github.manuelrtsch.sidetrack.library.LibraryPage
+import io.github.manuelrtsch.sidetrack.library.SidetrackArtworkScreen
+import io.github.manuelrtsch.sidetrack.library.collapsed
 import io.github.manuelrtsch.sidetrack.onboarding.SidetrackOnboardingContent
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.playlist.EditPlaylistScreen

@@ -1,5 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.library.LibraryPage
+import io.github.manuelrtsch.sidetrack.library.withLibraryItemAdded
+import io.github.manuelrtsch.sidetrack.library.withLibraryItemRemoved
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

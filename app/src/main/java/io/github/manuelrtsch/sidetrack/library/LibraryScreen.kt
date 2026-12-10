@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -17,7 +17,40 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.Artist
+import io.github.manuelrtsch.sidetrack.ChromeUiState
+import io.github.manuelrtsch.sidetrack.DismissOnScroll
+import io.github.manuelrtsch.sidetrack.LibraryFilter
+import io.github.manuelrtsch.sidetrack.LibraryUiState
+import io.github.manuelrtsch.sidetrack.LoadSurface
+import io.github.manuelrtsch.sidetrack.MediaRowActions
+import io.github.manuelrtsch.sidetrack.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.SavedUiState
+import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.asString
+import io.github.manuelrtsch.sidetrack.chrome
+import io.github.manuelrtsch.sidetrack.dismissRowActionsOnVerticalKey
+import io.github.manuelrtsch.sidetrack.empty
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.loadFailed
+import io.github.manuelrtsch.sidetrack.loading
+import io.github.manuelrtsch.sidetrack.more
+import io.github.manuelrtsch.sidetrack.playback
+import io.github.manuelrtsch.sidetrack.playlistCreateOption
+import io.github.manuelrtsch.sidetrack.rememberLoadMoreFocus
+import io.github.manuelrtsch.sidetrack.rememberTrackRows
+import io.github.manuelrtsch.sidetrack.retryAction
+import io.github.manuelrtsch.sidetrack.rowActionBarActions
+import io.github.manuelrtsch.sidetrack.rowActions
+import io.github.manuelrtsch.sidetrack.saved
+import io.github.manuelrtsch.sidetrack.search
+import io.github.manuelrtsch.sidetrack.sidetrackActions
+import io.github.manuelrtsch.sidetrack.sidetrackBack
+import io.github.manuelrtsch.sidetrack.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * The Library: one category at a time, chosen from a row of five square filter buttons under

@@ -3,6 +3,10 @@ package io.github.manuelrtsch.sidetrack
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
+import io.github.manuelrtsch.sidetrack.library.ArtistScreen
+import io.github.manuelrtsch.sidetrack.library.LibraryPage
+import io.github.manuelrtsch.sidetrack.library.LibraryScreen
+import io.github.manuelrtsch.sidetrack.library.SidetrackHomeScreen
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.search.itemsFor
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -18,7 +18,18 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import io.github.manuelrtsch.sidetrack.LoadMoreFocusState
+import io.github.manuelrtsch.sidetrack.RowFocusRegistry
+import io.github.manuelrtsch.sidetrack.TrackRows
+import io.github.manuelrtsch.sidetrack.empty
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.loading
+import io.github.manuelrtsch.sidetrack.mediaRowKey
+import io.github.manuelrtsch.sidetrack.more
+import io.github.manuelrtsch.sidetrack.saved
+import io.github.manuelrtsch.sidetrack.search
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.with
 
 // The reading-position rules Library and Search share: which row the user had, how a switch
 // records the category being left and seeds the next one, and the focus returns keyboard users

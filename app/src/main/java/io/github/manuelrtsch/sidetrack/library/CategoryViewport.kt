@@ -1,8 +1,11 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.saveable.Saver
+import io.github.manuelrtsch.sidetrack.LibraryFilter
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.saved
 
 // The pure half of the library's reading position: which row each category was left at, saved as
 // flat strings so a process restart keeps the cache. No composition state lives here beyond the

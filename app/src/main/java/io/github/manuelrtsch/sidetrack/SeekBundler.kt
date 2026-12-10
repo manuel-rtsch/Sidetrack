@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.os.SystemClock
+import io.github.manuelrtsch.sidetrack.library.collapsed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

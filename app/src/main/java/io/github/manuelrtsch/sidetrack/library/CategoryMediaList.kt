@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -11,8 +11,32 @@ import androidx.compose.ui.focus.FocusRequester
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.EndOfListEgg
+import io.github.manuelrtsch.sidetrack.LibraryEntry
+import io.github.manuelrtsch.sidetrack.LoadMoreFocus
+import io.github.manuelrtsch.sidetrack.LoadMoreFocusState
+import io.github.manuelrtsch.sidetrack.LoadMoreRow
+import io.github.manuelrtsch.sidetrack.MediaListRow
+import io.github.manuelrtsch.sidetrack.MediaRowActions
+import io.github.manuelrtsch.sidetrack.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.Playlist
+import io.github.manuelrtsch.sidetrack.SavedUiState
+import io.github.manuelrtsch.sidetrack.Show
+import io.github.manuelrtsch.sidetrack.TrackRows
+import io.github.manuelrtsch.sidetrack.empty
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.mediaContentType
+import io.github.manuelrtsch.sidetrack.mediaRowKeys
+import io.github.manuelrtsch.sidetrack.more
+import io.github.manuelrtsch.sidetrack.playback
+import io.github.manuelrtsch.sidetrack.prefetchOnFocus
+import io.github.manuelrtsch.sidetrack.requesterFor
+import io.github.manuelrtsch.sidetrack.saved
+import io.github.manuelrtsch.sidetrack.search
 import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.with
 
 // The body both category screens draw: the square category row as the first list item, one media
 // row per item with the fade, the cursor and the prefetch each of them needs, and the pagination

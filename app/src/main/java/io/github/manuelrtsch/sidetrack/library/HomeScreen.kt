@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.library
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -32,9 +32,40 @@ import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.motion.BodyEntrance
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.ChromeUiState
+import io.github.manuelrtsch.sidetrack.DismissOnScroll
+import io.github.manuelrtsch.sidetrack.HistoryRow
+import io.github.manuelrtsch.sidetrack.LoadingScreen
+import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.NowPlayingTile
+import io.github.manuelrtsch.sidetrack.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.QueueTile
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.RECENT_PREVIEW_SIZE
+import io.github.manuelrtsch.sidetrack.SectionLabel
+import io.github.manuelrtsch.sidetrack.SeeMoreRow
+import io.github.manuelrtsch.sidetrack.StatusScreen
+import io.github.manuelrtsch.sidetrack.chrome
+import io.github.manuelrtsch.sidetrack.dismissRowActionsOnVerticalKey
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.loading
+import io.github.manuelrtsch.sidetrack.mediaContentType
+import io.github.manuelrtsch.sidetrack.mediaRowKeys
+import io.github.manuelrtsch.sidetrack.playback
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
+import io.github.manuelrtsch.sidetrack.rememberRowActionBarState
+import io.github.manuelrtsch.sidetrack.rowActionBarActions
+import io.github.manuelrtsch.sidetrack.rowActions
+import io.github.manuelrtsch.sidetrack.search
+import io.github.manuelrtsch.sidetrack.section
+import io.github.manuelrtsch.sidetrack.settingsOption
+import io.github.manuelrtsch.sidetrack.sidetrackActions
+import io.github.manuelrtsch.sidetrack.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
+import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.flow.StateFlow
 
 /**
