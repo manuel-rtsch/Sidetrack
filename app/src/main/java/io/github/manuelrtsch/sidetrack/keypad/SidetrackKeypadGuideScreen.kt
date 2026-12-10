@@ -12,7 +12,7 @@ import hrln.interactive.sidekit.design.input.LocalKeypad
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.SidetrackLocalSettings
+import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 
 /**
  * The key reference as a page of its own: the Keyboard settings row links here, and the layout

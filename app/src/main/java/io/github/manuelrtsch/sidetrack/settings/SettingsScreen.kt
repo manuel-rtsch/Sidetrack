@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.settings
 
 import android.text.format.Formatter
 import androidx.compose.runtime.Composable
@@ -14,6 +14,24 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.icons.SidekitIcon
+import io.github.manuelrtsch.sidetrack.AccountUiState
+import io.github.manuelrtsch.sidetrack.ChromeUiState
+import io.github.manuelrtsch.sidetrack.PromptBack
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.ServiceCapabilities
+import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.UiText
+import io.github.manuelrtsch.sidetrack.account
+import io.github.manuelrtsch.sidetrack.chrome
+import io.github.manuelrtsch.sidetrack.confirmAction
+import io.github.manuelrtsch.sidetrack.confirmBar
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.noticeBar
+import io.github.manuelrtsch.sidetrack.playback
+import io.github.manuelrtsch.sidetrack.say
+import io.github.manuelrtsch.sidetrack.sidetrackBack
+import io.github.manuelrtsch.sidetrack.sidetrackOptions
+import io.github.manuelrtsch.sidetrack.with
 
 @Composable
 fun SettingsScreen(

@@ -5,6 +5,7 @@ import io.github.manuelrtsch.sidetrack.data.EpisodeMetaRepository
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgressRepository
 import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
+import io.github.manuelrtsch.sidetrack.settings.SettingsController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

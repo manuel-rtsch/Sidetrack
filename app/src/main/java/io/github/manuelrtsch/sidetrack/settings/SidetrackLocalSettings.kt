@@ -1,10 +1,13 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.settings
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import hrln.interactive.sidekit.design.input.T9Mode
+import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.search
 
 /**
  * Sidetrack's standalone settings, used when no compatible Sidekit host is installed.

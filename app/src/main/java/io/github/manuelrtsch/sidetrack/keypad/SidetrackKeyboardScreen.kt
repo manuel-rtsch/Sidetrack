@@ -25,7 +25,7 @@ import hrln.interactive.sidekit.sdk.settings.KeyTesterScreen
 import hrln.interactive.sidekit.sdk.settings.KeypadMappingScreen
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackItem
-import io.github.manuelrtsch.sidetrack.SidetrackLocalSettings
+import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 
 private enum class KeyboardPage { Main, Mapping, Capture, Tester }
 

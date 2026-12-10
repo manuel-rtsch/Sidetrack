@@ -21,6 +21,7 @@ import io.github.manuelrtsch.sidetrack.podcast.plainPodcastText
 import io.github.manuelrtsch.sidetrack.search.SearchResultsScreen
 import io.github.manuelrtsch.sidetrack.search.SearchScopesScreen
 import io.github.manuelrtsch.sidetrack.search.SearchScreen
+import io.github.manuelrtsch.sidetrack.settings.SidetrackNotes
 import kotlinx.coroutines.launch
 
 internal fun NavGraphBuilder.libraryGraph(

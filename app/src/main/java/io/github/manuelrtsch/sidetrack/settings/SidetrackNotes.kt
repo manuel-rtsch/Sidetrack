@@ -1,5 +1,9 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.settings
 
+import io.github.manuelrtsch.sidetrack.ROUTE_TARGET_CAPACITY
+import io.github.manuelrtsch.sidetrack.Show
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.saved
 import java.util.LinkedHashMap
 
 /** One notes screen: the heading, the plain-text body and the action-bar label. */

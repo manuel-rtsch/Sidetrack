@@ -30,6 +30,7 @@ import io.github.manuelrtsch.sidetrack.playlist.SavedHints
 import io.github.manuelrtsch.sidetrack.playlist.SavesController
 import io.github.manuelrtsch.sidetrack.search.SearchController
 import io.github.manuelrtsch.sidetrack.search.restoredSearchScopes
+import io.github.manuelrtsch.sidetrack.settings.SettingsController
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

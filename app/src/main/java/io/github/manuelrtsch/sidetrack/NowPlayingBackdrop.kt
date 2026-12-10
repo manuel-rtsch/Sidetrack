@@ -64,6 +64,7 @@ import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
+import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 

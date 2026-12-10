@@ -10,6 +10,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import io.github.manuelrtsch.sidetrack.podcast.plainPodcastText
+import io.github.manuelrtsch.sidetrack.settings.SidetrackNotes
 
 internal fun NavGraphBuilder.playbackGraph(
     nav: NavHostController,

@@ -1,9 +1,11 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.settings
 
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * One release in the in-app changelog. The text lives in `res/raw/changelog.txt` rather than in

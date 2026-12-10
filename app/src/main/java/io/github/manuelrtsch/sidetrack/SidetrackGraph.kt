@@ -25,6 +25,8 @@ import androidx.navigation.compose.navigation
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.sdk.media.RemoteArtwork
 import io.github.manuelrtsch.sidetrack.data.AppSessions
+import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
+import io.github.manuelrtsch.sidetrack.settings.settingsGraph
 import java.io.IOException
 
 /**

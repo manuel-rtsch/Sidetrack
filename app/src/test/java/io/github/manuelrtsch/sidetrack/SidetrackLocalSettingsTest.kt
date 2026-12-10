@@ -4,6 +4,7 @@ import android.content.Context
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadAccess
+import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

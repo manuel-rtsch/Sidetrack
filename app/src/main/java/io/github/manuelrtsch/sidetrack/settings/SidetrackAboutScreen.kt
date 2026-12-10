@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.settings
 
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -33,8 +33,16 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.BuildConfig
+import io.github.manuelrtsch.sidetrack.Diagnostics
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.empty
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.sidetrackBack
 import io.github.manuelrtsch.sidetrack.ui.InlineLinkArrowSize
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
+import io.github.manuelrtsch.sidetrack.with
 
 /** Where Sidetrack's source lives; the author row's "Source code" opens it in a browser. */
 internal const val SOURCE_CODE_URL = "https://github.com/manuel-rtsch/Sidetrack"

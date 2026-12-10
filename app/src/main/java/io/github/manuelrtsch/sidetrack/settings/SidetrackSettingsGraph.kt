@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,11 +14,40 @@ import androidx.navigation.compose.composable
 import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.LocalKeypad
 import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
+import io.github.manuelrtsch.sidetrack.ABOUT
+import io.github.manuelrtsch.sidetrack.ACCOUNT
+import io.github.manuelrtsch.sidetrack.APPEARANCE
+import io.github.manuelrtsch.sidetrack.APPEARANCE_LAYOUT
+import io.github.manuelrtsch.sidetrack.APPEARANCE_THEME
+import io.github.manuelrtsch.sidetrack.AUDIO_QUALITY
+import io.github.manuelrtsch.sidetrack.CHANGELOG
+import io.github.manuelrtsch.sidetrack.CHANGELOG_ENTRY
+import io.github.manuelrtsch.sidetrack.HELP
+import io.github.manuelrtsch.sidetrack.HOME
+import io.github.manuelrtsch.sidetrack.KEYBOARD
+import io.github.manuelrtsch.sidetrack.KEYPAD_GUIDE
+import io.github.manuelrtsch.sidetrack.KEYPAD_MODULE
+import io.github.manuelrtsch.sidetrack.LICENCES
+import io.github.manuelrtsch.sidetrack.LICENCE_TEXT
+import io.github.manuelrtsch.sidetrack.LINK_ACCOUNT
+import io.github.manuelrtsch.sidetrack.ONBOARDING
+import io.github.manuelrtsch.sidetrack.PLAYBACK
+import io.github.manuelrtsch.sidetrack.PlaybackScreen
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.ROOT
+import io.github.manuelrtsch.sidetrack.SERVICE_PICKER
+import io.github.manuelrtsch.sidetrack.SETTINGS
+import io.github.manuelrtsch.sidetrack.SIGN_IN
+import io.github.manuelrtsch.sidetrack.TaskKey
+import io.github.manuelrtsch.sidetrack.account
 import io.github.manuelrtsch.sidetrack.account.AccountScreen
 import io.github.manuelrtsch.sidetrack.account.PasswordSignInDefaults
 import io.github.manuelrtsch.sidetrack.account.SignInScreen
 import io.github.manuelrtsch.sidetrack.account.WebSignInScreen
 import io.github.manuelrtsch.sidetrack.auth.LocalAudioPermission
+import io.github.manuelrtsch.sidetrack.changelogArgs
+import io.github.manuelrtsch.sidetrack.changelogEntryRoute
+import io.github.manuelrtsch.sidetrack.chrome
 import io.github.manuelrtsch.sidetrack.data.AppSessions
 import io.github.manuelrtsch.sidetrack.data.KnownServices
 import io.github.manuelrtsch.sidetrack.data.SignInKind
@@ -27,7 +56,13 @@ import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeyboardScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadGuideScreen
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadModuleScreen
 import io.github.manuelrtsch.sidetrack.keypad.selectKeypadModule
+import io.github.manuelrtsch.sidetrack.library
+import io.github.manuelrtsch.sidetrack.licenceTextArgs
+import io.github.manuelrtsch.sidetrack.licenceTextRoute
 import io.github.manuelrtsch.sidetrack.onboarding.SidetrackOnboardingScreen
+import io.github.manuelrtsch.sidetrack.sidetrackViewModel
+import io.github.manuelrtsch.sidetrack.with
+import io.github.manuelrtsch.sidetrack.writes
 import kotlinx.coroutines.launch
 
 internal fun NavGraphBuilder.settingsGraph(

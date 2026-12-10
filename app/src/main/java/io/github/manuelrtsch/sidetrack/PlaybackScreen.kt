@@ -7,6 +7,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitList
+import io.github.manuelrtsch.sidetrack.settings.SettingsPage
+import io.github.manuelrtsch.sidetrack.settings.rememberScreenRows
 
 /**
  * What playback sounds like and how it carries on: the audio quality streamed, then autoplay,

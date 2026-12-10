@@ -13,6 +13,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.settings.ChangelogEntry
+import io.github.manuelrtsch.sidetrack.settings.ChangelogEntryScreen
+import io.github.manuelrtsch.sidetrack.settings.ChangelogScreen
+import io.github.manuelrtsch.sidetrack.settings.changelogEntries
+import io.github.manuelrtsch.sidetrack.settings.parseChangelog
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

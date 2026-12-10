@@ -21,7 +21,7 @@ import io.github.manuelrtsch.sidetrack.UiText
 import io.github.manuelrtsch.sidetrack.confirmAction
 import io.github.manuelrtsch.sidetrack.confirmBar
 import io.github.manuelrtsch.sidetrack.noticeBar
-import io.github.manuelrtsch.sidetrack.rememberScreenRows
+import io.github.manuelrtsch.sidetrack.settings.rememberScreenRows
 
 /**
  * The account behind the session: which service it is, the way to add an account, and — because it

@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -21,6 +21,13 @@ import hrln.interactive.sidekit.design.theme.CaseColour
 import hrln.interactive.sidekit.sdk.theme.SharedPreferencesSidekitThemeStore
 import hrln.interactive.sidekit.sdk.theme.caseColourChoices
 import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.rememberNowPlayingBackdropSetting
+import io.github.manuelrtsch.sidetrack.saved
+import io.github.manuelrtsch.sidetrack.with
+import io.github.manuelrtsch.sidetrack.writes
 
 /**
  * Sidetrack's appearance, in both of the shapes it can take.

@@ -24,6 +24,16 @@ import io.github.manuelrtsch.sidetrack.playlist.SaveToScreen
 import io.github.manuelrtsch.sidetrack.podcast.ShowScreen
 import io.github.manuelrtsch.sidetrack.search.SearchResultsScreen
 import io.github.manuelrtsch.sidetrack.search.SearchScreen
+import io.github.manuelrtsch.sidetrack.settings.AudioQualityScreen
+import io.github.manuelrtsch.sidetrack.settings.ChangelogEntryScreen
+import io.github.manuelrtsch.sidetrack.settings.ChangelogScreen
+import io.github.manuelrtsch.sidetrack.settings.LicenceTextScreen
+import io.github.manuelrtsch.sidetrack.settings.LicencesScreen
+import io.github.manuelrtsch.sidetrack.settings.ServicePickerScreen
+import io.github.manuelrtsch.sidetrack.settings.SettingsScreen
+import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
+import io.github.manuelrtsch.sidetrack.settings.changelogEntries
+import io.github.manuelrtsch.sidetrack.settings.licences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule

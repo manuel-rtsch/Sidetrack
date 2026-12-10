@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.settings
 
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -11,6 +11,11 @@ import androidx.compose.ui.res.stringResource
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.ReadingScreen
+import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.sidetrackBack
 
 /**
  * What changed in each release, newest first. A row opens its release, which is read on a
