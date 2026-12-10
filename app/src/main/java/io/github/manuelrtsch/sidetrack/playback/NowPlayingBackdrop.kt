@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.playback
 
 import android.os.Build
 import androidx.compose.foundation.Image
@@ -62,9 +62,22 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.ARTWORK_CACHE_PX
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.chrome
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
+import io.github.manuelrtsch.sidetrack.empty
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.mediaIdOrNull
+import io.github.manuelrtsch.sidetrack.mediaTextOrNull
+import io.github.manuelrtsch.sidetrack.playback
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
+import io.github.manuelrtsch.sidetrack.with
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.StateFlow
 

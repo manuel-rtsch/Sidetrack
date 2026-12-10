@@ -7,8 +7,10 @@ import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.data.ResumePoint
 import io.github.manuelrtsch.sidetrack.data.SpotifyMediaCatalog
 import io.github.manuelrtsch.sidetrack.data.SpotifySession
+import io.github.manuelrtsch.sidetrack.playback.NOW_PLAYING_NOTICE_MS
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
+import io.github.manuelrtsch.sidetrack.playback.isPlaying
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel

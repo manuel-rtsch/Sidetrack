@@ -38,7 +38,6 @@ import io.github.manuelrtsch.sidetrack.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.HistoryRow
 import io.github.manuelrtsch.sidetrack.LoadingScreen
 import io.github.manuelrtsch.sidetrack.MediaItem
-import io.github.manuelrtsch.sidetrack.NowPlayingTile
 import io.github.manuelrtsch.sidetrack.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.QueueTile
 import io.github.manuelrtsch.sidetrack.R
@@ -54,6 +53,7 @@ import io.github.manuelrtsch.sidetrack.loading
 import io.github.manuelrtsch.sidetrack.mediaContentType
 import io.github.manuelrtsch.sidetrack.mediaRowKeys
 import io.github.manuelrtsch.sidetrack.playback
+import io.github.manuelrtsch.sidetrack.playback.NowPlayingTile
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.rememberRowActionBarState
 import io.github.manuelrtsch.sidetrack.rowActionBarActions

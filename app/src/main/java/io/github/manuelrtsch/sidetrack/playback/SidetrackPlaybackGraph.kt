@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.playback
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,9 +9,48 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import io.github.manuelrtsch.sidetrack.ARTIST_RADIO
+import io.github.manuelrtsch.sidetrack.Album
+import io.github.manuelrtsch.sidetrack.Artist
+import io.github.manuelrtsch.sidetrack.ChromeUiState
+import io.github.manuelrtsch.sidetrack.Collection
+import io.github.manuelrtsch.sidetrack.Episode
+import io.github.manuelrtsch.sidetrack.MediaType
+import io.github.manuelrtsch.sidetrack.MissingArtistScreen
+import io.github.manuelrtsch.sidetrack.MissingCollectionScreen
+import io.github.manuelrtsch.sidetrack.NOW_PLAYING
+import io.github.manuelrtsch.sidetrack.PlaybackUiState
+import io.github.manuelrtsch.sidetrack.QUEUE
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.RADIO
+import io.github.manuelrtsch.sidetrack.SLEEP_TIMER
+import io.github.manuelrtsch.sidetrack.SavedUiState
+import io.github.manuelrtsch.sidetrack.Show
+import io.github.manuelrtsch.sidetrack.SidetrackViewModel
+import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.artistArgs
+import io.github.manuelrtsch.sidetrack.artistRoute
+import io.github.manuelrtsch.sidetrack.artistStation
+import io.github.manuelrtsch.sidetrack.artworkRoute
+import io.github.manuelrtsch.sidetrack.chrome
+import io.github.manuelrtsch.sidetrack.collectionRoute
+import io.github.manuelrtsch.sidetrack.empty
+import io.github.manuelrtsch.sidetrack.library
 import io.github.manuelrtsch.sidetrack.library.CollectionScreen
+import io.github.manuelrtsch.sidetrack.loading
+import io.github.manuelrtsch.sidetrack.mediaIdOrNull
+import io.github.manuelrtsch.sidetrack.notesRoute
+import io.github.manuelrtsch.sidetrack.openNowPlaying
+import io.github.manuelrtsch.sidetrack.openSaveTo
+import io.github.manuelrtsch.sidetrack.playback
 import io.github.manuelrtsch.sidetrack.podcast.plainPodcastText
+import io.github.manuelrtsch.sidetrack.saved
+import io.github.manuelrtsch.sidetrack.say
 import io.github.manuelrtsch.sidetrack.settings.SidetrackNotes
+import io.github.manuelrtsch.sidetrack.sidetrackArtistRoute
+import io.github.manuelrtsch.sidetrack.sidetrackViewModel
+import io.github.manuelrtsch.sidetrack.songStation
+import io.github.manuelrtsch.sidetrack.with
 
 internal fun NavGraphBuilder.playbackGraph(
     nav: NavHostController,

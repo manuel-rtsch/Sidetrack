@@ -32,7 +32,6 @@ import io.github.manuelrtsch.sidetrack.LICENCE_TEXT
 import io.github.manuelrtsch.sidetrack.LINK_ACCOUNT
 import io.github.manuelrtsch.sidetrack.ONBOARDING
 import io.github.manuelrtsch.sidetrack.PLAYBACK
-import io.github.manuelrtsch.sidetrack.PlaybackScreen
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.ROOT
 import io.github.manuelrtsch.sidetrack.SERVICE_PICKER
@@ -60,6 +59,7 @@ import io.github.manuelrtsch.sidetrack.library
 import io.github.manuelrtsch.sidetrack.licenceTextArgs
 import io.github.manuelrtsch.sidetrack.licenceTextRoute
 import io.github.manuelrtsch.sidetrack.onboarding.SidetrackOnboardingScreen
+import io.github.manuelrtsch.sidetrack.playback.PlaybackScreen
 import io.github.manuelrtsch.sidetrack.sidetrackViewModel
 import io.github.manuelrtsch.sidetrack.with
 import io.github.manuelrtsch.sidetrack.writes

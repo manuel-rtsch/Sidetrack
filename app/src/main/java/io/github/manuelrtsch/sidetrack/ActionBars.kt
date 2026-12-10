@@ -6,6 +6,8 @@ import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
+import io.github.manuelrtsch.sidetrack.playback.nowPlayingNoticeActions
+import io.github.manuelrtsch.sidetrack.playback.statusDescription
 
 /**
  * The bar while a replaced queue can still be taken back. It is the offer's usual shape: the

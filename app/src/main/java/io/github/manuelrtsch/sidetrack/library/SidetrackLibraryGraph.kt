@@ -73,7 +73,7 @@ import io.github.manuelrtsch.sidetrack.notesRoute
 import io.github.manuelrtsch.sidetrack.openNowPlaying
 import io.github.manuelrtsch.sidetrack.openTrack
 import io.github.manuelrtsch.sidetrack.playback
-import io.github.manuelrtsch.sidetrack.playbackState
+import io.github.manuelrtsch.sidetrack.playback.playbackState
 import io.github.manuelrtsch.sidetrack.playlist.CreatePlaylistScreen
 import io.github.manuelrtsch.sidetrack.playlist.EditPlaylistScreen
 import io.github.manuelrtsch.sidetrack.playlist.PlaylistAddResult

@@ -1,6 +1,9 @@
 package io.github.manuelrtsch.sidetrack
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.playback.Transport
+import io.github.manuelrtsch.sidetrack.playback.TransportState
+import io.github.manuelrtsch.sidetrack.playback.isPlaying
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest

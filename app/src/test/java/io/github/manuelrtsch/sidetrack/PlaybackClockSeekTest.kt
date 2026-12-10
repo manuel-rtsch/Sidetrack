@@ -1,5 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.playback.PlaybackClock
+import io.github.manuelrtsch.sidetrack.playback.SEEK_CONFIRM_TIMEOUT_MS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

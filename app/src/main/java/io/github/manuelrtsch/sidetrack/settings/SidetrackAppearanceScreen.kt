@@ -24,7 +24,7 @@ import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackItem
 import io.github.manuelrtsch.sidetrack.label
-import io.github.manuelrtsch.sidetrack.rememberNowPlayingBackdropSetting
+import io.github.manuelrtsch.sidetrack.playback.rememberNowPlayingBackdropSetting
 import io.github.manuelrtsch.sidetrack.saved
 import io.github.manuelrtsch.sidetrack.with
 import io.github.manuelrtsch.sidetrack.writes

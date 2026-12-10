@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.playback
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -11,8 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.manuelrtsch.sidetrack.SidetrackViewModel
 import io.github.manuelrtsch.sidetrack.data.AppSessions
+import io.github.manuelrtsch.sidetrack.playback
 import io.github.manuelrtsch.sidetrack.playback.PlaybackNotificationHooks
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * Whether the notification dialog belongs to the state that just arrived.

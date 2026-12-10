@@ -8,6 +8,11 @@ import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.data.ReconnectablePlaybackRuntime
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
+import io.github.manuelrtsch.sidetrack.playback.PlaybackClock
+import io.github.manuelrtsch.sidetrack.playback.PlaybackDriver
+import io.github.manuelrtsch.sidetrack.playback.PlaybackEffects
+import io.github.manuelrtsch.sidetrack.playback.Transport
+import io.github.manuelrtsch.sidetrack.playback.TransportState
 import io.github.manuelrtsch.sidetrack.test.SilentMediaCatalog
 import io.github.manuelrtsch.sidetrack.test.SilentServiceRuntime
 import kotlinx.coroutines.CoroutineScope

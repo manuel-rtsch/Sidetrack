@@ -9,6 +9,7 @@ import io.github.manuelrtsch.sidetrack.playback.MediaSessionRegistry
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
+import io.github.manuelrtsch.sidetrack.playback.isPlaying
 import io.github.manuelrtsch.sidetrack.test.TestAudioStream
 import java.net.HttpURLConnection
 import java.net.URL

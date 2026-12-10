@@ -8,6 +8,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.manuelrtsch.sidetrack.playback.ROW_CHIP_TAG
+import io.github.manuelrtsch.sidetrack.playback.ROW_PROGRESS_FILL_TAG
+import io.github.manuelrtsch.sidetrack.playback.ROW_PROGRESS_TAG
+import io.github.manuelrtsch.sidetrack.playback.RowAudio
+import io.github.manuelrtsch.sidetrack.playback.Transport
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals

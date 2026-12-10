@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.playback
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -29,8 +29,21 @@ import androidx.compose.ui.zIndex
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.CloseRowActionsWhenDisposed
+import io.github.manuelrtsch.sidetrack.LoadMoreFocusState
+import io.github.manuelrtsch.sidetrack.MediaItem
+import io.github.manuelrtsch.sidetrack.MediaRow
 import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.RegisterRowFocus
+import io.github.manuelrtsch.sidetrack.RowActionBarState
+import io.github.manuelrtsch.sidetrack.delete
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.playback
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
+import io.github.manuelrtsch.sidetrack.rememberMediaRowMetrics
+import io.github.manuelrtsch.sidetrack.rowActions
+import io.github.manuelrtsch.sidetrack.rowFocusTarget
+import io.github.manuelrtsch.sidetrack.section
 import io.github.manuelrtsch.sidetrack.ui.GUTTER_ANIM_MS
 import io.github.manuelrtsch.sidetrack.ui.GUTTER_SLIDE
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
@@ -42,6 +55,7 @@ import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
 import io.github.manuelrtsch.sidetrack.ui.SwipeAction
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * What a queue row reads: the collaborators that outlive the screen, and the few values the screen

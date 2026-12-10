@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.playback
 
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.focusable
@@ -47,7 +47,11 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.playback
 import io.github.manuelrtsch.sidetrack.playback.formatDuration
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * How tall the band between the two times has to be when it carries a control: the touch target

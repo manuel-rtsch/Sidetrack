@@ -1,5 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.playback.SEEK_BUNDLE_WINDOW_MS
+import io.github.manuelrtsch.sidetrack.playback.SeekBundler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy

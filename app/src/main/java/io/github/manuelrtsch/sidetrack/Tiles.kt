@@ -17,6 +17,9 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.playback.PODCAST_SKIP_MS
+import io.github.manuelrtsch.sidetrack.playback.Transport
+import io.github.manuelrtsch.sidetrack.playback.isPlaying
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 
 /**

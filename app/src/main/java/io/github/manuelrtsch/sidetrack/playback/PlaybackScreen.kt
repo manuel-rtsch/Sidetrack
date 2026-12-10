@@ -1,4 +1,4 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.playback
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
@@ -7,8 +7,20 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.components.SidekitList
+import io.github.manuelrtsch.sidetrack.AccountUiState
+import io.github.manuelrtsch.sidetrack.ChromeUiState
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.ServiceCapabilities
+import io.github.manuelrtsch.sidetrack.SidetrackItem
+import io.github.manuelrtsch.sidetrack.account
+import io.github.manuelrtsch.sidetrack.asString
+import io.github.manuelrtsch.sidetrack.chrome
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.playback
+import io.github.manuelrtsch.sidetrack.section
 import io.github.manuelrtsch.sidetrack.settings.SettingsPage
 import io.github.manuelrtsch.sidetrack.settings.rememberScreenRows
+import io.github.manuelrtsch.sidetrack.with
 
 /**
  * What playback sounds like and how it carries on: the audio quality streamed, then autoplay,

@@ -1,6 +1,11 @@
-package io.github.manuelrtsch.sidetrack
+package io.github.manuelrtsch.sidetrack.playback
 
+import io.github.manuelrtsch.sidetrack.R
+import io.github.manuelrtsch.sidetrack.UiText
+import io.github.manuelrtsch.sidetrack.label
+import io.github.manuelrtsch.sidetrack.playback
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
+import io.github.manuelrtsch.sidetrack.with
 
 /*
  * The timer's words on the three surfaces that survive it: the square on Now Playing's bar (spoken,
