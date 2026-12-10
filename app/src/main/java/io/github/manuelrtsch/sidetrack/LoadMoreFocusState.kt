@@ -35,6 +35,7 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
+import io.github.manuelrtsch.sidetrack.ui.stopHoldAtListEnd
 
 /**
  * A compact navigation row for list-level actions such as "See more", "Search in" and the
@@ -233,11 +234,13 @@ fun LoadMoreRow(
     } else {
         Modifier
     }
+    // The footer is the last row of its list by definition, so a held Down stops on it instead of
+    // walking into the action bar below. A fresh press still reaches the bar.
     Column(modifier.fillMaxWidth()) {
         TerminalRow(
             // While the retry runs the row is the plain footer again: the spinner carries the state.
             if (failed && !loading) stringResource(R.string.list_load_more_failed) else label,
-            modifier = focusModifier,
+            modifier = focusModifier.stopHoldAtListEnd(),
             loading = loading,
             // The arrow is only for the idle row; TerminalRow swaps the spinner into its slot while
             // the page is in flight, so the footer never shows both.
@@ -254,12 +257,25 @@ fun LoadMoreRow(
     }
 }
 
-/** A shallow terminal row that loads the next page only when the user presses it. */
+/**
+ * A shallow terminal row that loads the next page only when the user presses it.
+ *
+ * [endsList] is true when nothing focusable follows the row, which is what makes it the end of a
+ * held Down: the repeat presses stop here instead of walking into the action bar. A row placed
+ * above more rows (the artist page's "All songs" above its albums) passes false, because a hold
+ * has to keep travelling through it.
+ */
 @Composable
-fun SeeMoreRow(label: String, loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SeeMoreRow(
+    label: String,
+    loading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    endsList: Boolean = true
+) {
     TerminalRow(
         label,
-        modifier = modifier,
+        modifier = if (endsList) modifier.stopHoldAtListEnd() else modifier,
         loading = loading,
         linkArrow = true,
         // Same rule as the Load more row: a row that turns non-clickable while loading also stops

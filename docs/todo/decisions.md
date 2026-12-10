@@ -143,6 +143,18 @@ the contract wins.
   block would pin itself to the top. Home's empty history and the queue's empty tail therefore
   render the rows above the block and give the block the rest of the page as its own region.
 - A failed load-more page becomes a retry row and keeps the list. Retry on click only, never scroll.
+- **A held Down stops at the list's last row.** The action bar is drawn over the bottom of the
+  list, so the next focus search from the footer used to land on it: a hold walked past "Load more"
+  onto Back, and each further page cost an Up back to the footer and an OK. `stopHoldAtListEnd`
+  (`ui/HoldAtListEnd.kt`) eats the repeat presses that carried the cursor onto the footer, so the
+  page is one OK. A fresh press after the key comes up still enters the bar, because Down past the
+  last row is the bar's one route from the bottom of a list. The hold is recognised from the event
+  (repeat count, event time past its down time, or the same down time as the press before), never
+  from a timer, because input sources differ in what they set. It is applied by `LoadMoreRow`
+  always and by `SeeMoreRow` unless `endsList = false`: the artist page's "All songs" sits above
+  its albums and must let the hold travel through.
+- Not taken: gating the row on a time window. It would swallow a fast second tap, and it cannot
+  tell the first repeat of a 500 ms initial repeat delay from a new press.
 - Writes run under `TaskKey.Action(kind, target)` and refuse a second press. `SideAction` has no
   disabled state, so the pending label plus that refusal is the guard.
 - `runOptimistic` in `SavesController` owns flip → call → rollback + notice. `Transport` is one

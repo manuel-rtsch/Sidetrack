@@ -160,7 +160,10 @@ fun ArtistScreen(
                         resources.getString(R.string.artist_all_songs),
                         loading = false,
                         onClick = onAllSongs,
-                        modifier = Modifier.listFade(listState, allSongsIndex)
+                        modifier = Modifier.listFade(listState, allSongsIndex),
+                        // The albums follow this row, so a held Down keeps travelling through it
+                        // into them instead of stopping here.
+                        endsList = false
                     )
                 }
                 rowIndex += 1
