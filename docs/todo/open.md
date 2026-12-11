@@ -60,6 +60,27 @@ unreadable. The checker is worth having: the same pass found three real nits tha
   pattern; `try`/`catch` or an explicit `.onFailure` both read as intent) and delete the flag. Worth
   doing file by file when the surrounding code is touched, not as one mechanical sweep: several of
   these swallow a failure that the caller may want to see.
+## Up from the search field does not leave it
+
+**Where:** `app/.../search/SearchScreen.kt` (the field's `onPreviewKeyEvent`),
+`app/src/test/.../SearchFieldExitTest.kt`.
+
+`SearchFieldExitTest` asserts that Up and Down take the user out of the search field, which is what
+its doc comment describes as the screen's contract. Down does and can be asserted: the key lands on
+the keypad's typing strip. Up does not — Sidekit hands it to the keypad's focus bar, which gives it
+back to the field it belongs to, so the field keeps focus and `assertIsNotFocused` fails once the
+test runs in keyboard input mode, which is what a D-pad device is always in. The file therefore
+stays on the rule's default touch mode, where the platform swallows the first key leaving touch mode
+and the assertion passes without ever reaching the field.
+
+This is not caused by the 1.13 bump: Robolectric reported `InputMode.Touch` under the old rule too
+(probed on both BOMs), so the two Up tests never tested the field's own handling. 1.13 only made it
+visible, because its parameterless rule now sets the input mode explicitly (see
+[`decisions.md`](decisions.md), "Compose 1.13 re-sources the focus band").
+
+- [ ] Decide whether Up must leave the field at all. If it must, take the key in the app's own
+      `onPreviewKeyEvent` — it already owns the submit keys ahead of the field — and put this file
+      back on `ComposeUiTestConfig(inputMode = InputMode.Keyboard)`.
 
 ## The Licences page shows no focus indicator
 
