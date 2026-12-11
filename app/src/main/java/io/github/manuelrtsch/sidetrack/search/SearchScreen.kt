@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -157,10 +158,13 @@ fun SearchScreen(
     val keypad = LocalKeypad.current
     val term = typed.trim()
     val canSearch = term.length >= 2
-    // One submit path for the Search action, the IME's Done and the letterless keypads.
+    // One submit path for the Search action, the IME's Done and the letterless keypads. The term
+    // is capped where the controller stores it; the field is rewritten to the same cap so what is
+    // on screen is what was searched.
     val focusManager = LocalFocusManager.current
     val submit = {
         if (canSearch) {
+            val term = typed.trim().take(SEARCH_QUERY_MAX_LENGTH)
             field.setTextAndPlaceCursorAtEnd(term)
             onSearch(term)
         } else {
@@ -449,8 +453,10 @@ private fun SearchHistoryRow(
 }
 
 /**
- * The results page for the submitted query. The term is the title and cannot be edited here: Back
- * returns to the field holding it. Options changes the categories, and toggling one searches again.
+ * The results page for the submitted query. The term heads the info line above the results and
+ * cannot be edited here: Back returns to the field holding it. The info line's tap opens the
+ * category chooser, and toggling one searches again. No options: a search's answer owes the
+ * Options key nothing — Now playing answers to the keypad shortcut.
  */
 @Composable
 internal fun SearchResultsScreen(
@@ -489,7 +495,7 @@ internal fun SearchResultsScreen(
         includedSearchScopes(supportedScopes, search.searchScopes).toSet()
     }
     // The category row alone cannot say why a type is missing: a filtered search names what it
-    // reads, and this line is the one tap back to the chooser.
+    // reads, and the info line's second row is the one tap back to the chooser.
     val filterSummary = remember(supportedScopes, search.searchScopes, resources) {
         if (supportedScopes.any { it !in search.searchScopes }) {
             searchScopeSummary(supportedScopes, search.searchScopes, resources) { it.label.resolve(resources) }
@@ -528,13 +534,14 @@ internal fun SearchResultsScreen(
     // A failure replaces the list, so drop an in-flight page: a retry must not read its result set
     // as a page that just arrived.
     LaunchedEffect(failed) { if (failed) moreFocus.reset() }
+    // No title and no options: the term lives in the info line above the results, not in a header
+    // of its own, and the top-right corner is space the reader gets back.
     SidekitScaffold(
-        title = query.ifBlank { resources.getString(R.string.action_search) },
+        title = null,
         modifier = Modifier
             .dismissRowActionsOnVerticalKey(rows.bar)
             .consumeCategoryHoldRepeats(holdGate),
-        actions = actions,
-        options = sidetrackOptions(resources, searchInOption(onScopes, resources), onNowPlaying = onNowPlaying)
+        actions = actions
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
@@ -605,15 +612,21 @@ internal fun SearchResultsScreen(
             // the content.
             categoryRow = { modifier ->
                 Column(modifier) {
-                    if (filterSummary != null) {
-                        InfoLine(
-                            text = InfoLineText(resources.getString(R.string.search_in), filterSummary),
-                            // A row action bar owns the focus while it is open, like the category
-                            // buttons below this line.
-                            onClick = if (rows.bar.selection == null) onScopes else null,
-                            onClickLabel = resources.getString(R.string.a11y_change_search_categories)
-                        )
-                    }
+                    // Past tense above the results: the line names the term and, where categories
+                    // were left out, what was read.
+                    InfoLine(
+                        text = InfoLineText(
+                            resources.getString(R.string.search_results_for, query),
+                            filterSummary?.let { resources.getString(R.string.search_results_from, it) }.orEmpty()
+                        ),
+                        // The second row only exists while filtering, and so does the tap back to
+                        // the chooser; a row action bar owns the focus while it is open, like the
+                        // category buttons below this line.
+                        stacked = filterSummary != null,
+                        onClick = if (filterSummary != null && rows.bar.selection == null) onScopes else null,
+                        onClickLabel = resources.getString(R.string.a11y_change_search_categories)
+                    )
+                    Spacer(Modifier.height(SidekitTheme.spacing.pageGap))
                     ContentFilterRow(
                         filters = SearchScope.entries,
                         selected = scope,
@@ -676,14 +689,6 @@ private val SearchScope.icon: SidekitIcon
         SearchScope.Artists -> SidekitIcon.Artist
         SearchScope.Shows -> SidekitIcon.Mic
     }
-
-/** Opens the category chooser from the results page without giving up the term being read. */
-private fun searchInOption(onClick: () -> Unit, resources: android.content.res.Resources) = SideAction(
-    key = "searchIn",
-    label = resources.getString(R.string.search_in),
-    icon = SidekitIcon.Search,
-    onClick = onClick
-)
 
 /** Lets the user choose which search categories are queried without hiding them in Options. */
 @Composable

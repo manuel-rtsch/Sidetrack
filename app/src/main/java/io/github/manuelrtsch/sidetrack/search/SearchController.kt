@@ -30,6 +30,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
+ * The longest term a search may hold. Nobody searches with a paragraph, and the cap keeps the
+ * term out of overlong request URLs and off the results page's one line; the field is rewritten
+ * to it on submit, so what is on screen is what was searched.
+ */
+internal const val SEARCH_QUERY_MAX_LENGTH = 32
+
+/**
  * The search screen's state machine: the query's lifecycle, the per-category paging and the
  * empty-query reset.
  *
@@ -236,8 +243,9 @@ internal class SearchController(
      * instead of resurrecting the last submitted term.
      */
     fun setDraftQuery(query: String) {
-        if (store.value.query == query) return
-        store.update { it.copy(query = query) }
+        val capped = query.take(SEARCH_QUERY_MAX_LENGTH)
+        if (store.value.query == capped) return
+        store.update { it.copy(query = capped) }
     }
 
     /**
@@ -247,7 +255,7 @@ internal class SearchController(
      * the previous query are dropped here and the term is written to history at the same moment.
      */
     fun submitSearch(rawQuery: String) {
-        val query = rawQuery.trim()
+        val query = rawQuery.trim().take(SEARCH_QUERY_MAX_LENGTH)
         if (query.length < 2) return
         val history = updatedSearchHistory(store.value.searchHistory, query)
         // A new query is a fresh browse: the pages of the previous query have no worth under it.
@@ -283,7 +291,8 @@ internal class SearchController(
         val current = store.value.searchHistory
         val next = removedSearchHistory(current, query)
         if (next == current) return
-        // Kind, not the term: a query has no length limit, and a notice's message is its visible label.
+        // Kind, not the term: the cap makes every stored term short, and a notice's message is its
+        // visible label.
         store.update { it.copy(searchHistory = next).say(UiText.of(R.string.notice_removed_search_term), NoticeKind.Success) }
         saveSearchHistory(next)
     }

@@ -96,7 +96,7 @@ with it:
   Shuffle or Repeat.
 
 **Sidetrack's one-destination screens** are Library's `Search`, Settings' `About`, the artist
-pages' `Artist radio`, Search results' `Edit search`, the podcast page's `Read full show notes`, and
+pages' `Artist radio`, Search results' `Edit`, the podcast page's `Read full show notes`, and
 the layout picker's `Keypad guide`. A deep settings page is a leaf and keeps Back alone.
 `artistRadioAction`, `keypadGuideAction`, `showNotesAction` and `editSearchAction` are the factories
 for this bar, next to the Options ones. The button steps aside while a row bar is showing.

@@ -120,6 +120,8 @@ private val InfoLineArrowSize = 22.dp
 internal fun InfoLine(
     text: InfoLineText,
     modifier: Modifier = Modifier,
+    /** Force the two-row layout even when both halves would fit side by side. */
+    stacked: Boolean = false,
     onClick: (() -> Unit)? = null,
     onClickLabel: String? = null
 ) {
@@ -155,8 +157,8 @@ internal fun InfoLine(
         } else {
             0
         }
-        val stacked = constraints.hasBoundedWidth &&
-            infoLineStacks(creditWidth, detailsWidth, constraints.maxWidth, trailing)
+        val stacked = stacked ||
+            (constraints.hasBoundedWidth && infoLineStacks(creditWidth, detailsWidth, constraints.maxWidth, trailing))
         if (stacked) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.5.dp)) {
