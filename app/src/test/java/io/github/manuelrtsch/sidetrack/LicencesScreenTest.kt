@@ -1,6 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
@@ -27,7 +29,8 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LicencesScreenTest {
-    @get:Rule val compose = createComposeRule()
+    // 1.13's parameterless rule starts tests in touch mode; D-pad traversal needs keyboard.
+    @get:Rule val compose = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     @Test
     fun `every licence the app ships has a box, with its licence beside it`() {

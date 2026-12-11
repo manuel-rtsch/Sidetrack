@@ -6,22 +6,17 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.onFocusedBoundsChanged
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.core.library
 import kotlin.math.abs
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 /**
  * How long another focus move still counts as the same scrub. A key held down repeats faster than
@@ -32,61 +27,29 @@ internal const val HOLD_WINDOW_MS = 120L
 /** How long the list takes to slide one row after the old square has closed. */
 internal const val FOCUS_GLIDE_MS = 180
 
-/** The focused child's bounds when focus moved, relative to the list's viewport. */
-private data class FocusRequest(val offset: Float, val size: Float, val version: Long)
-
 /**
- * Watches the focused child independently of the bring-into-view machinery.
- *
- * A focused row that is already fully visible never produces a bring-into-view request, so a spec
- * alone would leave it wherever it happened to be. The focus bounds observer is told about every
- * focus change, which is what lets the row be parked in the second slot on every step, not only
- * when the list has to scroll to reach it.
- */
-private class FocusTracker {
-    var listTop = 0f
-    var request by mutableStateOf<FocusRequest?>(null)
-        private set
-
-    private var lastBounds: LayoutCoordinates? = null
-    private var version = 0L
-
-    fun onFocused(bounds: LayoutCoordinates?) {
-        if (bounds == null) {
-            lastBounds = null
-            return
-        }
-        // Our own glide repositions the focused child every frame; those callbacks must not
-        // restart the glide. A focus move hands over a different focused node.
-        if (bounds === lastBounds) return
-        lastBounds = bounds
-        val rect = bounds.boundsInRoot()
-        request = FocusRequest(
-            offset = rect.top - listTop,
-            size = bounds.size.height.toFloat(),
-            version = ++version
-        )
-    }
-}
-
-/**
- * Drives a list's scroll from the focused child and from its gutters, so a key step reads as one
- * sequence: the row that lost focus closes its square, the list glides until the focused row sits
- * one slot below the top, then the new square arrives. [RowGutterState.Settle] owns the opening and
- * waits for this glide once the state is attached.
+ * Drives a list's scroll from the row that holds focus and from its gutters, so a key step reads
+ * as one sequence: the row that lost focus closes its square, the list glides until the focused
+ * row sits one slot below the top, then the new square arrives. [RowGutterState.Settle] owns the
+ * opening and waits for this glide once the state is attached.
  *
  * This is the app-wide version of the queue's band. Every list calls it with the states its rows
  * use (a library mixes track rows and artist/album rows, so it passes both), attaches the returned
  * modifier to its list, and sets `SidekitList(focusScroll = false)`; Sidekit's own band would
  * otherwise scroll at the same time.
  *
- * A held key, or a row that has not been built, parks in the same measure pass. The focus would
- * otherwise outrun the animation and the lazy list would drop the row before the glide reached it.
+ * The focused row's geometry is read from the row shells' own focus report
+ * ([RowGutterState.focusedKey]) against the list's layout info, rather than from a per-child
+ * bounds callback. Every row publishes its focus change here, which is what lets the row be parked
+ * in the second slot on every step, not only when the list has to scroll to reach it: a focused
+ * row that is already fully visible never produces a bring-into-view request, so a spec alone
+ * would leave it wherever it happened to be. (Compose 1.13 removed the bounds callback this band
+ * used to ride; the row shells carry the same signal.)
+ *
+ * A held key, or a row that has not been built yet, parks in the same measure pass. The focus
+ * would otherwise outrun the animation and the lazy list would drop the row before the glide
+ * reached it.
  */
-// Focused bounds is the only callback that also fires when the newly focused row is already fully
-// visible; a bring-into-view spec is never consulted in that case. The modifier still works in the
-// Compose version this app pins.
-@Suppress("DEPRECATION")
 @Composable
 fun ListFocusGlide(
     padding: PaddingValues,
@@ -98,16 +61,35 @@ fun ListFocusGlide(
     // Settle waits for the scroll once it can see the list; a screen that remembered its gutter
     // state before the scaffold still gets the close -> glide -> open order.
     gutters.forEach { it.attachListState(listState) }
-    val tracker = remember { FocusTracker() }
     val clock = remember { FocusClock() }
-    val request = tracker.request
-    LaunchedEffect(request) {
-        val focused = request ?: return@LaunchedEffect
-        val now = SystemClock.uptimeMillis()
-        val sinceLastFocus = clock.last?.let { now - it } ?: Long.MAX_VALUE
-        clock.last = now
-        val gap = listState.layoutInfo.mainAxisItemSpacing
-        val delta = focused.offset - (top + focused.size + gap)
+    // At most one gutter state holds a key: a focus move hands the key over inside one dispatch,
+    // so the row that lost focus clears itself before the new row's key is read again.
+    val focusedKey = gutters.firstNotNullOfOrNull { it.focusedKey }
+    LaunchedEffect(focusedKey) {
+        // Focus leaving the rows — to a bar, a tile, the list's edge — is not a new target: the
+        // glide keeps driving to the row it was already driving to, so the list never stops
+        // between two slots. The timestamp stays the last real focus move's, so a glide that
+        // finishes after focus left is still measured against the step that started it.
+        val key = focusedKey ?: clock.lastKey ?: return@LaunchedEffect
+        if (focusedKey != null) clock.last = SystemClock.uptimeMillis()
+        clock.lastKey = key
+        // The newly focused row is composed before the measure pass that gives it a slot: wait
+        // for the list to report its geometry. If focus moves on first, this effect restarts
+        // with the new key and the wait starts over.
+        val focused = snapshotFlow {
+            listState.layoutInfo.visibleItemsInfo
+                .firstOrNull { it.key == key }
+                ?.let { it.offset.toFloat() to it.size.toFloat() }
+        }.filterNotNull().first()
+        val sinceLastFocus = clock.last?.let { SystemClock.uptimeMillis() - it } ?: Long.MAX_VALUE
+        val layout = listState.layoutInfo
+        val gap = layout.mainAxisItemSpacing
+        // A row's offset lives in scroll-position space: the list adds its top content padding
+        // when it places the row, so the row's visual top is `offset + beforeContentPadding`.
+        // The target — one slot below the first row's slot — is measured from the glide's own
+        // top padding; the two paddings cancel on every list that passes one padding to both,
+        // and the difference is kept so a band parked against a different edge still lands right.
+        val delta = (focused.first + layout.beforeContentPadding) - (top + focused.second + gap)
         if (abs(delta) <= 1f) return@LaunchedEffect
         if (sinceLastFocus <= HOLD_WINDOW_MS) {
             listState.dispatchRawDelta(delta)
@@ -123,11 +105,10 @@ fun ListFocusGlide(
         listState.animateScrollBy(delta, tween(FOCUS_GLIDE_MS, easing = FastOutSlowInEasing))
     }
     return Modifier
-        .onGloballyPositioned { tracker.listTop = it.boundsInRoot().top }
-        .onFocusedBoundsChanged(tracker::onFocused)
 }
 
-/** The last focus timestamp survives the effect restarting on every step. */
+/** The last focus target and its timestamp survive the effect restarting on every step. */
 private class FocusClock {
     var last: Long? = null
+    var lastKey: Any? = null
 }
