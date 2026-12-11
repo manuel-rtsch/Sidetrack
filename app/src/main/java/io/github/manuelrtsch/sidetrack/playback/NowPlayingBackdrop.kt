@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -134,44 +133,46 @@ private val BackdropBlur = 11.dp
 private val BlurApiLevel = 31
 
 /**
- * Base scrim applied on all Android versions to ensure text readability over bright artwork.
- * Stronger than the original scrim to work without blur on older versions.
+ * The scrim's darkness at the anchors of the panel wash, top to bottom: solid black at both edges,
+ * a slightly darker band of artwork near the top, the lightest band between the words and the
+ * transport, and its darkest across the title and artist. The values are the wash's shape, not
+ * layers to stack: one gradient is painted, so nothing superposes on anything else.
  */
-private val BaseScrim = Brush.verticalGradient(
-    0f to Color.Black.copy(alpha = 0.25f),
-    0.4f to Color.Black.copy(alpha = 0.45f),
-    1f to Color.Black.copy(alpha = 0.65f)
-)
+private val EdgeAlpha = 1f
+private val TopBandAlpha = 0.22f
+private val ClearAlpha = 0.15f
+private val TextAlpha = 0.5f
 
 /** How far above the title the shade starts, and how far below the artist it has faded out again. */
 private val TextShadeFadeIn = 80.dp
 private val TextShadeFadeOut = 96.dp
 
-/**
- * The top fade's reach before the title block has been measured: a fraction of the panel, clamped
- * so it never swallows the middle nor leaves the edge as a sliver.
- */
-private val TopScrimFallbackFraction = 0.3f
-private val TopScrimMinHeight = 120.dp
-private val TopScrimMaxFraction = 0.45f
+/** Where the top edge's black has eased into the top band: a short ramp, not a wash down the panel. */
+private val TopBandReach = 0.12f
 
-/** The shade's colour where it is strongest: over the words, not across the whole panel. */
-private val TextShadeColor = Color.Black.copy(alpha = 0.24f)
+/** The words' band before it has been measured, as fractions of the panel: the first frame only. */
+private val TextFallbackTop = 0.30f
+private val TextFallbackBottom = 0.42f
 
 /**
- * Eased trapezoid: flat between [rise] and [fall], easing to nothing at both ends. A two-stop ramp
- * still has a visible corner where it meets the flat part; this has none.
+ * The wash's darkness at [t], eased between its anchors: every segment runs on smoothstep, so each
+ * anchor is a smooth crest or trough rather than a corner, and the panel reads as one continuous
+ * wash of black over the artwork instead of several fades stacked on each other.
  */
-private fun trapezoid(rise: Float, fall: Float, color: Color): Brush {
-    val steps = 24
+private fun alphaAt(anchors: List<Pair<Float, Float>>, t: Float): Float {
+    val next = anchors.indexOfFirst { it.first >= t }.coerceAtLeast(1)
+    val (t0, a0) = anchors[next - 1]
+    val (t1, a1) = anchors[next]
+    if (t1 <= t0) return a1
+    val local = ((t - t0) / (t1 - t0)).coerceIn(0f, 1f)
+    return a0 + (a1 - a0) * smoothstep(local)
+}
+
+/** Samples [anchors] (panel fractions to alphas) into the fine gradient that paints the wash. */
+private fun sampledScrim(anchors: List<Pair<Float, Float>>, steps: Int = 96): Brush {
     val stops = (0..steps).map { index ->
         val t = index / steps.toFloat()
-        val weight = when {
-            t < rise -> smoothstep(t / rise)
-            t > fall -> smoothstep((1f - t) / (1f - fall))
-            else -> 1f
-        }
-        t to color.copy(alpha = color.alpha * weight)
+        t to Color.Black.copy(alpha = alphaAt(anchors, t))
     }
     return Brush.verticalGradient(*stops.toTypedArray())
 }
@@ -182,109 +183,50 @@ private fun smoothstep(value: Float): Float {
 }
 
 /**
- * [color] at the edge, eased to nothing: the mirror of a ramp up to solid, with the same
- * smoothstep easing at both ends so the fade shows no corner where it stops.
- */
-private fun edgeFade(color: Color): Brush {
-    val steps = 24
-    val stops = (0..steps).map { index ->
-        val t = index / steps.toFloat()
-        t to color.copy(alpha = color.alpha * (1f - smoothstep(t)))
-    }
-    return Brush.verticalGradient(*stops.toTypedArray())
-}
-
-/**
- * The fade from the top edge down, mirroring [ChromeScrim]: bright artwork used to be framed only
- * at the bottom, which left the panel's top row — the brightest band of a cover crop — as the
- * brightest thing on the screen. Solid black at the edge, eased to nothing where the title's shade
- * begins ([TextShadeFadeIn] above the words), so the two scrims merge into one darkening from the
- * edge down to the text instead of two fades with a bright gap between. Before the first
- * measurement the fade covers a fixed fraction of the panel.
- */
-@Composable
-private fun BoxScope.TopScrim(maxHeight: Dp, textBlock: Rect?, backdropTop: Float?) {
-    val density = LocalDensity.current
-    val measured = if (textBlock != null && backdropTop != null) {
-        with(density) { (textBlock.top - backdropTop - TextShadeFadeIn.toPx()).toDp() }
-    } else {
-        null
-    }
-    val height = (measured ?: maxHeight * TopScrimFallbackFraction)
-        .coerceIn(TopScrimMinHeight, maxHeight * TopScrimMaxFraction)
-    if (height <= 0.dp) return
-    Box(
-        Modifier
-            .align(Alignment.TopCenter)
-            .fillMaxWidth()
-            .height(height)
-            .background(edgeFade(Color.Black))
-    )
-}
-
-/**
- * The shade behind the title and artist, placed on the block those two lines actually occupy rather
- * than on a fraction of the panel: the body's spacers above and below the type are weights, so where
- * the words land depends on how many lines the title takes. [block] is the measured text area in
- * root coordinates, [backdropTop] this layer's own root origin, so the band follows the type as it
- * reflows and fades out below the artist instead of running down to the transport.
+ * The one scrim over the whole panel: solid black behind the action bar, up through the lightest
+ * band of artwork, darkest across the words, and back through a slightly brighter band into solid
+ * black at the top edge. One gradient rather than a base plus a shade plus two edge fades, because
+ * stacked fades superpose — every transition was the sum of two or three ramps, and on bright
+ * artwork the pile-ups read as bands rather than as one darkening.
  *
- * The band is full-bleed, so its sides are the panel's own edges and only the top and bottom need a
- * ramp; both are eased, so there is no corner where the fade meets the flat part.
+ * The darkness follows the things it serves: the chrome's real geometry anchors the bottom (so the
+ * action bar has no seam and the artwork never meets it directly), and the title and artist are
+ * measured where the body placed them — the body's spacers are weights, so where the words land
+ * depends on how many lines the title takes. Before the first measurement the words' band falls
+ * back to fixed fractions of the panel; the frame after corrects it.
  */
 @Composable
-private fun BoxScope.TextShade(block: Rect?, backdropTop: Float?) {
-    if (block == null || backdropTop == null) return
+private fun BoxScope.PanelScrim(maxHeight: Dp, spacing: SidekitSpacing, textBlock: Rect?, backdropTop: Float?) {
     val density = LocalDensity.current
-    val blockTop = with(density) { (block.top - backdropTop).toDp() }
-    val blockHeight = with(density) { block.height.toDp() }
-    val top = blockTop - TextShadeFadeIn
-    val height = blockHeight + TextShadeFadeIn + TextShadeFadeOut
-    if (height <= 0.dp) return
-    val rise = (TextShadeFadeIn / height).coerceIn(0f, 1f)
-    val fall = (1f - TextShadeFadeOut / height).coerceIn(0f, 1f)
-    Box(
-        Modifier
-            .align(Alignment.TopCenter)
-            .fillMaxWidth()
-            .offset(y = top)
-            .height(height)
-            .background(trapezoid(rise, fall, TextShadeColor))
-    )
-}
-
-/**
- * The fade from the bottom chrome up: solid black behind the action bar, reaching transparent at
- * the transport row's top edge. Anchored to the real chrome, not a fraction of the screen, so the
- * bar has no seam and the artwork never meets it directly.
- */
-@Composable
-private fun BoxScope.ChromeScrim(maxHeight: Dp, spacing: SidekitSpacing) {
     val actionBarTop = maxHeight - spacing.pagePadding - LocalActionBarHeight.current
     val transportTop = actionBarTop - spacing.pageGap - spacing.itemHeight
-    val scrimHeight = maxHeight - transportTop
-    if (scrimHeight <= 0.dp) return
-    val blackAt = ((actionBarTop - transportTop) / scrimHeight).coerceIn(0f, 1f)
-    Box(
-        Modifier
-            .align(Alignment.BottomCenter)
-            .fillMaxWidth()
-            .height(scrimHeight)
-            .background(
-                Brush.verticalGradient(
-                    0f to Color.Transparent,
-                    blackAt to Color.Black,
-                    1f to Color.Black
-                )
-            )
-    )
+    val (textTop, textBottom) = if (textBlock != null && backdropTop != null) {
+        with(density) {
+            (textBlock.top - backdropTop).toDp() to (textBlock.bottom - backdropTop).toDp()
+        }
+    } else {
+        maxHeight * TextFallbackTop to maxHeight * TextFallbackBottom
+    }
+    // Sorted so a low title or a tall panel compresses the segments instead of inverting them.
+    val anchors = listOf(
+        0.dp to EdgeAlpha,
+        (maxHeight * TopBandReach) to TopBandAlpha,
+        (textTop - TextShadeFadeIn) to TopBandAlpha,
+        textTop to TextAlpha,
+        textBottom to TextAlpha,
+        (textBottom + TextShadeFadeOut) to ClearAlpha,
+        transportTop to ClearAlpha,
+        actionBarTop to EdgeAlpha,
+        maxHeight to EdgeAlpha
+    ).map { (y, alpha) -> (y / maxHeight).coerceIn(0f, 1f) to alpha }
+        .sortedBy { it.first }
+    Box(Modifier.matchParentSize().background(sampledScrim(anchors)))
 }
 
 /**
  * The cover, scaled to cover the panel's width (cropped at the long axis, never letterboxed).
- * On Android 12+ it's blurred; on older versions a stronger base scrim ensures readability.
- * The top edge and the bottom chrome each fade the artwork down, and a shade measured to the title
- * and artist adds contrast for them on all versions.
+ * On Android 12+ it's blurred; on older versions the scrim alone carries readability. [PanelScrim]
+ * is the whole darkening: one wash from the black edges through the clear artwork to the words.
  */
 @Composable
 internal fun ArtworkBackdrop(
@@ -304,14 +246,8 @@ internal fun ArtworkBackdrop(
         val side = maxOf(maxWidth, actionBarTop)
         // Artwork image (blurred on API 31+)
         BackdropImage(item.artRes, item.artUrl, side, Modifier.align(Alignment.TopCenter))
-        // Base scrim for all versions — stronger on older Android where blur is unavailable
-        Box(Modifier.matchParentSize().background(BaseScrim))
-        // The top edge fades down to meet the title's shade; the chrome's fade rises to meet it.
-        TopScrim(maxHeight, textBlock, backdropTop)
-        // The contrast band follows the words the body measured.
-        TextShade(textBlock, backdropTop)
-        // The chrome's own fade, back where it was: the action bar sits on solid black.
-        ChromeScrim(maxHeight, spacing)
+        // The one wash over the artwork: black at both edges, clear across the middle, dark at the words.
+        PanelScrim(maxHeight, spacing, textBlock, backdropTop)
         // Tap handling
         val open by rememberUpdatedState(onOpenAlbum)
         Box(
