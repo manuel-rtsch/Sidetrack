@@ -35,25 +35,6 @@ Subsonic, Local).
   Plex and Jellyfin wire their own reporters; Spotify has none.
 - [ ] Playlist creation and writes while degraded (intentionally absent).
 
-## The library claims rate limiting when there is no network at all
-
-**Where:** `provider-spotify/.../data/SpotifyWebApi.kt` (the 429 → `SpotifyFailure.RateLimited`
-mapping), `app/.../ServiceMessage.kt` (the notice copy), the notice lifecycle in
-`SidetrackViewModel`, and `NativeSpotifyGateway.kt`'s `networkAvailable()` pre-checks.
-
-Observed on the sidephone emulator (6 Dec): the guest had lost its route entirely (Wi-Fi dormant,
-no default gateway, `Network is unreachable` from the native session), yet the library screen read
-"rate limited". The genuine 429s from `api.spotify.com` — real, from the Web API fallback, while
-the route was still flapping — put the notice up, and it stayed on screen after connectivity died
-completely, so the app named the wrong failure for the state the phone was actually in.
-
-- [ ] Decide which failure a notice should report when the two interleave: check connectivity
-      before surfacing `RateLimited`, and prefer `Network` when the next request cannot even
-      leave the device.
-- [ ] Make a stale rate-limit notice yield: refresh or dismiss it on connectivity change, or on the
-      following request failing with `Network`, instead of letting it sit until the next successful
-      load.
-
 ## The Licences page shows no focus indicator
 
 **Where:** `app/.../settings/LicencesScreen.kt` (the licence boxes carry `focusable` and take
