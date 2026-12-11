@@ -355,7 +355,7 @@ class SpotifyAudioSink(
 
     private fun underrunCount(output: AudioTrack): Int = runCatching { output.underrunCount }.getOrDefault(0)
 
-    private companion object {
+    internal companion object {
         /** How long a read may wait for PCM before the loop re-checks its own state. */
         const val READ_TIMEOUT_MS = 100L
 
@@ -375,10 +375,19 @@ class SpotifyAudioSink(
         const val STARVE_TIMEOUT_MS = 15_000L
 
         /**
-         * Once audio flows, this much silence is a dead connection: recovering costs a reload, where
-         * waiting for [STARVE_TIMEOUT_MS] costs the listener the whole gap.
+         * Once audio flows, how long a silence may last before the pipeline is called dead.
+         *
+         * Deliberately longer than the AudioTrack cushion ([AudioTrackBuilder.TARGET_BUFFER_MS])
+         * and longer than an access point usually needs to answer a retry. A shorter budget, which
+         * this was, turns every hiccup into a rebuild: the sink is paused and flushed, the item is
+         * loaded again and the session reconnects, so a fetch that would have recovered on its own
+         * costs the listener a gap, a re-download and often a second rebuild. The cushion is what
+         * keeps that hiccup inaudible; this budget only has to catch a pipeline that is really gone.
+         *
+         * Past the cushion the listener hears silence either way, so waiting the extra seconds
+         * costs nothing that a rebuild would have saved.
          */
-        const val PLAYING_STARVE_TIMEOUT_MS = 3_000L
+        const val PLAYING_STARVE_TIMEOUT_MS = 6_000L
 
         /** How often the AudioTrack underrun counter is compared (cheap, but a binder call). */
         const val UNDERRUN_CHECK_MS = 1_000L
@@ -388,5 +397,8 @@ class SpotifyAudioSink(
     }
 }
 
-/** The native player produced no PCM for long enough that playback must be rebuilt. */
+/**
+ * The native player produced no PCM for longer than the sink can cover with its own cushion, so
+ * playback has to be rebuilt rather than waited for.
+ */
 internal class AudioStalledException(message: String) : IllegalStateException(message)

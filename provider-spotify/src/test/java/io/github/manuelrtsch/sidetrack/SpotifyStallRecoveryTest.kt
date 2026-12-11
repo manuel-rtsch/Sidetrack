@@ -94,6 +94,28 @@ class SpotifyStallRecoveryTest {
         assertEquals(2, harness.attempts)
     }
 
+    @Test fun `an exhausted attempt budget stops visibly instead of walking the queue`() = runTest {
+        var skips = 0
+        val harness = Harness(this, MutableStateFlow(true))
+        harness.playback.fallbackNext = { skips++ }
+        harness.adopt("a")
+
+        repeat(ATTEMPT_BUDGET) {
+            harness.recovery.recover(positionMs = 4_000L)
+            advanceUntilIdle()
+        }
+        assertEquals(ATTEMPT_BUDGET, harness.attempts)
+
+        // Every attempt the window allows was spent on the same silence.
+        harness.recovery.recover(positionMs = 4_000L)
+        advanceUntilIdle()
+
+        assertEquals("no attempt past the budget", ATTEMPT_BUDGET, harness.attempts)
+        assertEquals("the queue stayed where it was", 0, skips)
+        assertFalse(harness.playback.isPlaying)
+        assertEquals(PlaybackNotice.PlaybackStopped, harness.playback.notice.value)
+    }
+
     private class Harness(
         scope: TestScope,
         online: MutableStateFlow<Boolean>,
@@ -123,6 +145,11 @@ class SpotifyStallRecoveryTest {
             playback.setNowPlaying(item, 0L, PlaybackSource(id, uri))
             playback.start(item.key, uri, 0L)
         }
+    }
+
+    private companion object {
+        /** Mirrors [SpotifyStallRecovery]'s own budget: five recoveries inside ten minutes. */
+        const val ATTEMPT_BUDGET = 5
     }
 
     private class FakeGateway : SpotifyGateway {

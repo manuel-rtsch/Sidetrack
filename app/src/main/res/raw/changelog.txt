@@ -1,3 +1,36 @@
+0.5.1 | 9 Dec 2026
+Playback keeps going: a short drought no longer stops the music, a transient failure keeps your
+place in the queue, a refused track is retried before it is skipped, and a crash or a refusal now
+leaves a file you can send.
+- A 1.5 s buffer and a 6 s stall budget replace the rebuild that answered a slow fetch with a gap
+  and a re-download; a lost access point still rebuilds, and an exhausted budget stops visibly.
+- A connection error, a timeout or a 5xx holds the queue where it is; only a 403/404 or an
+  unsupported format counts as a refusal, and three of those in a row stop playback with a reason.
+- A refused track is retried on a rebuilt connection at the offset it was refused at, and a track
+  that never played is no longer filed in Recently played.
+- The first start of a session is retried instead of being final, and buffering has its own
+  watchdog and names the cause instead of "Couldn't play".
+- A non-Premium account stops with that reason: the plan is read from the librespot session, not
+  through a rate-limited /me call at the start of every session.
+- A seek before the first load starts the track at the requested offset instead of crashing, and a
+  seek on a duration that is not known yet no longer rewinds to zero.
+- Unplugging the headphones pauses once, and the clock no longer walks backwards through a drained
+  batch of position reports.
+- The local library, Plex, Jellyfin, Subsonic and YouTube Music retry once at the real position,
+  re-prepare on resume, and re-resolve a YouTube Music URL whose signature has expired.
+- About gains Share diagnostics, which sends a file of refused tracks and a file written by the
+  next crash; both live under Download/Sidetrack.
+- Search remembers "Search in" per service and fetches the visible category first, so a category
+  that is still loading is no longer drawn as empty.
+- Settings splits into an Account page and a Playback page, the bar height follows the input mode,
+  and the keypad guide gets a page of its own.
+- A returning list comes back to the row it was left on, and a playlist's page states its running
+  time when the service reports one.
+- Every build carries a baseline profile generated on an SP-01, so the first scroll is no longer
+  compiled inside the animation.
+- Informal German translation, with a glossary that keeps titles, artists, shows, the queue and
+  the keypad consistent.
+
 0.5.0 | 5 Dec 2026
 YouTube Music joins as a fifth source and Sidetrack becomes GPL-3.0-only. The device library plays
 gaplessly at each track's own loudness, the sleep timer fades out instead of cutting, and a
