@@ -4,82 +4,6 @@ Only actionable, unfinished work lives here. A settled choice and the route not 
 [`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
 names the files it touches, so the item can be picked up without re-deriving the context.
 
-## Extract user-facing copy into translation files
-
-**Where:** `app/src/main/res/values/strings.xml`, `UiText.kt`, `:core` display vocabulary, provider
-sign-in failures, `UiCopyPolicyTest`. The conventions live in [`copy.md`](../dev/copy.md); the
-settled shape is in [`decisions.md`](decisions.md), "Copy lives in resources".
-
-- [x] Infrastructure: `UiText`, resource file, locale pin removed, policy tests, docs.
-- [x] Core display vocabulary: `LibraryFilter`, `SearchScope`, `RepeatMode`, `AudioQuality`,
-  sleep-timer wording; move the text tests to `:app`. Playlist/collection subtitles move with the
-  structured collection metadata chunk.
-- [x] Shared chrome: notices, `ServiceMessage`, playback notices, action/row builders, prompt
-  bars, status screens.
-- [x] Settings and About: Settings, audio quality, appearance, About, licences, changelog and the
-  sleep-timer picker.
-- [x] Navigation and account: service picker, sign-in, onboarding, keypad, artwork, routes and the
-  remaining back labels.
-- [x] Library and search: Home, Library, Search, collection, artist, Save to, playlist editors,
-  queue, rows and gutters.
-- [x] Playback: Now Playing, episode and podcast surfaces, radio, tiles, transport, notification.
-- [x] Provider failures: the UI maps typed `ServiceFailure` values to app-owned resources.
-  Provider exception messages are diagnostics and are never rendered.
-- [x] Validation: no user-facing Kotlin literals left in `:app`, full tests, screenshots, coverage,
-  Spotless, CPD.
-
-## Per-track loudness and gapless handoff for the device library
-
-**Where:** `playback/ExoPlayerMedia3Player.kt`, `Media3ServiceRuntime`, `LocalCatalog`, `:core`
-playback
-
-Deferred whole, and deliberately: each half is a player change with an audible verification on the
-phone, not a flag flip. `ServiceCapabilities.Device` keeps both flags off, so Settings keeps hiding
-the two rows (`SettingsScreen` gates them on the capability) and nothing promises what the engine
-cannot do; [`provider-capabilities.md`](../dev/provider-capabilities.md) already states both gaps
-under "Not supported".
-
-- [ ] **Gapless.** `ExoPlayerMedia3Player.prepare` loads one item at a time (`setMediaItem` +
-  `prepare`), so ExoPlayer has no next item to hand over to and `setPauseAtEndOfMediaItems(false)`
-  alone would change nothing. The work is a two-item player queue — the current track plus the
-  upcoming one — and a handoff at the transition that leaves position, queue origin, history and
-  episode progress meaning what they mean today. Then `supportsGapless` turns on for Device, and
-  the seam is checked by ear on the SP-01: whether two files join cleanly is a property of their
-  encoder delay and padding, not of this code.
-- [ ] **ReplayGain.** No tag reader and no `AudioProcessor` in the render chain:
-  `ExoPlayer.Builder` builds the default renderers factory, and `setNormalization` only persists the
-  preference. Needs the gain read from the local file before the item is prepared (ID3 `TXXX`
-  REPLAYGAIN_* frames, and the equivalent comments in FLAC and Ogg) and an `AudioProcessor` that
-  applies it per item without a reload; the reader and the gain arithmetic are unit-testable, the
-  audible result is a device check. Then `supportsNormalization` turns on for Device. The
-  Spotify/librespot path already has its own loudness handling, so nothing here reaches it.
-
-## Sleep-timer fade-out
-
-**Where:** `core/playback/SleepTimerRunner.kt`, `SleepTimer.kt`, `PlaybackController.kt`,
-`PlaybackEngine.kt`, `Media3PlaybackEngine.kt`, `ExoPlayerMedia3Player.kt`,
-`LibrespotPlaybackEngine.kt` and `native/sidetrack-spotify/src/engine.rs`
-
-The timer expires by calling `pause()` (`PlaybackController`'s `onExpire`), so a countdown that
-runs out cuts whatever is sounding. The work is a short ramp to silence before that pause, and it
-has to build on a real gain stage rather than on `player.volume`: the ReplayGain item above adds the
-first per-item gain, and a fade that replaced it would undo the normalization while it ran. A ramp
-that multiplies with that gain, and a multiply by one when nothing else sets it, is the shape.
-
-- [ ] **A gain seam on the engine contract.** `PlaybackEngine` has no volume or fade command and
-the `Media3Player` interface exposes no `volume`, so an abrupt pause is the only option today.
-  librespot is further along: the native engine already holds a `Volume` atomic and emits
-  `PlayerEvent::VolumeChanged`. Decide the unit (a 0..1 multiplier is enough) and put the ramp on
-  the process-wide controller, not on a screen's scope — the timer outlives the activity.
-- [ ] **Ramp, then pause.** Start the fade at the countdown's deadline rather than before it, so
-  `SleepTimerState.Countdown.remainingMinutes` keeps measuring listening time and the state model
-  does not change. Restore the gain to 1 whenever the timer is cleared, playback is paused, or the
-  user restarts playback mid-ramp; a night that begins quietly because a fade was interrupted is
-  worse than the abrupt pause. `Finished` keeps its "playback paused" wording.
-- [ ] **Test what can be tested.** The ramp arithmetic and the cancel/restore transitions are unit
-  tests in `:core`; whether the fade actually reaches silence before the player pauses is a device
-  check on the SP-01, for the Media3 and librespot paths separately.
-
 ## Finish the test-suite rebalance
 
 **Where:** `:app` Spotify tests, `SidetrackScreenshotTest`, shared fixtures. The per-test ledger —
@@ -87,31 +11,76 @@ what to delete, what to centralise in production code, what is the only channel 
 surface, and what behaviour is missing — is in [`test-audit.md`](test-audit.md).
 
 - [ ] Delete or move the `:app` Spotify tests that duplicate `:provider-spotify` behaviour
-  (`SpotifyViewModelEventTest`, `SpotifyFallbackStateTest`, `SpotifyPaginationTest`).
-  `SpotifyPersistenceTest` went with the suite split in `600e939`. Keep the view-model-only
-  assertions.
+  (`SpotifyViewModelEventTest`, `SpotifyFallbackStateTest`). `SpotifyPaginationTest` went with
+  `95a2d7b8`; `SpotifyPersistenceTest` went with the suite split in `600e939`. Keep the
+  view-model-only assertions.
 - [ ] Cap the screenshot suite: keep one baseline per screen state that semantics tests cannot
   express, drop variants that only re-render a covered state. `2690b68` dropped the About
   baseline; the rest still stand.
-- [ ] **The rest of the fixtures.** `MediaKeyFixtures`, `RecordingServiceRuntime` and `Previews`
-  are still in `:app`'s test sources, so the playback tests that need them cannot move to `:core`.
-  `FakeHttpStream` already moved to `core/src/testFixtures` as `TestAudioStream` (`4039c0b`).
-  These have no drawable references, so an Android `testFixtures` source set on `:core` is still
-  the right home.
-- [ ] **Contract opt-in.** `core`'s `ServiceRuntimeContractTest` is only run by Jellyfin and
-  Subsonic; Plex, Device/`Local` and Spotify still need either an opt-in or a note saying why the
-  account-scoped contract does not fit them (see `test-audit.md`, later sections).
 
-## Promo recording chain
+The fixture moves and the contract opt-in are done: `MediaKeyFixtures`, `RecordingServiceRuntime`
+and `TestAudioStream` live in `core/src/testFixtures`, and the account-scoped
+`ServiceRuntimeContractTest` is inherited by all five providers (Spotify, Jellyfin, Plex,
+Subsonic, Local).
 
-**Where:** `maestro/flows/`, `maestro/README.md`
+## Spotify playback resilience
 
-- [ ] Add `flows/utility/seed-fixture.yaml` (play N distinct fixture tracks, add two to the queue,
-  return Home) so the account-mode recording chain does not depend on leftover state.
-- [ ] `flows/utility/record-prepare.yaml` pins TOTO's *Africa*, so it cannot be reused with neutral
-  content.
-- [ ] Promo takes 02–04 still need the pacing work already applied to 01 (dead guards and long
-  scroll hunts) to stay inside the 40 s clip.
+**Where:** `provider-spotify/.../data/SpotifyStallRecovery.kt`, `SpotifySession.kt`,
+`playback/SpotifyAudioSink.kt`, `core/.../playback/PlaybackController.kt`.
+
+- [ ] Full session reconnect on repeated failures (partially done: stall recovery now retries once).
+- [ ] Audio focus ducking/resume for notifications and calls (partially present: `AudioFocus`
+  handles `LOSS` and `LOSS_TRANSIENT` by pausing; there is no duck-and-restore path).
+- [ ] Report playback progress/scrobbles to Spotify. The `PlaybackReporter` machinery exists and
+  Plex and Jellyfin wire their own reporters; Spotify has none.
+- [ ] Playlist creation and writes while degraded (intentionally absent).
+
+## The library claims rate limiting when there is no network at all
+
+**Where:** `provider-spotify/.../data/SpotifyWebApi.kt` (the 429 → `SpotifyFailure.RateLimited`
+mapping), `app/.../ServiceMessage.kt` (the notice copy), the notice lifecycle in
+`SidetrackViewModel`, and `NativeSpotifyGateway.kt`'s `networkAvailable()` pre-checks.
+
+Observed on the sidephone emulator (6 Dec): the guest had lost its route entirely (Wi-Fi dormant,
+no default gateway, `Network is unreachable` from the native session), yet the library screen read
+"rate limited". The genuine 429s from `api.spotify.com` — real, from the Web API fallback, while
+the route was still flapping — put the notice up, and it stayed on screen after connectivity died
+completely, so the app named the wrong failure for the state the phone was actually in.
+
+- [ ] Decide which failure a notice should report when the two interleave: check connectivity
+      before surfacing `RateLimited`, and prefer `Network` when the next request cannot even
+      leave the device.
+- [ ] Make a stale rate-limit notice yield: refresh or dismiss it on connectivity change, or on the
+      following request failing with `Network`, instead of letting it sit until the next successful
+      load.
+
+## The Licences page shows no focus indicator
+
+**Where:** `app/.../settings/LicencesScreen.kt` (the licence boxes carry `focusable` and take
+focus on entry, as every list screen does).
+
+The page's boxes are focus stops, but unlike every other list screen the focused box paints no
+focus indicator, so on the Sidephone there is no way to see where the cursor sits.
+
+- [ ] Give the boxes the app's standard focus treatment, matching whatever the other list screens
+      use for their focused row.
+
+## PlaybackController repeats its session rollback three times
+
+**Where:** `core/.../playback/PlaybackController.kt` — `start()`'s catch block, `resume()`'s catch
+block and `resume()`'s `!started` path.
+
+All three are the same five statements: clear the playing flag, clear the expectation, abandon
+audio focus, deactivate from the registry, publish. Extract one private helper (e.g.
+`revertToIdle()`) and call it from all three sites.
+
+A missed rollback leg here means held audio focus or a registry pointing at a silent owner —
+exactly the "phantom active session" class of bug `resume()`'s own KDoc describes ("an engine that
+cannot deliver audio has not earned the session or the focus request"). One teardown sequence, one
+place to keep correct, instead of three copies a future fourth call site can diverge from.
+`PlaybackRefusalTest` and the controller tests in `app/src/test` already exercise the failure paths.
+
+- [ ] Extract the shared rollback into one helper and point the three sites at it.
 
 ## Upstream librespot: follow a retired Spotify entry to its canonical URI
 
@@ -135,21 +104,10 @@ unplayable" rule stood in the way. Upstreaming would still help other clients an
 no-`alternative` records.
 
 - [ ] Open an issue with the log evidence (`1KXDbhj8PUnHnBbPHDZdBV` → `2ZoO0uLQRp2WhTlyIH8PJf`,
-  `6nDKrPlXdpomGBgAlO7UdP` → `2x0RZdkZcD8QRI53XT4GI5`) before writing a PR; maintainers may consider
-  `alternatives` sufficient.
+      `6nDKrPlXdpomGBgAlO7UdP` → `2x0RZdkZcD8QRI53XT4GI5`) before writing a PR; maintainers may
+      consider `alternatives` sufficient.
 - [ ] If accepted: expose `canonical_uri` on `librespot_metadata::Track`, carry it through
-  `AudioItem`, and in the player try it when `files` is empty, before the availability bail and
-  before `alternatives`. Test against a retired id.
-- [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from
-  Sidetrack's own parser, so a playback-only patch would leave listings lying.
-
-## Spotify playback resilience
-
-**Where:** `provider-spotify/.../data/SpotifyStallRecovery.kt`, `SpotifySession.kt`,
-`playback/SpotifyAudioSink.kt`, `core/.../playback/PlaybackController.kt`.
-
-- [ ] Full session reconnect on repeated failures (partially done: stall recovery now retries once).
-- [ ] Audio focus ducking/resume for notifications and calls (partially present in PlaybackController).
-- [ ] `ACTION_AUDIO_BECOMING_NOISY` receiver to auto-pause on headphone unplug.
-- [ ] Report playback progress/scrobbles to Spotify (currently none).
-- [ ] Playlist creation and writes while degraded (intentionally absent).
+      `AudioItem`, and in the player try it when `files` is empty, before the availability bail and
+      before `alternatives`. Test against a retired id.
+- [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from Sidetrack's
+      own parser, so a playback-only patch would leave listings lying.
