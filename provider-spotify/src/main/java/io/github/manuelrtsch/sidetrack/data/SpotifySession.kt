@@ -254,7 +254,8 @@ class SpotifySession(
         // The queue file holds the whole upcoming list but not an episode's notes and publishing
         // number; the metadata cache has them.
         load = { queueStore?.read()?.let(episodeMeta::hydrate) ?: QueueRepository.Snapshot() },
-        save = { queueStore?.write(it) }
+        save = { queueStore?.write(it) },
+        saveScope = storageScope
     )
 
     /**
@@ -277,7 +278,8 @@ class SpotifySession(
 
     override val history = HistoryRepository(
         load = { historyStore?.read().orEmpty() },
-        save = { historyStore?.write(it) }
+        save = { historyStore?.write(it) },
+        saveScope = storageScope
     )
 
     private val playbackScope = CoroutineScope(SupervisorJob() + playbackContext)

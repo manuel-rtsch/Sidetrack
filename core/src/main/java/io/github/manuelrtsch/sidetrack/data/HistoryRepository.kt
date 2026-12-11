@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.data
 
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
+import kotlinx.coroutines.CoroutineScope
 
 /** A played item and when it last played. Timestamps are local and never uploaded. */
 data class HistoryEntry(
@@ -19,9 +20,24 @@ data class HistoryEntry(
 class HistoryRepository(
     private val limit: Int = DEFAULT_LIMIT,
     private val load: () -> List<HistoryEntry> = { emptyList() },
-    private val save: (List<HistoryEntry>) -> Unit = {}
+    private val save: (List<HistoryEntry>) -> Unit = {},
+    /**
+     * Where [save] runs. Null writes inline, which keeps tests deterministic; the app hands in a
+     * background scope so a track change never fsyncs on the main thread.
+     */
+    saveScope: CoroutineScope? = null
 ) {
     private val entries = ArrayDeque<HistoryEntry>()
+
+    private val saver = saveScope?.let { scope ->
+        ConflatedSaver<List<HistoryEntry>>(scope) { next -> save(next) }
+    }
+
+    /** Writes the current list out, inline or through the saver depending on [saveScope]. */
+    private fun persist() {
+        val snapshot = entries.toList()
+        if (saver != null) saver.submit(snapshot) else save(snapshot)
+    }
 
     init {
         // Older builds could persist the same item more than once. Home renders this list with
@@ -42,7 +58,7 @@ class HistoryRepository(
         entries.removeAll { it.item.key == item.key }
         entries.addFirst(HistoryEntry(item, playedAtMs))
         while (entries.size > limit) entries.removeLast()
-        save(entries.toList())
+        persist()
         return snapshot()
     }
 
@@ -51,7 +67,7 @@ class HistoryRepository(
         val index = entries.indexOfFirst { it.item.key == item.key }
         if (index < 0) return null
         val entry = entries.removeAt(index)
-        save(entries.toList())
+        persist()
         return Removed(entry, index)
     }
 
@@ -64,7 +80,7 @@ class HistoryRepository(
     fun restore(removed: Removed): List<HistoryEntry> {
         if (entries.any { it.item.key == removed.entry.item.key }) return snapshot()
         entries.add(removed.index.coerceIn(0, entries.size), removed.entry)
-        save(entries.toList())
+        persist()
         return snapshot()
     }
 
@@ -73,7 +89,7 @@ class HistoryRepository(
     fun clear(): List<HistoryEntry> {
         val removed = entries.toList()
         entries.clear()
-        save(emptyList())
+        persist()
         return removed
     }
 
@@ -86,7 +102,7 @@ class HistoryRepository(
         if (removed.isEmpty()) return snapshot()
         val present = entries.map { it.item.key }.toSet()
         entries.addAll(removed.filterNot { it.item.key in present })
-        save(entries.toList())
+        persist()
         return snapshot()
     }
 

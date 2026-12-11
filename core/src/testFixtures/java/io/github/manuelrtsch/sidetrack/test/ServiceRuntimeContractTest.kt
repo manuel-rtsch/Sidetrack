@@ -71,6 +71,20 @@ abstract class ServiceRuntimeContractTest {
 
     protected fun runtime(): ServiceRuntime = runtime(MemoryStore())
 
+    /**
+     * Account files land off the caller's thread (a conflated IO write), so a test that rebuilds
+     * the runtime to read one back waits for the file to exist first. The write is an atomic
+     * rename, so an existing file is a complete one; the deadline only ever fires on a bug.
+     */
+    private fun awaitStateFile(name: String) {
+        val file = stateFile(name)
+        val deadline = System.currentTimeMillis() + 5_000L
+        while (!file.exists()) {
+            check(System.currentTimeMillis() < deadline) { "$name was never written" }
+            Thread.sleep(10L)
+        }
+    }
+
     protected fun track(id: String) = Track(
         id = id,
         title = "Track $id",
@@ -136,6 +150,7 @@ abstract class ServiceRuntimeContractTest {
     @Test
     fun theQueueSurvivesANewRuntimeForTheSameAccount() {
         runtime().queue.playItem(track("one"))
+        awaitStateFile("queue")
 
         val second = runtime()
 
@@ -146,6 +161,7 @@ abstract class ServiceRuntimeContractTest {
     @Test
     fun historySurvivesANewRuntimeForTheSameAccount() {
         runtime().history.record(track("one"), playedAtMs = 1_000L)
+        awaitStateFile("history")
 
         assertEquals(listOf("one"), runtime().history.items().map { it.id })
     }

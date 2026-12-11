@@ -4,6 +4,7 @@ import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.RepeatMode
 import kotlin.random.Random
+import kotlinx.coroutines.CoroutineScope
 
 /**
  * Previous restarts the current item past this offset; before it, Previous moves back in the
@@ -22,7 +23,12 @@ const val RESTART_THRESHOLD_MS = 3_000L
 class QueueRepository(
     private val random: Random = Random.Default,
     private val load: () -> Snapshot = { Snapshot() },
-    private val save: (Snapshot) -> Unit = {}
+    private val save: (Snapshot) -> Unit = {},
+    /**
+     * Where [save] runs. Null writes inline, which keeps tests deterministic; the app hands in a
+     * background scope so a queue edit or a track change never fsyncs on the main thread.
+     */
+    saveScope: CoroutineScope? = null
 ) {
     data class Snapshot(
         val current: MediaItem? = null,
@@ -48,6 +54,10 @@ class QueueRepository(
 
     var snapshot: Snapshot = runCatching(load).getOrDefault(Snapshot())
         private set
+
+    private val saver = saveScope?.let { scope ->
+        ConflatedSaver<Snapshot>(scope) { next -> save(next) }
+    }
 
     /**
      * Called after a commit that actually changed the queue. The Media3 runtime uses it to keep
@@ -402,7 +412,8 @@ class QueueRepository(
     private fun commit(next: Snapshot): Snapshot {
         if (next != snapshot) {
             snapshot = next
-            runCatching { save(next) }
+            // The saver already swallows write failures; the inline path keeps the old guard.
+            if (saver != null) saver.submit(next) else runCatching { save(next) }
             runCatching { onChanged?.invoke(next) }
         }
         return snapshot

@@ -75,16 +75,29 @@ abstract class Media3ServiceRuntime(
     private val queueStore = FileQueueStore(File(appContext.filesDir, stores.queue))
     private val historyStore = FileHistoryStore(File(appContext.filesDir, stores.history))
 
+    /**
+     * Writes the queue, history and resume files off the caller's thread. Every mutation comes
+     * from a main-thread callback (a skip, a pause, a track change), and each write is a full
+     * serialise plus an fsync; conflation turns a burst into one write of the newest state.
+     */
+    private val storageScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     /** Kept open to the subclass: Jellyfin's server seed writes the same resume point. */
     protected val positionStore = FilePositionStore(File(appContext.filesDir, stores.resume))
 
+    private val resumeSaver = ConflatedSaver<ResumePoint?>(storageScope) { point ->
+        positionStore.write(point)
+    }
+
     override val queue = QueueRepository(
         load = { queueStore.read() },
-        save = { queueStore.write(it) }
+        save = { queueStore.write(it) },
+        saveScope = storageScope
     )
     override val history = HistoryRepository(
         load = { historyStore.read() },
-        save = { historyStore.write(it) }
+        save = { historyStore.write(it) },
+        saveScope = storageScope
     )
     override val episodeProgress = EpisodeProgressRepository()
     override val episodeMeta = EpisodeMetaRepository()
@@ -340,7 +353,8 @@ abstract class Media3ServiceRuntime(
 
     /** Stores a resume point the provider learned elsewhere, such as Jellyfin's server seed. */
     protected fun recordResumePoint(point: ResumePoint?) {
-        positionStore.write(point)
+        // The in-memory copy is authoritative for this process; only the file write is deferred.
+        resumeSaver.submit(point)
         currentResumePoint = point
     }
 }
