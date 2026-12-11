@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
  * The state holders are the real ones: only the service's network side is stubbed. Everything a
  * silent runtime answers comes from [SilentServiceRuntime]; this adds the recording.
  */
-class RecordingServiceRuntime(
+open class RecordingServiceRuntime(
     override val service: ServiceId = ServiceId.Navidrome,
     val calls: MutableList<String> = mutableListOf(),
     val signedInFlow: MutableStateFlow<Boolean> = MutableStateFlow(false),
@@ -36,6 +36,13 @@ class RecordingServiceRuntime(
         context = playbackContext
     )
     override val signedIn: StateFlow<Boolean> = signedInFlow
+
+    /**
+     * Reachability, so a test can drive what an offline app reports. Open because which message a
+     * failed page carries -- "no internet connection" or "service unreachable" -- is decided here
+     * and not by the catalog behind it.
+     */
+    override val isOnline: Boolean = super.isOnline
 
     override fun pause() {
         calls += "pause"

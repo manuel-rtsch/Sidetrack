@@ -715,8 +715,8 @@ internal class LibraryController(
      * The open category goes first so entering the Library lands on the page the user is waiting
      * for, not at the end of a five-category queue.
      *
-     * It is a cache warmer, not a page: a preview failure is stored on its category (where the
-     * next open retries it) and reported once through the notice the Library would use.
+     * It is a cache warmer, not a page: a preview failure is stored on its category, where the
+     * screen's own failed page reports it and the next open retries it.
      */
     fun loadSections() {
         if (!store.value.signedIn) return
@@ -727,11 +727,6 @@ internal class LibraryController(
             for (filter in order) {
                 ensureActive()
                 warm(filter)
-            }
-            // A failed preview has no screen of its own; report one through the same notice the
-            // Library uses, now that every category has had its turn.
-            store.value.libraryPages.values.firstNotNullOfOrNull { it.error }?.let { message ->
-                store.update { it.say(message) }
             }
         }
     }

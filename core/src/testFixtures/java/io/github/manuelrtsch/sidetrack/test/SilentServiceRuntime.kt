@@ -45,7 +45,7 @@ open class SilentServiceRuntime(
     )
     override val signedIn: StateFlow<Boolean> = MutableStateFlow(false)
     override val network: NetworkMonitor? = null
-    override val isOnline: Boolean = true
+    open override val isOnline: Boolean = true
     override val resumePoint: ResumePoint? = null
     override val episodeProgress = EpisodeProgressRepository()
     override val episodeMeta = EpisodeMetaRepository()

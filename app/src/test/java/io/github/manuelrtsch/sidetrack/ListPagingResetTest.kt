@@ -9,6 +9,8 @@ import io.github.manuelrtsch.sidetrack.core.cancel
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.search
+import io.github.manuelrtsch.sidetrack.data.ServiceException
+import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import io.github.manuelrtsch.sidetrack.data.SpotifyCatalog
 import io.github.manuelrtsch.sidetrack.data.SpotifyMediaCatalog
 import io.github.manuelrtsch.sidetrack.test.RecordingServiceRuntime
@@ -25,6 +27,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -203,6 +206,29 @@ class ListPagingResetTest {
         }
     }
 
+    /**
+     * The warm-up is a cache warmer, not a page. A category it fails is stored on its own page,
+     * and the Library draws that as a failed page with its own retry row; putting the same message
+     * in the prompt bar said it twice at once -- once under the status vinyl, once over the action
+     * bar -- and left the second copy on screen after the network came back.
+     */
+    @Test fun `a failed warm-up stays on its category and does not reach the prompt bar`() = runTest(dispatcher) {
+        val catalog = WarmUpFailureCatalog(failing = LibraryFilter.LikedSongs)
+        val vm = viewModel(catalog, online = false)
+
+        vm.openLibrary()
+        advanceUntilIdle()
+        vm.warmLibrarySections()
+        advanceUntilIdle()
+
+        // The failure is on the category it happened on, where LibraryScreen renders LoadSurface.
+        assertTrue("the first page was attempted", (LibraryFilter.LikedSongs to 0) in catalog.calls)
+        assertNotNull("the failed page keeps its error", vm.state.value.libraryPages[LibraryFilter.LikedSongs]?.error)
+        // A warm-up never raises the prompt bar: the failed page already reports its own failure,
+        // and a second copy of it sat in the bar for as long as the network stayed down.
+        assertNull(vm.state.value.notice)
+    }
+
     @Test fun `a prefetched collection opens from cache`() = runTest(dispatcher) {
         val catalog = PagingCatalog()
         val vm = viewModel(catalog)
@@ -318,13 +344,35 @@ class ListPagingResetTest {
         assertEquals(fetched, catalog.searchOffsets.size)
     }
 
-    private fun viewModel(catalog: SpotifyCatalog): SidetrackViewModel = SidetrackViewModel(
+    private fun viewModel(catalog: SpotifyCatalog, online: Boolean = true): SidetrackViewModel = SidetrackViewModel(
         SpotifyMediaCatalog(catalog),
         // The runtime only carries the signed-in flag the library and search entries check; the
         // catalog above is what answers, so the fixture decides every page.
-        session = RecordingServiceRuntime(signedInFlow = MutableStateFlow(true)),
+        session = OfflineToggleRuntime(signedInFlow = MutableStateFlow(true), online = online),
         simulatePlayback = false
     ).also { viewModels += it }
+}
+
+/**
+ * [RecordingServiceRuntime] whose reachability a test can set, so a failed page names the truth:
+ * offline copy for a device that lost its network, unreachable copy for one that kept it.
+ */
+private class OfflineToggleRuntime(
+    signedInFlow: MutableStateFlow<Boolean>,
+    online: Boolean
+) : RecordingServiceRuntime(signedInFlow = signedInFlow) {
+    override val isOnline: Boolean = online
+}
+
+/** [PagingCatalog] whose first page of one category is the only thing that fails. */
+private class WarmUpFailureCatalog(private val failing: LibraryFilter) : PagingCatalog() {
+    val calls = mutableListOf<Pair<LibraryFilter, Int>>()
+
+    override suspend fun library(filter: LibraryFilter, offset: Int, limit: Int): Page<LibraryEntry> {
+        calls += filter to offset
+        if (filter == failing && offset == 0) throw ServiceException(ServiceFailure.Network, "offline")
+        return super.library(filter, offset, limit)
+    }
 }
 
 /** [PagingCatalog] with a per-category first-page gate and the filters it was actually asked for. */
