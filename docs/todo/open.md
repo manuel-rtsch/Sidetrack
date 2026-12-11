@@ -65,23 +65,6 @@ focus indicator, so on the Sidephone there is no way to see where the cursor sit
 - [ ] Give the boxes the app's standard focus treatment, matching whatever the other list screens
       use for their focused row.
 
-## PlaybackController repeats its session rollback three times
-
-**Where:** `core/.../playback/PlaybackController.kt` — `start()`'s catch block, `resume()`'s catch
-block and `resume()`'s `!started` path.
-
-All three are the same five statements: clear the playing flag, clear the expectation, abandon
-audio focus, deactivate from the registry, publish. Extract one private helper (e.g.
-`revertToIdle()`) and call it from all three sites.
-
-A missed rollback leg here means held audio focus or a registry pointing at a silent owner —
-exactly the "phantom active session" class of bug `resume()`'s own KDoc describes ("an engine that
-cannot deliver audio has not earned the session or the focus request"). One teardown sequence, one
-place to keep correct, instead of three copies a future fourth call site can diverge from.
-`PlaybackRefusalTest` and the controller tests in `app/src/test` already exercise the failure paths.
-
-- [ ] Extract the shared rollback into one helper and point the three sites at it.
-
 ## Upstream librespot: follow a retired Spotify entry to its canonical URI
 
 **Where:** upstream `librespot-metadata` (`track.rs`, `audio/item.rs`) and `librespot-playback`

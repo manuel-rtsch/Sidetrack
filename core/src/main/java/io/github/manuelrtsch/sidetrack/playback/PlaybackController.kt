@@ -460,6 +460,20 @@ class PlaybackController(
     }
 
     /**
+     * Walks back a half-made activation: nothing will play, so nothing may keep claiming it did.
+     * No expected playing state, no held focus, no registry slot pointing at a silent owner. The
+     * start and resume failure paths all end here, so the teardown cannot drift between them —
+     * one missed leg would leave focus held or a phantom active session behind.
+     */
+    private fun revertToIdle() {
+        playing = false
+        clearExpectation()
+        focus?.abandon()
+        registry.deactivate(this)
+        publish()
+    }
+
+    /**
      * [keepAudioSink] is set for a gapless automatic transition: librespot has already pre-buffered
      * the track, so tearing down the AudioTrack here would create the gap the setting removes.
      */
@@ -499,11 +513,7 @@ class PlaybackController(
             engine.start(source, positionMs, keepAudioSink)
         } catch (t: Throwable) {
             SidetrackDebug.log("start failed", t)
-            playing = false
-            clearExpectation()
-            focus?.abandon()
-            registry.deactivate(this)
-            publish()
+            revertToIdle()
             throw t
         }
         if (!sleepFade.isRunning) sleepTimers.onPlaybackStarted()
@@ -548,11 +558,7 @@ class PlaybackController(
             engine.resume(positionMs)
         } catch (t: Throwable) {
             // A throw means the command never reached the player, so the intent must not linger.
-            clearExpectation()
-            playing = false
-            focus?.abandon()
-            registry.deactivate(this)
-            publish()
+            revertToIdle()
             throw t
         }
         if (started) sleepTimers.onPlaybackStarted()
@@ -560,11 +566,7 @@ class PlaybackController(
             // An engine that cannot deliver audio has not earned the session or the focus request:
             // leaving the registry on a silent owner contradicts what [MediaSessionRegistry.active]
             // means, and holding focus keeps the app that just paused for us paused.
-            playing = false
-            clearExpectation()
-            focus?.abandon()
-            registry.deactivate(this)
-            publish()
+            revertToIdle()
             return false
         }
         return true
