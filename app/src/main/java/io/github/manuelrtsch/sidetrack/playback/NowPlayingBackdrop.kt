@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.playback
 
+import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -41,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
@@ -77,8 +80,11 @@ import io.github.manuelrtsch.sidetrack.data.ArtworkImages
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
+import kotlin.math.pow
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 
 /*
  * The song Now Playing layout: the cover fills the screen as a blurred backdrop, so it spends none of
@@ -136,12 +142,33 @@ private val BlurApiLevel = 31
  * The scrim's darkness at the anchors of the panel wash, top to bottom: solid black at both edges,
  * a slightly darker band of artwork near the top, the lightest band between the words and the
  * transport, and its darkest across the title and artist. The values are the wash's shape, not
- * layers to stack: one gradient is painted, so nothing superposes on anything else.
+ * layers to stack: one gradient is painted, so nothing superposes on anything else. The words'
+ * darkness is the one exception: it is computed from the artwork's own brightness (see
+ * [shadeAlpha]), not fixed here.
  */
 private val EdgeAlpha = 1f
 private val TopBandAlpha = 0.22f
 private val ClearAlpha = 0.15f
-private val TextAlpha = 0.5f
+
+/**
+ * Whether the panel's top edge fades down from black. Optional by design: the wash reads fine
+ * without it on most artwork, and it costs the top of bright covers their brightest band. Off for
+ * now.
+ */
+private const val TopFadeEnabled = false
+
+/**
+ * The contrast ratio the words' shade aims for: WCAG AA for large text, which the title is. The
+ * shade is the least black that brings the artwork behind the words to this ratio against the text
+ * colour — and none at all where the artwork already meets it, which is most dark covers.
+ */
+private const val TargetContrast = 3f
+
+/** The most the words' shade may darken, however bright the artwork: past this the cover stops reading as a cover. */
+private const val MaxTextShade = 0.6f
+
+/** The words' shade before the artwork's brightness has been measured: the first frame only. */
+private const val FallbackTextShade = 0.35f
 
 /** How far above the title the shade starts, and how far below the artist it has faded out again. */
 private val TextShadeFadeIn = 80.dp
@@ -182,22 +209,95 @@ private fun smoothstep(value: Float): Float {
     return t * t * (3f - 2f * t)
 }
 
+/** The artwork sampled this small for the words' shade: one pixel per row band, sixteen across. */
+private const val LuminanceColumns = 16
+private const val LuminanceRows = 32
+
+/** WCAG's sRGB decode: an encoded channel to linear light. */
+private fun toLinear(channel: Float): Float =
+    if (channel <= 0.04045f) channel / 12.92f else ((channel + 0.055f) / 1.055f).pow(2.4f)
+
+/** The relative luminance of an encoded sRGB colour (WCAG). */
+private fun luminance(r: Float, g: Float, b: Float): Float =
+    0.2126f * toLinear(r) + 0.7152f * toLinear(g) + 0.0722f * toLinear(b)
+
+/**
+ * The least black overlay that brings the artwork's colour down to [TargetContrast] against text
+ * of [textLuminance]: zero where the artwork already meets the ratio on its own. The overlay
+ * blends in sRGB, so the search runs on the encoded channels and judges the result in linear
+ * light; twelve bisections are four orders of magnitude finer than a step of alpha.
+ */
+private fun shadeAlpha(artwork: Triple<Float, Float, Float>, textLuminance: Float): Float {
+    fun contrast(alpha: Float): Float {
+        val scale = 1f - alpha
+        val light = luminance(artwork.first * scale, artwork.second * scale, artwork.third * scale)
+        return (maxOf(textLuminance, light) + 0.05f) / (minOf(textLuminance, light) + 0.05f)
+    }
+    if (contrast(0f) >= TargetContrast) return 0f
+    var low = 0f
+    var high = 1f
+    repeat(12) {
+        val middle = (low + high) / 2f
+        if (contrast(middle) >= TargetContrast) high = middle else low = middle
+    }
+    return high.coerceAtMost(MaxTextShade)
+}
+
+/**
+ * The artwork's brightness row by row: the mean encoded sRGB colour of each of [LuminanceRows]
+ * horizontal bands of [scaled], averaged over the middle half of the width — the strip the
+ * centred words sit on, not the edges the panel may crop away.
+ */
+private fun rowChannels(scaled: Bitmap): FloatArray {
+    val pixels = IntArray(scaled.width * scaled.height)
+    scaled.getPixels(pixels, 0, scaled.width, 0, 0, scaled.width, scaled.height)
+    val from = scaled.width / 4
+    val width = scaled.width - 2 * from
+    val out = FloatArray(LuminanceRows * 3)
+    for (row in 0 until LuminanceRows) {
+        var r = 0f
+        var g = 0f
+        var b = 0f
+        for (column in from until scaled.width - from) {
+            val pixel = pixels[row * scaled.width + column]
+            r += ((pixel shr 16) and 0xFF) / 255f
+            g += ((pixel shr 8) and 0xFF) / 255f
+            b += (pixel and 0xFF) / 255f
+        }
+        out[row * 3] = r / width
+        out[row * 3 + 1] = g / width
+        out[row * 3 + 2] = b / width
+    }
+    return out
+}
+
 /**
  * The one scrim over the whole panel: solid black behind the action bar, up through the lightest
- * band of artwork, darkest across the words, and back through a slightly brighter band into solid
- * black at the top edge. One gradient rather than a base plus a shade plus two edge fades, because
- * stacked fades superpose — every transition was the sum of two or three ramps, and on bright
- * artwork the pile-ups read as bands rather than as one darkening.
+ * band of artwork, darkest across the words, and back through a slightly brighter band — into the
+ * top edge, whose fade to black [TopFadeEnabled] decides. One gradient rather than a base plus a
+ * shade plus two edge fades, because stacked fades superpose — every transition was the sum of two
+ * or three ramps, and on bright artwork the pile-ups read as bands rather than as one darkening.
  *
- * The darkness follows the things it serves: the chrome's real geometry anchors the bottom (so the
- * action bar has no seam and the artwork never meets it directly), and the title and artist are
- * measured where the body placed them — the body's spacers are weights, so where the words land
- * depends on how many lines the title takes. Before the first measurement the words' band falls
- * back to fixed fractions of the panel; the frame after corrects it.
+ * The darkness follows the things it serves. The bottom is anchored to the chrome's real geometry,
+ * so the action bar has no seam and the artwork never meets it directly. The words' band follows
+ * the title and artist where the body placed them — the body's spacers are weights, so where the
+ * words land depends on how many lines the title takes — and its darkness is not a constant but
+ * the least black [shadeAlpha] finds that puts the artwork behind the words at a standard
+ * contrast against the text: none on dark covers, more only as the cover brightens. [rows] is the
+ * artwork's row-by-row brightness (see [rememberBackdropRows]); [side] maps the words' position
+ * onto the drawn image, which is the panel's width at most and anchored to its top.
  */
 @Composable
-private fun BoxScope.PanelScrim(maxHeight: Dp, spacing: SidekitSpacing, textBlock: Rect?, backdropTop: Float?) {
+private fun BoxScope.PanelScrim(
+    maxHeight: Dp,
+    spacing: SidekitSpacing,
+    side: Dp,
+    textBlock: Rect?,
+    backdropTop: Float?,
+    rows: FloatArray?
+) {
     val density = LocalDensity.current
+    val text = SidekitTheme.colors.light
     val actionBarTop = maxHeight - spacing.pagePadding - LocalActionBarHeight.current
     val transportTop = actionBarTop - spacing.pageGap - spacing.itemHeight
     val (textTop, textBottom) = if (textBlock != null && backdropTop != null) {
@@ -207,13 +307,31 @@ private fun BoxScope.PanelScrim(maxHeight: Dp, spacing: SidekitSpacing, textBloc
     } else {
         maxHeight * TextFallbackTop to maxHeight * TextFallbackBottom
     }
+    // The words' shade: the artwork's own brightness in the band the words occupy, read off the
+    // row profile. Before the profile exists, a middling shade holds the first frame.
+    val textShade = rows?.let { profile ->
+        val from = ((textTop.value / side.value) * LuminanceRows).toInt().coerceIn(0, LuminanceRows - 1)
+        val to = (((textBottom.value / side.value) * LuminanceRows).toInt() + 1).coerceIn(from + 1, LuminanceRows)
+        var r = 0f
+        var g = 0f
+        var b = 0f
+        for (row in from until to) {
+            r += profile[row * 3]
+            g += profile[row * 3 + 1]
+            b += profile[row * 3 + 2]
+        }
+        val bands = (to - from).toFloat()
+        shadeAlpha(Triple(r / bands, g / bands, b / bands), luminance(text.red, text.green, text.blue))
+    } ?: FallbackTextShade
+    // Never lighter than the bands around it: the wash dips to the words, it does not rise.
+    val shade = textShade.coerceAtLeast(ClearAlpha)
     // Sorted so a low title or a tall panel compresses the segments instead of inverting them.
     val anchors = listOf(
-        0.dp to EdgeAlpha,
+        0.dp to (if (TopFadeEnabled) EdgeAlpha else TopBandAlpha),
         (maxHeight * TopBandReach) to TopBandAlpha,
         (textTop - TextShadeFadeIn) to TopBandAlpha,
-        textTop to TextAlpha,
-        textBottom to TextAlpha,
+        textTop to shade,
+        textBottom to shade,
         (textBottom + TextShadeFadeOut) to ClearAlpha,
         transportTop to ClearAlpha,
         actionBarTop to EdgeAlpha,
@@ -244,10 +362,16 @@ internal fun ArtworkBackdrop(
     ) {
         val actionBarTop = maxHeight - spacing.pagePadding - LocalActionBarHeight.current
         val side = maxOf(maxWidth, actionBarTop)
+        val blurSupported = Build.VERSION.SDK_INT >= BlurApiLevel
+        // One decode serves the drawn cover and the words' shade: the profile is read off the same
+        // pixels the backdrop paints.
+        val bitmap = rememberBackdropBitmap(item.artUrl, side, blurSupported)
+        val rows = rememberBackdropRows(bitmap, item.artRes)
         // Artwork image (blurred on API 31+)
-        BackdropImage(item.artRes, item.artUrl, side, Modifier.align(Alignment.TopCenter))
-        // The one wash over the artwork: black at both edges, clear across the middle, dark at the words.
-        PanelScrim(maxHeight, spacing, textBlock, backdropTop)
+        BackdropImage(bitmap, item.artRes, side, blurSupported, Modifier.align(Alignment.TopCenter))
+        // The one wash over the artwork: clear across the middle, darkest at the words by exactly
+        // as much as their artwork needs.
+        PanelScrim(maxHeight, spacing, side, textBlock, backdropTop, rows)
         // Tap handling
         val open by rememberUpdatedState(onOpenAlbum)
         Box(
@@ -273,12 +397,18 @@ internal fun ArtworkBackdrop(
 }
 
 @Composable
-private fun BackdropImage(artRes: Int, artUrl: String?, side: Dp, modifier: Modifier = Modifier) {
-    val remoteUrl = artUrl.mediaTextOrNull()
-    val blurSupported = Build.VERSION.SDK_INT >= BlurApiLevel
+private fun BackdropImage(bitmap: ImageBitmap?, artRes: Int, side: Dp, blurSupported: Boolean, modifier: Modifier = Modifier) {
     Box(modifier.size(side)) {
         when {
-            remoteUrl != null -> RemoteBackdrop(remoteUrl, side, blurSupported)
+            bitmap != null -> key(bitmap) {
+                Image(
+                    bitmap,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().then(if (blurSupported) Modifier.blur(BackdropBlur) else Modifier),
+                    contentScale = ContentScale.FillBounds,
+                    filterQuality = FilterQuality.Medium
+                )
+            }
 
             artRes != 0 -> Image(
                 painterResource(artRes),
@@ -290,13 +420,16 @@ private fun BackdropImage(artRes: Int, artUrl: String?, side: Dp, modifier: Modi
     }
 }
 
+/**
+ * The remote cover, loaded once per track. With blur (API 31+) the detail is destroyed anyway, so
+ * ask for the square the media session already fetched: one download, decode and disk entry serve
+ * the notification, the lock screen and this backdrop. Without blur the cover is drawn sharply, so
+ * it needs the panel's own size and is the one case where the two requests diverge.
+ */
 @Composable
-private fun RemoteBackdrop(url: String, side: Dp, blurSupported: Boolean) {
+private fun rememberBackdropBitmap(artUrl: String?, side: Dp, blurSupported: Boolean): ImageBitmap? {
+    val url = artUrl.mediaTextOrNull() ?: return null
     val context = LocalContext.current.applicationContext
-    // With blur (API 31+) the detail is destroyed anyway, so ask for the square the media session
-    // already fetched: one download, decode and disk entry serve the notification, the lock screen
-    // and this backdrop. Without blur the cover is drawn sharply, so it needs the panel's own size
-    // and is the one case where the two requests diverge.
     val px = if (blurSupported) {
         ARTWORK_CACHE_PX
     } else {
@@ -311,17 +444,39 @@ private fun RemoteBackdrop(url: String, side: Dp, blurSupported: Boolean) {
             null
         }
     }
-    bitmap?.let { image ->
-        key(image) {
-            Image(
-                image,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize().then(if (blurSupported) Modifier.blur(BackdropBlur) else Modifier),
-                contentScale = ContentScale.FillBounds,
-                filterQuality = FilterQuality.Medium
-            )
+    return bitmap
+}
+
+/**
+ * The artwork's row-by-row brightness for the words' shade, or null while there is no artwork to
+ * read: the drawn cover downscaled once per track, off the main thread. Local drawables take the
+ * same road, so the shade adapts to bundled art as it does to a download.
+ */
+@Composable
+private fun rememberBackdropRows(bitmap: ImageBitmap?, artRes: Int): FloatArray? {
+    val context = LocalContext.current.applicationContext
+    var rows by remember(bitmap, artRes) { mutableStateOf<FloatArray?>(null) }
+    LaunchedEffect(bitmap, artRes) {
+        rows = withContext(Dispatchers.Default) {
+            when {
+                bitmap != null -> rowChannels(
+                    Bitmap.createScaledBitmap(bitmap.asAndroidBitmap(), LuminanceColumns, LuminanceRows, true)
+                )
+
+                artRes != 0 -> {
+                    val drawable = context.getDrawable(artRes) ?: return@withContext null
+                    val scaled = Bitmap.createBitmap(LuminanceColumns, LuminanceRows, Bitmap.Config.ARGB_8888)
+                    val bounds = android.graphics.Rect(0, 0, LuminanceColumns, LuminanceRows)
+                    drawable.setBounds(bounds)
+                    drawable.draw(android.graphics.Canvas(scaled))
+                    rowChannels(scaled)
+                }
+
+                else -> null
+            }
         }
     }
+    return rows
 }
 
 /**
