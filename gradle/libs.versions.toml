@@ -1,6 +1,6 @@
 [versions]
-agp = "9.5.2"
-kotlin = "2.4.21"
+agp = "9.5.3"
+kotlin = "2.5.0"
 coreKtx = "1.19.1"
 junit = "4.13.2"
 junitVersion = "1.3.0"
@@ -11,7 +11,7 @@ navigationCompose = "2.10.2"
 lifecycle = "2.11.1"
 robolectric = "4.18.1"
 slf4j = "2.0.20"
-roborazzi = "1.79.0"
+roborazzi = "1.81.0"
 # Baseline profiles: the Gradle plugin collects the rules, the Macrobenchmark library writes them
 # from a device run, and the installer applies them on Android 11 and below, where the platform
 # does not read an APK's profile at install time. The plugin and the Macrobenchmark library ship
@@ -37,9 +37,9 @@ kover = "0.9.11"
 sidekit = "1.15.0"
 # YouTube Music only. Both InnerTubeX and its cipher backend (quackjs) are GPL-3.0-only; pin the
 # exact version, as YouTube changes the private APIs the library tracks without notice.
-innertubex = "v0.13.2"
-ktor = "3.6.0"
-kotlinxSerialization = "1.12.0"
+innertubex = "v0.14.0"
+ktor = "3.6.2"
+kotlinxSerialization = "1.13.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }

@@ -327,7 +327,7 @@ internal fun RowGutterState.Settle() {
         if (closing != null) {
             delay(GUTTER_ANIM_MS.toLong())
             if (focusClosingKey == closing) focusClosingKey = null
-            delay((ROW_FOCUS_DELAY_MS - GUTTER_ANIM_MS).coerceAtLeast(0).toLong())
+            delay((ROW_FOCUS_DELAY_MS - GUTTER_ANIM_MS).coerceAtLeast(0))
         } else {
             delay(ROW_FOCUS_DELAY_MS)
         }

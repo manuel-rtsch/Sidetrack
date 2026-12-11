@@ -151,7 +151,7 @@ internal fun orderLibraryItems(source: List<Any>, mask: List<String>): List<Any>
     source.forEachIndexed { index, item ->
         when {
             index in known -> previousKnown = index
-            previousKnown != null -> after.getOrPut(previousKnown!!) { mutableListOf() }.add(item)
+            previousKnown != null -> after.getOrPut(previousKnown) { mutableListOf() }.add(item)
             else -> head += item
         }
     }

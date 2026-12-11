@@ -176,7 +176,6 @@ fun QueueScreen(
         } else if (upcomingKeys.isNotEmpty()) {
             runCatching { firstUpcomingFocus.requestFocus() }
         }
-        Unit
     }
     rememberReturnPosition(
         listState = listState,
