@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
+import io.github.manuelrtsch.sidetrack.playback.forApplication
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
