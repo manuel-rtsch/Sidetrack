@@ -126,7 +126,10 @@ internal fun NavGraphBuilder.libraryGraph(
                 onPlay = { item -> nav.openTrack(vm, item) { vm.playNow(item) } },
                 onOpenQueue = { nav.navigate(QUEUE) },
                 onAddToQueue = vm::addToQueue,
-                onRemoveHistory = vm::removeHistory,
+                // Home's rows trade the History screen's Forget verb for the Membership one: the
+                // same Save-to entry the library's track rows offer, hidden where the account
+                // cannot write playlists.
+                onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
                 onHistory = { nav.navigate(HISTORY) },
                 onDismissNotice = vm::dismissNotice,
                 onUndoQueueReplace = vm::undoQueueReplace,

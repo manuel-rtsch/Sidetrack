@@ -17,6 +17,7 @@ import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Show
+import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
@@ -357,9 +358,11 @@ private fun LibraryCollectionGutterRow(
 }
 
 /**
- * A Recently played/History row. Saving does not belong to history: that is what the saved lists
- * are for. Its contextual bar offers the two actions the context implies — replay it later, or
- * forget it.
+ * A Recently played/History row. The History screen is where history is managed, so its row's bar
+ * offers the two actions the context implies — replay it later, or forget it. Home is a landing
+ * page: its rows trade Forget for the Membership verb every other track row wears, Save to, which
+ * opens the library's Save-to page. A row the Save-to cannot take (an episode, or an account that
+ * cannot write playlists) offers no Membership action rather than a dead one.
  */
 @Composable
 fun HistoryRow(
@@ -375,7 +378,13 @@ fun HistoryRow(
     /** The row that takes this one's place once it is forgotten, for the cursor. */
     neighbourKey: Any? = null,
     onAddToQueue: (MediaItem) -> Unit,
-    onRemove: (MediaItem) -> (() -> Unit)?,
+    /** The Forget action of the History screen; Home omits it and offers [onSaveTo] instead. */
+    onRemove: ((MediaItem) -> (() -> Unit)?)? = null,
+    /**
+     * The Save-to action that replaces Forget on Home; null leaves the row without a Membership
+     * action (no playlist-edit capability, or the item is not a track).
+     */
+    onSaveTo: ((Track) -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val selected = bar.selection?.key == key
@@ -395,6 +404,25 @@ fun HistoryRow(
             }
         )
     }) {
+        val track = item as? Track
+        val membership = when {
+            onSaveTo != null && track != null -> saveToRowAction(item.title) { onSaveTo(track) }
+            onRemove != null -> removeFromHistoryRowAction(item.title) {
+                val undo = onRemove(item)
+                if (undo != null) {
+                    bar.showRestore(
+                        PendingRestore(
+                            label = UiText.of(R.string.action_restore_track),
+                            description = UiText.of(R.string.a11y_restore_title_to_history, item.title),
+                            onClick = undo,
+                            returnKey = key,
+                            neighbourKey = neighbourKey
+                        )
+                    )
+                }
+            }
+            else -> null
+        }
         GutterMeatball(
             key,
             item.title,
@@ -403,20 +431,7 @@ fun HistoryRow(
             rowFocus,
             rowActions(
                 addToQueueRowAction(item.title) { onAddToQueue(item) },
-                removeFromHistoryRowAction(item.title) {
-                    val undo = onRemove(item)
-                    if (undo != null) {
-                        bar.showRestore(
-                            PendingRestore(
-                                label = UiText.of(R.string.action_restore_track),
-                                description = UiText.of(R.string.a11y_restore_title_to_history, item.title),
-                                onClick = undo,
-                                returnKey = key,
-                                neighbourKey = neighbourKey
-                            )
-                        )
-                    }
-                }
+                membership
             )
         )
     }

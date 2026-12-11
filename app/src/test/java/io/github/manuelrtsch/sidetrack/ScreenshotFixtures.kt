@@ -82,7 +82,7 @@ internal fun HomeShot(state: SidetrackUiState, sleepTimer: SleepTimerState) {
         onPlay = {},
         onOpenQueue = {},
         onAddToQueue = {},
-        onRemoveHistory = { null },
+        onSaveTo = null,
         onHistory = {},
         onDismissNotice = {},
         onDismissNowPlaying = {}

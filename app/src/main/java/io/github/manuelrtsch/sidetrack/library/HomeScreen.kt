@@ -36,6 +36,7 @@ import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.HOME_HISTORY_LIMIT
+import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.LoadingScreen
 import io.github.manuelrtsch.sidetrack.app.StatusScreen
 import io.github.manuelrtsch.sidetrack.app.with
@@ -136,7 +137,11 @@ fun SidetrackHomeScreen(
     onPlay: (MediaItem) -> Unit,
     onOpenQueue: () -> Unit,
     onAddToQueue: (MediaItem) -> Unit,
-    onRemoveHistory: (MediaItem) -> (() -> Unit)?,
+    /**
+     * Opens the Save-to page for a history row; Home's rows carry the Membership verb in place of
+     * the Forget one the History screen keeps. Null where the account cannot write playlists.
+     */
+    onSaveTo: ((Track) -> Unit)? = null,
     onHistory: () -> Unit,
     onDismissNotice: () -> Unit,
     onDismissNowPlaying: () -> Unit,
@@ -217,7 +222,7 @@ fun SidetrackHomeScreen(
                     Modifier.listFade(listState, index + 2),
                     audio = playback.audioFor(item),
                     onAddToQueue = onAddToQueue,
-                    onRemove = onRemoveHistory,
+                    onSaveTo = onSaveTo,
                     onClick = { onPlay(item) }
                 )
             }
