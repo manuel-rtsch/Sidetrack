@@ -104,11 +104,15 @@ internal class SidetrackSessionWiring(
             }
         }
         // Starting offline leaves the library empty. Retry as soon as a network appears, so
-        // the user does not have to restart the app or hunt for a refresh action.
+        // the user does not have to restart the app or hunt for a refresh action. And while the
+        // route is underfoot, a notice on screen was phrased against the old one — "rate limited"
+        // from before an outage, a timeout from before a recovery — so let it go: the retry below,
+        // or the next request, phrases what is true now.
         runtime.network?.let { network ->
             scope.launch {
                 var wasOnline = network.online.value
                 network.online.collect { online ->
+                    if (online != wasOnline) store.update { it.copy(notice = null) }
                     if (online && !wasOnline && store.value.signedIn) {
                         account.load()
                         // Cache-first: this refetches the open category when the offline attempt

@@ -46,7 +46,11 @@ private fun message(error: Exception, online: Boolean, playback: Boolean): UiTex
     ServiceFailure.Network ->
         UiText.of(if (!online) R.string.service_no_connection else R.string.service_unreachable)
 
-    ServiceFailure.RateLimited -> UiText.of(R.string.service_rate_limited)
+    // A 429 is a fact about a request that already made a round trip, and the notice is phrased
+    // later, when the route may be gone. An offline phone is not throttled, it is offline: the
+    // throttle was true of the connection that died, not of this one.
+    ServiceFailure.RateLimited ->
+        UiText.of(if (!online) R.string.service_no_connection else R.string.service_rate_limited)
 
     ServiceFailure.TrackUnavailable -> UiText.of(R.string.service_track_unavailable)
 
