@@ -399,7 +399,7 @@
 
     <string name="home_nothing_played">Nothing played yet</string>
     <string name="home_nothing_played_hint">Search to find your first track</string>
-    <string name="home_see_more_history">See more history</string>
+    <string name="home_manage_history">Manage history</string>
     <string name="library_search_hint">Search to find something to save</string>
     <string name="history_title">History</string>
     <string name="more_history">More history</string>

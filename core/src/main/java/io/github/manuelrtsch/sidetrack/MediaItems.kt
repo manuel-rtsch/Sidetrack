@@ -287,10 +287,10 @@ data class Station(
 const val CATALOG_PAGE_SIZE = 32
 
 /**
- * How many recent rows Home previews before the "See more history" row. Deliberately smaller
- * than a catalog page: Home is a landing screen, and the full list has its own page.
+ * How many recent rows Home shows before the "Manage history" row. Deliberately smaller than a
+ * catalog page: Home is a landing screen, and the full list has its own page.
  */
-const val RECENT_PREVIEW_SIZE = 5
+const val HOME_HISTORY_LIMIT = 16
 
 /** How many playlist entries a provider scans at a time when it must find one by position. */
 const val PLAYLIST_SCAN_PAGE_SIZE = 256

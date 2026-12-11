@@ -35,7 +35,7 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.RECENT_PREVIEW_SIZE
+import io.github.manuelrtsch.sidetrack.HOME_HISTORY_LIMIT
 import io.github.manuelrtsch.sidetrack.app.LoadingScreen
 import io.github.manuelrtsch.sidetrack.app.StatusScreen
 import io.github.manuelrtsch.sidetrack.app.with
@@ -144,8 +144,8 @@ fun SidetrackHomeScreen(
 ) {
     // The slice is remembered so an unrelated state change (notice, save, etc.) does not give the
     // recent rows a new list instance and force them to rebuild.
-    val recent = remember(playback.recent) { playback.recent.take(RECENT_PREVIEW_SIZE) }
-    val hasMoreHistory = playback.recent.size > RECENT_PREVIEW_SIZE
+    val recent = remember(playback.recent) { playback.recent.take(HOME_HISTORY_LIMIT) }
+    val hasHistory = playback.recent.isNotEmpty()
     val recentGutters = rememberRowGutterState()
     val rowActions = rememberRowActionBarState()
     // The bar holds the two places a listener starts from, so home is where the collection is
@@ -221,11 +221,11 @@ fun SidetrackHomeScreen(
                     onClick = { onPlay(item) }
                 )
             }
-            if (hasMoreHistory) {
+            if (hasHistory) {
                 val moreIndex = recent.size + 2
                 item(key = "moreHistory") {
                     SeeMoreRow(
-                        resources.getString(R.string.home_see_more_history),
+                        resources.getString(R.string.home_manage_history),
                         loading = false,
                         onClick = onHistory,
                         modifier = Modifier.listFade(listState, moreIndex)
