@@ -158,14 +158,16 @@ private val ClearAlpha = 0.15f
 private const val TopFadeEnabled = false
 
 /**
- * The contrast ratio the words' shade aims for: WCAG AA for large text, which the title is. The
- * shade is the least black that brings the artwork behind the words to this ratio against the text
- * colour — and none at all where the artwork already meets it, which is most dark covers.
+ * The contrast ratio the words' shade aims for: WCAG AA for normal text. The title is large text,
+ * but the artist line is not, and very bright covers made the 3:1 target read as a struggle — so
+ * the shade aims at the stricter ratio. It is still the least black that brings the artwork behind
+ * the words to this ratio against the text colour, and none at all where the artwork already meets
+ * it, which is most dark covers.
  */
-private const val TargetContrast = 3f
+private const val TargetContrast = 4.5f
 
 /** The most the words' shade may darken, however bright the artwork: past this the cover stops reading as a cover. */
-private const val MaxTextShade = 0.6f
+private const val MaxTextShade = 0.75f
 
 /** The words' shade before the artwork's brightness has been measured: the first frame only. */
 private const val FallbackTextShade = 0.35f
