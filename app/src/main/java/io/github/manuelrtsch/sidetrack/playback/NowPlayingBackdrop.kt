@@ -147,6 +147,14 @@ private val BaseScrim = Brush.verticalGradient(
 private val TextShadeFadeIn = 80.dp
 private val TextShadeFadeOut = 96.dp
 
+/**
+ * The top fade's reach before the title block has been measured: a fraction of the panel, clamped
+ * so it never swallows the middle nor leaves the edge as a sliver.
+ */
+private val TopScrimFallbackFraction = 0.3f
+private val TopScrimMinHeight = 120.dp
+private val TopScrimMaxFraction = 0.45f
+
 /** The shade's colour where it is strongest: over the words, not across the whole panel. */
 private val TextShadeColor = Color.Black.copy(alpha = 0.24f)
 
@@ -171,6 +179,47 @@ private fun trapezoid(rise: Float, fall: Float, color: Color): Brush {
 private fun smoothstep(value: Float): Float {
     val t = value.coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
+}
+
+/**
+ * [color] at the edge, eased to nothing: the mirror of a ramp up to solid, with the same
+ * smoothstep easing at both ends so the fade shows no corner where it stops.
+ */
+private fun edgeFade(color: Color): Brush {
+    val steps = 24
+    val stops = (0..steps).map { index ->
+        val t = index / steps.toFloat()
+        t to color.copy(alpha = color.alpha * (1f - smoothstep(t)))
+    }
+    return Brush.verticalGradient(*stops.toTypedArray())
+}
+
+/**
+ * The fade from the top edge down, mirroring [ChromeScrim]: bright artwork used to be framed only
+ * at the bottom, which left the panel's top row — the brightest band of a cover crop — as the
+ * brightest thing on the screen. Solid black at the edge, eased to nothing where the title's shade
+ * begins ([TextShadeFadeIn] above the words), so the two scrims merge into one darkening from the
+ * edge down to the text instead of two fades with a bright gap between. Before the first
+ * measurement the fade covers a fixed fraction of the panel.
+ */
+@Composable
+private fun BoxScope.TopScrim(maxHeight: Dp, textBlock: Rect?, backdropTop: Float?) {
+    val density = LocalDensity.current
+    val measured = if (textBlock != null && backdropTop != null) {
+        with(density) { (textBlock.top - backdropTop - TextShadeFadeIn.toPx()).toDp() }
+    } else {
+        null
+    }
+    val height = (measured ?: maxHeight * TopScrimFallbackFraction)
+        .coerceIn(TopScrimMinHeight, maxHeight * TopScrimMaxFraction)
+    if (height <= 0.dp) return
+    Box(
+        Modifier
+            .align(Alignment.TopCenter)
+            .fillMaxWidth()
+            .height(height)
+            .background(edgeFade(Color.Black))
+    )
 }
 
 /**
@@ -234,7 +283,8 @@ private fun BoxScope.ChromeScrim(maxHeight: Dp, spacing: SidekitSpacing) {
 /**
  * The cover, scaled to cover the panel's width (cropped at the long axis, never letterboxed).
  * On Android 12+ it's blurred; on older versions a stronger base scrim ensures readability.
- * A shade measured to the title and artist adds contrast for them on all versions.
+ * The top edge and the bottom chrome each fade the artwork down, and a shade measured to the title
+ * and artist adds contrast for them on all versions.
  */
 @Composable
 internal fun ArtworkBackdrop(
@@ -256,6 +306,8 @@ internal fun ArtworkBackdrop(
         BackdropImage(item.artRes, item.artUrl, side, Modifier.align(Alignment.TopCenter))
         // Base scrim for all versions — stronger on older Android where blur is unavailable
         Box(Modifier.matchParentSize().background(BaseScrim))
+        // The top edge fades down to meet the title's shade; the chrome's fade rises to meet it.
+        TopScrim(maxHeight, textBlock, backdropTop)
         // The contrast band follows the words the body measured.
         TextShade(textBlock, backdropTop)
         // The chrome's own fade, back where it was: the action bar sits on solid black.
