@@ -101,3 +101,10 @@ no-`alternative` records.
       before `alternatives`. Test against a retired id.
 - [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from Sidetrack's
       own parser, so a playback-only patch would leave listings lying.
+
+## Possible future feature: a local-only track facts page
+
+- [ ] A "track facts" page scoped to the local provider only (format, bitrate, track number, year,
+      ReplayGain state from `LocalLibrary.kt`/`ReplayGainTags.kt`, hidden elsewhere rather than shown
+      empty), reached from one row action — not a cross-provider stats page; artist/album/year are
+      already one tap away via the album and artist links.
