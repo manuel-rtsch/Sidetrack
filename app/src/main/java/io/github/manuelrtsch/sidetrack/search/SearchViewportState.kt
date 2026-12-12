@@ -25,6 +25,7 @@ import io.github.manuelrtsch.sidetrack.library.CategoryHoldGate
 import io.github.manuelrtsch.sidetrack.library.CategoryViewport
 import io.github.manuelrtsch.sidetrack.library.CategoryViewportState
 import io.github.manuelrtsch.sidetrack.library.rememberCategoryViewport
+import io.github.manuelrtsch.sidetrack.ui.ListCursorState
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 
 // The search page's reading-position policy: positions are dropped when the query changes, the
@@ -53,6 +54,7 @@ internal fun rememberSearchViewport(
     failed: Boolean,
     results: SearchResults,
     listState: LazyListState,
+    cursor: ListCursorState,
     rows: TrackRows,
     searchGutters: RowGutterState,
     moreFocus: LoadMoreFocusState,
@@ -78,6 +80,7 @@ internal fun rememberSearchViewport(
         supported = includedScopes,
         viewports = viewports,
         listState = listState,
+        cursor = cursor,
         rows = rows,
         gutters = searchGutters,
         moreFocus = moreFocus,

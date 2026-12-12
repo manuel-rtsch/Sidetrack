@@ -55,7 +55,6 @@ import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberLoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.rememberReturnPosition
 import io.github.manuelrtsch.sidetrack.core.rememberTrackRows
-import io.github.manuelrtsch.sidetrack.core.requesterFor
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.savedCollectionGlyph
@@ -65,8 +64,13 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.podcast.formatPublishedDate
 import io.github.manuelrtsch.sidetrack.ui.InfoLine
-import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.collectionInfo
+import io.github.manuelrtsch.sidetrack.ui.declare
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
+import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
+import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 
 @Composable
@@ -160,7 +164,6 @@ fun CollectionScreen(
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
-        val focusSpec = ListFocusGlide(padding, listState, rows.focus)
         val playFocus = remember { FocusRequester() }
         val moreFocus = rememberLoadMoreFocus()
         LaunchedEffect(collection.type, collection.id) { moreFocus.reset() }
@@ -177,18 +180,32 @@ fun CollectionScreen(
             entryFocus = { runCatching { playFocus.requestFocus() } },
             firstRowIndex = 2
         )
+        // The tiles, the credit line and the rows: the cursor's span is the page's own shape.
+        val footer = collection.hasMore
+        val lastRow = 2 + collection.items.size - 1
+        val cursor = rememberListCursor(padding, listState, listOf(rows.focus))
+        cursor.declare(if (footer) lastRow + 1 else lastRow)
         LoadMoreFocus(
             moreFocus,
-            listState,
+            cursor,
             collection.items.size,
             loadingMore,
             firstItemListIndex = 2
         )
         val rowKeys = entryKeys
-        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
+        SidekitList(
+            padding,
+            modifier = Modifier.listCursorKeys(cursor),
+            state = listState,
+            focusScroll = false
+        ) {
             var rowIndex = 0
             item(key = "tiles") {
-                SidekitItemRow(Modifier.listFade(listState, rowIndex)) {
+                SidekitItemRow(
+                    Modifier
+                        .listFade(listState, rowIndex)
+                        .then(rememberListItemModifier(cursor, rowIndex))
+                ) {
                     ContextPlayTile(
                         collection.key,
                         playback.origin,
@@ -229,7 +246,10 @@ fun CollectionScreen(
                 }
                 InfoLine(
                     collectionInfo(collection),
-                    Modifier.padding(start = 12.dp, end = 12.dp).listFade(listState, metaIndex),
+                    Modifier
+                        .padding(start = 12.dp, end = 12.dp)
+                        .listFade(listState, metaIndex)
+                        .then(rememberListItemModifier(cursor, metaIndex)),
                     onClick = artistLink,
                     onClickLabel = stringResource(R.string.a11y_open_artist)
                 )
@@ -245,7 +265,10 @@ fun CollectionScreen(
                 contentType = { _, item -> mediaContentType(item) }
             ) { index, item ->
                 val key = rowKeys[index]
-                val modifier = Modifier.listFade(listState, base + index)
+                val listIndex = base + index
+                val modifier = Modifier
+                    .listFade(listState, listIndex)
+                    .then(rememberListItemModifier(cursor, listIndex))
                 if (item is Track) {
                     TrackRow(
                         key,
@@ -254,8 +277,7 @@ fun CollectionScreen(
                         modifier,
                         index = if (showTrackArt) null else index,
                         showArt = showTrackArt,
-                        audio = playback.audioFor(item),
-                        focusRequester = moreFocus.requesterFor(index)
+                        audio = playback.audioFor(item)
                     ) { onItem(index) }
                 } else {
                     GutterMediaRow(
@@ -270,7 +292,6 @@ fun CollectionScreen(
                             if (item is Episode) formatPublishedDate(item.published) else item.creator
                         ),
                         audio = playback.audioFor(item),
-                        focusRequester = moreFocus.requesterFor(index),
                         onAddToQueue = onAddItemToQueue,
                         onNotes = if (item is Episode) {
                             { onEpisodeNotes(item) }
@@ -285,6 +306,7 @@ fun CollectionScreen(
             if (collection.hasMore) {
                 val moreIndex = rowIndex
                 item(key = "more") {
+                    ListItemRequester(cursor, moreIndex, moreFocus.moreFocus)
                     LoadMoreRow(
                         if (collection.type == CollectionType.Show) resources.getString(R.string.more_episodes) else resources.getString(R.string.more_tracks),
                         loadingMore,
@@ -292,7 +314,9 @@ fun CollectionScreen(
                             moreFocus.onLoadMore(collection.items.size)
                             onLoadMore()
                         },
-                        Modifier.listFade(listState, moreIndex),
+                        Modifier
+                            .listFade(listState, moreIndex)
+                            .listCursorItem(cursor, moreIndex),
                         focusState = moreFocus,
                         failed = moreFailed
                     )

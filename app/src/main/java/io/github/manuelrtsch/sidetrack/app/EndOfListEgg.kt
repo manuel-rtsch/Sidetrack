@@ -16,7 +16,7 @@ import io.github.manuelrtsch.sidetrack.core.more
 // The easter egg at the bottom of a long list. Every paginated list ends with a "more" row while
 // the service has pages left; when the last page lands and the list holds at least
 // [EGG_MIN_ITEMS] items, a quiet message takes the footer's place instead. The message is a
-// message, not a control: it never takes focus, so the D-pad glide skips over it.
+// message, not a control: it never takes focus, so the D-pad steps over it.
 
 /** A list must hold this many items before its end is worth celebrating. */
 private const val EGG_MIN_ITEMS = 256

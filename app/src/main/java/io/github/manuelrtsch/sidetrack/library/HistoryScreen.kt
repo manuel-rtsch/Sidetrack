@@ -41,13 +41,17 @@ import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberLoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.rememberReturnPosition
 import io.github.manuelrtsch.sidetrack.core.rememberRowActionBarState
-import io.github.manuelrtsch.sidetrack.core.requesterFor
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
-import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
+import io.github.manuelrtsch.sidetrack.ui.declare
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
+import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
+import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 
 /**
@@ -117,12 +121,14 @@ fun HistoryScreen(
     ) { padding ->
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)
-        val focusSpec = ListFocusGlide(padding, listState, gutters)
         // Saved: a return from a row's page must still draw the rows the position points at.
         var shown by rememberSaveable { mutableStateOf(CATALOG_PAGE_SIZE) }
         val visible = playback.recent.take(shown)
         val moreFocus = rememberLoadMoreFocus()
-        LoadMoreFocus(moreFocus, listState, visible.size, loading = false, firstItemListIndex = 0)
+        val paged = playback.recent.size > visible.size
+        val cursor = rememberListCursor(padding, listState, listOf(gutters))
+        cursor.declare(if (paged) visible.size else visible.size - 1)
+        LoadMoreFocus(moreFocus, cursor, visible.size, loading = false, firstItemListIndex = 0)
         val rowKeys = remember(visible) { mediaRowKeys(visible) }
         // Coming back from Save to (or from Now Playing) keeps the row the cursor was on, and the
         // slot it was reading at.
@@ -133,7 +139,7 @@ fun HistoryScreen(
             cursorKey = gutters.focusedKey,
             requestRow = rowActions.rows::request
         )
-        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
+        SidekitList(padding, modifier = Modifier.listCursorKeys(cursor), state = listState, focusScroll = false) {
             // History is local-only and has no empty state: with no entries the list is simply
             // blank. A track can be played again, so the keys carry their occurrence rank.
             itemsIndexed(
@@ -147,9 +153,8 @@ fun HistoryScreen(
                     item,
                     gutters,
                     rowActions,
-                    Modifier.listFade(listState, index),
+                    Modifier.listFade(listState, index).then(rememberListItemModifier(cursor, index)),
                     audio = playback.audioFor(item),
-                    focusRequester = moreFocus.requesterFor(index),
                     neighbourKey = rowKeys.getOrNull(index + 1) ?: rowKeys.getOrNull(index - 1),
                     onAddToQueue = onAddToQueue,
                     onRemove = onRemove,
@@ -159,6 +164,7 @@ fun HistoryScreen(
             if (playback.recent.size > visible.size) {
                 val moreIndex = visible.size
                 item(key = "moreHistory") {
+                    ListItemRequester(cursor, moreIndex, moreFocus.moreFocus)
                     LoadMoreRow(
                         resources.getString(R.string.more_history),
                         loading = false,
@@ -166,7 +172,9 @@ fun HistoryScreen(
                             moreFocus.onLoadMore(visible.size)
                             shown += CATALOG_PAGE_SIZE
                         },
-                        modifier = Modifier.listFade(listState, moreIndex),
+                        modifier = Modifier
+                            .listFade(listState, moreIndex)
+                            .listCursorItem(cursor, moreIndex),
                         focusState = moreFocus
                     )
                 }

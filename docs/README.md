@@ -38,6 +38,7 @@ Start with [`dev/README.md`](dev/README.md) if you are new to the codebase.
   [`Sidekit/docs/design/`](https://github.com/manuel-rtsch/Sidekit/tree/main/docs/design) and let
   Sidetrack follow.
 - **A Sidetrack media action, row verb or Now Playing choice** updates [`dev/menus.md`](dev/menus.md).
+- **How a list takes the D-pad, or where the focused row is placed** updates [`dev/focus.md`](dev/focus.md).
 - **A provider capability** updates [`dev/provider-capabilities.md`](dev/provider-capabilities.md);
   a non-obvious wire decision goes in that provider's note under [`dev/providers/`](dev/providers/).
 - **New work** goes in [`todo/open.md`](todo/open.md) as an unchecked item. When it is settled,

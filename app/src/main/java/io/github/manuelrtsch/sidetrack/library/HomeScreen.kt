@@ -64,7 +64,12 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.playback.NowPlayingTile
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.section
-import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
+import io.github.manuelrtsch.sidetrack.ui.declare
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
+import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
+import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import kotlinx.coroutines.flow.StateFlow
 
@@ -173,7 +178,8 @@ fun SidetrackHomeScreen(
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)
         val rowKeys = remember(recent) { mediaRowKeys(recent) }
-        val focusSpec = ListFocusGlide(padding, listState, recentGutters)
+        val cursor = rememberListCursor(padding, listState, listOf(recentGutters))
+        cursor.declare(if (hasMoreHistory) recent.size + 2 else recent.size + 1)
 
         @Composable
         fun Tiles(modifier: Modifier = Modifier) {
@@ -200,8 +206,14 @@ fun SidetrackHomeScreen(
             }
             return@SidekitScaffold
         }
-        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
-            item(key = "tiles") { Tiles(Modifier.listFade(listState, 0)) }
+        SidekitList(padding, modifier = Modifier.listCursorKeys(cursor), state = listState, focusScroll = false) {
+            item(key = "tiles") {
+                Tiles(
+                    Modifier
+                        .listFade(listState, 0)
+                        .then(rememberListItemModifier(cursor, 0))
+                )
+            }
             item(key = "recentLabel") { SectionLabel(resources.getString(R.string.history_title)) }
             itemsIndexed(
                 recent,
@@ -214,7 +226,9 @@ fun SidetrackHomeScreen(
                     item,
                     recentGutters,
                     rowActions,
-                    Modifier.listFade(listState, index + 2),
+                    Modifier
+                        .listFade(listState, index + 2)
+                        .then(rememberListItemModifier(cursor, index + 2)),
                     audio = playback.audioFor(item),
                     onAddToQueue = onAddToQueue,
                     onRemove = onRemoveHistory,
@@ -228,7 +242,9 @@ fun SidetrackHomeScreen(
                         resources.getString(R.string.home_see_more_history),
                         loading = false,
                         onClick = onHistory,
-                        modifier = Modifier.listFade(listState, moreIndex)
+                        modifier = Modifier
+                            .listFade(listState, moreIndex)
+                            .then(rememberListItemModifier(cursor, moreIndex))
                     )
                 }
             }

@@ -78,8 +78,8 @@ import io.github.manuelrtsch.sidetrack.ui.ReorderModeBackHandler
 import io.github.manuelrtsch.sidetrack.ui.isConfirmKey
 import io.github.manuelrtsch.sidetrack.ui.listReorderKey
 import io.github.manuelrtsch.sidetrack.ui.longPressHaptic
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
 import io.github.manuelrtsch.sidetrack.ui.rememberListReorderState
-import io.github.manuelrtsch.sidetrack.ui.rememberListRowBand
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.reorderModeActions
 
@@ -399,11 +399,17 @@ internal fun LibraryScreen(
         val moreFocus = rememberLoadMoreFocus()
         val loading = items.isEmpty() && library.libraryLoading
         ListReorderAutoScroll(reorder, moveDraft)
-        val band = rememberListRowBand(padding, listState, libraryGutters, FIRST_CONTENT_ROW_INDEX)
-        SideEffect { band.trackLift(if (reorderMode) reorder.to else -1) }
+        // One cursor for the whole list: the category row at index 0, the page's rows below it.
+        val cursor = rememberListCursor(
+            padding = padding,
+            listState = listState,
+            gutters = listOf(libraryGutters),
+            edgeAtTop = true
+        )
         val viewport = rememberLibraryViewport(
             library = library,
             listState = listState,
+            cursor = cursor,
             rows = rows,
             libraryGutters = libraryGutters,
             filterFocus = filterFocus,
@@ -442,6 +448,7 @@ internal fun LibraryScreen(
             CategoryMediaList(
                 padding = padding,
                 listState = listState,
+                cursor = cursor,
                 rows = rows,
                 gutters = libraryGutters,
                 saved = saved,
@@ -466,9 +473,6 @@ internal fun LibraryScreen(
                     pickUpByKey(mediaRowKey(item))
                 },
                 moreFocus = moreFocus,
-                restoreFocusIndex = viewport.restoreFocusIndex,
-                restoreFocus = viewport.restoreFocus,
-                firstRowModifier = viewport.firstRowModifier,
                 holdSwitch = viewport.holdSwitch,
                 // The filter row is the first list item, not a header above the list: it scrolls
                 // away with the content and shares the list fade with the rows below it.

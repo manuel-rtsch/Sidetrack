@@ -12,6 +12,7 @@ import io.github.manuelrtsch.sidetrack.core.LoadMoreFocusState
 import io.github.manuelrtsch.sidetrack.core.TrackRows
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.loading
+import io.github.manuelrtsch.sidetrack.ui.ListCursorState
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 
 // The library's reading-position policy: which category is open, which branch it is drawing, and
@@ -30,6 +31,7 @@ import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 internal fun rememberLibraryViewport(
     library: LibraryUiState,
     listState: LazyListState,
+    cursor: ListCursorState,
     rows: TrackRows,
     libraryGutters: RowGutterState,
     filterFocus: Map<LibraryFilter, FocusRequester>,
@@ -60,6 +62,7 @@ internal fun rememberLibraryViewport(
         supported = supportedFilters,
         viewports = viewports,
         listState = listState,
+        cursor = cursor,
         rows = rows,
         gutters = libraryGutters,
         moreFocus = moreFocus,

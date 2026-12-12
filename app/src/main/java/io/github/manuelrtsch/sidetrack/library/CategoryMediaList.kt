@@ -27,21 +27,21 @@ import io.github.manuelrtsch.sidetrack.core.MediaRowActions
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.SavedUiState
 import io.github.manuelrtsch.sidetrack.core.TrackRows
-import io.github.manuelrtsch.sidetrack.core.empty
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.mediaContentType
 import io.github.manuelrtsch.sidetrack.core.mediaRowKeys
-import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.prefetchOnFocus
-import io.github.manuelrtsch.sidetrack.core.requesterFor
 import io.github.manuelrtsch.sidetrack.core.saved
-import io.github.manuelrtsch.sidetrack.core.search
-import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
+import io.github.manuelrtsch.sidetrack.ui.ListCursorState
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.ListReorderState
 import io.github.manuelrtsch.sidetrack.ui.LocalListLift
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.ui.declare
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
+import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
 import io.github.manuelrtsch.sidetrack.ui.listReorderGestures
+import io.github.manuelrtsch.sidetrack.ui.rememberListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.reorderLiftDraw
 
 // The body both category screens draw: the square category row as the first list item, one media
@@ -75,15 +75,21 @@ internal class CategoryPageState(
  * past them.
  *
  * [items] is what this category currently holds, in display order. [categoryRow] receives the
- * modifier the row needs in the list (its fade, and the gap under it) rather than the screen
- * applying it, because the same row is drawn outside the list on a status page and must not be
- * faded there. [empty] draws the page's "nothing here" row inside the list, where a screen has one;
- * a screen that draws its empty state as a whole-page surface keeps it and never reaches here.
+ * modifier the row needs in the list (its cursor place, its fade and the gap under it) rather than
+ * the screen applying it, because the same row is drawn outside the list on a status page and must
+ * not be faded there. [empty] draws the page's "nothing here" row inside the list, where a screen
+ * has one; a screen that draws its empty state as a whole-page surface keeps it and never reaches
+ * here.
+ *
+ * [cursor] is the list's one focus owner: it is told which indices it may stand on, it parks a row
+ * that takes the key, and it is what Up/Down move. Nothing here scrolls the list for focus by
+ * itself any more.
  */
 @Composable
 internal fun CategoryMediaList(
     padding: PaddingValues,
     listState: LazyListState,
+    cursor: ListCursorState,
     rows: TrackRows,
     gutters: RowGutterState,
     saved: SavedUiState,
@@ -92,18 +98,13 @@ internal fun CategoryMediaList(
     items: List<Any>,
     page: CategoryPageState,
     moreFocus: LoadMoreFocusState,
-    /** The row that takes the cursor back after a category switch, or null when none was recorded. */
-    restoreFocusIndex: Int?,
-    restoreFocus: FocusRequester,
-    /** Up from the first row asks for the category row; see [returnToCategoryRow]. */
-    firstRowModifier: Modifier,
     /** The held-arrow switch the viewport attaches to a row body. */
     holdSwitch: Modifier,
     /** The square category buttons, in the list's own slot. */
     categoryRow: @Composable (Modifier) -> Unit,
     /**
-     * Non-null while a reorder owns the list. The rows follow the lift, the list stops gliding to
-     * the focused row, and the pagination footer waits until the mode ends.
+     * Non-null while a reorder owns the list. The rows follow the lift, the cursor stops parking
+     * them, and the pagination footer waits until the mode ends.
      */
     reorder: ListReorderState? = null,
     /** A drop moved one reorderable slot to another. */
@@ -119,16 +120,14 @@ internal fun CategoryMediaList(
     /** True where the list must say which rows are saved; search, where the page does not. */
     showMembership: Boolean = false
 ) {
-    LoadMoreFocus(moreFocus, listState, items.size, page.morePending, firstItemListIndex = FIRST_CONTENT_ROW_INDEX)
+    val footer = page.hasMore && reorder == null && items.isNotEmpty()
+    // The category row, the page's rows, and the footer behind them. The cursor's span is the
+    // list's own knowledge, so a key can never move it onto a decorative row such as the egg.
+    val last = if (footer) FIRST_CONTENT_ROW_INDEX + items.size else FIRST_CONTENT_ROW_INDEX + items.size - 1
+    // A reorder moves the rows itself: the cursor must not park them while the mode is open.
+    cursor.declare(last, parking = reorder == null)
+    LoadMoreFocus(moreFocus, cursor, items.size, page.morePending, firstItemListIndex = FIRST_CONTENT_ROW_INDEX)
     val rowKeys = remember(items) { mediaRowKeys(items) }
-    // The category row and the media rows draw from two different gutter states, so both drive
-    // the same list motion. A reorder moves the rows itself (and the band tracks the lift), so the
-    // focus glide must stay out of the way while the mode is open.
-    val focusSpec = if (reorder != null) {
-        Modifier
-    } else {
-        ListFocusGlide(padding, listState, rows.focus, gutters)
-    }
     val reorderGestures = if (reorder != null) {
         Modifier.listReorderGestures(
             state = reorder,
@@ -141,7 +140,12 @@ internal fun CategoryMediaList(
         Modifier
     }
     CompositionLocalProvider(LocalListLift provides reorder) {
-        SidekitList(padding, modifier = focusSpec.then(reorderGestures), state = listState, focusScroll = false) {
+        SidekitList(
+            padding,
+            modifier = Modifier.listCursorKeys(cursor).then(reorderGestures),
+            state = listState,
+            focusScroll = false
+        ) {
             // The category row is the first list item, not a header above the list: it scrolls away
             // with the content and shares the list fade with the rows below it. While a reorder
             // owns the list its five buttons are not a destination, so the slot stays empty to
@@ -149,7 +153,9 @@ internal fun CategoryMediaList(
             item(key = "filters") {
                 if (reorder == null) {
                     categoryRow(
-                        Modifier.listFade(listState, CATEGORY_ROW_LIST_INDEX)
+                        Modifier
+                            .listCursorItem(cursor, 0)
+                            .listFade(listState, CATEGORY_ROW_LIST_INDEX)
                             .padding(bottom = SidekitTheme.spacing.pageGap)
                     )
                 }
@@ -167,9 +173,11 @@ internal fun CategoryMediaList(
                 key = { index, _ -> rowKeys[index] },
                 contentType = { _, item -> mediaContentType(item) }
             ) { index, item ->
-                var modifier: Modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
-                // Up from the first row cannot climb to a category row the reorder hides.
-                if (index == 0 && reorder == null) modifier = modifier.then(firstRowModifier)
+                val listIndex = FIRST_CONTENT_ROW_INDEX + index
+                val requester = rememberListItemRequester(cursor, listIndex)
+                var modifier: Modifier = Modifier
+                    .listCursorItem(cursor, listIndex)
+                    .listFade(listState, listIndex)
                 if (reorder != null) {
                     val lifted = reorder.isLifted(rowKeys[index])
                     modifier = modifier
@@ -193,21 +201,17 @@ internal fun CategoryMediaList(
                     gutters = gutters,
                     playback = playback,
                     reorderClick = if (reorder != null) onReorderClick else null,
-                    // Every row carries its own focus target, so the load-more requester travels with
-                    // a row instead of riding a wrapper that has no focusable. A restored row takes
-                    // the shared restore requester.
-                    focusRequester = if (index == restoreFocusIndex) {
-                        restoreFocus
-                    } else {
-                        moreFocus.requesterFor(index)
-                    },
+                    // Every row carries the requester the cursor asks for by index.
+                    focusRequester = requester,
                     showDuration = showDuration,
                     saved = saved,
                     actions = actions
                 )
             }
-            if (page.hasMore && reorder == null) {
+            if (footer) {
                 item(key = "more") {
+                    val index = FIRST_CONTENT_ROW_INDEX + items.size
+                    ListItemRequester(cursor, index, moreFocus.moreFocus)
                     LoadMoreRow(
                         page.moreLabel,
                         page.morePending,
@@ -219,7 +223,9 @@ internal fun CategoryMediaList(
                         // the page. The offset is computed here rather than carried in a counter: the
                         // lazy DSL runs an item's content later, so a mutated index would fade by the
                         // wrong one.
-                        Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + items.size),
+                        Modifier
+                            .listCursorItem(cursor, index)
+                            .listFade(listState, index),
                         focusState = moreFocus,
                         failed = page.moreFailed
                     )
