@@ -452,7 +452,14 @@ fun RowActionBarState.DismissOnScroll(listState: LazyListState) {
     }
 }
 
-/** Closes the contextual bar when the keypad leaves it vertically. */
+/**
+ * Closes the contextual bar when the keypad leaves it vertically.
+ *
+ * The key keeps travelling after the check, so the focus move the bar itself caused still runs:
+ * the selection - and with it the narrow border around its row - drops on the same key, and the
+ * default bar returns as the cursor walks on. Closing before the move is the order that reads:
+ * the border must not outlive the actions it marked.
+ */
 fun Modifier.dismissRowActionsOnVerticalKey(state: RowActionBarState): Modifier = onPreviewKeyEvent { event ->
     if (
         state.selection != null &&

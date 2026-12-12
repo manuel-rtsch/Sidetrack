@@ -5,13 +5,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
@@ -32,6 +42,7 @@ import io.github.manuelrtsch.sidetrack.core.RowActionSelection
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.addToQueueRowAction
 import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.dismissRowActionsOnVerticalKey
 import io.github.manuelrtsch.sidetrack.core.followRowAction
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.library
@@ -350,6 +361,51 @@ class RowActionBarTest {
     }
 
     @Test
+    fun aVerticalKeyClosesTheSelectionThatCarriesTheBorder() {
+        // The selected row wears the narrow border while the bar holds its actions. A key that
+        // walks the cursor off the row must drop the selection with the bar - not leave the border
+        // around a row whose actions are gone - while the key itself still moves the focus on.
+        val chrome = ChromeState()
+        lateinit var state: RowActionBarState
+        showHost(chrome) { state = it }
+
+        compose.runOnIdle { state.show(selection) }
+        compose.waitForIdle()
+        assertEquals("row", state.selection?.key)
+
+        // Down travels: the bar closes on the same key that hands the cursor to the next row.
+        compose.onNodeWithTag("host").performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+        assertNull("the bar and its selection close on the same key", state.selection)
+
+        // The other direction closes just the same.
+        compose.runOnIdle { state.show(selection) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("host").performKeyInput { pressKey(Key.DirectionUp) }
+        compose.waitForIdle()
+        assertNull(state.selection)
+    }
+
+    @Test
+    fun otherKeysLeaveTheSelectionAlone() {
+        // Left/Right move inside the bar's own buttons and Enter acts; none of them may close it.
+        val chrome = ChromeState()
+        lateinit var state: RowActionBarState
+        showHost(chrome) { state = it }
+
+        compose.runOnIdle { state.show(selection) }
+        compose.waitForIdle()
+
+        compose.onNodeWithTag("host").performKeyInput { pressKey(Key.DirectionLeft) }
+        compose.waitForIdle()
+        assertEquals("row", state.selection?.key)
+
+        compose.onNodeWithTag("host").performKeyInput { pressKey(Key.Enter) }
+        compose.waitForIdle()
+        assertEquals("row", state.selection?.key)
+    }
+
+    @Test
     fun `a like never wears the library's bookmark`() {
         // Two memberships, two glyphs: the heart is Liked Songs, the bookmark is a saved library
         // object. Every call site reads Glyphs.kt, so the compiler holds the rest of the relation;
@@ -362,6 +418,9 @@ class RowActionBarTest {
 @Composable
 private fun Host(onState: (RowActionBarState) -> Unit) {
     val state = rememberRowActionBarState()
+    val hostFocus = remember { FocusRequester() }
+    // The key event only travels while the view gives focus to something; this probe holds it.
+    LaunchedEffect(Unit) { hostFocus.requestFocus() }
     SideEffect { onState(state) }
     SidekitScaffold(
         title = "Test",
@@ -372,7 +431,15 @@ private fun Host(onState: (RowActionBarState) -> Unit) {
         ),
         options = listOf(SideAction("option", "Option", onClick = {}))
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .testTag("host")
+                .focusRequester(hostFocus)
+                .focusTarget()
+                .dismissRowActionsOnVerticalKey(state)
+        )
     }
 }
 
