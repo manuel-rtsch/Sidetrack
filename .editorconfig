@@ -11,8 +11,8 @@ trim_trailing_whitespace = true
 
 [*.{kt,kts}]
 ktlint_code_style = android_studio
-# No enforced wrap column; long composable signatures stay readable.
-max_line_length = off
+# Standard Android wrap column; ktlint's android_studio style defaults to this anyway.
+max_line_length = 100
 # Wildcard imports are allowed.
 ktlint_standard_no-wildcard-imports = disabled
 # Screens are composables with PascalCase names, which is the Compose convention.
