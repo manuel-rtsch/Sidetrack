@@ -88,7 +88,6 @@ import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberLoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.rememberReturnPosition
 import io.github.manuelrtsch.sidetrack.core.rememberRowActionBarState
-import io.github.manuelrtsch.sidetrack.core.requesterFor
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.saved
@@ -106,13 +105,18 @@ import io.github.manuelrtsch.sidetrack.playback.RowProgressActiveHeight
 import io.github.manuelrtsch.sidetrack.playback.playbackState
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
 import io.github.manuelrtsch.sidetrack.ui.InfoLine
-import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.ui.collectionInfo
+import io.github.manuelrtsch.sidetrack.ui.declare
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
 import io.github.manuelrtsch.sidetrack.ui.keyScroll
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
+import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
+import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 
 /** How long the focused episode's notes take to unfold under the card. */
@@ -191,7 +195,6 @@ fun ShowScreen(
         val resources = LocalContext.current.resources
         val moreFocus = rememberLoadMoreFocus()
         val gutters = rememberRowGutterState()
-        val focusSpec = ListFocusGlide(padding, listState, gutters)
         LaunchedEffect(collection.id) { moreFocus.reset() }
         val latest = collection.items.firstOrNull() as? Episode
         val latestProgress = latest?.let { episodeProgress[it.id] }
@@ -215,14 +218,16 @@ fun ShowScreen(
             entryFocus = { runCatching { playFocus.requestFocus() } },
             firstRowIndex = itemsBase
         )
+        val cursor = rememberListCursor(padding, listState, listOf(gutters))
+        cursor.declare(itemsBase + collection.items.size - 1 + (if (collection.hasMore) 1 else 0))
         LoadMoreFocus(
             moreFocus,
-            listState,
+            cursor,
             collection.items.size,
             loadingMore,
             firstItemListIndex = itemsBase
         )
-        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
+        SidekitList(padding, modifier = Modifier.listCursorKeys(cursor), state = listState, focusScroll = false) {
             var rowIndex = 0
             item(key = "tiles") {
                 SidekitItemRow(Modifier.listFade(listState, rowIndex)) {
@@ -292,6 +297,7 @@ fun ShowScreen(
                     val modifier = Modifier
                         .fillMaxWidth()
                         .listFade(listState, itemsBase + index)
+                        .then(rememberListItemModifier(cursor, itemsBase + index))
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         EpisodeRow(
                             item.id,
@@ -305,7 +311,6 @@ fun ShowScreen(
                             rowActions,
                             modifier,
                             audio = playback.audioFor(item),
-                            focusRequester = moreFocus.requesterFor(index),
                             onAddToQueue = onAddItemToQueue,
                             onNotes = { onEpisodeNotes(item) },
                             onClick = { onItem(index) }
@@ -340,8 +345,9 @@ fun ShowScreen(
                 rowIndex += 1
             }
             if (collection.hasMore) {
-                val moreIndex = rowIndex
+                val moreIndex = itemsBase + collection.items.size
                 item(key = "more") {
+                    ListItemRequester(cursor, moreIndex, moreFocus.moreFocus)
                     LoadMoreRow(
                         resources.getString(R.string.more_episodes),
                         loadingMore,
@@ -349,7 +355,9 @@ fun ShowScreen(
                             moreFocus.onLoadMore(collection.items.size)
                             onLoadMore()
                         },
-                        Modifier.listFade(listState, moreIndex),
+                        Modifier
+                            .listFade(listState, moreIndex)
+                            .listCursorItem(cursor, moreIndex),
                         focusState = moreFocus,
                         failed = moreFailed
                     )

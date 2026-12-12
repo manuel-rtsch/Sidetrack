@@ -407,6 +407,7 @@ fun HistoryRow(
         val track = item as? Track
         val membership = when {
             onSaveTo != null && track != null -> saveToRowAction(item.title) { onSaveTo(track) }
+
             onRemove != null -> removeFromHistoryRowAction(item.title) {
                 val undo = onRemove(item)
                 if (undo != null) {
@@ -421,6 +422,7 @@ fun HistoryRow(
                     )
                 }
             }
+
             else -> null
         }
         GutterMeatball(

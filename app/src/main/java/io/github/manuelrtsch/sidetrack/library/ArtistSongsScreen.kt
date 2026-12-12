@@ -30,10 +30,14 @@ import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberLoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.rememberReturnPosition
-import io.github.manuelrtsch.sidetrack.core.requesterFor
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.section
-import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
+import io.github.manuelrtsch.sidetrack.ui.declare
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
+import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
+import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier
 
 /**
  * The artist's whole catalogue, in the same row batches every other list uses.
@@ -93,7 +97,9 @@ fun ArtistSongsScreen(
         // Tiles, then the "All songs" label, then the rows.
         val songsBase = 2
         LaunchedEffect(artist.id) { songsFocus.reset() }
-        LoadMoreFocus(songsFocus, listState, songs.size, loadingMore, firstItemListIndex = songsBase)
+        val cursor = rememberListCursor(padding, listState, listOf(rows.focus))
+        cursor.declare(songsBase + songs.size - 1 + (if (hasMore) 1 else 0))
+        LoadMoreFocus(songsFocus, cursor, songs.size, loadingMore, firstItemListIndex = songsBase)
         val songKeys = remember(songs) { mediaRowKeys(songs) }
         // Coming back from Save to (or from Now Playing) keeps the row the user was on.
         rememberReturnPosition(
@@ -104,11 +110,19 @@ fun ArtistSongsScreen(
             requestRow = rows.bar.rows::request,
             firstRowIndex = songsBase
         )
-        val focusSpec = ListFocusGlide(padding, listState, rows.focus)
-        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
+        SidekitList(padding, modifier = Modifier.listCursorKeys(cursor), state = listState, focusScroll = false) {
             var rowIndex = 0
             item(key = "tiles") {
-                ArtistTiles(artist, playback, onPlay, onPlayPause, onArtwork, listState, rowIndex)
+                ArtistTiles(
+                    artist,
+                    playback,
+                    onPlay,
+                    onPlayPause,
+                    onArtwork,
+                    listState,
+                    rowIndex,
+                    rememberListItemModifier(cursor, rowIndex)
+                )
             }
             rowIndex += 1
             item(key = "songsLabel") {
@@ -124,15 +138,17 @@ fun ArtistSongsScreen(
                     songKeys[index],
                     track,
                     rows,
-                    Modifier.listFade(listState, songsBase + index),
-                    audio = playback.audioFor(track),
-                    focusRequester = songsFocus.requesterFor(index)
+                    Modifier
+                        .listFade(listState, songsBase + index)
+                        .then(rememberListItemModifier(cursor, songsBase + index)),
+                    audio = playback.audioFor(track)
                 ) { onTrack(track) }
             }
             rowIndex += songs.size
             if (hasMore) {
-                val moreIndex = rowIndex
+                val moreIndex = songsBase + songs.size
                 item(key = "songsMore") {
+                    ListItemRequester(cursor, moreIndex, songsFocus.moreFocus)
                     LoadMoreRow(
                         resources.getString(R.string.artist_more_songs),
                         loadingMore,
@@ -140,7 +156,9 @@ fun ArtistSongsScreen(
                             songsFocus.onLoadMore(songs.size)
                             onLoadMore()
                         },
-                        Modifier.listFade(listState, moreIndex),
+                        Modifier
+                            .listFade(listState, moreIndex)
+                            .listCursorItem(cursor, moreIndex),
                         focusState = songsFocus,
                         failed = moreFailed
                     )

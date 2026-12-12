@@ -36,9 +36,9 @@ import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
+import io.github.manuelrtsch.sidetrack.ui.ListCursorState
 import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
 import io.github.manuelrtsch.sidetrack.ui.rowLinkArrowInset
-import io.github.manuelrtsch.sidetrack.ui.stopHoldAtListEnd
 
 /**
  * A compact navigation row for list-level actions such as "See more", "Search in" and the
@@ -212,6 +212,26 @@ fun LoadMoreFocus(
 }
 
 /**
+ * The cursor's version of the same rule: the page's first new row is where the list's own cursor
+ * goes, so the row that arrives is focused and parked by the one owner every other key move uses.
+ */
+@Composable
+fun LoadMoreFocus(
+    state: LoadMoreFocusState,
+    cursor: ListCursorState,
+    itemCount: Int,
+    loading: Boolean,
+    firstItemListIndex: Int
+) {
+    LaunchedEffect(itemCount, loading) { state.onItems(itemCount, loading) }
+    LaunchedEffect(state.targetIndex) {
+        val index = state.targetIndex ?: return@LaunchedEffect
+        state.clearTarget()
+        cursor.moveTo(firstItemListIndex + index)
+    }
+}
+
+/**
  * The one pagination footer every list uses. It only asks for the next batch when the user
  * presses it, so a list never fetches or composes rows the user has not asked to see.
  *
@@ -237,13 +257,13 @@ fun LoadMoreRow(
     } else {
         Modifier
     }
-    // The footer is the last row of its list by definition, so a held Down stops on it instead of
-    // walking into the action bar below. A fresh press still reaches the bar.
+    // The list's cursor is what stops a held Down on the footer: the footer is the last index the
+    // cursor may stand on, and only a fresh press falls through to the action bar.
     Column(modifier.fillMaxWidth()) {
         TerminalRow(
             // While the retry runs the row is the plain footer again: the spinner carries the state.
             if (failed && !loading) stringResource(R.string.list_load_more_failed) else label,
-            modifier = focusModifier.stopHoldAtListEnd(),
+            modifier = focusModifier,
             loading = loading,
             // The arrow is only for the idle row; TerminalRow swaps the spinner into its slot while
             // the page is in flight, so the footer never shows both.
@@ -263,22 +283,20 @@ fun LoadMoreRow(
 /**
  * A shallow terminal row that loads the next page only when the user presses it.
  *
- * [endsList] is true when nothing focusable follows the row, which is what makes it the end of a
- * held Down: the repeat presses stop here instead of walking into the action bar. A row placed
- * above more rows (the artist page's "All songs" above its albums) passes false, because a hold
- * has to keep travelling through it.
+ * Where the row ends the list, the list's cursor stops a held Down on it; a row placed above more
+ * rows (the artist page's "All songs" above its albums) is just another item the cursor walks
+ * through, which is why nothing here has to say which of the two it is.
  */
 @Composable
 fun SeeMoreRow(
     label: String,
     loading: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    endsList: Boolean = true
+    modifier: Modifier = Modifier
 ) {
     TerminalRow(
         label,
-        modifier = if (endsList) modifier.stopHoldAtListEnd() else modifier,
+        modifier = modifier,
         loading = loading,
         linkArrow = true,
         // Same rule as the Load more row: a row that turns non-clickable while loading also stops

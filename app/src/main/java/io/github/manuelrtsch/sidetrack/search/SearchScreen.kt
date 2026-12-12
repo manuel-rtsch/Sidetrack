@@ -110,6 +110,7 @@ import io.github.manuelrtsch.sidetrack.ui.InfoLine
 import io.github.manuelrtsch.sidetrack.ui.InfoLineText
 import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 
@@ -538,6 +539,13 @@ internal fun SearchResultsScreen(
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
+        // One cursor for the results list: the category row at index 0, the rows below it.
+        val cursor = rememberListCursor(
+            padding = padding,
+            listState = listState,
+            gutters = listOf(searchGutters),
+            edgeAtTop = true
+        )
         val viewport = rememberSearchViewport(
             query = search.query,
             scope = scope,
@@ -549,6 +557,7 @@ internal fun SearchResultsScreen(
             failed = failed,
             results = results,
             listState = listState,
+            cursor = cursor,
             rows = rows,
             searchGutters = searchGutters,
             moreFocus = moreFocus,
@@ -583,6 +592,7 @@ internal fun SearchResultsScreen(
         CategoryMediaList(
             padding = padding,
             listState = listState,
+            cursor = cursor,
             rows = rows,
             gutters = searchGutters,
             saved = saved,
@@ -597,9 +607,6 @@ internal fun SearchResultsScreen(
                 onLoadMore = { onLoadMore(scope) }
             ),
             moreFocus = moreFocus,
-            restoreFocusIndex = viewport.restoreFocusIndex,
-            restoreFocus = viewport.restoreFocus,
-            firstRowModifier = viewport.firstRowModifier,
             holdSwitch = viewport.holdSwitch,
             // Like the library, the category row is the first list item, so it scrolls away with
             // the content.

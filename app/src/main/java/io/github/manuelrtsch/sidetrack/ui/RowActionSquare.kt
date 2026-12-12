@@ -24,9 +24,6 @@ import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
 
-/** How long the gutter takes to open or close. */
-const val GUTTER_ANIM_MS = 160
-
 /** How far the gutter square slides in from the right as it appears. */
 val GUTTER_SLIDE = 12.dp
 

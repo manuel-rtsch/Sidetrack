@@ -136,10 +136,12 @@ internal fun ArtistTiles(
     onArtwork: () -> Unit,
     listState: LazyListState,
     rowIndex: Int,
+    /** The list item's own modifiers, so the tiles can hold the list's cursor. */
+    modifier: Modifier = Modifier,
     /** Extra tiles after the two base ones; an artist page adds its Follow tile here. */
     follow: (@Composable RowScope.() -> Unit)? = null
 ) {
-    SidekitItemRow(Modifier.listFade(listState, rowIndex)) {
+    SidekitItemRow(Modifier.listFade(listState, rowIndex).then(modifier)) {
         ContextPlayTile(
             artist.key,
             playback.origin,

@@ -152,7 +152,7 @@ open class RowGutterState(private var listState: LazyListState? = null) {
     /**
      * Attaches the list this state's rows live in. [rememberRowGutterState] takes it directly when
      * the state is made beside the list; a screen that remembers its row state before the scaffold
-     * attaches it from [ListFocusGlide] instead, and the settle can still wait for the glide.
+     * gets it attached from [rememberListCursor] instead, and the settle still waits for the list.
      */
     fun attachListState(state: LazyListState) {
         listState = state
@@ -216,7 +216,7 @@ fun GutterRow(
     var gutterVisible by remember { mutableStateOf(open) }
     LaunchedEffect(open, targetPx) {
         if (open) gutterVisible = true
-        gutter.animateTo(if (open) targetPx else 0f, tween(GUTTER_ANIM_MS))
+        gutter.animateTo(if (open) targetPx else 0f, tween(FOCUS_STEP_MS))
         if (!open) gutterVisible = false
     }
     val gutterAlpha = if (targetPx > 0f) (gutter.value / targetPx).coerceIn(0f, 1f) else 0f
@@ -320,17 +320,13 @@ internal fun RowGutterState.Settle() {
             }
             return@LaunchedEffect
         }
-        // After a pause the row that lost focus closes its gutter first, and the next square
-        // arrives only when the list has finished moving. A scrub restarts this effect on every
-        // step, so it never opens a square halfway through a held-key run.
+        // After a settled pause the row that lost focus closes its gutter first, and the next
+        // square arrives only when the list has finished moving. A scrub restarts this effect on
+        // every step, so it never opens a square halfway through a held-key run: the wait is two
+        // beats, slower than a key repeat.
         val closing = focusClosingKey
-        if (closing != null) {
-            delay(GUTTER_ANIM_MS.toLong())
-            if (focusClosingKey == closing) focusClosingKey = null
-            delay((ROW_FOCUS_DELAY_MS - GUTTER_ANIM_MS).coerceAtLeast(0))
-        } else {
-            delay(ROW_FOCUS_DELAY_MS)
-        }
+        delay(SETTLE_MS.toLong())
+        if (closing != null && focusClosingKey == closing) focusClosingKey = null
         awaitScrollIdle()
         openKey = target
     }
