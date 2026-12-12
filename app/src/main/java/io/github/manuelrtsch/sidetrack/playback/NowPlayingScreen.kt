@@ -63,6 +63,7 @@ import io.github.manuelrtsch.sidetrack.core.likeGlyph
 import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.openQueueOption
 import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.core.saveToButton
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackBar
@@ -121,6 +122,9 @@ fun NowPlayingScreen(
     onShuffle: () -> Unit,
     onRepeat: () -> Unit,
     onSave: () -> Unit,
+    /** The Membership target list for the playing track, or null when the account cannot edit
+     * playlists and Save stays the one-press like. */
+    onSaveTo: ((Track) -> Unit)? = null,
     onOpenQueue: () -> Unit,
     onRadio: () -> Unit,
     onAlbum: () -> Unit,
@@ -138,20 +142,28 @@ fun NowPlayingScreen(
     // The timer's state is not read here any more: the bar no longer has an entry for it, so only the
     // row itself collects the flow and a running countdown stops recomposing the whole screen.
     // Episodes have no saved-track endpoint, so Save is a track-only action. The glyph is the heart
-    // in both states because this writes Liked Songs, and Liked Songs is the heart everywhere else
-    // (the Save-to tile and both row actions). Sidekit ships no outline heart, and a control beside
-    // Back says its state with tone and description, like the sleep timer and Shuffle do.
+    // in every state, because Liked Songs is the heart everywhere else (the Save-to tile and both
+    // row actions) and Sidekit ships no outline heart. What the press does is the account's: one
+    // that can edit playlists opens the Save-to page, so — like the row's Save-to action — the
+    // square takes no direction and stays accent in both states, its description saying whether the
+    // track is already in Liked Songs; one that cannot keeps the one-press like, green while liked,
+    // the same pair the sleep timer and Shuffle use.
     val resources = LocalContext.current.resources
-    val save = remember(current?.id, savedCurrent) {
+    val save = remember(current?.id, savedCurrent, onSaveTo != null) {
         (current as? Track)?.let { track ->
-            toggleAction(
-                key = "save",
-                icon = likeGlyph,
-                offLabel = resources.getString(R.string.a11y_now_playing_like, track.title),
-                onLabel = resources.getString(R.string.a11y_now_playing_liked, track.title),
-                on = savedCurrent,
-                onClick = onSave
-            )
+            val saveTo = onSaveTo
+            if (saveTo != null) {
+                saveToButton(savedCurrent, track.title, resources) { saveTo(track) }
+            } else {
+                toggleAction(
+                    key = "save",
+                    icon = likeGlyph,
+                    offLabel = resources.getString(R.string.a11y_now_playing_like, track.title),
+                    onLabel = resources.getString(R.string.a11y_now_playing_liked, track.title),
+                    on = savedCurrent,
+                    onClick = onSave
+                )
+            }
         }
     }
     // The timer is a control, not a destination: it belongs in the bar beside Back with Save, where

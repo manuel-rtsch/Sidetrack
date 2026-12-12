@@ -27,6 +27,7 @@ import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.playlistCreateOption
 import io.github.manuelrtsch.sidetrack.core.reorderOption
 import io.github.manuelrtsch.sidetrack.core.resetOrderOption
+import io.github.manuelrtsch.sidetrack.core.saveToButton
 import io.github.manuelrtsch.sidetrack.core.settingsOption
 import io.github.manuelrtsch.sidetrack.core.showNotesAction
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
@@ -277,5 +278,21 @@ class OptionsBuilderTest {
             ),
             controls.map { it.contentDescription }
         )
+    }
+
+    @Test
+    fun aSaveToSquareStaysAccentAndSaysWhetherTheTrackIsSaved() {
+        // Now Playing's Save square for an account that can edit playlists: its press opens the
+        // Save-to page instead of writing Liked Songs, so — like the row's Save-to action — there
+        // is no direction to colour by. The state is said in words instead, the app's rule for
+        // every toggle; an account without playlist edit keeps the one-press like, green while liked.
+        val unsaved = saveToButton(false, "Afterglow", resources) {}
+        val saved = saveToButton(true, "Afterglow", resources) {}
+
+        assertTrue("the square is icon-only", unsaved.square && saved.square)
+        assertEquals("an opening square takes no direction", ActionTone.Primary, unsaved.tone)
+        assertEquals("an opening square takes no direction", ActionTone.Primary, saved.tone)
+        assertEquals("Save Afterglow to Liked Songs or a playlist", unsaved.contentDescription)
+        assertEquals("Choose where to save Afterglow; it is in Liked Songs", saved.contentDescription)
     }
 }

@@ -80,6 +80,11 @@ internal fun NavGraphBuilder.playbackGraph(
             onShuffle = vm::toggleShuffle,
             onRepeat = vm::cycleRepeat,
             onSave = vm::toggleSaveCurrent,
+            onSaveTo = if (vm.capabilities.supportsPlaylistEdit) {
+                { track -> nav.openSaveTo(track) }
+            } else {
+                null
+            },
             onOpenQueue = { nav.navigate(QUEUE) },
             onRadio = { nav.navigate(RADIO) },
             onAlbum = {

@@ -42,7 +42,8 @@ class NowPlayingControlsTest {
         timer: SleepTimerState = SleepTimerState.Off,
         saved: Boolean = false,
         onSleepTimer: () -> Unit = {},
-        onSave: () -> Unit = {}
+        onSave: () -> Unit = {},
+        onSaveTo: ((Track) -> Unit)? = null
     ): ChromeState {
         val chrome = ChromeState()
         val state = screenshotState().copy(
@@ -56,7 +57,7 @@ class NowPlayingControlsTest {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 SidekitTheme(spacing = SidekitSpacing.Compact) {
                     SidekitCanvas(chrome = chrome) {
-                        NowPlayingUnderTest(state, timer, onSleepTimer = onSleepTimer, onSave = onSave)
+                        NowPlayingUnderTest(state, timer, onSleepTimer = onSleepTimer, onSave = onSave, onSaveTo = onSaveTo)
                     }
                 }
             }
@@ -94,7 +95,8 @@ class NowPlayingControlsTest {
     fun `save is a liked-songs toggle that names the track and its state`() {
         // The heart, because this writes Liked Songs; the bookmark belongs to saving an album or a
         // playlist. Sidekit has no outline heart, so the square keeps one glyph and says on or off
-        // with its tint and its description, like the sleep timer beside it.
+        // with its tint and its description, like the sleep timer beside it. An account that can
+        // edit playlists gets the Save-to square instead; the tests below cover that variant.
         show()
         compose.onNodeWithContentDescription("Add ${track.title} to Liked Songs").assertExists()
     }
@@ -125,6 +127,28 @@ class NowPlayingControlsTest {
 
         compose.onNodeWithContentDescription("${track.title} is in Liked Songs").assertExists()
         compose.onNodeWithContentDescription("Add ${track.title} to Liked Songs").assertDoesNotExist()
+    }
+
+    @Test
+    fun `an editing account's save square opens the save-to page`() {
+        // The square for an account that can edit playlists points at the target list instead of
+        // writing Liked Songs: one press from the player reaches every playlist, not just the one.
+        var opened: Track? = null
+        show(onSaveTo = { opened = it })
+
+        compose.onNodeWithContentDescription("Save ${track.title} to Liked Songs or a playlist").assertExists()
+        compose.onNodeWithContentDescription("Save ${track.title} to Liked Songs or a playlist").performClick()
+        compose.waitForIdle()
+
+        assertEquals(track, opened)
+    }
+
+    @Test
+    fun `the save-to square says the track is already in liked songs`() {
+        show(saved = true, onSaveTo = {})
+
+        compose.onNodeWithContentDescription("Choose where to save ${track.title}; it is in Liked Songs").assertExists()
+        compose.onNodeWithContentDescription("Save ${track.title} to Liked Songs or a playlist").assertDoesNotExist()
     }
 
     @Test

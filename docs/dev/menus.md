@@ -85,8 +85,9 @@ the queue the user built, not the list being read. `OptionsBuilderTest` pins bot
 The contract's shape rule is applied literally. What follows is only what Sidetrack's screens do
 with it:
 
-- **The squares in the app are** the stateful controls beside Back (Save on Now Playing, Shuffle,
-  the sleep timer), the prompt's close square, and a row's gutter. Nothing else.
+- **The squares in the app are** the stateful controls beside Back (Now Playing's Save square, which
+  is the like or the Save-to door by account, Shuffle, the sleep timer), the prompt's close square,
+  and a row's gutter. Nothing else.
 - **Sidetrack publishes no `trailingActions`.** The search field's clear is the case that taught
   this: as a grey square in the bar it meant "this changes nothing". An edit that would be a square
   in the bar is a labelled Options entry instead — `Clear query`, red and last, next to Now
@@ -113,10 +114,13 @@ the thing **is**. Sidetrack's applications:
   `Follow`/`Unfollow` and `Save to` are therefore one family: the first two are the same act in its
   two directions, and `Save to` is the odd one only because it opens a target list instead of
   writing on the press, so it takes no direction and stays accent in both states.
-- **A screen-bar control keeps the state rule.** Shuffle, Save on Now Playing and the sleep timer
-  are squares beside Back and turn green while **on**, because they stay on the screen and mirror a
-  state the user can see. A row bar is the opposite: acting on it either writes a collection or
-  removes the row, so it is coloured by the press.
+- **A screen-bar control keeps the state rule.** Shuffle, the sleep timer and Now Playing's like
+  square are squares beside Back and turn green while **on**, because they stay on the screen and
+  mirror a state the user can see. Now Playing's Save-to square — the same bar's square for an
+  account that can edit playlists — is the exception the membership family already made above: its
+  press opens the target list instead of writing, so it takes no direction and stays accent in both
+  states, saying the state in words. A row bar is the opposite: acting on it either writes a
+  collection or removes the row, so it is coloured by the press.
 - **Every membership removal the row bar offers is offered back** in the restore window, so red
   never has to carry "this can come back" alone.
 - **One container exception each way.** Home's queue square is one of the page's three anchors,
@@ -178,12 +182,16 @@ control and never an entry: it is there whether or not a timer is armed, its tin
 and its description carries the sentence the screen has no room to print ("Sleep timer, pauses in
 23 minutes").
 
-**Save is a toggle here, not a way into the Save-to page.** Both write the same thing, so only one
-of them can be the bar's second slot: the square likes the playing track in place, while the page
-exists to choose among playlists and would cost a navigation away from what is playing. A like on
-Now Playing is the one gesture a player has to have in one press, and pairing the square with a
-`Save to` entry would put the page's two Membership paths back on one item — the thing the page
-replaced. Playlist targets stay reachable: Options → `Open queue` → the current row's gutter.
+**Save is the like square where the account cannot edit playlists, and the Save-to square where it
+can.** Both write Liked Songs first, so only one of them can be the bar's second slot. The old rule
+made it the like, because a like on Now Playing is the one gesture a player has to have in one
+press, and pairing the square with a `Save to` entry would have put the page's two Membership paths
+back on one item — the thing the page replaced. But the like only ever wrote Liked Songs, and the
+playlists waited two taps deep: Options → `Open queue` → the current row's gutter. An account that
+can edit playlists now gets the square that opens the Save-to page itself — the Membership verb the
+row and the page already use, accent in both states, its description saying whether the track is
+already in Liked Songs — while an account that cannot keeps the one-press like, green while liked,
+because for it the page does not exist.
 
 The timer spent a while as words on the body — a status row, then a chip between the two times of
 the seek row, which bought the cover a band of height and lost the words: at that size, in green, a

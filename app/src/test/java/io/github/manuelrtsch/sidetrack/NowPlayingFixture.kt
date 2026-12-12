@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
  * The Now Playing screen with every callback stubbed. It exists so the screenshot suite and the
- * backdrop toggle test drive the same 27-argument call instead of drifting apart.
+ * backdrop toggle test drive the same call instead of drifting apart.
  */
 @Composable
 internal fun NowPlayingUnderTest(
@@ -21,7 +21,8 @@ internal fun NowPlayingUnderTest(
     timer: SleepTimerState = SleepTimerState.Off,
     onAlbum: () -> Unit = {},
     onSleepTimer: () -> Unit = {},
-    onSave: () -> Unit = {}
+    onSave: () -> Unit = {},
+    onSaveTo: ((Track) -> Unit)? = null
 ) {
     val position = remember { MutableStateFlow(68_000L) }
     val sleepTimer = remember(timer) { MutableStateFlow(timer) }
@@ -41,6 +42,7 @@ internal fun NowPlayingUnderTest(
         onShuffle = {},
         onRepeat = {},
         onSave = onSave,
+        onSaveTo = onSaveTo,
         onOpenQueue = {},
         onRadio = {},
         onAlbum = onAlbum,

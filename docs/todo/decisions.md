@@ -13,8 +13,13 @@ the contract wins.
 
 - **Now Playing is two options and three controls.** Options: `Open queue` and the item's own
   shortcut (`Song radio` for a track, `Episode notes` for an episode). Bar: Back, Save, sleep timer.
-- **Save is the like square, not a way into Save-to.** Both write Liked Songs; playlist targets stay
-  at Options → `Open queue` → the row's gutter.
+- **Save is the Save-to square where the account can edit playlists, and the like square where it
+  cannot.** The bar has room for one of the two, so the account decides: an editing account gets the
+  square that opens the Save-to page — the Membership verb the row gutter and the page already use,
+  accent in both states, its description saying whether the track is in Liked Songs — and the rest
+  keep the one-press like, green while liked. This overturns "Save is the like square, not a way
+  into Save-to", which left playlist targets two taps deep (Options → `Open queue` → the row's
+  gutter) while the bar's one square stayed a second door to Liked Songs alone.
 - **The sleep timer and song radio keep their places.** The timer is a control whose square says
   "armed" without a tap; radio is a destination and needs its label. Swapping them would put a
   state-free destination in the bar and move a running countdown behind Options.

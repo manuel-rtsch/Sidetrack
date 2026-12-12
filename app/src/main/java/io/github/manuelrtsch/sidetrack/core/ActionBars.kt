@@ -318,3 +318,21 @@ fun toggleAction(
     onClick = onClick,
     tone = if (on) ActionTone.Secondary else ActionTone.Primary
 )
+
+/**
+ * Now Playing's Save square for an account that can edit playlists: the press opens the Save-to page
+ * instead of writing Liked Songs. It opens a page rather than writing, so — like the row's
+ * [saveToRowAction] — there is no direction to colour by: it stays accent in both states, and the
+ * description says whether the track is already in Liked Songs. An account without playlist edit
+ * keeps [toggleAction]'s one-press like, green while liked.
+ */
+fun saveToButton(saved: Boolean, title: String, resources: Resources, onClick: () -> Unit) = SideAction.square(
+    key = "saveTo",
+    icon = likeGlyph,
+    contentDescription = resources.getString(
+        if (saved) R.string.a11y_save_to_description_saved else R.string.a11y_save_to_description,
+        title
+    ),
+    tone = ActionTone.Primary,
+    onClick = onClick
+)
