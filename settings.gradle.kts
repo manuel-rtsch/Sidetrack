@@ -64,14 +64,18 @@ include(":provider-plex")
 include(":provider-spotify")
 include(":provider-youtubemusic")
 
-// Release builds use the published SDK from GitHub Pages. A sibling Sidekit checkout is only a
+// Release builds use the published SDK from GitHub Pages. A Sidekit-SDK checkout is only a
 // development shortcut and must be requested explicitly with -PsidetrackLocalSidekit=true, so a
-// local checkout can never silently change what a release was built against.
-val localSidekit = rootDir.parentFile.resolve("Sidekit")
+// local checkout can never silently change what a release was built against. Sidetrack lives in
+// Sidekit-Apps/, so the SDK is found a sibling first and one level up second.
+val localSidekit = sequenceOf(
+    rootDir.parentFile.resolve("Sidekit-SDK"),
+    rootDir.parentFile.parentFile.resolve("Sidekit-SDK")
+).firstOrNull { it.isDirectory }
 val useLocalSidekit = providers.gradleProperty("sidetrackLocalSidekit")
     .map(String::toBoolean)
     .getOrElse(false)
-if (useLocalSidekit && localSidekit.isDirectory) {
+if (useLocalSidekit && localSidekit != null) {
     includeBuild(localSidekit) {
         dependencySubstitution {
             substitute(module("hrln.interactive.sidekit:sidekit-design")).using(project(":sidekit"))
