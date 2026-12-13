@@ -321,7 +321,6 @@ class PlaybackRefusalTest {
             queue = queue,
             session = session,
             catalog = SilentMediaCatalog(),
-            mediaKeys = MediaKeys(ServiceId.Spotify),
             ensureTrackSaved = {},
             scope = coroutineScope
         )

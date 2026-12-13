@@ -20,7 +20,6 @@ internal class PlaybackEvents(
     private val queue: QueueRepository,
     private val effects: PlaybackEffects,
     private val store: UiStateStore,
-    private val matchesCurrent: (String?) -> Boolean,
     private val onEnded: () -> Unit,
     /** [PlaybackEvent.Unavailable.transient] decides whether the item or the connection failed. */
     private val onUnavailable: (Boolean) -> Unit,
@@ -192,5 +191,15 @@ internal class PlaybackEvents(
 
             is PlaybackEvent.Unknown -> Unit
         }
+    }
+
+    /**
+     * Whether the event is about the item the bar is on. HTTP services have no stable
+     * [MediaItem.uri]; their event URI is the resolved stream URL.
+     */
+    private fun matchesCurrent(uri: String?): Boolean {
+        if (uri.isNullOrEmpty()) return true
+        val current = store.value.current?.uri ?: session?.playback?.currentSource?.uri
+        return current?.equals(uri, ignoreCase = true) ?: true
     }
 }

@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
+import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 
 /**
  * The one line the user sees when a service call fails.
@@ -19,6 +20,13 @@ internal fun catalogNotice(error: Exception, online: Boolean): UiText =
 
 internal fun playbackNotice(error: Exception, online: Boolean): UiText =
     message(error, online, playback = true)
+
+/**
+ * The notice a playback error earns, phrased for the connection this runtime sees: an offline
+ * runtime reports the connection stopped, not that the service is unknown.
+ */
+internal fun ServiceRuntime?.playbackNotice(error: Exception): UiText =
+    playbackNotice(error, this?.isOnline != false)
 
 private fun message(error: Exception, online: Boolean, playback: Boolean): UiText =
     when ((error as? ServiceException)?.failure) {

@@ -2,24 +2,22 @@ package io.github.manuelrtsch.sidetrack
 
 import android.os.SystemClock
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
-import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.launch
 
 /**
- * Paging for everything the library shows — category previews, open category, collection and
- * artist pages — under one rule set: the first page replaces, later pages append, a response for
- * a category the user left is dropped, and one failing category must not erase the others.
+ * The library's face to the rest of the app: the play-from-page use cases, plus the seam the
+ * screens and the ViewModel talk to. The paging itself lives in the collaborators it is built
+ * from — [LibraryCategories] for the category previews and the open category, [CollectionPages]
+ * for the collection pages, [ArtistPages] for the artist pages — each owning one area of the
+ * library screen under the same rule set: the first page replaces, later pages append, a response
+ * for a page the user left is dropped, and one failing page must not erase the others.
  */
 internal class LibraryController(
     private val store: UiStateStore,
     private val catalog: MediaCatalog,
     private val mediaKeys: MediaKeys,
     private val driver: PlaybackDriver,
-    private val session: ServiceRuntime?,
     private val supportedFilters: () -> Set<LibraryFilter>,
     private val online: () -> Boolean,
     private val hints: SavedHints,
@@ -29,7 +27,13 @@ internal class LibraryController(
     private val scope: CoroutineScope
 ) {
 
-    private var librarySectionsJob: Job? = null
+    private val categories: LibraryCategories =
+        LibraryCategories(store, catalog, supportedFilters, online, now, tasks, scope)
+
+    private val collections: CollectionPages =
+        CollectionPages(store, catalog, mediaKeys, hints, online, tasks)
+
+    private val artists: ArtistPages = ArtistPages(store, catalog, mediaKeys, hints, online, tasks)
 
     private fun catalogNotice(error: Exception): UiText = catalogNotice(error, online())
 
@@ -45,364 +49,8 @@ internal class LibraryController(
 
     /** Drops the account's pages. Called when the user signs out. */
     fun reset() {
-        librarySectionsJob?.cancel()
+        categories.reset()
         tasks.cancelWhere(::isPage)
-    }
-
-    fun collection(type: CollectionType, id: String): Collection? =
-        collection(mediaKeys.media(type, id))
-
-    fun collection(key: MediaKey): Collection? = store.value.collections[key.encode()]
-
-    fun artist(id: String): Artist? = store.value.artists[id]
-
-    fun albumsBy(artist: Artist): List<Album> = store.value.artistAlbums[artist.id].orEmpty()
-
-    fun topTracks(artist: Artist): List<Track> = store.value.artistTracks[artist.id].orEmpty()
-
-    fun artistSongs(artist: Artist): List<Track> = store.value.artistSongs[artist.id].orEmpty()
-
-    fun ensureCollection(type: CollectionType, id: String) =
-        ensureCollection(mediaKeys.media(type, id))
-
-    fun openCollection(type: CollectionType, id: String, reopened: Boolean = false) =
-        openCollection(mediaKeys.media(type, id), reopened)
-
-    fun retryCollection(type: CollectionType, id: String) =
-        retryCollection(mediaKeys.media(type, id))
-
-    fun loadMoreCollection(type: CollectionType, id: String) =
-        loadMoreCollection(mediaKeys.media(type, id))
-
-    /**
-     * Opens a collection page on its first page, then fetches it if it was never opened. A playlist
-     * paged deeper and left comes back as the batch of rows it opened with — unless this is a
-     * return from the page above, where the rows it had are the rows its position points at.
-     */
-    fun openCollection(key: MediaKey, reopened: Boolean = false) {
-        if (!reopened) {
-            val cacheKey = key.encode()
-            store.update {
-                val collection = it.collections[cacheKey] ?: return@update it
-                if (collection.items.size <= CATALOG_PAGE_SIZE) return@update it
-                val firstPage = collection.copy(
-                    items = collection.items.take(CATALOG_PAGE_SIZE),
-                    hasMore = true
-                )
-                it.copy(collections = it.collections + (cacheKey to firstPage))
-            }
-        }
-        ensureCollection(key)
-    }
-
-    fun ensureCollection(key: MediaKey) {
-        val cacheKey = key.encode()
-        val snapshot = store.value
-        if (cacheKey in snapshot.collections) return
-        tasks.start(TaskKey.Collection(cacheKey)) {
-            try {
-                val collection = catalog.collection(key, 0, CATALOG_PAGE_SIZE)
-                val saved = if (collection == null) null else hints.savedCollection(key, cacheKey)
-                store.update {
-                    val keys = it.savedCollectionKeys.toMutableSet()
-                    if (saved != null) {
-                        if (saved) keys.add(cacheKey) else keys.remove(cacheKey)
-                    }
-                    it.copy(
-                        collections = if (collection ==
-                            null
-                        ) {
-                            it.collections
-                        } else {
-                            it.collections + (cacheKey to collection)
-                        },
-                        savedCollectionKeys = keys,
-                        collectionErrors = it.collectionErrors - cacheKey
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                SidetrackDebug.log("viewModel.ensureCollection key=$cacheKey failed", e)
-                store.update {
-                    it.copy(collectionErrors = it.collectionErrors + (cacheKey to catalogNotice(e)))
-                }
-            }
-        }
-    }
-
-    fun retryCollection(key: MediaKey) {
-        val cacheKey = key.encode()
-        if (tasks.isRunning(TaskKey.Collection(cacheKey))) return
-        store.update { it.copy(collectionErrors = it.collectionErrors - cacheKey) }
-        ensureCollection(key)
-    }
-
-    fun loadMoreCollection(key: MediaKey) {
-        val cacheKey = key.encode()
-        val snapshot = store.value
-        val collection = snapshot.collections[cacheKey] ?: return
-        if (!collection.hasMore || tasks.isRunning(TaskKey.CollectionMore(cacheKey))) return
-        tasks.start(TaskKey.CollectionMore(cacheKey)) {
-            try {
-                val next = catalog.collection(key, collection.items.size, CATALOG_PAGE_SIZE)
-                store.update { state ->
-                    val current = state.collections[cacheKey] ?: return@update state
-                    // A page the catalog does not have is the end of the list; a page it could not
-                    // deliver is not, and keeps its footer (see the catch below).
-                    val page = if (next ==
-                        null
-                    ) {
-                        current.copy(hasMore = false)
-                    } else {
-                        current.append(next)
-                    }
-                    state.copy(collections = state.collections + (cacheKey to page))
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // The rows and the footer stay: the failure becomes a notice and a retry row, so a
-                // dropped page cannot hide the rest of the collection.
-                val message = catalogNotice(e)
-                tasks.fail(TaskKey.CollectionMore(cacheKey), message)
-                store.update { it.say(message) }
-            }
-        }
-    }
-
-    fun loadMoreArtistAlbums(artist: Artist) = tasks.loadMorePage(
-        store = store,
-        taskKey = TaskKey.ArtistMore(artist.id),
-        hasMore = store.value.artistAlbumHasMore[artist.id] == true,
-        offset = store.value.artistAlbums[artist.id].orEmpty().size,
-        fetch = { offset, limit -> catalog.albums(artist.key, offset, limit) },
-        notice = ::catalogNotice,
-        merge = { current, items, more ->
-            current.copy(
-                artistAlbums =
-                    current.artistAlbums +
-                        (
-                            artist.id to
-                                (current.artistAlbums[artist.id].orEmpty() + items).distinctBy {
-                                    mediaRowKey(it)
-                                }
-                            ),
-                artistAlbumHasMore = current.artistAlbumHasMore + (artist.id to more)
-            )
-        }
-    )
-
-    fun loadMoreArtistTracks(artist: Artist) = tasks.loadMorePage(
-        store = store,
-        taskKey = TaskKey.ArtistMore(artist.id),
-        hasMore = store.value.artistTrackHasMore[artist.id] == true,
-        offset = store.value.artistTracks[artist.id].orEmpty().size,
-        fetch = { offset, limit -> catalog.topTracks(artist.key, offset, limit) },
-        notice = ::catalogNotice,
-        merge = { current, items, more ->
-            current.copy(
-                artistTracks =
-                    current.artistTracks +
-                        (
-                            artist.id to
-                                (current.artistTracks[artist.id].orEmpty() + items).distinctBy {
-                                    mediaRowKey(it)
-                                }
-                            ),
-                artistTrackHasMore = current.artistTrackHasMore + (artist.id to more)
-            )
-        }
-    )
-
-    /**
-     * Opens the artist's "All songs" page on its first page: a catalogue paged deeper and left
-     * comes back as the batch it opened with, like every other paged list here. A return keeps the
-     * rows; see [open].
-     */
-    fun openArtistSongs(artist: Artist, reopened: Boolean = false) {
-        val id = artist.id
-        if (!reopened) {
-            store.update {
-                val songs = it.artistSongs[id] ?: return@update it
-                if (songs.size <= CATALOG_PAGE_SIZE) return@update it
-                it.copy(
-                    artistSongs = it.artistSongs + (id to songs.take(CATALOG_PAGE_SIZE)),
-                    artistSongHasMore = it.artistSongHasMore + (id to true)
-                )
-            }
-        }
-        ensureArtistSongs(artist)
-    }
-
-    fun ensureArtistSongs(artist: Artist) {
-        val id = artist.id
-        // Present means the page has answered, even with an empty list: retrying an empty catalogue
-        // would ask the same question on every visit.
-        if (id in store.value.artistSongs) return
-        tasks.start(TaskKey.ArtistSongs(id)) {
-            try {
-                val page = catalog.artistSongs(artist.key, 0, CATALOG_PAGE_SIZE)
-                store.update {
-                    it.copy(
-                        artistSongs =
-                            it.artistSongs + (id to page.items.distinctBy { track -> track.id }),
-                        artistSongHasMore = it.artistSongHasMore + (id to page.hasMore)
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                val message = catalogNotice(e)
-                tasks.fail(TaskKey.ArtistSongs(id), message)
-                store.update { it.say(message) }
-            }
-        }
-    }
-
-    fun retryArtistSongs(artist: Artist) {
-        val id = artist.id
-        store.update {
-            it.copy(
-                artistSongs = it.artistSongs - id,
-                artistSongHasMore = it.artistSongHasMore - id
-            )
-        }
-        ensureArtistSongs(artist)
-    }
-
-    fun loadMoreArtistSongs(artist: Artist) = tasks.loadMorePage(
-        store = store,
-        taskKey = TaskKey.ArtistSongsMore(artist.id),
-        hasMore = store.value.artistSongHasMore[artist.id] == true,
-        offset = store.value.artistSongs[artist.id].orEmpty().size,
-        fetch = { offset, limit -> catalog.artistSongs(artist.key, offset, limit) },
-        notice = ::catalogNotice,
-        merge = { current, items, more ->
-            current.copy(
-                artistSongs =
-                    current.artistSongs +
-                        (
-                            artist.id to
-                                (current.artistSongs[artist.id].orEmpty() + items).distinctBy {
-                                    mediaRowKey(it)
-                                }
-                            ),
-                artistSongHasMore = current.artistSongHasMore + (artist.id to more)
-            )
-        }
-    )
-
-    suspend fun loadAll(collection: Collection): Collection {
-        var current = collection
-        while (current.hasMore) {
-            val next =
-                catalog.collection(
-                    mediaKeys.media(current.type, current.id),
-                    current.items.size,
-                    CATALOG_PAGE_SIZE
-                )
-                    ?: break
-            current = current.append(next)
-            store.update {
-                it.copy(
-                    collections =
-                        it.collections + (mediaKeys.collection(current.type, current.id) to current)
-                )
-            }
-        }
-        return current
-    }
-
-    /**
-     * Opens an artist page on its first page: both the albums and the tracks list are cut back to
-     * the batch they opened with, and both footers offer the rest again. A return from the page
-     * above keeps them as they were; see [open].
-     */
-    fun openArtist(id: String, reopened: Boolean = false) {
-        if (!reopened) {
-            store.update {
-                val albums = it.artistAlbums[id].orEmpty()
-                val tracks = it.artistTracks[id].orEmpty()
-                val moreAlbums = albums.size > CATALOG_PAGE_SIZE
-                val moreTracks = tracks.size > CATALOG_PAGE_SIZE
-                if (!moreAlbums && !moreTracks) {
-                    it
-                } else {
-                    it.copy(
-                        artistAlbums = if (moreAlbums) {
-                            it.artistAlbums +
-                                (id to albums.take(CATALOG_PAGE_SIZE))
-                        } else {
-                            it.artistAlbums
-                        },
-                        artistTracks = if (moreTracks) {
-                            it.artistTracks +
-                                (id to tracks.take(CATALOG_PAGE_SIZE))
-                        } else {
-                            it.artistTracks
-                        },
-                        artistAlbumHasMore = if (moreAlbums) {
-                            it.artistAlbumHasMore + (id to true)
-                        } else {
-                            it.artistAlbumHasMore
-                        },
-                        artistTrackHasMore = if (moreTracks) {
-                            it.artistTrackHasMore + (id to true)
-                        } else {
-                            it.artistTrackHasMore
-                        }
-                    )
-                }
-            }
-        }
-        ensureArtist(id)
-    }
-
-    fun ensureArtist(id: String) {
-        val snapshot = store.value
-        if (id in snapshot.artists) return
-        tasks.start(TaskKey.Artist(id)) {
-            try {
-                val artist = catalog.artist(mediaKeys.artist(id))
-                if (artist == null) return@start
-                val albums = catalog.albums(artist.key, 0, CATALOG_PAGE_SIZE)
-                val tracks = catalog.topTracks(artist.key, 0, CATALOG_PAGE_SIZE)
-                val followedKey = artist.key.encode()
-                val followed = hints.followedArtist(mediaKeys.artist(id), followedKey)
-                store.update {
-                    val ids = it.followedArtistIds.toMutableSet()
-                    if (followed != null) {
-                        if (followed) ids.add(followedKey) else ids.remove(followedKey)
-                    }
-                    it.copy(
-                        artists = it.artists + (id to artist),
-                        artistAlbums =
-                            it.artistAlbums + (id to albums.items.distinctBy { album -> album.id }),
-                        artistTracks =
-                            it.artistTracks + (id to tracks.items.distinctBy { track -> track.id }),
-                        artistAlbumHasMore = it.artistAlbumHasMore + (id to albums.hasMore),
-                        artistTrackHasMore = it.artistTrackHasMore + (id to tracks.hasMore),
-                        followedArtistIds = ids,
-                        artistErrors = it.artistErrors - id
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                SidetrackDebug.log("viewModel.ensureArtist id=$id failed", e)
-                store.update {
-                    it.copy(artistErrors = it.artistErrors + (id to catalogNotice(e)))
-                }
-            }
-        }
-    }
-
-    /** Retries an artist that failed to load. */
-    fun retryArtist(id: String) {
-        if (tasks.isRunning(TaskKey.Artist(id))) return
-        store.update { it.copy(artistErrors = it.artistErrors - id) }
-        ensureArtist(id)
     }
 
     /**
@@ -411,11 +59,84 @@ internal class LibraryController(
      * recovered service look broken.
      */
     fun retryFailed() {
-        store.value.artistErrors.keys.toList().forEach(::retryArtist)
+        store.value.artistErrors.keys.toList().forEach(artists::retryArtist)
         store.value.collectionErrors.keys.toList().forEach { key ->
-            MediaKey.decode(key)?.let(::retryCollection)
+            MediaKey.decode(key)?.let(collections::retryCollection)
         }
     }
+
+    fun collection(type: CollectionType, id: String): Collection? = collections.collection(type, id)
+
+    fun collection(key: MediaKey): Collection? = collections.collection(key)
+
+    fun artist(id: String): Artist? = artists.artist(id)
+
+    fun albumsBy(artist: Artist): List<Album> = artists.albumsBy(artist)
+
+    fun topTracks(artist: Artist): List<Track> = artists.topTracks(artist)
+
+    fun artistSongs(artist: Artist): List<Track> = artists.artistSongs(artist)
+
+    fun ensureCollection(type: CollectionType, id: String) = collections.ensureCollection(type, id)
+
+    fun ensureCollection(key: MediaKey) = collections.ensureCollection(key)
+
+    fun openCollection(type: CollectionType, id: String, reopened: Boolean = false) =
+        collections.openCollection(type, id, reopened)
+
+    fun openCollection(key: MediaKey, reopened: Boolean = false) =
+        collections.openCollection(key, reopened)
+
+    fun retryCollection(type: CollectionType, id: String) = collections.retryCollection(type, id)
+
+    fun retryCollection(key: MediaKey) = collections.retryCollection(key)
+
+    fun loadMoreCollection(type: CollectionType, id: String) =
+        collections.loadMoreCollection(type, id)
+
+    fun loadMoreCollection(key: MediaKey) = collections.loadMoreCollection(key)
+
+    fun loadMoreArtistAlbums(artist: Artist) = artists.loadMoreArtistAlbums(artist)
+
+    fun loadMoreArtistTracks(artist: Artist) = artists.loadMoreArtistTracks(artist)
+
+    fun openArtistSongs(artist: Artist, reopened: Boolean = false) =
+        artists.openArtistSongs(artist, reopened)
+
+    fun ensureArtistSongs(artist: Artist) = artists.ensureArtistSongs(artist)
+
+    fun retryArtistSongs(artist: Artist) = artists.retryArtistSongs(artist)
+
+    fun loadMoreArtistSongs(artist: Artist) = artists.loadMoreArtistSongs(artist)
+
+    suspend fun loadAll(collection: Collection): Collection = collections.loadAll(collection)
+
+    suspend fun loadAllArtistSongs(artist: Artist): List<Track> = artists.loadAllArtistSongs(artist)
+
+    suspend fun loadAllArtistTracks(artist: Artist): List<Track> =
+        artists.loadAllArtistTracks(artist)
+
+    fun openArtist(id: String, reopened: Boolean = false) = artists.openArtist(id, reopened)
+
+    fun ensureArtist(id: String) = artists.ensureArtist(id)
+
+    fun retryArtist(id: String) = artists.retryArtist(id)
+
+    fun setFilter(filter: LibraryFilter) = categories.setFilter(filter)
+
+    fun open(filter: LibraryFilter = store.value.filter, reopened: Boolean = false) =
+        categories.open(filter, reopened)
+
+    fun ensure(filter: LibraryFilter = store.value.filter) = categories.ensure(filter)
+
+    fun reload(filter: LibraryFilter) = categories.reload(filter)
+
+    fun loadSections() = categories.loadSections()
+
+    fun loadMoreLibrary() = categories.loadMoreLibrary()
+
+    /** Revalidates the open category, for the error page's retry action. */
+    fun retry() = categories.retry()
 
     /**
      * Plays [collection] from [index] in collection context. The page already on screen starts at
@@ -454,13 +175,28 @@ internal class LibraryController(
         // the same queue, so there is nothing to start. It is the same key as the footer's page:
         // both are fetching the rest of this collection, and one at a time is enough.
         val page = collection.items
-        tasks.start(TaskKey.CollectionMore(key)) {
+        extendTail(TaskKey.CollectionMore(key), "extendPlayedCollection key=$key", page) {
+            collections.loadAll(collection).items
+        }
+    }
+
+    /**
+     * Fetches the pages still behind a started queue's footer and grows the queue with them, once
+     * they arrive. A failure only says what did not load: the queue keeps playing what it has.
+     */
+    private fun extendTail(
+        taskKey: TaskKey,
+        log: String,
+        page: List<MediaItem>,
+        fetch: suspend () -> List<MediaItem>
+    ) {
+        tasks.start(taskKey) {
             try {
-                driver.extendCollection(page, loadAll(collection).items)
+                driver.extendCollection(page, fetch())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                SidetrackDebug.log("viewModel.extendPlayedCollection key=$key failed", e)
+                SidetrackDebug.log("viewModel.$log failed", e)
                 store.update { it.say(UiText.of(R.string.notice_playing_loaded, catalogNotice(e))) }
             }
         }
@@ -481,15 +217,8 @@ internal class LibraryController(
         }
         driver.play(page, 0, artist.key)
         if (!hasMore) return
-        tasks.start(TaskKey.ArtistMore(id)) {
-            try {
-                driver.extendCollection(page, loadAllArtistTracks(artist))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                SidetrackDebug.log("viewModel.playArtist id=$id failed", e)
-                store.update { it.say(UiText.of(R.string.notice_playing_loaded, catalogNotice(e))) }
-            }
+        extendTail(TaskKey.ArtistMore(id), "playArtist id=$id", page) {
+            artists.loadAllArtistTracks(artist)
         }
     }
 
@@ -506,302 +235,8 @@ internal class LibraryController(
         }
         driver.play(page, 0, artist.key)
         if (store.value.artistSongHasMore[id] != true) return
-        tasks.start(TaskKey.ArtistSongsMore(id)) {
-            try {
-                driver.extendCollection(page, loadAllArtistSongs(artist))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                SidetrackDebug.log("viewModel.playArtistSongs id=$id failed", e)
-                store.update { it.say(UiText.of(R.string.notice_playing_loaded, catalogNotice(e))) }
-            }
+        extendTail(TaskKey.ArtistSongsMore(id), "playArtistSongs id=$id", page) {
+            artists.loadAllArtistSongs(artist)
         }
     }
-
-    suspend fun loadAllArtistSongs(artist: Artist): List<Track> = drainArtistPages<Track>(
-        items = artistSongs(artist),
-        hasMore = store.value.artistSongHasMore[artist.id] == true,
-        pageSize = CATALOG_PAGE_SIZE,
-        fetch = { offset, limit -> catalog.artistSongs(artist.key, offset, limit) }
-    ) { items, more ->
-        store.update {
-            it.copy(
-                artistSongs = it.artistSongs + (artist.id to items),
-                artistSongHasMore = it.artistSongHasMore + (artist.id to more)
-            )
-        }
-    }
-
-    suspend fun loadAllArtistTracks(artist: Artist): List<Track> = drainArtistPages<Track>(
-        items = topTracks(artist),
-        hasMore = store.value.artistTrackHasMore[artist.id] == true,
-        pageSize = CATALOG_PAGE_SIZE,
-        fetch = { offset, limit -> catalog.topTracks(artist.key, offset, limit) }
-    ) { items, more ->
-        store.update {
-            it.copy(
-                artistTracks = it.artistTracks + (artist.id to items),
-                artistTrackHasMore = it.artistTrackHasMore + (artist.id to more)
-            )
-        }
-    }
-
-    /**
-     * Every page still behind the artist's footer, folded in as they arrive so a queue that is
-     * growing in the background also grows the list the screen is drawing.
-     */
-    private suspend fun <T : Any> drainArtistPages(
-        items: List<T>,
-        hasMore: Boolean,
-        pageSize: Int,
-        fetch: suspend (offset: Int, limit: Int) -> Page<T>,
-        save: (List<T>, Boolean) -> Unit
-    ): List<T> {
-        var all = items
-        var more = hasMore
-        while (more) {
-            val page = fetch(all.size, pageSize)
-            all = (all + page.items).distinctBy { mediaRowKey(it) }
-            more = page.hasMore
-            save(all, more)
-        }
-        return all
-    }
-
-    /**
-     * Shows [filter]. Its rows come from the cache when the category has been opened before, so
-     * walking playlists → albums → playlists is a few keypresses and no request.
-     */
-    fun setFilter(filter: LibraryFilter) {
-        // A category the service cannot fill is not a choice: the row disables it, and this guard
-        // keeps a programmatic or restored selection from landing on an empty page.
-        val supported =
-            filter.takeIf { it in supportedFilters() } ?: supportedFilters().firstOrNull()
-                ?: LibraryFilter.LikedSongs
-        store.update { if (it.filter == supported) it else it.copy(filter = supported) }
-        open(supported)
-    }
-
-    /**
-     * Opens one category: back to its first page, then the cache-first fetch [ensure] describes.
-     *
-     * Entry is the one moment a list may shrink. A category paged deeper and then left is opened
-     * again on the page it started with, rather than on however far the last visit scrolled, and
-     * because the first page is cached this costs no request.
-     */
-    fun open(filter: LibraryFilter = store.value.filter, reopened: Boolean = false) {
-        // A return is not an entry: the list keeps the pages the user loaded, because the reading
-        // position the screen kept points at a row among them. Only an entry collapses.
-        if (!reopened) {
-            store.update {
-                val page = it.libraryPages[filter] ?: return@update it
-                if (!page.isExpanded) {
-                    it
-                } else {
-                    it.copy(
-                        libraryPages =
-                            it.libraryPages + (filter to page.collapsed(CATALOG_PAGE_SIZE))
-                    )
-                }
-            }
-        }
-        ensure(filter)
-    }
-
-    /**
-     * Cache-first entry point for one category: fetches only an unknown, failed or ageing one, and
-     * only ever revalidates behind a list that is already on screen. This is what opening the
-     * Library calls, so coming back from a playlist paints instead of refetching.
-     */
-    fun ensure(filter: LibraryFilter = store.value.filter) {
-        if (!store.value.signedIn) return
-        if (tasks.isRunning(TaskKey.Library(filter))) return
-        val page = store.value.libraryPages[filter]
-        val fresh =
-            page != null && page.error == null &&
-                now() - page.fetchedAt < LIBRARY_CACHE_FRESH_FOR_MS
-        // Background work leaves an expanded list alone: replacing it would renumber the rows the
-        // user is standing on. Only an explicit refresh may replace one.
-        if (fresh || page?.isExpanded == true) return
-        fetch(filter)
-    }
-
-    /** Fetches [filter]'s first page regardless of its age, replacing whatever the cache held. */
-    fun refresh(filter: LibraryFilter = store.value.filter) {
-        if (!store.value.signedIn) return
-        if (tasks.isRunning(TaskKey.Library(filter))) return
-        fetch(filter)
-    }
-
-    /** Forgets [filter] so the next [ensure] fetches it again. */
-    fun invalidate(filter: LibraryFilter) {
-        store.update { it.copy(libraryPages = it.libraryPages - filter) }
-    }
-
-    /** Forgets [filter] and fetches it again, for a change the app itself just made. */
-    fun reload(filter: LibraryFilter) {
-        invalidate(filter)
-        ensure(filter)
-    }
-
-    private fun fetch(filter: LibraryFilter) {
-        val existing = store.value.libraryPages[filter]
-        // An error left over from an earlier attempt is retired while the retry runs. A list that
-        // already has rows keeps them, its place and its height: the screen only draws the record
-        // for an empty page.
-        store.update {
-            it.copy(
-                libraryPages = if (existing?.error != null) {
-                    it.libraryPages + (filter to existing.copy(error = null))
-                } else {
-                    it.libraryPages
-                }
-            )
-        }
-        tasks.start(TaskKey.Library(filter)) { fetchPage(filter) }
-    }
-
-    /**
-     * Fetches and stores one category's first page.
-     *
-     * Asked for one row beyond the page so an exactly-full first page still reports “no more”
-     * when the catalog has no total, while only the page itself is kept. The result is written as
-     * both a page and a section preview: the warm-up and an opened category share one request.
-     */
-    private suspend fun fetchPage(filter: LibraryFilter) {
-        try {
-            val page = catalog.library(filter.section(), 0, CATALOG_PAGE_SIZE + 1)
-            val items = page.items.take(CATALOG_PAGE_SIZE)
-            // Prefer the category total over the delivered rows: a catalog may drop an entry whose
-            // metadata failed to load, and an item-based check would then hide the next page.
-            val count = page.total ?: page.items.size
-            val hasMore = page.hasMore || count > CATALOG_PAGE_SIZE
-            store.update {
-                it.withLibrarySaved(filter, items).copy(
-                    // Stored under its own category even when the user has moved on: that is the
-                    // point of the cache, and it makes a fast round trip free.
-                    libraryPages = it.libraryPages + (filter to LibraryPage(items, hasMore, now())),
-                    librarySections = it.librarySections + (filter to items),
-                    librarySectionHasMore = if (hasMore) {
-                        it.librarySectionHasMore + filter
-                    } else {
-                        it.librarySectionHasMore - filter
-                    }
-                )
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            SidetrackDebug.log("viewModel.loadLibrary filter=$filter failed", e)
-            val message = catalogNotice(e)
-            store.update {
-                val cached = it.libraryPages[filter]?.items?.isNotEmpty() == true
-                // A list the user can still read beats an error page: the failure becomes a
-                // notice and the rows stay where they are.
-                val next = it.copy(
-                    libraryPages = if (cached) {
-                        it.libraryPages
-                    } else {
-                        it.libraryPages +
-                            (filter to LibraryPage(fetchedAt = now(), error = message))
-                    }
-                )
-                if (cached) next.say(message) else next
-            }
-        }
-    }
-
-    /**
-     * Brings one category's preview into the cache, or waits for the fetch that is already doing
-     * it. Waiting on the shared [TaskKey.Library] is what keeps an opened Library from launching a
-     * second first-page request while the warm-up is still on that category.
-     */
-    private suspend fun warm(filter: LibraryFilter) {
-        val cached = store.value.libraryPages[filter]
-        // Any settled page is already a preview; replacing it would collapse a list the user has
-        // paged into, and `ensure` owns refresh once the category is open.
-        if (cached != null && cached.error == null) {
-            store.update {
-                it.copy(
-                    librarySections =
-                        it.librarySections + (filter to cached.items.take(CATALOG_PAGE_SIZE)),
-                    librarySectionHasMore = if (cached.hasMore) {
-                        it.librarySectionHasMore + filter
-                    } else {
-                        it.librarySectionHasMore - filter
-                    }
-                )
-            }
-            return
-        }
-        val started = tasks.start(TaskKey.Library(filter)) { fetchPage(filter) }
-        // Null means an opened category already owns the key; either way its page is what the
-        // preview needs, so wait for that same job instead of starting another request.
-        (started ?: tasks.job(TaskKey.Library(filter)))?.join()
-    }
-
-    /**
-     * Warms every library category once the Library is open, publishing each one as it arrives.
-     * The open category goes first so entering the Library lands on the page the user is waiting
-     * for, not at the end of a five-category queue.
-     *
-     * It is a cache warmer, not a page: a preview failure is stored on its category (where the
-     * next open retries it) and reported once through the notice the Library would use.
-     */
-    fun loadSections() {
-        if (!store.value.signedIn) return
-        librarySectionsJob?.cancel()
-        librarySectionsJob = scope.launch {
-            val current = store.value.filter
-            val order = (listOf(current) + supportedFilters()).distinct()
-            for (filter in order) {
-                ensureActive()
-                warm(filter)
-            }
-            // A failed preview has no screen of its own; report one through the same notice the
-            // Library uses, now that every category has had its turn.
-            store.value.libraryPages.values.firstNotNullOfOrNull { it.error }?.let { message ->
-                store.update { it.say(message) }
-            }
-        }
-    }
-
-    /** Pages the open category further, merging into its cached page set. */
-    fun loadMoreLibrary() {
-        val filter = store.value.filter
-        val page = store.value.libraryPages[filter] ?: return
-        tasks.loadMorePage(
-            store = store,
-            taskKey = TaskKey.LibraryMore(filter),
-            // A page cannot extend a list whose first page has not arrived.
-            hasMore = page.hasMore && !tasks.isRunning(TaskKey.Library(filter)),
-            offset = page.items.size,
-            fetch = { offset, limit -> catalog.library(filter.section(), offset, limit) },
-            notice = ::catalogNotice,
-            merge = { state, next, more ->
-                val current = state.libraryPages[filter]
-                if (current == null) {
-                    state
-                } else {
-                    val merged = (current.items + next).distinctBy(::mediaRowKey)
-                    state.withLibrarySaved(filter, merged).copy(
-                        libraryPages =
-                            state.libraryPages +
-                                (filter to current.copy(items = merged, hasMore = more))
-                    )
-                }
-            }
-        )
-    }
-
-    /** Revalidates the open category, for the error page's retry action. */
-    fun retry() {
-        refresh()
-    }
-
-    private fun Collection.append(next: Collection): Collection = copy(
-        items = items + next.items,
-        totalItems = next.totalItems,
-        hasMore = next.hasMore
-    )
 }

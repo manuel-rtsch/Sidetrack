@@ -1,14 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -18,47 +12,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.disabled
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
-import hrln.interactive.sidekit.design.components.SidekitCompactItem
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
-import hrln.interactive.sidekit.design.components.SidekitTextField
 import hrln.interactive.sidekit.design.components.listFade
-import hrln.interactive.sidekit.design.components.rememberT9Active
 import hrln.interactive.sidekit.design.icons.SidekitIcon
-import hrln.interactive.sidekit.design.input.KeypadModule
-import hrln.interactive.sidekit.design.input.LocalKeypad
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.ui.PauseUndoWhileHidden
 import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
-import io.github.manuelrtsch.sidetrack.ui.InfoLine
-import io.github.manuelrtsch.sidetrack.ui.InfoLineText
-import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
-import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
-import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 
 /**
@@ -102,7 +70,6 @@ fun SearchScreen(
     val resources = LocalContext.current.resources
     val field = rememberTextFieldState(search.query)
     val typed = field.text.toString()
-    val keypad = LocalKeypad.current
     val term = typed.trim()
     val canSearch = term.length >= 2
     // One submit path for the Search action, the IME's Done and the letterless keypads.
@@ -117,19 +84,9 @@ fun SearchScreen(
             focusManager.clearFocus()
         }
     }
-    // A too-short term is told to the field: the hint that would explain it is what the IME covers.
-    val tooShort = searchFieldStateDescription(typed)
-    // Spelled out only once the placeholder is gone: the empty field's placeholder already reads as
-    // "Search", and labelling it too made TalkBack say the word twice.
-    val fieldLabel = if (typed.isEmpty()) null else resources.getString(R.string.action_search)
     // Keep an abandoned draft, so returning to change categories shows the typed text, not the
     // last submitted term.
     LaunchedEffect(typed) { onDraftQuery(typed) }
-    val searchFocus = remember { FocusRequester() }
-    // Only a term to refine or a keypad that types takes the keyboard; a dismissal lasts the visit,
-    // so clearing the history never reopens it over the Undo that was just offered.
-    val keypadTypes = rememberT9Active()
-    val autoFocus = searchFieldAutoFocus(search.query, keypadTypes, focusDismissed)
     // One press and one Undo, like the app's other list-wide deletions.
     var clearedHistory by remember { mutableStateOf<List<String>?>(null) }
     val undoWindow = rememberUndoWindow { clearedHistory = null }
@@ -250,54 +207,15 @@ fun SearchScreen(
             )
         },
         header = {
-            Box(
-                Modifier.fillMaxWidth().height(SidekitTheme.spacing.headerHeight)
-                    .padding(
-                        horizontal = SidekitTheme.spacing.itemPadding
-                    ).padding(top = SidekitTheme.spacing.headerPaddingTop)
-            ) {
-                SidekitTextField(
-                    field,
-                    Modifier.fillMaxWidth().semantics {
-                        if (fieldLabel != null) contentDescription = fieldLabel
-                        if (tooShort != null) stateDescription = tooShort.resolve(resources)
-                    }
-                        // Coming back to the field asks for the keyboard; leaving it puts it away.
-                        .onFocusChanged { focus ->
-                            if (focus.hasFocus) {
-                                onRestoreFocus()
-                            } else if (typed.isNotEmpty()) {
-                                onDismissFocus()
-                            }
-                        }
-                        .onPreviewKeyEvent { event ->
-                            // The typing keypads own Enter: their OK takes the suggestion and submits.
-                            if (event.type != KeyEventType.KeyDown ||
-                                event.nativeKeyEvent.repeatCount != 0
-                            ) {
-                                false
-                            } else if (isSearchSubmitKey(event.key, keypad?.module)) {
-                                submit()
-                                true
-                            } else {
-                                false
-                            }
-                        },
-                    textStyle = SidekitTheme.typography.title,
-                    placeholder = resources.getString(R.string.action_search),
-                    // This screen already gives the keyboard the whole page and keeps the category
-                    // row; let it own that layout instead of stacking the keyboard focus bar on it.
-                    keyboardFocusBar = false,
-                    focusRequester = searchFocus,
-                    // Only while focused: after Up / Down the keypad navigates the page, so typing
-                    // must not take focus back.
-                    focusOnKeypad = false,
-                    singleLine = true,
-                    // Decided above; see searchFieldAutoFocus for why history wins on an empty field.
-                    autoFocus = autoFocus,
-                    onDone = submit
-                )
-            }
+            SearchFieldHeader(
+                field = field,
+                typed = typed,
+                query = search.query,
+                submit = submit,
+                focusDismissed = focusDismissed,
+                onDismissFocus = onDismissFocus,
+                onRestoreFocus = onRestoreFocus
+            )
         }
     ) { padding ->
         val listState = rememberLazyListState()
@@ -354,18 +272,6 @@ fun SearchScreen(
 }
 
 /**
- * The line under "Search in" while there is no history to show, or null when there is nothing to
- * say. With the on-screen keyboard up the hint would sit under the IME, cut in half: the body is
- * only as tall as the keyboard leaves it. A keypad never puts the keyboard over the page.
- */
-internal fun searchHint(typed: String, keyboardVisible: Boolean): UiText? = when {
-    keyboardVisible -> null
-    typed.isBlank() -> UiText.of(R.string.search_hint_minimum)
-    typed.trim().length < 2 -> UiText.of(R.string.search_hint_keep_typing)
-    else -> UiText.of(R.string.search_hint_done)
-}
-
-/**
  * The categories a search reads: the ones the service can answer and the user has left switched on,
  * in the row's own order.
  */
@@ -376,409 +282,4 @@ internal fun includedSearchScopes(
     it in
         supported &&
         it in chosen
-}
-
-/**
- * What the field says about a term that is not searchable yet, or null when it is. The rule lives on
- * the field because the drawn hint is not read with the text, and is absent behind the keyboard.
- * Only while violated: an empty field keeps the placeholder's plain "Search".
- */
-internal fun searchFieldStateDescription(typed: String): UiText? = if (typed.isNotBlank() &&
-    typed.trim().length < 2
-) {
-    UiText.of(R.string.search_hint_too_short)
-} else {
-    null
-}
-
-/**
- * Whether the landing field takes the keyboard on entry: a term worth refining, or a keypad that
- * types. Everything else leaves the history readable, and a dismissal lasts the visit.
- */
-internal fun searchFieldAutoFocus(
-    query: String,
-    keypadTypes: Boolean,
-    dismissed: Boolean
-): Boolean = !dismissed && (query.isNotEmpty() || keypadTypes)
-
-/**
- * Keys that submit the field. T9 and QWERTY own Enter while they type, so only the letterless
- * keypads are handled here.
- */
-internal fun isSearchSubmitKey(key: Key, module: KeypadModule?): Boolean {
-    if (module?.typesOnKeypad == true) return false
-    return when (key) {
-        Key.Enter, Key.NumPadEnter, Key.DirectionCenter -> true
-        Key.ButtonA -> module == KeypadModule.GamePad
-        Key.MediaPlayPause -> module == KeypadModule.Sundial
-        else -> false
-    }
-}
-
-/**
- * One remembered term: tap to search it again, swipe (or focus with the keypad) to reveal Remove.
- * The SDK's compact item on the SDK's swipe row, so it behaves like every other removable row.
- */
-@Composable
-private fun SearchHistoryRow(
-    term: String,
-    group: SwipeRevealGroup,
-    modifier: Modifier = Modifier,
-    onOpen: () -> Unit,
-    onRemove: () -> Unit
-) {
-    SidekitSwipeRow(
-        key = "history:$term",
-        group = group,
-        modifier = modifier,
-        onDelete = onRemove,
-        deleteLabel = LocalContext.current.resources.getString(R.string.action_remove),
-        rowHeight = SidekitTheme.spacing.compactRowHeight
-    ) {
-        SidekitCompactItem(term, icon = SidekitIcon.Search, onClick = onOpen)
-    }
-}
-
-/**
- * The results page for the submitted query. The term is the title and cannot be edited here: Back
- * returns to the field holding it. Options changes the categories, and toggling one searches again.
- */
-@Composable
-internal fun SearchResultsScreen(
-    search: SearchUiState,
-    saved: SavedUiState,
-    chrome: ChromeUiState,
-    supportedScopes: Set<SearchScope> = SearchScope.entries.toSet(),
-    onBack: () -> Unit,
-    onAddToQueue: (Track) -> Unit,
-    onEnsureSavedTrack: (Track) -> Unit,
-    onLoadMore: (SearchScope) -> Unit,
-    onRetry: () -> Unit,
-    onScopes: () -> Unit,
-    onEditSearch: () -> Unit,
-    onNowPlaying: () -> Unit,
-    onDismissNotice: () -> Unit,
-    onDismissNowPlaying: () -> Unit,
-    onSaveTo: ((Track) -> Unit)? = null,
-    onUndoQueueReplace: () -> Unit = {},
-    /** What the result rows say about playback; see [SearchScreen]. */
-    playback: PlaybackUiState = PlaybackUiState(),
-    /** The verbs a result row offers; see [MediaRowActions]. */
-    rowActions: MediaRowActions = MediaRowActions()
-) {
-    val resources = LocalContext.current.resources
-    val results = search.searchResults
-    val rows = rememberTrackRows(
-        saved,
-        onEnsureSavedTrack,
-        onAddToQueue,
-        onSaveTo = onSaveTo
-    )
-    // The category the page opens on is one it can actually show: starting on a scope the user has
-    // switched off made the first frame an empty list the viewport corrected a frame later.
-    val includedScopes = remember(supportedScopes, search.searchScopes) {
-        includedSearchScopes(supportedScopes, search.searchScopes).toSet()
-    }
-    // The category row alone cannot say why a type is missing: a filtered search names what it
-    // reads, and this line is the one tap back to the chooser.
-    val filterSummary = remember(supportedScopes, search.searchScopes, resources) {
-        if (supportedScopes.any { it !in search.searchScopes }) {
-            searchScopeSummary(supportedScopes, search.searchScopes, resources) {
-                it.label.resolve(resources)
-            }
-        } else {
-            null
-        }
-    }
-    var scope by rememberSaveable {
-        mutableStateOf(
-            SearchScope.entries.firstOrNull {
-                it in includedScopes
-            } ?: SearchScope.Tracks
-        )
-    }
-    val query = search.query.trim()
-    val hasQuery = query.length >= 2
-    val loading = hasQuery && search.searchPending && results.isEmpty
-    val failed = hasQuery && !search.searchPending && search.searchError != null && results.isEmpty
-    // The results are read-only, so the page's own verb is the term: the bar carries the way back to
-    // the field. A failed page keeps the two-button rule instead — Back and Try again — because a
-    // third dead end beside the failure is exactly what that rule forbids.
-    val baseActions = remember(failed, onRetry, onEditSearch) {
-        listOf(sidetrackBack(resources.getString(R.string.action_back), onBack).first()) +
-            if (failed) {
-                listOf(
-                    retryAction(onRetry, resources)
-                )
-            } else {
-                listOf(editSearchAction(resources, onEditSearch))
-            }
-    }
-    val actions = rowActionBarActions(
-        rows.bar,
-        sidetrackActions(
-            chrome,
-            onDismissNotice,
-            onNowPlaying,
-            onDismissNowPlaying,
-            baseActions,
-            onUndoQueueReplace,
-            resources = resources
-        ),
-        resources = resources
-    )
-    val filterFocus = remember { SearchScope.entries.associateWith { FocusRequester() } }
-    val moreFocus = rememberLoadMoreFocus()
-    // One gutter state for every result row, so their action squares behave like the library's.
-    val searchGutters = rememberRowGutterState()
-    // The gate outlives any one row: a held arrow may rebuild the list before the key comes up.
-    // The screen root uses it to swallow the repeats and the release.
-    val holdGate = remember { CategoryHoldGate() }
-    val showFilters = hasQuery && !loading && !failed
-    // The first category is fetched before the others. A tab opened while its first page is still
-    // on the way has no page yet, which is not the same as a category with no matches.
-    val scopePending = scope !in search.loadedScopes && search.searchPending
-    // A failure replaces the list, so drop an in-flight page: a retry must not read its result set
-    // as a page that just arrived.
-    LaunchedEffect(failed) { if (failed) moreFocus.reset() }
-    SidekitScaffold(
-        title = query.ifBlank { resources.getString(R.string.action_search) },
-        modifier = Modifier
-            .dismissRowActionsOnVerticalKey(rows.bar)
-            .consumeCategoryHoldRepeats(holdGate),
-        actions = actions,
-        options = sidetrackOptions(
-            resources,
-            searchInOption(onScopes, resources),
-            onNowPlaying = onNowPlaying
-        )
-    ) { padding ->
-        val listState = rememberLazyListState()
-        rows.bar.DismissOnScroll(listState)
-        val viewport = rememberSearchViewport(
-            query = search.query,
-            scope = scope,
-            setScope = { scope = it },
-            supportedScopes = supportedScopes,
-            includedScopes = includedScopes,
-            showFilters = showFilters,
-            scopePending = scopePending,
-            failed = failed,
-            results = results,
-            listState = listState,
-            rows = rows,
-            searchGutters = searchGutters,
-            moreFocus = moreFocus,
-            scopeFocus = filterFocus,
-            gate = holdGate
-        )
-        // A new query opens from the top; a scope change is handled by the viewport, which also
-        // keeps the cursor on the category row.
-        LaunchedEffect(search.query) {
-            moreFocus.reset()
-            listState.scrollToItem(0)
-        }
-        if (!hasQuery) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                EmptyMessage(
-                    resources.getString(R.string.search_hint_minimum),
-                    hint = resources.getString(R.string.search_go_back)
-                )
-            }
-            return@SidekitScaffold
-        }
-        if (failed || loading) {
-            LoadSurface(
-                loading = loading,
-                loadingTitle = resources.getString(R.string.search_searching, query),
-                modifier = Modifier.fillMaxSize().padding(padding),
-                error = if (failed) search.searchError else null,
-                errorTitle = resources.getString(R.string.search_failed)
-            )
-            return@SidekitScaffold
-        }
-        CategoryMediaList(
-            padding = padding,
-            listState = listState,
-            rows = rows,
-            gutters = searchGutters,
-            saved = saved,
-            playback = playback,
-            actions = rowActions,
-            items = results.itemsFor(scope),
-            page = CategoryPageState(
-                hasMore = scope in search.searchHasMore,
-                morePending = scope in search.searchMorePending,
-                moreFailed = search.searchMoreError(scope) != null,
-                moreLabel = scope.more.asString(),
-                onLoadMore = { onLoadMore(scope) }
-            ),
-            moreFocus = moreFocus,
-            restoreFocusIndex = viewport.restoreFocusIndex,
-            restoreFocus = viewport.restoreFocus,
-            firstRowModifier = viewport.firstRowModifier,
-            holdSwitch = viewport.holdSwitch,
-            // Like the library, the category row is the first list item, so it scrolls away with
-            // the content.
-            categoryRow = { modifier ->
-                Column(modifier) {
-                    if (filterSummary != null) {
-                        InfoLine(
-                            text = InfoLineText(
-                                resources.getString(R.string.search_in),
-                                filterSummary
-                            ),
-                            // A row action bar owns the focus while it is open, like the category
-                            // buttons below this line.
-                            onClick = if (rows.bar.selection == null) onScopes else null,
-                            onClickLabel = resources.getString(
-                                R.string.a11y_change_search_categories
-                            )
-                        )
-                    }
-                    ContentFilterRow(
-                        filters = SearchScope.entries,
-                        selected = scope,
-                        icon = { it.icon },
-                        label = { it.label.resolve(resources) },
-                        onSelect = viewport.switch,
-                        focusRequesters = filterFocus,
-                        // A row action bar owns the focus while it is open: leaving the category
-                        // buttons focusable let touch-mode exit select one and dispose that very row.
-                        acceptsFocus = rows.bar.selection == null,
-                        // An unanswerable category stays for the row's shape but takes no click and no
-                        // focus: it would only ever show an empty list.
-                        enabled = { it in supportedScopes && it in search.searchScopes },
-                        disabledLabel = {
-                            resources.getString(
-                                if (it in
-                                    supportedScopes
-                                ) {
-                                    R.string.toggle_off
-                                } else {
-                                    R.string.filter_not_available
-                                }
-                            )
-                        }
-                    )
-                }
-            },
-            // Search is about finding a result; the duration is not part of that decision and
-            // costs the title a large part of the row.
-            empty = { modifier ->
-                if (scopePending) {
-                    EmptyMessage(
-                        resources.getString(R.string.search_searching, query),
-                        modifier
-                    )
-                } else {
-                    EmptyMessage(
-                        scope.noResults(query).asString(),
-                        modifier,
-                        hint = resources.getString(R.string.search_try_another)
-                    )
-                }
-            },
-            showDuration = false
-        )
-    }
-}
-
-internal fun SearchResults.itemsFor(scope: SearchScope): List<Any> = when (scope) {
-    SearchScope.Tracks -> tracks
-    SearchScope.Artists -> artists
-    SearchScope.Albums -> albums
-    SearchScope.Playlists -> playlists
-    SearchScope.Shows -> shows
-}
-
-internal fun SearchResults.sizeFor(scope: SearchScope): Int = itemsFor(scope).size
-
-/** The same five glyphs as the Library row: the two rows are one decision. */
-private val SearchScope.icon: SidekitIcon
-    get() = when (this) {
-        SearchScope.Tracks -> SidekitIcon.MusicNote2
-        SearchScope.Playlists -> SidekitIcon.QueueMusic
-        SearchScope.Albums -> SidekitIcon.Album
-        SearchScope.Artists -> SidekitIcon.Artist
-        SearchScope.Shows -> SidekitIcon.Mic
-    }
-
-/** Opens the category chooser from the results page without giving up the term being read. */
-private fun searchInOption(onClick: () -> Unit, resources: android.content.res.Resources) =
-    SideAction(
-        key = "searchIn",
-        label = resources.getString(R.string.search_in),
-        icon = SidekitIcon.Search,
-        onClick = onClick
-    )
-
-/** Lets the user choose which search categories are queried without hiding them in Options. */
-@Composable
-fun SearchScopesScreen(
-    search: SearchUiState,
-    chrome: ChromeUiState,
-    supportedScopes: Set<SearchScope> = SearchScope.entries.toSet(),
-    onBack: () -> Unit,
-    onToggleScope: (SearchScope) -> Unit,
-    onNowPlaying: () -> Unit,
-    onDismissNotice: () -> Unit,
-    onDismissNowPlaying: () -> Unit,
-    onUndoQueueReplace: () -> Unit = {}
-) {
-    val resources = LocalContext.current.resources
-    val baseActions =
-        remember {
-            listOf(sidetrackBack(resources.getString(R.string.action_search), onBack).first())
-        }
-    val actions =
-        sidetrackActions(
-            chrome,
-            onDismissNotice,
-            onNowPlaying,
-            onDismissNowPlaying,
-            baseActions,
-            onUndoQueueReplace,
-            resources = LocalContext.current.resources
-        )
-    SidekitScaffold(
-        title = resources.getString(R.string.search_in),
-        actions = actions,
-        options = sidetrackOptions(resources, onNowPlaying = onNowPlaying)
-    ) { padding ->
-        val listState = rememberLazyListState()
-        SidekitList(padding, state = listState) {
-            item(key = "label") {
-                SectionLabel(resources.getString(R.string.search_categories))
-            }
-            SearchScope.entries.forEachIndexed { index, scope ->
-                item(key = scope.name) {
-                    // An unanswerable category is shown, not hidden: the list keeps its shape on
-                    // every service, and "Not available" explains it instead of a gap.
-                    val available = scope in supportedScopes
-                    val included = available && scope in search.searchScopes
-                    // Never turn the last category off: the page has no list without one. The row
-                    // stays focusable so its checked, disabled state is still announced.
-                    val locked = included &&
-                        search.searchScopes.count { it in supportedScopes } == 1
-                    SidetrackItem(
-                        scope.label.asString(),
-                        modifier = Modifier.listFade(listState, index + 1)
-                            .semantics { if (locked || !available) disabled() },
-                        secondary = when {
-                            !available -> resources.getString(R.string.filter_not_available)
-                            locked -> resources.getString(R.string.search_scope_required)
-                            included -> resources.getString(R.string.toggle_on)
-                            else -> resources.getString(R.string.toggle_off)
-                        },
-                        secondaryToEnd = true,
-                        icon = if (included) SidekitIcon.Check else null,
-                        toggleable = included,
-                        toggleRole = Role.Checkbox,
-                        onClick = { if (available && !locked) onToggleScope(scope) }
-                    )
-                }
-            }
-        }
-    }
 }
