@@ -51,7 +51,10 @@ class PlexPlaybackReporterTest {
 
         now = 2_000L
         state.value = PlaybackEngineState(
-            source = PlaybackSource("plex:track:3", "http://plex.test:32400/library/parts/3/file.mp3"),
+            source = PlaybackSource(
+                "plex:track:3",
+                "http://plex.test:32400/library/parts/3/file.mp3"
+            ),
             isPlaying = true,
             positionMs = 0
         )

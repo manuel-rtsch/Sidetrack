@@ -39,11 +39,22 @@ fun HistoryScreen(
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val resources = LocalContext.current.resources
-    val baseActions = remember { listOf(sidetrackBack(resources.getString(R.string.action_home), onBack).first()) }
+    val baseActions =
+        remember {
+            listOf(sidetrackBack(resources.getString(R.string.action_home), onBack).first())
+        }
     val rowActions = rememberRowActionBarState()
     val actions = rowActionBarActions(
         rowActions,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        sidetrackActions(
+            chrome,
+            onDismissNotice,
+            onNowPlaying,
+            onDismissNowPlaying,
+            baseActions,
+            onUndoQueueReplace,
+            resources = resources
+        ),
         resources = resources
     )
     // The gutter follows the focused row, or a long press when the list is driven by touch.

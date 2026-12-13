@@ -24,7 +24,10 @@ import org.junit.Test
 class InnerTubeMusicApiTest {
 
     @Test fun `a refused library read is an expired account, not a network failure`() = runTest {
-        val api = InnerTubeMusicApi.create(YouTubeSession(cookie = COOKIE), client(HttpStatusCode.Unauthorized))
+        val api = InnerTubeMusicApi.create(
+            YouTubeSession(cookie = COOKIE),
+            client(HttpStatusCode.Unauthorized)
+        )
 
         val failure = runCatching { api.library(LibrarySection.Liked) }.exceptionOrNull()
 
@@ -33,7 +36,10 @@ class InnerTubeMusicApiTest {
     }
 
     @Test fun `a forbidden library read is the same expiry`() = runTest {
-        val api = InnerTubeMusicApi.create(YouTubeSession(cookie = COOKIE), client(HttpStatusCode.Forbidden))
+        val api = InnerTubeMusicApi.create(
+            YouTubeSession(cookie = COOKIE),
+            client(HttpStatusCode.Forbidden)
+        )
 
         val failure = runCatching { api.library(LibrarySection.Liked) }.exceptionOrNull()
 

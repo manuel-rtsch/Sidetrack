@@ -48,10 +48,30 @@ class PlexCatalogTest {
             leafCount = 2
         )
 
-        assertEquals(listOf("Liked"), catalog.library(LibrarySection.Liked, 0, 20).items.map { (it as Track).title })
-        assertEquals(listOf("Playlist 47"), catalog.library(LibrarySection.Playlists, 0, 20).items.map { (it as Playlist).name })
-        assertEquals(listOf("Album"), catalog.library(LibrarySection.Albums, 0, 20).items.map { (it as Album).title })
-        assertEquals(listOf("Artist"), catalog.library(LibrarySection.Artists, 0, 20).items.map { (it as Artist).name })
+        assertEquals(
+            listOf("Liked"),
+            catalog.library(LibrarySection.Liked, 0, 20).items.map {
+                (it as Track).title
+            }
+        )
+        assertEquals(
+            listOf("Playlist 47"),
+            catalog.library(LibrarySection.Playlists, 0, 20).items.map {
+                (it as Playlist).name
+            }
+        )
+        assertEquals(
+            listOf("Album"),
+            catalog.library(LibrarySection.Albums, 0, 20).items.map {
+                (it as Album).title
+            }
+        )
+        assertEquals(
+            listOf("Artist"),
+            catalog.library(LibrarySection.Artists, 0, 20).items.map {
+                (it as Artist).name
+            }
+        )
 
         val liked = catalog.library(LibrarySection.Liked, 0, 20).items.single() as Track
         assertEquals("Artist 3", liked.artist)
@@ -77,7 +97,10 @@ class PlexCatalogTest {
     /** The artist's two tabs page the same way the library does, and both return a typed page. */
     @Test fun `the artist's album and top track tabs report the end of their windows`() = runTest {
         repeat(4) { api.tracks += trackItem("${it + 1}") }
-        repeat(4) { api.albums += PlexItem(ratingKey = "a$it", title = "Album $it", kind = PlexKind.Album) }
+        repeat(4) {
+            api.albums +=
+                PlexItem(ratingKey = "a$it", title = "Album $it", kind = PlexKind.Album)
+        }
         val artist = MediaKey(ServiceId.Plex, MediaType.Artist, "1")
 
         assertTrue(catalog.topTracks(artist, 0, 2).hasMore)
@@ -118,7 +141,11 @@ class PlexCatalogTest {
     @Test fun `a smart playlist is read-only`() = runTest {
         api.items["47"] = playlistItem("47", smart = true)
         api.playlistItems += trackItem("3")
-        val collection = catalog.collection(MediaKey(ServiceId.Plex, MediaType.Playlist, "47"), 0, 20)!!
+        val collection = catalog.collection(
+            MediaKey(ServiceId.Plex, MediaType.Playlist, "47"),
+            0,
+            20
+        )!!
         assertEquals(CollectionType.Playlist, collection.type)
         assertEquals(PlaylistActions.None, collection.playlistActions)
         assertEquals("Plex", collection.subtitle)
@@ -152,18 +179,28 @@ class PlexCatalogTest {
         api.playlistItems += trackItem("4").copy(playlistItemId = "11")
         api.playlistItems += trackItem("3").copy(playlistItemId = "12")
 
-        catalog.removeFromPlaylist(MediaKey(ServiceId.Plex, MediaType.Playlist, "47"), track3, index = 2)
+        catalog.removeFromPlaylist(
+            MediaKey(ServiceId.Plex, MediaType.Playlist, "47"),
+            track3,
+            index = 2
+        )
         assertEquals(listOf("47" to "12"), api.removed)
 
         api.removed.clear()
-        catalog.removeFromPlaylist(MediaKey(ServiceId.Plex, MediaType.Playlist, "47"), track3, index = null)
+        catalog.removeFromPlaylist(
+            MediaKey(ServiceId.Plex, MediaType.Playlist, "47"),
+            track3,
+            index = null
+        )
         assertEquals(listOf("47" to "12"), api.removed)
     }
 
     @Test fun `unsupported Plex writes answer nothing rather than pretending`() = runTest {
         assertNull(catalog.isFollowed(MediaKey(ServiceId.Plex, MediaType.Artist, "1")))
         assertNull(catalog.createPlaylist("New"))
-        assertTrue(catalog.radio(MediaKey(ServiceId.Plex, MediaType.Track, "3"), 0, 20).items.isEmpty())
+        assertTrue(
+            catalog.radio(MediaKey(ServiceId.Plex, MediaType.Track, "3"), 0, 20).items.isEmpty()
+        )
     }
 
     @Test fun `search windows rows so Load more appends`() = runTest {

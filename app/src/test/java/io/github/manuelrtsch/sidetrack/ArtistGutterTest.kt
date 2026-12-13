@@ -135,7 +135,10 @@ class ArtistGutterTest : GutterTestBase() {
         compose.runOnIdle {
             val restore = requireNotNull(barState().restore)
             assertEquals("Restore artist", restore.label.resolve(resources))
-            assertEquals("Restore ${artist.name} to your library", restore.description.resolve(resources))
+            assertEquals(
+                "Restore ${artist.name} to your library",
+                restore.description.resolve(resources)
+            )
             assertEquals(1, follows)
         }
     }

@@ -75,7 +75,8 @@ class SpotifyAuthTest {
     @Test fun `a store that rejects the refreshed session still yields the new token`() = runTest {
         val store = FakeStore(credentials(expiresAtMs = now - 1L))
         store.failSave = CredentialPersistenceException("cannot persist")
-        val tokens = FakeTokens(next = SpotifyCredentials("fresh", "rotated", now + 3_600_000L, "streaming"))
+        val tokens =
+            FakeTokens(next = SpotifyCredentials("fresh", "rotated", now + 3_600_000L, "streaming"))
         val auth = SpotifyAuth(store, tokens, nowMs = { now })
 
         assertEquals("fresh", auth.accessToken())
@@ -92,7 +93,11 @@ class SpotifyAuthTest {
     }
 
     @Test fun `stored credentials count as signed in`() {
-        assertTrue(SpotifyAuth(FakeStore(credentials()), FakeTokens(), nowMs = { now }).hasCredentials())
+        assertTrue(
+            SpotifyAuth(FakeStore(credentials()), FakeTokens(), nowMs = {
+                now
+            }).hasCredentials()
+        )
         assertFalse(SpotifyAuth(FakeStore(), FakeTokens(), nowMs = { now }).hasCredentials())
     }
 
@@ -100,7 +105,8 @@ class SpotifyAuthTest {
 
     @Test fun `sign-in stores the exchanged session and serves the landing page`() = runTest {
         val store = FakeStore()
-        val tokens = FakeTokens(next = SpotifyCredentials("fresh", "refresh", now + 3_600_000L, "streaming"))
+        val tokens =
+            FakeTokens(next = SpotifyCredentials("fresh", "refresh", now + 3_600_000L, "streaming"))
         val auth = SpotifyAuth(store, tokens, nowMs = { now })
 
         val outcome = signIn(auth)
@@ -112,7 +118,11 @@ class SpotifyAuthTest {
         // The code came off the listener and the verifier that arrives with it is the one behind the
         // challenge the browser was given.
         assertEquals("the-code", tokens.lastCode)
-        assertEquals("the redirect the browser is told to return to", tokens.lastRedirect, outcome.redirect)
+        assertEquals(
+            "the redirect the browser is told to return to",
+            tokens.lastRedirect,
+            outcome.redirect
+        )
         assertEquals(SpotifyPkce.challenge(tokens.lastVerifier), outcome.challenge)
         assertNull(outcome.failure)
 
@@ -130,7 +140,8 @@ class SpotifyAuthTest {
 
     @Test fun `a probe is answered and the listener keeps waiting for the code`() = runTest {
         val store = FakeStore()
-        val tokens = FakeTokens(next = SpotifyCredentials("fresh", "refresh", now + 3_600_000L, "streaming"))
+        val tokens =
+            FakeTokens(next = SpotifyCredentials("fresh", "refresh", now + 3_600_000L, "streaming"))
         val auth = SpotifyAuth(store, tokens, nowMs = { now })
         val pages = mutableListOf<String>()
         var browser: Job? = null
@@ -173,7 +184,9 @@ class SpotifyAuthTest {
 
             assertTrue(job.isCancelled)
             assertTrue("was $failure", failure is CancellationException)
-            val stillListening = runCatching { Socket("127.0.0.1", port).use { true } }.getOrDefault(false)
+            val stillListening = runCatching {
+                Socket("127.0.0.1", port).use { true }
+            }.getOrDefault(false)
             assertFalse("the listener outlived the cancelled sign-in", stillListening)
         } finally {
             probe.close()
@@ -195,7 +208,8 @@ class SpotifyAuthTest {
         val tokens = FakeTokens()
         val auth = SpotifyAuth(store, tokens, nowMs = { now })
 
-        val outcome = signIn(auth) { redirect, state -> "$redirect?error=access_denied&state=$state" }
+        val outcome =
+            signIn(auth) { redirect, state -> "$redirect?error=access_denied&state=$state" }
 
         assertEquals("Sign-in was cancelled", outcome.failure?.message)
         assertEquals(0, tokens.exchanges)
@@ -219,7 +233,9 @@ class SpotifyAuthTest {
         store.failSave = IllegalStateException("keystore unavailable")
         val auth = SpotifyAuth(
             store,
-            FakeTokens(next = SpotifyCredentials("fresh", "refresh", now + 3_600_000L, "streaming")),
+            FakeTokens(
+                next = SpotifyCredentials("fresh", "refresh", now + 3_600_000L, "streaming")
+            ),
             nowMs = { now }
         )
 
@@ -234,7 +250,9 @@ class SpotifyAuthTest {
         store.failSave = CredentialPersistenceException("cannot persist")
         val auth = SpotifyAuth(
             store,
-            FakeTokens(next = SpotifyCredentials("fresh", "refresh", now + 3_600_000L, "streaming")),
+            FakeTokens(
+                next = SpotifyCredentials("fresh", "refresh", now + 3_600_000L, "streaming")
+            ),
             nowMs = { now }
         )
 
@@ -367,10 +385,8 @@ class SpotifyAuthTest {
         }
     }
 
-    private class FakeTokens(
-        var next: SpotifyCredentials? = null,
-        var fail: Boolean = false
-    ) : SpotifyTokenClient {
+    private class FakeTokens(var next: SpotifyCredentials? = null, var fail: Boolean = false) :
+        SpotifyTokenClient {
         var refreshes = 0
         var exchanges = 0
         var lastCode = ""

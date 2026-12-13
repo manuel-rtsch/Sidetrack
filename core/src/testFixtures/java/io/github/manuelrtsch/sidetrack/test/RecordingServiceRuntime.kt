@@ -62,7 +62,8 @@ class RecordingProvider(private val choice: ServiceChoice) : MusicServiceProvide
     override val signInKind: SignInKind = SignInKind.Browser
 
     override fun createAuth(): ServiceAuth = object : ServiceAuth {
-        override suspend fun signIn(input: AuthInput): ServiceAccount = ServiceAccount(choice.id, userId = "user", displayName = "User")
+        override suspend fun signIn(input: AuthInput): ServiceAccount =
+            ServiceAccount(choice.id, userId = "user", displayName = "User")
         override suspend fun restore(): ServiceAccount? = null
         override suspend fun signOut() = Unit
     }

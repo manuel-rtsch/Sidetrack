@@ -44,10 +44,26 @@ private fun e(
 ) = Episode(id, title, show, showId, published, art, durationMs, uri = STOCK_URI)
 
 private val heroes = listOf(
-    t("bw1", "Beauty and the Beast", "David Bowie", "bowie", "heroes", R.drawable.album_heroes, 212),
+    t(
+        "bw1",
+        "Beauty and the Beast",
+        "David Bowie",
+        "bowie",
+        "heroes",
+        R.drawable.album_heroes,
+        212
+    ),
     t("bw2", "Joe the Lion", "David Bowie", "bowie", "heroes", R.drawable.album_heroes, 185),
     t("bw3", "Heroes", "David Bowie", "bowie", "heroes", R.drawable.album_heroes, 367),
-    t("bw4", "Sons of the Silent Age", "David Bowie", "bowie", "heroes", R.drawable.album_heroes, 195),
+    t(
+        "bw4",
+        "Sons of the Silent Age",
+        "David Bowie",
+        "bowie",
+        "heroes",
+        R.drawable.album_heroes,
+        195
+    ),
     t("bw5", "V-2 Schneider", "David Bowie", "bowie", "heroes", R.drawable.album_heroes, 190),
     t("bw6", "Neuköln", "David Bowie", "bowie", "heroes", R.drawable.album_heroes, 274)
 )
@@ -57,7 +73,15 @@ private val low = listOf(
     t("bl2", "Breaking Glass", "David Bowie", "bowie", "low", R.drawable.album_low, 111),
     t("bl3", "What in the World", "David Bowie", "bowie", "low", R.drawable.album_low, 143),
     t("bl4", "Sound and Vision", "David Bowie", "bowie", "low", R.drawable.album_low, 183),
-    t("bl5", "Always Crashing in the Same Car", "David Bowie", "bowie", "low", R.drawable.album_low, 216),
+    t(
+        "bl5",
+        "Always Crashing in the Same Car",
+        "David Bowie",
+        "bowie",
+        "low",
+        R.drawable.album_low,
+        216
+    ),
     t("bl6", "Warszawa", "David Bowie", "bowie", "low", R.drawable.album_low, 377)
 )
 
@@ -67,16 +91,48 @@ private val spell = listOf(
     t("ns3", "Ne Me Quitte Pas", "Nina Simone", "nina", "spell", R.drawable.album_spell, 215),
     t("ns4", "Feeling Good", "Nina Simone", "nina", "spell", R.drawable.album_spell, 173),
     t("ns5", "Wild Is the Wind", "Nina Simone", "nina", "spell", R.drawable.album_spell, 206),
-    t("ns6", "Don't Let Me Be Misunderstood", "Nina Simone", "nina", "spell", R.drawable.album_spell, 164)
+    t(
+        "ns6",
+        "Don't Let Me Be Misunderstood",
+        "Nina Simone",
+        "nina",
+        "spell",
+        R.drawable.album_spell,
+        164
+    )
 )
 
 private val mezzanine = listOf(
     t("ma1", "Angel", "Massive Attack", "massive", "mezzanine", R.drawable.album_mezzanine, 378),
-    t("ma2", "Risingson", "Massive Attack", "massive", "mezzanine", R.drawable.album_mezzanine, 298),
+    t(
+        "ma2",
+        "Risingson",
+        "Massive Attack",
+        "massive",
+        "mezzanine",
+        R.drawable.album_mezzanine,
+        298
+    ),
     t("ma3", "Teardrop", "Massive Attack", "massive", "mezzanine", R.drawable.album_mezzanine, 329),
-    t("ma4", "Inertia Creeps", "Massive Attack", "massive", "mezzanine", R.drawable.album_mezzanine, 356),
+    t(
+        "ma4",
+        "Inertia Creeps",
+        "Massive Attack",
+        "massive",
+        "mezzanine",
+        R.drawable.album_mezzanine,
+        356
+    ),
     t("ma5", "Exchange", "Massive Attack", "massive", "mezzanine", R.drawable.album_mezzanine, 251),
-    t("ma6", "Man Next Door", "Massive Attack", "massive", "mezzanine", R.drawable.album_mezzanine, 356)
+    t(
+        "ma6",
+        "Man Next Door",
+        "Massive Attack",
+        "massive",
+        "mezzanine",
+        R.drawable.album_mezzanine,
+        356
+    )
 )
 
 private val zombie = listOf(
@@ -87,10 +143,42 @@ private val zombie = listOf(
 
 private val bvsc = listOf(
     t("bv1", "Chan Chan", "Buena Vista Social Club", "bvsc", "bvsc", R.drawable.album_bvsc, 256),
-    t("bv2", "De Camino a la Vereda", "Buena Vista Social Club", "bvsc", "bvsc", R.drawable.album_bvsc, 300),
-    t("bv3", "El Cuarto de Tula", "Buena Vista Social Club", "bvsc", "bvsc", R.drawable.album_bvsc, 448),
-    t("bv4", "Dos Gardenias", "Buena Vista Social Club", "bvsc", "bvsc", R.drawable.album_bvsc, 184),
-    t("bv5", "¿Y Tú Qué Has Hecho?", "Buena Vista Social Club", "bvsc", "bvsc", R.drawable.album_bvsc, 194),
+    t(
+        "bv2",
+        "De Camino a la Vereda",
+        "Buena Vista Social Club",
+        "bvsc",
+        "bvsc",
+        R.drawable.album_bvsc,
+        300
+    ),
+    t(
+        "bv3",
+        "El Cuarto de Tula",
+        "Buena Vista Social Club",
+        "bvsc",
+        "bvsc",
+        R.drawable.album_bvsc,
+        448
+    ),
+    t(
+        "bv4",
+        "Dos Gardenias",
+        "Buena Vista Social Club",
+        "bvsc",
+        "bvsc",
+        R.drawable.album_bvsc,
+        184
+    ),
+    t(
+        "bv5",
+        "¿Y Tú Qué Has Hecho?",
+        "Buena Vista Social Club",
+        "bvsc",
+        "bvsc",
+        R.drawable.album_bvsc,
+        194
+    ),
     t("bv6", "Veinte Años", "Buena Vista Social Club", "bvsc", "bvsc", R.drawable.album_bvsc, 211)
 )
 
@@ -107,10 +195,34 @@ private val artistList = listOf(
 private val albumList = listOf(
     Album("heroes", "Heroes", "David Bowie", "bowie", 1977, R.drawable.album_heroes, heroes),
     Album("low", "Low", "David Bowie", "bowie", 1977, R.drawable.album_low, low),
-    Album("spell", "I Put a Spell on You", "Nina Simone", "nina", 1965, R.drawable.album_spell, spell),
-    Album("mezzanine", "Mezzanine", "Massive Attack", "massive", 1998, R.drawable.album_mezzanine, mezzanine),
+    Album(
+        "spell",
+        "I Put a Spell on You",
+        "Nina Simone",
+        "nina",
+        1965,
+        R.drawable.album_spell,
+        spell
+    ),
+    Album(
+        "mezzanine",
+        "Mezzanine",
+        "Massive Attack",
+        "massive",
+        1998,
+        R.drawable.album_mezzanine,
+        mezzanine
+    ),
     Album("zombie", "Zombie", "Fela Kuti", "fela", 1976, R.drawable.album_zombie, zombie),
-    Album("bvsc", "Buena Vista Social Club", "Buena Vista Social Club", "bvsc", 1997, R.drawable.album_bvsc, bvsc)
+    Album(
+        "bvsc",
+        "Buena Vista Social Club",
+        "Buena Vista Social Club",
+        "bvsc",
+        1997,
+        R.drawable.album_bvsc,
+        bvsc
+    )
 )
 
 private val playlistList = listOf(
@@ -120,7 +232,16 @@ private val playlistList = listOf(
         "You",
         null,
         R.drawable.cover_late_night_drive,
-        listOf(mezzanine[0], mezzanine[3], low[4], bvsc[4], heroes[5], mezzanine[2], spell[2], low[2])
+        listOf(
+            mezzanine[0],
+            mezzanine[3],
+            low[4],
+            bvsc[4],
+            heroes[5],
+            mezzanine[2],
+            spell[2],
+            low[2]
+        )
     ),
     Playlist(
         "sunday_morning",
@@ -171,11 +292,51 @@ private val showList = listOf(
         "Northline Audio",
         R.drawable.cover_long_way_home,
         listOf(
-            e("bi1", "The Boy from Brixton", "Bowie: A Life", "bowie_life", "12 Mar 2025", R.drawable.cover_long_way_home, 2_472_000L),
-            e("bi2", "Ziggy and After", "Bowie: A Life", "bowie_life", "19 Mar 2025", R.drawable.cover_long_way_home, 2_334_000L),
-            e("bi3", "Berlin, 1977", "Bowie: A Life", "bowie_life", "26 Mar 2025", R.drawable.cover_long_way_home, 2_646_000L),
-            e("bi4", "The Thin White Duke", "Bowie: A Life", "bowie_life", "2 Apr 2025", R.drawable.cover_long_way_home, 2_367_000L),
-            e("bi5", "Blackstar", "Bowie: A Life", "bowie_life", "9 Apr 2025", R.drawable.cover_long_way_home, 2_762_000L)
+            e(
+                "bi1",
+                "The Boy from Brixton",
+                "Bowie: A Life",
+                "bowie_life",
+                "12 Mar 2025",
+                R.drawable.cover_long_way_home,
+                2_472_000L
+            ),
+            e(
+                "bi2",
+                "Ziggy and After",
+                "Bowie: A Life",
+                "bowie_life",
+                "19 Mar 2025",
+                R.drawable.cover_long_way_home,
+                2_334_000L
+            ),
+            e(
+                "bi3",
+                "Berlin, 1977",
+                "Bowie: A Life",
+                "bowie_life",
+                "26 Mar 2025",
+                R.drawable.cover_long_way_home,
+                2_646_000L
+            ),
+            e(
+                "bi4",
+                "The Thin White Duke",
+                "Bowie: A Life",
+                "bowie_life",
+                "2 Apr 2025",
+                R.drawable.cover_long_way_home,
+                2_367_000L
+            ),
+            e(
+                "bi5",
+                "Blackstar",
+                "Bowie: A Life",
+                "bowie_life",
+                "9 Apr 2025",
+                R.drawable.cover_long_way_home,
+                2_762_000L
+            )
         )
     )
 ) + sharedShows(STOCK_URI)

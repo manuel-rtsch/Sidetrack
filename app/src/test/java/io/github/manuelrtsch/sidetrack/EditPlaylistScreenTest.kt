@@ -151,11 +151,15 @@ class EditPlaylistScreenTest {
         compose.waitForIdle()
 
         // The question is red and the bar's close square is the way out of it.
-        compose.onNodeWithContentDescription("Remove ${first.title} from this playlist").assertExists()
+        compose.onNodeWithContentDescription(
+            "Remove ${first.title} from this playlist"
+        ).assertExists()
         compose.onNodeWithContentDescription("Cancel").assertExists()
         assertNull(saved)
 
-        compose.onNodeWithContentDescription("Remove ${first.title} from this playlist").performClick()
+        compose.onNodeWithContentDescription(
+            "Remove ${first.title} from this playlist"
+        ).performClick()
         compose.waitForIdle()
 
         // A confirmed row leaves the draft, not the playlist: nothing is written before Save.

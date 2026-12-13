@@ -30,8 +30,13 @@ class SabrPlaybackIntegrationTest {
     fun `a SABR extraction is served as a file the player can fetch and seek`() = runBlocking {
         InnerTubeMusicApi.create().use { api ->
             val stream = api.resolveWithSabr(videoId, AudioQuality.High)
-            println("[sabr] $videoId: ${stream.transport} mime=${stream.mimeType} bitrate=${stream.bitrate} note=${stream.note}")
-            assumeTrue("YouTube answered ${stream.transport}, so there is no SABR stream to check", stream.transport == "SABR (loopback)")
+            println(
+                "[sabr] $videoId: ${stream.transport} mime=${stream.mimeType} bitrate=${stream.bitrate} note=${stream.note}"
+            )
+            assumeTrue(
+                "YouTube answered ${stream.transport}, so there is no SABR stream to check",
+                stream.transport == "SABR (loopback)"
+            )
 
             val source = stream.source
             assertNotNull("a SABR transport without a source is not playable", source)
@@ -43,11 +48,22 @@ class SabrPlaybackIntegrationTest {
             assertEquals(200, whole.status)
             assertTrue("the body is empty", whole.body.size > 1024)
             whole.header("Content-Length")?.let { promised ->
-                assertEquals("the served body and the promised length disagree", promised.toInt(), whole.body.size)
+                assertEquals(
+                    "the served body and the promised length disagree",
+                    promised.toInt(),
+                    whole.body.size
+                )
             }
             // Media3 sniffs the container from these bytes; a wrong first segment would play as noise.
-            println("[sabr] first bytes: ${whole.body.take(4).joinToString(" ") { "%02x".format(it) }}")
-            assertTrue("not a WebM/Matroska container", whole.body.take(4) == listOf(0x1A, 0x45, 0xDF, 0xA3).map(Int::toByte))
+            println(
+                "[sabr] first bytes: ${whole.body.take(4).joinToString(" ") {
+                    "%02x".format(it)
+                }}"
+            )
+            assertTrue(
+                "not a WebM/Matroska container",
+                whole.body.take(4) == listOf(0x1A, 0x45, 0xDF, 0xA3).map(Int::toByte)
+            )
 
             // A seek back into the middle of the track: past the window, so the stream restarts.
             val middle = whole.body.size / 2
@@ -59,7 +75,12 @@ class SabrPlaybackIntegrationTest {
             // wrong amount would answer the start of the track, which is also checked directly.
             assertTrue(
                 "the seek did not answer the bytes at $middle",
-                part.body.copyOfRange(0, 16).contentEquals(whole.body.copyOfRange(middle, middle + 16))
+                part.body.copyOfRange(0, 16).contentEquals(
+                    whole.body.copyOfRange(
+                        middle,
+                        middle + 16
+                    )
+                )
             )
             assertTrue(
                 "the seek answered the start of the track",
@@ -68,7 +89,11 @@ class SabrPlaybackIntegrationTest {
         }
     }
 
-    private class Answer(val status: Int, val headers: Map<String, List<String>>, val body: ByteArray) {
+    private class Answer(
+        val status: Int,
+        val headers: Map<String, List<String>>,
+        val body: ByteArray
+    ) {
         fun header(name: String): String? = headers[name.lowercase()]?.firstOrNull()
     }
 
@@ -81,7 +106,9 @@ class SabrPlaybackIntegrationTest {
         }
         return try {
             val status = connection.responseCode
-            val headers = connection.headerFields.filterKeys { it != null }.mapKeys { it.key.lowercase() }
+            val headers = connection.headerFields.filterKeys {
+                it != null
+            }.mapKeys { it.key.lowercase() }
             val body = connection.inputStream.use { it.readBytes() }
             Answer(status, headers, body)
         } finally {

@@ -107,7 +107,9 @@ class SpotifyViewModelEventTest {
         assertEquals(900_000L, progress.resumePosition("lw5"))
     }
 
-    @Test fun `shuffle and repeat events are adopted from the native player`() = runTest(dispatcher) {
+    @Test fun `shuffle and repeat events are adopted from the native player`() = runTest(
+        dispatcher
+    ) {
         val vm = viewModel()
 
         vm.handlePlaybackEvent(event("""{"type":"shuffle","shuffle":true}"""))
@@ -163,7 +165,9 @@ class SpotifyViewModelEventTest {
         assertNull(vm.state.value.nowPlayingNotice)
     }
 
-    @Test fun `resuming the current item does not show the now-playing notice`() = runTest(dispatcher) {
+    @Test fun `resuming the current item does not show the now-playing notice`() = runTest(
+        dispatcher
+    ) {
         val vm = viewModel()
         val track = MockSpotifyDataSource.recentlyPlayed.first()
         vm.playItem(track)
@@ -185,43 +189,46 @@ class SpotifyViewModelEventTest {
         assertNull(vm.state.value.nowPlayingNotice)
     }
 
-    @Test fun `a started item enters recently played only after switching away from it`() = runTest(dispatcher) {
-        val vm = viewModel()
-        val items = MockSpotifyDataSource.recentlyPlayed.take(2)
+    @Test fun `a started item enters recently played only after switching away from it`() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            val items = MockSpotifyDataSource.recentlyPlayed.take(2)
 
-        vm.play(items, 0)
+            vm.play(items, 0)
 
-        // The now-playing row and the first recently played row must not be the same item.
-        assertTrue(vm.state.value.recent.isEmpty())
+            // The now-playing row and the first recently played row must not be the same item.
+            assertTrue(vm.state.value.recent.isEmpty())
 
-        vm.handlePlaybackEvent(event("""{"type":"ended"}"""))
+            vm.handlePlaybackEvent(event("""{"type":"ended"}"""))
 
-        assertEquals(items[0].id, vm.state.value.recent.firstOrNull()?.id)
-        assertEquals(items[1].id, vm.state.value.current?.id)
-    }
+            assertEquals(items[0].id, vm.state.value.recent.firstOrNull()?.id)
+            assertEquals(items[1].id, vm.state.value.current?.id)
+        }
 
-    @Test fun `replaying an item from recently played takes it back out of the list`() = runTest(dispatcher) {
-        val vm = viewModel()
-        val items = MockSpotifyDataSource.recentlyPlayed.take(2)
-        vm.play(items, 0)
-        vm.next()
-        assertEquals(listOf(items[0].id), vm.state.value.recent.map { it.id })
+    @Test fun `replaying an item from recently played takes it back out of the list`() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            val items = MockSpotifyDataSource.recentlyPlayed.take(2)
+            vm.play(items, 0)
+            vm.next()
+            assertEquals(listOf(items[0].id), vm.state.value.recent.map { it.id })
 
-        vm.playNow(items[0])
+            vm.playNow(items[0])
 
-        // The item is playing now, so it belongs to Now Playing until the user switches away.
-        assertEquals(items[0].id, vm.state.value.current?.id)
-        assertEquals(listOf(items[1].id), vm.state.value.recent.map { it.id })
-    }
+            // The item is playing now, so it belongs to Now Playing until the user switches away.
+            assertEquals(items[0].id, vm.state.value.current?.id)
+            assertEquals(listOf(items[1].id), vm.state.value.recent.map { it.id })
+        }
 
-    @Test fun `stopping playback does not add the stopped item to recently played`() = runTest(dispatcher) {
-        val vm = viewModel()
-        vm.playItem(MockSpotifyDataSource.recentlyPlayed.first())
+    @Test fun `stopping playback does not add the stopped item to recently played`() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            vm.playItem(MockSpotifyDataSource.recentlyPlayed.first())
 
-        vm.handlePlaybackEvent(event("""{"type":"stopped"}"""))
+            vm.handlePlaybackEvent(event("""{"type":"stopped"}"""))
 
-        assertTrue(vm.state.value.recent.isEmpty())
-    }
+            assertTrue(vm.state.value.recent.isEmpty())
+        }
 
     @Test fun `a show episode plays alone and ends on itself`() = runTest(dispatcher) {
         val vm = viewModel()
@@ -242,27 +249,32 @@ class SpotifyViewModelEventTest {
         assertFalse(vm.state.value.isPlaying)
     }
 
-    @Test fun `a repeat mode left over from songs does not loop a finished episode`() = runTest(dispatcher) {
-        val vm = viewModel()
-        val episode = MockSpotifyDataSource.shows.first().episodes.first()
-        vm.playEpisode(episode)
-        vm.cycleRepeat()
-        assertEquals(RepeatMode.Context, vm.state.value.repeat)
+    @Test fun `a repeat mode left over from songs does not loop a finished episode`() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            val episode = MockSpotifyDataSource.shows.first().episodes.first()
+            vm.playEpisode(episode)
+            vm.cycleRepeat()
+            assertEquals(RepeatMode.Context, vm.state.value.repeat)
 
-        vm.handlePlaybackEvent(event("""{"type":"ended"}"""))
+            vm.handlePlaybackEvent(event("""{"type":"ended"}"""))
 
-        // Episodes have no repeat control, so the leftover mode must not replay it forever.
-        assertFalse(vm.state.value.isPlaying)
-        assertEquals(episode.id, vm.state.value.current?.id)
-    }
+            // Episodes have no repeat control, so the leftover mode must not replay it forever.
+            assertFalse(vm.state.value.isPlaying)
+            assertEquals(episode.id, vm.state.value.current?.id)
+        }
 
-    @Test fun `a stale loading event after a seek does not move the bar back`() = runTest(dispatcher) {
+    @Test fun `a stale loading event after a seek does not move the bar back`() = runTest(
+        dispatcher
+    ) {
         val vm = viewModel()
         val track = MockSpotifyDataSource.recentlyPlayed.first().copy(uri = "spotify:track:seek1")
         vm.playItem(track)
         vm.seekTo(120_000L)
 
-        vm.handlePlaybackEvent(event("""{"type":"loading","uri":"spotify:track:seek1","positionMs":10000}"""))
+        vm.handlePlaybackEvent(
+            event("""{"type":"loading","uri":"spotify:track:seek1","positionMs":10000}""")
+        )
 
         assertEquals(120_000L, vm.playbackPositionMs.value)
         assertEquals(track.id, vm.state.value.current?.id)
@@ -290,7 +302,9 @@ class SpotifyViewModelEventTest {
         assertEquals(120_000L, vm.playbackPositionMs.value)
     }
 
-    @Test fun `a position event from the old clock is ignored after a seek`() = runTest(dispatcher) {
+    @Test fun `a position event from the old clock is ignored after a seek`() = runTest(
+        dispatcher
+    ) {
         val vm = viewModel()
         val track = MockSpotifyDataSource.recentlyPlayed.first().copy(uri = "spotify:track:seek3")
         vm.playItem(track)
@@ -311,7 +325,9 @@ class SpotifyViewModelEventTest {
         assertEquals(track.id, vm.state.value.current?.id)
     }
 
-    @Test fun `a restored queue resumes the matching track at its saved offset`() = runTest(dispatcher) {
+    @Test fun `a restored queue resumes the matching track at its saved offset`() = runTest(
+        dispatcher
+    ) {
         val track = MockSpotifyDataSource.recentlyPlayed.first().copy(
             id = "resume-a",
             uri = "spotify:track:resume-a"
@@ -334,7 +350,9 @@ class SpotifyViewModelEventTest {
         assertEquals(42_000L, vm.playbackPositionMs.value)
     }
 
-    @Test fun `a resume point for another track does not move the restored item`() = runTest(dispatcher) {
+    @Test fun `a resume point for another track does not move the restored item`() = runTest(
+        dispatcher
+    ) {
         val track = MockSpotifyDataSource.recentlyPlayed.first().copy(
             id = "resume-b",
             uri = "spotify:track:resume-b"
@@ -342,7 +360,10 @@ class SpotifyViewModelEventTest {
         val session = SpotifySession()
         SpotifySession::class.java.getDeclaredField("resumePoint").apply {
             isAccessible = true
-            set(session, ResumePoint(MediaKey(ServiceId.Spotify, MediaType.Track, "someone-else"), 42_000L))
+            set(
+                session,
+                ResumePoint(MediaKey(ServiceId.Spotify, MediaType.Track, "someone-else"), 42_000L)
+            )
         }
         val queue = QueueRepository(load = { QueueRepository.Snapshot(current = track) })
 
@@ -362,7 +383,9 @@ class SpotifyViewModelEventTest {
         val track = MockSpotifyDataSource.recentlyPlayed.first().copy(uri = "spotify:track:load1")
         vm.playItem(track)
 
-        vm.handlePlaybackEvent(event("""{"type":"loading","uri":"spotify:track:load1","positionMs":5000}"""))
+        vm.handlePlaybackEvent(
+            event("""{"type":"loading","uri":"spotify:track:load1","positionMs":5000}""")
+        )
 
         assertEquals(5_000L, vm.playbackPositionMs.value)
         assertTrue(vm.state.value.isPlaying)
@@ -373,18 +396,24 @@ class SpotifyViewModelEventTest {
         val track = MockSpotifyDataSource.recentlyPlayed.first().copy(uri = "spotify:track:load2")
         vm.playItem(track)
 
-        vm.handlePlaybackEvent(event("""{"type":"loading","uri":"spotify:track:other","positionMs":5000}"""))
+        vm.handlePlaybackEvent(
+            event("""{"type":"loading","uri":"spotify:track:other","positionMs":5000}""")
+        )
 
         assertEquals(0L, vm.playbackPositionMs.value)
     }
 
-    @Test fun `playing event keeps the UI clock instead of the decoder lead`() = runTest(dispatcher) {
+    @Test fun `playing event keeps the UI clock instead of the decoder lead`() = runTest(
+        dispatcher
+    ) {
         val vm = viewModel()
         val track = MockSpotifyDataSource.recentlyPlayed.first().copy(uri = "spotify:track:play1")
         vm.playItem(track)
         vm.seekTo(120_000L)
 
-        vm.handlePlaybackEvent(event("""{"type":"playing","uri":"spotify:track:play1","positionMs":150000}"""))
+        vm.handlePlaybackEvent(
+            event("""{"type":"playing","uri":"spotify:track:play1","positionMs":150000}""")
+        )
 
         assertEquals(120_000L, vm.playbackPositionMs.value)
         assertTrue(vm.state.value.isPlaying)
@@ -402,7 +431,9 @@ class SpotifyViewModelEventTest {
 
     @Test fun `positionCorrection adopts the confirmed position`() = runTest(dispatcher) {
         val vm = viewModel()
-        val track = MockSpotifyDataSource.recentlyPlayed.first().copy(uri = "spotify:track:correction1")
+        val track = MockSpotifyDataSource.recentlyPlayed.first().copy(
+            uri = "spotify:track:correction1"
+        )
         vm.playItem(track)
 
         vm.handlePlaybackEvent(event("""{"type":"positionCorrection","positionMs":42000}"""))
@@ -410,15 +441,18 @@ class SpotifyViewModelEventTest {
         assertEquals(42_000L, vm.playbackPositionMs.value)
     }
 
-    @Test fun `a distant position event is adopted as a seek from another client`() = runTest(dispatcher) {
-        val vm = viewModel()
-        val track = MockSpotifyDataSource.recentlyPlayed.first().copy(uri = "spotify:track:jump1")
-        vm.playItem(track)
+    @Test fun `a distant position event is adopted as a seek from another client`() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            val track = MockSpotifyDataSource.recentlyPlayed.first().copy(
+                uri = "spotify:track:jump1"
+            )
+            vm.playItem(track)
 
-        vm.handlePlaybackEvent(event("""{"type":"position","positionMs":90000}"""))
+            vm.handlePlaybackEvent(event("""{"type":"position","positionMs":90000}"""))
 
-        assertEquals(90_000L, vm.playbackPositionMs.value)
-    }
+            assertEquals(90_000L, vm.playbackPositionMs.value)
+        }
 
     @Test fun `a nearby position event does not move the bar`() = runTest(dispatcher) {
         val vm = viewModel()
@@ -463,16 +497,22 @@ class SpotifyViewModelEventTest {
 
     @Test fun `unavailable event for another item does not pause`() = runTest(dispatcher) {
         val vm = viewModel()
-        val track = MockSpotifyDataSource.recentlyPlayed.first().copy(uri = "spotify:track:unavailable1")
+        val track = MockSpotifyDataSource.recentlyPlayed.first().copy(
+            uri = "spotify:track:unavailable1"
+        )
         vm.playItem(track)
 
-        vm.handlePlaybackEvent(event("""{"type":"unavailable","uri":"spotify:track:someone-else"}"""))
+        vm.handlePlaybackEvent(
+            event("""{"type":"unavailable","uri":"spotify:track:someone-else"}""")
+        )
 
         assertTrue(vm.state.value.isPlaying)
         assertNull(vm.state.value.notice)
     }
 
-    @Test fun `next at the end of the queue says so instead of doing nothing`() = runTest(dispatcher) {
+    @Test fun `next at the end of the queue says so instead of doing nothing`() = runTest(
+        dispatcher
+    ) {
         val vm = viewModel()
         val track = MockSpotifyDataSource.recentlyPlayed.first()
         vm.playItem(track)
@@ -485,5 +525,11 @@ class SpotifyViewModelEventTest {
 
     private fun event(raw: String): PlaybackEvent = PlaybackEvent.fromJson(raw)
 
-    private fun viewModel() = SidetrackViewModel(SpotifyMediaCatalog(MockSpotifyDataSource), simulatePlayback = false).also { viewModels += it }
+    private fun viewModel() = SidetrackViewModel(
+        SpotifyMediaCatalog(MockSpotifyDataSource),
+        simulatePlayback = false
+    ).also {
+        viewModels +=
+            it
+    }
 }

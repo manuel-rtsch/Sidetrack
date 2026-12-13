@@ -28,9 +28,8 @@ import io.github.manuelrtsch.sidetrack.playlistCollection
  * leaves the others alone. A Plex server with several music libraries therefore shows the first
  * one, which is the same constraint the picker already places on a single account.
  */
-class PlexCatalog(
-    private val api: () -> PlexApi?
-) : MediaCatalog,
+class PlexCatalog(private val api: () -> PlexApi?) :
+    MediaCatalog,
     MediaLibraryWriter {
     override val capabilities: ServiceCapabilities = ServiceCapabilities.Plex
 
@@ -38,14 +37,31 @@ class PlexCatalog(
 
     private suspend fun musicSection(): PlexSection? = client().musicSections().firstOrNull()
 
-    override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> {
+    override suspend fun library(
+        section: LibrarySection,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> {
         val client = client()
         val music = musicSection() ?: return Page()
         return when (section) {
-            LibrarySection.Liked -> client.tracks(music.key, offset, limit, likedOnly = true).asTracks().asEntries()
+            LibrarySection.Liked -> client.tracks(
+                music.key,
+                offset,
+                limit,
+                likedOnly = true
+            ).asTracks().asEntries()
+
             LibrarySection.Playlists -> client.playlists(offset, limit).asPlaylists().asEntries()
+
             LibrarySection.Albums -> client.albums(music.key, offset, limit).asAlbums().asEntries()
-            LibrarySection.Artists -> client.artists(music.key, offset, limit).asArtists().asEntries()
+
+            LibrarySection.Artists -> client.artists(
+                music.key,
+                offset,
+                limit
+            ).asArtists().asEntries()
+
             LibrarySection.Shows -> Page()
         }
     }
@@ -90,21 +106,52 @@ class PlexCatalog(
 
     override suspend fun artist(key: MediaKey): Artist? = client().item(key.id)?.toArtist(client())
 
-    override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> = client().artistAlbums(artist.id, offset, limit).asAlbums()
+    override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> =
+        client().artistAlbums(artist.id, offset, limit).asAlbums()
 
-    override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> = client().artistTracks(artist.id, offset, limit).asTracks()
+    override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> =
+        client().artistTracks(artist.id, offset, limit).asTracks()
 
-    override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
+    override suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): SearchResults {
         val client = client()
         // Plex hubs have no pagination parameters; ask for enough rows to cover the requested
         // window and slice locally so Load more appends new rows instead of repeating the first.
         val result = client.search(query, (offset + limit).coerceAtLeast(LIBRARY_SEARCH_LIMIT))
         fun <T> List<T>.window(): List<T> = drop(offset).take(limit)
         return SearchResults(
-            tracks = if (SearchScope.Tracks in scopes) result.tracks.window().map { it.toTrack(client) } else emptyList(),
-            artists = if (SearchScope.Artists in scopes) result.artists.window().map { it.toArtist(client) } else emptyList(),
-            albums = if (SearchScope.Albums in scopes) result.albums.window().map { it.toAlbum(client) } else emptyList(),
-            playlists = if (SearchScope.Playlists in scopes) result.playlists.window().map { it.toPlaylist(client) } else emptyList()
+            tracks = if (SearchScope.Tracks in
+                scopes
+            ) {
+                result.tracks.window().map { it.toTrack(client) }
+            } else {
+                emptyList()
+            },
+            artists = if (SearchScope.Artists in
+                scopes
+            ) {
+                result.artists.window().map { it.toArtist(client) }
+            } else {
+                emptyList()
+            },
+            albums = if (SearchScope.Albums in
+                scopes
+            ) {
+                result.albums.window().map { it.toAlbum(client) }
+            } else {
+                emptyList()
+            },
+            playlists = if (SearchScope.Playlists in
+                scopes
+            ) {
+                result.playlists.window().map { it.toPlaylist(client) }
+            } else {
+                emptyList()
+            }
         )
     }
 
@@ -112,7 +159,10 @@ class PlexCatalog(
         requireOwnService(item, ServiceId.Plex)
         val client = client()
         val partKey = item.uri ?: client.item(item.id)?.partKey
-            ?: throw ServiceException(ServiceFailure.TrackUnavailable, "Plex did not return a media part for this track")
+            ?: throw ServiceException(
+                ServiceFailure.TrackUnavailable,
+                "Plex did not return a media part for this track"
+            )
         return PlaybackSource(
             id = item.key.encode(),
             uri = client.streamUrl(partKey),

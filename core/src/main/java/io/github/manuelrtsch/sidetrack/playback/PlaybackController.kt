@@ -40,9 +40,15 @@ class PlaybackController(
     /** Monotonic clock seam: the sleep timer's deadline math is the only consumer. */
     private val elapsedTime: () -> Long = { SystemClock.elapsedRealtime() },
     /** Rebuilds the notification for a state-only change, such as a sleep-timer tick. */
-    private val notifyRefresh: (Context, PlaybackController) -> Unit = { c, p -> PlaybackNotificationHooks.refresh(c, p) },
+    private val notifyRefresh: (
+        Context,
+        PlaybackController
+    ) -> Unit = { c, p -> PlaybackNotificationHooks.refresh(c, p) },
     /** Starts or brings the notification in line with the player. */
-    private val notifySync: (Context, PlaybackController) -> Unit = { c, p -> PlaybackNotificationHooks.sync(c, p) }
+    private val notifySync: (
+        Context,
+        PlaybackController
+    ) -> Unit = { c, p -> PlaybackNotificationHooks.sync(c, p) }
 ) : MediaSessionOwner {
     override val sessionId = "sidetrack"
     override val notificationChannelId = PlaybackNotificationHooks.CHANNEL_ID
@@ -326,11 +332,7 @@ class PlaybackController(
      */
     fun consumeEndOfTrackTimer(): Boolean = sleepTimers.consumeEndOfTrack()
 
-    fun setNowPlaying(
-        item: MediaItem?,
-        position: Long = 0L,
-        source: PlaybackSource? = null
-    ) {
+    fun setNowPlaying(item: MediaItem?, position: Long = 0L, source: PlaybackSource? = null) {
         if (item != null && item.id != current?.id) {
             // A different item has its own tail; the previous item's spent fade says nothing.
             endOfTrackFadeUsed = false
@@ -349,7 +351,13 @@ class PlaybackController(
         if (artUrl != null && context != null) {
             artJob = scope.launch {
                 val bitmap = try {
-                    ArtworkImages.load(context, artUrl, ARTWORK_CACHE_PX, ARTWORK_CACHE_PX, ArtworkAccess.current())
+                    ArtworkImages.load(
+                        context,
+                        artUrl,
+                        ARTWORK_CACHE_PX,
+                        ARTWORK_CACHE_PX,
+                        ArtworkAccess.current()
+                    )
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
@@ -614,7 +622,13 @@ class PlaybackController(
 
     fun requestSeek(positionMs: Long) {
         val callback = onSeek
-        if (callback != null) callback(positionMs) else scope.launch { runCatching { seek(positionMs) } }
+        if (callback !=
+            null
+        ) {
+            callback(positionMs)
+        } else {
+            scope.launch { runCatching { seek(positionMs) } }
+        }
     }
 
     fun requestNext() = (onNext ?: fallbackNext)?.invoke()
@@ -628,7 +642,9 @@ class PlaybackController(
             ?: item?.uri?.let { PlaybackSource(id = item.key.encode(), uri = it) }
         val position = positionMs
         val wasPlaying = playing
-        SidetrackDebug.log("reconfigure uri=${source?.uri} positionMs=$position wasPlaying=$wasPlaying")
+        SidetrackDebug.log(
+            "reconfigure uri=${source?.uri} positionMs=$position wasPlaying=$wasPlaying"
+        )
         val rebuilt = engine.reconfigure(source, position, wasPlaying)
         if (!rebuilt) {
             // A bitrate or normalization change that does nothing and says nothing reads as a

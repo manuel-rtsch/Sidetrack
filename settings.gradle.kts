@@ -75,7 +75,9 @@ if (useLocalSidekit && localSidekit.isDirectory) {
     includeBuild(localSidekit) {
         dependencySubstitution {
             substitute(module("hrln.interactive.sidekit:sidekit-design")).using(project(":sidekit"))
-            substitute(module("hrln.interactive.sidekit:sidekit-sdk")).using(project(":sidekit-sdk"))
+            substitute(
+                module("hrln.interactive.sidekit:sidekit-sdk")
+            ).using(project(":sidekit-sdk"))
         }
     }
 }

@@ -46,7 +46,13 @@ object ReplayGainTags {
      * enough for the comment block in any ordinary file.
      */
     fun parse(input: InputStream): ReplayGain? {
-        val buffered = if (input is java.io.BufferedInputStream) input else input.buffered(DEFAULT_BUFFER_SIZE)
+        val buffered = if (input is java.io.BufferedInputStream) {
+            input
+        } else {
+            input.buffered(
+                DEFAULT_BUFFER_SIZE
+            )
+        }
         buffered.mark(ID3_HEADER_BYTES)
         val head = ByteArray(ID3_HEADER_BYTES)
         val headRead = readFully(buffered, head)
@@ -170,7 +176,8 @@ object ReplayGainTags {
         val end = minOf(bytes.size, start + size)
         val encoding = bytes[start].toInt() and 0xFF
         val charset = charsetFor(encoding) ?: return null
-        val (descriptionBytes, valueOffset) = readTerminated(bytes, start + 1, end, encoding) ?: return null
+        val (descriptionBytes, valueOffset) = readTerminated(bytes, start + 1, end, encoding)
+            ?: return null
         val valueBytes = bytes.copyOfRange(valueOffset, end)
         val description = String(descriptionBytes, charset).trim().uppercase()
         val value = String(valueBytes, charset).trim().trimEnd('\u0000')
@@ -349,11 +356,13 @@ object ReplayGainTags {
         return true
     }
 
-    private fun be32(bytes: ByteArray, offset: Int): Int = ByteBuffer.wrap(bytes, offset, 4).order(java.nio.ByteOrder.BIG_ENDIAN).int
+    private fun be32(bytes: ByteArray, offset: Int): Int =
+        ByteBuffer.wrap(bytes, offset, 4).order(java.nio.ByteOrder.BIG_ENDIAN).int
 
-    private fun be24(bytes: ByteArray, offset: Int): Int = ((bytes[offset].toInt() and 0xFF) shl 16) or
-        ((bytes[offset + 1].toInt() and 0xFF) shl 8) or
-        (bytes[offset + 2].toInt() and 0xFF)
+    private fun be24(bytes: ByteArray, offset: Int): Int =
+        ((bytes[offset].toInt() and 0xFF) shl 16) or
+            ((bytes[offset + 1].toInt() and 0xFF) shl 8) or
+            (bytes[offset + 2].toInt() and 0xFF)
 
     private fun le32(bytes: ByteArray, offset: Int): Int = (bytes[offset].toInt() and 0xFF) or
         ((bytes[offset + 1].toInt() and 0xFF) shl 8) or
@@ -361,10 +370,11 @@ object ReplayGainTags {
         ((bytes[offset + 3].toInt() and 0xFF) shl 24)
 
     /** ID3's four-byte synchsafe integer: seven significant bits per byte. */
-    private fun synchsafe(bytes: ByteArray, offset: Int): Int = ((bytes[offset].toInt() and 0x7F) shl 21) or
-        ((bytes[offset + 1].toInt() and 0x7F) shl 14) or
-        ((bytes[offset + 2].toInt() and 0x7F) shl 7) or
-        (bytes[offset + 3].toInt() and 0x7F)
+    private fun synchsafe(bytes: ByteArray, offset: Int): Int =
+        ((bytes[offset].toInt() and 0x7F) shl 21) or
+            ((bytes[offset + 1].toInt() and 0x7F) shl 14) or
+            ((bytes[offset + 2].toInt() and 0x7F) shl 7) or
+            (bytes[offset + 3].toInt() and 0x7F)
 
     private const val VORBIS_COMMENT = 4
 }

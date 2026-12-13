@@ -119,4 +119,5 @@ data class SidetrackUiState(
 }
 
 /** Sets the transient bar message together with the kind the bar renders it with. */
-internal fun SidetrackUiState.say(text: UiText, kind: NoticeKind = NoticeKind.Other) = copy(notice = text, noticeKind = kind)
+internal fun SidetrackUiState.say(text: UiText, kind: NoticeKind = NoticeKind.Other) =
+    copy(notice = text, noticeKind = kind)

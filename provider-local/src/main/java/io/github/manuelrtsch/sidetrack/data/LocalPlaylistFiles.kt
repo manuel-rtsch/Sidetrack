@@ -69,7 +69,8 @@ internal object LocalPlaylistFormat {
     }
 
     /** The name a person reads, given the file name it was written under. */
-    fun nameFor(displayName: String): String = displayName.removeSuffix(EXTENSION).ifEmpty { displayName }
+    fun nameFor(displayName: String): String =
+        displayName.removeSuffix(EXTENSION).ifEmpty { displayName }
 
     /** Parses [text]; [fallbackId] identifies a file that carries no Sidetrack token. */
     fun decode(text: String, fallbackId: String): Pair<String, List<String>> {
@@ -79,8 +80,13 @@ internal object LocalPlaylistFormat {
             val line = raw.trim().removePrefix("\uFEFF").removeSuffix("\r")
             when {
                 line.isEmpty() -> Unit
-                line.startsWith(ID_TAG, ignoreCase = true) -> id = line.substring(ID_TAG.length).trim().ifEmpty { fallbackId }
+
+                line.startsWith(ID_TAG, ignoreCase = true) ->
+                    id =
+                        line.substring(ID_TAG.length).trim().ifEmpty { fallbackId }
+
                 line.startsWith("#") -> Unit
+
                 else -> entries += line
             }
         }
@@ -109,7 +115,10 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = context.contentResolver.insert(collection(), values)
-            ?: throw ServiceException(ServiceFailure.Unavailable, "The device did not create the playlist file")
+            ?: throw ServiceException(
+                ServiceFailure.Unavailable,
+                "The device did not create the playlist file"
+            )
         write(uri, id, entries)
         val published = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
         context.contentResolver.update(uri, published, null, null)
@@ -125,7 +134,9 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
     override fun rename(id: String, name: String) {
         val row = rows().firstOrNull { read(it)?.id == id }
             ?: throw ServiceException(ServiceFailure.TrackUnavailable, "This playlist file is gone")
-        val values = ContentValues().apply { put(MediaStore.MediaColumns.DISPLAY_NAME, LocalPlaylistFormat.fileNameFor(name)) }
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, LocalPlaylistFormat.fileNameFor(name))
+        }
         context.contentResolver.update(row.uri, values, null, null)
     }
 
@@ -149,7 +160,12 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
             val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
             buildList {
                 while (cursor.moveToNext()) {
-                    add(Row(Uri.withAppendedPath(collection(), cursor.getLong(idColumn).toString()), cursor.getString(nameColumn).orEmpty()))
+                    add(
+                        Row(
+                            Uri.withAppendedPath(collection(), cursor.getLong(idColumn).toString()),
+                            cursor.getString(nameColumn).orEmpty()
+                        )
+                    )
                 }
             }
         }.orEmpty()
@@ -159,16 +175,27 @@ class MediaStorePlaylistFiles(private val context: Context) : LocalPlaylistFiles
 
     /** Reads one row, or null when the file vanished between the query and the read. */
     private fun read(row: Row): LocalPlaylistFile? = runCatching {
-        val text = context.contentResolver.openInputStream(row.uri)?.use { it.readBytes().decodeToString() } ?: return null
+        val text =
+            context.contentResolver.openInputStream(row.uri)?.use {
+                it.readBytes().decodeToString()
+            }
+                ?: return null
         val (id, entries) = LocalPlaylistFormat.decode(text, fallbackId = "name:${row.displayName}")
-        LocalPlaylistFile(id = id, name = LocalPlaylistFormat.nameFor(row.displayName), entries = entries)
+        LocalPlaylistFile(
+            id = id,
+            name = LocalPlaylistFormat.nameFor(row.displayName),
+            entries = entries
+        )
     }.onFailure {
         SidetrackDebug.log("local-playlists read failed for ${row.displayName}: ${it.message}")
     }.getOrNull()
 
     private fun write(uri: Uri, id: String, entries: List<String>) {
         val stream = context.contentResolver.openOutputStream(uri, "wt")
-            ?: throw ServiceException(ServiceFailure.Unavailable, "The device did not open the playlist file")
+            ?: throw ServiceException(
+                ServiceFailure.Unavailable,
+                "The device did not open the playlist file"
+            )
         stream.use { it.write(LocalPlaylistFormat.encode(id, entries).toByteArray()) }
     }
 

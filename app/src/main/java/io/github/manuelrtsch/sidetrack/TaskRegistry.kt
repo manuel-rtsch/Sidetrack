@@ -21,10 +21,7 @@ import kotlinx.coroutines.launch
  * whose page kept its rows and its `hasMore`. First-page failures live in the cache the screen
  * retries from instead, so they are not duplicated into the record.
  */
-internal class TaskRegistry(
-    private val store: UiStateStore,
-    private val scope: CoroutineScope
-) {
+internal class TaskRegistry(private val store: UiStateStore, private val scope: CoroutineScope) {
 
     private val jobs = mutableMapOf<TaskKey, Job>()
     private val owners = mutableMapOf<TaskKey, Any>()
@@ -66,7 +63,13 @@ internal class TaskRegistry(
     fun cancel(key: TaskKey) {
         jobs.remove(key)?.cancel()
         owners.remove(key)
-        store.update { it.copy(runningTasks = it.runningTasks - key, taskFailures = it.taskFailures - key) }
+        store.update {
+            it.copy(
+                runningTasks = it.runningTasks - key,
+                taskFailures =
+                    it.taskFailures - key
+            )
+        }
     }
 
     /** Records why [key]'s last run failed, for a surface that has nowhere else to keep it. */
@@ -84,7 +87,13 @@ internal class TaskRegistry(
         val owner = Any()
         owners[key] = owner
         // Starting again retires the previous failure: the retry row becomes the spinner now.
-        store.update { it.copy(runningTasks = it.runningTasks + key, taskFailures = it.taskFailures - key) }
+        store.update {
+            it.copy(
+                runningTasks = it.runningTasks + key,
+                taskFailures =
+                    it.taskFailures - key
+            )
+        }
         // LAZY so the job is recorded before its block can run: on a main-immediate dispatcher a
         // block without a suspension point would otherwise finish before `jobs[key]` is assigned.
         val job = scope.launch(start = CoroutineStart.LAZY) {

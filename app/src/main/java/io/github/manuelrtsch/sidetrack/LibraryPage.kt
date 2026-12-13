@@ -45,4 +45,10 @@ data class LibraryPage(
  * footer offers the rest back on request. A return from a page above is not an entry and keeps the
  * rows: the reading position the list kept points at one of them.
  */
-internal fun LibraryPage.collapsed(pageSize: Int): LibraryPage = if (items.size <= pageSize) this else copy(items = items.take(pageSize), hasMore = true)
+internal fun LibraryPage.collapsed(pageSize: Int): LibraryPage = if (items.size <=
+    pageSize
+) {
+    this
+} else {
+    copy(items = items.take(pageSize), hasMore = true)
+}

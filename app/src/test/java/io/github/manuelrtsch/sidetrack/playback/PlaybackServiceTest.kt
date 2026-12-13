@@ -55,7 +55,10 @@ class PlaybackServiceTest {
 
         val notification = shadowOf(service).lastForegroundNotification
 
-        assertEquals("Night Signals", notification.extras.getCharSequence("android.title").toString())
+        assertEquals(
+            "Night Signals",
+            notification.extras.getCharSequence("android.title").toString()
+        )
     }
 
     @Test fun `the notification names the artist and the sleep timer when one is running`() {
@@ -72,7 +75,9 @@ class PlaybackServiceTest {
         play(track(title = "Night Signals"))
         service.onStartCommand(null, 0, 0)
 
-        val actions = shadowOf(service).lastForegroundNotification.actions.map { it.title.toString() }
+        val actions = shadowOf(service).lastForegroundNotification.actions.map {
+            it.title.toString()
+        }
 
         assertEquals(listOf("Previous", "Pause", "Next"), actions)
     }
@@ -85,7 +90,12 @@ class PlaybackServiceTest {
 
         val notification = shadowOf(service.getSystemService(NotificationManager::class.java))
             .getNotification(controller.notificationId)
-        assertEquals(listOf("Previous", "Play", "Next"), notification.actions.map { it.title.toString() })
+        assertEquals(
+            listOf("Previous", "Play", "Next"),
+            notification.actions.map {
+                it.title.toString()
+            }
+        )
     }
 
     @Test fun `a play-pause press toggles playback`() {

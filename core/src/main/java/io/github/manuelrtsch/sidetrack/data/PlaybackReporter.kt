@@ -85,7 +85,8 @@ abstract class PlaybackReporter<A : PlaybackReporter.Active>(
     protected abstract fun createActive(itemId: String, sourceUri: String, durationMs: Long): A
 
     /** The known length of the loaded item, or 0 when it is not the current one any more. */
-    protected fun durationMsFor(itemId: String): Long = currentItem()?.takeIf { it.id == itemId }?.durationMs ?: 0L
+    protected fun durationMsFor(itemId: String): Long =
+        currentItem()?.takeIf { it.id == itemId }?.durationMs ?: 0L
 
     /** Records that a report just went out, restarting the progress interval. */
     protected fun noteReport(active: A) {
@@ -131,7 +132,11 @@ abstract class PlaybackReporter<A : PlaybackReporter.Active>(
         val current = active ?: return
         // The ViewModel may already have advanced to the next item, so match the player's own uri
         // rather than whatever is current now; a null uri carries no identity but is still ours.
-        if (uri != null && current.sourceUri.isNotEmpty() && !uri.equals(current.sourceUri, ignoreCase = true)) return
+        if (uri != null && current.sourceUri.isNotEmpty() &&
+            !uri.equals(current.sourceUri, ignoreCase = true)
+        ) {
+            return
+        }
         val atEnd = current.durationMs.takeIf { it > 0L } ?: position()
         stopped(current, atEnd)
         current.ended = true
@@ -156,11 +161,7 @@ abstract class PlaybackReporter<A : PlaybackReporter.Active>(
     }
 
     /** The item the reporter believes is loaded, and what it has already told the server. */
-    open class Active(
-        val itemId: String,
-        val sourceUri: String,
-        val durationMs: Long
-    ) {
+    open class Active(val itemId: String, val sourceUri: String, val durationMs: Long) {
         var lastPositionMs = 0L
         var wasPlaying = false
         var lastReportAt = 0L

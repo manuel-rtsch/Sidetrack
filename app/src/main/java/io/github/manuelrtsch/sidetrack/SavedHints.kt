@@ -13,9 +13,7 @@ import io.github.manuelrtsch.sidetrack.data.MediaLibraryWriter
  * They live here, not in a loader, because both the library paging and the save toggles consult
  * them: two copies would let a stale answer win.
  */
-internal class SavedHints(
-    private val writer: () -> MediaLibraryWriter?
-) {
+internal class SavedHints(private val writer: () -> MediaLibraryWriter?) {
 
     private val tracks = mutableSetOf<String>()
     private val collections = mutableSetOf<String>()
@@ -38,10 +36,22 @@ internal class SavedHints(
     fun collectionTouched(key: String): Boolean = key in collections
 
     /** The server's answer for this collection, or null when the user already decided it. */
-    suspend fun savedCollection(key: MediaKey, cacheKey: String): Boolean? = if (cacheKey in collections) null else runCatching { writer()?.isSaved(key) }.getOrNull()
+    suspend fun savedCollection(key: MediaKey, cacheKey: String): Boolean? = if (cacheKey in
+        collections
+    ) {
+        null
+    } else {
+        runCatching { writer()?.isSaved(key) }.getOrNull()
+    }
 
     /** The server's answer for this artist, or null when the user already decided it. */
-    suspend fun followedArtist(key: MediaKey, touchedKey: String): Boolean? = if (touchedKey in follows) null else runCatching { writer()?.isFollowed(key) }.getOrNull()
+    suspend fun followedArtist(key: MediaKey, touchedKey: String): Boolean? = if (touchedKey in
+        follows
+    ) {
+        null
+    } else {
+        runCatching { writer()?.isFollowed(key) }.getOrNull()
+    }
 
     fun clear() {
         tracks.clear()

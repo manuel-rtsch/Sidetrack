@@ -15,16 +15,26 @@ import org.junit.runner.RunWith
 class ServiceMessageTest {
     @Test
     fun `a rejected password names the credentials instead of an expiry`() {
-        val error = ServiceException(ServiceFailure.InvalidCredentials, "Wrong username or password")
+        val error =
+            ServiceException(ServiceFailure.InvalidCredentials, "Wrong username or password")
 
-        assertEquals(UiText.of(R.string.service_wrong_credentials), catalogNotice(error, online = true))
-        assertEquals(UiText.of(R.string.service_wrong_credentials), playbackNotice(error, online = true))
+        assertEquals(
+            UiText.of(R.string.service_wrong_credentials),
+            catalogNotice(error, online = true)
+        )
+        assertEquals(
+            UiText.of(R.string.service_wrong_credentials),
+            playbackNotice(error, online = true)
+        )
     }
 
     @Test
     fun `an expired session keeps saying so`() {
         val error = ServiceException(ServiceFailure.AuthenticationExpired, "session lost")
 
-        assertEquals(UiText.of(R.string.service_session_expired), catalogNotice(error, online = true))
+        assertEquals(
+            UiText.of(R.string.service_session_expired),
+            catalogNotice(error, online = true)
+        )
     }
 }

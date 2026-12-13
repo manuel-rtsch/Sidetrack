@@ -47,7 +47,9 @@ class DiagnosticsTest {
     fun `the log keeps the newest lines and drops the oldest`() {
         val marker = "diagnostics-test-${System.nanoTime()}"
 
-        repeat(Diagnostics.CRASH_LOG_LINES * 3) { index -> SidetrackDebug.log("$marker line $index") }
+        repeat(Diagnostics.CRASH_LOG_LINES * 3) { index ->
+            SidetrackDebug.log("$marker line $index")
+        }
 
         val recent = SidetrackDebug.recentLines()
         assertTrue(recent.size <= SidetrackDebug.RECENT_LINES)

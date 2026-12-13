@@ -59,10 +59,7 @@ internal class SavesController(
 
     fun toggleSaved(track: Track) = toggleTrackSaved(track.id, track)
 
-    fun toggleTrackSaved(
-        id: String,
-        track: Track?
-    ) {
+    fun toggleTrackSaved(id: String, track: Track?) {
         // State is keyed by the row's own key so every screen reads back what it shows; demo
         // content carries its own service while the session that writes may be Spotify.
         val savedKey = track?.key?.encode() ?: mediaKeys.track(id).encode()
@@ -76,7 +73,10 @@ internal class SavesController(
                 if (saved) ids.add(savedKey) else ids.remove(savedKey)
                 val next = state.copy(savedTrackIds = ids)
                 if (saved) {
-                    track?.let { item -> next.withLibraryItemAdded(LibraryFilter.LikedSongs, item, mediaKeys) } ?: next
+                    track?.let { item ->
+                        next.withLibraryItemAdded(LibraryFilter.LikedSongs, item, mediaKeys)
+                    }
+                        ?: next
                 } else {
                     next.withLibraryItemRemoved(LibraryFilter.LikedSongs, id, mediaKeys)
                 }
@@ -85,9 +85,11 @@ internal class SavesController(
         )
     }
 
-    fun savedCollection(collection: Collection): Boolean = collection.key.encode() in store.value.savedCollectionKeys
+    fun savedCollection(collection: Collection): Boolean =
+        collection.key.encode() in store.value.savedCollectionKeys
 
-    fun toggleSaved(collection: Collection) = toggleSaved(collection.type, collection.key, collection.id, libraryItemFor(collection))
+    fun toggleSaved(collection: Collection) =
+        toggleSaved(collection.type, collection.key, collection.id, libraryItemFor(collection))
 
     /** The same write for a library row, which holds the entry itself rather than a page's view. */
     fun toggleSaved(entry: LibraryEntry) {
@@ -116,7 +118,10 @@ internal class SavesController(
                 if (saved) keys.add(key) else keys.remove(key)
                 val next = state.copy(savedCollectionKeys = keys)
                 if (saved) {
-                    addedItem?.let { item -> next.withLibraryItemAdded(libraryFilterFor(type), item, mediaKeys) } ?: next
+                    addedItem?.let { item ->
+                        next.withLibraryItemAdded(libraryFilterFor(type), item, mediaKeys)
+                    }
+                        ?: next
                 } else {
                     next.withLibraryItemRemoved(libraryFilterFor(type), id, mediaKeys)
                 }

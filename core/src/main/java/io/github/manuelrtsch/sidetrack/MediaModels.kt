@@ -48,11 +48,7 @@ enum class MediaType { Track, Episode, Album, Playlist, Artist, Show }
  * [encode] is the on-disk and playback-source form; [decode] returns null if this build cannot
  * understand it.
  */
-data class MediaKey(
-    val service: ServiceId,
-    val type: MediaType,
-    val id: String
-) {
+data class MediaKey(val service: ServiceId, val type: MediaType, val id: String) {
     fun encode(): String = "${service.value}:${type.name.lowercase()}:$id"
 
     companion object {
@@ -62,8 +58,11 @@ data class MediaKey(
             val second = value.indexOf(':', first + 1)
             if (second <= first + 1) return null
             val service = ServiceId(value.substring(0, first))
-            val type = MediaType.entries.firstOrNull { it.name.equals(value.substring(first + 1, second), ignoreCase = true) }
-                ?: return null
+            val type =
+                MediaType.entries.firstOrNull {
+                    it.name.equals(value.substring(first + 1, second), ignoreCase = true)
+                }
+                    ?: return null
             val id = value.substring(second + 1)
             if (id.isEmpty()) return null
             return MediaKey(service, type, id)
@@ -120,15 +119,21 @@ data class PlaylistActions(
  * The service's own capability flags gate the per-playlist answer: the UI has one place to ask,
  * and a service that cannot do something never offers it.
  */
-fun ServiceCapabilities.playlistActions(playlist: Playlist): PlaylistActions = playlist.actions.gatedBy(this)
+fun ServiceCapabilities.playlistActions(playlist: Playlist): PlaylistActions =
+    playlist.actions.gatedBy(this)
 
-fun ServiceCapabilities.playlistActions(collection: Collection): PlaylistActions = (collection.playlistActions ?: PlaylistActions.None).gatedBy(this)
+fun ServiceCapabilities.playlistActions(collection: Collection): PlaylistActions = (
+    collection.playlistActions
+        ?: PlaylistActions.None
+    ).gatedBy(this)
 
 private fun PlaylistActions.gatedBy(capabilities: ServiceCapabilities) = PlaylistActions(
     canAddItems = capabilities.supportsPlaylistEdit && canAddItems,
     canRemoveItems = capabilities.supportsPlaylistEdit && canRemoveItems,
-    canRename = capabilities.supportsPlaylistEdit && capabilities.supportsPlaylistRename && canRename,
-    canDelete = capabilities.supportsPlaylistEdit && capabilities.supportsPlaylistDelete && canDelete,
+    canRename =
+        capabilities.supportsPlaylistEdit && capabilities.supportsPlaylistRename && canRename,
+    canDelete =
+        capabilities.supportsPlaylistEdit && capabilities.supportsPlaylistDelete && canDelete,
     unconfirmed = unconfirmed
 )
 
@@ -307,7 +312,12 @@ data class ServiceCapabilities(
                 LibrarySection.Albums,
                 LibrarySection.Artists
             ),
-            searchScopes = setOf(SearchScope.Tracks, SearchScope.Albums, SearchScope.Artists, SearchScope.Playlists),
+            searchScopes = setOf(
+                SearchScope.Tracks,
+                SearchScope.Albums,
+                SearchScope.Artists,
+                SearchScope.Playlists
+            ),
             searchScopeStrategy = SearchScopeStrategy.PerScope,
             supportsRadio = true,
             supportsArtistSongs = true,

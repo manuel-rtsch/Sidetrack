@@ -9,4 +9,5 @@ import org.json.JSONObject
  * unapproved or a server has no token. `JSONObject.optString` returns `"null"` for those, which is
  * not empty and would otherwise be sent as a header value.
  */
-internal fun JSONObject.stringOrNull(name: String): String? = if (isNull(name)) null else optString(name).takeIf { it.isNotEmpty() }
+internal fun JSONObject.stringOrNull(name: String): String? =
+    if (isNull(name)) null else optString(name).takeIf { it.isNotEmpty() }

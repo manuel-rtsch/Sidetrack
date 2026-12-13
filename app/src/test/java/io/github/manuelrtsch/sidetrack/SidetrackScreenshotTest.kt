@@ -97,7 +97,10 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun homePausedWithSleepTimer() = shoot("sidetrack_home_paused_timer") {
-        HomeShot(state.copy(transport = Transport.Paused), SleepTimerState.Countdown(30, 1_800_000L, 23))
+        HomeShot(
+            state.copy(transport = Transport.Paused),
+            SleepTimerState.Countdown(30, 1_800_000L, 23)
+        )
     }
 
     @Test fun homeEmpty() = shoot("sidetrack_home_empty") {
@@ -150,7 +153,9 @@ class SidetrackScreenshotTest {
 
     @Test fun album() = shoot("sidetrack_album") {
         CollectionShot(
-            runBlocking { MockSpotifyDataSource.collection(CollectionType.Album, "night_signals") }!!,
+            runBlocking {
+                MockSpotifyDataSource.collection(CollectionType.Album, "night_signals")
+            }!!,
             state
         )
     }
@@ -187,7 +192,9 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun show() = shoot("sidetrack_show") {
-        val show = runBlocking { MockSpotifyDataSource.collection(CollectionType.Show, "long_way_home") }!!
+        val show = runBlocking {
+            MockSpotifyDataSource.collection(CollectionType.Show, "long_way_home")
+        }!!
         // The latest episode is the one playing, so the shot carries the live progress line and the
         // position counters the collapsed rows now show.
         val playing = state.playback.copy(
@@ -223,15 +230,20 @@ class SidetrackScreenshotTest {
 
     @Test fun nowPlayingEpisode() = shoot("sidetrack_now_playing_episode") {
         val episode = MockSpotifyDataSource.shows.first().episodes.last()
-        NowPlayingScreenShot(state.copy(current = episode, transport = Transport.Playing).playback, 68_000L)
+        NowPlayingScreenShot(
+            state.copy(current = episode, transport = Transport.Playing).playback,
+            68_000L
+        )
     }
 
     @Test fun notes() = shoot("sidetrack_notes") {
         ReadingScreen(
             title = "The Last Bus",
-            body = "The last bus leaves before the town wakes up. This is what it sounds like from the back seat: " +
-                "the driver counting change, the heater clicking on, and a town that has not decided whether " +
-                "it is still yesterday. Recorded over three nights, with the permission of everyone aboard.",
+            body =
+                "The last bus leaves before the town wakes up. This is what it sounds like from " +
+                    "the back seat: the driver counting change, the heater clicking on, and a " +
+                    "town that has not decided whether it is still yesterday. Recorded over " +
+                    "three nights, with the permission of everyone aboard.",
             label = "Episode notes",
             missingHint = "These notes are no longer available. Open the show again to read them.",
             onBack = {}
@@ -325,7 +337,9 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun artwork() = shoot("sidetrack_artwork") {
-        val album = runBlocking { MockSpotifyDataSource.collection(CollectionType.Album, "night_signals") }!!
+        val album = runBlocking {
+            MockSpotifyDataSource.collection(CollectionType.Album, "night_signals")
+        }!!
         SidetrackArtworkScreen(
             artRes = album.artRes,
             artUrl = null,
@@ -544,6 +558,8 @@ class SidetrackScreenshotTest {
     }
 
 /** The demo playlist as its owner sees it, so the page offers its editor. */
-    internal fun editablePlaylist(): Collection = runBlocking { MockSpotifyDataSource.collection(CollectionType.Playlist, "late_night") }!!
+    internal fun editablePlaylist(): Collection = runBlocking {
+        MockSpotifyDataSource.collection(CollectionType.Playlist, "late_night")
+    }!!
         .copy(playlistActions = PlaylistActions.All)
 }

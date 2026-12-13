@@ -24,7 +24,11 @@ import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 open class SilentMediaCatalog(
     override val capabilities: ServiceCapabilities = ServiceCapabilities.Subsonic
 ) : MediaCatalog {
-    override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> = Page()
+    override suspend fun library(
+        section: LibrarySection,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> = Page()
 
     override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? = null
 
@@ -34,7 +38,13 @@ open class SilentMediaCatalog(
 
     override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> = Page()
 
-    override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults = SearchResults()
+    override suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): SearchResults = SearchResults()
 
-    override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource = PlaybackSource(id = item.key.encode(), uri = item.uri.orEmpty())
+    override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource =
+        PlaybackSource(id = item.key.encode(), uri = item.uri.orEmpty())
 }

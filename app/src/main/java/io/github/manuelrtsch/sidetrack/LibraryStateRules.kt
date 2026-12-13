@@ -16,19 +16,23 @@ internal fun SidetrackUiState.withSectionSaved(
     )
 
     LibraryFilter.Albums -> copy(
-        savedCollectionKeys = savedCollectionKeys + items.filterIsInstance<Album>().map { it.key.encode() }
+        savedCollectionKeys =
+            savedCollectionKeys + items.filterIsInstance<Album>().map { it.key.encode() }
     )
 
     LibraryFilter.Playlists -> copy(
-        savedCollectionKeys = savedCollectionKeys + items.filterIsInstance<Playlist>().map { it.key.encode() }
+        savedCollectionKeys =
+            savedCollectionKeys + items.filterIsInstance<Playlist>().map { it.key.encode() }
     )
 
     LibraryFilter.Shows -> copy(
-        savedCollectionKeys = savedCollectionKeys + items.filterIsInstance<Show>().map { it.key.encode() }
+        savedCollectionKeys =
+            savedCollectionKeys + items.filterIsInstance<Show>().map { it.key.encode() }
     )
 
     LibraryFilter.Artists -> copy(
-        followedArtistIds = followedArtistIds + items.filterIsInstance<Artist>().map { it.key.encode() }
+        followedArtistIds =
+            followedArtistIds + items.filterIsInstance<Artist>().map { it.key.encode() }
     )
 }
 
@@ -54,14 +58,22 @@ internal fun SidetrackUiState.withLibraryItemAdded(
     keys: MediaKeys
 ): SidetrackUiState {
     val id = libraryItemId(item) ?: return this
-    val section = listOf(item) + librarySections[filter].orEmpty().filterNot { libraryItemId(it) == id }
+    val section =
+        listOf(item) + librarySections[filter].orEmpty().filterNot { libraryItemId(it) == id }
     val page = libraryPages[filter]
     return copy(
         librarySections = librarySections + (filter to section.take(CATALOG_PAGE_SIZE)),
         libraryPages = if (page == null) {
             libraryPages
         } else {
-            libraryPages + (filter to page.copy(items = listOf(item) + page.items.filterNot { libraryItemId(it) == id }))
+            libraryPages +
+                (
+                    filter to
+                        page.copy(
+                            items =
+                                listOf(item) + page.items.filterNot { libraryItemId(it) == id }
+                        )
+                    )
         }
     )
 }
@@ -100,7 +112,13 @@ internal fun SidetrackUiState.withLibraryItemRemoved(
  */
 internal fun SidetrackUiState.withPlaylistTrackCount(key: MediaKey, count: Int): SidetrackUiState {
     val encoded = key.encode()
-    fun Playlist.updated(): Playlist = if (this.key.encode() == encoded && trackCount != count) copy(trackCount = count) else this
+    fun Playlist.updated(): Playlist = if (this.key.encode() == encoded &&
+        trackCount != count
+    ) {
+        copy(trackCount = count)
+    } else {
+        this
+    }
 
     fun Any.updated(): Any = if (this is Playlist) this.updated() else this
 
@@ -110,7 +128,9 @@ internal fun SidetrackUiState.withPlaylistTrackCount(key: MediaKey, count: Int):
     }
     return copy(
         librarySections = librarySections.mapValues { (_, items) -> items.map { it.updated() } },
-        libraryPages = libraryPages.mapValues { (_, page) -> page.copy(items = page.items.map { it.updated() }) },
+        libraryPages = libraryPages.mapValues { (_, page) ->
+            page.copy(items = page.items.map { it.updated() })
+        },
         searchPages = search,
         playlistChoices = playlistChoices.map { it.updated() }
     )
@@ -120,10 +140,16 @@ internal fun SidetrackUiState.withPlaylistTrackCount(key: MediaKey, count: Int):
  * Records that [playlist] already holds the track keyed by [trackKey], so the Add-to picker marks
  * the row instead of offering a duplicate add. Idempotent: a repeat mark changes nothing.
  */
-internal fun SidetrackUiState.withContainedPlaylist(trackKey: MediaKey, playlist: MediaKey): SidetrackUiState = withContainedPlaylists(trackKey, setOf(playlist))
+internal fun SidetrackUiState.withContainedPlaylist(
+    trackKey: MediaKey,
+    playlist: MediaKey
+): SidetrackUiState = withContainedPlaylists(trackKey, setOf(playlist))
 
 /** The set form the picker's cache pre-mark uses: one update for every playlist it found. */
-internal fun SidetrackUiState.withContainedPlaylists(trackKey: MediaKey, playlists: Set<MediaKey>): SidetrackUiState {
+internal fun SidetrackUiState.withContainedPlaylists(
+    trackKey: MediaKey,
+    playlists: Set<MediaKey>
+): SidetrackUiState {
     if (playlists.isEmpty()) return this
     val track = trackKey.encode()
     val keys = playlists.mapTo(mutableSetOf()) { it.encode() }
@@ -136,7 +162,10 @@ internal fun SidetrackUiState.withContainedPlaylists(trackKey: MediaKey, playlis
  * Drops the mark [PlaylistController.undoAdd] just earned back: the playlist no longer holds the
  * track, so the picker must offer the add again.
  */
-internal fun SidetrackUiState.withoutContainedPlaylist(trackKey: MediaKey, playlist: MediaKey): SidetrackUiState {
+internal fun SidetrackUiState.withoutContainedPlaylist(
+    trackKey: MediaKey,
+    playlist: MediaKey
+): SidetrackUiState {
     val track = trackKey.encode()
     val playlistKey = playlist.encode()
     val current = playlistMembership[track] ?: return this
@@ -154,14 +183,22 @@ internal fun SidetrackUiState.withoutContainedPlaylist(trackKey: MediaKey, playl
  */
 internal fun SidetrackUiState.withPlaylistRenamed(key: MediaKey, name: String): SidetrackUiState {
     val encoded = key.encode()
-    fun Playlist.updated(): Playlist = if (this.key.encode() == encoded && this.name != name) copy(name = name) else this
+    fun Playlist.updated(): Playlist = if (this.key.encode() == encoded &&
+        this.name != name
+    ) {
+        copy(name = name)
+    } else {
+        this
+    }
     fun Any.updated(): Any = if (this is Playlist) this.updated() else this
 
     val cached = collections[encoded] ?: return this
     return copy(
         collections = collections + (encoded to cached.copy(title = name)),
         librarySections = librarySections.mapValues { (_, items) -> items.map { it.updated() } },
-        libraryPages = libraryPages.mapValues { (_, page) -> page.copy(items = page.items.map { it.updated() }) },
+        libraryPages = libraryPages.mapValues { (_, page) ->
+            page.copy(items = page.items.map { it.updated() })
+        },
         searchPages = searchPages.mapValues { (_, byScope) ->
             byScope.mapValues { (_, page) -> page.copy(items = page.items.map { it.updated() }) }
         },
@@ -183,7 +220,9 @@ internal fun SidetrackUiState.withPlaylistRemoved(key: MediaKey): SidetrackUiSta
     return copy(
         collections = collections - encoded,
         savedCollectionKeys = savedCollectionKeys - encoded,
-        librarySections = librarySections.mapValues { (_, items) -> items.mapNotNull { it.removed() } },
+        librarySections = librarySections.mapValues { (_, items) ->
+            items.mapNotNull { it.removed() }
+        },
         libraryPages = libraryPages.mapValues { (_, page) -> page.cleaned() },
         searchPages = searchPages.mapValues { (_, byScope) ->
             byScope.mapValues { (_, page) -> page.cleaned() }

@@ -20,17 +20,27 @@ class JellyfinPlaybackChoiceTest {
     private val directUrl = "$baseUrl/Audio/90b750a2-cec4-eb33-8c0d-ab3b40b8bb13/stream?static=true"
 
     @Test fun `no transcoding url keeps the direct play`() {
-        assertEquals(directUrl, playbackStreamUrl(transcodingUrl = null, baseUrl = baseUrl, directUrl = directUrl))
+        assertEquals(
+            directUrl,
+            playbackStreamUrl(transcodingUrl = null, baseUrl = baseUrl, directUrl = directUrl)
+        )
     }
 
     @Test fun `a blank transcoding url keeps the direct play`() {
         // Some servers answer with an empty string rather than omitting the field.
-        assertEquals(directUrl, playbackStreamUrl(transcodingUrl = "", baseUrl = baseUrl, directUrl = directUrl))
-        assertEquals(directUrl, playbackStreamUrl(transcodingUrl = "  ", baseUrl = baseUrl, directUrl = directUrl))
+        assertEquals(
+            directUrl,
+            playbackStreamUrl(transcodingUrl = "", baseUrl = baseUrl, directUrl = directUrl)
+        )
+        assertEquals(
+            directUrl,
+            playbackStreamUrl(transcodingUrl = "  ", baseUrl = baseUrl, directUrl = directUrl)
+        )
     }
 
     @Test fun `an absolute transcoding url is used as is`() {
-        val transcoded = "https://cdn.example.org/Audio/90b750a2/universal?maxStreamingBitrate=128000"
+        val transcoded =
+            "https://cdn.example.org/Audio/90b750a2/universal?maxStreamingBitrate=128000"
 
         assertEquals(
             transcoded,
@@ -39,7 +49,8 @@ class JellyfinPlaybackChoiceTest {
     }
 
     @Test fun `a relative transcoding url is joined to the server root`() {
-        val path = "/Audio/90b750a2-cec4-eb33-8c0d-ab3b40b8bb13/universal?maxStreamingBitrate=128000"
+        val path =
+            "/Audio/90b750a2-cec4-eb33-8c0d-ab3b40b8bb13/universal?maxStreamingBitrate=128000"
 
         assertEquals(
             baseUrl + path,

@@ -18,7 +18,8 @@ class EpisodeProgressTest {
 
     @Test fun `episode progress survives a process restart`() {
         val store = FileEpisodeProgressStore(tempFile("episode-progress"))
-        val first = EpisodeProgressRepository(load = store::read, save = store::write, now = { 1_000L })
+        val first =
+            EpisodeProgressRepository(load = store::read, save = store::write, now = { 1_000L })
         first.record("lw5", 900_000L, 2_529_000L)
 
         val second = EpisodeProgressRepository(load = store::read, save = store::write)
@@ -63,7 +64,8 @@ class EpisodeProgressTest {
     @Test fun `a finished flag round-trips through storage`() {
         val file = tempFile("episode-progress-played")
         val store = FileEpisodeProgressStore(file)
-        val repository = EpisodeProgressRepository(load = store::read, save = store::write, now = { 1_000L })
+        val repository =
+            EpisodeProgressRepository(load = store::read, save = store::write, now = { 1_000L })
         repository.record("lw5", 400_000L, 2_529_000L, completed = true)
 
         val reloaded = FileEpisodeProgressStore(file).read()
@@ -75,10 +77,15 @@ class EpisodeProgressTest {
     }
 
     @Test fun `a corrupt progress file starts empty`() {
-        val file = tempFile("episode-progress-corrupt").also { it.writeBytes(byteArrayOf(1, 2, 3, 4)) }
+        val file = tempFile("episode-progress-corrupt").also {
+            it.writeBytes(byteArrayOf(1, 2, 3, 4))
+        }
 
         assertEquals(emptyMap<String, EpisodeProgress>(), FileEpisodeProgressStore(file).read())
     }
 
-    private fun tempFile(name: String): File = File(context.cacheDir, "sidetrack-$name-${System.nanoTime()}.bin").also { it.delete() }
+    private fun tempFile(name: String): File =
+        File(context.cacheDir, "sidetrack-$name-${System.nanoTime()}.bin").also {
+            it.delete()
+        }
 }

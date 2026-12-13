@@ -51,7 +51,9 @@ internal fun NavGraphBuilder.playbackGraph(
                 }
             },
             onArtist = {
-                playback.current?.artistId.mediaIdOrNull()?.let { nav.navigate(artistRoute(playback.current!!.key.with(MediaType.Artist, it))) }
+                playback.current?.artistId.mediaIdOrNull()?.let {
+                    nav.navigate(artistRoute(playback.current!!.key.with(MediaType.Artist, it)))
+                }
             },
             onSleepTimer = { nav.navigate(SLEEP_TIMER) },
             onEpisodeNotes = {
@@ -138,7 +140,11 @@ internal fun NavGraphBuilder.playbackGraph(
         val artist = route.artist
         val resources = LocalContext.current.resources
         if (artist == null) {
-            MissingArtistScreen(nav, route, title = resources.getString(R.string.action_artist_radio))
+            MissingArtistScreen(
+                nav,
+                route,
+                title = resources.getString(R.string.action_artist_radio)
+            )
         } else {
             val vm = route.vm
             val radioState by vm.radioState.collectAsStateWithLifecycle()
@@ -168,7 +174,9 @@ internal fun NavGraphBuilder.playbackGraph(
                     route.chrome,
                     onPlay = { vm.playArtistRadio(0) },
                     onItem = { index -> radio.items.getOrNull(index)?.let(vm::playNow) },
-                    onArtwork = { nav.navigate(artworkRoute(artist.artRes, artist.artUrl, artist.name)) }
+                    onArtwork = {
+                        nav.navigate(artworkRoute(artist.artRes, artist.artUrl, artist.name))
+                    }
                 )
             }
         }

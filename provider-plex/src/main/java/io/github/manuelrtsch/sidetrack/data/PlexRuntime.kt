@@ -19,16 +19,14 @@ import kotlinx.coroutines.SupervisorJob
  * lifecycle over Media3/ExoPlayer, so the media session, notification and audio focus behave as
  * they do for the other providers.
  */
-class PlexRuntime(
-    context: Context,
-    val auth: PlexAuth = defaultPlexAuth(context)
-) : Media3ServiceRuntime(
-    context = context,
-    service = ServiceId.Plex,
-    capabilities = ServiceCapabilities.Plex,
-    auth = auth,
-    stores = StoreNames.forService("plex")
-),
+class PlexRuntime(context: Context, val auth: PlexAuth = defaultPlexAuth(context)) :
+    Media3ServiceRuntime(
+        context = context,
+        service = ServiceId.Plex,
+        capabilities = ServiceCapabilities.Plex,
+        auth = auth,
+        stores = StoreNames.forService("plex")
+    ),
     ServerAddressRuntime {
     @Volatile
     private var client: PlexApi? = null
@@ -92,9 +90,7 @@ object PlexService {
 }
 
 /** Plex as a registered service; the picker and sign-in screen read these values. */
-class PlexProvider(
-    private val session: PlexRuntime
-) : MusicServiceProvider {
+class PlexProvider(private val session: PlexRuntime) : MusicServiceProvider {
     override val id: ServiceId = PlexService.id
     override val displayName: String = PlexService.DISPLAY_NAME
     override val capabilities: ServiceCapabilities = ServiceCapabilities.Plex

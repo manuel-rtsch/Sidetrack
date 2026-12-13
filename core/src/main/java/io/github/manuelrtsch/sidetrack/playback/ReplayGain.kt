@@ -33,6 +33,7 @@ data class ReplayGain(
         fun dbToLinear(gainDb: Float): Float = 10.0.pow(gainDb / 20.0).toFloat()
 
         /** The multiplier for these tags, or null when the file has no gain. */
-        fun linearGain(gain: ReplayGain, useAlbum: Boolean = false): Float? = gain.gainDb(useAlbum)?.let(::dbToLinear)
+        fun linearGain(gain: ReplayGain, useAlbum: Boolean = false): Float? =
+            gain.gainDb(useAlbum)?.let(::dbToLinear)
     }
 }

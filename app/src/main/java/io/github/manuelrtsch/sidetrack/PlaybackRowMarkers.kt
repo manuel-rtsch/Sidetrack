@@ -65,7 +65,8 @@ data class RowAudio(
 @Composable
 fun Modifier.playbackState(audio: RowAudio?): Modifier {
     if (audio == null) return this
-    val label = stringResource(if (audio.playing) R.string.playback_playing else R.string.playback_paused)
+    val label =
+        stringResource(if (audio.playing) R.string.playback_playing else R.string.playback_paused)
     return semantics { stateDescription = label }
 }
 

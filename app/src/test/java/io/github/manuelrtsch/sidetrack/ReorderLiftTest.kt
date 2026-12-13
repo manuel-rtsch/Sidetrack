@@ -15,7 +15,8 @@ class ReorderLiftTest {
 
     private val tail = listOf("a#0", "b#0", "c#0")
 
-    private fun liftOf(keys: List<String> = tail, currentId: String? = "now") = ReorderLift.of(currentId, keys)
+    private fun liftOf(keys: List<String> = tail, currentId: String? = "now") =
+        ReorderLift.of(currentId, keys)
 
     @Test
     fun anAppendedPageLeavesTheLiftAlone() {

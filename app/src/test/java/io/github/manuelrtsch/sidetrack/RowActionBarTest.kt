@@ -95,7 +95,10 @@ class RowActionBarTest {
             state.showRestore(
                 PendingRestore(
                     label = UiText.of(R.string.action_restore_noun, "Night Signals"),
-                    description = UiText.of(R.string.a11y_restore_title_to_library, "Night Signals"),
+                    description = UiText.of(
+                        R.string.a11y_restore_title_to_library,
+                        "Night Signals"
+                    ),
                     onClick = {}
                 )
             )
@@ -120,7 +123,10 @@ class RowActionBarTest {
         )
 
         // The question lands on the shared close square, so Enter cancels.
-        assertEquals(PROMPT_CLOSE_KEY, rowActionBarActions(state, emptyList(), resources).last().key)
+        assertEquals(
+            PROMPT_CLOSE_KEY,
+            rowActionBarActions(state, emptyList(), resources).last().key
+        )
 
         state.close()
         // The row is gone once the answer is yes: the neighbour is what the cursor can reach.
@@ -158,7 +164,9 @@ class RowActionBarTest {
         assertEquals(ActionTone.Primary, actions.first().tone)
         assertEquals(ActionTone.Destructive, actions.last().tone)
         // A removal may not lead: the focus ring would land on it before anything else.
-        val error = runCatching { rowActions(removeFromQueueRowAction("A") {}, addToQueueRowAction("A") {}) }
+        val error = runCatching {
+            rowActions(removeFromQueueRowAction("A") {}, addToQueueRowAction("A") {})
+        }
             .exceptionOrNull()
         assertTrue(error is IllegalArgumentException)
     }
@@ -233,7 +241,10 @@ class RowActionBarTest {
         val saveTo = saveToRowAction("Night Signals") {}
 
         assertEquals("Save to", saveTo.label.resolve(resources))
-        assertEquals("Save Night Signals to Liked Songs or a playlist", saveTo.contentDescription.resolve(resources))
+        assertEquals(
+            "Save Night Signals to Liked Songs or a playlist",
+            saveTo.contentDescription.resolve(resources)
+        )
     }
 
     @Test
@@ -258,12 +269,18 @@ class RowActionBarTest {
         val followed = followRowAction("A", followed = true) {}
         val unfollowed = followRowAction("A", followed = false) {}
 
-        assertEquals(listOf("Unsave", "Save"), listOf(saved.label.resolve(resources), unsaved.label.resolve(resources)))
+        assertEquals(
+            listOf("Unsave", "Save"),
+            listOf(saved.label.resolve(resources), unsaved.label.resolve(resources))
+        )
         // One rule for every membership: green while the press adds, red while it removes. Unsave
         // and Unfollow are the same act on different kinds of thing, so they share the colour.
         assertEquals(ActionTone.Destructive, saved.tone)
         assertEquals(ActionTone.Secondary, unsaved.tone)
-        assertEquals(listOf("Unfollow", "Follow"), listOf(followed.label.resolve(resources), unfollowed.label.resolve(resources)))
+        assertEquals(
+            listOf("Unfollow", "Follow"),
+            listOf(followed.label.resolve(resources), unfollowed.label.resolve(resources))
+        )
         assertEquals(ActionTone.Destructive, followed.tone)
         assertEquals(ActionTone.Secondary, unfollowed.tone)
     }
@@ -303,8 +320,12 @@ class RowActionBarTest {
         }
         compose.waitForIdle()
 
-        compose.onNodeWithContentDescription("Remove Night Signals from this playlist").assertExists()
-        compose.onNodeWithContentDescription("Close actions for Remove Night Signals?").assertExists()
+        compose.onNodeWithContentDescription(
+            "Remove Night Signals from this playlist"
+        ).assertExists()
+        compose.onNodeWithContentDescription(
+            "Close actions for Remove Night Signals?"
+        ).assertExists()
         compose.onNodeWithContentDescription("Cancel").assertDoesNotExist()
     }
 

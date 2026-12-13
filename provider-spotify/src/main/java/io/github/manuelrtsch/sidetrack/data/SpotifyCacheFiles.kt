@@ -15,7 +15,8 @@ internal class SpotifyCacheFiles(
     }
 
     /** Artwork and audio bytes currently held on disk. */
-    fun sizeBytes(): Long = CacheDirectory.sizeBytes(appContext?.let(CacheDirectory::artwork), audioCacheDir)
+    fun sizeBytes(): Long =
+        CacheDirectory.sizeBytes(appContext?.let(CacheDirectory::artwork), audioCacheDir)
 
     /** Sign-out and the Settings action both drop artwork and audio; credentials are separate. */
     fun clear() {

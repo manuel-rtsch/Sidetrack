@@ -49,7 +49,10 @@ class MusicBrowseTreeTest {
         assertEquals(17, page.head!!.trackCount)
         // The banner's own line: `17 tracks • 1 hour, 44 minutes`.
         assertEquals("1 hour, 44 minutes", page.head!!.durationText)
-        assertEquals(listOf("pJ8Cn1z4fes", "UQn-7GCh2r0"), page.tracks.items.map(YouTubeTrack::videoId))
+        assertEquals(
+            listOf("pJ8Cn1z4fes", "UQn-7GCh2r0"),
+            page.tracks.items.map(YouTubeTrack::videoId)
+        )
         assertEquals(listOf("5:04", "11:30"), page.tracks.items.map(YouTubeTrack::durationText))
         // The continuation lives on the section list, not on the shelf itself.
         assertNotNull(page.tracks.continuation)
@@ -70,9 +73,18 @@ class MusicBrowseTreeTest {
         assertEquals("UCewH1MBbYlEZMWx3ZUNywyg", page.artist.browseId)
         assertNotNull(page.artist.artUrl)
         assertEquals(listOf("Africa", "Hold the Line"), page.topTracks.map(YouTubeTrack::title))
-        assertEquals(listOf("QAo_Ycocl1E", "ZP69PLBqFUo"), page.topTracks.map(YouTubeTrack::videoId))
-        assertEquals(listOf("Out On The Run", "Helter Skelter"), page.albums.map(YouTubeAlbum::title))
-        assertEquals(listOf("MPREb_d3AzBbZ4qVR", "MPREb_DDrvS9fKygv"), page.albums.map(YouTubeAlbum::browseId))
+        assertEquals(
+            listOf("QAo_Ycocl1E", "ZP69PLBqFUo"),
+            page.topTracks.map(YouTubeTrack::videoId)
+        )
+        assertEquals(
+            listOf("Out On The Run", "Helter Skelter"),
+            page.albums.map(YouTubeAlbum::title)
+        )
+        assertEquals(
+            listOf("MPREb_d3AzBbZ4qVR", "MPREb_DDrvS9fKygv"),
+            page.albums.map(YouTubeAlbum::browseId)
+        )
         assertEquals(listOf(2024, 2022), page.albums.map(YouTubeAlbum::year))
         // The shortlist's heading is the only place the whole catalogue is addressed.
         assertEquals("VLOLAK5uy_nOXf9c2H6WX3CXnsmK0oddGvxuyZvoGTk", page.songsPlaylistId)
@@ -90,7 +102,9 @@ class MusicBrowseTreeTest {
 
     @Test
     fun `an artist page with no header is not a page`() {
-        assertNull(MusicBrowseTree.artistPage(json.parseToJsonElement("""{"contents":{}}"""), "UCnone"))
+        assertNull(
+            MusicBrowseTree.artistPage(json.parseToJsonElement("""{"contents":{}}"""), "UCnone")
+        )
     }
 
     @Test
@@ -128,5 +142,6 @@ class MusicBrowseTreeTest {
         assertNull(page.tracks.continuation)
     }
 
-    private fun root(name: String): JsonElement = json.parseToJsonElement(javaClass.getResource("/youtube/$name.json")!!.readText())
+    private fun root(name: String): JsonElement =
+        json.parseToJsonElement(javaClass.getResource("/youtube/$name.json")!!.readText())
 }

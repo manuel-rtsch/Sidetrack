@@ -169,14 +169,26 @@ class LoadMoreFocusState {
 fun rememberLoadMoreFocus(): LoadMoreFocusState = remember { LoadMoreFocusState() }
 
 /** The modifier for the row at [state]'s [index] that should take focus after a page loads. */
-fun Modifier.rowFocusTarget(state: LoadMoreFocusState, index: Int): Modifier = if (index == state.targetIndex) focusRequester(state.firstNewFocus) else this
+fun Modifier.rowFocusTarget(state: LoadMoreFocusState, index: Int): Modifier = if (index ==
+    state.targetIndex
+) {
+    focusRequester(state.firstNewFocus)
+} else {
+    this
+}
 
 /**
  * The requester for the row at [index] that should take focus after a page loads, or null. Row
  * wrappers that hide their focusable element behind another layout pass pass this down instead of
  * putting [rowFocusTarget] on the wrapper, where it would have no focus target to attach to.
  */
-fun LoadMoreFocusState.requesterFor(index: Int): FocusRequester? = if (index == targetIndex) firstNewFocus else null
+fun LoadMoreFocusState.requesterFor(index: Int): FocusRequester? = if (index ==
+    targetIndex
+) {
+    firstNewFocus
+} else {
+    null
+}
 
 /**
  * Watches [itemCount] and [loading] for a page requested through [state], then scrolls to the
@@ -256,7 +268,12 @@ fun LoadMoreRow(
 
 /** A shallow terminal row that loads the next page only when the user presses it. */
 @Composable
-fun SeeMoreRow(label: String, loading: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SeeMoreRow(
+    label: String,
+    loading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     TerminalRow(
         label,
         modifier = modifier,

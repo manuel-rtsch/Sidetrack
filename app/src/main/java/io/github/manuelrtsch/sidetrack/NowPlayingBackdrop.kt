@@ -85,7 +85,9 @@ import kotlinx.coroutines.flow.StateFlow
  * in step when the pref changes elsewhere.
  */
 @Stable
-internal class NowPlayingBackdropSetting internal constructor(private val settings: SidetrackLocalSettings) {
+internal class NowPlayingBackdropSetting internal constructor(
+    private val settings: SidetrackLocalSettings
+) {
     var enabled by mutableStateOf(settings.nowPlayingBackdrop)
         private set
 
@@ -255,7 +257,9 @@ internal fun ArtworkBackdrop(
                     if (onOpenAlbum == null) {
                         Modifier
                     } else {
-                        val openAlbumLabel = LocalContext.current.resources.getString(R.string.a11y_open_album)
+                        val openAlbumLabel = LocalContext.current.resources.getString(
+                            R.string.a11y_open_album
+                        )
                         Modifier
                             .pointerInput(item.id) { detectTapGestures { open?.invoke() } }
                             .semantics {
@@ -281,7 +285,9 @@ private fun BackdropImage(artRes: Int, artUrl: String?, side: Dp, modifier: Modi
             artRes != 0 -> Image(
                 painterResource(artRes),
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize().then(if (blurSupported) Modifier.blur(BackdropBlur) else Modifier),
+                modifier = Modifier.fillMaxSize().then(
+                    if (blurSupported) Modifier.blur(BackdropBlur) else Modifier
+                ),
                 contentScale = ContentScale.Crop
             )
         }
@@ -314,7 +320,9 @@ private fun RemoteBackdrop(url: String, side: Dp, blurSupported: Boolean) {
             Image(
                 image,
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize().then(if (blurSupported) Modifier.blur(BackdropBlur) else Modifier),
+                modifier = Modifier.fillMaxSize().then(
+                    if (blurSupported) Modifier.blur(BackdropBlur) else Modifier
+                ),
                 contentScale = ContentScale.FillBounds,
                 filterQuality = FilterQuality.Medium
             )
@@ -379,7 +387,9 @@ internal fun BackdroppedNowPlayingBody(
                     current.creator,
                     Modifier.fillMaxWidth().clickable(
                         enabled = artistAction != null,
-                        onClickLabel = LocalContext.current.resources.getString(R.string.a11y_open_artist),
+                        onClickLabel = LocalContext.current.resources.getString(
+                            R.string.a11y_open_artist
+                        ),
                         role = Role.Button,
                         onClick = { artistAction?.invoke() }
                     ),
@@ -431,12 +441,20 @@ private fun AlbumRow(albumId: String, onOpenAlbum: () -> Unit) {
         Modifier
             .heightIn(min = 48.dp)
             .clip(SidekitTheme.shapes.control)
-            .clickable(onClickLabel = resources.getString(R.string.a11y_open_album), role = Role.Button, onClick = onOpenAlbum)
+            .clickable(
+                onClickLabel = resources.getString(R.string.a11y_open_album),
+                role = Role.Button,
+                onClick = onOpenAlbum
+            )
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         SidekitIconImage(SidekitIcon.Album, size = 24.dp, tint = colors.light)
-        SidekitText(resources.getString(R.string.category_album), style = SidekitTheme.typography.small, color = colors.light)
+        SidekitText(
+            resources.getString(R.string.category_album),
+            style = SidekitTheme.typography.small,
+            color = colors.light
+        )
     }
 }

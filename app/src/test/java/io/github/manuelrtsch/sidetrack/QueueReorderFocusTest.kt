@@ -67,7 +67,9 @@ class QueueReorderFocusTest {
     /** Walks the keypad from the now-playing row to the first upcoming row's Move action. */
     private fun startMovingTheFirstUpcomingRow(): String {
         val title = state.playback.upcoming.first().title
-        compose.onNodeWithText(state.playback.current!!.title).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithText(state.playback.current!!.title).performKeyInput {
+            pressKey(Key.DirectionDown)
+        }
         compose.waitForIdle()
         compose.onNodeWithText(title).assertIsFocused()
         // The square settles open after the row has held the focus for a moment.
@@ -76,7 +78,9 @@ class QueueReorderFocusTest {
 
         compose.onNodeWithText(title).performKeyInput { pressKey(Key.DirectionRight) }
         compose.waitForIdle()
-        compose.onNodeWithContentDescription("Actions for $title").performKeyInput { pressKey(Key.Enter) }
+        compose.onNodeWithContentDescription("Actions for $title").performKeyInput {
+            pressKey(Key.Enter)
+        }
         compose.waitForIdle()
         compose.onNodeWithText("Move").assertExists()
         compose.onNodeWithText("Move").performClick()
@@ -179,7 +183,11 @@ class QueueReorderFocusTest {
         compose.onNodeWithText("Cancel").performClick()
         compose.waitForIdle()
 
-        assertEquals("the cancel moved the row back where it was picked up", listOf(0 to 1, 1 to 0), moves)
+        assertEquals(
+            "the cancel moved the row back where it was picked up",
+            listOf(0 to 1, 1 to 0),
+            moves
+        )
         compose.onNodeWithText(title).assertIsFocused()
     }
 

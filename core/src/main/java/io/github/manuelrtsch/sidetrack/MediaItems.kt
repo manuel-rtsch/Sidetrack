@@ -275,10 +275,7 @@ fun albumCollection(
  * A radio station: its resolved tracks and, when the transport can report it, the playlist that
  * backs the station. Saving that playlist is how a station becomes a library playlist.
  */
-data class Station(
-    val tracks: List<Track>,
-    val playlistId: String? = null
-)
+data class Station(val tracks: List<Track>, val playlistId: String? = null)
 
 /**
  * How many rows every catalog request and every on-screen list asks for. One batch size keeps
@@ -346,7 +343,9 @@ data class SearchResults(
     val playlists: List<Playlist> = emptyList(),
     val shows: List<Show> = emptyList()
 ) {
-    val isEmpty: Boolean get() = tracks.isEmpty() && artists.isEmpty() && albums.isEmpty() && playlists.isEmpty() && shows.isEmpty()
+    val isEmpty: Boolean get() = tracks.isEmpty() && artists.isEmpty() && albums.isEmpty() &&
+        playlists.isEmpty() &&
+        shows.isEmpty()
 }
 
 /**

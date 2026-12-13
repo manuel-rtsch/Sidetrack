@@ -98,7 +98,11 @@ data class YouTubeArtistPage(
  * some stations demand. A track's station is a formula (`RDAMVM` + video id); an artist's is only
  * whatever its radio button pointed at.
  */
-data class YouTubeStation(val playlistId: String, val videoId: String? = null, val params: String? = null)
+data class YouTubeStation(
+    val playlistId: String,
+    val videoId: String? = null,
+    val params: String? = null
+)
 
 /** The four kinds of row a search shelf can carry, one per scope. */
 sealed interface YouTubeRow {
@@ -121,7 +125,9 @@ data class YouTubeStream(
     val note: String = ""
 ) {
     /** Why this stream cannot be played, for the failure the catalog reports instead. */
-    val refusal: String get() = note.ifBlank { "YouTube Music returned no playable stream for this track" }
+    val refusal: String get() = note.ifBlank {
+        "YouTube Music returned no playable stream for this track"
+    }
 }
 
 /**
@@ -137,7 +143,11 @@ data class YouTubeStream(
  */
 interface MusicApi : AutoCloseable {
     /** One shelf of a search, in the scope [scope] selects. */
-    suspend fun search(query: String, scope: SearchScope, continuation: String? = null): YouTubePage<YouTubeRow>
+    suspend fun search(
+        query: String,
+        scope: SearchScope,
+        continuation: String? = null
+    ): YouTubePage<YouTubeRow>
 
     /**
      * One page of an album's or a playlist's rows. [continuation] fetches the next page of the same
@@ -149,14 +159,20 @@ interface MusicApi : AutoCloseable {
     suspend fun artist(browseId: String): YouTubeArtistPage?
 
     /** One page of a station's queue, which is what the app calls radio. */
-    suspend fun radio(station: YouTubeStation, continuation: String? = null): YouTubePage<YouTubeTrack>
+    suspend fun radio(
+        station: YouTubeStation,
+        continuation: String? = null
+    ): YouTubePage<YouTubeTrack>
 
     /**
      * One page of the signed-in account's own library. The section decides what the rows are — songs,
      * albums, artists or playlists — and [continuation] follows the same token chain as every other
      * read. A section the service does not have answers emptily.
      */
-    suspend fun library(section: LibrarySection, continuation: String? = null): YouTubePage<YouTubeRow>
+    suspend fun library(
+        section: LibrarySection,
+        continuation: String? = null
+    ): YouTubePage<YouTubeRow>
 
     /**
      * The writes. Every one of them needs the account — YouTube answers a visitor's like or playlist

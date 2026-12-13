@@ -140,11 +140,15 @@ fun SearchScreen(
     // One line, rebuilt only when the answer changes: typing into the field recomposes this whole
     // body on every character, and the categories it reads are not what the keystroke changed.
     val scopeSummary = remember(supportedScopes, search.searchScopes, resources) {
-        searchScopeSummary(supportedScopes, search.searchScopes, resources) { it.label.resolve(resources) }
+        searchScopeSummary(supportedScopes, search.searchScopes, resources) {
+            it.label.resolve(resources)
+        }
     }
     // Clear belongs to the screen's own bar, and steps aside with it when a notice owns the bar.
     val notice = chrome.notice != null || chrome.nowPlayingNotice != null || chrome.queueReplaced
-    val clearHistory = if (typed.isEmpty() && !keyboardVisible && !notice && search.searchHistory.isNotEmpty()) {
+    val clearHistory = if (typed.isEmpty() && !keyboardVisible && !notice &&
+        search.searchHistory.isNotEmpty()
+    ) {
         SideAction(
             "clearHistory",
             resources.getString(R.string.action_clear),
@@ -213,7 +217,12 @@ fun SearchScreen(
                 add(back)
                 when {
                     canSearch -> add(
-                        SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward) {
+                        SideAction(
+                            "search",
+                            resources.getString(R.string.action_search),
+                            SidekitIcon.Search,
+                            motion = ActionMotion.Forward
+                        ) {
                             submit()
                         }
                     )
@@ -231,11 +240,21 @@ fun SearchScreen(
         title = null,
         actions = actions,
         // Destructive sorts last, so the clear sits after Now playing rather than beside it.
-        options = if (keyboardVisible) emptyList() else sidetrackOptions(resources, clearQuery, onNowPlaying = onNowPlaying),
+        options = if (keyboardVisible) {
+            emptyList()
+        } else {
+            sidetrackOptions(
+                resources,
+                clearQuery,
+                onNowPlaying = onNowPlaying
+            )
+        },
         header = {
             Box(
                 Modifier.fillMaxWidth().height(SidekitTheme.spacing.headerHeight)
-                    .padding(horizontal = SidekitTheme.spacing.itemPadding).padding(top = SidekitTheme.spacing.headerPaddingTop)
+                    .padding(
+                        horizontal = SidekitTheme.spacing.itemPadding
+                    ).padding(top = SidekitTheme.spacing.headerPaddingTop)
             ) {
                 SidekitTextField(
                     field,
@@ -253,7 +272,9 @@ fun SearchScreen(
                         }
                         .onPreviewKeyEvent { event ->
                             // The typing keypads own Enter: their OK takes the suggestion and submits.
-                            if (event.type != KeyEventType.KeyDown || event.nativeKeyEvent.repeatCount != 0) {
+                            if (event.type != KeyEventType.KeyDown ||
+                                event.nativeKeyEvent.repeatCount != 0
+                            ) {
                                 false
                             } else if (isSearchSubmitKey(event.key, keypad?.module)) {
                                 submit()
@@ -297,7 +318,10 @@ fun SearchScreen(
             if (history.isNotEmpty()) {
                 if (!keyboardVisible) {
                     item(key = "historyLabel") {
-                        SectionLabel(resources.getString(R.string.search_history), Modifier.listFade(listState, 1))
+                        SectionLabel(
+                            resources.getString(R.string.search_history),
+                            Modifier.listFade(listState, 1)
+                        )
                     }
                     itemsIndexed(history, key = { _, term -> "history:$term" }) { index, term ->
                         SearchHistoryRow(
@@ -320,7 +344,9 @@ fun SearchScreen(
             } else {
                 val hint = searchHint(typed, keyboardVisible)
                 if (hint != null) {
-                    item(key = "hint") { EmptyMessage(hint.resolve(resources), Modifier.listFade(listState, 1)) }
+                    item(key = "hint") {
+                        EmptyMessage(hint.resolve(resources), Modifier.listFade(listState, 1))
+                    }
                 }
             }
         }
@@ -343,20 +369,37 @@ internal fun searchHint(typed: String, keyboardVisible: Boolean): UiText? = when
  * The categories a search reads: the ones the service can answer and the user has left switched on,
  * in the row's own order.
  */
-internal fun includedSearchScopes(supported: Set<SearchScope>, chosen: Set<SearchScope>): List<SearchScope> = SearchScope.entries.filter { it in supported && it in chosen }
+internal fun includedSearchScopes(
+    supported: Set<SearchScope>,
+    chosen: Set<SearchScope>
+): List<SearchScope> = SearchScope.entries.filter {
+    it in
+        supported &&
+        it in chosen
+}
 
 /**
  * What the field says about a term that is not searchable yet, or null when it is. The rule lives on
  * the field because the drawn hint is not read with the text, and is absent behind the keyboard.
  * Only while violated: an empty field keeps the placeholder's plain "Search".
  */
-internal fun searchFieldStateDescription(typed: String): UiText? = if (typed.isNotBlank() && typed.trim().length < 2) UiText.of(R.string.search_hint_too_short) else null
+internal fun searchFieldStateDescription(typed: String): UiText? = if (typed.isNotBlank() &&
+    typed.trim().length < 2
+) {
+    UiText.of(R.string.search_hint_too_short)
+} else {
+    null
+}
 
 /**
  * Whether the landing field takes the keyboard on entry: a term worth refining, or a keypad that
  * types. Everything else leaves the history readable, and a dismissal lasts the visit.
  */
-internal fun searchFieldAutoFocus(query: String, keypadTypes: Boolean, dismissed: Boolean): Boolean = !dismissed && (query.isNotEmpty() || keypadTypes)
+internal fun searchFieldAutoFocus(
+    query: String,
+    keypadTypes: Boolean,
+    dismissed: Boolean
+): Boolean = !dismissed && (query.isNotEmpty() || keypadTypes)
 
 /**
  * Keys that submit the field. T9 and QWERTY own Enter while they type, so only the letterless
@@ -440,12 +483,20 @@ internal fun SearchResultsScreen(
     // reads, and this line is the one tap back to the chooser.
     val filterSummary = remember(supportedScopes, search.searchScopes, resources) {
         if (supportedScopes.any { it !in search.searchScopes }) {
-            searchScopeSummary(supportedScopes, search.searchScopes, resources) { it.label.resolve(resources) }
+            searchScopeSummary(supportedScopes, search.searchScopes, resources) {
+                it.label.resolve(resources)
+            }
         } else {
             null
         }
     }
-    var scope by rememberSaveable { mutableStateOf(SearchScope.entries.firstOrNull { it in includedScopes } ?: SearchScope.Tracks) }
+    var scope by rememberSaveable {
+        mutableStateOf(
+            SearchScope.entries.firstOrNull {
+                it in includedScopes
+            } ?: SearchScope.Tracks
+        )
+    }
     val query = search.query.trim()
     val hasQuery = query.length >= 2
     val loading = hasQuery && search.searchPending && results.isEmpty
@@ -455,11 +506,25 @@ internal fun SearchResultsScreen(
     // third dead end beside the failure is exactly what that rule forbids.
     val baseActions = remember(failed, onRetry, onEditSearch) {
         listOf(sidetrackBack(resources.getString(R.string.action_back), onBack).first()) +
-            if (failed) listOf(retryAction(onRetry, resources)) else listOf(editSearchAction(resources, onEditSearch))
+            if (failed) {
+                listOf(
+                    retryAction(onRetry, resources)
+                )
+            } else {
+                listOf(editSearchAction(resources, onEditSearch))
+            }
     }
     val actions = rowActionBarActions(
         rows.bar,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        sidetrackActions(
+            chrome,
+            onDismissNotice,
+            onNowPlaying,
+            onDismissNowPlaying,
+            baseActions,
+            onUndoQueueReplace,
+            resources = resources
+        ),
         resources = resources
     )
     val filterFocus = remember { SearchScope.entries.associateWith { FocusRequester() } }
@@ -482,7 +547,11 @@ internal fun SearchResultsScreen(
             .dismissRowActionsOnVerticalKey(rows.bar)
             .consumeCategoryHoldRepeats(holdGate),
         actions = actions,
-        options = sidetrackOptions(resources, searchInOption(onScopes, resources), onNowPlaying = onNowPlaying)
+        options = sidetrackOptions(
+            resources,
+            searchInOption(onScopes, resources),
+            onNowPlaying = onNowPlaying
+        )
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
@@ -555,11 +624,16 @@ internal fun SearchResultsScreen(
                 Column(modifier) {
                     if (filterSummary != null) {
                         InfoLine(
-                            text = InfoLineText(resources.getString(R.string.search_in), filterSummary),
+                            text = InfoLineText(
+                                resources.getString(R.string.search_in),
+                                filterSummary
+                            ),
                             // A row action bar owns the focus while it is open, like the category
                             // buttons below this line.
                             onClick = if (rows.bar.selection == null) onScopes else null,
-                            onClickLabel = resources.getString(R.string.a11y_change_search_categories)
+                            onClickLabel = resources.getString(
+                                R.string.a11y_change_search_categories
+                            )
                         )
                     }
                     ContentFilterRow(
@@ -576,7 +650,15 @@ internal fun SearchResultsScreen(
                         // focus: it would only ever show an empty list.
                         enabled = { it in supportedScopes && it in search.searchScopes },
                         disabledLabel = {
-                            resources.getString(if (it in supportedScopes) R.string.toggle_off else R.string.filter_not_available)
+                            resources.getString(
+                                if (it in
+                                    supportedScopes
+                                ) {
+                                    R.string.toggle_off
+                                } else {
+                                    R.string.filter_not_available
+                                }
+                            )
                         }
                     )
                 }
@@ -623,12 +705,13 @@ private val SearchScope.icon: SidekitIcon
     }
 
 /** Opens the category chooser from the results page without giving up the term being read. */
-private fun searchInOption(onClick: () -> Unit, resources: android.content.res.Resources) = SideAction(
-    key = "searchIn",
-    label = resources.getString(R.string.search_in),
-    icon = SidekitIcon.Search,
-    onClick = onClick
-)
+private fun searchInOption(onClick: () -> Unit, resources: android.content.res.Resources) =
+    SideAction(
+        key = "searchIn",
+        label = resources.getString(R.string.search_in),
+        icon = SidekitIcon.Search,
+        onClick = onClick
+    )
 
 /** Lets the user choose which search categories are queried without hiding them in Options. */
 @Composable
@@ -644,8 +727,20 @@ fun SearchScopesScreen(
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val resources = LocalContext.current.resources
-    val baseActions = remember { listOf(sidetrackBack(resources.getString(R.string.action_search), onBack).first()) }
-    val actions = sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = LocalContext.current.resources)
+    val baseActions =
+        remember {
+            listOf(sidetrackBack(resources.getString(R.string.action_search), onBack).first())
+        }
+    val actions =
+        sidetrackActions(
+            chrome,
+            onDismissNotice,
+            onNowPlaying,
+            onDismissNowPlaying,
+            baseActions,
+            onUndoQueueReplace,
+            resources = LocalContext.current.resources
+        )
     SidekitScaffold(
         title = resources.getString(R.string.search_in),
         actions = actions,

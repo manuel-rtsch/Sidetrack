@@ -32,7 +32,10 @@ class PlexIntegrationTest {
     private val token = System.getenv("PLEX_TEST_TOKEN").orEmpty()
 
     private fun requireServer() {
-        assumeTrue("Set PLEX_TEST_URL and PLEX_TEST_TOKEN to run this test", serverUrl.isNotBlank() && token.isNotBlank())
+        assumeTrue(
+            "Set PLEX_TEST_URL and PLEX_TEST_TOKEN to run this test",
+            serverUrl.isNotBlank() && token.isNotBlank()
+        )
     }
 
     private fun api() = HttpPlexApi(
@@ -66,7 +69,9 @@ class PlexIntegrationTest {
         assertNotNull(track.partKey)
 
         val search = api.search(track.title, 10)
-        assertTrue(search.tracks.isNotEmpty() || search.albums.isNotEmpty() || search.artists.isNotEmpty())
+        assertTrue(
+            search.tracks.isNotEmpty() || search.albums.isNotEmpty() || search.artists.isNotEmpty()
+        )
     }
 
     @Test fun `resolves a stream URL that answers with audio bytes`() = runTest {
@@ -111,14 +116,22 @@ class PlexIntegrationTest {
         assertTrue(!account?.username.isNullOrBlank())
 
         val resources = client.resources(clientId, token)
-        val server = resources.firstOrNull { resource -> resource.provides.split(',').any { it.trim() == "server" } }
+        val server = resources.firstOrNull { resource ->
+            resource.provides.split(',').any {
+                it.trim() ==
+                    "server"
+            }
+        }
         assumeTrue(server != null)
         assertTrue(server!!.connections.isNotEmpty())
 
         var identity: io.github.manuelrtsch.sidetrack.auth.PlexServerIdentity? = null
         for (connection in server.connections) {
-            val url = runCatching { normalizePlexServerUrl("http://${connection.address}:${connection.port}") }
-                .getOrNull() ?: continue
+            val url =
+                runCatching {
+                    normalizePlexServerUrl("http://${connection.address}:${connection.port}")
+                }
+                    .getOrNull() ?: continue
             identity = client.identity(url, server.accessToken ?: token, clientId)
             if (identity != null) break
         }

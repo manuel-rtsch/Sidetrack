@@ -46,16 +46,24 @@ object ArtworkImages {
         runCatching { Thumbnails.load(context, uri, w, h) }.getOrNull()?.let { return it }
         return withContext(Dispatchers.IO) {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            context.contentResolver.openInputStream(uri)?.use {
+                BitmapFactory.decodeStream(it, null, bounds)
+            }
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
             var sample = 1
-            while (bounds.outWidth / (sample * 2) >= w && bounds.outHeight / (sample * 2) >= h) sample *= 2
+            while (bounds.outWidth / (sample * 2) >= w &&
+                bounds.outHeight / (sample * 2) >= h
+            ) {
+                sample *= 2
+            }
             val options = BitmapFactory.Options().apply {
                 inSampleSize = sample
                 inPreferredConfig = Bitmap.Config.RGB_565
             }
             val decoded = runCatching {
-                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+                context.contentResolver.openInputStream(uri)?.use {
+                    BitmapFactory.decodeStream(it, null, options)
+                }
             }.getOrNull() ?: return@withContext null
             // The power-of-two sample still leaves up to twice the requested size per axis. Crop so
             // every bitmap this object returns is exactly w x h, like the thumbnail path.

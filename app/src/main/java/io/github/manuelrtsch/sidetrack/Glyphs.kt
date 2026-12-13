@@ -14,4 +14,5 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
 internal val likeGlyph: SidekitIcon = SidekitIcon.Favorite
 
 /** The library glyph: filled once the collection is saved, outlined while it is not. */
-internal fun savedCollectionGlyph(saved: Boolean): SidekitIcon = if (saved) SidekitIcon.Bookmark else SidekitIcon.BookmarkBorder
+internal fun savedCollectionGlyph(saved: Boolean): SidekitIcon =
+    if (saved) SidekitIcon.Bookmark else SidekitIcon.BookmarkBorder

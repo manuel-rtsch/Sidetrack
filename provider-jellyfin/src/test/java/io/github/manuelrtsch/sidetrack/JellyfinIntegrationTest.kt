@@ -41,8 +41,16 @@ class JellyfinIntegrationTest {
      */
     @Before fun stateADevice() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        Settings.Global.putString(context.contentResolver, Settings.Global.DEVICE_NAME, "Sidetrack Test Phone")
-        Settings.Secure.putString(context.contentResolver, Settings.Secure.ANDROID_ID, "sidetrack-test-device")
+        Settings.Global.putString(
+            context.contentResolver,
+            Settings.Global.DEVICE_NAME,
+            "Sidetrack Test Phone"
+        )
+        Settings.Secure.putString(
+            context.contentResolver,
+            Settings.Secure.ANDROID_ID,
+            "sidetrack-test-device"
+        )
     }
 
     private fun requireServer() {
@@ -67,7 +75,10 @@ class JellyfinIntegrationTest {
         val api = api()
 
         val albums = api.albums(0, 5)
-        assumeTrue("The account has no album in its favourite/library view", albums.items.isNotEmpty())
+        assumeTrue(
+            "The account has no album in its favourite/library view",
+            albums.items.isNotEmpty()
+        )
         val album = albums.items.first()
         assertTrue(album.name.isNotBlank())
 
@@ -85,11 +96,17 @@ class JellyfinIntegrationTest {
         // still pinned, because `JellyfinCatalog.search` fills `tracks` and `albums` by kind and a
         // wrong mapping empties a whole section.
         val byTrack = api.search(track.name, setOf(SearchScope.Tracks), 0, 5)
-        assertTrue("Searching the track title '${track.name}' returned no hint", byTrack.hints.isNotEmpty())
+        assertTrue(
+            "Searching the track title '${track.name}' returned no hint",
+            byTrack.hints.isNotEmpty()
+        )
         assertTrue(byTrack.hints.all { it.kind == JellyfinKind.Audio })
 
         val byAlbum = api.search(album.name, setOf(SearchScope.Albums), 0, 5)
-        assertTrue("Searching the album name '${album.name}' returned no hint", byAlbum.hints.isNotEmpty())
+        assertTrue(
+            "Searching the album name '${album.name}' returned no hint",
+            byAlbum.hints.isNotEmpty()
+        )
         assertTrue(byAlbum.hints.all { it.kind == JellyfinKind.Album })
     }
 

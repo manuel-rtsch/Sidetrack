@@ -86,7 +86,8 @@ class CredentialStoreGuardTest {
 
     private class ThrowingWriteStore : JsonStore {
         override fun read(): JSONObject = JSONObject()
-        override fun write(value: JSONObject) = throw EncryptedStoreException("keystore unavailable")
+        override fun write(value: JSONObject) =
+            throw EncryptedStoreException("keystore unavailable")
         override fun clear() = Unit
     }
 }

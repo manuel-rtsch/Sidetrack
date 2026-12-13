@@ -22,7 +22,9 @@ class HistoryRepositoryTest {
     @Test fun `history is bounded and drops the oldest entry`() {
         val history = HistoryRepository(limit = 3)
 
-        listOf("a", "b", "c", "d").forEachIndexed { index, id -> history.record(track(id), index.toLong()) }
+        listOf("a", "b", "c", "d").forEachIndexed { index, id ->
+            history.record(track(id), index.toLong())
+        }
 
         assertEquals(listOf("d", "c", "b"), history.items().map { it.id })
     }

@@ -91,27 +91,28 @@ class SleepFadeTest {
     }
 
     @Test
-    fun `the default ramp lasts ten seconds and holds a second of silence before reporting`() = runTest {
-        val gains = mutableListOf<Float>()
-        var completed = false
-        val fade = SleepFade(this, { gains += it })
+    fun `the default ramp lasts ten seconds and holds a second of silence before reporting`() =
+        runTest {
+            val gains = mutableListOf<Float>()
+            var completed = false
+            val fade = SleepFade(this, { gains += it })
 
-        fade.start { completed = true }
-        advanceTimeBy(SleepFade.DEFAULT_DURATION_MS - 100L)
-        runCurrent()
-        assertTrue("the ramp must not finish early", gains.last() > 0f)
-        assertFalse(completed)
+            fade.start { completed = true }
+            advanceTimeBy(SleepFade.DEFAULT_DURATION_MS - 100L)
+            runCurrent()
+            assertTrue("the ramp must not finish early", gains.last() > 0f)
+            assertFalse(completed)
 
-        advanceTimeBy(200L)
-        runCurrent()
-        assertEquals(0f, gains.last(), 0.0001f)
-        assertFalse("silence is held before the pause", completed)
+            advanceTimeBy(200L)
+            runCurrent()
+            assertEquals(0f, gains.last(), 0.0001f)
+            assertFalse("silence is held before the pause", completed)
 
-        advanceTimeBy(SleepFade.DEFAULT_SILENCE_HOLD_MS)
-        runCurrent()
-        assertTrue(completed)
-        assertFalse(fade.isRunning)
-    }
+            advanceTimeBy(SleepFade.DEFAULT_SILENCE_HOLD_MS)
+            runCurrent()
+            assertTrue(completed)
+            assertFalse(fade.isRunning)
+        }
 
     @Test
     fun `an end-of-track ramp passes its own duration and skips the hold`() = runTest {

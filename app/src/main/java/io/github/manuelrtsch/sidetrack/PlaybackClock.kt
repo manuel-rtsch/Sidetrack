@@ -155,7 +155,9 @@ internal class PlaybackClock(
 
     /** A target older than the confirm window has been given up on by the player too. */
     private fun pruneSuperseded(atMs: Long) {
-        while (superseded.isNotEmpty() && atMs - superseded.first().atMs > SEEK_CONFIRM_TIMEOUT_MS) {
+        while (superseded.isNotEmpty() &&
+            atMs - superseded.first().atMs > SEEK_CONFIRM_TIMEOUT_MS
+        ) {
             superseded.removeFirst()
         }
     }

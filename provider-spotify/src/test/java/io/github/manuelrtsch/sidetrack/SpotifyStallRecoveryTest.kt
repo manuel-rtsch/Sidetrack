@@ -122,12 +122,14 @@ class SpotifyStallRecoveryTest {
         private val attempt: () -> Unit = {}
     ) {
         val playbackScope = CoroutineScope(StandardTestDispatcher(scope.testScheduler))
-        val playback = librespotPlaybackController(FakeGateway(), playbackScope, MediaSessionRegistry())
+        val playback =
+            librespotPlaybackController(FakeGateway(), playbackScope, MediaSessionRegistry())
         var attempts = 0
-        val recovery = SpotifyStallRecovery(playback, playbackScope, QueueRepository(), online) { _, _, _, _ ->
-            attempts++
-            attempt()
-        }
+        val recovery =
+            SpotifyStallRecovery(playback, playbackScope, QueueRepository(), online) { _, _, _, _ ->
+                attempts++
+                attempt()
+            }
 
         /** Makes [id] the current item, the way the driver does before starting it. */
         suspend fun adopt(id: String) {

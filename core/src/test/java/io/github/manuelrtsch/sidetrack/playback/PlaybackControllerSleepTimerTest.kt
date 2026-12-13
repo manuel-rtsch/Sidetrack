@@ -285,7 +285,11 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
     @Test fun `an explicit source is kept instead of deriving it from the item`() = runTest {
         controller = newController(FakeEngine())
 
-        controller.setNowPlaying(track(uri = "spotify:track:a"), 0L, PlaybackSource("stream", "https://example/a"))
+        controller.setNowPlaying(
+            track(uri = "spotify:track:a"),
+            0L,
+            PlaybackSource("stream", "https://example/a")
+        )
 
         assertEquals("https://example/a", controller.currentSource?.uri)
         assertEquals("stream", controller.currentSource?.id)
@@ -308,7 +312,8 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
     private suspend fun TestScope.playingTrackA(): FakeEngine {
         focusResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
         val engine = FakeEngine()
-        controller = newController(engine, context = context, elapsedTime = { testScheduler.currentTime })
+        controller =
+            newController(engine, context = context, elapsedTime = { testScheduler.currentTime })
         controller.setNowPlaying(track(uri = "spotify:track:a"), 0L)
         controller.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
         return engine

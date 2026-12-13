@@ -68,7 +68,12 @@ fun VinylSpinner(
         // The still marks stay dim so the arc is the thing the eye follows, and the ring is drawn
         // inside the bounds so the row's spacing stays honest at any size the spinner is given.
         val rim = radius * 0.10f
-        drawCircle(color.copy(alpha = 0.40f), radius - rim / 2f, centre, style = Stroke(width = rim))
+        drawCircle(
+            color.copy(alpha = 0.40f),
+            radius - rim / 2f,
+            centre,
+            style = Stroke(width = rim)
+        )
         drawCircle(color.copy(alpha = 0.50f), radius * 0.19f, centre)
         val arcRadius = radius * ARC_RADIUS
         drawArc(

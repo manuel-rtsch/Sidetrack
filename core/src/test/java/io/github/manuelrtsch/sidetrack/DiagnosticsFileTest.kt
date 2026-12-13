@@ -134,7 +134,8 @@ class DiagnosticsFileTest {
         }
     }
 
-    private fun fallback(name: String): File = File(context.getExternalFilesDir(null) ?: context.filesDir, name)
+    private fun fallback(name: String): File =
+        File(context.getExternalFilesDir(null) ?: context.filesDir, name)
 
     private fun awaitText(file: File): String {
         repeat(200) {

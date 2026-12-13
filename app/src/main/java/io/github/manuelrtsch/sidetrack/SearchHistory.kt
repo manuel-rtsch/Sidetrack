@@ -22,4 +22,8 @@ internal fun updatedSearchHistory(
 }
 
 /** Drops [query] from a history; an absent term leaves the list unchanged. */
-internal fun removedSearchHistory(existing: List<String>, query: String): List<String> = existing.filterNot { it == query }
+internal fun removedSearchHistory(existing: List<String>, query: String): List<String> =
+    existing.filterNot {
+        it ==
+            query
+    }

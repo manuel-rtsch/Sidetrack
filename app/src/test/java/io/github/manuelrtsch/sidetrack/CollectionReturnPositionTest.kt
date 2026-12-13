@@ -37,13 +37,18 @@ class CollectionReturnPositionTest {
     // The fixture's album, repeated until the page is long enough to have a middle to come back to.
     private val collection: Collection = run {
         val album = MockSpotifyDataSource.albums.first()
-        val page = runBlocking { MockSpotifyDataSource.collection(CollectionType.Album, album.id, 0, 100) }!!
+        val page = runBlocking {
+            MockSpotifyDataSource.collection(CollectionType.Album, album.id, 0, 100)
+        }!!
         page.copy(
             title = "Long Player",
             totalItems = 30,
             hasMore = false,
             items = List(30) { index ->
-                (page.items[index % page.items.size] as Track).copy(id = "row$index", title = "row $index")
+                (page.items[index % page.items.size] as Track).copy(
+                    id = "row$index",
+                    title = "row $index"
+                )
             }
         )
     }

@@ -124,7 +124,12 @@ internal object YouTubeAccounts {
 
     fun parse(body: String): YouTubeAccount? {
         val root = runCatching { Json.parseToJsonElement(body) }.getOrNull() ?: return null
-        val accounts = (MusicJson.objectsAt(root, POPUP_ITEM) + MusicJson.objectsAt(root, PAGE_ITEM))
+        val accounts = (
+            MusicJson.objectsAt(
+                root,
+                POPUP_ITEM
+            ) + MusicJson.objectsAt(root, PAGE_ITEM)
+            )
             .mapNotNull { it.toAccount() }
             // A menu item with no name of any kind is a renderer the walk could not read, not an
             // account: storing it would show "Account" as if that were the user's channel.

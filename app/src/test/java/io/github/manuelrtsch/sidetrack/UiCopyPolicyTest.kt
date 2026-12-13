@@ -58,7 +58,10 @@ class UiCopyPolicyTest {
         ).joinToString("\n") { it.readText() }
 
         manifestStrings.forEach { name ->
-            assertTrue("@string/$name is not referenced by the manifest", consumers.contains("@string/$name"))
+            assertTrue(
+                "@string/$name is not referenced by the manifest",
+                consumers.contains("@string/$name")
+            )
         }
     }
 
@@ -66,19 +69,25 @@ class UiCopyPolicyTest {
     fun `resource names use snake case`() {
         val offenders = strings().map { it.name }.filterNot { it.matches(Regex("[a-z][a-z0-9_]*")) }
 
-        assertTrue("Resource names must be snake_case: ${offenders.joinToString()}", offenders.isEmpty())
+        assertTrue(
+            "Resource names must be snake_case: ${offenders.joinToString()}",
+            offenders.isEmpty()
+        )
     }
 
     @Test
     fun `the same sentence is defined once`() {
         val duplicates = strings()
             .groupBy { it.value.trim() }
-            .filterValues { entries -> entries.size > 1 && entries.map { it.name }.toSet() !in contextSplits }
+            .filterValues { entries ->
+                entries.size > 1 &&
+                    entries.map { it.name }.toSet() !in contextSplits
+            }
             .map { (value, entries) -> "\"$value\" in ${entries.map { it.name }}" }
 
         assertTrue(
-            "One sentence, one resource; split only when a translation needs a different context:\n" +
-                duplicates.joinToString("\n"),
+            "One sentence, one resource; split only when a translation needs " +
+                "a different context:\n" + duplicates.joinToString("\n"),
             duplicates.isEmpty()
         )
     }
@@ -92,7 +101,9 @@ class UiCopyPolicyTest {
 
     @Test
     fun `the default locale is English and translations live in locale directories`() {
-        val resDirs = app.resolve("src/main/res").listFiles().orEmpty().map { it.name }.filter { it.startsWith("values") }.toSet()
+        val resDirs = app.resolve("src/main/res").listFiles().orEmpty().map {
+            it.name
+        }.filter { it.startsWith("values") }.toSet()
 
         val allowed = setOf("values", "values-v31")
         val unexpected = resDirs - allowed
@@ -110,7 +121,9 @@ class UiCopyPolicyTest {
             .findAll(text)
             .map { match ->
                 val attributes = match.groupValues[1]
-                val name = Regex("""name="([^"]+)"""").find(attributes)?.groupValues?.get(1).orEmpty()
+                val name = Regex(
+                    """name="([^"]+)""""
+                ).find(attributes)?.groupValues?.get(1).orEmpty()
                 val translatable = !attributes.contains("""translatable="false"""")
                 Entry(name, match.groupValues[2], translatable)
             }

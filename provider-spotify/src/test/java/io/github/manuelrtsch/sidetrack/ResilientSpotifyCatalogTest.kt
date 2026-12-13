@@ -19,10 +19,22 @@ class ResilientSpotifyCatalogTest {
         web: FakeCatalog = FakeCatalog(),
         onDegrade: (ServiceException) -> Unit = {},
         online: () -> Boolean = { true }
-    ) = ResilientSpotifyCatalog(native, web, onDegrade, online, retryAfterMs = TEST_RETRY_MS, clock = { now })
+    ) = ResilientSpotifyCatalog(
+        native,
+        web,
+        onDegrade,
+        online,
+        retryAfterMs = TEST_RETRY_MS,
+        clock = {
+            now
+        }
+    )
 
     @Test fun `an unreachable access point moves reads to the web`() = runTest {
-        val native = FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "Couldn't reach Spotify"))
+        val native =
+            FakeCatalog(
+                failWith = ServiceException(ServiceFailure.Network, "Couldn't reach Spotify")
+            )
         val web = FakeCatalog()
         val catalog = catalog(native, web)
 
@@ -37,7 +49,8 @@ class ResilientSpotifyCatalogTest {
     }
 
     @Test fun `a degraded catalog takes the native transport back when it answers again`() = runTest {
-        val native = FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
+        val native =
+            FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
         val web = FakeCatalog()
         val catalog = catalog(native, web)
 
@@ -65,7 +78,8 @@ class ResilientSpotifyCatalogTest {
     }
 
     @Test fun `a failed probe keeps the fallback and does not hammer the access point`() = runTest {
-        val native = FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
+        val native =
+            FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
         val web = FakeCatalog()
         val catalog = catalog(native, web)
 
@@ -81,7 +95,8 @@ class ResilientSpotifyCatalogTest {
     }
 
     @Test fun `a probe the service refuses keeps the reader on the fallback`() = runTest {
-        val native = FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
+        val native =
+            FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
         val web = FakeCatalog()
         val catalog = catalog(native, web)
 
@@ -98,7 +113,8 @@ class ResilientSpotifyCatalogTest {
     }
 
     @Test fun `the notice fires once, not once per read`() = runTest {
-        val native = FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
+        val native =
+            FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
         var notices = 0
         val catalog = catalog(native, onDegrade = { notices++ })
 
@@ -117,11 +133,16 @@ class ResilientSpotifyCatalogTest {
     }
 
     @Test fun `an offline failure does not switch to the web api`() = runTest {
-        val native = FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "No internet connection"))
+        val native =
+            FakeCatalog(
+                failWith = ServiceException(ServiceFailure.Network, "No internet connection")
+            )
         val web = FakeCatalog()
         val catalog = catalog(native, web, online = { false })
 
-        val error = runCatching { catalog.library(LibraryFilter.LikedSongs, 0, 20) }.exceptionOrNull()
+        val error = runCatching {
+            catalog.library(LibraryFilter.LikedSongs, 0, 20)
+        }.exceptionOrNull()
 
         assertEquals(ServiceFailure.Network, (error as ServiceException).failure)
         assertFalse(catalog.degraded)
@@ -129,11 +150,14 @@ class ResilientSpotifyCatalogTest {
     }
 
     @Test fun `a failure that is not the transport's is not degraded`() = runTest {
-        val native = FakeCatalog(failWith = ServiceException(ServiceFailure.RateLimited, "slow down"))
+        val native =
+            FakeCatalog(failWith = ServiceException(ServiceFailure.RateLimited, "slow down"))
         val web = FakeCatalog()
         val catalog = catalog(native, web)
 
-        val error = runCatching { catalog.library(LibraryFilter.LikedSongs, 0, 20) }.exceptionOrNull()
+        val error = runCatching {
+            catalog.library(LibraryFilter.LikedSongs, 0, 20)
+        }.exceptionOrNull()
 
         assertEquals(ServiceFailure.RateLimited, (error as ServiceException).failure)
         assertFalse(catalog.degraded)
@@ -142,7 +166,8 @@ class ResilientSpotifyCatalogTest {
 
     @Test fun `a degraded catalog refuses to change the library`() = runTest {
         // The Web API transport in this app is read-only, so a write cannot silently go through it.
-        val native = FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
+        val native =
+            FakeCatalog(failWith = ServiceException(ServiceFailure.Network, "no access point"))
         val catalog = catalog(native)
 
         catalog.library(LibraryFilter.LikedSongs, 0, 20)
@@ -152,14 +177,17 @@ class ResilientSpotifyCatalogTest {
         assertEquals(0, native.writes)
     }
 
-    private class FakeCatalog(
-        var failWith: ServiceException? = null
-    ) : SpotifyCatalog,
+    private class FakeCatalog(var failWith: ServiceException? = null) :
+        SpotifyCatalog,
         SpotifyLibraryWriter {
         var libraryCalls = 0
         var writes = 0
 
-        override suspend fun library(filter: LibraryFilter, offset: Int, limit: Int): Page<LibraryEntry> {
+        override suspend fun library(
+            filter: LibraryFilter,
+            offset: Int,
+            limit: Int
+        ): Page<LibraryEntry> {
             libraryCalls++
             failWith?.let { throw it }
             return Page.of(emptyList(), offset, limit)
@@ -174,9 +202,11 @@ class ResilientSpotifyCatalogTest {
 
         override suspend fun artist(id: String): Artist? = throw UnsupportedOperationException()
 
-        override suspend fun albumsBy(artist: Artist, offset: Int, limit: Int): Page<Album> = throw UnsupportedOperationException()
+        override suspend fun albumsBy(artist: Artist, offset: Int, limit: Int): Page<Album> =
+            throw UnsupportedOperationException()
 
-        override suspend fun topTracks(artist: Artist, offset: Int, limit: Int): Page<Track> = throw UnsupportedOperationException()
+        override suspend fun topTracks(artist: Artist, offset: Int, limit: Int): Page<Track> =
+            throw UnsupportedOperationException()
 
         override suspend fun search(
             query: String,

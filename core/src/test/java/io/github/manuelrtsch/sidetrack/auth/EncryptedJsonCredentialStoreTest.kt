@@ -44,7 +44,9 @@ class EncryptedJsonCredentialStoreTest {
     private class Store(private val fake: FakeStore) : EncryptedJsonCredentialStore<Session>(fake) {
         override fun encode(value: Session): JSONObject = JSONObject().put(KEY, value.token)
 
-        override fun decode(json: JSONObject): Session? = json.optString(KEY).takeIf { it.isNotEmpty() }?.let(::Session)
+        override fun decode(json: JSONObject): Session? = json.optString(KEY).takeIf {
+            it.isNotEmpty()
+        }?.let(::Session)
 
         private companion object {
             const val KEY = "token"

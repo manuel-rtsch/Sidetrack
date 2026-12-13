@@ -48,7 +48,11 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         text.uppercase(),
         // Keep the label sitting the same distance inside the row content it heads.
         modifier
-            .padding(start = rememberMediaRowMetrics().horizontalPadding + 3.dp, top = 7.dp, bottom = 1.dp)
+            .padding(
+                start = rememberMediaRowMetrics().horizontalPadding + 3.dp,
+                top = 7.dp,
+                bottom = 1.dp
+            )
             // Uppercase and the gap above carry the section start for the eye only. Heading is what
             // a screen reader's heading gesture jumps between, and every call site is a section
             // start: recently played, top tracks, albums, up next, recent searches, categories.
@@ -87,7 +91,9 @@ fun MediaRow(
             .playbackState(audio)
             .then(
                 if (checked != null) {
-                    Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = { onClick() })
+                    Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = {
+                        onClick()
+                    })
                 } else {
                     Modifier
                 }
@@ -135,13 +141,22 @@ fun MediaRow(
                     val number = index + 1
                     SidekitText(
                         "$number",
-                        style = if (number >= 100) metrics.trackNumberDenseStyle else metrics.trackNumberStyle,
+                        style = if (number >=
+                            100
+                        ) {
+                            metrics.trackNumberDenseStyle
+                        } else {
+                            metrics.trackNumberStyle
+                        },
                         color = colors.surfaceA6
                     )
                 }
                 Spacer(Modifier.width(metrics.contentGap))
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(metrics.textGap)) {
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(metrics.textGap)
+            ) {
                 SidekitText(item.title, style = metrics.titleStyle, maxLines = 1)
                 if (!showArt && item.explicit) {
                     // Without a cover the badge needs a home; keep it before the artist so the
@@ -219,7 +234,11 @@ private fun ExplicitBadge(
             .clearAndSetSemantics { contentDescription = explicitLabel },
         contentAlignment = Alignment.Center
     ) {
-        SidekitText(LocalContext.current.resources.getString(R.string.list_explicit_badge), style = style, color = SidekitTheme.colors.light)
+        SidekitText(
+            LocalContext.current.resources.getString(R.string.list_explicit_badge),
+            style = style,
+            color = SidekitTheme.colors.light
+        )
     }
 }
 
@@ -229,8 +248,20 @@ fun EmptyMessage(title: String, modifier: Modifier = Modifier, hint: String? = n
         modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        SidekitText(title, style = SidekitTheme.typography.bodySmall, color = SidekitTheme.colors.surfaceA6)
-        if (hint != null) SidekitText(hint, style = SidekitTheme.typography.caption, color = SidekitTheme.colors.surfaceA6)
+        SidekitText(
+            title,
+            style = SidekitTheme.typography.bodySmall,
+            color = SidekitTheme.colors.surfaceA6
+        )
+        if (hint !=
+            null
+        ) {
+            SidekitText(
+                hint,
+                style = SidekitTheme.typography.caption,
+                color = SidekitTheme.colors.surfaceA6
+            )
+        }
     }
 }
 
@@ -264,15 +295,34 @@ fun LibraryRow(
             // The trailing edge is the arrow column, not the artwork inset: the chevron ends at
             // the same x as a footer's spinner. Only the arrow is that tight; the left edge keeps
             // the artwork's inset.
-            Modifier.fillMaxWidth().padding(start = metrics.horizontalPadding, end = rowLinkArrowInset()),
+            Modifier.fillMaxWidth().padding(
+                start = metrics.horizontalPadding,
+                end = rowLinkArrowInset()
+            ),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.size(metrics.artworkSize).clip(metrics.artworkShape)) {
-                Cover(artRes, Modifier.fillMaxSize(), shape = metrics.artworkShape, artUrl = artUrl, requestSquare = metrics.artworkSize)
-                if (audio != null) PlaybackChip(metrics.explicitBadgeSize, Modifier.align(Alignment.BottomStart))
+                Cover(
+                    artRes,
+                    Modifier.fillMaxSize(),
+                    shape = metrics.artworkShape,
+                    artUrl = artUrl,
+                    requestSquare = metrics.artworkSize
+                )
+                if (audio !=
+                    null
+                ) {
+                    PlaybackChip(
+                        metrics.explicitBadgeSize,
+                        Modifier.align(Alignment.BottomStart)
+                    )
+                }
             }
             Spacer(Modifier.width(metrics.contentGap))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(metrics.textGap)) {
+            Column(
+                Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(metrics.textGap)
+            ) {
                 SidekitText(title, style = metrics.titleStyle, maxLines = 1)
                 RowSubtext(subtext)
             }

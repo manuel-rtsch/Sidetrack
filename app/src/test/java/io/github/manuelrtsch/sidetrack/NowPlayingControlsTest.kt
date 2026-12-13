@@ -50,7 +50,12 @@ class NowPlayingControlsTest {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 SidekitTheme(spacing = SidekitSpacing.Compact) {
                     SidekitCanvas(chrome = chrome) {
-                        NowPlayingUnderTest(state, timer, onSleepTimer = onSleepTimer, onSave = onSave)
+                        NowPlayingUnderTest(
+                            state,
+                            timer,
+                            onSleepTimer = onSleepTimer,
+                            onSave = onSave
+                        )
                     }
                 }
             }
@@ -110,7 +115,9 @@ class NowPlayingControlsTest {
         // square is absent rather than drawn and refused.
         show(current = episode)
 
-        compose.onNodeWithContentDescription("Add ${episode.title} to Liked Songs").assertDoesNotExist()
+        compose.onNodeWithContentDescription(
+            "Add ${episode.title} to Liked Songs"
+        ).assertDoesNotExist()
     }
 
     @Test
@@ -118,7 +125,9 @@ class NowPlayingControlsTest {
         show(saved = true)
 
         compose.onNodeWithContentDescription("${track.title} is in Liked Songs").assertExists()
-        compose.onNodeWithContentDescription("Add ${track.title} to Liked Songs").assertDoesNotExist()
+        compose.onNodeWithContentDescription(
+            "Add ${track.title} to Liked Songs"
+        ).assertDoesNotExist()
     }
 
     @Test

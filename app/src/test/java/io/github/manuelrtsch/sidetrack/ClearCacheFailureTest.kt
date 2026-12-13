@@ -26,7 +26,8 @@ class ClearCacheFailureTest {
     @Test
     fun `a throwing clear becomes a notice and the size is refreshed`() = runTest {
         val store = UiStateStore(SidetrackUiState(signedIn = true, cacheSizeBytes = 7L))
-        val controller = controller(store, this, clearArtworkCache = { error("read-only directory") })
+        val controller =
+            controller(store, this, clearArtworkCache = { error("read-only directory") })
 
         controller.clearCache()
         // The clear hops to Dispatchers.IO, which the test scheduler does not control: wait for

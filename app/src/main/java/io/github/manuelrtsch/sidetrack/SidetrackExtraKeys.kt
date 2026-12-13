@@ -84,9 +84,11 @@ internal class SidetrackExtraKeys(
         }
     }
 
-    private fun isDelete(event: KeyEvent): Boolean = event.keyCode == KeyEvent.KEYCODE_DEL && event.scanCode == CAT_DELETE_SCAN
+    private fun isDelete(event: KeyEvent): Boolean =
+        event.keyCode == KeyEvent.KEYCODE_DEL && event.scanCode == CAT_DELETE_SCAN
 
-    private fun isMicMute(event: KeyEvent): Boolean = event.keyCode == CAT_MIC_MUTE && event.scanCode == CAT_MIC_MUTE_SCAN
+    private fun isMicMute(event: KeyEvent): Boolean =
+        event.keyCode == CAT_MIC_MUTE && event.scanCode == CAT_MIC_MUTE_SCAN
 
     /** The built-in keypad that has both a Delete and the Cat's mic-mute key. */
     private fun attachedCatDevice(): Int? = InputDevice.getDeviceIds().firstOrNull { id ->

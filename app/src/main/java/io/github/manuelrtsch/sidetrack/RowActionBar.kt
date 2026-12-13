@@ -79,16 +79,16 @@ fun rowActions(vararg entries: RowAction?): List<RowAction> {
     require(kept.count { it.membership } <= 1) {
         "A row publishes one Membership action, got ${kept.filter { it.membership }.map { it.key }}"
     }
-    require(kept.none { it.tone == ActionTone.Destructive } || kept.last().tone == ActionTone.Destructive) {
+    require(
+        kept.none { it.tone == ActionTone.Destructive } ||
+            kept.last().tone == ActionTone.Destructive
+    ) {
         "A destructive action belongs last, got ${kept.map { it.key }}"
     }
     return kept
 }
 
-fun addToQueueRowAction(
-    title: String,
-    onClick: () -> Unit
-) = RowAction(
+fun addToQueueRowAction(title: String, onClick: () -> Unit) = RowAction(
     key = "addToQueue",
     // "Queue" is the shortest verb that still names the destination; the glyph and the path already
     // say the item goes behind what is playing, so the label does not have to repeat "add".
@@ -126,7 +126,10 @@ fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) 
 fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowAction(
     key = "save",
     label = UiText.of(if (saved) R.string.action_unsave else R.string.action_save),
-    contentDescription = UiText.of(if (saved) R.string.a11y_remove_from_library else R.string.a11y_save_to_library, title),
+    contentDescription = UiText.of(
+        if (saved) R.string.a11y_remove_from_library else R.string.a11y_save_to_library,
+        title
+    ),
     icon = savedCollectionGlyph(saved),
     // The press removes the item from the user's library, so it reads as the removal it is; the one
     // that adds reads as the commit it is. The caller offers the removal back through the undo
@@ -140,7 +143,10 @@ fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowActio
 fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowAction(
     key = "follow",
     label = UiText.of(if (followed) R.string.action_unfollow else R.string.action_follow),
-    contentDescription = UiText.of(if (followed) R.string.a11y_unfollow_name else R.string.a11y_follow_name, name),
+    contentDescription = UiText.of(
+        if (followed) R.string.a11y_unfollow_name else R.string.a11y_follow_name,
+        name
+    ),
     icon = if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
     // Same two directions as Save/Unsave: following adds the artist to the user's library and
     // unfollowing takes them out of it (and, on the library's Followed artists list, off the
@@ -323,7 +329,9 @@ class RowActionBarState {
     fun returnFocus(): Boolean {
         val pending = pendingReturn ?: return true
         pendingReturn = null
-        pending.requester?.let { requester -> if (runCatching { requester.requestFocus() }.getOrDefault(false)) return true }
+        pending.requester?.let { requester ->
+            if (runCatching { requester.requestFocus() }.getOrDefault(false)) return true
+        }
         return rows.request(pending.key) || rows.request(pending.neighbour) || true
     }
 }
@@ -420,7 +428,10 @@ fun rowActionBarActions(
     val close = SideAction.square(
         key = PROMPT_CLOSE_KEY,
         icon = SidekitIcon.Close,
-        contentDescription = UiText.of(R.string.a11y_close_actions_for, selection.title).resolve(resources),
+        contentDescription = UiText.of(
+            R.string.a11y_close_actions_for,
+            selection.title
+        ).resolve(resources),
         tone = ActionTone.Muted,
         onClick = state::close
     )
@@ -449,13 +460,14 @@ fun RowActionBarState.DismissOnScroll(listState: LazyListState) {
 }
 
 /** Closes the contextual bar when the keypad leaves it vertically. */
-fun Modifier.dismissRowActionsOnVerticalKey(state: RowActionBarState): Modifier = onPreviewKeyEvent { event ->
-    if (
-        state.selection != null &&
-        event.type == KeyEventType.KeyDown &&
-        (event.key == Key.DirectionUp || event.key == Key.DirectionDown)
-    ) {
-        state.close(restoreFocus = false)
+fun Modifier.dismissRowActionsOnVerticalKey(state: RowActionBarState): Modifier =
+    onPreviewKeyEvent { event ->
+        if (
+            state.selection != null &&
+            event.type == KeyEventType.KeyDown &&
+            (event.key == Key.DirectionUp || event.key == Key.DirectionDown)
+        ) {
+            state.close(restoreFocus = false)
+        }
+        false
     }
-    false
-}

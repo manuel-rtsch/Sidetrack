@@ -104,7 +104,9 @@ fun QueueScreen(
     val upcomingKeys = remember(visibleUpcoming) { entryKeys.keys(visibleUpcoming) }
     // An append only adds keys past the slots the lift works in, so Load more is transparent to a
     // reorder in progress; a removal or an insert above them moves a slot and ends the mode.
-    val liftIsIntact: () -> Boolean = { lift?.stillHolds(playback.current?.id, upcomingKeys) == true }
+    val liftIsIntact: () -> Boolean = {
+        lift?.stillHolds(playback.current?.id, upcomingKeys) == true
+    }
     // The rows' identities move with the rows, so a duplicate crossing its twin does not rename
     // either of them and a drag keeps its node. Every move goes through here for that reason.
     val moveUpcoming: (Int, Int) -> Unit = { from, to ->
@@ -379,7 +381,11 @@ fun QueueScreen(
     // edit back, so the queue only says what came off and how it returns.
     val actions = if (reorderMode) {
         listOf(
-            SideAction.cancel("cancelReorder", resources.getString(R.string.action_cancel), onClick = cancelReorder),
+            SideAction.cancel(
+                "cancelReorder",
+                resources.getString(R.string.action_cancel),
+                onClick = cancelReorder
+            ),
             SideAction(
                 "doneReorder",
                 resources.getString(R.string.action_done),
@@ -499,17 +505,26 @@ fun QueueScreen(
         // Remembered on the collaborators alone: the values that change per frame go through bind,
         // as snapshot state the rows read, so a new current or a focus move no longer rebuilds the
         // host and invalidates every row handed it.
-        val queueRowHost = remember(listState, reorder, swipes, rowActions, gutters, firstUpcomingFocus, moreFocus) {
-            QueueRowHost(
-                listState = listState,
-                reorder = reorder,
-                swipes = swipes,
-                rowActions = rowActions,
-                gutters = gutters,
-                firstUpcomingFocus = firstUpcomingFocus,
-                moreFocus = moreFocus
-            )
-        }
+        val queueRowHost =
+            remember(
+                listState,
+                reorder,
+                swipes,
+                rowActions,
+                gutters,
+                firstUpcomingFocus,
+                moreFocus
+            ) {
+                QueueRowHost(
+                    listState = listState,
+                    reorder = reorder,
+                    swipes = swipes,
+                    rowActions = rowActions,
+                    gutters = gutters,
+                    firstUpcomingFocus = firstUpcomingFocus,
+                    moreFocus = moreFocus
+                )
+            }
         queueRowHost.bind(
             firstQueueItem = firstQueueItem,
             reorderMode = reorderMode,

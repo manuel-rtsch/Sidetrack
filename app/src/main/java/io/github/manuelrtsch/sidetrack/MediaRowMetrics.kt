@@ -40,7 +40,8 @@ internal val ItemCornerRadius = 36.dp
  * their artwork inset equal to the vertical one: 80 on 100 leaves 10 all round (radius 26), and
  * the compact 64 on 80 leaves 8 (radius 28).
  */
-fun artworkShapeFor(inset: Dp): RoundedCornerShape = RoundedCornerShape((ItemCornerRadius - inset).coerceAtLeast(0.dp))
+fun artworkShapeFor(inset: Dp): RoundedCornerShape =
+    RoundedCornerShape((ItemCornerRadius - inset).coerceAtLeast(0.dp))
 
 /**
  * A row badge's outline. Every badge sits in the cover's lower-left corner, so only that corner
@@ -52,7 +53,12 @@ fun artworkShapeFor(inset: Dp): RoundedCornerShape = RoundedCornerShape((ItemCor
 internal fun rowBadgeShape(size: Dp, onCover: Boolean): RoundedCornerShape {
     val radius = size * 0.3f
     return if (onCover) {
-        RoundedCornerShape(topStart = radius, topEnd = radius, bottomEnd = radius, bottomStart = 0.dp)
+        RoundedCornerShape(
+            topStart = radius,
+            topEnd = radius,
+            bottomEnd = radius,
+            bottomStart = 0.dp
+        )
     } else {
         RoundedCornerShape(radius)
     }
@@ -227,7 +233,8 @@ fun rememberMediaRowMetrics(): MediaRowMetrics {
 
 /** The vertical distance between two rows, used wherever layout is measured in row pitches. */
 @Composable
-fun rememberMediaRowPitch(): Dp = rememberMediaRowMetrics().height + SidekitTheme.spacing.itemOuterGap
+fun rememberMediaRowPitch(): Dp =
+    rememberMediaRowMetrics().height + SidekitTheme.spacing.itemOuterGap
 
 /** Reads the saved compact-rows choice and observes later changes to it. */
 @Composable

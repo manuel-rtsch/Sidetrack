@@ -30,7 +30,10 @@ class TransportStateTest {
         advanceTimeBy(TransportState.START_WATCHDOG_MS + 1)
         runCurrent()
         assertEquals(1, timedOut)
-        assertEquals(Transport.Failed(UiText.of(R.string.notice_start_failed)), store.value.transport)
+        assertEquals(
+            Transport.Failed(UiText.of(R.string.notice_start_failed)),
+            store.value.transport
+        )
     }
 
     @Test
@@ -48,16 +51,17 @@ class TransportStateTest {
     }
 
     @Test
-    fun `buffering is a start that is being fetched, and it settles when the fetch ends`() = runTest {
-        val transport = TransportState(store, this)
+    fun `buffering is a start that is being fetched, and it settles when the fetch ends`() =
+        runTest {
+            val transport = TransportState(store, this)
 
-        transport.starting {}
-        transport.buffering(true)
-        assertEquals(Transport.Buffering, store.value.transport)
+            transport.starting {}
+            transport.buffering(true)
+            assertEquals(Transport.Buffering, store.value.transport)
 
-        transport.buffering(false)
-        assertEquals(Transport.Playing, store.value.transport)
-    }
+            transport.buffering(false)
+            assertEquals(Transport.Playing, store.value.transport)
+        }
 
     @Test
     fun `a fetch that never arrives fails instead of buffering forever`() = runTest {
@@ -74,7 +78,10 @@ class TransportStateTest {
         runCurrent()
 
         assertEquals(1, timedOut)
-        assertEquals(Transport.Failed(UiText.of(R.string.notice_playback_stalled)), store.value.transport)
+        assertEquals(
+            Transport.Failed(UiText.of(R.string.notice_playback_stalled)),
+            store.value.transport
+        )
     }
 
     @Test

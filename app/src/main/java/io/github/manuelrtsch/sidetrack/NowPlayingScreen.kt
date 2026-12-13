@@ -124,7 +124,8 @@ fun NowPlayingScreen(
     // its tint says on or off and its description says how long is left. On the screen it had to be
     // a line of small coloured text, which nobody reads and which fights the two times for width.
     val timer by sleepTimer.collectAsStateWithLifecycle()
-    val timerButton = remember(timer, resources) { sleepTimerButton(timer, resources, onSleepTimer) }
+    val timerButton =
+        remember(timer, resources) { sleepTimerButton(timer, resources, onSleepTimer) }
     val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
     val actions = sidetrackBar(
         chrome,
@@ -267,7 +268,10 @@ private fun SongNowPlayingBody(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        BoxWithConstraints(
+            Modifier.weight(1f).fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
             val art = minOf(maxWidth, maxHeight)
             Cover(
                 track.artRes,
@@ -342,25 +346,39 @@ internal fun SongTransportRow(
     SidekitItemRow {
         IconTile(
             SidekitIcon.Shuffle,
-            resources.getString(if (playback.shuffle) R.string.a11y_shuffle_on else R.string.a11y_shuffle_off),
+            resources.getString(
+                if (playback.shuffle) R.string.a11y_shuffle_on else R.string.a11y_shuffle_off
+            ),
             onShuffle,
             tone = transportToggleTone(playback.shuffle),
             weight = 0.85f
         )
-        IconTile(SidekitIcon.SkipPrevious, resources.getString(R.string.action_previous), onPrevious, weight = 0.85f)
+        IconTile(
+            SidekitIcon.SkipPrevious,
+            resources.getString(R.string.action_previous),
+            onPrevious,
+            weight = 0.85f
+        )
         if (playback.transport == Transport.Starting) {
             StartingTile(onPlayPause, Modifier.weight(1.2f).focusRequesterOrNothing(playPauseFocus))
         } else {
             IconTile(
                 if (playback.isPlaying) SidekitIcon.Pause else SidekitIcon.PlayArrow,
-                resources.getString(if (playback.isPlaying) R.string.action_pause else R.string.action_play),
+                resources.getString(
+                    if (playback.isPlaying) R.string.action_pause else R.string.action_play
+                ),
                 onPlayPause,
                 modifier = Modifier.focusRequesterOrNothing(playPauseFocus),
                 tone = TileTone.Play,
                 weight = 1.2f
             )
         }
-        IconTile(SidekitIcon.SkipNext, resources.getString(R.string.action_next), onNext, weight = 0.85f)
+        IconTile(
+            SidekitIcon.SkipNext,
+            resources.getString(R.string.action_next),
+            onNext,
+            weight = 0.85f
+        )
         RepeatTile(playback.repeat, onRepeat)
     }
 }

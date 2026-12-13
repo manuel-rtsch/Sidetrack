@@ -342,7 +342,8 @@ private const val AUTO_SCROLL_SPEED = 900f
 private const val AUTO_SCROLL_MAX_PX = 28f
 
 /** The top of the visible content area, in item-offset space (below the title bar). */
-private fun visibleStart(info: LazyListLayoutInfo) = info.viewportStartOffset + info.beforeContentPadding
+private fun visibleStart(info: LazyListLayoutInfo) =
+    info.viewportStartOffset + info.beforeContentPadding
 
 /** The bottom of the visible content area, in item-offset space (above the action bar). */
 private fun visibleEnd(info: LazyListLayoutInfo) = info.viewportEndOffset - info.afterContentPadding
@@ -473,7 +474,8 @@ private suspend fun AwaitPointerEventScope.awaitLongPress(down: PointerInputChan
  * A pointer's y in item-offset space: the list's item offsets start below the content padding,
  * while pointer positions start at the container's top edge.
  */
-private fun LazyListLayoutInfo.toItemOffset(pointerY: Float): Float = pointerY - beforeContentPadding
+private fun LazyListLayoutInfo.toItemOffset(pointerY: Float): Float =
+    pointerY - beforeContentPadding
 
 /**
  * What a reorder was started against: the item that was playing, and the upcoming rows that existed
@@ -494,9 +496,11 @@ internal data class ReorderLift(
      * Whether [upcomingKeys] still holds this lift. A removal, an insert above the lift or a new
      * current item all move a slot and end it; a reorder of the same rows does not.
      */
-    fun stillHolds(currentId: String?, upcomingKeys: List<String>): Boolean = currentId == this.currentId && upcomingKeys.take(keys.size).toSet() == keys
+    fun stillHolds(currentId: String?, upcomingKeys: List<String>): Boolean =
+        currentId == this.currentId && upcomingKeys.take(keys.size).toSet() == keys
 
     companion object {
-        fun of(currentId: String?, upcomingKeys: List<String>) = ReorderLift(currentId, upcomingKeys.toSet())
+        fun of(currentId: String?, upcomingKeys: List<String>) =
+            ReorderLift(currentId, upcomingKeys.toSet())
     }
 }

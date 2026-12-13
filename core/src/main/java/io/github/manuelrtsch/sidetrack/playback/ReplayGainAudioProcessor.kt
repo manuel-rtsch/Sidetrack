@@ -27,7 +27,9 @@ class ReplayGainAudioProcessor : BaseAudioProcessor() {
     @Volatile
     var gain: Float = UNITY
 
-    override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
+    override fun onConfigure(
+        inputAudioFormat: AudioProcessor.AudioFormat
+    ): AudioProcessor.AudioFormat {
         // The default renderers decode to 16-bit PCM, and float output is opted into by Media3.
         // Anything else is left untouched rather than failing the renderer.
         return when (inputAudioFormat.encoding) {
@@ -62,7 +64,11 @@ class ReplayGainAudioProcessor : BaseAudioProcessor() {
         inputBuffer.position(inputBuffer.limit())
     }
 
-    private fun scale16(sample: Int, multiplier: Float): Short = (sample * multiplier).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+    private fun scale16(sample: Int, multiplier: Float): Short =
+        (sample * multiplier).roundToInt().coerceIn(
+            Short.MIN_VALUE.toInt(),
+            Short.MAX_VALUE.toInt()
+        ).toShort()
 
     companion object {
         const val UNITY = 1f

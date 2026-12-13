@@ -63,10 +63,40 @@ internal fun catalogSearch(
     fun match(vararg text: String) = text.any { it.contains(q, ignoreCase = true) }
     fun <T> page(items: List<T>) = items.drop(offset).take(limit)
     return SearchResults(
-        tracks = if (SearchScope.Tracks in scopes) page(tracks.filter { match(it.title, it.artist) }) else emptyList(),
-        artists = if (SearchScope.Artists in scopes) page(artists.filter { match(it.name) }) else emptyList(),
-        albums = if (SearchScope.Albums in scopes) page(albums.filter { match(it.title, it.artist) }) else emptyList(),
-        playlists = if (SearchScope.Playlists in scopes) page(playlists.filter { match(it.name, it.owner) }) else emptyList(),
-        shows = if (SearchScope.Shows in scopes) page(shows.filter { match(it.name, it.publisher) }) else emptyList()
+        tracks = if (SearchScope.Tracks in
+            scopes
+        ) {
+            page(tracks.filter { match(it.title, it.artist) })
+        } else {
+            emptyList()
+        },
+        artists = if (SearchScope.Artists in
+            scopes
+        ) {
+            page(artists.filter { match(it.name) })
+        } else {
+            emptyList()
+        },
+        albums = if (SearchScope.Albums in
+            scopes
+        ) {
+            page(albums.filter { match(it.title, it.artist) })
+        } else {
+            emptyList()
+        },
+        playlists = if (SearchScope.Playlists in
+            scopes
+        ) {
+            page(playlists.filter { match(it.name, it.owner) })
+        } else {
+            emptyList()
+        },
+        shows = if (SearchScope.Shows in
+            scopes
+        ) {
+            page(shows.filter { match(it.name, it.publisher) })
+        } else {
+            emptyList()
+        }
     )
 }

@@ -37,7 +37,8 @@ class PlexApiTest {
 
     @Test fun `tracks carry the media part and the liked filter`() = runTest {
         val transport = RecordingTransport(
-            "/library/sections/1/all" to """{"MediaContainer":{"size":1,"totalSize":9,"offset":0,"Metadata":[
+            "/library/sections/1/all" to
+                """{"MediaContainer":{"size":1,"totalSize":9,"offset":0,"Metadata":[
                 {"ratingKey":"3","type":"track","title":"Bau auf","grandparentTitle":"DDR",
                  "grandparentRatingKey":"1","parentTitle":"Album","parentRatingKey":"2",
                  "parentThumb":"/library/metadata/2/thumb/1","duration":195792,
@@ -53,7 +54,10 @@ class PlexApiTest {
         assertEquals("/library/metadata/2/thumb/1", track.artThumb)
         assertEquals(9, page.total)
         assertTrue(transport.urls.single().contains("userRating%3E=${PLEX_SAVED_RATING.toInt()}"))
-        assertEquals("http://plex.test:32400/library/parts/1/file.mp3", api.streamUrl(track.partKey!!))
+        assertEquals(
+            "http://plex.test:32400/library/parts/1/file.mp3",
+            api.streamUrl(track.partKey!!)
+        )
     }
 
     @Test fun `playlists and their items are read with the audio filter`() = runTest {
@@ -62,7 +66,8 @@ class PlexApiTest {
                 {"ratingKey":"47","type":"playlist","title":"Mix","playlistType":"audio",
                  "leafCount":2,"composite":"/playlists/47/composite/1"}
             ]}}""",
-            "/playlists/47/items" to """{"MediaContainer":{"size":1,"totalSize":2,"offset":0,"Metadata":[
+            "/playlists/47/items" to
+                """{"MediaContainer":{"size":1,"totalSize":2,"offset":0,"Metadata":[
                 {"ratingKey":"3","type":"track","title":"Bau auf","playlistItemID":"9",
                  "parentThumb":"/library/metadata/2/thumb/1","duration":195792,
                  "Media":[{"Part":[{"key":"/library/parts/1/file.mp3"}]}]}
@@ -114,7 +119,10 @@ class PlexApiTest {
         val api = api(RecordingTransport())
         assertNull(api.artUrl(null))
         assertNull(api.artUrl(""))
-        assertEquals("http://plex.test:32400/library/metadata/3/thumb/1", api.artUrl("/library/metadata/3/thumb/1"))
+        assertEquals(
+            "http://plex.test:32400/library/metadata/3/thumb/1",
+            api.artUrl("/library/metadata/3/thumb/1")
+        )
     }
 
     private fun api(transport: PlexTransport) = HttpPlexApi(
@@ -127,7 +135,8 @@ class PlexApiTest {
         transport
     )
 
-    private class RecordingTransport(private vararg val responses: Pair<String, String>) : PlexTransport {
+    private class RecordingTransport(private vararg val responses: Pair<String, String>) :
+        PlexTransport {
         val urls = mutableListOf<String>()
         val calls = mutableListOf<Pair<String, String>>()
 

@@ -196,7 +196,19 @@ fun EditPlaylistScreen(
         actions = buildList {
             add(SideAction.back("back", resources.getString(R.string.action_back), onBack))
             if (dirty) {
-                add(SideAction.forward("save", if (saving) resources.getString(R.string.playlist_saving) else resources.getString(R.string.action_save), save))
+                add(
+                    SideAction.forward(
+                        "save",
+                        if (saving) {
+                            resources.getString(
+                                R.string.playlist_saving
+                            )
+                        } else {
+                            resources.getString(R.string.action_save)
+                        },
+                        save
+                    )
+                )
             }
         }
     )
@@ -207,7 +219,10 @@ fun EditPlaylistScreen(
             confirmAction(
                 key = "removeEntry",
                 label = UiText.of(R.string.action_remove),
-                description = UiText.of(R.string.a11y_remove_from_playlist, removing?.item?.title.orEmpty()),
+                description = UiText.of(
+                    R.string.a11y_remove_from_playlist,
+                    removing?.item?.title.orEmpty()
+                ),
                 icon = SidekitIcon.DeleteForever,
                 resources = LocalContext.current.resources,
                 onClick = {
@@ -268,7 +283,13 @@ fun EditPlaylistScreen(
         )
         // The form is row 0, the section label row 1, the optional Add songs row 2, and the
         // playlist's first track follows.
-        LoadMoreFocus(moreFocus, listState, collection.items.size, loadingMore, firstItemListIndex = firstTrackIndex)
+        LoadMoreFocus(
+            moreFocus,
+            listState,
+            collection.items.size,
+            loadingMore,
+            firstItemListIndex = firstTrackIndex
+        )
         SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
             item(key = "name") {
                 if (!canEditName) {
@@ -298,7 +319,11 @@ fun EditPlaylistScreen(
                         if (remainingTotal == visible.size) {
                             resources.getString(R.string.playlist_tracks, visible.size)
                         } else {
-                            resources.getString(R.string.playlist_tracks_of, visible.size, remainingTotal)
+                            resources.getString(
+                                R.string.playlist_tracks_of,
+                                visible.size,
+                                remainingTotal
+                            )
                         },
                         Modifier.listFade(listState, 1)
                     )
@@ -352,7 +377,13 @@ fun EditPlaylistScreen(
                                     ),
                                     index = null,
                                     // The gutter takes the duration's slot while it is showing.
-                                    trailing = if (gutterVisible) null else formatListDuration(item.durationMs),
+                                    trailing = if (gutterVisible) {
+                                        null
+                                    } else {
+                                        formatListDuration(
+                                            item.durationMs
+                                        )
+                                    },
                                     // The row has no second verb here: the gutter square is the only
                                     // thing a press could do.
                                     onClick = { gutter.touchDismissed(key) }
@@ -371,7 +402,12 @@ fun EditPlaylistScreen(
                                         index = index,
                                         // The next visible row, else the one above when the last row
                                         // in the draft goes.
-                                        neighbourKey = nextVisibleKey(collection.items.size, index, removed, rowKeys)
+                                        neighbourKey = nextVisibleKey(
+                                            collection.items.size,
+                                            index,
+                                            removed,
+                                            rowKeys
+                                        )
                                     )
                                 }
                             )
@@ -403,7 +439,12 @@ fun EditPlaylistScreen(
 }
 
 /** The neighbour of a row the draft is about to drop: below first, else above. */
-private fun nextVisibleKey(itemCount: Int, index: Int, removed: Set<Int>, keys: List<String>): Any? {
+private fun nextVisibleKey(
+    itemCount: Int,
+    index: Int,
+    removed: Set<Int>,
+    keys: List<String>
+): Any? {
     for (candidate in index + 1 until itemCount) {
         if (candidate !in removed) return keys.getOrNull(candidate)
     }
@@ -414,11 +455,7 @@ private fun nextVisibleKey(itemCount: Int, index: Int, removed: Set<Int>, keys: 
 }
 
 /** The removal the bar is asking about, and where the cursor goes once the row is gone. */
-private data class PendingRemoval(
-    val item: MediaItem,
-    val index: Int,
-    val neighbourKey: Any?
-)
+private data class PendingRemoval(val item: MediaItem, val index: Int, val neighbourKey: Any?)
 
 /** Keeps the staged removal indices across the trip to the add-songs picker. */
 private val RemovedIndexesSaver = Saver<Set<Int>, IntArray>(

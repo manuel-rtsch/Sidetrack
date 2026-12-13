@@ -29,7 +29,12 @@ class ClearHistoryTest {
     @Test fun `clear history can be undone`() = runTest(dispatcher) {
         val track = MockSpotifyDataSource.recentlyPlayed.first()
         val history = HistoryRepository(load = { listOf(HistoryEntry(track, 1)) })
-        val vm = SidetrackViewModel(SpotifyMediaCatalog(MockSpotifyDataSource), history = history, simulatePlayback = false)
+        val vm =
+            SidetrackViewModel(
+                SpotifyMediaCatalog(MockSpotifyDataSource),
+                history = history,
+                simulatePlayback = false
+            )
 
         assertTrue(vm.clearHistory())
         assertEquals(0, vm.state.value.recent.size)

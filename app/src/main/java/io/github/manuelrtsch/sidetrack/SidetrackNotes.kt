@@ -3,11 +3,7 @@ package io.github.manuelrtsch.sidetrack
 import java.util.LinkedHashMap
 
 /** One notes screen: the heading, the plain-text body and the action-bar label. */
-internal data class SidetrackNote(
-    val title: String,
-    val body: String,
-    val label: String
-)
+internal data class SidetrackNote(val title: String, val body: String, val label: String)
 
 /**
  * The text behind the notes reading screen.
@@ -20,8 +16,14 @@ internal data class SidetrackNote(
  */
 internal object SidetrackNotes {
     private var sequence = 0
-    private val entries = object : LinkedHashMap<String, SidetrackNote>(ROUTE_TARGET_CAPACITY, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SidetrackNote>?): Boolean = size > ROUTE_TARGET_CAPACITY
+    private val entries = object : LinkedHashMap<String, SidetrackNote>(
+        ROUTE_TARGET_CAPACITY,
+        0.75f,
+        true
+    ) {
+        override fun removeEldestEntry(
+            eldest: MutableMap.MutableEntry<String, SidetrackNote>?
+        ): Boolean = size > ROUTE_TARGET_CAPACITY
     }
 
     fun remember(title: String, body: String, label: String): String {

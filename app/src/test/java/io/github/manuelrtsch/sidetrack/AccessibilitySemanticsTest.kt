@@ -80,8 +80,15 @@ class AccessibilitySemanticsTest {
         // description and the drawn title used to make TalkBack say the same thing twice.
         compose.onAllNodesWithContentDescription("Couldn't load this artist").assertCountEquals(1)
         compose.onNodeWithContentDescription("Couldn't load this artist")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "No internet connection"))
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.StateDescription,
+                    "No internet connection"
+                )
+            )
+            .assert(
+                SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+            )
         compose.onNodeWithText("Couldn't load this artist").assertDoesNotExist()
     }
 
@@ -92,7 +99,9 @@ class AccessibilitySemanticsTest {
         }
 
         compose.onNodeWithContentDescription("Loading artist")
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+            .assert(
+                SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+            )
     }
 
     @Test

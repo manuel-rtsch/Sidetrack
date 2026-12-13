@@ -40,7 +40,8 @@ fun AccountScreen(
     val baseActions = remember(label, onBack) {
         listOf(SideAction.back("back", label, onBack))
     }
-    val normal = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, resources)
+    val normal =
+        noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, resources)
     // A question takes the Back key: Back answers "no" and stays on the account page.
     PromptBack(live = confirmingSignOut, onDismiss = { confirmingSignOut = false })
     val actions = if (confirmingSignOut) {
@@ -71,7 +72,9 @@ fun AccountScreen(
                     SidetrackItem(
                         resources.getString(R.string.settings_service),
                         modifier.focusRequester(rows.first),
-                        secondary = serviceName.ifEmpty { resources.getString(R.string.settings_not_signed_in) },
+                        secondary = serviceName.ifEmpty {
+                            resources.getString(R.string.settings_not_signed_in)
+                        },
                         secondaryToEnd = true
                     )
                 }

@@ -77,17 +77,18 @@ class SpotifySessionNativeTest {
         session.playback.stop()
     }
 
-    @Test fun `the plan is the session's own attribute, read once and not from the Web API`() = runBlocking {
-        native.plan = "free"
-        val session = session()
+    @Test fun `the plan is the session's own attribute, read once and not from the Web API`() =
+        runBlocking {
+            native.plan = "free"
+            val session = session()
 
-        session.play(track("a").key, "spotify:track:a")
-        session.play(track("b").key, "spotify:track:b")
+            session.play(track("a").key, "spotify:track:a")
+            session.play(track("b").key, "spotify:track:b")
 
-        assertFalse(session.playbackEntitled)
-        assertEquals(1, native.calls.count { it == "accountType" })
-        session.playback.stop()
-    }
+            assertFalse(session.playbackEntitled)
+            assertEquals(1, native.calls.count { it == "accountType" })
+            session.playback.stop()
+        }
 
     @Test fun `a premium plan from the session keeps playback entitled`() = runBlocking {
         native.plan = "premium"
@@ -132,20 +133,24 @@ class SpotifySessionNativeTest {
 
         session.play(track("a").key, "spotify:track:a", forceReconnect = true)
 
-        assertEquals(listOf("connect:access", "createPlayer", "load:spotify:track:a@0:true"), gatewayCalls())
+        assertEquals(
+            listOf("connect:access", "createPlayer", "load:spotify:track:a@0:true"),
+            gatewayCalls()
+        )
         session.playback.stop()
     }
 
-    @Test fun `a track the player rejects surfaces as unavailable and leaves playback stopped`() = runBlocking {
-        val session = session()
-        native.loadSucceeds = false
+    @Test fun `a track the player rejects surfaces as unavailable and leaves playback stopped`() =
+        runBlocking {
+            val session = session()
+            native.loadSucceeds = false
 
-        val error = runCatching { session.play(track("a").key, "spotify:track:a") }
-            .exceptionOrNull() as SpotifyGatewayException
+            val error = runCatching { session.play(track("a").key, "spotify:track:a") }
+                .exceptionOrNull() as SpotifyGatewayException
 
-        assertEquals(SpotifyFailure.TrackUnavailable, error.failure)
-        assertFalse(session.playback.isActive)
-    }
+            assertEquals(SpotifyFailure.TrackUnavailable, error.failure)
+            assertFalse(session.playback.isActive)
+        }
 
     @Test fun `a preload failure does not disturb the playing item`() = runBlocking {
         val session = session()
@@ -369,14 +374,11 @@ class SpotifySessionNativeTest {
      * Plays an item the way the ViewModel does: the controller's resume/halt paths read
      * `playback.current`, which only `setNowPlaying` installs.
      */
-    private fun start(
-        session: SpotifySession,
-        id: String,
-        positionMs: Long = 0L
-    ): Unit = runBlocking {
-        session.play(track(id).key, "spotify:track:$id", positionMs)
-        session.playback.setNowPlaying(track(id), positionMs)
-    }
+    private fun start(session: SpotifySession, id: String, positionMs: Long = 0L): Unit =
+        runBlocking {
+            session.play(track(id).key, "spotify:track:$id", positionMs)
+            session.playback.setNowPlaying(track(id), positionMs)
+        }
 
     private fun track(id: String): Track = Track(
         id = id,
@@ -441,13 +443,21 @@ class SpotifySessionNativeTest {
         }
         override fun hasPlayer(): Boolean = playerAttached
 
-        override fun createPlayer(bitrateKbps: Int, normalization: Boolean, gapless: Boolean): Boolean {
+        override fun createPlayer(
+            bitrateKbps: Int,
+            normalization: Boolean,
+            gapless: Boolean
+        ): Boolean {
             calls += "createPlayer"
             playerAttached = true
             return true
         }
 
-        override fun recreatePlayer(bitrateKbps: Int, normalization: Boolean, gapless: Boolean): Boolean {
+        override fun recreatePlayer(
+            bitrateKbps: Int,
+            normalization: Boolean,
+            gapless: Boolean
+        ): Boolean {
             calls += "recreatePlayer"
             return true
         }
@@ -478,9 +488,7 @@ class SpotifySessionNativeTest {
         override fun catalogArtist(id: String): String? = catalogArtistJson
     }
 
-    private class FakeStore(
-        var credentials: SpotifyCredentials? = null
-    ) : SpotifyCredentialStore {
+    private class FakeStore(var credentials: SpotifyCredentials? = null) : SpotifyCredentialStore {
         override fun read(): SpotifyCredentials? = credentials
         override fun save(credentials: SpotifyCredentials) {
             this.credentials = credentials
@@ -498,6 +506,7 @@ class SpotifySessionNativeTest {
             redirectUri: String
         ): SpotifyCredentials = error("not used")
 
-        override suspend fun refresh(clientId: String, refreshToken: String): SpotifyCredentials = error("not used")
+        override suspend fun refresh(clientId: String, refreshToken: String): SpotifyCredentials =
+            error("not used")
     }
 }

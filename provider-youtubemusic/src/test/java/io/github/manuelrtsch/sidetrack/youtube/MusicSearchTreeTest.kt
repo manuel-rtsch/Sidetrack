@@ -100,11 +100,15 @@ class MusicSearchTreeTest {
 
     @Test
     fun `an answer with no shelf is an empty page, not a crash`() {
-        val page = MusicSearchTree.page(json.parseToJsonElement("""{"contents":{}}"""), SearchScope.Tracks)
+        val page = MusicSearchTree.page(
+            json.parseToJsonElement("""{"contents":{}}"""),
+            SearchScope.Tracks
+        )
 
         assertTrue(page.items.isEmpty())
         assertNull(page.continuation)
     }
 
-    private fun root(name: String): JsonElement = json.parseToJsonElement(javaClass.getResource("/youtube/$name.json")!!.readText())
+    private fun root(name: String): JsonElement =
+        json.parseToJsonElement(javaClass.getResource("/youtube/$name.json")!!.readText())
 }

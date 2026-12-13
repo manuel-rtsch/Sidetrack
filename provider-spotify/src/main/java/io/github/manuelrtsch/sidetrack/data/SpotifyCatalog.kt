@@ -64,22 +64,26 @@ interface SpotifyCatalog {
      * Tracks for a station seeded by [trackId]. The native catalog uses librespot's first-party
      * radio endpoint; transports that cannot build a station return an empty list.
      */
-    suspend fun songRadio(trackId: String, limit: Int = CATALOG_PAGE_SIZE): List<Track> = emptyList()
+    suspend fun songRadio(trackId: String, limit: Int = CATALOG_PAGE_SIZE): List<Track> =
+        emptyList()
 
     /**
      * Tracks for a station seeded by [artistId]. Same contract as [songRadio]: transports that
      * cannot build a station return an empty list rather than inventing tracks.
      */
-    suspend fun artistRadio(artistId: String, limit: Int = CATALOG_PAGE_SIZE): List<Track> = emptyList()
+    suspend fun artistRadio(artistId: String, limit: Int = CATALOG_PAGE_SIZE): List<Track> =
+        emptyList()
 
     /**
      * A station seeded by [trackId], including the playlist that backs it when the transport can
      * report one. The default wraps [songRadio], so transports that only return tracks still work.
      */
-    suspend fun songRadioStation(trackId: String, limit: Int = CATALOG_PAGE_SIZE): Station = Station(songRadio(trackId, limit))
+    suspend fun songRadioStation(trackId: String, limit: Int = CATALOG_PAGE_SIZE): Station =
+        Station(songRadio(trackId, limit))
 
     /** A station seeded by [artistId]; same contract as [songRadioStation]. */
-    suspend fun artistRadioStation(artistId: String, limit: Int = CATALOG_PAGE_SIZE): Station = Station(artistRadio(artistId, limit))
+    suspend fun artistRadioStation(artistId: String, limit: Int = CATALOG_PAGE_SIZE): Station =
+        Station(artistRadio(artistId, limit))
 
     suspend fun search(
         query: String,

@@ -62,7 +62,9 @@ class NativeSpotifyCatalogTest {
         val native = FakeNative().apply { playlistItemsAddResult = null }
         val catalog = NativeSpotifyCatalog(native) {}
 
-        val error = runCatching { catalog.addToPlaylist("playlist1", "spotify:track:abc") }.exceptionOrNull()
+        val error = runCatching {
+            catalog.addToPlaylist("playlist1", "spotify:track:abc")
+        }.exceptionOrNull()
 
         assertTrue(error is SpotifyGatewayException)
         assertEquals(SpotifyFailure.Network, (error as SpotifyGatewayException).failure)
@@ -85,7 +87,9 @@ class NativeSpotifyCatalogTest {
         }
         val catalog = NativeSpotifyCatalog(native) {}
 
-        val error = runCatching { catalog.addToPlaylist("playlist1", "spotify:track:abc") }.exceptionOrNull()
+        val error = runCatching {
+            catalog.addToPlaylist("playlist1", "spotify:track:abc")
+        }.exceptionOrNull()
 
         assertTrue(error is SpotifyGatewayException)
         assertEquals(SpotifyFailure.NotAllowed, (error as SpotifyGatewayException).failure)
@@ -93,11 +97,14 @@ class NativeSpotifyCatalogTest {
 
     @Test fun `removal reports a forbidden playlist instead of a transport error`() = runTest {
         val native = FakeNative().apply {
-            playlistItemsRemoveResult = """{"error":"forbidden: this playlist is not yours to edit"}"""
+            playlistItemsRemoveResult =
+                """{"error":"forbidden: this playlist is not yours to edit"}"""
         }
         val catalog = NativeSpotifyCatalog(native) {}
 
-        val error = runCatching { catalog.removeFromPlaylist("playlist1", "spotify:track:abc") }.exceptionOrNull()
+        val error = runCatching {
+            catalog.removeFromPlaylist("playlist1", "spotify:track:abc")
+        }.exceptionOrNull()
 
         assertTrue(error is SpotifyGatewayException)
         assertEquals(SpotifyFailure.NotAllowed, (error as SpotifyGatewayException).failure)
@@ -112,7 +119,10 @@ class NativeSpotifyCatalogTest {
                         .put("id", "playlist1")
                         .put("name", "Mix")
                         .put("editable", true)
-                        .put("actions", JSONObject().put("canAddItems", true).put("canRemoveItems", false))
+                        .put(
+                            "actions",
+                            JSONObject().put("canAddItems", true).put("canRemoveItems", false)
+                        )
                 )
             ).toString()
         }
@@ -265,7 +275,9 @@ class NativeSpotifyCatalogTest {
         val native = FakeNative().apply { libraryResult = "not json" }
         val catalog = NativeSpotifyCatalog(native) {}
 
-        val error = runCatching { catalog.library(LibraryFilter.LikedSongs, 0, 50) }.exceptionOrNull()
+        val error = runCatching {
+            catalog.library(LibraryFilter.LikedSongs, 0, 50)
+        }.exceptionOrNull()
 
         assertTrue(error is SpotifyGatewayException)
         assertEquals(SpotifyFailure.Unknown, (error as SpotifyGatewayException).failure)
@@ -275,7 +287,9 @@ class NativeSpotifyCatalogTest {
         val native = FakeNative().apply { libraryResult = null }
         val catalog = NativeSpotifyCatalog(native) {}
 
-        val error = runCatching { catalog.library(LibraryFilter.LikedSongs, 0, 50) }.exceptionOrNull()
+        val error = runCatching {
+            catalog.library(LibraryFilter.LikedSongs, 0, 50)
+        }.exceptionOrNull()
 
         assertTrue(error is SpotifyGatewayException)
         assertEquals(SpotifyFailure.Network, (error as SpotifyGatewayException).failure)
@@ -285,17 +299,24 @@ class NativeSpotifyCatalogTest {
         val native = FakeNative().apply { libraryResult = """{"error":"SESSION expired"}""" }
         val catalog = NativeSpotifyCatalog(native) {}
 
-        val error = runCatching { catalog.library(LibraryFilter.LikedSongs, 0, 50) }.exceptionOrNull()
+        val error = runCatching {
+            catalog.library(LibraryFilter.LikedSongs, 0, 50)
+        }.exceptionOrNull()
 
         assertTrue(error is SpotifyGatewayException)
-        assertEquals(SpotifyFailure.AuthenticationExpired, (error as SpotifyGatewayException).failure)
+        assertEquals(
+            SpotifyFailure.AuthenticationExpired,
+            (error as SpotifyGatewayException).failure
+        )
     }
 
     @Test fun `other catalog error maps to Network`() = runTest {
         val native = FakeNative().apply { libraryResult = """{"error":"rate limited"}""" }
         val catalog = NativeSpotifyCatalog(native) {}
 
-        val error = runCatching { catalog.library(LibraryFilter.LikedSongs, 0, 50) }.exceptionOrNull()
+        val error = runCatching {
+            catalog.library(LibraryFilter.LikedSongs, 0, 50)
+        }.exceptionOrNull()
 
         assertTrue(error is SpotifyGatewayException)
         assertEquals(SpotifyFailure.Network, (error as SpotifyGatewayException).failure)
@@ -311,7 +332,9 @@ class NativeSpotifyCatalogTest {
         }
         val catalog = NativeSpotifyCatalog(native) {}
 
-        val error = runCatching { catalog.library(LibraryFilter.Playlists, 0, 50) }.exceptionOrNull()
+        val error = runCatching {
+            catalog.library(LibraryFilter.Playlists, 0, 50)
+        }.exceptionOrNull()
 
         assertTrue(error is SpotifyGatewayException)
         assertEquals(SpotifyFailure.Unknown, (error as SpotifyGatewayException).failure)
@@ -320,8 +343,10 @@ class NativeSpotifyCatalogTest {
     @Test fun `artist albums and top tracks parse native fields`() = runTest {
         val native = FakeNative().apply {
             artistResult = """{"id":"a1","name":"Artist","artUrl":"https://example.test/a.jpg"}"""
-            albumsResult = """[{"id":"al1","title":"Album","artist":"Artist","year":2024,"trackCount":3}]"""
-            topTracksResult = """[{"id":"t1","title":"Track","artist":"Artist","durationMs":1234}]"""
+            albumsResult =
+                """[{"id":"al1","title":"Album","artist":"Artist","year":2024,"trackCount":3}]"""
+            topTracksResult =
+                """[{"id":"t1","title":"Track","artist":"Artist","durationMs":1234}]"""
         }
         val catalog = NativeSpotifyCatalog(native) {}
 
@@ -337,7 +362,8 @@ class NativeSpotifyCatalogTest {
 
     @Test fun `song radio parses tracks and forwards the limit`() = runTest {
         val native = FakeNative().apply {
-            songRadioResult = """[{"id":"t2","title":"Similar","artist":"Artist","durationMs":2000,"uri":"spotify:track:t2"}]"""
+            songRadioResult =
+                """[{"id":"t2","title":"Similar","artist":"Artist","durationMs":2000,"uri":"spotify:track:t2"}]"""
         }
         val catalog = NativeSpotifyCatalog(native) {}
 
@@ -350,7 +376,8 @@ class NativeSpotifyCatalogTest {
 
     @Test fun `song radio keeps the station playlist id`() = runTest {
         val native = FakeNative().apply {
-            songRadioResult = """{"playlistId":"37i9dQZF1DXcBWIGoYBM5M","tracks":[{"id":"t2","title":"Similar","artist":"Artist","durationMs":2000}]}"""
+            songRadioResult =
+                """{"playlistId":"37i9dQZF1DXcBWIGoYBM5M","tracks":[{"id":"t2","title":"Similar","artist":"Artist","durationMs":2000}]}"""
         }
         val catalog = NativeSpotifyCatalog(native) {}
 
@@ -362,7 +389,8 @@ class NativeSpotifyCatalogTest {
 
     @Test fun `artist radio parses tracks and forwards the limit`() = runTest {
         val native = FakeNative().apply {
-            artistRadioResult = """[{"id":"t3","title":"Station","artist":"Artist","durationMs":3000}]"""
+            artistRadioResult =
+                """[{"id":"t3","title":"Station","artist":"Artist","durationMs":3000}]"""
         }
         val catalog = NativeSpotifyCatalog(native) {}
 
@@ -420,14 +448,20 @@ class NativeSpotifyCatalogTest {
             libraryLimit = limit
             return libraryResult
         }
-        override fun catalogCollection(kind: String, id: String, offset: Long, limit: Long): String? {
+        override fun catalogCollection(
+            kind: String,
+            id: String,
+            offset: Long,
+            limit: Long
+        ): String? {
             collectionOffset = offset
             collectionLimit = limit
             return collectionResult
         }
         override fun catalogArtist(id: String): String? = artistResult
         override fun catalogAlbumsBy(id: String, offset: Long, limit: Long): String? = albumsResult
-        override fun catalogTopTracks(id: String, offset: Long, limit: Long): String? = topTracksResult
+        override fun catalogTopTracks(id: String, offset: Long, limit: Long): String? =
+            topTracksResult
         override fun catalogSongRadio(id: String, limit: Long): String? {
             radioLimit = limit
             return songRadioResult
@@ -436,7 +470,12 @@ class NativeSpotifyCatalogTest {
             artistRadioLimit = limit
             return artistRadioResult
         }
-        override fun catalogSearch(query: String, scopes: String, offset: Long, limit: Long): String? {
+        override fun catalogSearch(
+            query: String,
+            scopes: String,
+            offset: Long,
+            limit: Long
+        ): String? {
             searchOffset = offset
             searchLimit = limit
             return searchResult

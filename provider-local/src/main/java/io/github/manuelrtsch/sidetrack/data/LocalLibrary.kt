@@ -61,17 +61,23 @@ class MediaStoreLibrarySource(private val context: Context) : LocalLibrarySource
         uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
         columns = TRACK_COLUMNS,
         selection = musicSelection(),
-        sortOrder = "${MediaStore.Audio.Media.ALBUM}, ${MediaStore.Audio.Media.TRACK}, ${MediaStore.Audio.Media.TITLE}"
+        sortOrder =
+            "${MediaStore.Audio.Media.ALBUM}, ${MediaStore.Audio.Media.TRACK}, " +
+                "${MediaStore.Audio.Media.TITLE}"
     ) { cursor ->
         val id = cursor.string(MediaStore.Audio.Media._ID)
         val path = cursor.string(MediaStore.Audio.Media.DATA)
         LocalTrack(
             id = id,
-            title = cursor.string(MediaStore.Audio.Media.TITLE).ifBlank { path.substringAfterLast('/') },
+            title = cursor.string(MediaStore.Audio.Media.TITLE).ifBlank {
+                path.substringAfterLast('/')
+            },
             artist = cursor.string(MediaStore.Audio.Media.ARTIST).unknownTo("Unknown artist"),
             album = cursor.string(MediaStore.Audio.Media.ALBUM).unknownTo("Unknown album"),
             albumId = cursor.string(MediaStore.Audio.Media.ALBUM_ID),
-            durationMs = cursor.getLong(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)),
+            durationMs = cursor.getLong(
+                cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+            ),
             trackNumber = cursor.getInt(cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)),
             year = cursor.optInt(MediaStore.Audio.Media.YEAR),
             path = path
@@ -134,9 +140,11 @@ class MediaStoreLibrarySource(private val context: Context) : LocalLibrarySource
         SidetrackDebug.log("local-library query failed for $uri: ${it.message}")
     }.getOrDefault(emptyList())
 
-    private fun Cursor.string(column: String): String = getString(getColumnIndexOrThrow(column)).orEmpty()
+    private fun Cursor.string(column: String): String =
+        getString(getColumnIndexOrThrow(column)).orEmpty()
 
-    private fun Cursor.optInt(column: String): Int = getColumnIndex(column).takeIf { it >= 0 }?.let { getInt(it) } ?: 0
+    private fun Cursor.optInt(column: String): Int =
+        getColumnIndex(column).takeIf { it >= 0 }?.let { getInt(it) } ?: 0
 
     private companion object {
         val TRACK_COLUMNS = arrayOf(
@@ -154,4 +162,10 @@ class MediaStoreLibrarySource(private val context: Context) : LocalLibrarySource
 }
 
 /** MediaStore writes `<unknown>` literally when a tag is missing; the UI should not say that. */
-internal fun String.unknownTo(fallback: String): String = if (isBlank() || this == MediaStore.UNKNOWN_STRING) fallback else this
+internal fun String.unknownTo(fallback: String): String = if (isBlank() ||
+    this == MediaStore.UNKNOWN_STRING
+) {
+    fallback
+} else {
+    this
+}

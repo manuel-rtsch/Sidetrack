@@ -17,6 +17,9 @@ max_line_length = 100
 ktlint_standard_no-wildcard-imports = disabled
 # Screens are composables with PascalCase names, which is the Compose convention.
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# Test names are descriptive backticked sentences; they are never wrapped, so they do not count
+# against the column limit (ktlint's own escape hatch for this).
+ktlint_ignore_back_ticked_identifier = true
 
 [*.{yml,yaml}]
 indent_size = 2

@@ -155,7 +155,11 @@ val ServiceRuntime.nativeAvailable: Boolean
     get() = (this as? NativePlaybackRuntime)?.nativeAvailable ?: false
 
 /** Rebuilds the connection when the runtime has one; a failure is reported, not thrown. */
-suspend fun ServiceRuntime.reconnectPlayback(): Boolean = (this as? ReconnectablePlaybackRuntime)?.let { runCatching { it.reconnectPlayback() }.isSuccess } ?: false
+suspend fun ServiceRuntime.reconnectPlayback(): Boolean =
+    (this as? ReconnectablePlaybackRuntime)?.let {
+        runCatching { it.reconnectPlayback() }.isSuccess
+    }
+        ?: false
 
 val ServiceRuntime.playbackEntitled: Boolean
     get() = (this as? PlaybackEntitlementRuntime)?.playbackEntitled ?: true
@@ -167,7 +171,8 @@ fun ServiceRuntime.notePlayRequest(id: Long, uri: String?) {
     (this as? NativePlaybackRuntime)?.notePlayRequest(id, uri)
 }
 
-fun ServiceRuntime.consumeHaltStop(uri: String?, playRequestId: Long): Boolean = (this as? NativePlaybackRuntime)?.consumeHaltStop(uri, playRequestId) ?: false
+fun ServiceRuntime.consumeHaltStop(uri: String?, playRequestId: Long): Boolean =
+    (this as? NativePlaybackRuntime)?.consumeHaltStop(uri, playRequestId) ?: false
 
 val ServiceRuntime.serverAddress: String?
     get() = (this as? ServerAddressRuntime)?.serverAddress

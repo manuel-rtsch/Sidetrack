@@ -11,10 +11,7 @@ import io.github.manuelrtsch.sidetrack.SidetrackDebug
  * Pauses playback when the output route disappears, so unplugging headphones never plays out
  * loud. The receiver is only registered while the player is actually playing.
  */
-internal class NoisyAudioGuard(
-    private val context: Context?,
-    private val onNoisy: () -> Unit
-) {
+internal class NoisyAudioGuard(private val context: Context?, private val onNoisy: () -> Unit) {
     private var registered = false
 
     private val receiver = object : BroadcastReceiver() {
@@ -31,7 +28,10 @@ internal class NoisyAudioGuard(
         if (playing == registered) return
         registered = playing
         if (playing) {
-            context.registerReceiver(receiver, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+            context.registerReceiver(
+                receiver,
+                IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+            )
         } else {
             runCatching { context.unregisterReceiver(receiver) }
         }

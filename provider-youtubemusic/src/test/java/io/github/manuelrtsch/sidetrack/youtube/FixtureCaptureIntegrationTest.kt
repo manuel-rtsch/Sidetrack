@@ -35,7 +35,9 @@ class FixtureCaptureIntegrationTest {
             try {
                 val body = block()
                 val trimmed = trim(json.parseToJsonElement(body))
-                val text = Json { prettyPrint = true }.encodeToString(JsonElement.serializer(), trimmed)
+                val text = Json {
+                    prettyPrint = true
+                }.encodeToString(JsonElement.serializer(), trimmed)
                 java.io.File(dir, "$name.json").writeText(text)
                 println("[fixture] $name: ${text.length} bytes")
             } catch (e: Exception) {
@@ -43,17 +45,59 @@ class FixtureCaptureIntegrationTest {
             }
         }
         try {
-            save("search-songs") { tube.search(YouTubeClient.WEB_REMIX, query = QUERY, params = SearchFilter.Songs.requestParams).bodyAsText() }
-            val songs = tube.search(YouTubeClient.WEB_REMIX, query = QUERY, params = SearchFilter.Songs.requestParams).bodyAsText()
+            save("search-songs") {
+                tube.search(
+                    YouTubeClient.WEB_REMIX,
+                    query = QUERY,
+                    params = SearchFilter.Songs.requestParams
+                ).bodyAsText()
+            }
+            val songs = tube.search(
+                YouTubeClient.WEB_REMIX,
+                query = QUERY,
+                params = SearchFilter.Songs.requestParams
+            ).bodyAsText()
             val token = continuationToken(json.parseToJsonElement(songs))
-            if (token != null) save("search-songs-page2") { tube.search(YouTubeClient.WEB_REMIX, continuation = token).bodyAsText() }
-            save("search-albums") { tube.search(YouTubeClient.WEB_REMIX, query = QUERY, params = SearchFilter.Albums.requestParams).bodyAsText() }
-            save("search-artists") { tube.search(YouTubeClient.WEB_REMIX, query = QUERY, params = SearchFilter.Artists.requestParams).bodyAsText() }
-            save("search-playlists") { tube.search(YouTubeClient.WEB_REMIX, query = QUERY, params = SearchFilter.Playlists.requestParams).bodyAsText() }
+            if (token !=
+                null
+            ) {
+                save("search-songs-page2") {
+                    tube.search(YouTubeClient.WEB_REMIX, continuation = token).bodyAsText()
+                }
+            }
+            save("search-albums") {
+                tube.search(
+                    YouTubeClient.WEB_REMIX,
+                    query = QUERY,
+                    params = SearchFilter.Albums.requestParams
+                ).bodyAsText()
+            }
+            save("search-artists") {
+                tube.search(
+                    YouTubeClient.WEB_REMIX,
+                    query = QUERY,
+                    params = SearchFilter.Artists.requestParams
+                ).bodyAsText()
+            }
+            save("search-playlists") {
+                tube.search(
+                    YouTubeClient.WEB_REMIX,
+                    query = QUERY,
+                    params = SearchFilter.Playlists.requestParams
+                ).bodyAsText()
+            }
             save("album") { tube.browse(YouTubeClient.WEB_REMIX, browseId = ALBUM).bodyAsText() }
-            save("playlist") { tube.browse(YouTubeClient.WEB_REMIX, browseId = PLAYLIST).bodyAsText() }
+            save("playlist") {
+                tube.browse(YouTubeClient.WEB_REMIX, browseId = PLAYLIST).bodyAsText()
+            }
             save("artist") { tube.browse(YouTubeClient.WEB_REMIX, browseId = ARTIST).bodyAsText() }
-            save("radio") { tube.next(YouTubeClient.WEB_REMIX, videoId = RADIO_VIDEO, playlistId = "RDAMVM$RADIO_VIDEO").bodyAsText() }
+            save("radio") {
+                tube.next(
+                    YouTubeClient.WEB_REMIX,
+                    videoId = RADIO_VIDEO,
+                    playlistId = "RDAMVM$RADIO_VIDEO"
+                ).bodyAsText()
+            }
         } finally {
             tube.close()
             http.close()
@@ -67,7 +111,9 @@ class FixtureCaptureIntegrationTest {
                 when {
                     name in NOISE -> null
 
-                    name == "thumbnails" && value is JsonArray -> name to JsonArray(value.takeLast(1))
+                    name == "thumbnails" && value is JsonArray ->
+                        name to
+                            JsonArray(value.takeLast(1))
 
                     name.contains("SupportedConfigs") -> null
 
@@ -105,8 +151,12 @@ class FixtureCaptureIntegrationTest {
 
     /** The token any continuation shape carries, so a page-2 fixture can be recorded too. */
     private fun continuationToken(node: JsonElement): String? = when (node) {
-        is JsonObject -> (node["continuationCommand"] as? JsonObject)?.let { it["token"]?.text() ?: it["request"]?.text() }
-            ?: ((node["nextContinuationData"] ?: node["reloadContinuationData"]) as? JsonObject)?.let { it["continuation"]?.text() }
+        is JsonObject -> (node["continuationCommand"] as? JsonObject)?.let {
+            it["token"]?.text()
+                ?: it["request"]?.text()
+        }
+            ?: ((node["nextContinuationData"] ?: node["reloadContinuationData"]) as? JsonObject)
+                ?.let { it["continuation"]?.text() }
             ?: node.values.firstNotNullOfOrNull(::continuationToken)
 
         is JsonArray -> node.firstNotNullOfOrNull(::continuationToken)
@@ -114,7 +164,9 @@ class FixtureCaptureIntegrationTest {
         else -> null
     }
 
-    private fun JsonElement?.text(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
+    private fun JsonElement?.text(): String? = (this as? JsonPrimitive)?.takeIf {
+        it.isString
+    }?.content
 
     private companion object {
         const val QUERY = "toto africa"

@@ -37,7 +37,8 @@ internal class QueueController(
         return at
     }
 
-    fun restoreRemovedUpcoming(index: Int, item: MediaItem) = effects.applyQueue(queue.restoreRemovedUpcoming(index, item), syncNowPlaying = false)
+    fun restoreRemovedUpcoming(index: Int, item: MediaItem) =
+        effects.applyQueue(queue.restoreRemovedUpcoming(index, item), syncNowPlaying = false)
 
     fun moveUpcoming(from: Int, to: Int) {
         effects.applyQueue(queue.moveUpcoming(from, to), syncNowPlaying = false)
@@ -104,7 +105,8 @@ internal class QueueController(
     fun queueAlbum(album: Album) = queueLibraryCollection(album.key, UiText.of(R.string.noun_album))
 
     /** Playlist pages are paged too, so the same complete-collection rule applies. */
-    fun queuePlaylist(playlist: Playlist) = queueLibraryCollection(playlist.key, UiText.of(R.string.noun_playlist))
+    fun queuePlaylist(playlist: Playlist) =
+        queueLibraryCollection(playlist.key, UiText.of(R.string.noun_playlist))
 
     /** Queues the newest episode from a show row without opening the show page. */
     fun queueLatestEpisode(show: Show) {
@@ -176,7 +178,11 @@ internal class QueueController(
     private fun queuedNotice(items: List<MediaItem>): UiText {
         val episodes = items.all { it is Episode }
         return UiText.quantity(
-            if (episodes) R.plurals.notice_added_episodes_to_queue else R.plurals.notice_added_tracks_to_queue,
+            if (episodes) {
+                R.plurals.notice_added_episodes_to_queue
+            } else {
+                R.plurals.notice_added_tracks_to_queue
+            },
             items.size
         )
     }
@@ -187,5 +193,6 @@ internal class QueueController(
         return removed
     }
 
-    fun restoreUpcoming(items: List<MediaItem>) = effects.applyQueue(queue.restoreUpcoming(items), syncNowPlaying = false)
+    fun restoreUpcoming(items: List<MediaItem>) =
+        effects.applyQueue(queue.restoreUpcoming(items), syncNowPlaying = false)
 }

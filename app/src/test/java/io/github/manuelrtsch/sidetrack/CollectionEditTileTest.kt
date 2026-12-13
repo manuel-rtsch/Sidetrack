@@ -59,7 +59,9 @@ class CollectionEditTileTest {
 
     @Test
     fun `an album has nothing to edit`() {
-        val album = runBlocking { MockSpotifyDataSource.collection(CollectionType.Album, "night_signals") }!!
+        val album = runBlocking {
+            MockSpotifyDataSource.collection(CollectionType.Album, "night_signals")
+        }!!
         show(album, onEdit = null)
 
         compose.onNodeWithContentDescription("Save").assertExists()

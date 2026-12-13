@@ -123,14 +123,22 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
         server.reply { req ->
             when {
                 req.path.startsWith("/Playlists/") && req.path.endsWith("/Items") ->
-                    FakeJellyfin.Res(200, page("""{"Id":"$ITEM_ID","Name":"Entry","Type":"Audio","PlaylistItemId":"entry-1"}"""))
+                    FakeJellyfin.Res(
+                        200,
+                        page(
+                            """{"Id":"$ITEM_ID","Name":"Entry","Type":"Audio","PlaylistItemId":"entry-1"}"""
+                        )
+                    )
 
                 req.path.startsWith("/Playlists/") -> FakeJellyfin.Res(
                     200,
                     """{"OpenAccess":false,"ItemIds":["$ITEM_ID"],"Shares":[{"UserId":"$USER_ID","CanEdit":true}]}"""
                 )
 
-                else -> FakeJellyfin.Res(200, """{"Id":"$PLAYLIST_ID","Name":"Late Night","Type":"Playlist"}""")
+                else -> FakeJellyfin.Res(
+                    200,
+                    """{"Id":"$PLAYLIST_ID","Name":"Late Night","Type":"Playlist"}"""
+                )
             }
         }
         val api = api()
@@ -151,11 +159,21 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
         server.reply { req ->
             when {
                 req.path.startsWith("/Playlists/") && req.path.endsWith("/Items") ->
-                    FakeJellyfin.Res(200, page("""{"Id":"$ALBUM_ID","Name":"Other","Type":"Audio","PlaylistItemId":"entry-9"}"""))
+                    FakeJellyfin.Res(
+                        200,
+                        page(
+                            """{"Id":"$ALBUM_ID","Name":"Other","Type":"Audio","PlaylistItemId":"entry-9"}"""
+                        )
+                    )
 
-                req.path.startsWith("/Playlists/") -> FakeJellyfin.Res(200, """{"OpenAccess":true,"Shares":[],"ItemIds":[]}""")
+                req.path.startsWith(
+                    "/Playlists/"
+                ) -> FakeJellyfin.Res(200, """{"OpenAccess":true,"Shares":[],"ItemIds":[]}""")
 
-                else -> FakeJellyfin.Res(200, """{"Id":"$PLAYLIST_ID","Name":"Late Night","Type":"Playlist"}""")
+                else -> FakeJellyfin.Res(
+                    200,
+                    """{"Id":"$PLAYLIST_ID","Name":"Late Night","Type":"Playlist"}"""
+                )
             }
         }
         val api = api()
@@ -184,7 +202,10 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
                 FakeJellyfin.Res(404, "{}")
             }
         }
-        val created = api().createPlaylist("Road Trip", listOf(ITEM_ID, "33333333-3333-3333-3333-333333333333"))
+        val created = api().createPlaylist(
+            "Road Trip",
+            listOf(ITEM_ID, "33333333-3333-3333-3333-333333333333")
+        )
         assertEquals("new-playlist", created)
         val post = server.requests.last()
         assertEquals("POST", post.method)
@@ -198,7 +219,12 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
         server.reply { req ->
             when {
                 req.method == "GET" && req.path.endsWith("/Items") ->
-                    FakeJellyfin.Res(200, page("""{"Id":"$ITEM_ID","Name":"Entry","Type":"Audio","PlaylistItemId":"entry-1"}"""))
+                    FakeJellyfin.Res(
+                        200,
+                        page(
+                            """{"Id":"$ITEM_ID","Name":"Entry","Type":"Audio","PlaylistItemId":"entry-1"}"""
+                        )
+                    )
 
                 else -> FakeJellyfin.Res(204, "{}")
             }
@@ -211,25 +237,39 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
         assertTrue(delete.query.orEmpty().contains("entryIds=entry-1"))
     }
 
-    @Test fun `the entry scan asks for one page at a time so a long playlist is not cut off`() = runBlocking {
-        server.reply { req ->
-            when {
-                req.method == "GET" && req.path.endsWith("/Items") -> FakeJellyfin.Res(200, page(ITEM))
-                else -> FakeJellyfin.Res(204, "{}")
+    @Test fun `the entry scan asks for one page at a time so a long playlist is not cut off`() =
+        runBlocking {
+            server.reply { req ->
+                when {
+                    req.method == "GET" && req.path.endsWith(
+                        "/Items"
+                    ) -> FakeJellyfin.Res(200, page(ITEM))
+
+                    else -> FakeJellyfin.Res(204, "{}")
+                }
             }
+
+            api().removeFromPlaylist(PLAYLIST_ID, ITEM_ID)
+
+            val scan = server.requests.first { it.method == "GET" && it.path.endsWith("/Items") }
+            assertEquals(
+                "0",
+                scan.query.orEmpty().substringAfter("startIndex=").substringBefore('&')
+            )
+            assertEquals(
+                PLAYLIST_SCAN_PAGE_SIZE.toString(),
+                scan.query.orEmpty().substringAfter("limit=").substringBefore('&')
+            )
         }
-
-        api().removeFromPlaylist(PLAYLIST_ID, ITEM_ID)
-
-        val scan = server.requests.first { it.method == "GET" && it.path.endsWith("/Items") }
-        assertEquals("0", scan.query.orEmpty().substringAfter("startIndex=").substringBefore('&'))
-        assertEquals(PLAYLIST_SCAN_PAGE_SIZE.toString(), scan.query.orEmpty().substringAfter("limit=").substringBefore('&'))
-    }
 
     @Test fun `adding to a playlist reports the size before the append`() = runBlocking {
         server.reply { req ->
             when {
-                req.method == "GET" -> FakeJellyfin.Res(200, """{"OpenAccess":true,"Shares":[],"ItemIds":["$ITEM_ID","$ALBUM_ID"]}""")
+                req.method == "GET" -> FakeJellyfin.Res(
+                    200,
+                    """{"OpenAccess":true,"Shares":[],"ItemIds":["$ITEM_ID","$ALBUM_ID"]}"""
+                )
+
                 else -> FakeJellyfin.Res(200, "{}")
             }
         }
@@ -245,23 +285,28 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
 
     // --- sign-in ---------------------------------------------------------------------------------
 
-    @Test fun `sign-in refuses a server older than 12 and names it, before sending the password`() = runBlocking {
-        server.reply { FakeJellyfin.Res(200, """{"Version":"10.9.11","ProductName":"Jellyfin Server"}""") }
+    @Test fun `sign-in refuses a server older than 12 and names it, before sending the password`() =
+        runBlocking {
+            server.reply {
+                FakeJellyfin.Res(200, """{"Version":"10.9.11","ProductName":"Jellyfin Server"}""")
+            }
 
-        val failure = runCatching {
-            SdkJellyfinAuthenticator(context).signIn(server.base, "demo", "secret")
-        }.exceptionOrNull()
+            val failure = runCatching {
+                SdkJellyfinAuthenticator(context).signIn(server.base, "demo", "secret")
+            }.exceptionOrNull()
 
-        assertTrue(failure is ServiceException)
-        assertEquals(ServiceFailure.NotConnected, (failure as ServiceException).failure)
-        assertTrue(failure.message.orEmpty().contains("10.9.11"))
-        assertTrue(server.requests.none { it.path.contains("AuthenticateByName") })
-    }
+            assertTrue(failure is ServiceException)
+            assertEquals(ServiceFailure.NotConnected, (failure as ServiceException).failure)
+            assertTrue(failure.message.orEmpty().contains("10.9.11"))
+            assertTrue(server.requests.none { it.path.contains("AuthenticateByName") })
+        }
 
     @Test fun `sign-in proceeds on a 12 server and keeps the token`() = runBlocking {
         server.reply { req ->
             when {
-                req.path.endsWith("/System/Info/Public") -> FakeJellyfin.Res(200, """{"Version":"12.4.0"}""")
+                req.path.endsWith(
+                    "/System/Info/Public"
+                ) -> FakeJellyfin.Res(200, """{"Version":"12.4.0"}""")
 
                 req.path.contains("AuthenticateByName") -> FakeJellyfin.Res(
                     200,
@@ -380,7 +425,15 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
         api.announceCapabilities()
         assertTrue(server.requests.last().path.contains("/Sessions/Capabilities"))
 
-        val report = JellyfinPlaybackReport(ITEM_ID, 12_000L, "src", "session", paused = true, directPlay = false)
+        val report =
+            JellyfinPlaybackReport(
+                ITEM_ID,
+                12_000L,
+                "src",
+                "session",
+                paused = true,
+                directPlay = false
+            )
         api.reportStart(report)
         assertTrue(server.requests.last().path.endsWith("/Sessions/Playing"))
         assertTrue(server.requests.last().body.contains("\"PositionTicks\":120000000"))
@@ -400,7 +453,10 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
         server.reply {
             FakeJellyfin.Res(
                 200,
-                """{"MediaSources":[${source(supportsDirectPlay = false, transcodingUrl = "/Audio/$ITEM_ID/stream.mp3?x=1")}],
+                """{"MediaSources":[${source(
+                    supportsDirectPlay = false,
+                    transcodingUrl = "/Audio/$ITEM_ID/stream.mp3?x=1"
+                )}],
                     "PlaySessionId":"session"}"""
             )
         }
@@ -425,7 +481,9 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
         server.reply {
             FakeJellyfin.Res(
                 200,
-                """{"MediaSources":[${source(transcodingUrl = "https://cdn.example/stream")}],"PlaySessionId":"s"}"""
+                """{"MediaSources":[${source(
+                    transcodingUrl = "https://cdn.example/stream"
+                )}],"PlaySessionId":"s"}"""
             )
         }
 

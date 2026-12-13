@@ -34,7 +34,9 @@ fun View.armedHaptic() {
  * such id and `performHapticFeedback` would answer with silence, so a hold ticks instead.
  */
 fun View.actionHaptic(destructive: Boolean) {
-    performHapticFeedback(if (destructive) destructiveHaptic() else HapticFeedbackConstants.CONTEXT_CLICK)
+    performHapticFeedback(
+        if (destructive) destructiveHaptic() else HapticFeedbackConstants.CONTEXT_CLICK
+    )
 }
 
 private fun destructiveHaptic(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

@@ -91,7 +91,9 @@ internal class SpotifyStallRecovery(
             // A stall while the radio is off is not a stall the player can recover from: the attempt
             // would walk every access point and report the same DNS failure, and the silence would
             // last as long as the connection walk. Waiting costs nothing and keeps the attempt count.
-            SidetrackDebug.log("recoverPlayback deferred: no network uri=$uri positionMs=$positionMs")
+            SidetrackDebug.log(
+                "recoverPlayback deferred: no network uri=$uri positionMs=$positionMs"
+            )
             playback.pause()
             playback.emitNotice(PlaybackNotice.PlaybackStopped)
             awaitNetwork(item.key, uri, positionMs, playback.transportGeneration)
@@ -106,7 +108,9 @@ internal class SpotifyStallRecovery(
      */
     private fun attempt(key: MediaKey, uri: String, positionMs: Long, now: Long) {
         recoveries.addLast(now)
-        SidetrackDebug.log("recoverPlayback uri=$uri positionMs=$positionMs attempt=${recoveries.size}")
+        SidetrackDebug.log(
+            "recoverPlayback uri=$uri positionMs=$positionMs attempt=${recoveries.size}"
+        )
         playbackScope.launch {
             // A stall usually means the access-point connection is dead even when librespot has
             // not marked the session invalid yet, so rebuild it instead of reloading on the same

@@ -159,7 +159,12 @@ fun SidekitSwipeRow(
     val arm = remember { Animatable(0f) }
 
     val isOpen by remember { derivedStateOf { offset < -1f } }
-    val armed by remember { derivedStateOf { metrics.width > 0 && -offset > metrics.width * FULL_SWIPE_FRACTION } }
+    val armed by remember {
+        derivedStateOf {
+            metrics.width > 0 &&
+                -offset > metrics.width * FULL_SWIPE_FRACTION
+        }
+    }
 
     fun settle(target: Float, velocity: Float = 0f, then: (() -> Unit)? = null) {
         settleJob?.cancel()
@@ -188,7 +193,13 @@ fun SidekitSwipeRow(
         }
     }
     LaunchedEffect(group, key) {
-        snapshotFlow { group.openKey }.collect { open -> if (open != key && !dragging && offset != 0f) settle(0f) }
+        snapshotFlow { group.openKey }.collect { open ->
+            if (open != key && !dragging &&
+                offset != 0f
+            ) {
+                settle(0f)
+            }
+        }
     }
     LaunchedEffect(focused, actionFocused) {
         when {
@@ -294,7 +305,8 @@ fun SidekitSwipeRow(
                     when {
                         armed -> settle(-width, velocity) { performAction() }
 
-                        velocity < -FLING_VELOCITY || (offset < openOffset / 2f && velocity < FLING_VELOCITY) ->
+                        velocity < -FLING_VELOCITY ||
+                            (offset < openOffset / 2f && velocity < FLING_VELOCITY) ->
                             settle(openOffset, velocity)
 
                         else -> {

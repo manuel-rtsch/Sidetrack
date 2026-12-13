@@ -82,14 +82,25 @@ class SignInFieldTest {
     fun `the last server is filled in but the account fields stay blank`() {
         showSignIn(initialServerUrl = "https://music.example.org")
         field(0).assertTextEquals("https://music.example.org")
-        field(1).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
-        field(2).assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
+        field(
+            1
+        ).assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(""))
+        )
+        field(
+            2
+        ).assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(""))
+        )
     }
 
     @Test
     fun `a prefilled server is submitted with the typed account`() {
         var submitted: Triple<String, String, String>? = null
-        showSignIn("https://music.example.org") { server, user, secret -> submitted = Triple(server, user, secret) }
+        showSignIn("https://music.example.org") { server, user, secret ->
+            submitted =
+                Triple(server, user, secret)
+        }
         field(1).performTextInput("manuel")
         field(2).performTextInput("hunter2")
         field(2).performClick()

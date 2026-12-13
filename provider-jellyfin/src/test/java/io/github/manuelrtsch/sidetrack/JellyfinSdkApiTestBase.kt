@@ -45,7 +45,11 @@ abstract class JellyfinSdkApiTestBase {
 
     @Before fun deviceId() {
         // The SDK's AndroidDevice reads this; Robolectric leaves it null by default.
-        Settings.Secure.putString(context.contentResolver, Settings.Secure.ANDROID_ID, "sidetrack-test-device")
+        Settings.Secure.putString(
+            context.contentResolver,
+            Settings.Secure.ANDROID_ID,
+            "sidetrack-test-device"
+        )
     }
 
     @After fun stop() = server.stop()
@@ -57,7 +61,8 @@ abstract class JellyfinSdkApiTestBase {
 
     // --- helpers -------------------------------------------------------------------------------
 
-    protected fun page(item: String): String = """{"Items":[$item],"TotalRecordCount":1,"StartIndex":5}"""
+    protected fun page(item: String): String =
+        """{"Items":[$item],"TotalRecordCount":1,"StartIndex":5}"""
 
     protected fun source(
         supportsDirectPlay: Boolean = true,
@@ -77,12 +82,7 @@ abstract class JellyfinSdkApiTestBase {
     }
 
     protected class FakeJellyfin {
-        data class Req(
-            val method: String,
-            val path: String,
-            val query: String?,
-            val body: String
-        )
+        data class Req(val method: String, val path: String, val query: String?, val body: String)
 
         data class Res(val status: Int, val body: String)
 

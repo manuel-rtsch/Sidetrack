@@ -31,7 +31,8 @@ internal class PlexPlaybackReporter(
     scope = scope,
     clock = clock
 ) {
-    override fun createActive(itemId: String, sourceUri: String, durationMs: Long): Active = Active(itemId, sourceUri, durationMs)
+    override fun createActive(itemId: String, sourceUri: String, durationMs: Long): Active =
+        Active(itemId, sourceUri, durationMs)
 
     override suspend fun started(active: Active) {
         reportTimeline(active, if (active.wasPlaying) "playing" else "paused")
@@ -62,9 +63,18 @@ internal class PlexPlaybackReporter(
         reportTimeline(active, "playing")
     }
 
-    private suspend fun reportTimeline(active: Active, state: String, positionMs: Long = active.lastPositionMs) {
+    private suspend fun reportTimeline(
+        active: Active,
+        state: String,
+        positionMs: Long = active.lastPositionMs
+    ) {
         runCatching {
-            api()?.reportTimeline(active.itemId, state, positionMs.coerceAtLeast(0L), active.durationMs)
+            api()?.reportTimeline(
+                active.itemId,
+                state,
+                positionMs.coerceAtLeast(0L),
+                active.durationMs
+            )
         }
     }
 }

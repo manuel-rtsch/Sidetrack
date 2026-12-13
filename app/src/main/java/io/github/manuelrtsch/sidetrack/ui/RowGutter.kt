@@ -89,7 +89,8 @@ open class RowGutterState(private var listState: LazyListState? = null) {
      * only opens it once the focus has crossed into the gutter square itself; a swipe opens it as
      * soon as the square is revealed, since there is no focus ring to wait for.
      */
-    fun isDetailOpen(key: Any): Boolean = touchedKey == key || (openKey == key && gutterFocusedKey == key)
+    fun isDetailOpen(key: Any): Boolean =
+        touchedKey == key || (openKey == key && gutterFocusedKey == key)
 
     /** Marks [key]'s gutter square as the keypad's current target. */
     fun gutterFocused(key: Any) {

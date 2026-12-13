@@ -10,7 +10,14 @@ import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 
 /** Preview at the Sidephone's 480 x 640 px panel (mdpi, so 1dp == 1px == 1 Figma px). */
-@Preview(name = "Sidephone 480x640", widthDp = 480, heightDp = 640, device = "spec:width=480px,height=640px,dpi=160", showBackground = true, backgroundColor = 0xFF121212)
+@Preview(
+    name = "Sidephone 480x640",
+    widthDp = 480,
+    heightDp = 640,
+    device = "spec:width=480px,height=640px,dpi=160",
+    showBackground = true,
+    backgroundColor = 0xFF121212
+)
 annotation class SidephonePreview
 
 /**
@@ -20,6 +27,8 @@ annotation class SidephonePreview
 @Composable
 fun SidekitPreviewFrame(keypad: Keypad? = null, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalInspectionMode provides true) {
-        SidekitTheme(spacing = SidekitSpacing.Compact) { SidekitCanvas(keypad = keypad) { content() } }
+        SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitCanvas(keypad = keypad) { content() }
+        }
     }
 }

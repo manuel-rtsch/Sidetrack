@@ -41,7 +41,9 @@ internal class PlaybackEvents(
             "event type=${event.debugName} uri=${event.uri.orEmpty()} positionMs=$position"
         )
         when (event) {
-            is PlaybackEvent.Loading -> if (matchesCurrent(event.uri) && !clock.staleResumeEvent(position)) {
+            is PlaybackEvent.Loading -> if (matchesCurrent(event.uri) &&
+                !clock.staleResumeEvent(position)
+            ) {
                 // The player has accepted the new item: the hold can end and the clock may run
                 // from the position the player will actually start at.
                 clock.endStart()
@@ -124,7 +126,9 @@ internal class PlaybackEvents(
                 // enough away to be a real seek from another client, not the decoder's normal
                 // lead over the speaker.
                 val current = clock.value
-                if (!clock.staleResumeEvent(position) && abs(position - current) > POSITION_EVENT_JUMP_MS) {
+                if (!clock.staleResumeEvent(position) &&
+                    abs(position - current) > POSITION_EVENT_JUMP_MS
+                ) {
                     clock.anchor(position)
                     session?.playback?.updatePosition(position)
                     clock.set(position)

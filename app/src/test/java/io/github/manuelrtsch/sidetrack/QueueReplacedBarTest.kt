@@ -88,9 +88,20 @@ class QueueReplacedBarTest {
 
     @Test
     fun aNoticeOutranksTheOffer() {
-        val actions = bar(ChromeUiState(notice = UiText.of(R.string.service_unreachable), queueReplaced = true))
+        val actions =
+            bar(
+                ChromeUiState(
+                    notice = UiText.of(R.string.service_unreachable),
+                    queueReplaced = true
+                )
+            )
 
-        assertTrue("A failure is news the user has to read", actions.none { it.key == "restoreQueue" })
+        assertTrue(
+            "A failure is news the user has to read",
+            actions.none {
+                it.key == "restoreQueue"
+            }
+        )
     }
 
     @Test

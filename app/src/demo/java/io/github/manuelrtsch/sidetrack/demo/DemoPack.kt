@@ -85,11 +85,21 @@ abstract class PackedCatalog(private val library: DemoLibrary) :
         queue.play(recents.take(3), 0)
     }
 
-    override suspend fun isTrackSaved(id: String): Boolean = synchronized(savedTracks) { id in savedTracks }
+    override suspend fun isTrackSaved(id: String): Boolean = synchronized(savedTracks) {
+        id in
+            savedTracks
+    }
 
-    override suspend fun isSaved(type: CollectionType, id: String): Boolean = synchronized(savedCollections) { "${type.key}:$id" in savedCollections }
+    override suspend fun isSaved(type: CollectionType, id: String): Boolean =
+        synchronized(savedCollections) {
+            "${type.key}:$id" in
+                savedCollections
+        }
 
-    override suspend fun isArtistFollowed(id: String): Boolean = synchronized(followedArtists) { id in followedArtists }
+    override suspend fun isArtistFollowed(id: String): Boolean = synchronized(followedArtists) {
+        id in
+            followedArtists
+    }
 
     override suspend fun setTrackSaved(id: String, saved: Boolean) {
         synchronized(savedTracks) { if (saved) savedTracks.add(id) else savedTracks.remove(id) }
@@ -97,11 +107,15 @@ abstract class PackedCatalog(private val library: DemoLibrary) :
 
     override suspend fun setSaved(type: CollectionType, id: String, saved: Boolean) {
         val key = "${type.key}:$id"
-        synchronized(savedCollections) { if (saved) savedCollections.add(key) else savedCollections.remove(key) }
+        synchronized(savedCollections) {
+            if (saved) savedCollections.add(key) else savedCollections.remove(key)
+        }
     }
 
     override suspend fun setArtistFollowed(id: String, followed: Boolean) {
-        synchronized(followedArtists) { if (followed) followedArtists.add(id) else followedArtists.remove(id) }
+        synchronized(followedArtists) {
+            if (followed) followedArtists.add(id) else followedArtists.remove(id)
+        }
     }
 
     override suspend fun artist(id: String): Artist? = library.artists.firstOrNull { it.id == id }
@@ -160,7 +174,12 @@ abstract class PackedCatalog(private val library: DemoLibrary) :
     }
 
     override suspend fun albumsBy(artist: Artist, offset: Int, limit: Int): Page<Album> {
-        val all = artist.albumIds.mapNotNull { albumId -> library.albums.firstOrNull { it.id == albumId } }
+        val all = artist.albumIds.mapNotNull { albumId ->
+            library.albums.firstOrNull {
+                it.id ==
+                    albumId
+            }
+        }
         return Page.of(all.drop(offset).take(limit), offset, limit, all.size)
     }
 
@@ -171,14 +190,18 @@ abstract class PackedCatalog(private val library: DemoLibrary) :
 
     /** The demo has the whole discography locally, so "All songs" lists it like any other page. */
     override suspend fun artistSongs(artist: Artist, offset: Int, limit: Int): Page<Track> {
-        val all = library.albums.filter { it.id in artist.albumIds }.flatMap { it.tracks }.distinctBy { it.id }
+        val all = library.albums.filter {
+            it.id in artist.albumIds
+        }.flatMap { it.tracks }.distinctBy { it.id }
         return Page.of(all.drop(offset).take(limit), offset, limit, all.size)
     }
 
     override suspend fun songRadio(trackId: String, limit: Int): List<Track> {
         val seed = albumTracks.firstOrNull { it.id == trackId }
         val sameArtist = albumTracks.filter { seed != null && it.artistId == seed.artistId }
-        return (sameArtist + albumTracks).distinctBy { it.id }.filter { it.id != trackId }.take(limit)
+        return (sameArtist + albumTracks).distinctBy {
+            it.id
+        }.filter { it.id != trackId }.take(limit)
     }
 
     override suspend fun artistRadio(artistId: String, limit: Int): List<Track> {
@@ -188,7 +211,11 @@ abstract class PackedCatalog(private val library: DemoLibrary) :
         return (own + rest).distinctBy { it.id }.take(limit)
     }
 
-    override suspend fun library(filter: LibraryFilter, offset: Int, limit: Int): Page<LibraryEntry> = catalogLibraryPage(
+    override suspend fun library(
+        filter: LibraryFilter,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> = catalogLibraryPage(
         filter = filter,
         offset = offset,
         limit = limit,
@@ -239,10 +266,42 @@ internal fun sharedShows(uri: String): List<Show> {
             "Northline Audio",
             R.drawable.cover_small_hours,
             listOf(
-                e("sh1", "3:14 AM", "Small Hours", "small_hours", "4 Feb 2025", R.drawable.cover_small_hours, 1_842_000L),
-                e("sh2", "The Night Shift", "Small Hours", "small_hours", "11 Feb 2025", R.drawable.cover_small_hours, 1_976_000L),
-                e("sh3", "A Film We Nearly Made", "Small Hours", "small_hours", "18 Feb 2025", R.drawable.cover_small_hours, 2_035_000L),
-                e("sh4", "Room Tone", "Small Hours", "small_hours", "25 Feb 2025", R.drawable.cover_small_hours, 1_788_000L)
+                e(
+                    "sh1",
+                    "3:14 AM",
+                    "Small Hours",
+                    "small_hours",
+                    "4 Feb 2025",
+                    R.drawable.cover_small_hours,
+                    1_842_000L
+                ),
+                e(
+                    "sh2",
+                    "The Night Shift",
+                    "Small Hours",
+                    "small_hours",
+                    "11 Feb 2025",
+                    R.drawable.cover_small_hours,
+                    1_976_000L
+                ),
+                e(
+                    "sh3",
+                    "A Film We Nearly Made",
+                    "Small Hours",
+                    "small_hours",
+                    "18 Feb 2025",
+                    R.drawable.cover_small_hours,
+                    2_035_000L
+                ),
+                e(
+                    "sh4",
+                    "Room Tone",
+                    "Small Hours",
+                    "small_hours",
+                    "25 Feb 2025",
+                    R.drawable.cover_small_hours,
+                    1_788_000L
+                )
             )
         ),
         Show(
@@ -251,9 +310,33 @@ internal fun sharedShows(uri: String): List<Show> {
             "Northline Audio",
             R.drawable.cover_between_takes,
             listOf(
-                e("bt1", "The First Read", "Between Takes", "between_takes", "6 May 2025", R.drawable.cover_between_takes, 2_208_000L),
-                e("bt2", "Notes in the Margin", "Between Takes", "between_takes", "13 May 2025", R.drawable.cover_between_takes, 2_431_000L),
-                e("bt3", "The Cut We Kept", "Between Takes", "between_takes", "20 May 2025", R.drawable.cover_between_takes, 2_115_000L)
+                e(
+                    "bt1",
+                    "The First Read",
+                    "Between Takes",
+                    "between_takes",
+                    "6 May 2025",
+                    R.drawable.cover_between_takes,
+                    2_208_000L
+                ),
+                e(
+                    "bt2",
+                    "Notes in the Margin",
+                    "Between Takes",
+                    "between_takes",
+                    "13 May 2025",
+                    R.drawable.cover_between_takes,
+                    2_431_000L
+                ),
+                e(
+                    "bt3",
+                    "The Cut We Kept",
+                    "Between Takes",
+                    "between_takes",
+                    "20 May 2025",
+                    R.drawable.cover_between_takes,
+                    2_115_000L
+                )
             )
         ),
         Show(
@@ -262,9 +345,33 @@ internal fun sharedShows(uri: String): List<Show> {
             "Northline Audio",
             R.drawable.cover_the_night_bus,
             listOf(
-                e("nb1", "Two Streets Over", "The Night Bus", "night_bus", "3 Jun 2025", R.drawable.cover_the_night_bus, 1_964_000L),
-                e("nb2", "Last Stop", "The Night Bus", "night_bus", "10 Jun 2025", R.drawable.cover_the_night_bus, 2_142_000L),
-                e("nb3", "Home Before Light", "The Night Bus", "night_bus", "17 Jun 2025", R.drawable.cover_the_night_bus, 1_878_000L)
+                e(
+                    "nb1",
+                    "Two Streets Over",
+                    "The Night Bus",
+                    "night_bus",
+                    "3 Jun 2025",
+                    R.drawable.cover_the_night_bus,
+                    1_964_000L
+                ),
+                e(
+                    "nb2",
+                    "Last Stop",
+                    "The Night Bus",
+                    "night_bus",
+                    "10 Jun 2025",
+                    R.drawable.cover_the_night_bus,
+                    2_142_000L
+                ),
+                e(
+                    "nb3",
+                    "Home Before Light",
+                    "The Night Bus",
+                    "night_bus",
+                    "17 Jun 2025",
+                    R.drawable.cover_the_night_bus,
+                    1_878_000L
+                )
             )
         ),
         Show(
@@ -273,9 +380,33 @@ internal fun sharedShows(uri: String): List<Show> {
             "Station Nine",
             R.drawable.cover_signal_lost,
             listOf(
-                e("sl1", "Carrier Wave", "Signal Lost", "signal_lost", "1 Apr 2025", R.drawable.cover_signal_lost, 2_311_000L),
-                e("sl2", "Static Between Stations", "Signal Lost", "signal_lost", "8 Apr 2025", R.drawable.cover_signal_lost, 2_560_000L),
-                e("sl3", "The Long Reply", "Signal Lost", "signal_lost", "15 Apr 2025", R.drawable.cover_signal_lost, 2_077_000L)
+                e(
+                    "sl1",
+                    "Carrier Wave",
+                    "Signal Lost",
+                    "signal_lost",
+                    "1 Apr 2025",
+                    R.drawable.cover_signal_lost,
+                    2_311_000L
+                ),
+                e(
+                    "sl2",
+                    "Static Between Stations",
+                    "Signal Lost",
+                    "signal_lost",
+                    "8 Apr 2025",
+                    R.drawable.cover_signal_lost,
+                    2_560_000L
+                ),
+                e(
+                    "sl3",
+                    "The Long Reply",
+                    "Signal Lost",
+                    "signal_lost",
+                    "15 Apr 2025",
+                    R.drawable.cover_signal_lost,
+                    2_077_000L
+                )
             )
         ),
         Show(
@@ -284,9 +415,33 @@ internal fun sharedShows(uri: String): List<Show> {
             "Station Nine",
             R.drawable.cover_open_studio,
             listOf(
-                e("os1", "First Draft", "Open Studio", "open_studio", "2 Jul 2025", R.drawable.cover_open_studio, 2_485_000L),
-                e("os2", "Margins", "Open Studio", "open_studio", "9 Jul 2025", R.drawable.cover_open_studio, 2_196_000L),
-                e("os3", "The Edit", "Open Studio", "open_studio", "16 Jul 2025", R.drawable.cover_open_studio, 2_374_000L)
+                e(
+                    "os1",
+                    "First Draft",
+                    "Open Studio",
+                    "open_studio",
+                    "2 Jul 2025",
+                    R.drawable.cover_open_studio,
+                    2_485_000L
+                ),
+                e(
+                    "os2",
+                    "Margins",
+                    "Open Studio",
+                    "open_studio",
+                    "9 Jul 2025",
+                    R.drawable.cover_open_studio,
+                    2_196_000L
+                ),
+                e(
+                    "os3",
+                    "The Edit",
+                    "Open Studio",
+                    "open_studio",
+                    "16 Jul 2025",
+                    R.drawable.cover_open_studio,
+                    2_374_000L
+                )
             )
         )
     )

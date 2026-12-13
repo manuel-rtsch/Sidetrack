@@ -76,7 +76,13 @@ internal fun CategoryMediaList(
     /** False where the duration is not part of the decision, such as search. */
     showDuration: Boolean = true
 ) {
-    LoadMoreFocus(moreFocus, listState, items.size, page.morePending, firstItemListIndex = FIRST_CONTENT_ROW_INDEX)
+    LoadMoreFocus(
+        moreFocus,
+        listState,
+        items.size,
+        page.morePending,
+        firstItemListIndex = FIRST_CONTENT_ROW_INDEX
+    )
     val rowKeys = remember(items) { mediaRowKeys(items) }
     // The category row and the media rows draw from two different gutter states, so both drive
     // the same list motion.

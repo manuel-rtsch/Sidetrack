@@ -45,7 +45,13 @@ class ContentArtworkTest {
             }
         }
         val provider = FileProvider(cover)
-        provider.attachInfo(RuntimeEnvironment.getApplication(), ProviderInfo().apply { this.authority = authority })
+        provider.attachInfo(
+            RuntimeEnvironment.getApplication(),
+            ProviderInfo().apply {
+                this.authority =
+                    authority
+            }
+        )
         ShadowContentResolver.registerProviderInternal(authority, provider)
 
         compose.setContent {
@@ -62,7 +68,9 @@ class ContentArtworkTest {
         // The placeholder icon has no description of its own, so this node only exists once the
         // bitmap has been decoded and drawn.
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithContentDescription("Device cover").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithContentDescription(
+                "Device cover"
+            ).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
@@ -84,8 +92,14 @@ class ContentArtworkTest {
 
         override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
 
-        override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0
+        override fun update(
+            uri: Uri,
+            values: ContentValues?,
+            selection: String?,
+            selectionArgs: Array<out String>?
+        ) = 0
 
-        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor =
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 }

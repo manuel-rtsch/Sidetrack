@@ -19,10 +19,7 @@ import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
  * reference itself is written once (see [keypadGuideItems]).
  */
 @Composable
-fun SidetrackKeypadGuideScreen(
-    onBack: () -> Unit,
-    backLabel: String? = null
-) {
+fun SidetrackKeypadGuideScreen(onBack: () -> Unit, backLabel: String? = null) {
     val context = LocalContext.current.applicationContext
     val keypad = LocalKeypad.current
     val keypadPrefs = remember(context) {
@@ -38,7 +35,13 @@ fun SidetrackKeypadGuideScreen(
     val noteStyle = SidekitTheme.typography.small
     SidekitScaffold(
         resources.getString(R.string.onboarding_keypad_guide),
-        actions = listOf(SideAction.back("back", backLabel ?: resources.getString(R.string.settings_title), onBack))
+        actions = listOf(
+            SideAction.back(
+                "back",
+                backLabel ?: resources.getString(R.string.settings_title),
+                onBack
+            )
+        )
     ) { padding ->
         SidekitList(padding, state = list) {
             keypadGuideItems(module, custom != null, noteStyle)

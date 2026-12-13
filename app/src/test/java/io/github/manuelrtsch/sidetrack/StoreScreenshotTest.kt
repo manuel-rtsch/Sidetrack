@@ -40,7 +40,10 @@ class StoreScreenshotTest {
         compose.activity.leaveTouchMode()
         compose.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {
-                SidekitTheme(colors = CaseColour.Lavender.palette(), spacing = SidekitSpacing.Compact) {
+                SidekitTheme(
+                    colors = CaseColour.Lavender.palette(),
+                    spacing = SidekitSpacing.Compact
+                ) {
                     SidekitCanvas { content() }
                 }
             }

@@ -117,7 +117,13 @@ fun TrackRow(
             subtext = subtext,
             audio = audio,
             // The square gets the right edge while it is visible.
-            trailing = if (gutterVisible || !showDuration) null else formatListDuration(track.durationMs),
+            trailing = if (gutterVisible ||
+                !showDuration
+            ) {
+                null
+            } else {
+                formatListDuration(track.durationMs)
+            },
             onClick = {
                 rows.focus.touchDismissed(key)
                 onClick()
@@ -195,7 +201,15 @@ fun GutterMediaRow(
                 .onFocusChanged { state ->
                     if (state.isFocused) focus.rowFocused(key) else focus.rowUnfocused(key)
                 }
-                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
+                .then(
+                    if (focusRequester !=
+                        null
+                    ) {
+                        Modifier.focusRequester(focusRequester)
+                    } else {
+                        Modifier
+                    }
+                ),
             index = index,
             showArt = showArt,
             subtext = subtext,

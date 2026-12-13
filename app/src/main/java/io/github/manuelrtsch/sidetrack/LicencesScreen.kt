@@ -67,7 +67,11 @@ internal fun LicencesScreen(onBack: () -> Unit, onOpen: (String) -> Unit = {}) {
  * lands on and the finger presses.
  */
 @Composable
-private fun LicenceBox(entry: Licence, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+private fun LicenceBox(
+    entry: Licence,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
     SidekitCard(modifier, onClick = onClick) {
         Row(
             modifier = Modifier.fillMaxWidth(),

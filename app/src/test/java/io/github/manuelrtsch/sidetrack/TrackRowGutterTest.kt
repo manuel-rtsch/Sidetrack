@@ -141,7 +141,9 @@ class TrackRowGutterTest {
         settle()
         compose.onNodeWithContentDescription(actions).assertExists()
         // The row itself no longer carries the actions; the contextual bar does.
-        compose.onNodeWithContentDescription("Save ${track.title} to Liked Songs").assertDoesNotExist()
+        compose.onNodeWithContentDescription(
+            "Save ${track.title} to Liked Songs"
+        ).assertDoesNotExist()
         compose.onNodeWithContentDescription("Add ${track.title} to the queue").assertDoesNotExist()
         compose.onNodeWithContentDescription("Open artist").assertDoesNotExist()
         compose.onNodeWithContentDescription("Open album").assertDoesNotExist()
@@ -224,7 +226,10 @@ class TrackRowGutterTest {
         showRow()
         swipeRow()
         // The swipe is the only feedback a finger gets that the gutter registered.
-        assertEquals(listOf(HapticFeedbackConstants.CONTEXT_CLICK), RecordingHapticShadow.performed.toList())
+        assertEquals(
+            listOf(HapticFeedbackConstants.CONTEXT_CLICK),
+            RecordingHapticShadow.performed.toList()
+        )
     }
 
     @Test

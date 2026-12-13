@@ -104,27 +104,28 @@ class LibrespotPlaybackEngineTest {
         assertTrue(engine.state.value.isPlaying)
     }
 
-    @Test fun `a resume during a silent rebuild load asks for autoplay instead of a queued play`() = runTest {
-        // Field log 2026-11-22: pause → setting change → silent rebuild load → resume 3 s later.
-        // librespot finished the silent load first (emitting `paused`) and only then processed the
-        // queued play, so the user waited 8.5 s for audio and the lock screen showed paused.
-        val gateway = FakeGateway()
-        val engine = engine(gateway)
-        val source = PlaybackSource("a", "spotify:track:a")
-        engine.reconfigure(source, 5_000L, wasPlaying = false)
-        assertFalse(gateway.autoplay)
-        assertEquals(1, gateway.loads)
+    @Test fun `a resume during a silent rebuild load asks for autoplay instead of a queued play`() =
+        runTest {
+            // Field log 2026-11-22: pause → setting change → silent rebuild load → resume 3 s later.
+            // librespot finished the silent load first (emitting `paused`) and only then processed the
+            // queued play, so the user waited 8.5 s for audio and the lock screen showed paused.
+            val gateway = FakeGateway()
+            val engine = engine(gateway)
+            val source = PlaybackSource("a", "spotify:track:a")
+            engine.reconfigure(source, 5_000L, wasPlaying = false)
+            assertFalse(gateway.autoplay)
+            assertEquals(1, gateway.loads)
 
-        val started = engine.resume(5_000L)
+            val started = engine.resume(5_000L)
 
-        assertTrue(started)
-        assertEquals("the item is fetched again with autoplay", 2, gateway.loads)
-        assertTrue(gateway.autoplay)
-        assertEquals("spotify:track:a", gateway.loadedUri)
-        assertEquals(5_000L, gateway.loadedPosition)
-        assertNull("a superseded load needs no seek", gateway.seekedTo)
-        assertEquals("and no queued play behind the fetch", 0, gateway.plays)
-    }
+            assertTrue(started)
+            assertEquals("the item is fetched again with autoplay", 2, gateway.loads)
+            assertTrue(gateway.autoplay)
+            assertEquals("spotify:track:a", gateway.loadedUri)
+            assertEquals(5_000L, gateway.loadedPosition)
+            assertNull("a superseded load needs no seek", gateway.seekedTo)
+            assertEquals("and no queued play behind the fetch", 0, gateway.plays)
+        }
 
     @Test fun `once the silent load reports, a resume is a normal seek and play`() = runTest {
         val gateway = FakeGateway()
@@ -276,7 +277,9 @@ class LibrespotPlaybackEngineTest {
     @Test fun `event parsing covers every librespot event type`() {
         assertEquals(
             PlaybackEvent.Loading("spotify:track:a", 10L, 7L),
-            PlaybackEvent.fromJson("""{"type":"loading","uri":"spotify:track:a","positionMs":10,"playRequestId":7}""")
+            PlaybackEvent.fromJson(
+                """{"type":"loading","uri":"spotify:track:a","positionMs":10,"playRequestId":7}"""
+            )
         )
         assertEquals(
             PlaybackEvent.Playing("spotify:track:a", 20L),
@@ -308,7 +311,9 @@ class LibrespotPlaybackEngineTest {
         )
         assertEquals(
             PlaybackEvent.Stopped("spotify:track:a", 9L),
-            PlaybackEvent.fromJson("""{"type":"stopped","uri":"spotify:track:a","playRequestId":9}""")
+            PlaybackEvent.fromJson(
+                """{"type":"stopped","uri":"spotify:track:a","playRequestId":9}"""
+            )
         )
         assertEquals(
             PlaybackEvent.Unavailable("spotify:track:a"),

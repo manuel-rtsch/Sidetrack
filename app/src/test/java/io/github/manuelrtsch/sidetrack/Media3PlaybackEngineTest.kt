@@ -31,7 +31,12 @@ class Media3PlaybackEngineTest {
     @Test fun `start prepares the HTTP source with its headers`() = runTest {
         val player = FakeMedia3Player()
         val engine = Media3PlaybackEngine { player }
-        val source = PlaybackSource("navidrome:track:1", "http://host/stream?id=1", mapOf("X-Token" to "abc"))
+        val source =
+            PlaybackSource(
+                "navidrome:track:1",
+                "http://host/stream?id=1",
+                mapOf("X-Token" to "abc")
+            )
 
         engine.start(source, 12_000L)
 
@@ -359,7 +364,10 @@ class Media3PlaybackEngineTest {
             }
 
             assertEquals(206, connection.responseCode)
-            assertEquals("bytes 100-199/${TestAudioStream.WAV.size}", connection.getHeaderField("Content-Range"))
+            assertEquals(
+                "bytes 100-199/${TestAudioStream.WAV.size}",
+                connection.getHeaderField("Content-Range")
+            )
             assertEquals(100, connection.inputStream.use { it.readBytes() }.size)
             assertEquals("bytes=100-199", stream.requests.single().range)
             assertEquals("secret", stream.requests.single().token)
@@ -408,7 +416,11 @@ class Media3PlaybackEngineTest {
         var currentPositionValue: Long = 0L
         var statusValue: Media3PlayerStatus = Media3PlayerStatus.Idle
 
-        override fun prepare(source: PlaybackSource, startPositionMs: Long, playWhenReady: Boolean) {
+        override fun prepare(
+            source: PlaybackSource,
+            startPositionMs: Long,
+            playWhenReady: Boolean
+        ) {
             prepared = source
             preparedPosition = startPositionMs
             preparedPlayWhenReady = playWhenReady

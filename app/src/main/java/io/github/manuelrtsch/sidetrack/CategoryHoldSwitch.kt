@@ -76,17 +76,18 @@ private class ArrowReservation {
 }
 
 /** Swallows the rest of a held arrow at the screen root, before focus can land on the category row. */
-internal fun Modifier.consumeCategoryHoldRepeats(gate: CategoryHoldGate): Modifier = onPreviewKeyEvent { event ->
-    val native = event.nativeKeyEvent
-    if (gate.switched && native.keyCode == gate.keyCode &&
-        (native.action == KeyEvent.ACTION_DOWN || native.action == KeyEvent.ACTION_UP)
-    ) {
-        if (native.action == KeyEvent.ACTION_UP) gate.reset()
-        true
-    } else {
-        false
+internal fun Modifier.consumeCategoryHoldRepeats(gate: CategoryHoldGate): Modifier =
+    onPreviewKeyEvent { event ->
+        val native = event.nativeKeyEvent
+        if (gate.switched && native.keyCode == gate.keyCode &&
+            (native.action == KeyEvent.ACTION_DOWN || native.action == KeyEvent.ACTION_UP)
+        ) {
+            if (native.action == KeyEvent.ACTION_UP) gate.reset()
+            true
+        } else {
+            false
+        }
     }
-}
 
 /**
  * A held Left/Right on a row body steps to the adjacent category. A tap keeps its old meaning
@@ -124,7 +125,8 @@ internal fun <T> Modifier.categoryHoldSwitch(
                 KeyEvent.KEYCODE_DPAD_RIGHT -> 1
                 else -> return@HoldToAct
             }
-            val next = adjacentEntry(entries, currentCategory, step, currentSupported) ?: return@HoldToAct
+            val next =
+                adjacentEntry(entries, currentCategory, step, currentSupported) ?: return@HoldToAct
             gate.switched = true
             currentOnSwitch(next)
         })
@@ -173,7 +175,9 @@ internal fun <T> Modifier.categoryHoldSwitch(
 
             native.action == KeyEvent.ACTION_UP && native.keyCode == gate.keyCode -> gate.reset()
 
-            native.action == KeyEvent.ACTION_DOWN && native.repeatCount == 0 -> gate.keyCode = native.keyCode
+            native.action == KeyEvent.ACTION_DOWN && native.repeatCount == 0 ->
+                gate.keyCode =
+                    native.keyCode
         }
         when (
             val result = hold.handle(native) { keyCode ->
@@ -200,12 +204,7 @@ internal fun <T> Modifier.categoryHoldSwitch(
 }
 
 /** The next entry in [step] order that is supported, skipping the slots that are not. */
-internal fun <T> adjacentEntry(
-    entries: List<T>,
-    from: T,
-    step: Int,
-    supported: Set<T>
-): T? {
+internal fun <T> adjacentEntry(entries: List<T>, from: T, step: Int, supported: Set<T>): T? {
     var index = entries.indexOf(from) + step
     while (index in entries.indices) {
         val candidate = entries[index]

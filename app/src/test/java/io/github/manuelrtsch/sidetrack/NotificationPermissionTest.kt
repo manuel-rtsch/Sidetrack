@@ -13,22 +13,57 @@ import org.junit.Test
  */
 class NotificationPermissionTest {
     @Test fun android12AndBelowNeverAsks() {
-        assertFalse(shouldAskForNotifications(Build.VERSION_CODES.S_V2, granted = false, playing = true, asked = false))
+        assertFalse(
+            shouldAskForNotifications(
+                Build.VERSION_CODES.S_V2,
+                granted = false,
+                playing = true,
+                asked = false
+            )
+        )
     }
 
     @Test fun android13AsksOnTheFirstPlay() {
-        assertTrue(shouldAskForNotifications(Build.VERSION_CODES.TIRAMISU, granted = false, playing = true, asked = false))
+        assertTrue(
+            shouldAskForNotifications(
+                Build.VERSION_CODES.TIRAMISU,
+                granted = false,
+                playing = true,
+                asked = false
+            )
+        )
     }
 
     @Test fun anAlreadyGrantedPermissionIsNotAskedAgain() {
-        assertFalse(shouldAskForNotifications(Build.VERSION_CODES.TIRAMISU, granted = true, playing = true, asked = false))
+        assertFalse(
+            shouldAskForNotifications(
+                Build.VERSION_CODES.TIRAMISU,
+                granted = true,
+                playing = true,
+                asked = false
+            )
+        )
     }
 
     @Test fun aRestoredPausedQueueIsNotAPlayRequest() {
-        assertFalse(shouldAskForNotifications(Build.VERSION_CODES.TIRAMISU, granted = false, playing = false, asked = false))
+        assertFalse(
+            shouldAskForNotifications(
+                Build.VERSION_CODES.TIRAMISU,
+                granted = false,
+                playing = false,
+                asked = false
+            )
+        )
     }
 
     @Test fun theProcessAsksOnlyOnce() {
-        assertFalse(shouldAskForNotifications(Build.VERSION_CODES.TIRAMISU, granted = false, playing = true, asked = true))
+        assertFalse(
+            shouldAskForNotifications(
+                Build.VERSION_CODES.TIRAMISU,
+                granted = false,
+                playing = true,
+                asked = true
+            )
+        )
     }
 }

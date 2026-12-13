@@ -46,9 +46,10 @@ fun SidetrackKeyboardScreen(
     var inputMode by remember { mutableStateOf(local.inputMode) }
     var accessRevision by remember { mutableIntStateOf(0) }
     val keypadBackEnabled = remember(accessRevision) { SidetrackKeypadAccess.isEnabled(context) }
-    val accessSettings = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        accessRevision++
-    }
+    val accessSettings =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            accessRevision++
+        }
     LifecycleResumeEffect(Unit) {
         accessRevision++
         onPauseOrDispose {}
@@ -113,14 +114,26 @@ private fun KeyboardSettings(
     val resources = LocalContext.current.resources
     SidekitScaffold(
         resources.getString(R.string.keyboard_title),
-        actions = listOf(SideAction.back("back", backLabel ?: resources.getString(R.string.settings_title), onBack))
+        actions = listOf(
+            SideAction.back(
+                "back",
+                backLabel ?: resources.getString(R.string.settings_title),
+                onBack
+            )
+        )
     ) { padding ->
         SidekitList(padding, state = list) {
             if (keypadAccessAvailable) {
                 item(key = "keypadBack") {
                     SidetrackItem(
                         resources.getString(R.string.keypad_back_key),
-                        secondary = if (keypadBackEnabled) resources.getString(R.string.toggle_on) else resources.getString(R.string.keypad_back_off_enable),
+                        secondary = if (keypadBackEnabled) {
+                            resources.getString(
+                                R.string.toggle_on
+                            )
+                        } else {
+                            resources.getString(R.string.keypad_back_off_enable)
+                        },
                         secondaryToEnd = true,
                         onClick = onEnableKeypadBack
                     )
@@ -129,7 +142,14 @@ private fun KeyboardSettings(
             item(key = "keypad") {
                 SidetrackItem(
                     resources.getString(R.string.layout),
-                    secondary = custom?.let { "${keypadModuleLabel(it, resources)}${resources.getString(R.string.keypad_custom_suffix)}" } ?: keypadModuleLabel(module, resources),
+                    secondary =
+                        custom?.let {
+                            "${keypadModuleLabel(
+                                it,
+                                resources
+                            )}${resources.getString(R.string.keypad_custom_suffix)}"
+                        }
+                            ?: keypadModuleLabel(module, resources),
                     secondaryToEnd = true,
                     showLinkArrow = true,
                     showLinkArrowWithSecondary = true,
@@ -139,9 +159,24 @@ private fun KeyboardSettings(
             item(key = "inputMode") {
                 SidetrackItem(
                     resources.getString(R.string.keyboard_input_mode),
-                    secondary = resources.getString(if (inputMode == T9Mode.Numeric) R.string.keyboard_numbers else R.string.keyboard_letters),
+                    secondary = resources.getString(
+                        if (inputMode ==
+                            T9Mode.Numeric
+                        ) {
+                            R.string.keyboard_numbers
+                        } else {
+                            R.string.keyboard_letters
+                        }
+                    ),
                     secondaryToEnd = true,
-                    onClick = { onInputMode(T9Mode.entries[(inputMode.ordinal + 1) % T9Mode.entries.size]) }
+                    onClick = {
+                        onInputMode(
+                            T9Mode.entries[
+                                (inputMode.ordinal + 1) %
+                                    T9Mode.entries.size
+                            ]
+                        )
+                    }
                 )
             }
             item(key = "mapping") {

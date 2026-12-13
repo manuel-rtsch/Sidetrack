@@ -37,14 +37,25 @@ class ListFocusGlideTest {
                 val gutters = rememberRowGutterState()
                 val padding = PaddingValues(bottom = 16.dp)
                 val focusTracker = ListFocusGlide(padding, listState, gutters)
-                SidekitList(padding, modifier = focusTracker, state = listState, focusScroll = false) {
+                SidekitList(
+                    padding,
+                    modifier = focusTracker,
+                    state = listState,
+                    focusScroll = false
+                ) {
                     itemsIndexed(items, key = { index, _ -> index }) { index, item ->
                         MediaRow(
                             item,
                             Modifier
                                 .listFade(listState, index)
                                 .onFocusChanged {
-                                    if (it.isFocused) gutters.rowFocused(index) else gutters.rowUnfocused(index)
+                                    if (it.isFocused) {
+                                        gutters.rowFocused(
+                                            index
+                                        )
+                                    } else {
+                                        gutters.rowUnfocused(index)
+                                    }
                                 },
                             onClick = {}
                         )
@@ -55,7 +66,8 @@ class ListFocusGlideTest {
         compose.waitForIdle()
     }
 
-    private fun top(index: Int): Float = compose.onNodeWithText(items[index].title).fetchSemanticsNode().boundsInRoot.top
+    private fun top(index: Int): Float =
+        compose.onNodeWithText(items[index].title).fetchSemanticsNode().boundsInRoot.top
 
     @Test
     fun aStepParksTheFocusedRowInTheSecondSlot() {

@@ -100,7 +100,11 @@ abstract class PlaybackControllerTestBase {
         var reconfiguredWhilePlaying = false
         var failStart: Throwable? = null
 
-        override suspend fun start(source: PlaybackSource, positionMs: Long, keepAudioSink: Boolean) {
+        override suspend fun start(
+            source: PlaybackSource,
+            positionMs: Long,
+            keepAudioSink: Boolean
+        ) {
             starts++
             lastSource = source
             lastPosition = positionMs

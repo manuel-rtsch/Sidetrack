@@ -28,11 +28,12 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 class JellyfinPlaybackUrlTest {
-    private fun audioApi(baseUrl: String = "https://music.example.org/stable"): AudioApi = createJellyfin {
-        context = ApplicationProvider.getApplicationContext<Context>()
-        clientInfo = ClientInfo(name = "Sidetrack", version = "test")
-        deviceInfo = DeviceInfo(name = "Test Phone", id = "test-device")
-    }.createApi(baseUrl = baseUrl, accessToken = "token").audioApi
+    private fun audioApi(baseUrl: String = "https://music.example.org/stable"): AudioApi =
+        createJellyfin {
+            context = ApplicationProvider.getApplicationContext<Context>()
+            clientInfo = ClientInfo(name = "Sidetrack", version = "test")
+            deviceInfo = DeviceInfo(name = "Test Phone", id = "test-device")
+        }.createApi(baseUrl = baseUrl, accessToken = "token").audioApi
 
     private val itemId = UUID.fromString("90b750a2-cec4-eb33-8c0d-ab3b40b8bb13")
 
@@ -46,7 +47,12 @@ class JellyfinPlaybackUrlTest {
             playSessionId = "session-1"
         )
 
-        assertTrue(url, url.startsWith("https://music.example.org/stable/Audio/90b750a2-cec4-eb33-8c0d-ab3b40b8bb13/stream"))
+        assertTrue(
+            url,
+            url.startsWith(
+                "https://music.example.org/stable/Audio/90b750a2-cec4-eb33-8c0d-ab3b40b8bb13/stream"
+            )
+        )
         assertTrue(url, url.contains("static=true"))
         assertTrue(url, url.contains("container=flac"))
         assertTrue(url, url.contains("mediaSourceId=90b750a2cec4eb338c0dab3b40b8bb13"))

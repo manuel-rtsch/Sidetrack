@@ -78,18 +78,33 @@ fun NowPlayingTile(
 ) {
     val colors = SidekitTheme.colors
     val resources = LocalContext.current.resources
-    SidekitTile(modifier, onClick = onClick, onClickLabel = resources.getString(R.string.now_playing)) {
+    SidekitTile(
+        modifier,
+        onClick = onClick,
+        onClickLabel = resources.getString(R.string.now_playing)
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = TileContentInset),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(13.dp)
         ) {
             if (current == null) {
-                Box(Modifier.size(TileArtworkSize).clip(artworkShapeFor(TileContentInset)).background(colors.surfaceA2), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.size(
+                        TileArtworkSize
+                    ).clip(artworkShapeFor(TileContentInset)).background(colors.surfaceA2),
+                    contentAlignment = Alignment.Center
+                ) {
                     SidekitIconImage(SidekitIcon.MusicNote2, size = 36.dp)
                 }
             } else {
-                Cover(current.artRes, Modifier.size(TileArtworkSize), shape = artworkShapeFor(TileContentInset), artUrl = current.artUrl, requestSquare = TileArtworkSize)
+                Cover(
+                    current.artRes,
+                    Modifier.size(TileArtworkSize),
+                    shape = artworkShapeFor(TileContentInset),
+                    artUrl = current.artUrl,
+                    requestSquare = TileArtworkSize
+                )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 // The overline carries the state, so the title keeps the full width and never
@@ -231,7 +246,10 @@ fun nowPlayingNoticeActions(
         // floating. No trailing arrow: the accent surface, dismiss square and description already say it opens Now Playing.
         tone = ActionTone.Primary,
         motion = ActionMotion.Up,
-        contentDescription = resources.getString(R.string.a11y_now_playing_notice_description, item.title),
+        contentDescription = resources.getString(
+            R.string.a11y_now_playing_notice_description,
+            item.title
+        ),
         artKey = item.id,
         art = { NowPlayingNoticeContent(item) },
         onClick = onOpen
@@ -284,7 +302,8 @@ private fun NowPlayingNoticeContent(item: MediaItem) {
     // Half the bar's spare height is the only margin the cover can keep on all three sides.
     val margin = ((LocalActionBarHeight.current - NoticeArtSize) / 2).coerceAtLeast(0.dp)
     // Sidekit's slot minus its edge margin, then the cover, its gap and an equal margin on the right.
-    val contentWidth = NoticeBarWidth - LocalActionBarHeight.current - NoticeButtonGap - NoticeSlotEdge * 2
+    val contentWidth =
+        NoticeBarWidth - LocalActionBarHeight.current - NoticeButtonGap - NoticeSlotEdge * 2
     val inset = (margin - NoticeSlotEdge).coerceAtLeast(0.dp)
     val textWidth = contentWidth - inset * 2 - NoticeArtSize - NoticeGap
     val style = remember(item.title, textWidth, typography, density) {
@@ -295,7 +314,14 @@ private fun NowPlayingNoticeContent(item: MediaItem) {
             maxLines = 2,
             constraints = Constraints(maxWidth = with(density) { textWidth.roundToPx() })
         ).lineCount <= 1
-        if (oneRow) typography.body else typography.label.copy(lineHeight = typography.label.fontSize * 1.15f)
+        if (oneRow) {
+            typography.body
+        } else {
+            typography.label.copy(
+                lineHeight =
+                    typography.label.fontSize * 1.15f
+            )
+        }
     }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = inset),

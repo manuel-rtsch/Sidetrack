@@ -69,13 +69,29 @@ internal fun LibraryScreen(
             if (retryable) {
                 add(retryAction(onRetry, resources))
             } else {
-                add(SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch))
+                add(
+                    SideAction(
+                        "search",
+                        resources.getString(R.string.action_search),
+                        SidekitIcon.Search,
+                        motion = ActionMotion.Forward,
+                        onClick = onSearch
+                    )
+                )
             }
         }
     }
     val actions = rowActionBarActions(
         rows.bar,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        sidetrackActions(
+            chrome,
+            onDismissNotice,
+            onNowPlaying,
+            onDismissNowPlaying,
+            baseActions,
+            onUndoQueueReplace,
+            resources = resources
+        ),
         resources = resources
     )
     // The gate outlives any one row: after a hold switches category, the list may rebuild and move

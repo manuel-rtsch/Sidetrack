@@ -120,5 +120,7 @@ internal class PlaybackTicker(
 internal fun List<PlaybackEvent>.forApplication(): List<PlaybackEvent> {
     val lastPosition = indexOfLast { it is PlaybackEvent.Position }
     if (lastPosition < 0) return this
-    return filterIndexed { index, event -> event !is PlaybackEvent.Position || index == lastPosition }
+    return filterIndexed { index, event ->
+        event !is PlaybackEvent.Position || index == lastPosition
+    }
 }

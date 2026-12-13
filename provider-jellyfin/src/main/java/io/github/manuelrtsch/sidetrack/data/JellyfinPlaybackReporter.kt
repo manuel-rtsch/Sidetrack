@@ -34,7 +34,8 @@ internal class JellyfinPlaybackReporter(
     scope = scope,
     clock = clock
 ) {
-    override fun createActive(itemId: String, sourceUri: String, durationMs: Long): JellyfinActive = JellyfinActive(itemId, sourceUri, durationMs, playbackInfo(itemId))
+    override fun createActive(itemId: String, sourceUri: String, durationMs: Long): JellyfinActive =
+        JellyfinActive(itemId, sourceUri, durationMs, playbackInfo(itemId))
 
     override suspend fun started(active: JellyfinActive) {
         val report = active.report(active.lastPositionMs, paused = !active.wasPlaying)

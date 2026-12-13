@@ -90,7 +90,8 @@ fun SidetrackAboutScreen(
 ) {
     val context = LocalContext.current
     val resources = context.resources
-    val packageInfo = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0) }
+    val packageInfo =
+        remember(context) { context.packageManager.getPackageInfo(context.packageName, 0) }
     val versionName = packageInfo.versionName.orEmpty()
     val versionCode = packageInfo.longVersionCode
     val listState = rememberLazyListState()
@@ -124,7 +125,10 @@ fun SidetrackAboutScreen(
                 SidetrackItem(
                     resources.getString(R.string.about_version),
                     modifier.focusRequester(first),
-                    secondary = resources.getString(R.string.about_version_name, plainVersionName(versionName)),
+                    secondary = resources.getString(
+                        R.string.about_version_name,
+                        plainVersionName(versionName)
+                    ),
                     secondaryToEnd = true,
                     onClick = { showBuild = !showBuild }
                 )
@@ -185,7 +189,10 @@ fun SidetrackAboutScreen(
                 ) {
                     SidekitText(
                         // 1.12.0 is this fork's version, not Harlen Postill's upstream release.
-                        resources.getString(R.string.about_sidekit_sdk, BuildConfig.SIDEKIT_VERSION),
+                        resources.getString(
+                            R.string.about_sidekit_sdk,
+                            BuildConfig.SIDEKIT_VERSION
+                        ),
                         style = SidekitTheme.typography.label,
                         maxLines = Int.MAX_VALUE
                     )
@@ -210,7 +217,9 @@ fun SidetrackAboutScreen(
                         resources.getString(R.string.about_diagnostics),
                         modifier,
                         showLinkArrow = true,
-                        onClick = { runCatching { context.startActivity(Intent.createChooser(share, null)) } }
+                        onClick = {
+                            runCatching { context.startActivity(Intent.createChooser(share, null)) }
+                        }
                     )
                 } else {
                     SidetrackItem(

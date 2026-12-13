@@ -45,13 +45,26 @@ class CollectionInfoTest {
 
     @Test
     fun `a credit that would ellipsise stacks instead`() {
-        assertTrue(infoLineStacks(creditWidth = 120, detailsWidth = 80, availableWidth = 200, trailing = 28))
-        assertFalse(infoLineStacks(creditWidth = 90, detailsWidth = 80, availableWidth = 200, trailing = 28))
+        assertTrue(
+            infoLineStacks(
+                creditWidth = 120,
+                detailsWidth = 80,
+                availableWidth = 200,
+                trailing = 28
+            )
+        )
+        assertFalse(
+            infoLineStacks(creditWidth = 90, detailsWidth = 80, availableWidth = 200, trailing = 28)
+        )
     }
 
     @Test
     fun `one label never stacks`() {
-        assertFalse(infoLineStacks(creditWidth = 0, detailsWidth = 80, availableWidth = 40, trailing = 0))
-        assertFalse(infoLineStacks(creditWidth = 120, detailsWidth = 0, availableWidth = 40, trailing = 0))
+        assertFalse(
+            infoLineStacks(creditWidth = 0, detailsWidth = 80, availableWidth = 40, trailing = 0)
+        )
+        assertFalse(
+            infoLineStacks(creditWidth = 120, detailsWidth = 0, availableWidth = 40, trailing = 0)
+        )
     }
 }

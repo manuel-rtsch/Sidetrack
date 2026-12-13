@@ -81,7 +81,9 @@ class ListPagingResetTest {
         assertEquals(CATALOG_PAGE_SIZE * 2, vm.state.value.libraryItems.size)
     }
 
-    @Test fun `a collection reopens on its first page without refetching it`() = runTest(dispatcher) {
+    @Test fun `a collection reopens on its first page without refetching it`() = runTest(
+        dispatcher
+    ) {
         val catalog = PagingCatalog()
         val vm = viewModel(catalog)
         val type = CollectionType.Playlist
@@ -155,7 +157,9 @@ class ListPagingResetTest {
         assertEquals(listOf(0, 0, CATALOG_PAGE_SIZE), catalog.searchOffsets)
     }
 
-    @Test fun `the library warm-up shares one request with an opened category`() = runTest(dispatcher) {
+    @Test fun `the library warm-up shares one request with an opened category`() = runTest(
+        dispatcher
+    ) {
         val likedGate = CompletableDeferred<Unit>()
         val playlistsGate = CompletableDeferred<Unit>()
         val catalog = GatedLibraryCatalog(
@@ -194,7 +198,8 @@ class ListPagingResetTest {
     @Test fun `a prefetched collection opens from cache`() = runTest(dispatcher) {
         val catalog = PagingCatalog()
         val vm = viewModel(catalog)
-        val album = Album("prefetched", "Album", "Ada", PagingCatalog.ARTIST_ID, 2024, 0, emptyList())
+        val album =
+            Album("prefetched", "Album", "Ada", PagingCatalog.ARTIST_ID, 2024, 0, emptyList())
 
         vm.prefetch(album)
         advanceUntilIdle()
@@ -321,7 +326,11 @@ private class GatedLibraryCatalog(
 ) : PagingCatalog() {
     val calls = mutableListOf<Pair<LibraryFilter, Int>>()
 
-    override suspend fun library(filter: LibraryFilter, offset: Int, limit: Int): Page<LibraryEntry> {
+    override suspend fun library(
+        filter: LibraryFilter,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> {
         calls += filter to offset
         gates[filter]?.takeIf { offset == 0 }?.await()
         return super.library(filter, offset, limit)

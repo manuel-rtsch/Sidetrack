@@ -26,12 +26,16 @@ internal fun screenshotState(): SidetrackUiState {
             )
         ),
         librarySections = runBlocking {
-            LibraryFilter.entries.associateWith { MockSpotifyDataSource.library(it, 0, CATALOG_PAGE_SIZE).items }
+            LibraryFilter.entries.associateWith {
+                MockSpotifyDataSource.library(it, 0, CATALOG_PAGE_SIZE).items
+            }
         },
         librarySectionHasMore = LibraryFilter.entries.toSet(),
         searchPages = mapOf(
             "night" to SearchScope.entries.associateWith { scope ->
-                val items = runBlocking { MockSpotifyDataSource.search("night", setOf(scope)) }.itemsFor(scope)
+                val items = runBlocking {
+                    MockSpotifyDataSource.search("night", setOf(scope))
+                }.itemsFor(scope)
                 LibraryPage(items = items, hasMore = items.size >= CATALOG_PAGE_SIZE)
             }
         ),
@@ -51,7 +55,8 @@ internal fun screenshotState(): SidetrackUiState {
  * The same playback, further into the current item, so the screenshots show the row's progress
  * line with something on it instead of the empty state every fixture starts at.
  */
-internal fun PlaybackUiState.at(positionMs: Long): PlaybackUiState = copy(position = MutableStateFlow(positionMs))
+internal fun PlaybackUiState.at(positionMs: Long): PlaybackUiState =
+    copy(position = MutableStateFlow(positionMs))
 
 /** The Home screen at one point of the player, as both screenshot suites shoot it. */
 @Composable
@@ -154,4 +159,7 @@ internal fun ComponentActivity.leaveTouchMode() {
     check(!view.isInTouchMode) { "The window is still in touch mode" }
 }
 
-private fun field(owner: Class<*>, name: String) = owner.getDeclaredField(name).apply { isAccessible = true }
+private fun field(owner: Class<*>, name: String) = owner.getDeclaredField(name).apply {
+    isAccessible =
+        true
+}

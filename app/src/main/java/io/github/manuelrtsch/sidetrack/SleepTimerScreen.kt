@@ -65,7 +65,13 @@ fun SleepTimerScreen(
                     SidetrackItem(
                         pluralStringResource(R.plurals.sleep_timer_minutes, minutes, minutes),
                         Modifier.listFade(listState, index + 1),
-                        secondary = active?.let { pluralStringResource(R.plurals.sleep_timer_remaining, it.remainingMinutes, it.remainingMinutes) },
+                        secondary = active?.let {
+                            pluralStringResource(
+                                R.plurals.sleep_timer_remaining,
+                                it.remainingMinutes,
+                                it.remainingMinutes
+                            )
+                        },
                         secondaryToEnd = true,
                         secondaryNoEllipsis = true,
                         icon = if (selected) SidekitIcon.Check else null,

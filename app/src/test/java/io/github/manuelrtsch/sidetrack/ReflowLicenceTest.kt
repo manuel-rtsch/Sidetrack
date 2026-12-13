@@ -32,15 +32,19 @@ class ReflowLicenceTest {
     fun `an indented block keeps its line breaks`() {
         // The notice templates in "How to Apply": the breaks are structure, so joining them would
         // merge a placeholder into the sentence above it.
-        val template = "    <one line to give the program's name and a brief idea of what it does.>\n" +
-            "    Copyright (C) <year>  <name of author>"
+        val template =
+            "    <one line to give the program's name and a brief idea of what it does.>\n" +
+                "    Copyright (C) <year>  <name of author>"
 
         assertEquals(template, reflowLicence(template))
     }
 
     @Test
     fun `headings and single lines are left alone`() {
-        assertEquals("Preamble\n\n  15. Disclaimer of Warranty.", reflowLicence("Preamble\n\n  15. Disclaimer of Warranty."))
+        assertEquals(
+            "Preamble\n\n  15. Disclaimer of Warranty.",
+            reflowLicence("Preamble\n\n  15. Disclaimer of Warranty.")
+        )
     }
 
     @Test

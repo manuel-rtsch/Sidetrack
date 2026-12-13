@@ -22,9 +22,7 @@ internal fun interface MediaKeyTransport {
  * [handle] returns false for every key that is not a transport key, and for transport keys when
  * no player exists, leaving those to the platform.
  */
-internal class SidetrackMediaKeys(
-    private val transport: () -> MediaKeyTransport?
-) {
+internal class SidetrackMediaKeys(private val transport: () -> MediaKeyTransport?) {
     fun handle(event: KeyEvent): Boolean {
         val command = commandFor(event.keyCode) ?: return false
         val player = transport() ?: return false

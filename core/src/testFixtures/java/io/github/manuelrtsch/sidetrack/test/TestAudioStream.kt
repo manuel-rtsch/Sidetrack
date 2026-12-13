@@ -55,7 +55,12 @@ class TestAudioStream(
                 val line = readLine(input) ?: break
                 if (line.isEmpty()) break
                 val colon = line.indexOf(':')
-                if (colon > 0) headers[line.substring(0, colon).trim().lowercase()] = line.substring(colon + 1).trim()
+                if (colon >
+                    0
+                ) {
+                    headers[line.substring(0, colon).trim().lowercase()] =
+                        line.substring(colon + 1).trim()
+                }
             }
             val path = requestLine.split(' ').getOrNull(1).orEmpty()
             if (path != "/stream.wav" && path != "/auth.wav") {
@@ -95,7 +100,12 @@ class TestAudioStream(
         }
     }
 
-    private fun writeResponse(out: OutputStream, code: Int, headers: Map<String, String>, body: ByteArray) {
+    private fun writeResponse(
+        out: OutputStream,
+        code: Int,
+        headers: Map<String, String>,
+        body: ByteArray
+    ) {
         val reason = when (code) {
             206 -> "Partial Content"
             200 -> "OK"
@@ -164,7 +174,11 @@ class TestAudioStream(
             putAscii(36, "data")
             putInt(40, dataSize)
             for (i in 0 until samples) {
-                val value = (sin(2.0 * Math.PI * 440.0 * i / sampleRate) * Short.MAX_VALUE * 0.2).toInt()
+                val value = (
+                    sin(
+                        2.0 * Math.PI * 440.0 * i / sampleRate
+                    ) * Short.MAX_VALUE * 0.2
+                    ).toInt()
                 putShort(44 + i * 2, value)
             }
             out

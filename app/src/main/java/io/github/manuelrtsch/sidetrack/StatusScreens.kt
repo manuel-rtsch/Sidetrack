@@ -98,11 +98,12 @@ private fun VinylRecord(angle: Float, modifier: Modifier = Modifier) {
  * announcement. [live] marks the block polite: a load that starts or fails after focus landed must
  * still be spoken, while a settled state that was already on screen did not change.
  */
-private fun Modifier.statusBlock(title: String, hint: String?, live: Boolean): Modifier = clearAndSetSemantics {
-    contentDescription = title
-    if (hint != null) stateDescription = hint
-    if (live) liveRegion = LiveRegionMode.Polite
-}
+private fun Modifier.statusBlock(title: String, hint: String?, live: Boolean): Modifier =
+    clearAndSetSemantics {
+        contentDescription = title
+        if (hint != null) stateDescription = hint
+        if (live) liveRegion = LiveRegionMode.Polite
+    }
 
 /**
  * The one layout every status surface goes through: record, title and hint, one padding and one
@@ -177,11 +178,7 @@ private fun StatusLayout(
  * the block moving.
  */
 @Composable
-fun LoadingScreen(
-    modifier: Modifier = Modifier,
-    title: String? = null,
-    hint: String? = null
-) {
+fun LoadingScreen(modifier: Modifier = Modifier, title: String? = null, hint: String? = null) {
     val shownTitle = title ?: stringResource(R.string.status_loading)
     val transition = rememberInfiniteTransition(label = "record")
     val angle by transition.animateFloat(

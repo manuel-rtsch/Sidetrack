@@ -58,24 +58,44 @@ fun Cover(
             .clip(shape)
             .background(colors.surfaceA2)
             .then(if (bordered) Modifier.border(1.dp, colors.light, shape) else Modifier)
-            .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else Modifier)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick)
+                } else {
+                    Modifier
+                }
+            )
     ) {
         when {
             // Device artwork is a MediaProvider read, not a download: the album-art endpoint is
             // a content:// URI that the network loader cannot open. It goes through the same
             // [ArtworkImages] entry point as the backdrop, notification and artwork screen, which
             // falls back to decoding the art stream when the OEM's thumbnail provider refuses.
-            remoteUrl != null && ArtworkImages.isContentUri(remoteUrl) -> Box(Modifier.fillMaxSize()) {
+            remoteUrl != null && ArtworkImages.isContentUri(
+                remoteUrl
+            ) -> Box(Modifier.fillMaxSize()) {
                 SidekitIconImage(
                     SidekitIcon.Album,
                     Modifier.align(Alignment.Center),
                     contentDescription = null
                 )
                 if (requestSquare != null) {
-                    DeviceArtwork(remoteUrl, requestSquare, requestSquare, contentDescription, Modifier.fillMaxSize())
+                    DeviceArtwork(
+                        remoteUrl,
+                        requestSquare,
+                        requestSquare,
+                        contentDescription,
+                        Modifier.fillMaxSize()
+                    )
                 } else {
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                        DeviceArtwork(remoteUrl, maxWidth, maxHeight, contentDescription, Modifier.fillMaxSize())
+                        DeviceArtwork(
+                            remoteUrl,
+                            maxWidth,
+                            maxHeight,
+                            contentDescription,
+                            Modifier.fillMaxSize()
+                        )
                     }
                 }
             }
@@ -184,7 +204,22 @@ fun ArtworkTile(
     artUrl: String? = null,
     onClick: (() -> Unit)? = null
 ) {
-    SidekitTile(modifier, onClick = onClick, onClickLabel = if (onClick != null) LocalContext.current.resources.getString(R.string.a11y_view_artwork) else null) {
-        Cover(artRes, Modifier.fillMaxSize(), shape = SidekitTheme.shapes.item, contentDescription = label, artUrl = artUrl)
+    SidekitTile(
+        modifier,
+        onClick = onClick,
+        onClickLabel =
+            if (onClick != null) {
+                LocalContext.current.resources.getString(R.string.a11y_view_artwork)
+            } else {
+                null
+            }
+    ) {
+        Cover(
+            artRes,
+            Modifier.fillMaxSize(),
+            shape = SidekitTheme.shapes.item,
+            contentDescription = label,
+            artUrl = artUrl
+        )
     }
 }

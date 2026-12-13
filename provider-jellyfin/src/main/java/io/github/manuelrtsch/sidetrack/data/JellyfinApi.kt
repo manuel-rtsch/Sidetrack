@@ -23,7 +23,12 @@ interface JellyfinApi : PlaylistTransport {
     suspend fun artistAlbums(artistId: String, offset: Int, limit: Int): JellyfinPage
     suspend fun artistTopTracks(artistId: String, offset: Int, limit: Int): JellyfinPage
 
-    suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): JellyfinSearchResult
+    suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): JellyfinSearchResult
     suspend fun instantMix(seed: String, type: SidetrackMediaType, limit: Int): JellyfinPage
 
     suspend fun userData(id: String): JellyfinUserData?

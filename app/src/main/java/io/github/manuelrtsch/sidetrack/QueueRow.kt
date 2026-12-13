@@ -106,12 +106,7 @@ internal class QueueRowHost(
 }
 
 @Composable
-internal fun QueueUpcomingRow(
-    index: Int,
-    item: MediaItem,
-    key: String,
-    host: QueueRowHost
-) {
+internal fun QueueUpcomingRow(index: Int, item: MediaItem, key: String, host: QueueRowHost) {
     val density = LocalDensity.current
     val selected = host.rowActions.selection?.key == key
     val rowFocus = remember { FocusRequester() }
@@ -122,7 +117,8 @@ internal fun QueueUpcomingRow(
     val pickedUp = host.reorder.isLifted(key)
     // A swiped-open row already shows its Remove button; the gutter would be
     // a second copy of the same action.
-    val focused = host.gutters.isOpen(key) && !pickedUp && !host.reorderMode && host.swipes.openKey == null
+    val focused =
+        host.gutters.isOpen(key) && !pickedUp && !host.reorderMode && host.swipes.openKey == null
     val square = rememberMediaRowMetrics().height
     val targetGutter = when {
         pickedUp -> LiftedGutter
@@ -206,7 +202,11 @@ internal fun QueueUpcomingRow(
                         }
                         .then(
                             if (selected) {
-                                Modifier.border(2.dp, SidekitTheme.colors.light, SidekitTheme.shapes.item)
+                                Modifier.border(
+                                    2.dp,
+                                    SidekitTheme.colors.light,
+                                    SidekitTheme.shapes.item
+                                )
                             } else {
                                 Modifier
                             }
@@ -249,7 +249,11 @@ internal fun QueueUpcomingRow(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             if (index > 0) ReorderArrow(up = true, size = LiftedIconSize)
-                            if (index < host.lastIndex) ReorderArrow(up = false, size = LiftedIconSize)
+                            if (index <
+                                host.lastIndex
+                            ) {
+                                ReorderArrow(up = false, size = LiftedIconSize)
+                            }
                         }
 
                         // The square reports itself as the row, or the focus moving into it

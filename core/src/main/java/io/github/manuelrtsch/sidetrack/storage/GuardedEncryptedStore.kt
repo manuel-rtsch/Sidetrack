@@ -40,10 +40,7 @@ class EncryptedStoreException(message: String, cause: Throwable? = null) : Excep
  *
  * The split lives in [StoreFailure].
  */
-class GuardedEncryptedStore(
-    context: Context,
-    private val name: String
-) : JsonStore {
+class GuardedEncryptedStore(context: Context, private val name: String) : JsonStore {
     private val file = EncryptedFileStore(context.applicationContext, name)
 
     override fun read(): JSONObject = runCatching { file.read() }.getOrElse { error ->
@@ -52,7 +49,11 @@ class GuardedEncryptedStore(
             runCatching { file.clear() }
         } else {
             // The key blob itself is not the problem, so it may open the file on the next launch.
-            Log.w(TAG, "Could not read encrypted store '$name', keeping it for the next launch", error)
+            Log.w(
+                TAG,
+                "Could not read encrypted store '$name', keeping it for the next launch",
+                error
+            )
         }
         JSONObject()
     }

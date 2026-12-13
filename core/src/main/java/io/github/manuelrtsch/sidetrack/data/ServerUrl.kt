@@ -16,11 +16,22 @@ fun normalizeServerUrl(value: String, invalidMessage: String, defaultPort: Int? 
     val trimmed = value.trim().trimEnd('/')
     val withScheme = if ("://" in trimmed) trimmed else "http://$trimmed"
     val parsed = runCatching { URL(withScheme) }.getOrNull()
-    if (parsed == null || parsed.host.isNullOrEmpty() || (parsed.protocol != "http" && parsed.protocol != "https")) {
+    if (parsed == null || parsed.host.isNullOrEmpty() ||
+        (parsed.protocol != "http" && parsed.protocol != "https")
+    ) {
         throw ServiceException(ServiceFailure.NotConnected, invalidMessage)
     }
     if (defaultPort == null || parsed.protocol != "http" || parsed.port != -1) return withScheme
     val authorityStart = withScheme.indexOf("://") + 3
-    val authorityEnd = withScheme.indexOf('/', authorityStart).let { if (it == -1) withScheme.length else it }
-    return withScheme.substring(0, authorityEnd) + ":" + defaultPort + withScheme.substring(authorityEnd)
+    val authorityEnd = withScheme.indexOf('/', authorityStart).let {
+        if (it ==
+            -1
+        ) {
+            withScheme.length
+        } else {
+            it
+        }
+    }
+    return withScheme.substring(0, authorityEnd) + ":" + defaultPort +
+        withScheme.substring(authorityEnd)
 }

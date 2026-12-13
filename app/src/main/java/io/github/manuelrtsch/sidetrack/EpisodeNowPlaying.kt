@@ -160,7 +160,9 @@ private fun EpisodeNotes(notes: String, onOpenEpisodeNotes: () -> Unit) {
             // what keeps them from reading as one paragraph.
             .padding(top = 4.dp)
             .clickable(
-                onClickLabel = LocalContext.current.resources.getString(R.string.a11y_podcast_read_episode_notes),
+                onClickLabel = LocalContext.current.resources.getString(
+                    R.string.a11y_podcast_read_episode_notes
+                ),
                 role = Role.Button,
                 onClick = onOpenEpisodeNotes
             ),
@@ -187,21 +189,41 @@ private fun EpisodeTransportRow(
     val resources = LocalContext.current.resources
     val skipSeconds = PODCAST_SKIP_MS / 1_000L
     SidekitItemRow {
-        SkipTile("−$skipSeconds", resources.getString(R.string.a11y_episode_skip_back, skipSeconds), onSkipBack)
-        IconTile(SidekitIcon.SkipPrevious, resources.getString(R.string.a11y_episode_previous), onPrevious, weight = 0.85f)
+        SkipTile(
+            "−$skipSeconds",
+            resources.getString(R.string.a11y_episode_skip_back, skipSeconds),
+            onSkipBack
+        )
+        IconTile(
+            SidekitIcon.SkipPrevious,
+            resources.getString(R.string.a11y_episode_previous),
+            onPrevious,
+            weight = 0.85f
+        )
         if (transport == Transport.Starting) {
             StartingTile(onPlayPause, Modifier.weight(1.2f).focusRequesterOrNothing(playPauseFocus))
         } else {
             IconTile(
                 if (transport.isPlaying) SidekitIcon.Pause else SidekitIcon.PlayArrow,
-                resources.getString(if (transport.isPlaying) R.string.action_pause else R.string.action_play),
+                resources.getString(
+                    if (transport.isPlaying) R.string.action_pause else R.string.action_play
+                ),
                 onPlayPause,
                 modifier = Modifier.focusRequesterOrNothing(playPauseFocus),
                 tone = TileTone.Play,
                 weight = 1.2f
             )
         }
-        IconTile(SidekitIcon.SkipNext, resources.getString(R.string.action_next), onNext, weight = 0.85f)
-        SkipTile("+$skipSeconds", resources.getString(R.string.a11y_episode_skip_forward, skipSeconds), onSkipForward)
+        IconTile(
+            SidekitIcon.SkipNext,
+            resources.getString(R.string.action_next),
+            onNext,
+            weight = 0.85f
+        )
+        SkipTile(
+            "+$skipSeconds",
+            resources.getString(R.string.a11y_episode_skip_forward, skipSeconds),
+            onSkipForward
+        )
     }
 }

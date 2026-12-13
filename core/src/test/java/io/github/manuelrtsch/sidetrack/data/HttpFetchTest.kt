@@ -49,7 +49,9 @@ class HttpFetchTest {
         body = """{"access_token":"token"}""",
         onRequest = { request ->
             assertTrue(request.startsWith("POST /token HTTP/1.1"))
-            assertTrue(request.lowercase().contains("content-type: application/x-www-form-urlencoded"))
+            assertTrue(
+                request.lowercase().contains("content-type: application/x-www-form-urlencoded")
+            )
             assertTrue(request.endsWith("grant_type=refresh_token"))
         }
     ) { port ->

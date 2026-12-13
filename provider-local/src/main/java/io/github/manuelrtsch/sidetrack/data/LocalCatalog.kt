@@ -42,7 +42,11 @@ class LocalCatalog(
 
     override val capabilities: ServiceCapabilities = ServiceCapabilities.Device
 
-    override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> = when (section) {
+    override suspend fun library(
+        section: LibrarySection,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> = when (section) {
         LibrarySection.Liked -> {
             val all: List<LibraryEntry> = likedTracks()
             Page.of(all.drop(offset).take(limit), offset, limit, all.size)
@@ -66,29 +70,35 @@ class LocalCatalog(
         LibrarySection.Shows -> Page()
     }
 
-    override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? = when (key.type) {
-        MediaType.Album -> albumsOf(snapshot().tracks).firstOrNull { it.id == key.id }?.let { albumCollection(it) }
+    override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? =
+        when (key.type) {
+            MediaType.Album -> albumsOf(snapshot().tracks).firstOrNull {
+                it.id == key.id
+            }?.let { albumCollection(it) }
 
-        MediaType.Playlist -> playlists().firstOrNull { it.id == key.id }?.let { playlist ->
-            val items = playlist.tracks.drop(offset).take(limit)
-            playlistCollection(
-                id = playlist.id,
-                title = playlist.name,
-                subtitle = playlist.owner,
-                items = items,
-                artUrl = playlist.artUrl,
-                totalItems = playlist.trackCount,
-                hasMore = offset + items.size < playlist.trackCount,
-                actions = playlist.actions,
-                service = service,
-                totalDurationMs = playlist.durationMs
-            )
+            MediaType.Playlist -> playlists().firstOrNull { it.id == key.id }?.let { playlist ->
+                val items = playlist.tracks.drop(offset).take(limit)
+                playlistCollection(
+                    id = playlist.id,
+                    title = playlist.name,
+                    subtitle = playlist.owner,
+                    items = items,
+                    artUrl = playlist.artUrl,
+                    totalItems = playlist.trackCount,
+                    hasMore = offset + items.size < playlist.trackCount,
+                    actions = playlist.actions,
+                    service = service,
+                    totalDurationMs = playlist.durationMs
+                )
+            }
+
+            else -> null
         }
 
-        else -> null
+    override suspend fun artist(key: MediaKey): Artist? = artistsOf(snapshot().tracks).firstOrNull {
+        it.id ==
+            key.id
     }
-
-    override suspend fun artist(key: MediaKey): Artist? = artistsOf(snapshot().tracks).firstOrNull { it.id == key.id }
 
     override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> {
         val all = albumsOf(snapshot().tracks.filter { it.artist == artist.id })
@@ -96,11 +106,18 @@ class LocalCatalog(
     }
 
     override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> {
-        val all = snapshot().tracks.filter { it.artist == artist.id }.sortedBy { it.title.lowercase() }.map { it.toTrack() }
+        val all = snapshot().tracks.filter {
+            it.artist == artist.id
+        }.sortedBy { it.title.lowercase() }.map { it.toTrack() }
         return Page.of(all.drop(offset).take(limit), offset, limit, all.size)
     }
 
-    override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
+    override suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): SearchResults {
         val needle = query.trim()
         if (needle.isEmpty()) return SearchResults()
         val snapshot = snapshot()
@@ -110,7 +127,10 @@ class LocalCatalog(
 
         return SearchResults(
             tracks = if (SearchScope.Tracks in scopes) {
-                snapshot.tracks.filter { it.title.matches() || it.artist.matches() || it.album.matches() }
+                snapshot.tracks.filter {
+                    it.title.matches() || it.artist.matches() ||
+                        it.album.matches()
+                }
                     .sortedBy { it.title.lowercase() }
                     .page()
                     .map { it.toTrack() }
@@ -123,7 +143,9 @@ class LocalCatalog(
                 emptyList()
             },
             albums = if (SearchScope.Albums in scopes) {
-                albumsOf(snapshot.tracks).filter { it.title.matches() || it.artist.matches() }.page()
+                albumsOf(snapshot.tracks).filter {
+                    it.title.matches() || it.artist.matches()
+                }.page()
             } else {
                 emptyList()
             },
@@ -139,7 +161,10 @@ class LocalCatalog(
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
         requireOwnService(item, service)
         val track = snapshot().byId[item.id]
-            ?: throw ServiceException(ServiceFailure.TrackUnavailable, "${item.title} is no longer on this device")
+            ?: throw ServiceException(
+                ServiceFailure.TrackUnavailable,
+                "${item.title} is no longer on this device"
+            )
         return PlaybackSource(id = item.key.encode(), uri = mediaUri(track.id))
     }
 
@@ -160,7 +185,12 @@ class LocalCatalog(
 
         // Saving an album is saving its tracks: there is no album-level flag on the device, and
         // the Liked section is a list of tracks, so a partly liked album stays an offer to like.
-        MediaType.Album -> favorites.setAll(snapshot().tracks.filter { it.albumId == item.id }.map { it.id }, saved)
+        MediaType.Album -> favorites.setAll(
+            snapshot().tracks.filter {
+                it.albumId == item.id
+            }.map { it.id },
+            saved
+        )
 
         else -> Unit
     }
@@ -182,7 +212,10 @@ class LocalCatalog(
     override suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? {
         val entries = writableEntries(playlist)
         val track = snapshot().byId[item.id]
-            ?: throw ServiceException(ServiceFailure.TrackUnavailable, "${item.title} is no longer on this device")
+            ?: throw ServiceException(
+                ServiceFailure.TrackUnavailable,
+                "${item.title} is no longer on this device"
+            )
         val appended = entries + track.path
         files.save(fileId(playlist), appended)
         return entries.size
@@ -193,7 +226,10 @@ class LocalCatalog(
         val snap = snapshot()
         // The same rule as the server providers: the row the caller named wins while it still holds
         // the track, otherwise the last match — the copy an Undo of `addToPlaylist` means.
-        val named = index?.takeIf { entries.getOrNull(it)?.let { path -> snap.byPath[path]?.id } == item.id }
+        val named = index?.takeIf {
+            entries.getOrNull(it)?.let { path -> snap.byPath[path]?.id } ==
+                item.id
+        }
         val target = named ?: entries.indexOfLast { snap.byPath[it]?.id == item.id }
         if (target < 0) return
         files.save(fileId(playlist), entries.toMutableList().apply { removeAt(target) })
@@ -296,7 +332,10 @@ class LocalCatalog(
             throw ServiceException(ServiceFailure.NotAllowed, "This item is not a playlist")
         }
         if (!isFilePlaylist(playlist)) {
-            throw ServiceException(ServiceFailure.NotAllowed, "This playlist belongs to the device, not to Sidetrack")
+            throw ServiceException(
+                ServiceFailure.NotAllowed,
+                "This playlist belongs to the device, not to Sidetrack"
+            )
         }
         return files.list().firstOrNull { it.id == fileId(playlist) }?.entries
             ?: throw ServiceException(ServiceFailure.TrackUnavailable, "This playlist file is gone")
@@ -363,6 +402,8 @@ class LocalCatalog(
         fun mediaUri(id: String): String = "content://media/external/audio/media/$id"
 
         /** The album-art endpoint, which is what every local player on Android uses. */
-        fun artworkUri(albumId: String): String? = albumId.takeIf { it.isNotEmpty() }?.let { "content://media/external/audio/albumart/$it" }
+        fun artworkUri(albumId: String): String? = albumId.takeIf {
+            it.isNotEmpty()
+        }?.let { "content://media/external/audio/albumart/$it" }
     }
 }

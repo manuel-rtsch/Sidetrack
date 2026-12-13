@@ -52,7 +52,8 @@ data class JellyfinCredentials(
  * is Jellyfin's HTTPS port only when the certificate is configured inside Jellyfin itself, while a
  * proxied server answers on 443: appending 8920 would turn a working address into a dead one.
  */
-fun normalizeJellyfinServerUrl(value: String): String = normalizeServerUrl(value, "Enter the Jellyfin server address", JELLYFIN_HTTP_PORT)
+fun normalizeJellyfinServerUrl(value: String): String =
+    normalizeServerUrl(value, "Enter the Jellyfin server address", JELLYFIN_HTTP_PORT)
 
 /** The port a default Jellyfin install listens on; see [normalizeJellyfinServerUrl]. */
 private const val JELLYFIN_HTTP_PORT = 8096
@@ -62,7 +63,8 @@ private const val JELLYFIN_HTTP_PORT = 8096
  * password for every request. So the store holds the token — never the password — in the same
  * encrypted store as the other providers' sessions.
  */
-class JellyfinCredentialStore(store: JsonStore) : EncryptedJsonCredentialStore<JellyfinCredentials>(store) {
+class JellyfinCredentialStore(store: JsonStore) :
+    EncryptedJsonCredentialStore<JellyfinCredentials>(store) {
     /** Production wiring: the encrypted, write-through store under a provider-specific name. */
     constructor(context: Context, name: String = "sidetracks_jellyfin") :
         this(GuardedEncryptedStore(context, name))
@@ -114,9 +116,19 @@ class SdkJellyfinAuthenticator(private val context: Context) : JellyfinAuthentic
      * calling thread: called from `viewModelScope`, it would throw
      * [android.os.NetworkOnMainThreadException] once the response body is read.
      */
-    override suspend fun signIn(serverUrl: String, username: String, password: String): JellyfinCredentials = withContext(Dispatchers.IO) { signInBlocking(serverUrl, username, password) }
+    override suspend fun signIn(
+        serverUrl: String,
+        username: String,
+        password: String
+    ): JellyfinCredentials = withContext(Dispatchers.IO) {
+        signInBlocking(serverUrl, username, password)
+    }
 
-    private suspend fun signInBlocking(serverUrl: String, username: String, password: String): JellyfinCredentials {
+    private suspend fun signInBlocking(
+        serverUrl: String,
+        username: String,
+        password: String
+    ): JellyfinCredentials {
         val jellyfin = createJellyfin {
             context = this@SdkJellyfinAuthenticator.context.applicationContext
             clientInfo = ClientInfo(name = JELLYFIN_CLIENT_NAME, version = BuildConfig.VERSION_NAME)
@@ -140,7 +152,10 @@ class SdkJellyfinAuthenticator(private val context: Context) : JellyfinAuthentic
             throw jellyfinFailure(error, signIn = true)
         }
         val token = result.accessToken
-            ?: throw ServiceException(ServiceFailure.AuthenticationExpired, "Jellyfin did not return a session")
+            ?: throw ServiceException(
+                ServiceFailure.AuthenticationExpired,
+                "Jellyfin did not return a session"
+            )
         val user = result.user
         // Positional on purpose: the SDK can rename its "client…"/"device…" parameters between minor
         // releases without this line noticing.
@@ -175,7 +190,8 @@ class JellyfinAuth(
 
     override fun hasCredentials(): Boolean = credentials() != null
 
-    fun credentials(): JellyfinCredentials? = current ?: runCatching { store.read() }.getOrNull()?.also { current = it }
+    fun credentials(): JellyfinCredentials? =
+        current ?: runCatching { store.read() }.getOrNull()?.also { current = it }
 
     /** Installs the account's header for artwork if a session is already stored. */
     fun installArtworkHeaders() {
@@ -184,14 +200,21 @@ class JellyfinAuth(
 
     override suspend fun signIn(input: AuthInput): ServiceAccount {
         val password = input as? AuthInput.Password
-            ?: throw ServiceException(ServiceFailure.NotConnected, "Jellyfin needs a server, username and password")
+            ?: throw ServiceException(
+                ServiceFailure.NotConnected,
+                "Jellyfin needs a server, username and password"
+            )
         val serverUrl = normalizeJellyfinServerUrl(password.serverUrl)
         // No password requirement: a public demo server can have accounts without one, and Jellyfin
         // answers an empty password like any other.
         if (password.username.isBlank()) {
             throw ServiceException(ServiceFailure.NotConnected, "Enter your Jellyfin username")
         }
-        val credentials = authenticator.signIn(serverUrl, password.username.trim(), password.password)
+        val credentials = authenticator.signIn(
+            serverUrl,
+            password.username.trim(),
+            password.password
+        )
         current = credentials
         store.save(credentials)
         ArtworkAccess.install(credentials.headers())
@@ -224,7 +247,8 @@ class JellyfinAuth(
 private const val MINIMUM_JELLYFIN_MAJOR = 12
 
 /** The major version of a Jellyfin version string, or null when it cannot be read (`"unstable"`). */
-internal fun jellyfinMajorVersion(version: String?): Int? = version?.trim()?.takeWhile { it.isDigit() }?.takeIf { it.isNotEmpty() }?.toIntOrNull()
+internal fun jellyfinMajorVersion(version: String?): Int? =
+    version?.trim()?.takeWhile { it.isDigit() }?.takeIf { it.isNotEmpty() }?.toIntOrNull()
 
 /**
  * Refuses a server the 12.x SDK cannot read, naming it.
@@ -257,35 +281,55 @@ internal fun requireJellyfinVersion(version: String?) {
  * being wrong, and saying "session expired" over the form that is asking for them sends the user
  * looking for the wrong fix.
  */
-internal fun jellyfinFailure(error: Throwable, signIn: Boolean = false): ServiceException = when (error) {
-    is ServiceException -> error
+internal fun jellyfinFailure(error: Throwable, signIn: Boolean = false): ServiceException =
+    when (error) {
+        is ServiceException -> error
 
-    is InvalidStatusException -> when (error.status) {
-        401, 403 -> ServiceException(
-            if (signIn) ServiceFailure.InvalidCredentials else ServiceFailure.AuthenticationExpired,
-            "Jellyfin rejected that username or password"
+        is InvalidStatusException -> when (error.status) {
+            401, 403 -> ServiceException(
+                if (signIn) {
+                    ServiceFailure.InvalidCredentials
+                } else {
+                    ServiceFailure.AuthenticationExpired
+                },
+                "Jellyfin rejected that username or password"
+            )
+
+            404 -> ServiceException(
+                ServiceFailure.NotConnected,
+                "No Jellyfin server answered at that address"
+            )
+
+            in 500..599 -> ServiceException(
+                ServiceFailure.Unavailable,
+                "The Jellyfin server is not available right now"
+            )
+
+            else -> ServiceException(
+                ServiceFailure.Unavailable,
+                "Jellyfin sign-in failed (HTTP ${error.status})"
+            )
+        }
+
+        is TimeoutException -> ServiceException(
+            ServiceFailure.Network,
+            "The Jellyfin server did not answer in time"
         )
 
-        404 -> ServiceException(ServiceFailure.NotConnected, "No Jellyfin server answered at that address")
+        is SecureConnectionException -> ServiceException(
+            ServiceFailure.Network,
+            "The Jellyfin server's certificate could not be verified"
+        )
 
-        in 500..599 -> ServiceException(ServiceFailure.Unavailable, "The Jellyfin server is not available right now")
+        is ApiClientException -> ServiceException(
+            ServiceFailure.Unavailable,
+            "Could not talk to that Jellyfin server. Sidetrack needs Jellyfin 12.0 or newer."
+        )
 
-        else -> ServiceException(ServiceFailure.Unavailable, "Jellyfin sign-in failed (HTTP ${error.status})")
+        is IOException -> ServiceException(
+            ServiceFailure.Network,
+            "Could not reach the Jellyfin server"
+        )
+
+        else -> ServiceException(ServiceFailure.Unknown, "Jellyfin sign-in failed", error)
     }
-
-    is TimeoutException -> ServiceException(ServiceFailure.Network, "The Jellyfin server did not answer in time")
-
-    is SecureConnectionException -> ServiceException(
-        ServiceFailure.Network,
-        "The Jellyfin server's certificate could not be verified"
-    )
-
-    is ApiClientException -> ServiceException(
-        ServiceFailure.Unavailable,
-        "Could not talk to that Jellyfin server. Sidetrack needs Jellyfin 12.0 or newer."
-    )
-
-    is IOException -> ServiceException(ServiceFailure.Network, "Could not reach the Jellyfin server")
-
-    else -> ServiceException(ServiceFailure.Unknown, "Jellyfin sign-in failed", error)
-}

@@ -51,7 +51,13 @@ internal object EpisodeFileFrame {
                     repeat(count) {
                         // Every write since version 2 names a service; version 1 files predate the
                         // multi-provider library and can only be Spotify.
-                        val service = if (version >= VERSION_2) ServiceId(input.readUTF()) else ServiceId.Spotify
+                        val service = if (version >=
+                            VERSION_2
+                        ) {
+                            ServiceId(input.readUTF())
+                        } else {
+                            ServiceId.Spotify
+                        }
                         val id = input.readUTF()
                         val entry = body(input, service, id)
                         if (id.isNotEmpty()) put(id, entry)

@@ -40,7 +40,9 @@ class ChangelogTest {
             assertTrue("${entry.version} has no date", entry.date.isNotBlank())
             assertTrue("${entry.version} has no summary", entry.summary.isNotBlank())
             assertTrue("${entry.version} has no changes", entry.changes.isNotEmpty())
-            entry.changes.forEach { assertTrue("${entry.version} has an empty change", it.isNotBlank()) }
+            entry.changes.forEach {
+                assertTrue("${entry.version} has an empty change", it.isNotBlank())
+            }
         }
     }
 
@@ -87,7 +89,13 @@ class ChangelogTest {
 
     @Test
     fun `the body is the summary and one paragraph per change`() {
-        val entry = ChangelogEntry("0.1.0", "2 January 2026", "What it did.", listOf("One change.", "Another."))
+        val entry =
+            ChangelogEntry(
+                "0.1.0",
+                "2 January 2026",
+                "What it did.",
+                listOf("One change.", "Another.")
+            )
 
         assertEquals("What it did.\n\n• One change.\n\n• Another.", entry.body)
     }

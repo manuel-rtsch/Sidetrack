@@ -25,7 +25,10 @@ internal object StoreFailure {
             when (cause) {
                 // `AEADBadTagException` is a `BadPaddingException`; the others mean the key itself
                 // is not usable for this ciphertext.
-                is BadPaddingException, is InvalidKeyException, is IllegalBlockSizeException -> return true
+                is BadPaddingException,
+                is InvalidKeyException,
+                is IllegalBlockSizeException ->
+                    return true
 
                 // Decrypted bytes that are not JSON cannot be recovered either.
                 is JSONException -> return true

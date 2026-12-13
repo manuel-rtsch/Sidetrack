@@ -104,7 +104,8 @@ fun SaveToScreen(
     val resources = LocalContext.current.resources
     val loadFailed = playlists.error != null && choices.isEmpty()
     val baseActions = remember(loadFailed, onRetry) {
-        sidetrackBack(resources.getString(R.string.action_back), onBack) + if (loadFailed) listOf(retryAction(onRetry, resources)) else emptyList()
+        sidetrackBack(resources.getString(R.string.action_back), onBack) +
+            if (loadFailed) listOf(retryAction(onRetry, resources)) else emptyList()
     }
     val dismissUnlike = {
         unlikeWindow.cancel()
@@ -141,7 +142,10 @@ fun SaveToScreen(
             actions = baseActions
         )
     }
-    SidekitScaffold(title = resources.getString(R.string.save_to_title), actions = actions) { padding ->
+    SidekitScaffold(
+        title = resources.getString(R.string.save_to_title),
+        actions = actions
+    ) { padding ->
         if (track == null) {
             StatusScreen(
                 resources.getString(R.string.save_to_track_gone),
@@ -220,7 +224,11 @@ fun SaveToScreen(
                         // Point at the row above when the page can make one, at the Library when
                         // it cannot: the hint must never name a button that is not on the page.
                         secondary = resources.getString(
-                            if (canCreatePlaylist) R.string.save_to_no_playlists_create_hint else R.string.save_to_no_playlists_hint
+                            if (canCreatePlaylist) {
+                                R.string.save_to_no_playlists_create_hint
+                            } else {
+                                R.string.save_to_no_playlists_hint
+                            }
                         )
                     )
                 }
@@ -279,7 +287,11 @@ fun SaveToScreen(
                             if (onRemove(playlist, addedAt)) added = added - key
                         } else {
                             when (val result = onAdd(playlist)) {
-                                is PlaylistAddResult.Added -> result.index?.let { added = added + (key to it) }
+                                is PlaylistAddResult.Added -> result.index?.let {
+                                    added =
+                                        added + (key to it)
+                                }
+
                                 else -> Unit
                             }
                         }
@@ -334,7 +346,13 @@ private fun SaveToTiles(
         )
         IconTile(
             likeGlyph,
-            if (saved) resources.getString(R.string.a11y_save_to_liked) else resources.getString(R.string.a11y_save_to_like),
+            if (saved) {
+                resources.getString(
+                    R.string.a11y_save_to_liked
+                )
+            } else {
+                resources.getString(R.string.a11y_save_to_like)
+            },
             onClick,
             tone = if (saved) TileTone.Active else TileTone.Neutral
         )

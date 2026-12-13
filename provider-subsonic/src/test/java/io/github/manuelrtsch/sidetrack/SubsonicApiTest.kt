@@ -59,7 +59,11 @@ class SubsonicApiTest {
     @Test fun `a rejected password is the credentials, not an expiry`() = runTest {
         val api = SubsonicApi(
             SubsonicCredentials("http://nas.local", "joe", "wrong"),
-            transport = FakeTransport { ok("""{"status":"failed","error":{"code":40,"message":"Wrong username or password"}}""") },
+            transport = FakeTransport {
+                ok(
+                    """{"status":"failed","error":{"code":40,"message":"Wrong username or password"}}"""
+                )
+            },
             salt = { "salt" }
         )
 
@@ -73,13 +77,19 @@ class SubsonicApiTest {
     @Test fun `a refused operation is not a lost session`() = runTest {
         fun apiFailing(code: Int) = SubsonicApi(
             SubsonicCredentials("http://nas.local", "joe", "sesame"),
-            transport = FakeTransport { ok("""{"status":"failed","error":{"code":$code,"message":"Not authorized"}}""") },
+            transport = FakeTransport {
+                ok("""{"status":"failed","error":{"code":$code,"message":"Not authorized"}}""")
+            },
             salt = { "salt" }
         )
 
         for (code in listOf(41, 50)) {
             val error = runCatching { apiFailing(code).ping() }.exceptionOrNull()
-            assertEquals("code $code", ServiceFailure.NotAllowed, (error as ServiceException).failure)
+            assertEquals(
+                "code $code",
+                ServiceFailure.NotAllowed,
+                (error as ServiceException).failure
+            )
         }
     }
 
@@ -171,9 +181,22 @@ class SubsonicApiTest {
 
     @Test fun `album lists page with offset and size`() = runTest {
         val transport = FakeTransport {
-            ok("""{"status":"ok","albumList2":{"album":[{"id":"al1","name":"One","artist":"A","songCount":1}]}}""")
+            ok(
+                """{"status":"ok","albumList2":{"album":[{"id":"al1","name":"One","artist":"A","songCount":1}]}}"""
+            )
         }
-        val api = SubsonicApi(SubsonicCredentials("http://nas.local", "joe", "sesame"), transport = transport, salt = { "salt" })
+        val api =
+            SubsonicApi(
+                SubsonicCredentials(
+                    "http://nas.local",
+                    "joe",
+                    "sesame"
+                ),
+                transport = transport,
+                salt = {
+                    "salt"
+                }
+            )
 
         val page = api.albumList(offset = 40, limit = 20)
 
@@ -185,7 +208,18 @@ class SubsonicApiTest {
 
     @Test fun `stream and cover urls carry auth but no password`() = runTest {
         val transport = FakeTransport { ok("""{"status":"ok"}""") }
-        val api = SubsonicApi(SubsonicCredentials("http://nas.local", "joe", "sesame"), transport = transport, salt = { "salt" })
+        val api =
+            SubsonicApi(
+                SubsonicCredentials(
+                    "http://nas.local",
+                    "joe",
+                    "sesame"
+                ),
+                transport = transport,
+                salt = {
+                    "salt"
+                }
+            )
 
         val stream = api.streamUrl("song 1")
         val cover = api.coverUrl("cover 1")!!
@@ -199,7 +233,18 @@ class SubsonicApiTest {
 
     @Test fun `stream url honors maxBitRate and replay gain`() = runTest {
         val transport = FakeTransport { ok("""{"status":"ok"}""") }
-        val api = SubsonicApi(SubsonicCredentials("http://nas.local", "joe", "sesame"), transport = transport, salt = { "salt" })
+        val api =
+            SubsonicApi(
+                SubsonicCredentials(
+                    "http://nas.local",
+                    "joe",
+                    "sesame"
+                ),
+                transport = transport,
+                salt = {
+                    "salt"
+                }
+            )
 
         val capped = api.streamUrl("s1", maxBitRateKbps = 96, replayGain = true)
         assertTrue(capped.contains("/rest/stream"))
@@ -214,10 +259,23 @@ class SubsonicApiTest {
 
     @Test fun `catalog applies quality and normalization from settings to the stream`() = runTest {
         val transport = FakeTransport { ok("""{"status":"ok"}""") }
-        val api = SubsonicApi(SubsonicCredentials("http://nas.local", "joe", "sesame"), transport = transport, salt = { "salt" })
+        val api =
+            SubsonicApi(
+                SubsonicCredentials(
+                    "http://nas.local",
+                    "joe",
+                    "sesame"
+                ),
+                transport = transport,
+                salt = {
+                    "salt"
+                }
+            )
         val catalog = SubsonicCatalog(
             api = { api },
-            settings = { PlaybackSettings(audioQuality = AudioQuality.Normal, normalization = true) }
+            settings = {
+                PlaybackSettings(audioQuality = AudioQuality.Normal, normalization = true)
+            }
         )
 
         val track = Track(
@@ -237,8 +295,20 @@ class SubsonicApiTest {
     }
 
     @Test fun `createPlaylist maps the new playlist`() = runTest {
-        val transport = FakeTransport { ok("""{"status":"ok","playlist":{"id":"p-new","name":"Road Trip"}}""") }
-        val api = SubsonicApi(SubsonicCredentials("http://nas.local", "joe", "sesame"), transport = transport, salt = { "salt" })
+        val transport =
+            FakeTransport { ok("""{"status":"ok","playlist":{"id":"p-new","name":"Road Trip"}}""") }
+        val api =
+            SubsonicApi(
+                SubsonicCredentials(
+                    "http://nas.local",
+                    "joe",
+                    "sesame"
+                ),
+                transport = transport,
+                salt = {
+                    "salt"
+                }
+            )
 
         val playlist = api.createPlaylist("Road Trip", listOf("t1", "t2"))
 
@@ -297,7 +367,9 @@ class SubsonicApiTest {
     @Test fun `a playlist without an owner is offered for editing and the server decides`() = runTest {
         val api = SubsonicApi(
             SubsonicCredentials("http://nas.local", "joe", "sesame"),
-            transport = FakeTransport { ok("""{"status":"ok","playlist":{"id":"p1","name":"Mix"}}""") },
+            transport = FakeTransport {
+                ok("""{"status":"ok","playlist":{"id":"p1","name":"Mix"}}""")
+            },
             salt = { "salt" }
         )
 
@@ -307,7 +379,9 @@ class SubsonicApiTest {
     @Test fun `saved state reads the starred marker`() = runTest {
         val api = SubsonicApi(
             SubsonicCredentials("http://nas.local", "joe", "sesame"),
-            transport = FakeTransport { ok("""{"status":"ok","song":{"id":"s1","starred":"2024-01-01"}}""") },
+            transport = FakeTransport {
+                ok("""{"status":"ok","song":{"id":"s1","starred":"2024-01-01"}}""")
+            },
             salt = { "salt" }
         )
 
@@ -334,22 +408,27 @@ class SubsonicApiTest {
         assertFalse(auth.hasCredentials())
     }
 
-    @Test fun `a family entry labels the account without restricting which server it reaches`() = runTest {
-        val store = InMemoryStore()
-        val auth = SubsonicAuth(
-            SubsonicCredentialStore(ApplicationProvider.getApplicationContext(), "nextcloud-test", store),
-            SubsonicFamily.NextcloudMusic,
-            transport = FakeTransport { ok("""{"status":"ok"}""") }
-        )
+    @Test fun `a family entry labels the account without restricting which server it reaches`() =
+        runTest {
+            val store = InMemoryStore()
+            val auth = SubsonicAuth(
+                SubsonicCredentialStore(
+                    ApplicationProvider.getApplicationContext(),
+                    "nextcloud-test",
+                    store
+                ),
+                SubsonicFamily.NextcloudMusic,
+                transport = FakeTransport { ok("""{"status":"ok"}""") }
+            )
 
-        // Any entry answers any Subsonic server: the picker name is a label, not a filter.
-        val account = auth.signIn(AuthInput.Password("http://nas.local:4747", "joe", "sesame"))
+            // Any entry answers any Subsonic server: the picker name is a label, not a filter.
+            val account = auth.signIn(AuthInput.Password("http://nas.local:4747", "joe", "sesame"))
 
-        assertEquals(ServiceId.NextcloudMusic, account.service)
-        assertEquals("Nextcloud Music", account.displayName)
-        assertEquals("http://nas.local:4747", account.serverUrl)
-        assertEquals(ServiceId.NextcloudMusic, auth.restore()?.service)
-    }
+            assertEquals(ServiceId.NextcloudMusic, account.service)
+            assertEquals("Nextcloud Music", account.displayName)
+            assertEquals("http://nas.local:4747", account.serverUrl)
+            assertEquals(ServiceId.NextcloudMusic, auth.restore()?.service)
+        }
 
     @Test fun `catalog resolves a stream and paginates a playlist`() = runTest {
         val transport = FakeTransport { url ->
@@ -367,10 +446,25 @@ class SubsonicApiTest {
                 else -> ok("""{"status":"ok"}""")
             }
         }
-        val api = SubsonicApi(SubsonicCredentials("http://nas.local", "joe", "sesame"), transport = transport, salt = { "salt" })
+        val api =
+            SubsonicApi(
+                SubsonicCredentials(
+                    "http://nas.local",
+                    "joe",
+                    "sesame"
+                ),
+                transport = transport,
+                salt = {
+                    "salt"
+                }
+            )
         val catalog = SubsonicCatalog(api = { api })
 
-        val playlist = catalog.collection(MediaKey(ServiceId.Navidrome, MediaType.Playlist, "p1"), 1, 1)!!
+        val playlist = catalog.collection(
+            MediaKey(ServiceId.Navidrome, MediaType.Playlist, "p1"),
+            1,
+            1
+        )!!
         assertEquals(listOf("s2"), playlist.items.map { it.id })
         assertTrue(playlist.hasMore)
 
@@ -399,9 +493,29 @@ class SubsonicApiTest {
                 ok("""{"status":"ok"}""")
             }
         }
-        val api = SubsonicApi(SubsonicCredentials("http://nas.local", "joe", "sesame"), transport = transport, salt = { "salt" })
+        val api =
+            SubsonicApi(
+                SubsonicCredentials(
+                    "http://nas.local",
+                    "joe",
+                    "sesame"
+                ),
+                transport = transport,
+                salt = {
+                    "salt"
+                }
+            )
         val playlist = MediaKey(ServiceId.Navidrome, MediaType.Playlist, "p1")
-        val song = Track(id = "s1", title = "One", artist = "A", artistId = "ar", albumId = "al", artRes = 0, durationMs = 0)
+        val song =
+            Track(
+                id = "s1",
+                title = "One",
+                artist = "A",
+                artistId = "ar",
+                albumId = "al",
+                artRes = 0,
+                durationMs = 0
+            )
 
         api.removeFromPlaylist(playlist.id, song.id, index = 0)
         assertEquals("0", transport.lastQuery()["songIndexToRemove"])
@@ -417,12 +531,25 @@ class SubsonicApiTest {
     @Test fun `a track that is not in the playlist sends nothing`() = runTest {
         val transport = FakeTransport { url ->
             if (url.contains("getPlaylist")) {
-                ok("""{"status":"ok","playlist":{"id":"p1","name":"Mix","owner":"joe","songCount":1,"entry":[{"id":"s1","title":"One"}]}}""")
+                ok(
+                    """{"status":"ok","playlist":{"id":"p1","name":"Mix","owner":"joe","songCount":1,"entry":[{"id":"s1","title":"One"}]}}"""
+                )
             } else {
                 ok("""{"status":"ok"}""")
             }
         }
-        val api = SubsonicApi(SubsonicCredentials("http://nas.local", "joe", "sesame"), transport = transport, salt = { "salt" })
+        val api =
+            SubsonicApi(
+                SubsonicCredentials(
+                    "http://nas.local",
+                    "joe",
+                    "sesame"
+                ),
+                transport = transport,
+                salt = {
+                    "salt"
+                }
+            )
 
         api.removeFromPlaylist("p1", "s9")
 
@@ -441,7 +568,18 @@ class SubsonicApiTest {
                 else -> ok("""{"status":"ok"}""")
             }
         }
-        val api = SubsonicApi(SubsonicCredentials("http://nas.local", "joe", "sesame"), transport = transport, salt = { "salt" })
+        val api =
+            SubsonicApi(
+                SubsonicCredentials(
+                    "http://nas.local",
+                    "joe",
+                    "sesame"
+                ),
+                transport = transport,
+                salt = {
+                    "salt"
+                }
+            )
         val catalog = SubsonicCatalog(api = { api })
         val key = MediaKey(ServiceId.Navidrome, MediaType.Track, "s2")
 
@@ -460,13 +598,26 @@ class SubsonicApiTest {
                 durationMs = 0
             )
         )
-        assertTrue(transport.urls.any { it.contains("/rest/updatePlaylist") && it.contains("songIndexToRemove=1") })
+        assertTrue(
+            transport.urls.any {
+                it.contains("/rest/updatePlaylist") &&
+                    it.contains("songIndexToRemove=1")
+            }
+        )
 
         assertEquals(
             2,
             catalog.addToPlaylist(
                 MediaKey(ServiceId.Navidrome, MediaType.Playlist, "p1"),
-                Track(id = "s3", title = "Three", artist = "A", artistId = "ar", albumId = "al", artRes = 0, durationMs = 0)
+                Track(
+                    id = "s3",
+                    title = "Three",
+                    artist = "A",
+                    artistId = "ar",
+                    albumId = "al",
+                    artRes = 0,
+                    durationMs = 0
+                )
             )
         )
     }
@@ -517,10 +668,11 @@ class SubsonicApiTest {
             return handler(url)
         }
 
-        fun lastQuery(): Map<String, String> = URLDecoder.decode(urls.last().substringAfter('?'), Charsets.UTF_8.name())
-            .split('&')
-            .filter { '=' in it }
-            .associate { it.substringBefore('=') to it.substringAfter('=') }
+        fun lastQuery(): Map<String, String> =
+            URLDecoder.decode(urls.last().substringAfter('?'), Charsets.UTF_8.name())
+                .split('&')
+                .filter { '=' in it }
+                .associate { it.substringBefore('=') to it.substringAfter('=') }
     }
 
     private fun ok(json: String): JSONObject = JSONObject("""{"subsonic-response":$json}""")

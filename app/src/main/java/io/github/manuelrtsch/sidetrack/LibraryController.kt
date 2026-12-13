@@ -49,7 +49,8 @@ internal class LibraryController(
         tasks.cancelWhere(::isPage)
     }
 
-    fun collection(type: CollectionType, id: String): Collection? = collection(mediaKeys.media(type, id))
+    fun collection(type: CollectionType, id: String): Collection? =
+        collection(mediaKeys.media(type, id))
 
     fun collection(key: MediaKey): Collection? = store.value.collections[key.encode()]
 
@@ -61,13 +62,17 @@ internal class LibraryController(
 
     fun artistSongs(artist: Artist): List<Track> = store.value.artistSongs[artist.id].orEmpty()
 
-    fun ensureCollection(type: CollectionType, id: String) = ensureCollection(mediaKeys.media(type, id))
+    fun ensureCollection(type: CollectionType, id: String) =
+        ensureCollection(mediaKeys.media(type, id))
 
-    fun openCollection(type: CollectionType, id: String, reopened: Boolean = false) = openCollection(mediaKeys.media(type, id), reopened)
+    fun openCollection(type: CollectionType, id: String, reopened: Boolean = false) =
+        openCollection(mediaKeys.media(type, id), reopened)
 
-    fun retryCollection(type: CollectionType, id: String) = retryCollection(mediaKeys.media(type, id))
+    fun retryCollection(type: CollectionType, id: String) =
+        retryCollection(mediaKeys.media(type, id))
 
-    fun loadMoreCollection(type: CollectionType, id: String) = loadMoreCollection(mediaKeys.media(type, id))
+    fun loadMoreCollection(type: CollectionType, id: String) =
+        loadMoreCollection(mediaKeys.media(type, id))
 
     /**
      * Opens a collection page on its first page, then fetches it if it was never opened. A playlist
@@ -80,7 +85,10 @@ internal class LibraryController(
             store.update {
                 val collection = it.collections[cacheKey] ?: return@update it
                 if (collection.items.size <= CATALOG_PAGE_SIZE) return@update it
-                val firstPage = collection.copy(items = collection.items.take(CATALOG_PAGE_SIZE), hasMore = true)
+                val firstPage = collection.copy(
+                    items = collection.items.take(CATALOG_PAGE_SIZE),
+                    hasMore = true
+                )
                 it.copy(collections = it.collections + (cacheKey to firstPage))
             }
         }
@@ -101,7 +109,13 @@ internal class LibraryController(
                         if (saved) keys.add(cacheKey) else keys.remove(cacheKey)
                     }
                     it.copy(
-                        collections = if (collection == null) it.collections else it.collections + (cacheKey to collection),
+                        collections = if (collection ==
+                            null
+                        ) {
+                            it.collections
+                        } else {
+                            it.collections + (cacheKey to collection)
+                        },
                         savedCollectionKeys = keys,
                         collectionErrors = it.collectionErrors - cacheKey
                     )
@@ -136,7 +150,13 @@ internal class LibraryController(
                     val current = state.collections[cacheKey] ?: return@update state
                     // A page the catalog does not have is the end of the list; a page it could not
                     // deliver is not, and keeps its footer (see the catch below).
-                    val page = if (next == null) current.copy(hasMore = false) else current.append(next)
+                    val page = if (next ==
+                        null
+                    ) {
+                        current.copy(hasMore = false)
+                    } else {
+                        current.append(next)
+                    }
                     state.copy(collections = state.collections + (cacheKey to page))
                 }
             } catch (e: CancellationException) {
@@ -160,7 +180,14 @@ internal class LibraryController(
         notice = ::catalogNotice,
         merge = { current, items, more ->
             current.copy(
-                artistAlbums = current.artistAlbums + (artist.id to (current.artistAlbums[artist.id].orEmpty() + items).distinctBy { mediaRowKey(it) }),
+                artistAlbums =
+                    current.artistAlbums +
+                        (
+                            artist.id to
+                                (current.artistAlbums[artist.id].orEmpty() + items).distinctBy {
+                                    mediaRowKey(it)
+                                }
+                            ),
                 artistAlbumHasMore = current.artistAlbumHasMore + (artist.id to more)
             )
         }
@@ -175,7 +202,14 @@ internal class LibraryController(
         notice = ::catalogNotice,
         merge = { current, items, more ->
             current.copy(
-                artistTracks = current.artistTracks + (artist.id to (current.artistTracks[artist.id].orEmpty() + items).distinctBy { mediaRowKey(it) }),
+                artistTracks =
+                    current.artistTracks +
+                        (
+                            artist.id to
+                                (current.artistTracks[artist.id].orEmpty() + items).distinctBy {
+                                    mediaRowKey(it)
+                                }
+                            ),
                 artistTrackHasMore = current.artistTrackHasMore + (artist.id to more)
             )
         }
@@ -211,7 +245,8 @@ internal class LibraryController(
                 val page = catalog.artistSongs(artist.key, 0, CATALOG_PAGE_SIZE)
                 store.update {
                     it.copy(
-                        artistSongs = it.artistSongs + (id to page.items.distinctBy { track -> track.id }),
+                        artistSongs =
+                            it.artistSongs + (id to page.items.distinctBy { track -> track.id }),
                         artistSongHasMore = it.artistSongHasMore + (id to page.hasMore)
                     )
                 }
@@ -245,7 +280,14 @@ internal class LibraryController(
         notice = ::catalogNotice,
         merge = { current, items, more ->
             current.copy(
-                artistSongs = current.artistSongs + (artist.id to (current.artistSongs[artist.id].orEmpty() + items).distinctBy { mediaRowKey(it) }),
+                artistSongs =
+                    current.artistSongs +
+                        (
+                            artist.id to
+                                (current.artistSongs[artist.id].orEmpty() + items).distinctBy {
+                                    mediaRowKey(it)
+                                }
+                            ),
                 artistSongHasMore = current.artistSongHasMore + (artist.id to more)
             )
         }
@@ -254,10 +296,19 @@ internal class LibraryController(
     suspend fun loadAll(collection: Collection): Collection {
         var current = collection
         while (current.hasMore) {
-            val next = catalog.collection(mediaKeys.media(current.type, current.id), current.items.size, CATALOG_PAGE_SIZE) ?: break
+            val next =
+                catalog.collection(
+                    mediaKeys.media(current.type, current.id),
+                    current.items.size,
+                    CATALOG_PAGE_SIZE
+                )
+                    ?: break
             current = current.append(next)
             store.update {
-                it.copy(collections = it.collections + (mediaKeys.collection(current.type, current.id) to current))
+                it.copy(
+                    collections =
+                        it.collections + (mediaKeys.collection(current.type, current.id) to current)
+                )
             }
         }
         return current
@@ -279,10 +330,28 @@ internal class LibraryController(
                     it
                 } else {
                     it.copy(
-                        artistAlbums = if (moreAlbums) it.artistAlbums + (id to albums.take(CATALOG_PAGE_SIZE)) else it.artistAlbums,
-                        artistTracks = if (moreTracks) it.artistTracks + (id to tracks.take(CATALOG_PAGE_SIZE)) else it.artistTracks,
-                        artistAlbumHasMore = if (moreAlbums) it.artistAlbumHasMore + (id to true) else it.artistAlbumHasMore,
-                        artistTrackHasMore = if (moreTracks) it.artistTrackHasMore + (id to true) else it.artistTrackHasMore
+                        artistAlbums = if (moreAlbums) {
+                            it.artistAlbums +
+                                (id to albums.take(CATALOG_PAGE_SIZE))
+                        } else {
+                            it.artistAlbums
+                        },
+                        artistTracks = if (moreTracks) {
+                            it.artistTracks +
+                                (id to tracks.take(CATALOG_PAGE_SIZE))
+                        } else {
+                            it.artistTracks
+                        },
+                        artistAlbumHasMore = if (moreAlbums) {
+                            it.artistAlbumHasMore + (id to true)
+                        } else {
+                            it.artistAlbumHasMore
+                        },
+                        artistTrackHasMore = if (moreTracks) {
+                            it.artistTrackHasMore + (id to true)
+                        } else {
+                            it.artistTrackHasMore
+                        }
                     )
                 }
             }
@@ -308,8 +377,10 @@ internal class LibraryController(
                     }
                     it.copy(
                         artists = it.artists + (id to artist),
-                        artistAlbums = it.artistAlbums + (id to albums.items.distinctBy { album -> album.id }),
-                        artistTracks = it.artistTracks + (id to tracks.items.distinctBy { track -> track.id }),
+                        artistAlbums =
+                            it.artistAlbums + (id to albums.items.distinctBy { album -> album.id }),
+                        artistTracks =
+                            it.artistTracks + (id to tracks.items.distinctBy { track -> track.id }),
                         artistAlbumHasMore = it.artistAlbumHasMore + (id to albums.hasMore),
                         artistTrackHasMore = it.artistTrackHasMore + (id to tracks.hasMore),
                         followedArtistIds = ids,
@@ -504,7 +575,9 @@ internal class LibraryController(
     fun setFilter(filter: LibraryFilter) {
         // A category the service cannot fill is not a choice: the row disables it, and this guard
         // keeps a programmatic or restored selection from landing on an empty page.
-        val supported = filter.takeIf { it in supportedFilters() } ?: supportedFilters().firstOrNull() ?: LibraryFilter.LikedSongs
+        val supported =
+            filter.takeIf { it in supportedFilters() } ?: supportedFilters().firstOrNull()
+                ?: LibraryFilter.LikedSongs
         store.update { if (it.filter == supported) it else it.copy(filter = supported) }
         open(supported)
     }
@@ -522,7 +595,14 @@ internal class LibraryController(
         if (!reopened) {
             store.update {
                 val page = it.libraryPages[filter] ?: return@update it
-                if (!page.isExpanded) it else it.copy(libraryPages = it.libraryPages + (filter to page.collapsed(CATALOG_PAGE_SIZE)))
+                if (!page.isExpanded) {
+                    it
+                } else {
+                    it.copy(
+                        libraryPages =
+                            it.libraryPages + (filter to page.collapsed(CATALOG_PAGE_SIZE))
+                    )
+                }
             }
         }
         ensure(filter)
@@ -537,7 +617,9 @@ internal class LibraryController(
         if (!store.value.signedIn) return
         if (tasks.isRunning(TaskKey.Library(filter))) return
         val page = store.value.libraryPages[filter]
-        val fresh = page != null && page.error == null && now() - page.fetchedAt < LIBRARY_CACHE_FRESH_FOR_MS
+        val fresh =
+            page != null && page.error == null &&
+                now() - page.fetchedAt < LIBRARY_CACHE_FRESH_FOR_MS
         // Background work leaves an expanded list alone: replacing it would renumber the rows the
         // user is standing on. Only an explicit refresh may replace one.
         if (fresh || page?.isExpanded == true) return
@@ -620,7 +702,8 @@ internal class LibraryController(
                     libraryPages = if (cached) {
                         it.libraryPages
                     } else {
-                        it.libraryPages + (filter to LibraryPage(fetchedAt = now(), error = message))
+                        it.libraryPages +
+                            (filter to LibraryPage(fetchedAt = now(), error = message))
                     }
                 )
                 if (cached) next.say(message) else next
@@ -640,7 +723,8 @@ internal class LibraryController(
         if (cached != null && cached.error == null) {
             store.update {
                 it.copy(
-                    librarySections = it.librarySections + (filter to cached.items.take(CATALOG_PAGE_SIZE)),
+                    librarySections =
+                        it.librarySections + (filter to cached.items.take(CATALOG_PAGE_SIZE)),
                     librarySectionHasMore = if (cached.hasMore) {
                         it.librarySectionHasMore + filter
                     } else {
@@ -701,7 +785,9 @@ internal class LibraryController(
                 } else {
                     val merged = (current.items + next).distinctBy(::mediaRowKey)
                     state.withLibrarySaved(filter, merged).copy(
-                        libraryPages = state.libraryPages + (filter to current.copy(items = merged, hasMore = more))
+                        libraryPages =
+                            state.libraryPages +
+                                (filter to current.copy(items = merged, hasMore = more))
                     )
                 }
             }

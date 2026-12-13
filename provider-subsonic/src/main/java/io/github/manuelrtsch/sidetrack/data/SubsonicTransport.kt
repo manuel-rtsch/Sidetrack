@@ -19,9 +19,18 @@ class HttpSubsonicTransport : SubsonicTransport {
         }
         if (!response.isSuccess) {
             Log.w("SidetrackSubsonic", "HTTP ${response.status} ${url.substringBefore('?')}")
-            throw ServiceException(ServiceFailure.Network, "The server returned HTTP ${response.status}")
+            throw ServiceException(
+                ServiceFailure.Network,
+                "The server returned HTTP ${response.status}"
+            )
         }
         return runCatching { JSONObject(response.body) }
-            .getOrElse { throw ServiceException(ServiceFailure.Unknown, "The server returned an unreadable response", it) }
+            .getOrElse {
+                throw ServiceException(
+                    ServiceFailure.Unknown,
+                    "The server returned an unreadable response",
+                    it
+                )
+            }
     }
 }

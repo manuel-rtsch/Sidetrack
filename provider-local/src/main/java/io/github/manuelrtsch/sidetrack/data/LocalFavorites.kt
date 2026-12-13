@@ -34,7 +34,15 @@ class FileLocalFavorites(private val file: File) : LocalFavorites {
         if (id.isEmpty()) return
         val current = read()
         if (saved == current.contains(id)) return
-        write(if (saved) LinkedHashSet(current).apply { add(id) } else LinkedHashSet(current).apply { remove(id) })
+        write(
+            if (saved) {
+                LinkedHashSet(current).apply {
+                    add(id)
+                }
+            } else {
+                LinkedHashSet(current).apply { remove(id) }
+            }
+        )
     }
 
     override fun setAll(ids: Collection<String>, saved: Boolean) {
@@ -48,7 +56,11 @@ class FileLocalFavorites(private val file: File) : LocalFavorites {
     }
 
     private fun read(): LinkedHashSet<String> = cached ?: runCatching {
-        LinkedHashSet(atomic.openRead().bufferedReader().use { reader -> reader.readLines().filter { it.isNotBlank() } })
+        LinkedHashSet(
+            atomic.openRead().bufferedReader().use { reader ->
+                reader.readLines().filter { it.isNotBlank() }
+            }
+        )
     }.onFailure {
         if (it !is IOException) throw it
     }.getOrDefault(LinkedHashSet()).also { cached = it }

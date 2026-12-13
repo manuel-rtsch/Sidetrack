@@ -16,10 +16,7 @@ import kotlinx.coroutines.launch
  * Cancellation is deliberately not used: a half-finished `AtomicFile` write must run its own
  * `finishWrite`/`failWrite`, so the loop drains what it has and drops the rest.
  */
-internal class ConflatedSaver<T>(
-    scope: CoroutineScope,
-    private val write: (T) -> Unit
-) {
+internal class ConflatedSaver<T>(scope: CoroutineScope, private val write: (T) -> Unit) {
     private val pending = Channel<T>(Channel.CONFLATED)
 
     init {

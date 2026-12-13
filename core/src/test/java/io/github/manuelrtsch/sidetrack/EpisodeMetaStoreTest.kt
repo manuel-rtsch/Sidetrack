@@ -41,7 +41,14 @@ class EpisodeMetaStoreTest {
         val file = tempFile("episode-meta-no-number")
         FileEpisodeMetaStore(file).write(
             mapOf(
-                "lw5" to EpisodeMeta("lw5", "Notes", episodeNumber = null, explicit = false, updatedAtMs = 1_000L)
+                "lw5" to
+                    EpisodeMeta(
+                        "lw5",
+                        "Notes",
+                        episodeNumber = null,
+                        explicit = false,
+                        updatedAtMs = 1_000L
+                    )
             )
         )
 
@@ -79,5 +86,8 @@ class EpisodeMetaStoreTest {
         assertEquals(emptyMap<String, EpisodeMeta>(), FileEpisodeMetaStore(file).read())
     }
 
-    private fun tempFile(name: String): File = File(context.cacheDir, "sidetrack-$name-${System.nanoTime()}.bin").also { it.delete() }
+    private fun tempFile(name: String): File =
+        File(context.cacheDir, "sidetrack-$name-${System.nanoTime()}.bin").also {
+            it.delete()
+        }
 }

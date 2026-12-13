@@ -27,26 +27,50 @@ class SearchHintPolicyTest {
 
     @Test
     fun `an empty field asks for two letters`() {
-        assertEquals("Type at least two letters", searchHint(typed = "", keyboardVisible = false)?.resolve(resources))
-        assertEquals("Type at least two letters", searchHint(typed = "   ", keyboardVisible = false)?.resolve(resources))
+        assertEquals(
+            "Type at least two letters",
+            searchHint(typed = "", keyboardVisible = false)?.resolve(resources)
+        )
+        assertEquals(
+            "Type at least two letters",
+            searchHint(typed = "   ", keyboardVisible = false)?.resolve(resources)
+        )
     }
 
     @Test
     fun `one letter asks for more`() {
-        assertEquals("Keep typing", searchHint(typed = "b", keyboardVisible = false)?.resolve(resources))
-        assertEquals("Keep typing", searchHint(typed = " b ", keyboardVisible = false)?.resolve(resources))
+        assertEquals(
+            "Keep typing",
+            searchHint(typed = "b", keyboardVisible = false)?.resolve(resources)
+        )
+        assertEquals(
+            "Keep typing",
+            searchHint(typed = " b ", keyboardVisible = false)?.resolve(resources)
+        )
     }
 
     @Test
     fun `a searchable term points at Done`() {
-        assertEquals("Press Done to search", searchHint(typed = "bo", keyboardVisible = false)?.resolve(resources))
-        assertEquals("Press Done to search", searchHint(typed = "bowie", keyboardVisible = false)?.resolve(resources))
+        assertEquals(
+            "Press Done to search",
+            searchHint(typed = "bo", keyboardVisible = false)?.resolve(resources)
+        )
+        assertEquals(
+            "Press Done to search",
+            searchHint(typed = "bowie", keyboardVisible = false)?.resolve(resources)
+        )
     }
 
     @Test
     fun `a term too short is announced on the field`() {
-        assertEquals("Keep typing, at least two letters", searchFieldStateDescription("b")?.resolve(resources))
-        assertEquals("Keep typing, at least two letters", searchFieldStateDescription(" b ")?.resolve(resources))
+        assertEquals(
+            "Keep typing, at least two letters",
+            searchFieldStateDescription("b")?.resolve(resources)
+        )
+        assertEquals(
+            "Keep typing, at least two letters",
+            searchFieldStateDescription(" b ")?.resolve(resources)
+        )
     }
 
     @Test

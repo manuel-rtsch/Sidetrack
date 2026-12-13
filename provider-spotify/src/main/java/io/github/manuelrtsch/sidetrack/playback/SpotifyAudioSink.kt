@@ -251,8 +251,16 @@ class SpotifyAudioSink(
                             onBuffering(false)
                         }
                         policy.onData(pcm.size, now)
-                        if (reads == 1) SidetrackDebug.log { "audio first PCM read bytes=${pcm.size}" }
-                        if (reads % 100 == 0) SidetrackDebug.log { "audio drained reads=$reads bytes=$bytes" }
+                        if (reads ==
+                            1
+                        ) {
+                            SidetrackDebug.log { "audio first PCM read bytes=${pcm.size}" }
+                        }
+                        if (reads % 100 ==
+                            0
+                        ) {
+                            SidetrackDebug.log { "audio drained reads=$reads bytes=$bytes" }
+                        }
                     }
                     if (!playing && policy.mayPlay(now)) {
                         playing = true
@@ -303,7 +311,12 @@ class SpotifyAudioSink(
         var offset = 0
         while (offset < pcm.size) {
             currentCoroutineContext().ensureActive()
-            val written = output.write(pcm, offset, pcm.size - offset, AudioTrack.WRITE_NON_BLOCKING)
+            val written = output.write(
+                pcm,
+                offset,
+                pcm.size - offset,
+                AudioTrack.WRITE_NON_BLOCKING
+            )
             if (written < 0) {
                 // ERROR_DEAD_OBJECT (route lost) or ERROR_INVALID_OPERATION. The track cannot be
                 // reused; the next start builds a new one.
@@ -350,10 +363,15 @@ class SpotifyAudioSink(
 
     /** A track may only be reused for the format it was built for, and only if it still works. */
     private fun canReuse(output: AudioTrack, format: Format): Boolean = !trackStale &&
-        runCatching { output.sampleRate == format.sampleRate && output.channelCount == format.channels }
+        runCatching {
+            output.sampleRate == format.sampleRate &&
+                output.channelCount == format.channels
+        }
             .getOrDefault(false)
 
-    private fun underrunCount(output: AudioTrack): Int = runCatching { output.underrunCount }.getOrDefault(0)
+    private fun underrunCount(output: AudioTrack): Int = runCatching {
+        output.underrunCount
+    }.getOrDefault(0)
 
     internal companion object {
         /** How long a read may wait for PCM before the loop re-checks its own state. */

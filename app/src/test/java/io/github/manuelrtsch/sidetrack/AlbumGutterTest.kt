@@ -27,13 +27,19 @@ class AlbumGutterTest : GutterTestBase() {
 
     override var key: String = album.key.encode()
 
-    private fun showRow(
-        saved: Boolean = false,
-        onSave: () -> Unit = {},
-        onQueue: () -> Unit = {}
-    ) = showGutterRow { gutter, bar ->
-        AlbumGutterRow(key, album, gutter, bar, saved = saved, onSave = onSave, onAddToQueue = onQueue, onClick = {})
-    }
+    private fun showRow(saved: Boolean = false, onSave: () -> Unit = {}, onQueue: () -> Unit = {}) =
+        showGutterRow { gutter, bar ->
+            AlbumGutterRow(
+                key,
+                album,
+                gutter,
+                bar,
+                saved = saved,
+                onSave = onSave,
+                onAddToQueue = onQueue,
+                onClick = {}
+            )
+        }
 
     @Test
     fun optionsOfferSaveThenQueue() {

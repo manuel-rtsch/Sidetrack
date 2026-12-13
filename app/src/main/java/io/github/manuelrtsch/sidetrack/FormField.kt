@@ -95,7 +95,15 @@ internal fun FormField(
                 value,
                 { typed -> onValueChange(if (maxLength != null) typed.take(maxLength) else typed) },
                 Modifier.fillMaxWidth()
-                    .then(if (fieldDescription != null) Modifier.semantics { contentDescription = fieldDescription } else Modifier),
+                    .then(
+                        if (fieldDescription !=
+                            null
+                        ) {
+                            Modifier.semantics { contentDescription = fieldDescription }
+                        } else {
+                            Modifier
+                        }
+                    ),
                 placeholder = placeholder,
                 label = label,
                 focusOnKeypad = focusOnKeypad,

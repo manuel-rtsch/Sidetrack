@@ -81,7 +81,11 @@ class NativeSpotifyGateway(
         val running = connectPassRef
         // A forced reconnect means "the access point is dead": it must not be served by a pass that
         // was started for a healthy-looking session, and vice versa.
-        if (running != null && running.isActive && forceReconnect == connectPassForced) return running
+        if (running != null && running.isActive &&
+            forceReconnect == connectPassForced
+        ) {
+            return running
+        }
         connectScope.async { ensureConnected(forceReconnect) }
             .also {
                 connectPassRef = it
@@ -118,23 +122,24 @@ class NativeSpotifyGateway(
      *
      * [sessionLock] must be held.
      */
-    private fun sessionAcceptsToken(token: String): Boolean = when (val reason = native.setAccessToken(token)) {
-        null -> {
-            sessionToken = token
-            true
-        }
+    private fun sessionAcceptsToken(token: String): Boolean =
+        when (val reason = native.setAccessToken(token)) {
+            null -> {
+                sessionToken = token
+                true
+            }
 
-        SpotifyNative.TOKEN_CHANGED -> {
-            SidetrackDebug.log("session: token rotated; keeping the live session")
-            sessionToken = token
-            true
-        }
+            SpotifyNative.TOKEN_CHANGED -> {
+                SidetrackDebug.log("session: token rotated; keeping the live session")
+                sessionToken = token
+                true
+            }
 
-        else -> {
-            SidetrackDebug.log("session: rejected token reason=$reason")
-            false
+            else -> {
+                SidetrackDebug.log("session: rejected token reason=$reason")
+                false
+            }
         }
-    }
 
     override suspend fun disconnect() = onIo {
         synchronized(sessionLock) {
@@ -153,7 +158,12 @@ class NativeSpotifyGateway(
             // No player yet: the next connect creates one with the new settings.
             if (!connected) return@onIo false
             val current = settings()
-            if (!native.recreatePlayer(current.bitrateKbps, current.normalization, current.gapless)) {
+            if (!native.recreatePlayer(
+                    current.bitrateKbps,
+                    current.normalization,
+                    current.gapless
+                )
+            ) {
                 connected = false
                 fail(SpotifyFailure.Unknown, "Could not update the player")
             }
@@ -233,7 +243,9 @@ class NativeSpotifyGateway(
             if (!networkAvailable()) fail(SpotifyFailure.Network, "No internet connection")
             fail(SpotifyFailure.AuthenticationExpired, "Sign in again")
         }
-        SidetrackDebug.log("ensureConnected connected=$connected sessionConnected=$sessionConnected tokenLength=${token.length} forceReconnect=$forceReconnect")
+        SidetrackDebug.log(
+            "ensureConnected connected=$connected sessionConnected=$sessionConnected tokenLength=${token.length} forceReconnect=$forceReconnect"
+        )
         if (forceReconnect) {
             // A stall leaves librespot's access-point connection dead without marking the session
             // invalid, and rebuilding is the only way to get a fresh one before keep-alive notices.
@@ -316,7 +328,9 @@ class NativeSpotifyGateway(
         if (sessionConnected) return
         val now = elapsedTime()
         if (now < connectAllowedAt) {
-            SidetrackDebug.log("connectSession suppressed: ${connectAllowedAt - now}ms of backoff left")
+            SidetrackDebug.log(
+                "connectSession suppressed: ${connectAllowedAt - now}ms of backoff left"
+            )
             fail(SpotifyFailure.Network, "Couldn't reach Spotify")
         }
         SidetrackDebug.log("connectSession begin")
@@ -359,12 +373,16 @@ class NativeSpotifyGateway(
     }
 
     /** Native truth, so a session rebuilt outside the playback path cannot leave [connected] stale. */
-    private suspend fun playerAttached(): Boolean = withContext(Dispatchers.IO) { native.hasPlayer() }
+    private suspend fun playerAttached(): Boolean = withContext(Dispatchers.IO) {
+        native.hasPlayer()
+    }
 
     /** [sessionLock] must be held. */
     private fun createPlayerLocked() {
         val current = settings()
-        SidetrackDebug.log("createPlayer bitrateKbps=${current.bitrateKbps} normalization=${current.normalization} gapless=${current.gapless}")
+        SidetrackDebug.log(
+            "createPlayer bitrateKbps=${current.bitrateKbps} normalization=${current.normalization} gapless=${current.gapless}"
+        )
         if (!native.createPlayer(current.bitrateKbps, current.normalization, current.gapless)) {
             SidetrackDebug.log("createPlayer failed")
             native.disconnect()
@@ -377,12 +395,20 @@ class NativeSpotifyGateway(
     }
 
     private fun requireNative() {
-        if (!native.isAvailable) fail(SpotifyFailure.Unavailable, "Spotify playback is unavailable in this build")
+        if (!native.isAvailable) {
+            fail(
+                SpotifyFailure.Unavailable,
+                "Spotify playback is unavailable in this build"
+            )
+        }
     }
 
-    private suspend fun <T> onIo(block: suspend () -> T): T = withContext(Dispatchers.IO) { block() }
+    private suspend fun <T> onIo(block: suspend () -> T): T = withContext(Dispatchers.IO) {
+        block()
+    }
 
-    private fun fail(failure: SpotifyFailure, message: String): Nothing = throw SpotifyGatewayException(failure, message)
+    private fun fail(failure: SpotifyFailure, message: String): Nothing =
+        throw SpotifyGatewayException(failure, message)
 
     private companion object {
         /** Wait after the first failed connect; it doubles with every further failure in a row. */

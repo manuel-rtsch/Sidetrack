@@ -126,10 +126,17 @@ class YouTubeSessionTest {
     }
 
     @Test fun `an account with no page id falls back to its data-sync token, then to the service`() {
-        assertEquals("sync-2", YouTubeAccounts.parse(accountsBody(selected = null, name = "Channel", pageId = null))?.id)
+        assertEquals(
+            "sync-2",
+            YouTubeAccounts.parse(
+                accountsBody(selected = null, name = "Channel", pageId = null)
+            )?.id
+        )
         assertEquals(
             "youtube",
-            YouTubeAccounts.parse(accountsBody(selected = null, name = "Channel", pageId = null, syncId = null))?.id
+            YouTubeAccounts.parse(
+                accountsBody(selected = null, name = "Channel", pageId = null, syncId = null)
+            )?.id
         )
     }
 

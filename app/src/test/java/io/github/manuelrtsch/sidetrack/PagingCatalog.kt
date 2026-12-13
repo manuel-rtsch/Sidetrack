@@ -33,12 +33,21 @@ internal open class PagingCatalog : SpotifyCatalog by MockSpotifyDataSource {
         return rows.drop(offset).take(limit)
     }
 
-    override suspend fun library(filter: LibraryFilter, offset: Int, limit: Int): Page<LibraryEntry> {
+    override suspend fun library(
+        filter: LibraryFilter,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> {
         libraryOffsets += offset
         return Page.of(page(offset, limit), offset, limit, rows.size)
     }
 
-    override suspend fun collection(type: CollectionType, id: String, offset: Int, limit: Int): Collection? {
+    override suspend fun collection(
+        type: CollectionType,
+        id: String,
+        offset: Int,
+        limit: Int
+    ): Collection? {
         collectionOffsets += offset
         if (endCollections && offset > 0) return null
         val items = page(offset, limit)
@@ -71,7 +80,12 @@ internal open class PagingCatalog : SpotifyCatalog by MockSpotifyDataSource {
         return Page.of(page(offset, limit), offset, limit, rows.size)
     }
 
-    override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
+    override suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): SearchResults {
         searchOffsets += offset
         searchCalls += scopes
         return SearchResults(
@@ -85,6 +99,8 @@ internal open class PagingCatalog : SpotifyCatalog by MockSpotifyDataSource {
     }
 }
 
-private fun pagingTrack(id: String) = Track(id, "Row $id", "Ada", PagingCatalog.ARTIST_ID, "al$id", 0, 180_000L)
+private fun pagingTrack(id: String) =
+    Track(id, "Row $id", "Ada", PagingCatalog.ARTIST_ID, "al$id", 0, 180_000L)
 
-private fun pagingAlbum(id: String) = Album(id, "Album $id", "Ada", PagingCatalog.ARTIST_ID, 2024, 0, emptyList())
+private fun pagingAlbum(id: String) =
+    Album(id, "Album $id", "Ada", PagingCatalog.ARTIST_ID, 2024, 0, emptyList())

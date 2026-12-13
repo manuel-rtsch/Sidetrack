@@ -93,30 +93,37 @@ class SabrProxyTest {
     }
 
     @Test
-    fun `an unknown length answers the stream without promising ranges`() = withProxy(contentLength = null) { proxy ->
-        val answer = get(proxy.url)
+    fun `an unknown length answers the stream without promising ranges`() =
+        withProxy(contentLength = null) { proxy ->
+            val answer = get(proxy.url)
 
-        assertEquals(200, answer.status)
-        assertEquals("none", answer.header("Accept-Ranges"))
-        assertNull(answer.header("Content-Length"))
-        assertArrayEquals(bytes, answer.body)
-    }
-
-    private fun withProxy(contentLength: Long? = 1000, block: suspend (SabrProxy) -> Unit) = runBlocking {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        val open: suspend () -> Flow<ByteArray> = {
-            flow { bytes.asList().chunked(64).forEach { emit(it.toByteArray()) } }
+            assertEquals(200, answer.status)
+            assertEquals("none", answer.header("Accept-Ranges"))
+            assertNull(answer.header("Content-Length"))
+            assertArrayEquals(bytes, answer.body)
         }
-        val proxy = SabrProxy(scope, SabrByteStream(scope, open = open), "audio/webm", contentLength)
-        try {
-            block(proxy)
-        } finally {
-            proxy.close()
-            scope.cancel()
-        }
-    }
 
-    private class Answer(val status: Int, val headers: Map<String, List<String>>, val body: ByteArray) {
+    private fun withProxy(contentLength: Long? = 1000, block: suspend (SabrProxy) -> Unit) =
+        runBlocking {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+            val open: suspend () -> Flow<ByteArray> = {
+                flow { bytes.asList().chunked(64).forEach { emit(it.toByteArray()) } }
+            }
+            val proxy =
+                SabrProxy(scope, SabrByteStream(scope, open = open), "audio/webm", contentLength)
+            try {
+                block(proxy)
+            } finally {
+                proxy.close()
+                scope.cancel()
+            }
+        }
+
+    private class Answer(
+        val status: Int,
+        val headers: Map<String, List<String>>,
+        val body: ByteArray
+    ) {
         fun header(name: String): String? = headers[name.lowercase()]?.firstOrNull()
     }
 
@@ -131,7 +138,13 @@ class SabrProxyTest {
             val status = connection.responseCode
             val headers = connection.headerFields.filterKeys { it != null }
                 .mapKeys { it.key.lowercase() }
-            val stream: InputStream? = if (status < 400) connection.inputStream else connection.errorStream
+            val stream: InputStream? = if (status <
+                400
+            ) {
+                connection.inputStream
+            } else {
+                connection.errorStream
+            }
             val body = stream?.use { it.readBytes() } ?: ByteArray(0)
             return Answer(status, headers, body)
         } finally {

@@ -55,7 +55,13 @@ class PromptBarTest {
     @Test
     fun `a confirmation is red, asks a question, and its square cancels`() {
         val actions = confirmBar(
-            confirm = confirmAction("clearCache", UiText.of(R.string.prompt_clear_cache), UiText.of(R.string.prompt_clear_cache_description), resources) {},
+            confirm = confirmAction(
+                "clearCache",
+                UiText.of(R.string.prompt_clear_cache),
+                UiText.of(R.string.prompt_clear_cache_description),
+                resources
+            ) {
+            },
             resources = resources,
             onCancel = {}
         )
@@ -72,7 +78,9 @@ class PromptBarTest {
         val normal = listOf(offering())
 
         assertEquals(normal, noticeBar(null, {}, normal, resources = resources))
-        val actions = noticeBar(UiText.of(R.string.notice_added_track_to_playlist), {}, normal, NoticeKind.Success, resources)
+        val actions =
+            noticeBar(UiText.of(R.string.notice_added_track_to_playlist), {
+            }, normal, NoticeKind.Success, resources)
         assertEquals(listOf("notice", PROMPT_CLOSE_KEY), actions.map { it.key })
         assertEquals("Added track to playlist", actions.first().label)
         assertEquals(ActionTone.Muted, actions.first().tone)
@@ -83,7 +91,10 @@ class PromptBarTest {
     fun `a notice outranks a restore, and the restore is still there afterwards`() {
         // The failure is what the user has to read; the offer it hid is not consumed by it.
         val bar = sidetrackActions(
-            chrome = ChromeUiState(notice = UiText.of(R.string.service_unreachable), queueReplaced = true),
+            chrome = ChromeUiState(
+                notice = UiText.of(R.string.service_unreachable),
+                queueReplaced = true
+            ),
             onDismissNotice = {},
             onOpenNowPlaying = {},
             onDismissNowPlaying = {},

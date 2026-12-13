@@ -15,7 +15,10 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class SidetrackLocalSettingsTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
-    private val prefs get() = context.getSharedPreferences(SidetrackLocalSettings.FILE, Context.MODE_PRIVATE)
+    private val prefs get() = context.getSharedPreferences(
+        SidetrackLocalSettings.FILE,
+        Context.MODE_PRIVATE
+    )
 
     @Before fun clearSettings() {
         prefs.edit().clear().commit()
@@ -102,7 +105,8 @@ class SidetrackLocalSettingsTest {
     }
 
     @Test fun `the keypad accessibility service is detected by package and class suffix`() {
-        val component = context.packageName + "/hrln.interactive.sidekit.sdk.system.KeypadAccessibilityService"
+        val component =
+            context.packageName + "/hrln.interactive.sidekit.sdk.system.KeypadAccessibilityService"
         Settings.Secure.putString(
             context.contentResolver,
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,

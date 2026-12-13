@@ -31,7 +31,13 @@ class OptionsBuilderTest {
 
     @Test
     fun nowPlayingIsLastAndAccented() {
-        val options = sidetrackOptions(resources, sleepTimerOption(active = false, resources, onClick = {}), onNowPlaying = {})
+        val options =
+            sidetrackOptions(
+                resources,
+                sleepTimerOption(active = false, resources, onClick = {
+                }),
+                onNowPlaying = {}
+            )
 
         assertEquals(listOf("sleepTimer", "nowPlaying"), options.map { it.key })
         assertEquals("Now Playing", options.last().label)
@@ -45,12 +51,30 @@ class OptionsBuilderTest {
         // playlist transport yet, Device writes locally, and only the playlists category could show
         // the result. A missing entry is absent from the bar, not a dead button or an empty slot.
         val playlistPage = { caps: ServiceCapabilities ->
-            sidetrackOptions(resources, playlistCreateOption(caps.supportsPlaylistCreate, LibraryFilter.Playlists, resources) {}, onNowPlaying = {})
+            sidetrackOptions(
+                resources,
+                playlistCreateOption(
+                    caps.supportsPlaylistCreate,
+                    LibraryFilter.Playlists,
+                    resources
+                ) {
+                },
+                onNowPlaying = {}
+            )
         }
 
         assertEquals(listOf("nowPlaying"), playlistPage(ServiceCapabilities.All).map { it.key })
-        assertEquals(listOf("createPlaylist", "nowPlaying"), playlistPage(ServiceCapabilities.Device).map { it.key })
-        assertNull("Albums would create a playlist nowhere in sight", playlistCreateOption(true, LibraryFilter.Albums, resources) {})
+        assertEquals(
+            listOf("createPlaylist", "nowPlaying"),
+            playlistPage(ServiceCapabilities.Device).map {
+                it.key
+            }
+        )
+        assertNull(
+            "Albums would create a playlist nowhere in sight",
+            playlistCreateOption(true, LibraryFilter.Albums, resources) {
+            }
+        )
         assertTrue(
             "Creating a playlist writes something, so it is the accent action",
             playlistPage(ServiceCapabilities.Device).first().tone == ActionTone.Primary
@@ -98,8 +122,20 @@ class OptionsBuilderTest {
         // The timer used to be a third square here, because three squares and the close square left
         // no width for a label. It is a control beside Back now, so the bar holds the queue and the
         // item's own shortcut — both labelled, like every other screen's Options.
-        val song = sidetrackOptions(resources, openQueueOption(resources, {}), songRadioOption(resources, {}))
-        val episode = sidetrackOptions(resources, openQueueOption(resources, {}), episodeNotesOption(resources, {}))
+        val song =
+            sidetrackOptions(
+                resources,
+                openQueueOption(resources, {
+                }),
+                songRadioOption(resources, {})
+            )
+        val episode =
+            sidetrackOptions(
+                resources,
+                openQueueOption(resources, {
+                }),
+                episodeNotesOption(resources, {})
+            )
 
         assertEquals(listOf("queue", "songRadio"), song.map { it.key })
         assertEquals(listOf("queue", "notes"), episode.map { it.key })
@@ -115,7 +151,13 @@ class OptionsBuilderTest {
         // (Back, artwork, the now-playing notice), with a start the queue control cannot express.
         // The name, the rows and the deletion moved to the playlist editor, whose bar holds that
         // one destructive entry.
-        val page = sidetrackOptions(resources, addToQueueOption(resources) {}, playShuffledOption(12, offered = true, resources) {})
+        val page =
+            sidetrackOptions(
+                resources,
+                addToQueueOption(resources) {
+                },
+                playShuffledOption(12, offered = true, resources) {}
+            )
         assertEquals(listOf("addToQueue", "playShuffled"), page.map { it.key })
         assertEquals(listOf("Queue", "Play shuffled"), page.map { it.label })
         assertFalse("Queue keeps its label", page[0].square)
@@ -130,11 +172,25 @@ class OptionsBuilderTest {
 
     @Test
     fun shufflePlayIsAbsentWhereThereIsNothingToShuffle() {
-        val page = sidetrackOptions(resources, addToQueueOption(resources) {}, playShuffledOption(12, offered = true, resources) {})
+        val page =
+            sidetrackOptions(
+                resources,
+                addToQueueOption(resources) {
+                },
+                playShuffledOption(12, offered = true, resources) {}
+            )
 
         assertEquals(listOf("addToQueue", "playShuffled"), page.map { it.key })
-        assertNull("a one-row page has nothing to shuffle", playShuffledOption(1, offered = true, resources) {})
-        assertNull("a station's rows are already a mix", playShuffledOption(12, offered = false, resources) {})
+        assertNull(
+            "a one-row page has nothing to shuffle",
+            playShuffledOption(1, offered = true, resources) {
+            }
+        )
+        assertNull(
+            "a station's rows are already a mix",
+            playShuffledOption(12, offered = false, resources) {
+            }
+        )
     }
 
     @Test
@@ -143,7 +199,13 @@ class OptionsBuilderTest {
             resources,
             songRadioOption(resources) {},
             sleepTimerOption(active = false, resources) {},
-            SideAction("clearUpcoming", "Clear", SidekitIcon.DeleteForever, tone = ActionTone.Destructive) {}
+            SideAction(
+                "clearUpcoming",
+                "Clear",
+                SidekitIcon.DeleteForever,
+                tone = ActionTone.Destructive
+            ) {
+            }
         )
 
         assertEquals("clearUpcoming", options.last().key)
@@ -208,7 +270,14 @@ class OptionsBuilderTest {
                 on = true,
                 onClick = {}
             ),
-            toggleAction("shuffle", SidekitIcon.Shuffle, "Shuffle off", "Shuffle on", on = false, onClick = {}),
+            toggleAction(
+                "shuffle",
+                SidekitIcon.Shuffle,
+                "Shuffle off",
+                "Shuffle on",
+                on = false,
+                onClick = {}
+            ),
             sleepTimerButton(SleepTimerState.Off, resources) {},
             sleepTimerButton(SleepTimerState.Countdown(30, 1_800_000L, 23), resources) {}
         )
@@ -224,7 +293,12 @@ class OptionsBuilderTest {
         assertFalse("no option is ever a square", options.any { it.square })
         assertTrue("an option keeps its label", options.all { it.label != null })
         assertEquals(
-            listOf(ActionTone.Secondary, ActionTone.Primary, ActionTone.Primary, ActionTone.Secondary),
+            listOf(
+                ActionTone.Secondary,
+                ActionTone.Primary,
+                ActionTone.Primary,
+                ActionTone.Secondary
+            ),
             controls.map { it.tone }
         )
         // Colour is never the only signal: the description is the sentence the screen dropped.

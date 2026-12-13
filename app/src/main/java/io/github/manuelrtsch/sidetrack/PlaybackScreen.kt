@@ -38,13 +38,21 @@ fun PlaybackScreen(
         val resources = LocalContext.current.resources
         val rows = rememberScreenRows()
         SidekitList(padding, state = rows.state) {
-            fun toggleRow(key: String, label: Int, checked: Boolean, isFirst: Boolean = false, onToggle: () -> Unit) {
+            fun toggleRow(
+                key: String,
+                label: Int,
+                checked: Boolean,
+                isFirst: Boolean = false,
+                onToggle: () -> Unit
+            ) {
                 with(rows) {
                     row(key) { modifier ->
                         SidetrackItem(
                             resources.getString(label),
                             if (isFirst) modifier.focusRequester(rows.first) else modifier,
-                            secondary = resources.getString(if (checked) R.string.toggle_on else R.string.toggle_off),
+                            secondary = resources.getString(
+                                if (checked) R.string.toggle_on else R.string.toggle_off
+                            ),
                             secondaryToEnd = true,
                             toggleable = checked,
                             onClick = onToggle
@@ -78,10 +86,20 @@ fun PlaybackScreen(
                 onToggle = onAutoplay
             )
             if (capabilities.supportsNormalization) {
-                toggleRow("normalization", R.string.settings_normalize_volume, account.normalization, onToggle = onNormalization)
+                toggleRow(
+                    "normalization",
+                    R.string.settings_normalize_volume,
+                    account.normalization,
+                    onToggle = onNormalization
+                )
             }
             if (capabilities.supportsGapless) {
-                toggleRow("gapless", R.string.settings_gapless, account.gapless, onToggle = onGapless)
+                toggleRow(
+                    "gapless",
+                    R.string.settings_gapless,
+                    account.gapless,
+                    onToggle = onGapless
+                )
             }
         }
     }

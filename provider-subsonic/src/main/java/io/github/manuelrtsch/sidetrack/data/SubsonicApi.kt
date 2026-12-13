@@ -34,18 +34,17 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** What the user typed on a Subsonic-family sign-in form. */
-data class SubsonicCredentials(
-    val serverUrl: String,
-    val username: String,
-    val password: String
-)
+data class SubsonicCredentials(val serverUrl: String, val username: String, val password: String)
 
 /**
  * Normalises a server address into the Subsonic base URL. These servers are commonly reached as
  * `host:4533` on a LAN, so a missing scheme becomes `http://`; the trailing slash is dropped so
  * endpoint paths join predictably.
  */
-fun SubsonicCredentials.normalized(): SubsonicCredentials = copy(serverUrl = normalizeServerUrl(serverUrl, "Enter the server address"), username = username.trim())
+fun SubsonicCredentials.normalized(): SubsonicCredentials = copy(
+    serverUrl = normalizeServerUrl(serverUrl, "Enter the server address"),
+    username = username.trim()
+)
 
 /**
  * The Subsonic/OpenSubsonic client every family member exposes at `/rest`.
@@ -69,9 +68,15 @@ class SubsonicApi(
         .flatMap { it.objects("artist") }
         .map { it.toArtist(family.id) { id -> coverUrl(id) } }
 
-    suspend fun artist(id: String): Artist? = call("getArtist", "id" to id).optJSONObject("artist")?.toArtist(family.id) { id -> coverUrl(id) }
+    suspend fun artist(id: String): Artist? =
+        call("getArtist", "id" to id).optJSONObject("artist")?.toArtist(family.id) { id ->
+            coverUrl(id)
+        }
 
-    suspend fun album(id: String): Album? = call("getAlbum", "id" to id).optJSONObject("album")?.toAlbum(family.id) { id -> coverUrl(id) }
+    suspend fun album(id: String): Album? =
+        call("getAlbum", "id" to id).optJSONObject("album")?.toAlbum(family.id) { id ->
+            coverUrl(id)
+        }
 
     suspend fun albumList(offset: Int, limit: Int): Page<Album> = Page.of(
         call(
@@ -79,7 +84,9 @@ class SubsonicApi(
             "type" to "alphabeticalByName",
             "offset" to offset.toString(),
             "size" to limit.toString()
-        ).optJSONObject("albumList2").objects("album").map { it.toAlbum(family.id) { id -> coverUrl(id) } },
+        ).optJSONObject("albumList2").objects("album").map {
+            it.toAlbum(family.id) { id -> coverUrl(id) }
+        },
         offset,
         limit
     )
@@ -91,13 +98,20 @@ class SubsonicApi(
             starred.objects("artist").map { it.toArtist(family.id) { id -> coverUrl(id) } }
     }
 
-    suspend fun playlists(): List<Playlist> = call("getPlaylists").optJSONObject("playlists").objects("playlist")
-        .map { it.toPlaylist(family.id, { id -> coverUrl(id) }, credentials.username) }
+    suspend fun playlists(): List<Playlist> =
+        call("getPlaylists").optJSONObject("playlists").objects("playlist")
+            .map { it.toPlaylist(family.id, { id -> coverUrl(id) }, credentials.username) }
 
-    suspend fun playlist(id: String): Playlist? = call("getPlaylist", "id" to id).optJSONObject("playlist")
-        ?.toPlaylist(family.id, { id -> coverUrl(id) }, credentials.username)
+    suspend fun playlist(id: String): Playlist? =
+        call("getPlaylist", "id" to id).optJSONObject("playlist")
+            ?.toPlaylist(family.id, { id -> coverUrl(id) }, credentials.username)
 
-    suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
+    suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): SearchResults {
         val result = call(
             "search3",
             "query" to query,
@@ -109,12 +123,32 @@ class SubsonicApi(
             "songOffset" to offset.toString()
         ).optJSONObject("searchResult3") ?: return SearchResults()
         return SearchResults(
-            tracks = if (SearchScope.Tracks in scopes) result.objects("song").map { it.toTrack(family.id) { id -> coverUrl(id) } } else emptyList(),
-            artists = if (SearchScope.Artists in scopes) result.objects("artist").map { it.toArtist(family.id) { id -> coverUrl(id) } } else emptyList(),
-            albums = if (SearchScope.Albums in scopes) result.objects("album").map { it.toAlbum(family.id) { id -> coverUrl(id) } } else emptyList(),
+            tracks = if (SearchScope.Tracks in
+                scopes
+            ) {
+                result.objects("song").map { it.toTrack(family.id) { id -> coverUrl(id) } }
+            } else {
+                emptyList()
+            },
+            artists = if (SearchScope.Artists in
+                scopes
+            ) {
+                result.objects("artist").map { it.toArtist(family.id) { id -> coverUrl(id) } }
+            } else {
+                emptyList()
+            },
+            albums = if (SearchScope.Albums in
+                scopes
+            ) {
+                result.objects("album").map { it.toAlbum(family.id) { id -> coverUrl(id) } }
+            } else {
+                emptyList()
+            },
             playlists = if (SearchScope.Playlists in scopes) {
                 // Subsonic search has no playlist scope, so filter the user's playlists locally.
-                playlists().filter { it.name.contains(query, ignoreCase = true) }.drop(offset).take(limit)
+                playlists().filter {
+                    it.name.contains(query, ignoreCase = true)
+                }.drop(offset).take(limit)
             } else {
                 emptyList()
             }
@@ -133,7 +167,12 @@ class SubsonicApi(
     }
 
     suspend fun randomSongs(limit: Int): Page<Track> = Page.of(
-        call("getRandomSongs", "size" to limit.toString()).optJSONObject("randomSongs").objects("song").map { it.toTrack(family.id) { id -> coverUrl(id) } },
+        call(
+            "getRandomSongs",
+            "size" to limit.toString()
+        ).optJSONObject("randomSongs").objects("song").map {
+            it.toTrack(family.id) { id -> coverUrl(id) }
+        },
         0,
         limit
     )
@@ -153,7 +192,10 @@ class SubsonicApi(
         val seed = songIds.map { "songId" to it }.toTypedArray()
         val playlist = call("createPlaylist", "name" to name, *seed).optJSONObject("playlist")
             ?.toPlaylist(family.id, { coverUrl(it) }, credentials.username)
-            ?: throw ServiceException(ServiceFailure.Unknown, "The server did not return the new playlist")
+            ?: throw ServiceException(
+                ServiceFailure.Unknown,
+                "The server did not return the new playlist"
+            )
         // A playlist the account just created is always its own to edit.
         return playlist.copy(actions = PlaylistActions.All)
     }
@@ -162,7 +204,11 @@ class SubsonicApi(
      * One `getPlaylist` answers it: the server hands the whole track list back with the playlist,
      * and the picker asks only for the playlist the user just tapped.
      */
-    override suspend fun playlistContains(playlistId: String, itemId: String): Boolean? = playlist(playlistId)?.tracks?.any { it.id == itemId }
+    override suspend fun playlistContains(playlistId: String, itemId: String): Boolean? =
+        playlist(playlistId)?.tracks?.any {
+            it.id ==
+                itemId
+        }
 
     override suspend fun addToPlaylist(playlistId: String, songId: String): Int {
         val current = playlist(playlistId)
@@ -170,7 +216,10 @@ class SubsonicApi(
         // owner rule already rules out: Subsonic has no permission flag, and a foreign playlist only
         // publishes its owner.
         if (current != null && !current.actions.canAddItems) {
-            throw ServiceException(ServiceFailure.NotAllowed, "This playlist belongs to another account")
+            throw ServiceException(
+                ServiceFailure.NotAllowed,
+                "This playlist belongs to another account"
+            )
         }
         val before = current?.tracks?.size ?: 0
         call("updatePlaylist", "playlistId" to playlistId, "songIdToAdd" to songId)
@@ -187,7 +236,10 @@ class SubsonicApi(
     override suspend fun removeFromPlaylist(playlistId: String, songId: String, index: Int?) {
         val current = playlist(playlistId)
         if (current != null && !current.actions.canRemoveItems) {
-            throw ServiceException(ServiceFailure.NotAllowed, "This playlist belongs to another account")
+            throw ServiceException(
+                ServiceFailure.NotAllowed,
+                "This playlist belongs to another account"
+            )
         }
         val tracks = current?.tracks.orEmpty()
         val target = index?.takeIf { tracks.getOrNull(it)?.id == songId }
@@ -200,7 +252,10 @@ class SubsonicApi(
     override suspend fun renamePlaylist(playlistId: String, name: String) {
         val current = playlist(playlistId)
         if (current != null && !current.actions.canRename) {
-            throw ServiceException(ServiceFailure.NotAllowed, "This playlist belongs to another account")
+            throw ServiceException(
+                ServiceFailure.NotAllowed,
+                "This playlist belongs to another account"
+            )
         }
         call("updatePlaylist", "playlistId" to playlistId, "name" to name)
     }
@@ -209,7 +264,10 @@ class SubsonicApi(
     override suspend fun deletePlaylist(playlistId: String) {
         val current = playlist(playlistId)
         if (current != null && !current.actions.canDelete) {
-            throw ServiceException(ServiceFailure.NotAllowed, "This playlist belongs to another account")
+            throw ServiceException(
+                ServiceFailure.NotAllowed,
+                "This playlist belongs to another account"
+            )
         }
         call("deletePlaylist", "id" to playlistId)
     }
@@ -238,7 +296,9 @@ class SubsonicApi(
         if (envelope.optString("status", "ok") == "ok") return envelope
         val error = envelope.optJSONObject("error")
         val code = error?.optInt("code") ?: 0
-        val message = error?.optString("message").orEmpty().ifEmpty { "${family.displayName} rejected the request" }
+        val message = error?.optString("message").orEmpty().ifEmpty {
+            "${family.displayName} rejected the request"
+        }
         throw ServiceException(code.toFailure(), message)
     }
 
@@ -304,44 +364,57 @@ class SubsonicCatalog(
 
     private fun client(): SubsonicApi = api() ?: throw notConnected("your Subsonic server")
 
-    override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> = when (section) {
+    override suspend fun library(
+        section: LibrarySection,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> = when (section) {
         LibrarySection.Liked -> {
             val all: List<LibraryEntry> = client().starred().filterIsInstance<Track>()
             Page.of<LibraryEntry>(all.drop(offset).take(limit), offset, limit, all.size)
         }
 
-        LibrarySection.Playlists -> Page.of<LibraryEntry>(client().playlists().drop(offset).take(limit), offset, limit)
+        LibrarySection.Playlists -> Page.of<LibraryEntry>(
+            client().playlists().drop(offset).take(limit),
+            offset,
+            limit
+        )
 
         LibrarySection.Albums -> client().albumList(offset, limit).asEntries()
 
-        LibrarySection.Artists -> Page.of<LibraryEntry>(client().artists().drop(offset).take(limit), offset, limit)
+        LibrarySection.Artists -> Page.of<LibraryEntry>(
+            client().artists().drop(offset).take(limit),
+            offset,
+            limit
+        )
 
         LibrarySection.Shows -> Page<LibraryEntry>()
     }
 
-    override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? = when (key.type) {
-        MediaType.Album -> client().album(key.id)?.let { album ->
-            albumCollection(album, service = family.id)
-        }
+    override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? =
+        when (key.type) {
+            MediaType.Album -> client().album(key.id)?.let { album ->
+                albumCollection(album, service = family.id)
+            }
 
-        MediaType.Playlist -> client().playlist(key.id)?.let { playlist ->
-            val items = playlist.tracks.drop(offset).take(limit)
-            playlistCollection(
-                id = playlist.id,
-                title = playlist.name,
-                subtitle = playlist.owner,
-                items = items,
-                artUrl = playlist.artUrl,
-                totalItems = playlist.trackCount,
-                hasMore = offset + items.size < playlist.trackCount,
-                actions = playlist.actions,
-                service = family.id,
-                totalDurationMs = playlist.durationMs
-            )
-        }
+            MediaType.Playlist -> client().playlist(key.id)?.let { playlist ->
+                val items = playlist.tracks.drop(offset).take(limit)
+                playlistCollection(
+                    id = playlist.id,
+                    title = playlist.name,
+                    subtitle = playlist.owner,
+                    items = items,
+                    artUrl = playlist.artUrl,
+                    totalItems = playlist.trackCount,
+                    hasMore = offset + items.size < playlist.trackCount,
+                    actions = playlist.actions,
+                    service = family.id,
+                    totalDurationMs = playlist.durationMs
+                )
+            }
 
-        else -> null
-    }
+            else -> null
+        }
 
     override suspend fun artist(key: MediaKey): Artist? = client().artist(key.id)
 
@@ -363,7 +436,12 @@ class SubsonicCatalog(
         return Page.of(tracks.drop(offset).take(limit), offset, limit, tracks.size)
     }
 
-    override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults = client().search(query, scopes, offset, limit)
+    override suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): SearchResults = client().search(query, scopes, offset, limit)
 
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
         requireOwnService(item, family.id)
@@ -386,11 +464,25 @@ class SubsonicCatalog(
         val tracks = runCatching { client().similarSongs(seed, offset + limit) }
             .getOrElse {
                 // Similar songs needs Last.fm on the server; random songs keep radio usable without it.
-                if (it is ServiceException && it.failure == ServiceFailure.Unknown) emptyList() else throw it
+                if (it is ServiceException &&
+                    it.failure == ServiceFailure.Unknown
+                ) {
+                    emptyList()
+                } else {
+                    throw it
+                }
             }
             .drop(offset)
             .take(limit)
-        return if (tracks.isNotEmpty()) Page.of(tracks, offset, limit) else client().randomSongs(limit)
+        return if (tracks.isNotEmpty()) {
+            Page.of(
+                tracks,
+                offset,
+                limit
+            )
+        } else {
+            client().randomSongs(limit)
+        }
     }
 
     override suspend fun isSaved(item: MediaKey): Boolean? = runCatching {
@@ -408,9 +500,10 @@ class SubsonicCatalog(
 
     override val playlistTransport: PlaylistTransport get() = client()
 
-    override suspend fun createPlaylist(name: String, seed: List<MediaKey>): Playlist? = runCatching {
-        client().createPlaylist(name, seed.map { it.id })
-    }.getOrNull()
+    override suspend fun createPlaylist(name: String, seed: List<MediaKey>): Playlist? =
+        runCatching {
+            client().createPlaylist(name, seed.map { it.id })
+        }.getOrNull()
 
     private companion object {
         /** Albums walked for one top-tracks page, enough for two pages of one-track albums. */

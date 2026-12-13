@@ -21,11 +21,16 @@ import org.junit.Test
  */
 class LocalCatalogTest {
 
-    private val files = FakePlaylistFiles(listOf(LocalPlaylistFile("mine", "Road trip", listOf("/music/adele/01-alpha.mp3"))))
+    private val files =
+        FakePlaylistFiles(
+            listOf(LocalPlaylistFile("mine", "Road trip", listOf("/music/adele/01-alpha.mp3")))
+        )
     private val favorites = FakeFavorites(listOf("3"))
 
     private fun catalog(
-        source: () -> LocalLibrarySource = { source(playlists = listOf(LocalSystemPlaylist("7", "System mix", listOf("1", "3")))) }
+        source: () -> LocalLibrarySource = {
+            source(playlists = listOf(LocalSystemPlaylist("7", "System mix", listOf("1", "3"))))
+        }
     ) = LocalCatalog(source = source, files = files, favorites = favorites)
 
     @Test fun `liked songs read newest first and skip tracks that are gone`() = runTest {
@@ -44,7 +49,12 @@ class LocalCatalogTest {
         assertEquals(listOf("19", "Heroes"), albums.items.map { (it as Album).title })
         assertEquals(2, albums.total)
         // A track number decides the order inside an album, not the title.
-        assertEquals(listOf("Alpha", "Beta"), (albums.items.first() as Album).tracks.map { it.title })
+        assertEquals(
+            listOf("Alpha", "Beta"),
+            (albums.items.first() as Album).tracks.map {
+                it.title
+            }
+        )
 
         val artists = catalog().library(LibrarySection.Artists, 0, 20)
         assertEquals(listOf("Adele", "Bowie"), artists.items.map { (it as Artist).name })
@@ -64,7 +74,9 @@ class LocalCatalogTest {
     }
 
     @Test fun `playlists mix the device's own with the files Sidetrack owns`() = runTest {
-        val playlists = catalog().library(LibrarySection.Playlists, 0, 20).items.map { it as Playlist }
+        val playlists = catalog().library(LibrarySection.Playlists, 0, 20).items.map {
+            it as Playlist
+        }
 
         assertEquals(listOf("Road trip", "System mix"), playlists.map { it.name })
         assertEquals("file:mine", playlists.first().id)
@@ -76,7 +88,11 @@ class LocalCatalogTest {
     }
 
     @Test fun `an album collection carries its tracks and its artwork`() = runTest {
-        val collection = catalog().collection(MediaKey(ServiceId.Device, MediaType.Album, "20"), 0, 20)
+        val collection = catalog().collection(
+            MediaKey(ServiceId.Device, MediaType.Album, "20"),
+            0,
+            20
+        )
 
         assertNotNull(collection)
         assertEquals("Heroes", collection!!.title)
@@ -88,13 +104,19 @@ class LocalCatalogTest {
     }
 
     @Test fun `a playlist collection pages and refuses a stale key`() = runTest {
-        val page = catalog().collection(MediaKey(ServiceId.Device, MediaType.Playlist, "store:7"), 0, 1)
+        val page = catalog().collection(
+            MediaKey(ServiceId.Device, MediaType.Playlist, "store:7"),
+            0,
+            1
+        )
 
         assertNotNull(page)
         assertEquals(2, page!!.totalItems)
         assertTrue(page.hasMore)
         assertEquals(PlaylistActions.None, page.playlistActions)
-        assertNull(catalog().collection(MediaKey(ServiceId.Device, MediaType.Playlist, "file:gone"), 0, 20))
+        assertNull(
+            catalog().collection(MediaKey(ServiceId.Device, MediaType.Playlist, "file:gone"), 0, 20)
+        )
     }
 
     @Test fun `an artist resolves to albums and top tracks`() = runTest {
@@ -105,13 +127,22 @@ class LocalCatalogTest {
         val albums = catalog().albums(MediaKey(ServiceId.Device, MediaType.Artist, "Adele"), 0, 20)
         assertEquals(listOf("19"), albums.items.map { it.title })
 
-        val tracks = catalog().topTracks(MediaKey(ServiceId.Device, MediaType.Artist, "Bowie"), 0, 20)
+        val tracks = catalog().topTracks(
+            MediaKey(ServiceId.Device, MediaType.Artist, "Bowie"),
+            0,
+            20
+        )
         assertEquals(listOf("Delta", "Gamma"), tracks.items.map { it.title })
         assertNull(catalog().artist(MediaKey(ServiceId.Device, MediaType.Artist, "Nobody")))
     }
 
     @Test fun `search answers each requested scope and nothing else`() = runTest {
-        val results = catalog().search("adele", setOf(SearchScope.Tracks, SearchScope.Artists), 0, 20)
+        val results = catalog().search(
+            "adele",
+            setOf(SearchScope.Tracks, SearchScope.Artists),
+            0,
+            20
+        )
 
         assertEquals(listOf("Alpha", "Beta"), results.tracks.map { it.title })
         assertEquals(listOf("Adele"), results.artists.map { it.name })
@@ -137,7 +168,20 @@ class LocalCatalogTest {
         )
         assertEquals(
             ServiceFailure.TrackUnavailable,
-            failure { catalog().resolvePlaybackSource(Track(id = "404", title = "Gone", artist = "x", artistId = "x", albumId = "0", artRes = 0, durationMs = 1L, service = ServiceId.Device)) }
+            failure {
+                catalog().resolvePlaybackSource(
+                    Track(
+                        id = "404",
+                        title = "Gone",
+                        artist = "x",
+                        artistId = "x",
+                        albumId = "0",
+                        artRes = 0,
+                        durationMs = 1L,
+                        service = ServiceId.Device
+                    )
+                )
+            }
         )
     }
 
@@ -168,16 +212,29 @@ class LocalCatalogTest {
         )
 
         assertEquals(1, appended)
-        assertEquals(listOf("/music/adele/01-alpha.mp3", "/music/adele/02-beta.mp3"), files.entries("mine"))
+        assertEquals(
+            listOf("/music/adele/01-alpha.mp3", "/music/adele/02-beta.mp3"),
+            files.entries("mine")
+        )
     }
 
     @Test fun `removal follows the row the caller named, otherwise the last copy`() = runTest {
         val catalog = catalog()
         val playlist = MediaKey(ServiceId.Device, MediaType.Playlist, "file:mine")
-        files.save("mine", listOf("/music/adele/01-alpha.mp3", "/music/adele/02-beta.mp3", "/music/adele/01-alpha.mp3"))
+        files.save(
+            "mine",
+            listOf(
+                "/music/adele/01-alpha.mp3",
+                "/music/adele/02-beta.mp3",
+                "/music/adele/01-alpha.mp3"
+            )
+        )
 
         catalog.removeFromPlaylist(playlist, fixtureTracks[0].toItem(), index = 2)
-        assertEquals(listOf("/music/adele/01-alpha.mp3", "/music/adele/02-beta.mp3"), files.entries("mine"))
+        assertEquals(
+            listOf("/music/adele/01-alpha.mp3", "/music/adele/02-beta.mp3"),
+            files.entries("mine")
+        )
 
         // No usable row: the last match goes, which is the copy an Undo of an append means.
         catalog.removeFromPlaylist(playlist, fixtureTracks[0].toItem(), index = 1)
@@ -193,20 +250,36 @@ class LocalCatalogTest {
         val devicePlaylist = MediaKey(ServiceId.Device, MediaType.Playlist, "store:7")
         val track = fixtureTracks.first().toItem()
 
-        assertEquals(ServiceFailure.NotAllowed, failure { catalog.addToPlaylist(devicePlaylist, track) })
-        assertEquals(ServiceFailure.NotAllowed, failure { catalog.renamePlaylist(devicePlaylist, "x") })
+        assertEquals(
+            ServiceFailure.NotAllowed,
+            failure {
+                catalog.addToPlaylist(devicePlaylist, track)
+            }
+        )
+        assertEquals(
+            ServiceFailure.NotAllowed,
+            failure {
+                catalog.renamePlaylist(devicePlaylist, "x")
+            }
+        )
         assertEquals(ServiceFailure.NotAllowed, failure { catalog.deletePlaylist(devicePlaylist) })
         assertTrue(files.has("mine"))
     }
 
     @Test fun `create, rename and delete work on the files Sidetrack owns`() = runTest {
         val catalog = catalog()
-        val created = catalog.createPlaylist("  New mix  ", listOf(fixtureTracks[2].toItem().key, fixtureTracks[3].toItem().key))
+        val created = catalog.createPlaylist(
+            "  New mix  ",
+            listOf(fixtureTracks[2].toItem().key, fixtureTracks[3].toItem().key)
+        )
 
         assertNotNull(created)
         assertEquals("New mix", created!!.name)
         assertEquals("file:generated", created.id)
-        assertEquals(listOf("/music/bowie/03-gamma.mp3", "/music/bowie/04-delta.mp3"), files.entries("generated"))
+        assertEquals(
+            listOf("/music/bowie/03-gamma.mp3", "/music/bowie/04-delta.mp3"),
+            files.entries("generated")
+        )
 
         assertTrue(catalog.renamePlaylist(created.key, "Renamed"))
         assertEquals("Renamed", files.name("generated"))
@@ -227,11 +300,26 @@ class LocalCatalogTest {
 
     @Test fun `a deleted track cannot be added to a playlist`() = runTest {
         val catalog = catalog()
-        val stale = Track(id = "999", title = "Gone", artist = "Nobody", artistId = "Nobody", albumId = "0", artRes = 0, durationMs = 1L, service = ServiceId.Device)
+        val stale =
+            Track(
+                id = "999",
+                title = "Gone",
+                artist = "Nobody",
+                artistId = "Nobody",
+                albumId = "0",
+                artRes = 0,
+                durationMs = 1L,
+                service = ServiceId.Device
+            )
 
         assertEquals(
             ServiceFailure.TrackUnavailable,
-            failure { catalog.addToPlaylist(MediaKey(ServiceId.Device, MediaType.Playlist, "file:mine"), stale) }
+            failure {
+                catalog.addToPlaylist(
+                    MediaKey(ServiceId.Device, MediaType.Playlist, "file:mine"),
+                    stale
+                )
+            }
         )
     }
 
@@ -243,7 +331,9 @@ class LocalCatalogTest {
         e.failure
     }
 
-    private fun io.github.manuelrtsch.sidetrack.data.LocalTrack.toItem(key: MediaKey = MediaKey(ServiceId.Device, MediaType.Track, id)) = Track(
+    private fun io.github.manuelrtsch.sidetrack.data.LocalTrack.toItem(
+        key: MediaKey = MediaKey(ServiceId.Device, MediaType.Track, id)
+    ) = Track(
         id = key.id,
         title = title,
         artist = artist,

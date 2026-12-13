@@ -36,7 +36,10 @@ class InfoLineTest {
 
         val credit = compose.onNodeWithText("Northline Podcasts").fetchSemanticsNode().boundsInRoot
         val details = compose.onNodeWithText("5 episodes").fetchSemanticsNode().boundsInRoot
-        assertTrue("facts should start under the credit, not beside it", details.top >= credit.bottom)
+        assertTrue(
+            "facts should start under the credit, not beside it",
+            details.top >= credit.bottom
+        )
     }
 
     @Test
@@ -54,6 +57,9 @@ class InfoLineTest {
 
         val credit = compose.onNodeWithText("You").fetchSemanticsNode().boundsInRoot
         val details = compose.onNodeWithText("8 tracks").fetchSemanticsNode().boundsInRoot
-        assertTrue("both labels should share a baseline", abs(credit.center.y - details.center.y) < 2f)
+        assertTrue(
+            "both labels should share a baseline",
+            abs(credit.center.y - details.center.y) < 2f
+        )
     }
 }

@@ -56,7 +56,8 @@ data class JellyfinPlaylist(
      * own fresh playlist with `OpenAccess:false, Shares:[]`, and no field names the owner. So the
      * adapter offers editing and marks it unconfirmed; the server rejects a write it won't take.
      */
-    val actions: PlaylistActions get() = if (editable) PlaylistActions.All else PlaylistActions.ServerDecides
+    val actions: PlaylistActions
+        get() = if (editable) PlaylistActions.All else PlaylistActions.ServerDecides
 }
 
 /** A search hint, which carries enough metadata to build a row without a per-hit lookup. */

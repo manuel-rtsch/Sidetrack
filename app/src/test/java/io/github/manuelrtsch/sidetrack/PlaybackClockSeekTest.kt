@@ -90,7 +90,10 @@ class PlaybackClockSeekTest {
 
         clock.confirmSeekAt(27_819L)
 
-        assertNull("a refill that ends on the target needs no separate answer", clock.activeSeekTarget())
+        assertNull(
+            "a refill that ends on the target needs no separate answer",
+            clock.activeSeekTarget()
+        )
     }
 
     @Test fun `playing again somewhere else leaves the hold alone`() {

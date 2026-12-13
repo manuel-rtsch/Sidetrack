@@ -34,7 +34,8 @@ fun plainPodcastText(value: String): String {
         } else {
             raw.toIntOrNull()
         }
-        codePoint?.takeIf { Character.isValidCodePoint(it) }?.let { String(Character.toChars(it)) } ?: match.value
+        codePoint?.takeIf { Character.isValidCodePoint(it) }?.let { String(Character.toChars(it)) }
+            ?: match.value
     }
     text = text
         .replace("&nbsp;", " ")

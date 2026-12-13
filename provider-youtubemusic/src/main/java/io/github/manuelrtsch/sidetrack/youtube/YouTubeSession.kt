@@ -95,4 +95,5 @@ internal fun pageIdOf(dataSyncId: String?): String? {
  * `SESSION_INDEX` back to the digits the API header takes. A page that never published one was
  * signed in under the first account, which is what the header means by `0`.
  */
-internal fun accountIndex(raw: String?): String = raw.orEmpty().filter { it.isDigit() }.ifBlank { "0" }
+internal fun accountIndex(raw: String?): String =
+    raw.orEmpty().filter { it.isDigit() }.ifBlank { "0" }

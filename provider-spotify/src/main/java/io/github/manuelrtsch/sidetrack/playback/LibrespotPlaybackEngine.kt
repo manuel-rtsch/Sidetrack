@@ -61,7 +61,9 @@ class LibrespotPlaybackEngine(
     }
 
     override suspend fun start(source: PlaybackSource, positionMs: Long, keepAudioSink: Boolean) {
-        SidetrackDebug.log("engine.start uri=${source.uri} positionMs=$positionMs keepAudioSink=$keepAudioSink")
+        SidetrackDebug.log(
+            "engine.start uri=${source.uri} positionMs=$positionMs keepAudioSink=$keepAudioSink"
+        )
         val generation = ++commandGeneration
         _state.update {
             it.copy(source = source, isPlaying = true, positionMs = positionMs, isBuffering = false)
@@ -255,7 +257,11 @@ class LibrespotPlaybackEngine(
         val event = eventSource()?.let(PlaybackEvent::fromJson) ?: return null
         // `paused` is the rebuild's silent load reporting itself; `playing` is a superseded load.
         // Either way the window in which a resume must ask for autoplay is over.
-        if (event is PlaybackEvent.Paused || event is PlaybackEvent.Playing) silentLoadInFlight = false
+        if (event is PlaybackEvent.Paused ||
+            event is PlaybackEvent.Playing
+        ) {
+            silentLoadInFlight = false
+        }
         return event
     }
 

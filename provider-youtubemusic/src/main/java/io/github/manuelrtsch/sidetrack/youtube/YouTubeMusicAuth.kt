@@ -56,7 +56,8 @@ class YouTubeMusicAuth(
         }
         // Anonymous needs no proof, but an account is only stored once YouTube agrees it opens one.
         val account = if (captured.hasAccount) {
-            check.accountOf(captured) ?: throw ServiceException(ServiceFailure.AuthenticationExpired, REFUSED)
+            check.accountOf(captured)
+                ?: throw ServiceException(ServiceFailure.AuthenticationExpired, REFUSED)
         } else {
             null
         }
@@ -169,4 +170,5 @@ class YouTubeMusicAuth(
 }
 
 /** The store this provider keeps its session in; named for the service, like every other session. */
-fun defaultYouTubeMusicAuth(context: Context): YouTubeMusicAuth = YouTubeMusicAuth(GuardedEncryptedStore(context.applicationContext, "sidetracks_youtube_music"))
+fun defaultYouTubeMusicAuth(context: Context): YouTubeMusicAuth =
+    YouTubeMusicAuth(GuardedEncryptedStore(context.applicationContext, "sidetracks_youtube_music"))

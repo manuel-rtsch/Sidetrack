@@ -40,7 +40,8 @@ class EpisodeMetaRepository(
     /** Null writes inline; the app passes a background scope so the queue never waits on disk. */
     saveScope: CoroutineScope? = null
 ) {
-    private var entries: Map<String, EpisodeMeta> = prune(runCatching(load).getOrDefault(emptyMap()))
+    private var entries: Map<String, EpisodeMeta> =
+        prune(runCatching(load).getOrDefault(emptyMap()))
     private val saver = saveScope?.let { scope ->
         ConflatedSaver<Map<String, EpisodeMeta>>(scope) { next -> save(next) }
     }
@@ -78,7 +79,11 @@ class EpisodeMetaRepository(
     /** Fills a restored episode's notes and identity from the cache. */
     fun hydrate(item: MediaItem?): MediaItem? {
         val episode = item as? Episode ?: return item
-        if (episode.description.isNotEmpty() && episode.episodeNumber != null && episode.explicit) return item
+        if (episode.description.isNotEmpty() && episode.episodeNumber != null &&
+            episode.explicit
+        ) {
+            return item
+        }
         val meta = entries[episode.id] ?: return item
         return episode.copy(
             description = episode.description.ifEmpty { meta.description },
@@ -120,16 +125,21 @@ class EpisodeMetaRepository(
 class FileEpisodeMetaStore(file: File) : EpisodeMetaStore {
     private val file = AtomicFile(file)
 
-    override fun read(): Map<String, EpisodeMeta> = EpisodeFileFrame.read(file, MAGIC, EpisodeFileFrame.MAX_ENTRIES, "episode metadata") { input, service, id ->
-        EpisodeMeta(
-            episodeId = id,
-            description = readNullableString(input),
-            episodeNumber = input.readInt().takeIf { it > 0 },
-            explicit = input.readBoolean(),
-            updatedAtMs = input.readLong(),
-            service = service
-        )
-    }
+    override fun read(): Map<String, EpisodeMeta> =
+        EpisodeFileFrame.read(file, MAGIC, EpisodeFileFrame.MAX_ENTRIES, "episode metadata") {
+                input,
+                service,
+                id
+            ->
+            EpisodeMeta(
+                episodeId = id,
+                description = readNullableString(input),
+                episodeNumber = input.readInt().takeIf { it > 0 },
+                explicit = input.readBoolean(),
+                updatedAtMs = input.readLong(),
+                service = service
+            )
+        }
 
     override fun write(entries: Map<String, EpisodeMeta>) = EpisodeFileFrame.write(
         file = file,
@@ -152,7 +162,8 @@ class FileEpisodeMetaStore(file: File) : EpisodeMetaStore {
         if (value.isNotEmpty()) data.writeUTF(value)
     }
 
-    private fun readNullableString(input: DataInputStream): String = if (input.readBoolean()) input.readUTF() else ""
+    private fun readNullableString(input: DataInputStream): String =
+        if (input.readBoolean()) input.readUTF() else ""
 
     private companion object {
         const val MAGIC = 0x534B544D // "SKTM"

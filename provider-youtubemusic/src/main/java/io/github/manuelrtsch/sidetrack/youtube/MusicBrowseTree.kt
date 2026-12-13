@@ -35,14 +35,21 @@ internal object MusicBrowseTree {
 
     /** An artist's header, its top-song shortlist, its whole catalogue and every album carousel. */
     fun artistPage(root: JsonElement, browseId: String): YouTubeArtistPage? {
-        val header = MusicJson.firstAt(root, IMMERSIVE) ?: MusicJson.firstAt(root, HEADER) ?: return null
+        val header =
+            MusicJson.firstAt(root, IMMERSIVE) ?: MusicJson.firstAt(root, HEADER) ?: return null
         val name = MusicJson.textOf(header["title"]).ifEmpty { return null }
         val topShelf = MusicJson.firstAt(root, SHELF)
         val topTracks = topShelf
-            ?.let { shelf -> MusicRows.rows(shelf).map { MusicRows.track(it) }.filter { it.videoId.isNotEmpty() } }
+            ?.let { shelf ->
+                MusicRows.rows(shelf).map { MusicRows.track(it) }.filter { it.videoId.isNotEmpty() }
+            }
             .orEmpty()
         return YouTubeArtistPage(
-            artist = YouTubeArtist(browseId = browseId, name = name, artUrl = MusicJson.artUrlOf(header)),
+            artist = YouTubeArtist(
+                browseId = browseId,
+                name = name,
+                artUrl = MusicJson.artUrlOf(header)
+            ),
             topTracks = topTracks,
             albums = albumsOf(root),
             radio = radioOf(header),
@@ -63,12 +70,15 @@ internal object MusicBrowseTree {
     fun radioPage(root: JsonElement): YouTubePage<YouTubeTrack> {
         val panel = MusicJson.queueContainer(root) ?: return YouTubePage()
         val rows = MusicJson.objectsAt(panel, QUEUE_ROW).mapNotNull { row ->
-            val videoId = row["videoId"].asText()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
+            val videoId =
+                row["videoId"].asText()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
             YouTubeTrack(
                 videoId = videoId,
                 title = MusicJson.textOf(row["title"]),
                 artist = MusicJson.textOf(row["shortBylineText"]),
-                durationText = MusicJson.textOf(row["lengthText"]).takeIf { MusicJson.DURATION.matches(it) },
+                durationText = MusicJson.textOf(row["lengthText"]).takeIf {
+                    MusicJson.DURATION.matches(it)
+                },
                 artUrl = directThumbnail(row)
             )
         }
@@ -99,9 +109,12 @@ internal object MusicBrowseTree {
     }
 
     /** Album rows do not repeat their album, so the header supplies the name and the browse id. */
-    private fun shelfRows(shelf: JsonObject, head: YouTubeCollectionHead?): List<YouTubeTrack> = MusicRows.rows(shelf)
-        .map { row -> MusicRows.track(row, album = head?.title.orEmpty(), artist = head?.artist.orEmpty()) }
-        .filter { it.videoId.isNotEmpty() }
+    private fun shelfRows(shelf: JsonObject, head: YouTubeCollectionHead?): List<YouTubeTrack> =
+        MusicRows.rows(shelf)
+            .map { row ->
+                MusicRows.track(row, album = head?.title.orEmpty(), artist = head?.artist.orEmpty())
+            }
+            .filter { it.videoId.isNotEmpty() }
 
     /**
      * The station an artist page starts, taken from its own radio button. Nothing else on the page
@@ -109,24 +122,34 @@ internal object MusicBrowseTree {
      * The button also carries the seed video and a `params` the station needs, so all three travel.
      */
     private fun radioOf(header: JsonElement): YouTubeStation? {
-        val watch = MusicJson.firstAt(header, "startRadioButton").path("buttonRenderer", "navigationEndpoint", "watchEndpoint")
-        val playlistId = watch.path("playlistId").asText()?.takeIf(String::isNotEmpty) ?: return null
-        return YouTubeStation(playlistId = playlistId, videoId = watch.path("videoId").asText(), params = watch.path("params").asText())
+        val watch = MusicJson.firstAt(
+            header,
+            "startRadioButton"
+        ).path("buttonRenderer", "navigationEndpoint", "watchEndpoint")
+        val playlistId =
+            watch.path("playlistId").asText()?.takeIf(String::isNotEmpty) ?: return null
+        return YouTubeStation(
+            playlistId = playlistId,
+            videoId = watch.path("videoId").asText(),
+            params = watch.path("params").asText()
+        )
     }
 
     /** Every carousel card that opens an album page; the rest are playlists, videos and mixes. */
-    private fun albumsOf(root: JsonElement): List<YouTubeAlbum> = MusicJson.objectsAt(root, CAROUSEL)
-        .flatMap { MusicJson.objectsAt(it, CARD) }
-        .map(MusicRows::card)
-        .filter { it.browseId.startsWith(ALBUM_PAGE) && it.title.isNotEmpty() }
-        .distinctBy { it.browseId }
+    private fun albumsOf(root: JsonElement): List<YouTubeAlbum> =
+        MusicJson.objectsAt(root, CAROUSEL)
+            .flatMap { MusicJson.objectsAt(it, CARD) }
+            .map(MusicRows::card)
+            .filter { it.browseId.startsWith(ALBUM_PAGE) && it.title.isNotEmpty() }
+            .distinctBy { it.browseId }
 
     /** A queue row's thumbnail is a plain `thumbnails` array, not a `musicThumbnailRenderer`. */
-    private fun directThumbnail(row: JsonObject): String? = (row.path("thumbnail", "thumbnails") as? JsonArray).orEmpty()
-        .mapNotNull { it as? JsonObject }
-        .maxByOrNull { it["width"].asText()?.toIntOrNull() ?: 0 }
-        ?.get("url")
-        .asText()
+    private fun directThumbnail(row: JsonObject): String? =
+        (row.path("thumbnail", "thumbnails") as? JsonArray).orEmpty()
+            .mapNotNull { it as? JsonObject }
+            .maxByOrNull { it["width"].asText()?.toIntOrNull() ?: 0 }
+            ?.get("url")
+            .asText()
 
     private val TRACK_COUNT = Regex("""(\d+)\s+(?:track|song)s?""")
 

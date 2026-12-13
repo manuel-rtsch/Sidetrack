@@ -16,7 +16,10 @@ internal fun searchResultsFor(pages: Map<SearchScope, LibraryPage>): SearchResul
     shows = pages[SearchScope.Shows]?.items?.filterIsInstance<Show>().orEmpty()
 )
 
-private fun SidetrackUiState.withSearchPage(scope: SearchScope, page: LibraryPage): SidetrackUiState = copy(
+private fun SidetrackUiState.withSearchPage(
+    scope: SearchScope,
+    page: LibraryPage
+): SidetrackUiState = copy(
     searchPages = searchPages + (query to (searchPagesForQuery + (scope to page)))
 )
 
@@ -26,8 +29,14 @@ private fun SidetrackUiState.withSearchPage(scope: SearchScope, page: LibraryPag
  * A choice made on another service may name a category this one cannot answer, and a choice with
  * nothing valid left is no choice at all: both fall back to everything the service supports.
  */
-internal fun restoredSearchScopes(stored: Set<SearchScope>?, supported: Set<SearchScope>): Set<SearchScope> {
-    val kept = SearchScope.entries.filterTo(LinkedHashSet()) { it in supported && stored?.contains(it) == true }
+internal fun restoredSearchScopes(
+    stored: Set<SearchScope>?,
+    supported: Set<SearchScope>
+): Set<SearchScope> {
+    val kept = SearchScope.entries.filterTo(LinkedHashSet()) {
+        it in supported &&
+            stored?.contains(it) == true
+    }
     return if (kept.isEmpty()) supported else kept
 }
 
@@ -49,7 +58,10 @@ internal fun SidetrackUiState.withSearchFirstPage(
 ): SidetrackUiState {
     val existing = searchPagesForQuery[scope]
     if (existing != null && existing.isExpanded) return this
-    return withSearchPage(scope, LibraryPage(items = items, hasMore = hasMore, fetchedAt = fetchedAt, error = error))
+    return withSearchPage(
+        scope,
+        LibraryPage(items = items, hasMore = hasMore, fetchedAt = fetchedAt, error = error)
+    )
 }
 
 /**

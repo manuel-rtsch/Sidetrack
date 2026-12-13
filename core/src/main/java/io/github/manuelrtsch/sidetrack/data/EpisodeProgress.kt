@@ -72,7 +72,13 @@ class EpisodeProgressRepository(
     ) {
         if (episodeId.isEmpty()) return
         val duration = durationMs.coerceAtLeast(0L)
-        val position = if (duration > 0L) positionMs.coerceIn(0L, duration) else positionMs.coerceAtLeast(0L)
+        val position = if (duration >
+            0L
+        ) {
+            positionMs.coerceIn(0L, duration)
+        } else {
+            positionMs.coerceAtLeast(0L)
+        }
         val finished = completed ?: isComplete(position, duration)
         val previous = entries[episodeId]
         if (previous == null && position == 0L && !finished) return
@@ -84,7 +90,13 @@ class EpisodeProgressRepository(
         ) {
             return
         }
-        commit(entries + (episodeId to EpisodeProgress(episodeId, position, duration, now(), finished, service)))
+        commit(
+            entries +
+                (
+                    episodeId to
+                        EpisodeProgress(episodeId, position, duration, now(), finished, service)
+                    )
+        )
     }
 
     /** The offset playback should start at, or zero when there is nothing useful to resume. */
@@ -132,9 +144,7 @@ class EpisodeProgressRepository(
     }
 
     /** The map the UI reads: positions rounded to the display step, completed at the end. */
-    private fun displayOf(
-        entries: Map<String, EpisodeProgress>
-    ): Map<String, EpisodeProgress> {
+    private fun displayOf(entries: Map<String, EpisodeProgress>): Map<String, EpisodeProgress> {
         if (entries.isEmpty()) return entries
         return entries.mapValues { (_, entry) ->
             val position = if (entry.completed) {
@@ -161,16 +171,21 @@ class EpisodeProgressRepository(
 class FileEpisodeProgressStore(file: File) : EpisodeProgressStore {
     private val file = AtomicFile(file)
 
-    override fun read(): Map<String, EpisodeProgress> = EpisodeFileFrame.read(file, MAGIC, EpisodeFileFrame.MAX_ENTRIES, "episode progress") { input, service, id ->
-        EpisodeProgress(
-            episodeId = id,
-            positionMs = input.readLong().coerceAtLeast(0L),
-            durationMs = input.readLong().coerceAtLeast(0L),
-            updatedAtMs = input.readLong(),
-            completed = input.readBoolean(),
-            service = service
-        )
-    }
+    override fun read(): Map<String, EpisodeProgress> =
+        EpisodeFileFrame.read(file, MAGIC, EpisodeFileFrame.MAX_ENTRIES, "episode progress") {
+                input,
+                service,
+                id
+            ->
+            EpisodeProgress(
+                episodeId = id,
+                positionMs = input.readLong().coerceAtLeast(0L),
+                durationMs = input.readLong().coerceAtLeast(0L),
+                updatedAtMs = input.readLong(),
+                completed = input.readBoolean(),
+                service = service
+            )
+        }
 
     override fun write(entries: Map<String, EpisodeProgress>) = EpisodeFileFrame.write(
         file = file,

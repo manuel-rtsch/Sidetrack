@@ -81,9 +81,18 @@ internal class SidetrackSessionWiring(
                     onNotice(
                         when (notice) {
                             PlaybackNotice.Reconnecting -> UiText.of(R.string.notice_reconnecting)
-                            PlaybackNotice.ReconfigureDeferred -> UiText.of(R.string.notice_reconfigure_deferred)
-                            PlaybackNotice.BrowsingDegraded -> UiText.of(R.string.notice_browsing_degraded)
-                            PlaybackNotice.PlaybackStopped -> UiText.of(R.string.notice_playback_stopped)
+
+                            PlaybackNotice.ReconfigureDeferred -> UiText.of(
+                                R.string.notice_reconfigure_deferred
+                            )
+
+                            PlaybackNotice.BrowsingDegraded -> UiText.of(
+                                R.string.notice_browsing_degraded
+                            )
+
+                            PlaybackNotice.PlaybackStopped -> UiText.of(
+                                R.string.notice_playback_stopped
+                            )
                         }
                     )
                     runtime.playback.emitNotice(null)

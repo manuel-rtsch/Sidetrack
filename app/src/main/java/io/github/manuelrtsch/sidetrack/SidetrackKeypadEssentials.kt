@@ -72,7 +72,16 @@ internal fun keypadHabitForKey(module: KeypadModule, keyCode: Int): KeypadHabit?
  * The module's name as Sidetrack prints it. Sidekit calls the controller a "Game controller";
  * Sidetrack says "Gamepad", which fits the layout row and reads as one word next to the others.
  */
-internal fun keypadModuleLabel(module: KeypadModule, resources: android.content.res.Resources): String = if (module == KeypadModule.GamePad) resources.getString(R.string.keypad_gamepad) else module.label
+internal fun keypadModuleLabel(
+    module: KeypadModule,
+    resources: android.content.res.Resources
+): String = if (module ==
+    KeypadModule.GamePad
+) {
+    resources.getString(R.string.keypad_gamepad)
+} else {
+    module.label
+}
 
 /**
  * Applies a picked keypad module to the attached keypad, or remembers it when there is none.
@@ -100,12 +109,22 @@ internal fun selectKeypadModule(
  * other keys into the same controls. Keeping the translation here means Welcome and the Keypad settings
  * cannot drift into giving different instructions for the same module.
  */
-internal fun keypadEssentials(module: KeypadModule, resources: android.content.res.Resources): List<KeypadEssential> {
-    fun back(key: String, detail: String = resources.getString(R.string.keypad_go_back)) = KeypadEssential(key, detail, KeypadHabit.Back)
+internal fun keypadEssentials(
+    module: KeypadModule,
+    resources: android.content.res.Resources
+): List<KeypadEssential> {
+    fun back(key: String, detail: String = resources.getString(R.string.keypad_go_back)) =
+        KeypadEssential(key, detail, KeypadHabit.Back)
 
-    fun options(key: String, detail: String = resources.getString(R.string.keypad_options_detail)) = KeypadEssential(key, detail, KeypadHabit.Options)
+    fun options(key: String, detail: String = resources.getString(R.string.keypad_options_detail)) =
+        KeypadEssential(key, detail, KeypadHabit.Options)
 
-    val item = KeypadEssential("•••", resources.getString(R.string.keypad_item_detail), KeypadHabit.RowMenu)
+    val item =
+        KeypadEssential(
+            "•••",
+            resources.getString(R.string.keypad_item_detail),
+            KeypadHabit.RowMenu
+        )
     return when (module) {
         KeypadModule.T9, KeypadModule.Qwerty -> listOf(
             back(resources.getString(R.string.action_back)),
@@ -114,14 +133,24 @@ internal fun keypadEssentials(module: KeypadModule, resources: android.content.r
         )
 
         KeypadModule.Sundial -> listOf(
-            KeypadEssential(resources.getString(R.string.keypad_key_center), resources.getString(R.string.keypad_center_detail), KeypadHabit.Centre),
+            KeypadEssential(
+                resources.getString(R.string.keypad_key_center),
+                resources.getString(R.string.keypad_center_detail),
+                KeypadHabit.Centre
+            ),
             KeypadEssential(
                 resources.getString(R.string.keypad_key_edges),
                 resources.getString(R.string.keypad_edges_detail),
                 KeypadHabit.Edges
             ),
-            back(resources.getString(R.string.keypad_key_tab), resources.getString(R.string.keypad_tab_back)),
-            options(resources.getString(R.string.keypad_key_enter), resources.getString(R.string.keypad_enter_options)),
+            back(
+                resources.getString(R.string.keypad_key_tab),
+                resources.getString(R.string.keypad_tab_back)
+            ),
+            options(
+                resources.getString(R.string.keypad_key_enter),
+                resources.getString(R.string.keypad_enter_options)
+            ),
             item
         )
 

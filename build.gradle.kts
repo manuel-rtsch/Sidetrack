@@ -118,19 +118,20 @@ val pmdTool = fileTree(layout.projectDirectory.dir("tools/pmd/pmd-bin-$cpdPmdVer
     include("lib/*.jar")
 }
 
-fun cpdTask(name: String, language: String, sources: List<FileTree>, description: String) = tasks.register<CpdAnalysis>(name) {
-    group = "verification"
-    this.description = description
-    dependsOn(installPmd)
-    this.sources.from(sources)
-    this.language.set(language)
-    minimumTokens.set(cpdMinimumTokens)
-    relativizeRoot.set(rootDir.absolutePath)
-    tool.from(pmdTool)
-    fileList.set(layout.buildDirectory.file("cpd/$name.files"))
-    csvReport.set(layout.buildDirectory.file("reports/cpd/$name.csv"))
-    markdownReport.set(layout.buildDirectory.file("reports/cpd/$name.md"))
-}
+fun cpdTask(name: String, language: String, sources: List<FileTree>, description: String) =
+    tasks.register<CpdAnalysis>(name) {
+        group = "verification"
+        this.description = description
+        dependsOn(installPmd)
+        this.sources.from(sources)
+        this.language.set(language)
+        minimumTokens.set(cpdMinimumTokens)
+        relativizeRoot.set(rootDir.absolutePath)
+        tool.from(pmdTool)
+        fileList.set(layout.buildDirectory.file("cpd/$name.files"))
+        csvReport.set(layout.buildDirectory.file("reports/cpd/$name.csv"))
+        markdownReport.set(layout.buildDirectory.file("reports/cpd/$name.md"))
+    }
 
 val cpdKotlin = cpdTask(
     "cpdKotlin",

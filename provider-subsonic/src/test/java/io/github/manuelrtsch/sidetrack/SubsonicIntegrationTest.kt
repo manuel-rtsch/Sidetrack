@@ -106,7 +106,11 @@ class SubsonicIntegrationTest {
     }
 
     private suspend fun playlistUnderTest(catalog: SubsonicCatalog): Playlist {
-        val playlists = catalog.library(LibrarySection.Playlists, 0, 20).items.filterIsInstance<Playlist>()
+        val playlists = catalog.library(
+            LibrarySection.Playlists,
+            0,
+            20
+        ).items.filterIsInstance<Playlist>()
         val playlist = playlists.firstOrNull { it.name.startsWith("Sidetrack Test") }
         assumeTrue("Create a playlist named 'Sidetrack Test…' first", playlist != null)
         return playlist!!
@@ -135,7 +139,11 @@ class SubsonicIntegrationTest {
     }
 
     /** Tracks the playlist does not already hold, so an edit appends a distinct id. */
-    private suspend fun tracksNotIn(api: SubsonicApi, playlist: List<Track>, count: Int): List<Track> {
+    private suspend fun tracksNotIn(
+        api: SubsonicApi,
+        playlist: List<Track>,
+        count: Int
+    ): List<Track> {
         val ids = playlist.map { it.id }.toSet()
         val found = LinkedHashMap<String, Track>()
         for (album in api.albumList(0, 10).items) {
@@ -147,7 +155,8 @@ class SubsonicIntegrationTest {
         return found.values.toList()
     }
 
-    private suspend fun trackNotIn(api: SubsonicApi, playlist: List<Track>): Track? = tracksNotIn(api, playlist, count = 1).firstOrNull()
+    private suspend fun trackNotIn(api: SubsonicApi, playlist: List<Track>): Track? =
+        tracksNotIn(api, playlist, count = 1).firstOrNull()
 
     private companion object {
         /** One page of a playlist, matching what the app asks for. Not a playlist length. */

@@ -71,7 +71,13 @@ internal class SettingsController(
         // A real clear is confirmed by the Undo offer and the dropping count; an empty list would
         // otherwise look like a dead key.
         store.update {
-            if (cleared) it.copy(recent = emptyList()) else it.say(UiText.of(R.string.notice_nothing_to_clear))
+            if (cleared) {
+                it.copy(
+                    recent = emptyList()
+                )
+            } else {
+                it.say(UiText.of(R.string.notice_nothing_to_clear))
+            }
         }
         return cleared
     }

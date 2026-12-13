@@ -19,7 +19,8 @@ data class SpotifyCredentials(
      * window is there so a token is renewed while it still works: a request that starts a second
      * before the deadline would otherwise be refused by Spotify after the round trip.
      */
-    fun isExpired(nowMs: Long = System.currentTimeMillis()): Boolean = expiresAtMs <= nowMs + REFRESH_WINDOW_MS
+    fun isExpired(nowMs: Long = System.currentTimeMillis()): Boolean =
+        expiresAtMs <= nowMs + REFRESH_WINDOW_MS
 
     companion object {
         /** How early a token counts as expired, so no request races the deadline. */

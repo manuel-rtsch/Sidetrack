@@ -80,10 +80,12 @@ class SidetrackViewModel(
     val supportedScopes: Set<SearchScope> get() = capabilities.availableSearchScopes
 
     /** What the signed-in account may change on one playlist, service limits included. */
-    fun playlistActions(playlist: Playlist): PlaylistActions = capabilities.playlistActions(playlist)
+    fun playlistActions(playlist: Playlist): PlaylistActions =
+        capabilities.playlistActions(playlist)
 
     /** The same answer for an open playlist page. Other collection kinds report no actions. */
-    fun playlistActions(collection: Collection): PlaylistActions = capabilities.playlistActions(collection)
+    fun playlistActions(collection: Collection): PlaylistActions =
+        capabilities.playlistActions(collection)
 
     private val store = UiStateStore(
         SidetrackUiState(
@@ -109,17 +111,29 @@ class SidetrackViewModel(
         // and is not worth a state write. Only the row that is playing now collects it.
         .map { it.playback.copy(position = clock.positionMs) }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.playback)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.playback
+        )
 
     val libraryState: StateFlow<LibraryUiState> = state
         .map { it.library }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.library)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.library
+        )
 
     val searchState: StateFlow<SearchUiState> = state
         .map { it.search }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.search)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.search
+        )
 
     /**
      * The account slice, joined with the one fact that is not app state: whether the session carries
@@ -134,27 +148,47 @@ class SidetrackViewModel(
         account.copy(linked = linked, linkable = session?.linkAccountKind != null)
     }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.account)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.account
+        )
 
     val savedState: StateFlow<SavedUiState> = state
         .map { it.saved }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.saved)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.saved
+        )
 
     val chromeState: StateFlow<ChromeUiState> = state
         .map { it.chrome }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.chrome)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.chrome
+        )
 
     val radioState: StateFlow<RadioUiState> = state
         .map { it.radioSlice }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.radioSlice)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.radioSlice
+        )
 
     val playlistState: StateFlow<PlaylistUiState> = state
         .map { it.playlistSlice }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.playlistSlice)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.playlistSlice
+        )
 
     /**
      * Which playlists already hold a track, keyed by the track's encoded key. The Add-to picker
@@ -163,13 +197,21 @@ class SidetrackViewModel(
     val playlistMembershipState: StateFlow<Map<String, Set<String>>> = state
         .map { it.playlistMembership }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.playlistMembership)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.playlistMembership
+        )
 
     /** The writes in flight, so the action that started one can name itself busy. */
     val writesState: StateFlow<WritesUiState> = state
         .map { it.writes }
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS), state.value.writes)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(UI_STATE_SUBSCRIPTION_MS),
+            state.value.writes
+        )
 
     /**
      * The seek bar's clock. Kept out of [state] so the position tick does not mutate the screen
@@ -238,7 +280,8 @@ class SidetrackViewModel(
     }
 
     /** Per-episode podcast progress, kept out of [state] so a five-second write does not redraw menus. */
-    val episodeProgress: StateFlow<Map<String, EpisodeProgress>> = episodeProgressRepository.progress
+    val episodeProgress: StateFlow<Map<String, EpisodeProgress>> =
+        episodeProgressRepository.progress
 
     /**
      * The sleep timer is owned by the process-wide player so it survives this ViewModel. The
@@ -336,7 +379,18 @@ class SidetrackViewModel(
     )
 
     private val sessionWiring = session?.let {
-        SidetrackSessionWiring(viewModelScope, it, store, clock, transport, driver, account, library) { text -> notice(text) }
+        SidetrackSessionWiring(
+            viewModelScope,
+            it,
+            store,
+            clock,
+            transport,
+            driver,
+            account,
+            library
+        ) { text ->
+            notice(text)
+        }
     }
 
     init {
@@ -344,7 +398,15 @@ class SidetrackViewModel(
         driver.restore()
         // Cache size is read when Settings opens, not here: it walks thousands of files and no
         // other screen shows it.
-        PlaybackTicker(viewModelScope, session, store, clock, driver, uiVisible, simulatePlayback).start()
+        PlaybackTicker(
+            viewModelScope,
+            session,
+            store,
+            clock,
+            driver,
+            uiVisible,
+            simulatePlayback
+        ).start()
     }
 
     override fun onCleared() {
@@ -389,7 +451,8 @@ class SidetrackViewModel(
      * reloads the Playlists category so it is visible. Returns the created [Playlist] for the
      * caller to open, or null when the service cannot create playlists.
      */
-    suspend fun createPlaylist(name: String, seed: List<MediaKey> = emptyList()): Playlist? = playlists.create(name, seed)
+    suspend fun createPlaylist(name: String, seed: List<MediaKey> = emptyList()): Playlist? =
+        playlists.create(name, seed)
 
     fun openPlaylistChoices() = playlists.openChoices()
 
@@ -397,28 +460,34 @@ class SidetrackViewModel(
 
     fun loadMorePlaylistChoices() = playlists.loadMoreChoices()
 
-    suspend fun addToPlaylist(playlist: Playlist, item: MediaItem): PlaylistAddResult = playlists.add(playlist, item)
+    suspend fun addToPlaylist(playlist: Playlist, item: MediaItem): PlaylistAddResult =
+        playlists.add(playlist, item)
 
     /** Adds from the playlist editor and patches the open page so the draft survives the picker. */
-    suspend fun addToPlaylist(collection: Collection, item: MediaItem): PlaylistAddResult = playlists.add(collection, item)
+    suspend fun addToPlaylist(collection: Collection, item: MediaItem): PlaylistAddResult =
+        playlists.add(collection, item)
 
     /** Pre-marks the picker's rows from the session's cache of opened playlists; no request. */
     fun prefetchPlaylistMembership(track: Track) = playlists.prefetchContained(track)
 
-    suspend fun undoAddToPlaylist(playlist: Playlist, item: MediaItem, index: Int): Boolean = playlists.undoAdd(playlist, item, index)
+    suspend fun undoAddToPlaylist(playlist: Playlist, item: MediaItem, index: Int): Boolean =
+        playlists.undoAdd(playlist, item, index)
 
     fun removeFromPlaylist(collection: Collection, item: MediaItem, index: Int) {
         playlists.remove(collection, item, index)
     }
 
-    suspend fun renamePlaylist(collection: Collection, name: String): Boolean = playlists.rename(collection, name)
+    suspend fun renamePlaylist(collection: Collection, name: String): Boolean =
+        playlists.rename(collection, name)
 
     /** Commits the editor's draft: its name and every staged removal in one batch. */
-    suspend fun savePlaylistEdits(collection: Collection, edits: PlaylistEdits): Boolean = playlists.saveEdits(collection, edits)
+    suspend fun savePlaylistEdits(collection: Collection, edits: PlaylistEdits): Boolean =
+        playlists.saveEdits(collection, edits)
 
     suspend fun deletePlaylist(collection: Collection): Boolean = playlists.delete(collection)
 
-    fun deletePlaylistInBackground(collection: Collection) = playlists.deleteInBackground(collection)
+    fun deletePlaylistInBackground(collection: Collection) =
+        playlists.deleteInBackground(collection)
 
     fun playNow(item: MediaItem) = driver.playNow(item)
 
@@ -426,7 +495,8 @@ class SidetrackViewModel(
 
     fun playItem(item: MediaItem) = driver.playItem(item)
 
-    fun playEpisode(episode: Episode, origin: MediaKey? = null) = driver.playEpisode(episode, origin)
+    fun playEpisode(episode: Episode, origin: MediaKey? = null) =
+        driver.playEpisode(episode, origin)
 
     fun ensureRadio() = radio.ensureRadio()
 
@@ -474,7 +544,8 @@ class SidetrackViewModel(
 
     fun removeUpcoming(index: Int): Int = queueEditor.removeUpcoming(index)
 
-    fun restoreRemovedUpcoming(index: Int, item: MediaItem) = queueEditor.restoreRemovedUpcoming(index, item)
+    fun restoreRemovedUpcoming(index: Int, item: MediaItem) =
+        queueEditor.restoreRemovedUpcoming(index, item)
 
     fun moveUpcoming(from: Int, to: Int) = queueEditor.moveUpcoming(from, to)
 
@@ -506,7 +577,8 @@ class SidetrackViewModel(
 
     fun signInWeb(cookie: String, values: Map<String, String>) = account.signInWeb(cookie, values)
 
-    fun signIn(serverUrl: String, username: String, password: String) = account.signIn(serverUrl, username, password)
+    fun signIn(serverUrl: String, username: String, password: String) =
+        account.signIn(serverUrl, username, password)
 
     fun signOut() = account.signOut()
 
@@ -529,9 +601,11 @@ class SidetrackViewModel(
     fun ensureCollection(key: MediaKey) = library.ensureCollection(key)
 
     /** Opens a collection page on its first page: a list left paged deeper reopens at one batch. */
-    fun openCollection(type: CollectionType, id: String, reopened: Boolean = false) = library.openCollection(type, id, reopened)
+    fun openCollection(type: CollectionType, id: String, reopened: Boolean = false) =
+        library.openCollection(type, id, reopened)
 
-    fun openCollection(key: MediaKey, reopened: Boolean = false) = library.openCollection(key, reopened)
+    fun openCollection(key: MediaKey, reopened: Boolean = false) =
+        library.openCollection(key, reopened)
 
     /**
      * Warms a row's detail page while it merely holds focus, so opening it is cache-only. Only
@@ -560,7 +634,8 @@ class SidetrackViewModel(
 
     fun artistSongs(artist: Artist): List<Track> = library.artistSongs(artist)
 
-    fun openArtistSongs(artist: Artist, reopened: Boolean = false) = library.openArtistSongs(artist, reopened)
+    fun openArtistSongs(artist: Artist, reopened: Boolean = false) =
+        library.openArtistSongs(artist, reopened)
 
     fun retryArtistSongs(artist: Artist) = library.retryArtistSongs(artist)
 
@@ -575,7 +650,8 @@ class SidetrackViewModel(
 
     fun retryArtist(id: String) = library.retryArtist(id)
 
-    fun playCollection(collection: Collection, index: Int) = library.playCollection(collection, index)
+    fun playCollection(collection: Collection, index: Int) =
+        library.playCollection(collection, index)
 
     fun playCollectionShuffled(collection: Collection) = library.playCollectionShuffled(collection)
 
@@ -643,5 +719,8 @@ class SidetrackViewModel(
 
     fun refreshCacheSize() = settings.refreshCacheSize()
 
-    private fun playbackNotice(error: Exception): UiText = playbackNotice(error, session?.isOnline != false)
+    private fun playbackNotice(error: Exception): UiText = playbackNotice(
+        error,
+        session?.isOnline != false
+    )
 }

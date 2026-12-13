@@ -31,7 +31,8 @@ class PlaybackReporterTest : PlaybackReporterFixture() {
             scope = scope,
             clock = { now }
         ) {
-        override fun createActive(itemId: String, sourceUri: String, durationMs: Long): Active = Active(itemId, sourceUri, durationMs)
+        override fun createActive(itemId: String, sourceUri: String, durationMs: Long): Active =
+            Active(itemId, sourceUri, durationMs)
 
         override suspend fun started(active: Active) {
             calls += "start:${active.itemId}"
@@ -172,7 +173,10 @@ class PlaybackReporterTest : PlaybackReporterFixture() {
 
         // An album source is not a track: the reporter lets go of the item.
         state.value = PlaybackEngineState(
-            source = PlaybackSource(MediaKey(ServiceId.Jellyfin, MediaType.Album, "a1").encode(), "https://album"),
+            source = PlaybackSource(
+                MediaKey(ServiceId.Jellyfin, MediaType.Album, "a1").encode(),
+                "https://album"
+            ),
             isPlaying = true
         )
         advanceUntilIdle()
@@ -216,7 +220,10 @@ class PlaybackReporterTest : PlaybackReporterFixture() {
         val second = Recorder(this)
         second.start()
         state.value = PlaybackEngineState(
-            source = PlaybackSource(MediaKey(ServiceId.Jellyfin, MediaType.Track, "t1").encode(), ""),
+            source = PlaybackSource(
+                MediaKey(ServiceId.Jellyfin, MediaType.Track, "t1").encode(),
+                ""
+            ),
             isPlaying = true
         )
         advanceUntilIdle()

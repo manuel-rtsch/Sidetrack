@@ -37,8 +37,25 @@ fun SettingsScreen(
     val context = LocalContext.current
     val resources = LocalContext.current.resources
     val back = remember { sidetrackBack(resources.getString(R.string.action_back), onBack).first() }
-    val baseActions = remember(back) { listOf(back, SideAction.forward("about", resources.getString(R.string.about_title), onClick = onAbout)) }
-    val normal = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
+    val baseActions =
+        remember(back) {
+            listOf(
+                back,
+                SideAction.forward(
+                    "about",
+                    resources.getString(R.string.about_title),
+                    onClick = onAbout
+                )
+            )
+        }
+    val normal =
+        noticeBar(
+            chrome.notice,
+            onDismissNotice,
+            baseActions,
+            chrome.noticeKind,
+            LocalContext.current.resources
+        )
     // A question takes the Back key: Back answers "no" and stays in Settings.
     PromptBack(live = confirmingClearCache, onDismiss = { confirmingClearCache = false })
     val actions = if (confirmingClearCache) {
@@ -90,12 +107,18 @@ fun SettingsScreen(
                         resources.getString(R.string.settings_account),
                         modifier.focusRequester(rows.first),
                         secondary = when {
-                            !account.signedIn -> resources.getString(R.string.settings_not_signed_in)
+                            !account.signedIn -> resources.getString(
+                                R.string.settings_not_signed_in
+                            )
 
                             // A session without the account is the visitor one, not a broken sign-in.
-                            account.linkable && !account.linked -> resources.getString(R.string.signin_without_account)
+                            account.linkable && !account.linked -> resources.getString(
+                                R.string.signin_without_account
+                            )
 
-                            else -> serviceName.ifEmpty { resources.getString(R.string.settings_signed_in) }
+                            else -> serviceName.ifEmpty {
+                                resources.getString(R.string.settings_signed_in)
+                            }
                         },
                         secondaryToEnd = true,
                         showLinkArrow = true,

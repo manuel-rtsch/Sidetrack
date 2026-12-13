@@ -13,7 +13,8 @@ import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 open class SilentMedia3Player : Media3Player {
     override var listener: Media3PlayerListener? = null
 
-    override fun prepare(source: PlaybackSource, startPositionMs: Long, playWhenReady: Boolean) = Unit
+    override fun prepare(source: PlaybackSource, startPositionMs: Long, playWhenReady: Boolean) =
+        Unit
 
     override fun play() = Unit
 

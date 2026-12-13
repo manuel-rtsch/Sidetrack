@@ -23,8 +23,16 @@ class PlayerErrorsTest {
 
     @Test
     fun `a dropped connection is transient`() {
-        assertTrue(playbackError(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED).isTransientPlaybackFailure())
-        assertTrue(playbackError(PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT).isTransientPlaybackFailure())
+        assertTrue(
+            playbackError(
+                PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+            ).isTransientPlaybackFailure()
+        )
+        assertTrue(
+            playbackError(
+                PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+            ).isTransientPlaybackFailure()
+        )
         assertTrue(playbackError(PlaybackException.ERROR_CODE_TIMEOUT).isTransientPlaybackFailure())
     }
 
@@ -40,7 +48,11 @@ class PlayerErrorsTest {
         // mean the item is not going to play on a retry.
         assertFalse(httpStatus(403).isTransientPlaybackFailure())
         assertFalse(httpStatus(404).isTransientPlaybackFailure())
-        assertFalse(playbackError(PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND).isTransientPlaybackFailure())
+        assertFalse(
+            playbackError(
+                PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND
+            ).isTransientPlaybackFailure()
+        )
     }
 
     @Test
@@ -58,7 +70,9 @@ class PlayerErrorsTest {
     @Test
     fun `an error the classifier does not know stays a refusal`() {
         // Guessing "transient" would leave the queue stuck on an item that will never play.
-        assertFalse(playbackError(PlaybackException.ERROR_CODE_UNSPECIFIED).isTransientPlaybackFailure())
+        assertFalse(
+            playbackError(PlaybackException.ERROR_CODE_UNSPECIFIED).isTransientPlaybackFailure()
+        )
         assertFalse(IllegalStateException("decoder").isTransientPlaybackFailure())
     }
 

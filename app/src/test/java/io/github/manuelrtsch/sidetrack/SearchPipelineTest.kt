@@ -45,7 +45,12 @@ class SearchPipelineTest {
         assertEquals(2, catalog.searchCalls.size)
         assertEquals(setOf(SearchScope.Tracks), catalog.searchCalls[0])
         assertEquals(
-            setOf(SearchScope.Playlists, SearchScope.Albums, SearchScope.Artists, SearchScope.Shows),
+            setOf(
+                SearchScope.Playlists,
+                SearchScope.Albums,
+                SearchScope.Artists,
+                SearchScope.Shows
+            ),
             catalog.searchCalls[1]
         )
         assertEquals(allScopes, store.value.searchPagesForQuery.keys)

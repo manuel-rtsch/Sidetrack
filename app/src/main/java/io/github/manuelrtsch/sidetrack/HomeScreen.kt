@@ -51,11 +51,7 @@ import kotlinx.coroutines.flow.StateFlow
  * the hold can never outlive the visit that armed it.
  */
 @Composable
-internal fun HomeArrival(
-    hold: Boolean,
-    onArrived: () -> Unit,
-    content: @Composable () -> Unit
-) {
+internal fun HomeArrival(hold: Boolean, onArrived: () -> Unit, content: @Composable () -> Unit) {
     var covered by remember { mutableStateOf(hold) }
     if (covered) {
         LaunchedEffect(Unit) {
@@ -87,7 +83,10 @@ internal fun HomeArrival(
                         }
                     }
             ) {
-                LoadingScreen(title = LocalContext.current.resources.getString(R.string.app_name), hint = null)
+                LoadingScreen(
+                    title = LocalContext.current.resources.getString(R.string.app_name),
+                    hint = null
+                )
             }
         }
     }
@@ -124,13 +123,33 @@ fun SidetrackHomeScreen(
     val resources = LocalContext.current.resources
     val baseActions = remember {
         listOf(
-            SideAction("library", resources.getString(R.string.action_library), SidekitIcon.Album, motion = ActionMotion.Forward, onClick = onLibrary),
-            SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch)
+            SideAction(
+                "library",
+                resources.getString(R.string.action_library),
+                SidekitIcon.Album,
+                motion = ActionMotion.Forward,
+                onClick = onLibrary
+            ),
+            SideAction(
+                "search",
+                resources.getString(R.string.action_search),
+                SidekitIcon.Search,
+                motion = ActionMotion.Forward,
+                onClick = onSearch
+            )
         )
     }
     val bar = rowActionBarActions(
         rowActions,
-        sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+        sidetrackActions(
+            chrome,
+            onDismissNotice,
+            onNowPlaying,
+            onDismissNowPlaying,
+            baseActions,
+            onUndoQueueReplace,
+            resources = resources
+        ),
         resources = resources
     )
     SidekitScaffold(
@@ -147,7 +166,13 @@ fun SidetrackHomeScreen(
         @Composable
         fun Tiles(modifier: Modifier = Modifier) {
             SidekitItemRow(modifier) {
-                NowPlayingTile(playback.current, playback.transport, sleepTimer, onNowPlaying, Modifier.weight(1f))
+                NowPlayingTile(
+                    playback.current,
+                    playback.transport,
+                    sleepTimer,
+                    onNowPlaying,
+                    Modifier.weight(1f)
+                )
                 QueueTile(onOpenQueue, Modifier.width(SidekitTheme.spacing.itemHeight))
             }
         }

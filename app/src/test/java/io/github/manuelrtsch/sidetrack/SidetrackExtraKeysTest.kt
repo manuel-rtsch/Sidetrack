@@ -129,44 +129,30 @@ class SidetrackExtraKeysTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(HOLD_MS + 50))
     }
 
-    private fun down(
-        key: Int,
-        deviceId: Int = CAT_DEVICE,
-        scanCode: Int = scanFor(key)
-    ) = event(KeyEvent.ACTION_DOWN, key, deviceId, scanCode, eventTime = 0L)
+    private fun down(key: Int, deviceId: Int = CAT_DEVICE, scanCode: Int = scanFor(key)) =
+        event(KeyEvent.ACTION_DOWN, key, deviceId, scanCode, eventTime = 0L)
 
-    private fun up(
-        key: Int,
-        deviceId: Int = CAT_DEVICE,
-        scanCode: Int = scanFor(key)
-    ) = event(KeyEvent.ACTION_UP, key, deviceId, scanCode, eventTime = 10L)
+    private fun up(key: Int, deviceId: Int = CAT_DEVICE, scanCode: Int = scanFor(key)) =
+        event(KeyEvent.ACTION_UP, key, deviceId, scanCode, eventTime = 10L)
 
-    private fun heldUp(
-        key: Int,
-        deviceId: Int = CAT_DEVICE,
-        scanCode: Int = scanFor(key)
-    ) = event(KeyEvent.ACTION_UP, key, deviceId, scanCode, eventTime = HOLD_MS + 100)
+    private fun heldUp(key: Int, deviceId: Int = CAT_DEVICE, scanCode: Int = scanFor(key)) =
+        event(KeyEvent.ACTION_UP, key, deviceId, scanCode, eventTime = HOLD_MS + 100)
 
     private fun scanFor(key: Int): Int = if (key == DELETE) CAT_DELETE_SCAN else CAT_MIC_MUTE_SCAN
 
-    private fun event(
-        action: Int,
-        key: Int,
-        deviceId: Int,
-        scanCode: Int,
-        eventTime: Long
-    ) = KeyEvent(
-        0L,
-        eventTime,
-        action,
-        key,
-        0,
-        0,
-        deviceId,
-        scanCode,
-        0,
-        InputDevice.SOURCE_KEYBOARD
-    )
+    private fun event(action: Int, key: Int, deviceId: Int, scanCode: Int, eventTime: Long) =
+        KeyEvent(
+            0L,
+            eventTime,
+            action,
+            key,
+            0,
+            0,
+            deviceId,
+            scanCode,
+            0,
+            InputDevice.SOURCE_KEYBOARD
+        )
 
     private companion object {
         const val HOLD_MS = 400L

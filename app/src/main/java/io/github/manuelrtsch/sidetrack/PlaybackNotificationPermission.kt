@@ -49,16 +49,25 @@ internal fun AskForNotificationsOnPlayback(vm: SidetrackViewModel) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
     val context = LocalContext.current
     val playback by vm.playbackState.collectAsStateWithLifecycle()
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) return@rememberLauncherForActivityResult
-        AppSessions.get(context).playbackOrNull?.let { PlaybackNotificationHooks.refresh(context, it) }
-    }
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) return@rememberLauncherForActivityResult
+            AppSessions.get(context).playbackOrNull?.let {
+                PlaybackNotificationHooks.refresh(context, it)
+            }
+        }
     LaunchedEffect(playback.isPlaying) {
         val granted = ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED
-        if (!shouldAskForNotifications(Build.VERSION.SDK_INT, granted, playback.isPlaying, NotificationAsk.asked)) {
+        if (!shouldAskForNotifications(
+                Build.VERSION.SDK_INT,
+                granted,
+                playback.isPlaying,
+                NotificationAsk.asked
+            )
+        ) {
             return@LaunchedEffect
         }
         NotificationAsk.asked = true
