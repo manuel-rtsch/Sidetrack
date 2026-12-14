@@ -39,7 +39,18 @@ class ChangelogTest {
     @Test
     fun `the bundled changelog runs from 0_4_0 to the newest release, newest first`() {
         assertEquals(
-            listOf("0.5.1", "0.5.0", "0.4.6", "0.4.5", "0.4.4", "0.4.3", "0.4.2", "0.4.1", "0.4.0"),
+            listOf(
+                "0.5.2",
+                "0.5.1",
+                "0.5.0",
+                "0.4.6",
+                "0.4.5",
+                "0.4.4",
+                "0.4.3",
+                "0.4.2",
+                "0.4.1",
+                "0.4.0"
+            ),
             bundled.map { it.version }
         )
     }
@@ -114,10 +125,10 @@ class ChangelogTest {
     fun `the newest release takes focus and the rows walk with the d-pad`() {
         showChangelog()
 
-        compose.onNodeWithText("Version 0.5.1").assertIsFocused()
-        compose.onNodeWithText("Version 0.5.1").performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithText("Version 0.5.2").assertIsFocused()
+        compose.onNodeWithText("Version 0.5.2").performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
-        compose.onNodeWithText("Version 0.5.0").assertIsFocused()
+        compose.onNodeWithText("Version 0.5.1").assertIsFocused()
     }
 
     @Test
@@ -125,12 +136,12 @@ class ChangelogTest {
         var opened: String? = null
         showChangelog(onOpen = { opened = it })
 
-        // A row that is on screen: nine releases do not fit the viewport, so the newest is the one
+        // A row that is on screen: ten releases do not fit the viewport, so the newest is the one
         // a return to the list can always reach.
-        compose.onNodeWithText("Version 0.5.0").performClick()
+        compose.onNodeWithText("Version 0.5.1").performClick()
         compose.waitForIdle()
 
-        assertEquals("0.5.0", opened)
+        assertEquals("0.5.1", opened)
     }
 
     @Test
@@ -146,7 +157,7 @@ class ChangelogTest {
 
         // The text cannot make its own focus stops, so the list is the one that steps the page.
         compose.onNode(hasContentDescription("Changelog") and isFocused()).assertExists()
-        compose.onNodeWithText("Sidetrack 0.5.1").assertExists()
+        compose.onNodeWithText("Sidetrack 0.5.2").assertExists()
     }
 
     @Test

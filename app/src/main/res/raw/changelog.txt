@@ -1,3 +1,34 @@
+0.5.2 | 12 Dec 2026
+Lists grow an info line and a saved chip, Save-to reaches Home and Now Playing, and a library gains
+a hand-picked order.
+- Rows move their facts to an info line, and the saved/followed chip takes the cover's lower-right
+  corner; search results look up membership so the chip can be drawn there too.
+- Home previews up to 16 history rows, shows "Manage history" whenever there is any, and its rows
+  trade Forget for Save to, opening the library's Save-to page.
+- On Now Playing, the Save square opens Save-to for accounts that can edit playlists, and keeps the
+  one-press like for those that cannot.
+- The song's backdrop is one measured wash: the least black that keeps the words legible, clear
+  artwork above and below them, and a top edge as light as the bottom instead of a darker band.
+- The cover behind Now Playing is softened once when it loads, so the screen stops re-blurring it
+  on every frame.
+- Focusing the seek bar no longer moves the title, so the backdrop's fade holds still while the
+  keypad walks the transport.
+- The Library gains an Order mode: a hand-picked, per-category order with keypad and touch lifting.
+- The search results page names its term and source in the info line instead of a title, and caps
+  the stored query at 32 characters.
+- Appearance moves the Now Playing choice out of the layout page, under its own heading.
+- A held Down stops on the list's last row instead of walking onto the bar and Back.
+- Leaving a row with Up or Down drops its options and its border on the same key, so the border
+  never outlives the actions it marked.
+- A focus ring is drawn in the shape its surface is clipped to, instead of a stadium across it.
+- A failed library warm-up states its reason once, under the page, instead of twice at once.
+- A failed playback start or resume tears down through one shared path, so focus and the session
+  registry cannot be left behind by a half-finished rollback.
+- Rate-limit notices no longer phrase an offline phone as throttled, and never outlive the page
+  they were written for.
+- Queue, history and the resume point are written off the main thread, so a skip or a pause no
+  longer blocks on a disk write.
+
 0.5.1 | 9 Dec 2026
 Playback keeps going: a short drought no longer stops the music, a transient failure keeps your
 place in the queue, a refused track is retried before it is skipped, and a crash or a refusal now
