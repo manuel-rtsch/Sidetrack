@@ -146,11 +146,15 @@ private val BlurApiLevel = 31
 
 /**
  * The scrim's darkness at the anchors of the panel wash, top to bottom: solid black at both edges,
- * a slightly darker band of artwork near the top, the lightest band between the words and the
- * transport, and its darkest across the title and artist. The values are the wash's shape, not
- * layers to stack: one gradient is painted, so nothing superposes on anything else. The words'
- * darkness is the one exception: it is computed from the artwork's own brightness (see
- * [shadeAlpha]), not fixed here.
+ * the lightest band of artwork above and below the words, and its darkest across the title and
+ * artist. The values are the wash's shape, not layers to stack: one gradient is painted, so nothing
+ * superposes on anything else. The words' darkness is the one exception: it is computed from the
+ * artwork's own brightness (see [shadeAlpha]), not fixed here.
+ *
+ * [TopBandAlpha] is only used when [TOP_FADE_ENABLED] is on — the slightly darker band the top edge
+ * used to keep below its fade. With the fade off it made the top of the panel darker than the words
+ * on dark covers (the wash rose to a fixed 0.22 while the measured shade sat at 0.15), so the top
+ * now shares [ClearAlpha] and the wash is symmetric: light above, darkest at the words, light below.
  */
 private val EdgeAlpha = 1f
 private val TopBandAlpha = 0.22f
@@ -182,7 +186,8 @@ private const val FALLBACK_TEXT_SHADE = 0.35f
 private val TextShadeFadeIn = 80.dp
 private val TextShadeFadeOut = 96.dp
 
-/** Where the top edge's black has eased into the top band: a short ramp, not a wash down the panel. */
+/** Where the top edge's black has eased into the top band: a short ramp, not a wash down the panel.
+ * Only consulted when [TOP_FADE_ENABLED] is on; with the fade off the top anchor is already final. */
 private val TopBandReach = 0.12f
 
 /** The words' band before it has been measured, as fractions of the panel: the first frame only. */
@@ -286,8 +291,8 @@ private fun rowChannels(scaled: Bitmap): FloatArray {
 
 /**
  * The one scrim over the whole panel: solid black behind the action bar, up through the lightest
- * band of artwork, darkest across the words, and back through a slightly brighter band — into the
- * top edge, whose fade to black [TOP_FADE_ENABLED] decides. One gradient rather than a base plus a
+ * band of artwork, darkest across the words, and back out through the same clear band above them —
+ * into the top edge, whose fade to black [TOP_FADE_ENABLED] decides. One gradient rather than a base plus a
  * shade plus two edge fades, because stacked fades superpose — every transition was the sum of two
  * or three ramps, and on bright artwork the pile-ups read as bands rather than as one darkening.
  *
@@ -347,18 +352,21 @@ private fun BoxScope.PanelScrim(
     } ?: FALLBACK_TEXT_SHADE
     // Never lighter than the bands around it: the wash dips to the words, it does not rise.
     val shade = textShade.coerceAtLeast(ClearAlpha)
-    // Sorted so a low title or a tall panel compresses the segments instead of inverting them.
-    val anchors = listOf(
-        0.dp to (if (TOP_FADE_ENABLED) EdgeAlpha else TopBandAlpha),
-        (maxHeight * TopBandReach) to TopBandAlpha,
-        (textTop - TextShadeFadeIn) to TopBandAlpha,
-        textTop to shade,
-        textBottom to shade,
-        (textBottom + TextShadeFadeOut) to ClearAlpha,
-        transportTop to ClearAlpha,
-        actionBarTop to EdgeAlpha,
-        maxHeight to EdgeAlpha
-    ).map { (y, alpha) -> (y / maxHeight).coerceIn(0f, 1f) to alpha }
+    // Above the words the wash holds the same clear band, so the fade in is the mirror of the fade
+    // out instead of a step up to a darker fixed top. Only the optional top-edge fade asks for a
+    // darker anchor, and only then is its easing anchor needed.
+    val topAlpha = if (TOP_FADE_ENABLED) EdgeAlpha else ClearAlpha
+    val anchors = buildList {
+        add(0.dp to topAlpha)
+        if (TOP_FADE_ENABLED) add((maxHeight * TopBandReach) to TopBandAlpha)
+        add((textTop - TextShadeFadeIn) to ClearAlpha)
+        add(textTop to shade)
+        add(textBottom to shade)
+        add((textBottom + TextShadeFadeOut) to ClearAlpha)
+        add(transportTop to ClearAlpha)
+        add(actionBarTop to EdgeAlpha)
+        add(maxHeight to EdgeAlpha)
+    }.map { (y, alpha) -> (y / maxHeight).coerceIn(0f, 1f) to alpha }
         .sortedBy { it.first }
     Box(Modifier.matchParentSize().background(sampledScrim(anchors)))
 }
