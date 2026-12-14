@@ -652,3 +652,36 @@ if `tracks.getOrNull(index)` is the song, so a page-local index would remove the
 - **Ask upstream first.** An issue offering to test a release candidate costs nothing; an upstream
   release deletes the fork. The `canonical_uri` work in [`open.md`](open.md) is the first patch that
   should be offered there before it lives here.
+
+## Compose 1.13 re-sources the focus band
+
+- **The glide reads the list's own layout, not the focused child's bounds.** `ListFocusGlide` took
+  its geometry from `Modifier.onFocusedBoundsChanged`, which 1.13 deletes (declaration kept at
+  `DeprecationLevel.ERROR` only to say it is gone). The replacement is
+  `LazyListState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == focusKey }`, the same key-based
+  lookup `ListReorderBand` already does, so the modifier needs no per-item callback and the eight
+  call sites (`padding, listState, gutters`) keep their signature.
+- **`LazyListItemInfo.offset` is scroll-position space**, so `beforeContentPadding` is added
+  explicitly. Verified against the 1.12.1 sources; the property's KDoc is stale.
+- **The focus key comes from `RowGutterState.focusedKey`, `firstNotNullOfOrNull` across the gutters**
+  — one list can own rows from more than one gutter (`CategoryMediaList` passes `rows.focus` and
+  `gutters`), so a single gutter would miss rows. When no row is focused the last key is kept, and
+  `clock.last` is stamped only on a real focus move, so leaving the list for the bar does not glide
+  it back.
+- **Not taken: delegating `FocusTargetModifierNode.getFocusedRect()`.** 1.13 points at it, but a
+  focus change is dispatched to the nearest ancestor `FocusTarget`, and `LazyColumn`'s own
+  `scrollable` installs one (`Focusability.Never`) between the rows and any modifier on the list.
+  The list-level observer only sees the first change.
+- **Not taken: a `BringIntoViewSpec`.** It is consulted only when the focused child is not fully
+  visible, and the glide exists to park a row that already is.
+- **Not taken: carrying the row's bounds through `rowFocused`.** It would keep the old arithmetic
+  but change the callback on all nine screens that build rows.
+- **Not taken: polling the focused rect.** A `withFrameNanos` loop per list keeps the frame clock
+  alive, so `waitForIdle` never returns.
+- **D-pad tests now declare `InputMode.Keyboard`.** 1.13's parameterless `createComposeRule()` sets
+  the initial input mode to `Touch` (`Idfb86`, b/504195741); under it the platform swallows the first
+  key press leaving touch mode and clears focus, so every test that walks a list with the D-pad fails.
+  The seventeen files that do walk one pass
+  `ComposeUiTestConfig(inputMode = InputMode.Keyboard)`, which is also what the release note
+  prescribes. The other files keep the default, and `SearchFieldExitTest` keeps it deliberately
+  ([`open.md`](open.md), "Up from the search field does not leave it").

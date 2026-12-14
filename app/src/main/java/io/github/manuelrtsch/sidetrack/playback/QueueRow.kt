@@ -43,8 +43,10 @@ import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.rowFocusTarget
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.section
-import io.github.manuelrtsch.sidetrack.ui.GUTTER_ANIM_MS
+import io.github.manuelrtsch.sidetrack.ui.FOCUS_STEP_MS
 import io.github.manuelrtsch.sidetrack.ui.GUTTER_SLIDE
+import io.github.manuelrtsch.sidetrack.ui.ListCursorState
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.ListReorderState
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.QueueIndication
@@ -54,6 +56,7 @@ import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
 import io.github.manuelrtsch.sidetrack.ui.SwipeAction
 import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
 import io.github.manuelrtsch.sidetrack.ui.reorderLiftDraw
 
 /**
@@ -74,7 +77,9 @@ internal class QueueRowHost(
     /** Which row owns the gutter, shared with every other row list. */
     val gutters: RowGutterState,
     val firstUpcomingFocus: FocusRequester,
-    val moreFocus: LoadMoreFocusState
+    val moreFocus: LoadMoreFocusState,
+    /** The list's one focus owner: rows publish their place into it and it keeps them in the slot. */
+    val cursor: ListCursorState
 ) {
     /** The list index of upcoming slot 0: a row offsets its fade by it. */
     var firstQueueItem by mutableIntStateOf(0)
@@ -92,8 +97,6 @@ internal class QueueRowHost(
 
     // Read from gesture and key handlers, never from composition: no snapshot needed, and the
     // lambda a row holds must be the one the last committed pass made.
-    var keepRowInBand: (Int, Any) -> Unit = { _, _ -> }
-        private set
     var openRowActions: (Int, MediaItem) -> Unit = { _, _ -> }
         private set
     var onJump: (Int) -> Unit = {}
@@ -104,7 +107,6 @@ internal class QueueRowHost(
         reorderMode: Boolean,
         current: MediaItem?,
         lastIndex: Int,
-        keepRowInBand: (Int, Any) -> Unit,
         openRowActions: (Int, MediaItem) -> Unit,
         onJump: (Int) -> Unit
     ) {
@@ -112,7 +114,6 @@ internal class QueueRowHost(
         this.reorderMode = reorderMode
         this.current = current
         this.lastIndex = lastIndex
-        this.keepRowInBand = keepRowInBand
         this.openRowActions = openRowActions
         this.onJump = onJump
     }
@@ -124,6 +125,8 @@ internal fun QueueUpcomingRow(index: Int, item: MediaItem, key: String, host: Qu
     val selected = host.rowActions.selection?.key == key
     val rowFocus = remember { FocusRequester() }
     RegisterRowFocus(host.rowActions.rows, key, rowFocus)
+    // The cursor reaches this row by its list index, not through the bar's key registry.
+    ListItemRequester(host.cursor, host.firstQueueItem + index, rowFocus)
     CloseRowActionsWhenDisposed(selected, host.rowActions)
     // Keyed on the row's identity, not its slot: the data reorders under the finger, and a slot
     // check would drop the lift for the frame before the new index is composed.
@@ -142,10 +145,10 @@ internal fun QueueUpcomingRow(index: Int, item: MediaItem, key: String, host: Qu
     // control slides in, and widens again as it leaves. The band waits for that
     // close before it starts gliding, so the sideways motion belongs to the row
     // alone and the two never read as one diagonal move.
-    val gutter by animateDpAsState(targetGutter, tween(GUTTER_ANIM_MS), label = "gutter")
+    val gutter by animateDpAsState(targetGutter, tween(FOCUS_STEP_MS), label = "gutter")
     val gutterAlpha by animateFloatAsState(
         if (targetGutter > 0.dp) 1f else 0f,
-        tween(GUTTER_ANIM_MS),
+        tween(FOCUS_STEP_MS),
         label = "gutterAlpha"
     )
     // The control stays composed while it fades out, so it has something to animate.
@@ -197,12 +200,10 @@ internal fun QueueUpcomingRow(index: Int, item: MediaItem, key: String, host: Qu
                         // The row's own requester first, as every gutter row does: the screen's
                         // registry can only put the cursor back on a row that carries one.
                         .focusRequester(rowFocus)
+                        .listCursorItem(host.cursor, host.firstQueueItem + index)
                         .onFocusChanged {
                             if (it.isFocused) {
                                 host.gutters.rowFocused(key)
-                                // Never fight a lift: the drag and the keypad both
-                                // scroll the row themselves.
-                                if (host.reorder.from == null) host.keepRowInBand(index, key)
                             } else {
                                 host.gutters.rowUnfocused(key)
                             }

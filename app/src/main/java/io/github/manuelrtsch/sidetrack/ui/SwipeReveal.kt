@@ -208,8 +208,9 @@ fun SidekitSwipeRow(
         when {
             focused == true -> {
                 // The queue's gutter waits for the focus to settle; a list that is being
-                // scrubbed with Up/Down must not flash a button on every row it passes.
-                delay(ROW_FOCUS_DELAY_MS)
+                // scrubbed with Up/Down must not flash a button on every row it passes. The
+                // wait is two beats, slower than a key repeat.
+                delay(SETTLE_MS.toLong())
                 if (!dragging) {
                     group.openKey = key
                     settle(openOffset)

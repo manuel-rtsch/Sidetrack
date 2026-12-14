@@ -1,7 +1,9 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.os.Looper
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -27,7 +29,8 @@ import org.robolectric.Shadows.shadowOf
 /** Where the search cursor lands when a scope swap happens from the category row. */
 @RunWith(AndroidJUnit4::class)
 class SearchCategorySwitchFocusTest {
-    @get:Rule val compose = createComposeRule()
+    // 1.13's parameterless rule starts tests in touch mode; D-pad traversal needs keyboard.
+    @get:Rule val compose = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     private fun show(
         query: String = "night",

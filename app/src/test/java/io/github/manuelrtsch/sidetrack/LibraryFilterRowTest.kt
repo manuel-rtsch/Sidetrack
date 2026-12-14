@@ -1,6 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -23,7 +25,8 @@ import org.junit.runner.RunWith
 /** The category row is part of the list: it scrolls away and Up returns to the selected button. */
 @RunWith(AndroidJUnit4::class)
 class LibraryFilterRowTest {
-    @get:Rule val compose = createComposeRule()
+    // 1.13's parameterless rule starts tests in touch mode; D-pad traversal needs keyboard.
+    @get:Rule val compose = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     /** What Navidrome can fill: no Shows, because the Subsonic podcast endpoints are stubs. */
     private val navidromeFilters: Set<LibraryFilter> =

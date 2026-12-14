@@ -67,17 +67,22 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.core.sleepTimerOption
 import io.github.manuelrtsch.sidetrack.core.toggleAction
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.ListReorderAutoScroll
 import io.github.manuelrtsch.sidetrack.ui.ReorderCursorHome
 import io.github.manuelrtsch.sidetrack.ui.ReorderCursorReturn
 import io.github.manuelrtsch.sidetrack.ui.ReorderFinish
 import io.github.manuelrtsch.sidetrack.ui.ReorderLift
+import io.github.manuelrtsch.sidetrack.ui.ReorderLiftScroll
 import io.github.manuelrtsch.sidetrack.ui.ReorderModeBackHandler
+import io.github.manuelrtsch.sidetrack.ui.declare
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
+import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
 import io.github.manuelrtsch.sidetrack.ui.listReorderGestures
 import io.github.manuelrtsch.sidetrack.ui.listReorderKey
 import io.github.manuelrtsch.sidetrack.ui.longPressHaptic
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
 import io.github.manuelrtsch.sidetrack.ui.rememberListReorderState
-import io.github.manuelrtsch.sidetrack.ui.rememberListRowBand
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.reorderModeActions
@@ -449,16 +454,24 @@ fun QueueScreen(
     ) { padding ->
         val view = LocalView.current
         ListReorderAutoScroll(reorder, moveUpcoming)
-        // Keep the focused or moved row in view, parked one place down rather than at the very top
-        // so the track it is about to pass stays visible above it (at the head of the queue that
-        // neighbour is the now-playing row). The band owns the scroll so one step reads as a
-        // sequence: the row that lost focus settles its gutter, then the list glides, then the
-        // next row's square arrives. A held key parks in the same frame instead, so the focus
-        // never outruns the list.
-        val band = rememberListRowBand(padding, listState, gutters, firstQueueItem)
-        val keepRowInBand: (Int, Any) -> Unit = { index, key -> band.keep(index, key) }
-        val keepInView = if (reorderMode) reorder.to else -1
-        SideEffect { band.trackLift(keepInView) }
+        // One cursor for the queue: the now-playing row, then the upcoming ones. A lift moves
+        // the rows through the reorder instead, so the cursor only reports focus while it is open.
+        val cursor = rememberListCursor(padding, listState, listOf(gutters))
+        // The section header between the now-playing row and the upcoming ones is not a place: a
+        // step goes from the now-playing row straight to the first track.
+        cursor.declare(
+            buildList {
+                add(currentRow)
+                addAll(firstQueueItem until firstQueueItem + visibleUpcoming.size)
+                if (playback.upcoming.size >
+                    visibleUpcoming.size
+                ) {
+                    add(firstQueueItem + visibleUpcoming.size)
+                }
+            },
+            parking = !reorderMode
+        )
+        ReorderLiftScroll(listState, firstQueueItem, if (reorderMode) reorder.to else -1)
         // A mode's left action is Cancel, not Back. Claim the keypad Back key while either mode
         // is open so it closes the mode instead of popping the queue.
         DisposableEffect(reorderMode, rowActions.selection, onKeypadBackOverride) {
@@ -491,7 +504,7 @@ fun QueueScreen(
         }
         LoadMoreFocus(
             moreFocus,
-            listState,
+            cursor,
             visibleUpcoming.size,
             loading = false,
             firstItemListIndex = firstQueueItem
@@ -528,7 +541,8 @@ fun QueueScreen(
                 rowActions,
                 gutters,
                 firstUpcomingFocus,
-                moreFocus
+                moreFocus,
+                cursor
             ) {
                 QueueRowHost(
                     listState = listState,
@@ -537,7 +551,8 @@ fun QueueScreen(
                     rowActions = rowActions,
                     gutters = gutters,
                     firstUpcomingFocus = firstUpcomingFocus,
-                    moreFocus = moreFocus
+                    moreFocus = moreFocus,
+                    cursor = cursor
                 )
             }
         queueRowHost.bind(
@@ -545,7 +560,6 @@ fun QueueScreen(
             reorderMode = reorderMode,
             current = current,
             lastIndex = visibleUpcoming.lastIndex,
-            keepRowInBand = keepRowInBand,
             openRowActions = openRowActions,
             onJump = onJump
         )
@@ -563,19 +577,23 @@ fun QueueScreen(
             onDrop = moveUpcoming,
             onDropEnd = { if (!reorderMode) onCommitReorder() }
         )
-        SidekitList(padding, modifier = reorderGestures, state = listState, focusScroll = false) {
+        SidekitList(
+            padding,
+            modifier = Modifier.listCursorKeys(cursor).then(reorderGestures),
+            state = listState,
+            focusScroll = false
+        ) {
             if (current != null) {
                 item(key = "current") {
+                    ListItemRequester(cursor, 0, currentFocus)
                     MediaRow(
                         current,
                         Modifier
                             .listFade(listState, 0)
                             .focusRequester(currentFocus)
+                            .listCursorItem(cursor, 0)
                             .onFocusChanged {
-                                if (it.isFocused) {
-                                    gutters.focusedKey = null
-                                    band.keepKey("current")
-                                }
+                                if (it.isFocused) gutters.focusedKey = null
                             },
                         subtext = rowSubtext(resources.getString(R.string.now_playing)),
                         audio = playback.audioFor(current),
@@ -603,7 +621,9 @@ fun QueueScreen(
                     )
                 }
                 if (playback.upcoming.size > visibleUpcoming.size) {
+                    val moreIndex = firstQueueItem + visibleUpcoming.size
                     item(key = "queueMore") {
+                        ListItemRequester(cursor, moreIndex, moreFocus.moreFocus)
                         LoadMoreRow(
                             resources.getString(R.string.queue_more),
                             loading = false,
@@ -612,8 +632,8 @@ fun QueueScreen(
                                 shownUpcoming += CATALOG_PAGE_SIZE
                             },
                             modifier = Modifier
-                                .listFade(listState, firstQueueItem + visibleUpcoming.size)
-                                .onFocusChanged { if (it.hasFocus) band.keepKey("queueMore") },
+                                .listFade(listState, moreIndex)
+                                .listCursorItem(cursor, moreIndex),
                             focusState = moreFocus
                         )
                     }

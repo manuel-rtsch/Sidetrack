@@ -3,7 +3,9 @@ package io.github.manuelrtsch.sidetrack
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasScrollAction
@@ -43,7 +45,8 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class LibraryReorderTest {
-    @get:Rule val compose = createComposeRule()
+    // 1.13's parameterless rule starts tests in touch mode; D-pad traversal needs keyboard.
+    @get:Rule val compose = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     private val sidekitChrome = ChromeState()
     private val albums = runBlocking {

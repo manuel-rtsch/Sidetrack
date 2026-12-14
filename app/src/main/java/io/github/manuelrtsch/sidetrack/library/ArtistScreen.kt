@@ -41,13 +41,16 @@ import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberLoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.rememberReturnPosition
-import io.github.manuelrtsch.sidetrack.core.requesterFor
-import io.github.manuelrtsch.sidetrack.core.rowFocusTarget
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.section
 import io.github.manuelrtsch.sidetrack.ui.AlbumRowContext
-import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.albumRowSubtext
+import io.github.manuelrtsch.sidetrack.ui.declare
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
+import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
+import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 
 @Composable
@@ -126,16 +129,20 @@ fun ArtistScreen(
             requestRow = rows.bar.rows::request,
             firstRowIndex = tracksBase
         )
+        // One cursor for both sections: tiles, the top-track label, the tracks, the way to all
+        // songs, the album label and the albums. Nothing below the albums may take it.
+        val cursor = rememberListCursor(padding, listState, listOf(rows.focus))
+        cursor.declare(albumsBase + albums.size - 1 + (if (albumHasMore) 1 else 0))
         LoadMoreFocus(
             tracksFocus,
-            listState,
+            cursor,
             tracks.size,
             loadingMore,
             firstItemListIndex = tracksBase
         )
         LoadMoreFocus(
             albumsFocus,
-            listState,
+            cursor,
             albums.size,
             loadingMore,
             firstItemListIndex = albumsBase
@@ -146,11 +153,24 @@ fun ArtistScreen(
         // says nothing. The album is the useful second line; fall back on the artist for a track
         // whose album has not been loaded yet.
         val albumTitles = remember(albums) { albums.associate { it.id to it.title } }
-        val focusSpec = ListFocusGlide(padding, listState, rows.focus)
-        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
+        SidekitList(
+            padding,
+            modifier = Modifier.listCursorKeys(cursor),
+            state = listState,
+            focusScroll = false
+        ) {
             var rowIndex = 0
             item(key = "tiles") {
-                ArtistTiles(artist, playback, onPlay, onPlayPause, onArtwork, listState, rowIndex) {
+                ArtistTiles(
+                    artist,
+                    playback,
+                    onPlay,
+                    onPlayPause,
+                    onArtwork,
+                    listState,
+                    rowIndex,
+                    rememberListItemModifier(cursor, rowIndex)
+                ) {
                     if (canFollow) {
                         IconTile(
                             if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
@@ -181,16 +201,18 @@ fun ArtistScreen(
                     trackKeys[index],
                     track,
                     rows,
-                    Modifier.listFade(listState, tracksBase + index),
+                    Modifier
+                        .listFade(listState, tracksBase + index)
+                        .then(rememberListItemModifier(cursor, tracksBase + index)),
                     subtext = rowSubtext(albumTitles[track.albumId] ?: track.artist),
-                    audio = playback.audioFor(track),
-                    focusRequester = tracksFocus.requesterFor(index)
+                    audio = playback.audioFor(track)
                 ) { onTrack(track) }
             }
             rowIndex += tracks.size
             if (trackHasMore) {
-                val moreIndex = rowIndex
+                val moreIndex = tracksBase + tracks.size
                 item(key = "tracksMore") {
+                    ListItemRequester(cursor, moreIndex, tracksFocus.moreFocus)
                     LoadMoreRow(
                         resources.getString(R.string.more_tracks),
                         loadingMore,
@@ -198,7 +220,9 @@ fun ArtistScreen(
                             tracksFocus.onLoadMore(tracks.size)
                             onLoadMoreTracks()
                         },
-                        Modifier.listFade(listState, moreIndex),
+                        Modifier
+                            .listFade(listState, moreIndex)
+                            .listCursorItem(cursor, moreIndex),
                         focusState = tracksFocus,
                         failed = moreFailed
                     )
@@ -206,16 +230,15 @@ fun ArtistScreen(
                 rowIndex += 1
             }
             if (onAllSongs != null) {
-                val allSongsIndex = rowIndex
+                val allSongsIndex = tracksBase + tracks.size + (if (trackHasMore) 1 else 0)
                 item(key = "allSongs") {
                     SeeMoreRow(
                         resources.getString(R.string.artist_all_songs),
                         loading = false,
                         onClick = onAllSongs,
-                        modifier = Modifier.listFade(listState, allSongsIndex),
-                        // The albums follow this row, so a held Down keeps travelling through it
-                        // into them instead of stopping here.
-                        endsList = false
+                        modifier = Modifier
+                            .listFade(listState, allSongsIndex)
+                            .then(rememberListItemModifier(cursor, allSongsIndex))
                     )
                 }
                 rowIndex += 1
@@ -233,16 +256,18 @@ fun ArtistScreen(
                     album.artRes,
                     album.title,
                     albumRowSubtext(album, AlbumRowContext.ArtistPage),
-                    Modifier.listFade(listState, albumsBase + index)
-                        .rowFocusTarget(albumsFocus, index),
+                    Modifier
+                        .listFade(listState, albumsBase + index)
+                        .then(rememberListItemModifier(cursor, albumsBase + index)),
                     artUrl = album.artUrl,
                     audio = playback.audioFor(album)
                 ) { onAlbum(album) }
             }
             rowIndex += albums.size
             if (albumHasMore) {
-                val moreIndex = rowIndex
+                val moreIndex = albumsBase + albums.size
                 item(key = "albumsMore") {
+                    ListItemRequester(cursor, moreIndex, albumsFocus.moreFocus)
                     LoadMoreRow(
                         resources.getString(R.string.more_albums),
                         loadingMore,
@@ -250,7 +275,9 @@ fun ArtistScreen(
                             albumsFocus.onLoadMore(albums.size)
                             onLoadMoreAlbums()
                         },
-                        Modifier.listFade(listState, moreIndex),
+                        Modifier
+                            .listFade(listState, moreIndex)
+                            .listCursorItem(cursor, moreIndex),
                         focusState = albumsFocus,
                         failed = moreFailed
                     )

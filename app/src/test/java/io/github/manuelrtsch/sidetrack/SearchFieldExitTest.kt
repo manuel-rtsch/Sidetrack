@@ -36,6 +36,9 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SearchFieldExitTest {
+    // Stays on the rule's default touch mode, unlike the screens that drive the D-pad. Up here
+    // cannot be asserted in keyboard mode yet: the field hands it to the keypad's focus bar, which
+    // gives it straight back, so the field keeps focus (docs/todo/open.md, search field exit).
     @get:Rule val compose = createComposeRule()
 
     private fun show(module: KeypadModule): Keypad {

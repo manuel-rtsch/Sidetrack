@@ -1,6 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
@@ -26,7 +28,8 @@ import org.robolectric.RuntimeEnvironment
 
 @RunWith(AndroidJUnit4::class)
 class AboutVersionTest {
-    @get:Rule val compose = createComposeRule()
+    // 1.13's parameterless rule starts tests in touch mode; D-pad traversal needs keyboard.
+    @get:Rule val compose = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     @Test
     fun `the git describe tail is not part of the plain version`() {

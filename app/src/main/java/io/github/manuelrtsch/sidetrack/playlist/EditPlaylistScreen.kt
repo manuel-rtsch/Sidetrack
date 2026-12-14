@@ -58,7 +58,6 @@ import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberLoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.rememberReturnPosition
-import io.github.manuelrtsch.sidetrack.core.requesterFor
 import io.github.manuelrtsch.sidetrack.core.restoreAction
 import io.github.manuelrtsch.sidetrack.core.restoreBar
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
@@ -67,9 +66,14 @@ import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.playlistActions
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
-import io.github.manuelrtsch.sidetrack.ui.ListFocusGlide
+import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
+import io.github.manuelrtsch.sidetrack.ui.declare
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
+import io.github.manuelrtsch.sidetrack.ui.listCursorItem
+import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
+import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
+import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import kotlinx.coroutines.launch
 
@@ -307,7 +311,6 @@ fun EditPlaylistScreen(
         options = options
     ) { padding ->
         val listState = rememberLazyListState()
-        val focusSpec = ListFocusGlide(padding, listState, gutter)
         val moreFocus = rememberLoadMoreFocus()
         // The editor outlives a trip to an album, Now Playing or the picker; the draft rows keep
         // the row that had the cursor.
@@ -321,14 +324,21 @@ fun EditPlaylistScreen(
         )
         // The form is row 0, the section label row 1, the optional Add songs row 2, and the
         // playlist's first track follows.
+        val cursor = rememberListCursor(padding, listState, listOf(gutter))
+        cursor.declare(visible.size + firstTrackIndex - 1 + (if (collection.hasMore) 1 else 0))
         LoadMoreFocus(
             moreFocus,
-            listState,
+            cursor,
             collection.items.size,
             loadingMore,
             firstItemListIndex = firstTrackIndex
         )
-        SidekitList(padding, modifier = focusSpec, state = listState, focusScroll = false) {
+        SidekitList(
+            padding,
+            modifier = Modifier.listCursorKeys(cursor),
+            state = listState,
+            focusScroll = false
+        ) {
             item(key = "name") {
                 if (!canEditName) {
                     SidekitText(
@@ -398,11 +408,17 @@ fun EditPlaylistScreen(
                         val key = rowKeys[index]
                         val rowFocus = remember(key) { FocusRequester() }
                         RegisterRowFocus(focusRows, key, rowFocus)
-                        val pageFocus = moreFocus.requesterFor(index)
                         GutterRow(
                             key,
                             gutter,
-                            modifier = Modifier.listFade(listState, visibleIndex + firstTrackIndex),
+                            modifier = Modifier
+                                .listFade(listState, visibleIndex + firstTrackIndex)
+                                .then(
+                                    rememberListItemModifier(
+                                        cursor,
+                                        visibleIndex + firstTrackIndex
+                                    )
+                                ),
                             content = { gutterVisible ->
                                 MediaRow(
                                     item,
@@ -410,8 +426,7 @@ fun EditPlaylistScreen(
                                         key,
                                         selected = false,
                                         focus = gutter,
-                                        rowFocus = rowFocus,
-                                        focusRequester = pageFocus
+                                        rowFocus = rowFocus
                                     ),
                                     index = null,
                                     // The gutter takes the duration's slot while it is showing.
@@ -452,7 +467,9 @@ fun EditPlaylistScreen(
                         }
                     }
                     if (collection.hasMore) {
+                        val moreIndex = visible.size + firstTrackIndex
                         item(key = "more") {
+                            ListItemRequester(cursor, moreIndex, moreFocus.moreFocus)
                             LoadMoreRow(
                                 resources.getString(R.string.more_tracks),
                                 loadingMore,
@@ -460,7 +477,9 @@ fun EditPlaylistScreen(
                                     moreFocus.onLoadMore(collection.items.size)
                                     onLoadMore()
                                 },
-                                Modifier.listFade(listState, visible.size + firstTrackIndex),
+                                Modifier
+                                    .listFade(listState, moreIndex)
+                                    .listCursorItem(cursor, moreIndex),
                                 focusState = moreFocus,
                                 failed = moreFailed
                             )
