@@ -51,17 +51,60 @@ private val showList = listOf(
         "Northline Audio",
         R.drawable.cover_long_way_home,
         listOf(
-            e("lw1", "The Road Out of Town", "Bowie Vale Sessions", "long_way_home", "12 Mar 2025", R.drawable.cover_long_way_home, 2_442_000L),
-            e("lw2", "A Room with One Window", "Bowie Vale Sessions", "long_way_home", "19 Mar 2025", R.drawable.cover_long_way_home, 2_118_000L),
-            e("lw3", "The Ferry at Dusk", "Bowie Vale Sessions", "long_way_home", "26 Mar 2025", R.drawable.cover_long_way_home, 2_676_000L),
-            e("lw4", "Notes from the Coast Road", "Bowie Vale Sessions", "long_way_home", "2 Apr 2025", R.drawable.cover_long_way_home, 2_307_000L),
-            e("lw5", "The Last Bus", "Bowie Vale Sessions", "long_way_home", "9 Apr 2025", R.drawable.cover_long_way_home, 2_529_000L)
+            e(
+                "lw1",
+                "The Road Out of Town",
+                "Bowie Vale Sessions",
+                "long_way_home",
+                "12 Mar 2025",
+                R.drawable.cover_long_way_home,
+                2_442_000L
+            ),
+            e(
+                "lw2",
+                "A Room with One Window",
+                "Bowie Vale Sessions",
+                "long_way_home",
+                "19 Mar 2025",
+                R.drawable.cover_long_way_home,
+                2_118_000L
+            ),
+            e(
+                "lw3",
+                "The Ferry at Dusk",
+                "Bowie Vale Sessions",
+                "long_way_home",
+                "26 Mar 2025",
+                R.drawable.cover_long_way_home,
+                2_676_000L
+            ),
+            e(
+                "lw4",
+                "Notes from the Coast Road",
+                "Bowie Vale Sessions",
+                "long_way_home",
+                "2 Apr 2025",
+                R.drawable.cover_long_way_home,
+                2_307_000L
+            ),
+            e(
+                "lw5",
+                "The Last Bus",
+                "Bowie Vale Sessions",
+                "long_way_home",
+                "9 Apr 2025",
+                R.drawable.cover_long_way_home,
+                2_529_000L
+            )
         )
     )
 ) + sharedShows(EPISODE_DONOR)
 
 /** The catalogue rows are [FakeCatalog]'s, shared with the screenshot suite. */
-private val library = FakeCatalog.library(trio = "Bowie Vale", withDemoOnlyContent = true) { row, artist ->
+private val library = FakeCatalog.library(trio = "Bowie Vale", withDemoOnlyContent = true) {
+        row,
+        artist
+    ->
     val (uri, durationMs) = donor()
     Track(
         id = row.id,

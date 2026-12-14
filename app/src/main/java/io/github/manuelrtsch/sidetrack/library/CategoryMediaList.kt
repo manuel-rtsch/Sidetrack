@@ -119,7 +119,13 @@ internal fun CategoryMediaList(
     /** True where the list must say which rows are saved; search, where the page does not. */
     showMembership: Boolean = false
 ) {
-    LoadMoreFocus(moreFocus, listState, items.size, page.morePending, firstItemListIndex = FIRST_CONTENT_ROW_INDEX)
+    LoadMoreFocus(
+        moreFocus,
+        listState,
+        items.size,
+        page.morePending,
+        firstItemListIndex = FIRST_CONTENT_ROW_INDEX
+    )
     val rowKeys = remember(items) { mediaRowKeys(items) }
     // The category row and the media rows draw from two different gutter states, so both drive
     // the same list motion. A reorder moves the rows itself (and the band tracks the lift), so the
@@ -141,7 +147,12 @@ internal fun CategoryMediaList(
         Modifier
     }
     CompositionLocalProvider(LocalListLift provides reorder) {
-        SidekitList(padding, modifier = focusSpec.then(reorderGestures), state = listState, focusScroll = false) {
+        SidekitList(
+            padding,
+            modifier = focusSpec.then(reorderGestures),
+            state = listState,
+            focusScroll = false
+        ) {
             // The category row is the first list item, not a header above the list: it scrolls away
             // with the content and shares the list fade with the rows below it. While a reorder
             // owns the list its five buttons are not a destination, so the slot stays empty to
@@ -167,7 +178,10 @@ internal fun CategoryMediaList(
                 key = { index, _ -> rowKeys[index] },
                 contentType = { _, item -> mediaContentType(item) }
             ) { index, item ->
-                var modifier: Modifier = Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX + index)
+                var modifier: Modifier = Modifier.listFade(
+                    listState,
+                    FIRST_CONTENT_ROW_INDEX + index
+                )
                 // Up from the first row cannot climb to a category row the reorder hides.
                 if (index == 0 && reorder == null) modifier = modifier.then(firstRowModifier)
                 if (reorder != null) {

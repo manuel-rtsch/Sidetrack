@@ -91,9 +91,7 @@ interface Media3PlayerListener {
  * [PlaybackSource.headers] are applied to every request the player makes, so an authenticated
  * stream URL does not have to carry its token in the query string.
  */
-class Media3PlaybackEngine(
-    private val playerFactory: () -> Media3Player
-) : PlaybackEngine {
+class Media3PlaybackEngine(private val playerFactory: () -> Media3Player) : PlaybackEngine {
     private val _state = MutableStateFlow(PlaybackEngineState())
     override val state: StateFlow<PlaybackEngineState> = _state.asStateFlow()
 
@@ -380,7 +378,12 @@ class Media3PlaybackEngine(
         activeSource = source
         retriedError = false
         _state.update {
-            it.copy(source = source, isPlaying = wasPlaying, positionMs = positionMs, isBuffering = false)
+            it.copy(
+                source = source,
+                isPlaying = wasPlaying,
+                positionMs = positionMs,
+                isBuffering = false
+            )
         }
         if (source != null) {
             try {

@@ -21,7 +21,8 @@ internal class FakeLibrarySource(
     override fun playlists(): List<LocalSystemPlaylist> = playlists
 }
 
-internal class FakePlaylistFiles(initial: List<LocalPlaylistFile> = emptyList()) : LocalPlaylistFiles {
+internal class FakePlaylistFiles(initial: List<LocalPlaylistFile> = emptyList()) :
+    LocalPlaylistFiles {
     private val stored = initial.associateBy { it.id }.toMutableMap()
     var nextId: String = "generated"
 
@@ -34,12 +35,14 @@ internal class FakePlaylistFiles(initial: List<LocalPlaylistFile> = emptyList())
     }
 
     override fun save(id: String, entries: List<String>) {
-        val current = stored[id] ?: throw ServiceException(ServiceFailure.TrackUnavailable, "missing")
+        val current =
+            stored[id] ?: throw ServiceException(ServiceFailure.TrackUnavailable, "missing")
         stored[id] = current.copy(entries = entries)
     }
 
     override fun rename(id: String, name: String) {
-        val current = stored[id] ?: throw ServiceException(ServiceFailure.TrackUnavailable, "missing")
+        val current =
+            stored[id] ?: throw ServiceException(ServiceFailure.TrackUnavailable, "missing")
         stored[id] = current.copy(name = name)
     }
 
@@ -87,10 +90,42 @@ internal fun track(
 )
 
 internal val fixtureTracks = listOf(
-    track("1", "Alpha", "Adele", album = "19", albumId = "10", trackNumber = 1, path = "/music/adele/01-alpha.mp3"),
-    track("2", "Beta", "Adele", album = "19", albumId = "10", trackNumber = 2, path = "/music/adele/02-beta.mp3"),
-    track("3", "Gamma", "Bowie", album = "Heroes", albumId = "20", trackNumber = 1, path = "/music/bowie/03-gamma.mp3"),
-    track("4", "Delta", "Bowie", album = "Heroes", albumId = "20", trackNumber = 2, path = "/music/bowie/04-delta.mp3")
+    track(
+        "1",
+        "Alpha",
+        "Adele",
+        album = "19",
+        albumId = "10",
+        trackNumber = 1,
+        path = "/music/adele/01-alpha.mp3"
+    ),
+    track(
+        "2",
+        "Beta",
+        "Adele",
+        album = "19",
+        albumId = "10",
+        trackNumber = 2,
+        path = "/music/adele/02-beta.mp3"
+    ),
+    track(
+        "3",
+        "Gamma",
+        "Bowie",
+        album = "Heroes",
+        albumId = "20",
+        trackNumber = 1,
+        path = "/music/bowie/03-gamma.mp3"
+    ),
+    track(
+        "4",
+        "Delta",
+        "Bowie",
+        album = "Heroes",
+        albumId = "20",
+        trackNumber = 2,
+        path = "/music/bowie/04-delta.mp3"
+    )
 )
 
 internal fun source(

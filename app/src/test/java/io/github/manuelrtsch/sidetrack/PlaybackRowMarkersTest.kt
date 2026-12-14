@@ -42,7 +42,8 @@ class PlaybackRowMarkersTest {
 
     private val track = MockSpotifyDataSource.track("ns1")!!
 
-    private fun rowWith(value: String) = compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, value))
+    private fun rowWith(value: String) =
+        compose.onNode(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, value))
 
     private fun noStateDescription(value: String) = compose.onNode(
         SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, value)
@@ -184,7 +185,11 @@ class PlaybackRowMarkersTest {
 
         assertEquals(RowAudio(true, state.position), state.audioFor(playlist))
         assertNull(state.copy(origin = null).audioFor(playlist))
-        assertNull(state.copy(origin = MediaKey(playlist.service, MediaType.Playlist, "pl-2")).audioFor(playlist))
+        assertNull(
+            state.copy(
+                origin = MediaKey(playlist.service, MediaType.Playlist, "pl-2")
+            ).audioFor(playlist)
+        )
     }
 
     @Test
@@ -205,7 +210,13 @@ class PlaybackRowMarkersTest {
             artRes = 0,
             episodes = listOf(episode)
         )
-        val artist = Artist(id = track.artistId, name = track.artist, artRes = 0, albumIds = listOf(track.albumId))
+        val artist =
+            Artist(
+                id = track.artistId,
+                name = track.artist,
+                artRes = 0,
+                albumIds = listOf(track.albumId)
+            )
 
         val episodeState = playback(current = episode)
         assertEquals(RowAudio(true, episodeState.position), episodeState.audioFor(show))
@@ -230,7 +241,8 @@ class PlaybackRowMarkersTest {
     @Test
     fun `the marker follows the transport rather than the item alone`() {
         val flow = MutableStateFlow(0L)
-        val playing = PlaybackUiState(current = track, transport = Transport.Playing, position = flow)
+        val playing =
+            PlaybackUiState(current = track, transport = Transport.Playing, position = flow)
         val paused = playing.copy(transport = Transport.Paused)
 
         assertEquals(RowAudio(true, flow), playing.audioFor(track))

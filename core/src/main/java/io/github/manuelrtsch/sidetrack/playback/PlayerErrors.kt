@@ -27,7 +27,8 @@ fun Throwable.isTransientPlaybackFailure(): Boolean {
         // A status code is both: 403 on an expired signed URL and 404 on a deleted track are
         // refusals, while 5xx and 429 are a server asking to be tried again.
         PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> {
-            val code = (playback.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+            val code =
+                (playback.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
             code != null && (code >= 500 || code == 429)
         }
 

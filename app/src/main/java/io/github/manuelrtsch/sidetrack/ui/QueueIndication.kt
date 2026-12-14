@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
  * list instead of blinking off one row and appearing on the next.
  */
 object QueueIndication : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = Node(interactionSource)
+    override fun create(interactionSource: InteractionSource): DelegatableNode =
+        Node(interactionSource)
 
     override fun equals(other: Any?) = other === this
 
@@ -47,13 +48,19 @@ object QueueIndication : IndicationNodeFactory {
 
                         is FocusInteraction.Focus -> {
                             focusJob?.cancel()
-                            focusJob = launch { focus.animateTo(1f, tween(FOCUS_ANIM_MS)) { invalidateDraw() } }
+                            focusJob =
+                                launch {
+                                    focus.animateTo(1f, tween(FOCUS_ANIM_MS)) { invalidateDraw() }
+                                }
                         }
 
                         is FocusInteraction.Unfocus -> {
                             // Fade with the row as it leaves; the ring should travel, not blink.
                             focusJob?.cancel()
-                            focusJob = launch { focus.animateTo(0f, tween(FOCUS_ANIM_MS)) { invalidateDraw() } }
+                            focusJob =
+                                launch {
+                                    focus.animateTo(0f, tween(FOCUS_ANIM_MS)) { invalidateDraw() }
+                                }
                         }
                     }
                     invalidateDraw()

@@ -48,14 +48,15 @@ class ArtistSongsPagingTest {
     private val catalogue = (0 until CATALOG_PAGE_SIZE * 2 + CATALOG_PAGE_SIZE / 2)
         .map { base.copy(id = "song$it", title = "Song $it") }
 
-    private fun viewModel(catalog: SpotifyCatalog) = SidetrackViewModel(SpotifyMediaCatalog(catalog), simulatePlayback = false).also { viewModels += it }
+    private fun viewModel(catalog: SpotifyCatalog) =
+        SidetrackViewModel(SpotifyMediaCatalog(catalog), simulatePlayback = false).also {
+            viewModels +=
+                it
+        }
 
     private fun catalog(): SpotifyCatalog = object : SpotifyCatalog by MockSpotifyDataSource {
-        override suspend fun artistSongs(
-            artist: Artist,
-            offset: Int,
-            limit: Int
-        ): Page<Track> = Page.of(catalogue.drop(offset).take(limit), offset, limit, catalogue.size)
+        override suspend fun artistSongs(artist: Artist, offset: Int, limit: Int): Page<Track> =
+            Page.of(catalogue.drop(offset).take(limit), offset, limit, catalogue.size)
     }
 
     private fun ids(tracks: List<Track>) = tracks.map { it.id }
@@ -118,7 +119,9 @@ class ArtistSongsPagingTest {
         assertFalse(vm.state.value.artistSongHasMore.getValue(artist.id))
     }
 
-    @Test fun `a service without a catalogue answers empty instead of failing`() = runTest(dispatcher) {
+    @Test fun `a service without a catalogue answers empty instead of failing`() = runTest(
+        dispatcher
+    ) {
         val vm = viewModel(MockSpotifyDataSource)
         vm.ensureArtist(artist.id)
         advanceUntilIdle()

@@ -38,11 +38,21 @@ class MusicServiceTest {
         // The label comes from the provider's own constant, so the picker cannot drift from it.
         assertEquals("Spotify", KnownServices.first { it.id == ServiceId.Spotify }.displayName)
         assertEquals("Navidrome", KnownServices.first { it.id == ServiceId.Navidrome }.displayName)
-        assertEquals("Nextcloud Music", KnownServices.first { it.id == ServiceId.NextcloudMusic }.displayName)
+        assertEquals(
+            "Nextcloud Music",
+            KnownServices.first {
+                it.id == ServiceId.NextcloudMusic
+            }.displayName
+        )
         assertEquals("Subsonic", KnownServices.first { it.id == ServiceId.Subsonic }.displayName)
         assertEquals("Jellyfin", KnownServices.first { it.id == ServiceId.Jellyfin }.displayName)
         assertEquals("Local library", KnownServices.first { it.id == ServiceId.Device }.displayName)
-        assertEquals("YouTube Music", KnownServices.first { it.id == ServiceId.YouTubeMusic }.displayName)
+        assertEquals(
+            "YouTube Music",
+            KnownServices.first {
+                it.id == ServiceId.YouTubeMusic
+            }.displayName
+        )
         // The picker groups by where the music lives — device, self-hosted, managed — and each
         // group reads A–Z. Within a group the labels sort by what the row renders.
         val groups = listOf(

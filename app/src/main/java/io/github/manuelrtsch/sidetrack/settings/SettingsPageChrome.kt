@@ -39,7 +39,8 @@ internal fun SettingsPage(
     val baseActions = remember(label, onBack) {
         listOf(SideAction.back("back", label, onBack))
     }
-    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, resources)
+    val actions =
+        noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, resources)
     SidekitScaffold(
         title = resources.getString(title),
         actions = actions,

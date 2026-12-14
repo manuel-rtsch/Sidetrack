@@ -119,7 +119,13 @@ internal class SleepFade(
                 return (floorGain() * ((cos(PI * landing.toDouble()) + 1.0) / 2.0)).toFloat()
             }
             val q = p / audible
-            val eased = if (q < EASE_FRACTION) q * q / (2f * EASE_FRACTION) else q - EASE_FRACTION / 2f
+            val eased = if (q <
+                EASE_FRACTION
+            ) {
+                q * q / (2f * EASE_FRACTION)
+            } else {
+                q - EASE_FRACTION / 2f
+            }
             val even = eased / (1f - EASE_FRACTION / 2f)
             return 10.0.pow((-FLOOR_DB * even / 20f).toDouble()).toFloat()
         }

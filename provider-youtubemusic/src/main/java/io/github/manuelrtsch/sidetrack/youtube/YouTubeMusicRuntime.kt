@@ -22,7 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * whichever account is active.
  */
 object YouTubeSignIn {
-    const val START_URL = "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com"
+    const val START_URL =
+        "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmusic.youtube.com"
     const val COOKIE_URL = "https://music.youtube.com"
 
     val KIND: SignInKind = SignInKind.Web(
@@ -66,7 +67,8 @@ class YouTubeMusicRuntime(
         if (!signedIn.value) return null
         musicApi?.let { return it }
         return synchronized(this) {
-            musicApi ?: runCatching { createApi(auth.session()) }.getOrNull()?.also { musicApi = it }
+            musicApi
+                ?: runCatching { createApi(auth.session()) }.getOrNull()?.also { musicApi = it }
         }
     }
 

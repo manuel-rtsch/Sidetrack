@@ -105,11 +105,14 @@ class JellyfinRuntime(
     private suspend fun seedFromServer() {
         val client = runCatching { api() }.getOrNull() ?: return
         runCatching { client.announceCapabilities() }
-        val resumed = runCatching { client.resumeItems(1) }.getOrNull()?.items?.firstOrNull() ?: return
+        val resumed =
+            runCatching { client.resumeItems(1) }.getOrNull()?.items?.firstOrNull() ?: return
         val ticks = resumed.playbackPositionTicks ?: 0L
         if (ticks <= 0L) return
         val type = resumed.kind.toMediaType() ?: return
-        recordResumePoint(ResumePoint(MediaKey(ServiceId.Jellyfin, type, resumed.id), ticks.ticksToMs()))
+        recordResumePoint(
+            ResumePoint(MediaKey(ServiceId.Jellyfin, type, resumed.id), ticks.ticksToMs())
+        )
     }
 }
 
@@ -123,9 +126,7 @@ object JellyfinService {
 }
 
 /** Jellyfin as a registered service; the picker and sign-in screen read these values. */
-class JellyfinProvider(
-    private val session: JellyfinRuntime
-) : MusicServiceProvider {
+class JellyfinProvider(private val session: JellyfinRuntime) : MusicServiceProvider {
     override val id: ServiceId = JellyfinService.id
     override val displayName: String = JellyfinService.DISPLAY_NAME
     override val capabilities: ServiceCapabilities = ServiceCapabilities.Jellyfin

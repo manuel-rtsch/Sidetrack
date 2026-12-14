@@ -32,14 +32,20 @@ internal fun reorderModeActions(
     onFinish: () -> Unit
 ): List<SideAction> {
     val resources = LocalContext.current.resources
+    val done = when (finish) {
+        ReorderFinish.Ordering -> R.string.a11y_finish_ordering
+        else -> R.string.a11y_finish_moving
+    }
     return listOf(
-        SideAction.cancel("cancelReorder", resources.getString(R.string.action_cancel), onClick = onCancel),
+        SideAction.cancel(
+            "cancelReorder",
+            resources.getString(R.string.action_cancel),
+            onClick = onCancel
+        ),
         SideAction(
             "doneReorder",
             resources.getString(R.string.action_done),
-            contentDescription = resources.getString(
-                if (finish == ReorderFinish.Ordering) R.string.a11y_finish_ordering else R.string.a11y_finish_moving
-            ),
+            contentDescription = resources.getString(done),
             onClick = onFinish
         )
     )

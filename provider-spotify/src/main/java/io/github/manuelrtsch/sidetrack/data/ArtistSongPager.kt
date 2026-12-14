@@ -32,7 +32,12 @@ import kotlinx.coroutines.sync.withLock
  */
 class ArtistSongPager(
     private val albums: suspend (artist: Artist, offset: Int, limit: Int) -> Page<Album>,
-    private val collection: suspend (type: CollectionType, id: String, offset: Int, limit: Int) -> Collection?,
+    private val collection: suspend (
+        type: CollectionType,
+        id: String,
+        offset: Int,
+        limit: Int
+    ) -> Collection?,
     private val remember: Int = ALBUM_CACHE_SIZE
 ) {
     private val lock = Mutex()

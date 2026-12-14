@@ -27,7 +27,8 @@ class SidetrackApp : Application() {
         // the report this exists for, and a handler added later would miss it. A release build
         // gets the same file, because the user reporting a bug cannot run adb.
         Diagnostics.install(this) {
-            "version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) ${BuildConfig.BUILD_TYPE}\n" +
+            "version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) " +
+                "${BuildConfig.BUILD_TYPE}\n" +
                 "device ${Build.MANUFACTURER} ${Build.MODEL} / Android ${Build.VERSION.RELEASE} " +
                 "(SDK ${Build.VERSION.SDK_INT})"
         }
@@ -36,7 +37,9 @@ class SidetrackApp : Application() {
         if (BuildConfig.DEBUG) {
             DebugLatency.millis = BuildConfig.NETWORK_DELAY_MS
             if (DebugLatency.millis > 0) {
-                SidetrackDebug.log("network delay: ${DebugLatency.millis} ms before every provider call")
+                SidetrackDebug.log(
+                    "network delay: ${DebugLatency.millis} ms before every provider call"
+                )
             }
         }
         StartupTrace.mark("application created")

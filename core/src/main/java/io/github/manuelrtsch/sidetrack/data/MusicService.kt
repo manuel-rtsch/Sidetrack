@@ -121,18 +121,16 @@ sealed interface SignInKind {
 data class PasswordDefaults(val serverUrl: String, val username: String, val password: String)
 
 /** A catalog or playback failure carrying a [ServiceFailure] the UI can map to copy. */
-class ServiceException(
-    val failure: ServiceFailure,
-    message: String,
-    cause: Throwable? = null
-) : Exception(message, cause)
+class ServiceException(val failure: ServiceFailure, message: String, cause: Throwable? = null) :
+    Exception(message, cause)
 
 /**
  * Not signed in to [service], in the words the diagnostics carry. One sentence rather than one per
  * provider: the app never renders it — [ServiceFailure] is what the UI maps — so what is worth
  * keeping identical is the part a developer reads in a log, and the service it names.
  */
-fun notConnected(service: String): ServiceException = ServiceException(ServiceFailure.NotConnected, "Connect $service in Settings")
+fun notConnected(service: String): ServiceException =
+    ServiceException(ServiceFailure.NotConnected, "Connect $service in Settings")
 
 /**
  * [item] has to belong to [service], because only that service can resolve it.
@@ -142,7 +140,10 @@ fun notConnected(service: String): ServiceException = ServiceException(ServiceFa
  */
 fun requireOwnService(item: MediaItem, service: ServiceId) {
     if (item.service != service) {
-        throw ServiceException(ServiceFailure.TrackUnavailable, "This item belongs to another service")
+        throw ServiceException(
+            ServiceFailure.TrackUnavailable,
+            "This item belongs to another service"
+        )
     }
 }
 
@@ -151,11 +152,8 @@ sealed interface AuthInput {
     /** A provider that signs in through a browser or custom tab. */
     data class Browser(val openBrowser: suspend (String) -> Unit) : AuthInput
 
-    data class Password(
-        val serverUrl: String,
-        val username: String,
-        val password: String
-    ) : AuthInput
+    data class Password(val serverUrl: String, val username: String, val password: String) :
+        AuthInput
 
     /**
      * A device library sign-in. The provider itself asks the platform whether the media permission
@@ -206,7 +204,8 @@ interface MediaCatalog {
      * emptily instead of repeating the same five stubs, and the capability set is what keeps the UI
      * from asking — an empty page here is never a button the user can press.
      */
-    suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> = Page()
+    suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> =
+        Page()
 
     suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? = null
 
@@ -224,7 +223,12 @@ interface MediaCatalog {
      */
     suspend fun artistSongs(artist: MediaKey, offset: Int, limit: Int): Page<Track> = Page()
 
-    suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults
+    suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): SearchResults
 
     /** Resolves the URL and request headers the playback engine needs for [item]. */
     suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource
@@ -233,7 +237,8 @@ interface MediaCatalog {
     suspend fun radio(seed: MediaKey, offset: Int, limit: Int): Page<Track> = Page()
 
     /** A station plus the playlist that backs it, when the service can report one. */
-    suspend fun radioStation(seed: MediaKey, limit: Int): Station = Station(radio(seed, 0, limit).items)
+    suspend fun radioStation(seed: MediaKey, limit: Int): Station =
+        Station(radio(seed, 0, limit).items)
 }
 
 /** Write side of a music service. Optional operations are capability-gated by the caller. */
@@ -318,11 +323,14 @@ interface ClientPlaylistWriter : MediaLibraryWriter {
     /** The client whose id-level calls perform the writes. */
     val playlistTransport: PlaylistTransport
 
-    override suspend fun playlistContains(playlist: MediaKey, item: MediaItem): Boolean? = playlistTransport.playlistContains(playlist.id, item.id)
+    override suspend fun playlistContains(playlist: MediaKey, item: MediaItem): Boolean? =
+        playlistTransport.playlistContains(playlist.id, item.id)
 
-    override suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? = playlistTransport.addToPlaylist(playlist.id, item.id)
+    override suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? =
+        playlistTransport.addToPlaylist(playlist.id, item.id)
 
-    override suspend fun removeFromPlaylist(playlist: MediaKey, item: MediaItem, index: Int?) = playlistTransport.removeFromPlaylist(playlist.id, item.id, index)
+    override suspend fun removeFromPlaylist(playlist: MediaKey, item: MediaItem, index: Int?) =
+        playlistTransport.removeFromPlaylist(playlist.id, item.id, index)
 
     override suspend fun renamePlaylist(playlist: MediaKey, name: String): Boolean {
         playlistTransport.renamePlaylist(playlist.id, name)

@@ -26,7 +26,8 @@ data class PlaybackSource(
     val expiresAtMs: Long? = null
 ) {
     /** True once the signed URL is past its expiry: a paused item needs a fresh one to resume. */
-    fun expired(nowMs: Long = System.currentTimeMillis()): Boolean = expiresAtMs?.let { nowMs > it } == true
+    fun expired(nowMs: Long = System.currentTimeMillis()): Boolean =
+        expiresAtMs?.let { nowMs > it } == true
 }
 
 /**
@@ -36,7 +37,8 @@ data class PlaybackSource(
  * that signs its URLs the source outlives its signature, and resuming on it is answered with a
  * 403 that reads exactly like a track the service no longer has.
  */
-fun PlaybackSource?.needsRefresh(nowMs: Long = System.currentTimeMillis()): Boolean = this == null || expired(nowMs)
+fun PlaybackSource?.needsRefresh(nowMs: Long = System.currentTimeMillis()): Boolean =
+    this == null || expired(nowMs)
 
 /**
  * Engine-owned playback state. The controller mirrors the parts the UI needs, but the engine is
@@ -182,20 +184,16 @@ sealed interface PlaybackEvent {
         override val playRequestId: Long = -1L
     }
 
-    data class Stopped(
-        override val uri: String?,
-        override val playRequestId: Long = -1L
-    ) : PlaybackEvent
+    data class Stopped(override val uri: String?, override val playRequestId: Long = -1L) :
+        PlaybackEvent
 
     /**
      * The player could not play this item. [transient] says the failure was about reaching the
      * audio rather than about the item: librespot's refusal is always about the item, while a
      * Media3 player distinguishes a dead connection from a source it will not play.
      */
-    data class Unavailable(
-        override val uri: String?,
-        val transient: Boolean = false
-    ) : PlaybackEvent {
+    data class Unavailable(override val uri: String?, val transient: Boolean = false) :
+        PlaybackEvent {
         override val playRequestId: Long = -1L
     }
 
@@ -243,7 +241,13 @@ sealed interface PlaybackEvent {
             }
         }
 
-        private fun JSONObject.optLongOrNull(key: String): Long? = if (has(key) && !isNull(key)) optLong(key) else null
+        private fun JSONObject.optLongOrNull(key: String): Long? = if (has(key) &&
+            !isNull(key)
+        ) {
+            optLong(key)
+        } else {
+            null
+        }
     }
 }
 

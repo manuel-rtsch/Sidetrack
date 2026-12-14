@@ -82,7 +82,9 @@ class ResilientSpotifyCatalog(
         { web.collection(type, id, offset, limit) }
     )
 
-    override suspend fun artist(id: String): Artist? = read({ native.artist(id) }, { web.artist(id) })
+    override suspend fun artist(id: String): Artist? = read({
+        native.artist(id)
+    }, { web.artist(id) })
 
     override suspend fun albumsBy(artist: Artist, offset: Int, limit: Int): Page<Album> = read(
         { native.albumsBy(artist, offset, limit) },
@@ -133,7 +135,8 @@ class ResilientSpotifyCatalog(
 
     override suspend fun isTrackSaved(id: String): Boolean? = nativeWriter?.isTrackSaved(id)
 
-    override suspend fun isSaved(type: CollectionType, id: String): Boolean? = nativeWriter?.isSaved(type, id)
+    override suspend fun isSaved(type: CollectionType, id: String): Boolean? =
+        nativeWriter?.isSaved(type, id)
 
     override suspend fun isArtistFollowed(id: String): Boolean? = nativeWriter?.isArtistFollowed(id)
 
@@ -151,17 +154,21 @@ class ResilientSpotifyCatalog(
 
     // The membership check is a read, but it rides the same access point as the write it guards:
     // a degraded process answers null and keeps the plain add, exactly as the Web-only writer does.
-    override suspend fun playlistContains(playlistId: String, uri: String): Boolean? = nativeWriter?.playlistContains(playlistId, uri)
+    override suspend fun playlistContains(playlistId: String, uri: String): Boolean? =
+        nativeWriter?.playlistContains(playlistId, uri)
 
-    override suspend fun addToPlaylist(playlistId: String, uri: String): Int? = nativeWriter?.addToPlaylist(playlistId, uri)
+    override suspend fun addToPlaylist(playlistId: String, uri: String): Int? =
+        nativeWriter?.addToPlaylist(playlistId, uri)
 
     override suspend fun removeFromPlaylist(playlistId: String, uri: String) {
         nativeWriter?.removeFromPlaylist(playlistId, uri)
     }
 
-    override suspend fun renamePlaylist(playlistId: String, name: String): Boolean = nativeWriter?.renamePlaylist(playlistId, name) == true
+    override suspend fun renamePlaylist(playlistId: String, name: String): Boolean =
+        nativeWriter?.renamePlaylist(playlistId, name) == true
 
-    override suspend fun deletePlaylist(playlistId: String): Boolean = nativeWriter?.deletePlaylist(playlistId) == true
+    override suspend fun deletePlaylist(playlistId: String): Boolean =
+        nativeWriter?.deletePlaylist(playlistId) == true
 
     /**
      * Runs the native read, and switches to [web] when the transport says the access point is
@@ -222,7 +229,8 @@ class ResilientSpotifyCatalog(
         return writer
     }
 
-    private fun unreachable(error: ServiceException): Boolean = error.failure == ServiceFailure.Network || error.failure == ServiceFailure.Unavailable
+    private fun unreachable(error: ServiceException): Boolean =
+        error.failure == ServiceFailure.Network || error.failure == ServiceFailure.Unavailable
 
     private companion object {
         /** Marks a catalog that still reads from the native transport. */

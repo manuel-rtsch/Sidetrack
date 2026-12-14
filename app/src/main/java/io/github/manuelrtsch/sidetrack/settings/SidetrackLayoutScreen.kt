@@ -38,10 +38,7 @@ import io.github.manuelrtsch.sidetrack.core.rememberCompactRows
  * could not say which of the two it made compact, which is what this page exists to fix.
  */
 @Composable
-fun SidetrackLayoutScreen(
-    onBack: () -> Unit,
-    backLabel: String? = null
-) {
+fun SidetrackLayoutScreen(onBack: () -> Unit, backLabel: String? = null) {
     val context = LocalContext.current.applicationContext
     val resources = context.resources
     val compactRows = rememberCompactRows()
@@ -51,7 +48,13 @@ fun SidetrackLayoutScreen(
 
     SidekitScaffold(
         resources.getString(R.string.layout),
-        actions = listOf(SideAction.back("back", backLabel ?: resources.getString(R.string.settings_appearance), onBack))
+        actions = listOf(
+            SideAction.back(
+                "back",
+                backLabel ?: resources.getString(R.string.settings_appearance),
+                onBack
+            )
+        )
     ) { padding ->
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
@@ -59,7 +62,17 @@ fun SidetrackLayoutScreen(
         fun LazyListScope.layoutRow(key: String, content: @Composable (Modifier) -> Unit) {
             val index = row++
             item(key = key) {
-                content(Modifier.listFade(list, index).then(if (key == "rowHeight") Modifier.focusRequester(first) else Modifier))
+                content(
+                    Modifier.listFade(list, index).then(
+                        if (key ==
+                            "rowHeight"
+                        ) {
+                            Modifier.focusRequester(first)
+                        } else {
+                            Modifier
+                        }
+                    )
+                )
             }
         }
         SidekitList(padding, state = list) {
@@ -68,7 +81,11 @@ fun SidetrackLayoutScreen(
                     resources.getString(R.string.appearance_layout_rows),
                     modifier,
                     secondary = resources.getString(
-                        if (compactRows) R.string.appearance_layout_compact else R.string.appearance_layout_rows_spacious
+                        if (compactRows) {
+                            R.string.appearance_layout_compact
+                        } else {
+                            R.string.appearance_layout_rows_spacious
+                        }
                     ),
                     secondaryToEnd = true,
                     toggleable = compactRows,
@@ -83,7 +100,11 @@ fun SidetrackLayoutScreen(
                     resources.getString(R.string.appearance_layout_action_bar),
                     modifier,
                     secondary = resources.getString(
-                        if (adaptiveBar) R.string.appearance_layout_action_bar_adaptive else R.string.appearance_layout_action_bar_tall
+                        if (adaptiveBar) {
+                            R.string.appearance_layout_action_bar_adaptive
+                        } else {
+                            R.string.appearance_layout_action_bar_tall
+                        }
                     ),
                     secondaryToEnd = true,
                     toggleable = adaptiveBar,

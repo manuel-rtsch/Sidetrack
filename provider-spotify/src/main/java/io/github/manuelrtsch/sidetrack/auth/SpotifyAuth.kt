@@ -107,7 +107,8 @@ class SpotifyAuth(
         // The listener is listening before the browser opens: the redirect URI carries the port the
         // OS picked, so the URL cannot exist before the socket does. A browser that answers the
         // redirect faster than the app can await it would otherwise connect to a closed port.
-        val listener = withContext(Dispatchers.IO) { CallbackListener(callbackTimeoutMs, authScheme) }
+        val listener =
+            withContext(Dispatchers.IO) { CallbackListener(callbackTimeoutMs, authScheme) }
         try {
             openBrowser(
                 SpotifyPkce.authorizationUrl(
@@ -119,7 +120,12 @@ class SpotifyAuth(
                 )
             )
             val code = awaitCode(listener, state)
-            val credentials = tokens.exchange(SPOTIFY_CLIENT_ID, code, verifier, listener.redirectUri)
+            val credentials = tokens.exchange(
+                SPOTIFY_CLIENT_ID,
+                code,
+                verifier,
+                listener.redirectUri
+            )
             persist(credentials)
             return credentials
         } finally {
@@ -148,7 +154,13 @@ class SpotifyAuth(
         }
         // A refresh response need not repeat the granted scopes; keeping the stored ones spares the
         // next sign-in a consent screen it does not need.
-        val merged = if (refreshed.scope.isEmpty()) refreshed.copy(scope = stored.scope) else refreshed
+        val merged = if (refreshed.scope.isEmpty()) {
+            refreshed.copy(
+                scope = stored.scope
+            )
+        } else {
+            refreshed
+        }
         // A session that cannot be persisted is still valid for this run: returning the token beats
         // failing playback because the keystore was busy.
         runCatching { store.save(merged) }
@@ -170,15 +182,16 @@ class SpotifyAuth(
      * which is never. Once the coroutine is no longer active the outcome is dropped, so the
      * `IOException` that the close produced never reaches the notice bar as a sign-in failure.
      */
-    private suspend fun awaitCode(listener: CallbackListener, expectedState: String): String = withContext(Dispatchers.IO) {
-        suspendCancellableCoroutine { continuation ->
-            continuation.invokeOnCancellation { listener.close() }
-            val outcome = runCatching { listener.awaitCode(expectedState) }
-            if (!continuation.isActive) return@suspendCancellableCoroutine
-            outcome.onSuccess { code -> continuation.resume(code) }
-            outcome.onFailure { error -> continuation.resumeWithException(error) }
+    private suspend fun awaitCode(listener: CallbackListener, expectedState: String): String =
+        withContext(Dispatchers.IO) {
+            suspendCancellableCoroutine { continuation ->
+                continuation.invokeOnCancellation { listener.close() }
+                val outcome = runCatching { listener.awaitCode(expectedState) }
+                if (!continuation.isActive) return@suspendCancellableCoroutine
+                outcome.onSuccess { code -> continuation.resume(code) }
+                outcome.onFailure { error -> continuation.resumeWithException(error) }
+            }
         }
-    }
 
     /**
      * Stores the granted session, keeping the two failure meanings apart: the store's own
@@ -211,7 +224,8 @@ private class CallbackListener(timeoutMs: Int, private val authScheme: String) :
     }
 
     /** The redirect the authorize URL carries; the port is the OS's choice, known only after bind. */
-    val redirectUri: String = "http://$LOOPBACK_ADDRESS:${server.localPort}${SpotifyPkce.CALLBACK_PATH}"
+    val redirectUri: String =
+        "http://$LOOPBACK_ADDRESS:${server.localPort}${SpotifyPkce.CALLBACK_PATH}"
 
     @Volatile
     private var live: Socket? = null
@@ -299,7 +313,9 @@ private fun landingPage(callback: SpotifyPkce.Callback, authScheme: String): Str
         is SpotifyPkce.Callback.Code ->
             "Welcome to Sidetrack" to "Signed in successfully.<br>You can now close this page."
 
-        is SpotifyPkce.Callback.Failure -> "Sign-in did not finish" to "Return to Sidetrack and try again."
+        is SpotifyPkce.Callback.Failure ->
+            "Sign-in did not finish" to
+                "Return to Sidetrack and try again."
 
         SpotifyPkce.Callback.Ignored -> "Waiting for Spotify…" to "Complete sign-in in the browser."
     }

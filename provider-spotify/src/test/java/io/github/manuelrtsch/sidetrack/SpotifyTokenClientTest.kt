@@ -33,7 +33,12 @@ class SpotifyTokenClientTest {
             """{"access_token":"tok","expires_in":3600,"refresh_token":"ref","scope":"streaming","token_type":"Bearer"}"""
         val before = System.currentTimeMillis()
 
-        val credentials = client().exchange("client", "code/with+chars", "verifier-=", "http://127.0.0.1:9/login")
+        val credentials = client().exchange(
+            "client",
+            "code/with+chars",
+            "verifier-=",
+            "http://127.0.0.1:9/login"
+        )
 
         val request = server.requests.single()
         assertEquals("POST", request.method)
@@ -75,7 +80,12 @@ class SpotifyTokenClientTest {
     @Test fun `missing token type scope and refresh token take their defaults`() = runTest {
         server.body = """{"access_token":"tok","expires_in":60}"""
 
-        val credentials = client().exchange("client", "code", "verifier", "http://127.0.0.1:9/login")
+        val credentials = client().exchange(
+            "client",
+            "code",
+            "verifier",
+            "http://127.0.0.1:9/login"
+        )
 
         assertEquals("Bearer", credentials.tokenType)
         assertEquals("", credentials.scope)
@@ -135,11 +145,19 @@ class SpotifyTokenClientTest {
     }
 
     /** One request as the server saw it, so the form is asserted exactly as it went out. */
-    private class Recorded(val method: String, val form: String, val contentType: String?, val accept: String?)
+    private class Recorded(
+        val method: String,
+        val form: String,
+        val contentType: String?,
+        val accept: String?
+    )
 
     /** A token endpoint that answers with whatever the test last set. */
     private class FakeTokenServer {
-        private val http = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0)
+        private val http = HttpServer.create(
+            InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0),
+            0
+        )
         val requests: MutableList<Recorded> = Collections.synchronizedList(mutableListOf())
 
         @Volatile var status = 200

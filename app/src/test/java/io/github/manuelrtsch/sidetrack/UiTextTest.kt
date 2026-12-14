@@ -17,7 +17,10 @@ class UiTextTest {
 
     @Test
     fun `a plain resource resolves without arguments`() {
-        assertEquals("Sidetrack keypad", UiText.of(R.string.keypad_service_label).resolve(resources))
+        assertEquals(
+            "Sidetrack keypad",
+            UiText.of(R.string.keypad_service_label).resolve(resources)
+        )
     }
 
     @Test

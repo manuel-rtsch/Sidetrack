@@ -212,7 +212,13 @@ fun CollectionScreen(
                     } else if (showSave) {
                         IconTile(
                             savedCollectionGlyph(savedCollection),
-                            if (savedCollection) resources.getString(R.string.a11y_saved) else resources.getString(R.string.action_save),
+                            if (savedCollection) {
+                                resources.getString(
+                                    R.string.a11y_saved
+                                )
+                            } else {
+                                resources.getString(R.string.action_save)
+                            },
                             onSave,
                             tone = if (savedCollection) TileTone.Active else TileTone.Neutral
                         )
@@ -225,7 +231,8 @@ fun CollectionScreen(
                 // An album's credit is the one line here that leads somewhere; a playlist's owner,
                 // a show's publisher and a station's seed are names, not destinations.
                 val artistLink = onArtist.takeIf {
-                    collection.type == CollectionType.Album && collection.artistId.mediaIdOrNull() != null
+                    collection.type == CollectionType.Album &&
+                        collection.artistId.mediaIdOrNull() != null
                 }
                 InfoLine(
                     collectionInfo(collection),
@@ -267,7 +274,13 @@ fun CollectionScreen(
                         index = if (showTrackArt) null else index,
                         showArt = showTrackArt,
                         subtext = rowSubtext(
-                            if (item is Episode) formatPublishedDate(item.published) else item.creator
+                            if (item is Episode) {
+                                formatPublishedDate(
+                                    item.published
+                                )
+                            } else {
+                                item.creator
+                            }
                         ),
                         audio = playback.audioFor(item),
                         focusRequester = moreFocus.requesterFor(index),
@@ -286,7 +299,13 @@ fun CollectionScreen(
                 val moreIndex = rowIndex
                 item(key = "more") {
                     LoadMoreRow(
-                        if (collection.type == CollectionType.Show) resources.getString(R.string.more_episodes) else resources.getString(R.string.more_tracks),
+                        if (collection.type ==
+                            CollectionType.Show
+                        ) {
+                            resources.getString(R.string.more_episodes)
+                        } else {
+                            resources.getString(R.string.more_tracks)
+                        },
                         loadingMore,
                         onLoadMore = {
                             moreFocus.onLoadMore(collection.items.size)

@@ -40,29 +40,55 @@ sealed interface UiText {
     companion object {
 
         /** A string resource, with format arguments when there are any. */
-        fun of(@StringRes id: Int, vararg args: Any): UiText = if (args.isEmpty()) Plain(id) else Formatted(id, args.toList())
+        fun of(@StringRes id: Int, vararg args: Any): UiText =
+            if (args.isEmpty()) Plain(id) else Formatted(id, args.toList())
 
         /** A plural resource; [quantity] picks the form and fills `%1$d`. */
-        fun quantity(@PluralsRes id: Int, quantity: Int, vararg args: Any): UiText = Quantity(id, quantity, args.toList())
+        fun quantity(@PluralsRes id: Int, quantity: Int, vararg args: Any): UiText =
+            Quantity(id, quantity, args.toList())
     }
 }
 
 /** Resolves copy outside composition: notifications, services, and tests. */
 fun UiText.resolve(resources: Resources): String = when (this) {
     is UiText.Plain -> resources.getString(id)
-    is UiText.Formatted -> resources.getString(id, *args.map { it.resolveIn(resources) }.toTypedArray())
-    is UiText.Quantity -> resources.getQuantityString(id, quantity, quantity, *args.map { it.resolveIn(resources) }.toTypedArray())
+
+    is UiText.Formatted -> resources.getString(
+        id,
+        *args.map {
+            it.resolveIn(resources)
+        }.toTypedArray()
+    )
+
+    is UiText.Quantity -> resources.getQuantityString(
+        id,
+        quantity,
+        quantity,
+        *args.map {
+            it.resolveIn(resources)
+        }.toTypedArray()
+    )
 }
 
 /** Resolves copy in composition, so it follows configuration and locale changes. */
 @Composable
 fun UiText.asString(): String = when (this) {
     is UiText.Plain -> stringResource(id)
+
     is UiText.Formatted -> stringResource(id, *args.map { it.resolveComposed() }.toTypedArray())
-    is UiText.Quantity -> pluralStringResource(id, quantity, quantity, *args.map { it.resolveComposed() }.toTypedArray())
+
+    is UiText.Quantity -> pluralStringResource(
+        id,
+        quantity,
+        quantity,
+        *args.map {
+            it.resolveComposed()
+        }.toTypedArray()
+    )
 }
 
-private fun Any.resolveIn(resources: Resources): Any = if (this is UiText) resolve(resources) else this
+private fun Any.resolveIn(resources: Resources): Any =
+    if (this is UiText) resolve(resources) else this
 
 @Composable
 private fun Any.resolveComposed(): Any = if (this is UiText) asString() else this

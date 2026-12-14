@@ -77,7 +77,9 @@ internal class TransportState(
     fun buffering(active: Boolean, onTimeout: () -> Unit = {}) {
         val current = store.value.transport
         if (active) {
-            if (current == Transport.Starting || current == Transport.Playing || current == Transport.Buffering) {
+            if (current == Transport.Starting || current == Transport.Playing ||
+                current == Transport.Buffering
+            ) {
                 set(Transport.Buffering)
                 arm(Transport.Buffering, BUFFERING_WATCHDOG_MS, onTimeout)
             }

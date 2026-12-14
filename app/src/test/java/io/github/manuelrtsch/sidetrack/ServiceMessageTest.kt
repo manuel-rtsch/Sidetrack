@@ -18,25 +18,41 @@ import org.junit.runner.RunWith
 class ServiceMessageTest {
     @Test
     fun `a rejected password names the credentials instead of an expiry`() {
-        val error = ServiceException(ServiceFailure.InvalidCredentials, "Wrong username or password")
+        val error =
+            ServiceException(ServiceFailure.InvalidCredentials, "Wrong username or password")
 
-        assertEquals(UiText.of(R.string.service_wrong_credentials), catalogNotice(error, online = true))
-        assertEquals(UiText.of(R.string.service_wrong_credentials), playbackNotice(error, online = true))
+        assertEquals(
+            UiText.of(R.string.service_wrong_credentials),
+            catalogNotice(error, online = true)
+        )
+        assertEquals(
+            UiText.of(R.string.service_wrong_credentials),
+            playbackNotice(error, online = true)
+        )
     }
 
     @Test
     fun `an expired session keeps saying so`() {
         val error = ServiceException(ServiceFailure.AuthenticationExpired, "session lost")
 
-        assertEquals(UiText.of(R.string.service_session_expired), catalogNotice(error, online = true))
+        assertEquals(
+            UiText.of(R.string.service_session_expired),
+            catalogNotice(error, online = true)
+        )
     }
 
     @Test
     fun `a rate limit phrased while the route is gone names the outage, not the throttle`() {
         val error = ServiceException(ServiceFailure.RateLimited, "429")
 
-        assertEquals(UiText.of(R.string.service_no_connection), catalogNotice(error, online = false))
-        assertEquals(UiText.of(R.string.service_no_connection), playbackNotice(error, online = false))
+        assertEquals(
+            UiText.of(R.string.service_no_connection),
+            catalogNotice(error, online = false)
+        )
+        assertEquals(
+            UiText.of(R.string.service_no_connection),
+            playbackNotice(error, online = false)
+        )
         // The same failure while the route is alive is still the throttle: the ordering only
         // re-phrases once the device genuinely cannot reach the service.
         assertEquals(UiText.of(R.string.service_rate_limited), catalogNotice(error, online = true))

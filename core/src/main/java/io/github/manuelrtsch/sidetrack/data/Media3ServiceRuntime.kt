@@ -47,7 +47,8 @@ abstract class Media3ServiceRuntime(
 
     protected val appContext: Context = context.applicationContext
 
-    private val _signedIn = MutableStateFlow(runCatching { auth.hasCredentials() }.getOrDefault(false))
+    private val _signedIn =
+        MutableStateFlow(runCatching { auth.hasCredentials() }.getOrDefault(false))
     override val signedIn: StateFlow<Boolean> = _signedIn.asStateFlow()
 
     override val network: NetworkMonitor = NetworkMonitor(appContext)
@@ -113,7 +114,8 @@ abstract class Media3ServiceRuntime(
      * Hooks a provider onto the controller exactly once, on first playback. A reporter is attached
      * here rather than in the constructor so the lazy field is fully initialised first.
      */
-    protected open fun attachPlaybackFeatures(controller: PlaybackController): PlaybackController = controller
+    protected open fun attachPlaybackFeatures(controller: PlaybackController): PlaybackController =
+        controller
 
     override val playback: PlaybackController by lazy {
         attachPlaybackFeatures(
@@ -256,7 +258,8 @@ abstract class Media3ServiceRuntime(
         )
     }
 
-    private suspend fun normalizationGain(item: MediaItem, source: PlaybackSource): Float? = if (settings.value.normalization) playbackGain(item, source) else null
+    private suspend fun normalizationGain(item: MediaItem, source: PlaybackSource): Float? =
+        if (settings.value.normalization) playbackGain(item, source) else null
 
     /**
      * The file's ReplayGain value, already resolved to a linear multiplier's decibel source.
@@ -265,10 +268,7 @@ abstract class Media3ServiceRuntime(
      * to read, and Jellyfin and Plex expose no loudness parameter. It runs before the source is
      * prepared, so the gain stage starts on the right value instead of changing mid-track.
      */
-    protected open suspend fun playbackGain(
-        item: MediaItem,
-        source: PlaybackSource
-    ): Float? = null
+    protected open suspend fun playbackGain(item: MediaItem, source: PlaybackSource): Float? = null
 
     override suspend fun seek(positionMs: Long) = playback.seek(positionMs)
 
@@ -294,7 +294,9 @@ abstract class Media3ServiceRuntime(
 
     override fun setAutoplay(enabled: Boolean) = updateSettings { it.copy(autoplay = enabled) }
 
-    override fun setAudioQuality(quality: AudioQuality) = updateSettings { it.copy(audioQuality = quality) }
+    override fun setAudioQuality(quality: AudioQuality) = updateSettings {
+        it.copy(audioQuality = quality)
+    }
 
     /**
      * A service without a loudness parameter (Jellyfin, by capability) still keeps the preference,

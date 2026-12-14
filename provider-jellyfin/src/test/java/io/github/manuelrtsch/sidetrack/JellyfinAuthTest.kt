@@ -79,7 +79,10 @@ class JellyfinAuthTest {
 
     @Test
     fun `a host without a port gets Jellyfin's default http port`() {
-        assertEquals("http://music.example.org:8096", normalizeJellyfinServerUrl("music.example.org"))
+        assertEquals(
+            "http://music.example.org:8096",
+            normalizeJellyfinServerUrl("music.example.org")
+        )
         assertEquals("http://192.168.1.20:8096", normalizeJellyfinServerUrl("192.168.1.20"))
     }
 
@@ -87,7 +90,10 @@ class JellyfinAuthTest {
     fun `an https address keeps its implicit port`() {
         // 8920 only exists when the certificate lives in Jellyfin itself; a proxied server (the
         // public demo) answers on 443, so guessing 8920 would break a working address.
-        assertEquals("https://music.example.org", normalizeJellyfinServerUrl("https://music.example.org"))
+        assertEquals(
+            "https://music.example.org",
+            normalizeJellyfinServerUrl("https://music.example.org")
+        )
         assertEquals(
             "https://demo.jellyfin.org/stable",
             normalizeJellyfinServerUrl("https://demo.jellyfin.org/stable/")
@@ -96,8 +102,14 @@ class JellyfinAuthTest {
 
     @Test
     fun `a typed port wins over the default`() {
-        assertEquals("http://music.example.org:4533", normalizeJellyfinServerUrl("music.example.org:4533"))
-        assertEquals("https://music.example.org:8920", normalizeJellyfinServerUrl("https://music.example.org:8920"))
+        assertEquals(
+            "http://music.example.org:4533",
+            normalizeJellyfinServerUrl("music.example.org:4533")
+        )
+        assertEquals(
+            "https://music.example.org:8920",
+            normalizeJellyfinServerUrl("https://music.example.org:8920")
+        )
     }
 
     @Test
@@ -105,7 +117,9 @@ class JellyfinAuthTest {
         val authenticator = FakeAuthenticator()
         val auth = JellyfinAuth(store, authenticator)
 
-        val account = auth.signIn(AuthInput.Password("https://demo.jellyfin.org/stable", "demo", ""))
+        val account = auth.signIn(
+            AuthInput.Password("https://demo.jellyfin.org/stable", "demo", "")
+        )
 
         assertEquals(1, authenticator.calls)
         assertEquals("listener", account.displayName)
@@ -160,7 +174,10 @@ class JellyfinAuthTest {
         val store = JellyfinCredentialStore(ThrowingWriteStore())
 
         val failure = runCatching {
-            JellyfinAuth(store, FakeAuthenticator()).signIn(AuthInput.Password(SERVER, "listener", "secret"))
+            JellyfinAuth(
+                store,
+                FakeAuthenticator()
+            ).signIn(AuthInput.Password(SERVER, "listener", "secret"))
         }.exceptionOrNull()
 
         assertTrue(failure is CredentialPersistenceException)
@@ -185,17 +202,26 @@ class JellyfinAuthTest {
 
     @Test
     fun `a 401 outside sign-in is an expired session`() {
-        assertEquals(ServiceFailure.AuthenticationExpired, jellyfinFailure(InvalidStatusException(401)).failure)
+        assertEquals(
+            ServiceFailure.AuthenticationExpired,
+            jellyfinFailure(InvalidStatusException(401)).failure
+        )
     }
 
     @Test
     fun `a missing server maps to not connected`() {
-        assertEquals(ServiceFailure.NotConnected, jellyfinFailure(InvalidStatusException(404)).failure)
+        assertEquals(
+            ServiceFailure.NotConnected,
+            jellyfinFailure(InvalidStatusException(404)).failure
+        )
     }
 
     @Test
     fun `a server error maps to unavailable`() {
-        assertEquals(ServiceFailure.Unavailable, jellyfinFailure(InvalidStatusException(503)).failure)
+        assertEquals(
+            ServiceFailure.Unavailable,
+            jellyfinFailure(InvalidStatusException(503)).failure
+        )
     }
 
     @Test
@@ -244,7 +270,11 @@ class JellyfinAuthTest {
     private class FakeAuthenticator : JellyfinAuthenticator {
         var calls = 0
 
-        override suspend fun signIn(serverUrl: String, username: String, password: String): JellyfinCredentials {
+        override suspend fun signIn(
+            serverUrl: String,
+            username: String,
+            password: String
+        ): JellyfinCredentials {
             calls++
             return JellyfinCredentials(serverUrl, "token-abc", HEADER, "user-1", "listener")
         }
@@ -269,12 +299,14 @@ class JellyfinAuthTest {
     private class ThrowingWriteStore : JsonStore {
         override fun read(): JSONObject = JSONObject()
 
-        override fun write(value: JSONObject) = throw EncryptedStoreException("keystore unavailable")
+        override fun write(value: JSONObject) =
+            throw EncryptedStoreException("keystore unavailable")
 
         override fun clear() = Unit
     }
 
-    private fun credentials() = JellyfinCredentials(SERVER, "token-abc", HEADER, "user-1", "listener")
+    private fun credentials() =
+        JellyfinCredentials(SERVER, "token-abc", HEADER, "user-1", "listener")
 
     private companion object {
         const val SERVER = "http://music.example.org:8096"

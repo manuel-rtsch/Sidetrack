@@ -100,7 +100,8 @@ class SpotifySessionTest : ServiceRuntimeContractTest() {
         )
     }
 
-    private fun credentials(expiresAtMs: Long = NOW + 600_000L, refreshToken: String? = "refresh") = SpotifyCredentials("access", refreshToken, expiresAtMs, "streaming")
+    private fun credentials(expiresAtMs: Long = NOW + 600_000L, refreshToken: String? = "refresh") =
+        SpotifyCredentials("access", refreshToken, expiresAtMs, "streaming")
 
     // --- identity and token --------------------------------------------------------------------
 
@@ -131,7 +132,8 @@ class SpotifySessionTest : ServiceRuntimeContractTest() {
     }
 
     @Test fun `an expired token without a refresh token yields null`() = runBlocking {
-        val session = session(credentials = credentials(expiresAtMs = NOW - 1L, refreshToken = null))
+        val session =
+            session(credentials = credentials(expiresAtMs = NOW - 1L, refreshToken = null))
 
         assertNull(session.accessToken())
         assertEquals(0, tokens.refreshCalls)

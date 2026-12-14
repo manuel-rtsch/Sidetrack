@@ -30,7 +30,8 @@ class SpotifyWebApiHttpTest {
     // --- library -------------------------------------------------------------------------------
 
     @Test fun `liked songs unwrap the saved-track envelope and report the total`() = runTest {
-        server.body = """{"items":[{"track":$TRACK},{"track":null},{"name":"no track"}],"total":42}"""
+        server.body =
+            """{"items":[{"track":$TRACK},{"track":null},{"name":"no track"}],"total":42}"""
 
         val page = api().library(LibraryFilter.LikedSongs, offset = 40, limit = 10)
 
@@ -98,7 +99,10 @@ class SpotifyWebApiHttpTest {
         assertEquals(listOf("ar1"), page.items.map { (it as Artist).id })
         assertEquals(1, page.total)
         assertEquals("http://img/a.jpg", (page.items.single() as Artist).artUrl)
-        assertEquals("/me/following?type=artist&limit=$CATALOG_PAGE_SIZE&offset=0", server.requests.single())
+        assertEquals(
+            "/me/following?type=artist&limit=$CATALOG_PAGE_SIZE&offset=0",
+            server.requests.single()
+        )
     }
 
     @Test fun `saved shows keep their episodes and publisher`() = runTest {
@@ -169,7 +173,10 @@ class SpotifyWebApiHttpTest {
         assertFalse(collection.hasMore)
         assertEquals(listOf("t1", "t2"), collection.items.map { it.id })
         assertEquals(
-            listOf("/playlists/pl1", "/playlists/pl1/tracks?limit=$CATALOG_PAGE_SIZE&offset=0&market=from_token"),
+            listOf(
+                "/playlists/pl1",
+                "/playlists/pl1/tracks?limit=$CATALOG_PAGE_SIZE&offset=0&market=from_token"
+            ),
             server.requests
         )
     }
@@ -221,7 +228,10 @@ class SpotifyWebApiHttpTest {
         assertEquals("http://img/s.jpg", episode.artUrl)
         assertFalse(episode.video)
         assertEquals(
-            listOf("/shows/sh1", "/shows/sh1/episodes?limit=$CATALOG_PAGE_SIZE&offset=0&market=from_token"),
+            listOf(
+                "/shows/sh1",
+                "/shows/sh1/episodes?limit=$CATALOG_PAGE_SIZE&offset=0&market=from_token"
+            ),
             server.requests
         )
     }
@@ -249,7 +259,9 @@ class SpotifyWebApiHttpTest {
         api().search("  aurora vale  ", SearchScope.entries.toSet(), offset = 5, limit = 999)
 
         val request = server.requests.single()
-        assertTrue(request.startsWith("/search?q=aurora+vale&type=track,artist,album,playlist,show"))
+        assertTrue(
+            request.startsWith("/search?q=aurora+vale&type=track,artist,album,playlist,show")
+        )
         assertTrue(request.contains("limit=50"))
         assertTrue(request.contains("offset=5"))
         assertTrue(request.contains("market=from_token"))
@@ -280,7 +292,8 @@ class SpotifyWebApiHttpTest {
     // --- artist, albums and radio --------------------------------------------------------------
 
     @Test fun `an artist lookup maps or reports a failed request`() = runTest {
-        server.body = """{"id":"ar1","name":"Aurora","images":[{"url":"http://img/a.jpg","width":300}]}"""
+        server.body =
+            """{"id":"ar1","name":"Aurora","images":[{"url":"http://img/a.jpg","width":300}]}"""
 
         val artist = api().artist("ar 1")!!
 
@@ -312,12 +325,15 @@ class SpotifyWebApiHttpTest {
         )
 
         server.status = 500
-        val error = runCatching { api().albumsBy(Artist("ar1", "Aurora", 0, emptyList())) }.exceptionOrNull()
+        val error = runCatching {
+            api().albumsBy(Artist("ar1", "Aurora", 0, emptyList()))
+        }.exceptionOrNull()
         assertEquals(SpotifyFailure.Network, (error as SpotifyGatewayException).failure)
     }
 
     @Test fun `top tracks are sliced locally because Spotify ignores paging`() = runTest {
-        server.body = """{"tracks":[{"id":"t1","name":"One"},{"id":"t2","name":"Two"},{"id":"t3","name":"Three"}]}"""
+        server.body =
+            """{"tracks":[{"id":"t1","name":"One"},{"id":"t2","name":"Two"},{"id":"t3","name":"Three"}]}"""
 
         val page = api().topTracks(Artist("ar1", "Aurora", 0, emptyList()), offset = 1, limit = 1)
 
@@ -325,7 +341,9 @@ class SpotifyWebApiHttpTest {
         assertEquals("/artists/ar1/top-tracks?market=from_token", server.requests.single())
 
         server.status = 500
-        val error = runCatching { api().topTracks(Artist("ar1", "Aurora", 0, emptyList())) }.exceptionOrNull()
+        val error = runCatching {
+            api().topTracks(Artist("ar1", "Aurora", 0, emptyList()))
+        }.exceptionOrNull()
         assertEquals(SpotifyFailure.Network, (error as SpotifyGatewayException).failure)
     }
 
@@ -336,7 +354,10 @@ class SpotifyWebApiHttpTest {
         assertTrue(server.requests.last().startsWith("/recommendations?seed_tracks=t+1&limit=100"))
 
         assertEquals(listOf("t1"), api().artistRadio("ar1", limit = 0).map { it.id })
-        assertEquals("/recommendations?seed_artists=ar1&limit=1&market=from_token", server.requests.last())
+        assertEquals(
+            "/recommendations?seed_artists=ar1&limit=1&market=from_token",
+            server.requests.last()
+        )
     }
 
     // --- transport failures --------------------------------------------------------------------
@@ -346,7 +367,10 @@ class SpotifyWebApiHttpTest {
 
         val error = runCatching { api().library(LibraryFilter.LikedSongs) }.exceptionOrNull()
 
-        assertEquals(SpotifyFailure.AuthenticationExpired, (error as SpotifyGatewayException).failure)
+        assertEquals(
+            SpotifyFailure.AuthenticationExpired,
+            (error as SpotifyGatewayException).failure
+        )
         assertEquals("Sign in again", error.message)
     }
 
@@ -354,11 +378,17 @@ class SpotifyWebApiHttpTest {
         server.status = 429
         assertEquals(
             SpotifyFailure.RateLimited,
-            (runCatching { api().library(LibraryFilter.LikedSongs) }.exceptionOrNull() as SpotifyGatewayException).failure
+            (
+                runCatching {
+                    api().library(LibraryFilter.LikedSongs)
+                }.exceptionOrNull() as SpotifyGatewayException
+                ).failure
         )
 
         server.status = 404
-        val notFound = runCatching { api().library(LibraryFilter.LikedSongs) }.exceptionOrNull() as SpotifyGatewayException
+        val notFound = runCatching {
+            api().library(LibraryFilter.LikedSongs)
+        }.exceptionOrNull() as SpotifyGatewayException
         assertEquals(SpotifyFailure.Network, notFound.failure)
         assertEquals("Spotify returned HTTP 404", notFound.message)
     }
@@ -366,7 +396,9 @@ class SpotifyWebApiHttpTest {
     @Test fun `an unreadable body is an unknown failure`() = runTest {
         server.body = "not json"
 
-        val error = runCatching { api().library(LibraryFilter.LikedSongs) }.exceptionOrNull() as SpotifyGatewayException
+        val error = runCatching {
+            api().library(LibraryFilter.LikedSongs)
+        }.exceptionOrNull() as SpotifyGatewayException
 
         assertEquals(SpotifyFailure.Unknown, error.failure)
         assertEquals("Spotify returned an unreadable response", error.message)
@@ -464,7 +496,8 @@ class SpotifyWebApiHttpTest {
                 val uri = exchange.requestURI
                 requests += if (uri.query == null) uri.path else "${uri.path}?${uri.query}"
                 auth += exchange.requestHeaders.getFirst("Authorization")
-                val next = synchronized(queue) { if (queue.isEmpty()) body else queue.removeFirst() }
+                val next =
+                    synchronized(queue) { if (queue.isEmpty()) body else queue.removeFirst() }
                 val bytes = next.toByteArray()
                 exchange.sendResponseHeaders(status, bytes.size.toLong())
                 exchange.responseBody.use { it.write(bytes) }

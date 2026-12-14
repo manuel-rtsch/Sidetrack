@@ -36,7 +36,8 @@ class SpotifyPlaybackServiceInstrumentedTest {
         // before it can drive the runtime it tests.
         if (!AppSessions.get(context).provisioned) AppSessions.select(context, ServiceId.Spotify)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
         ) {
             instrumentation.uiAutomation.grantRuntimePermission(
                 context.packageName,
@@ -65,9 +66,20 @@ class SpotifyPlaybackServiceInstrumentedTest {
 
             val notification = waitForNotification()
             assertEquals("sidetrack", notification.channelId)
-            assertEquals("Service track", notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
-            assertEquals("Artist", notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString())
-            assertEquals(listOf("Previous", "Pause", "Next"), notification.actions.map { it.title.toString() })
+            assertEquals(
+                "Service track",
+                notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+            )
+            assertEquals(
+                "Artist",
+                notification.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+            )
+            assertEquals(
+                listOf("Previous", "Pause", "Next"),
+                notification.actions.map {
+                    it.title.toString()
+                }
+            )
             assertNotNull(notification.contentIntent)
             assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
             assertTrue(manager.getNotificationChannel("sidetrack") != null)
@@ -84,10 +96,16 @@ class SpotifyPlaybackServiceInstrumentedTest {
     private fun waitForNotification(): Notification {
         val deadline = SystemClock.elapsedRealtime() + 5_000L
         while (true) {
-            manager.activeNotifications.firstOrNull { it.id == notificationId }?.notification?.let { notification ->
+            manager.activeNotifications.firstOrNull {
+                it.id == notificationId
+            }?.notification?.let { notification ->
                 if (notification.actions?.isNotEmpty() == true) return notification
             }
-            if (SystemClock.elapsedRealtime() > deadline) throw AssertionError("Notification was not posted")
+            if (SystemClock.elapsedRealtime() >
+                deadline
+            ) {
+                throw AssertionError("Notification was not posted")
+            }
             Thread.sleep(20L)
         }
     }

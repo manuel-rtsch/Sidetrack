@@ -56,14 +56,15 @@ class HttpSpotifyTokenClient(private val tokenUrl: String = TOKEN_URL) : Spotify
         previousRefresh = null
     )
 
-    override suspend fun refresh(clientId: String, refreshToken: String): SpotifyCredentials = request(
-        form(
-            "grant_type" to "refresh_token",
-            "refresh_token" to refreshToken,
-            "client_id" to clientId
-        ),
-        previousRefresh = refreshToken
-    )
+    override suspend fun refresh(clientId: String, refreshToken: String): SpotifyCredentials =
+        request(
+            form(
+                "grant_type" to "refresh_token",
+                "refresh_token" to refreshToken,
+                "client_id" to clientId
+            ),
+            previousRefresh = refreshToken
+        )
 
     private suspend fun request(form: String, previousRefresh: String?): SpotifyCredentials {
         val response = httpFetch(
@@ -77,10 +78,16 @@ class HttpSpotifyTokenClient(private val tokenUrl: String = TOKEN_URL) : Spotify
         // refusal. An HTML body (a proxy, a captive portal) has nothing to quote but the status, so
         // it is reported as unreadable rather than as a mysterious success or failure.
         val json = runCatching { JSONObject(response.body) }.getOrNull()
-            ?: throw IOException("Spotify returned an unreadable token response (HTTP ${response.status})")
+            ?: throw IOException(
+                "Spotify returned an unreadable token response (HTTP ${response.status})"
+            )
         if (!response.isSuccess) {
             val description = json.optString("error_description")
-            throw IOException(description.ifEmpty { "Spotify token request failed (HTTP ${response.status})" })
+            throw IOException(
+                description.ifEmpty {
+                    "Spotify token request failed (HTTP ${response.status})"
+                }
+            )
         }
         val accessToken = json.optString("access_token")
         if (accessToken.isEmpty()) throw IOException("Spotify did not return an access token")
@@ -97,9 +104,10 @@ class HttpSpotifyTokenClient(private val tokenUrl: String = TOKEN_URL) : Spotify
     }
 
     /** `application/x-www-form-urlencoded`, with the same escaping on every value. */
-    private fun form(vararg fields: Pair<String, String>): String = fields.joinToString("&") { (name, value) ->
-        "$name=${urlEncode(value)}"
-    }
+    private fun form(vararg fields: Pair<String, String>): String =
+        fields.joinToString("&") { (name, value) ->
+            "$name=${urlEncode(value)}"
+        }
 
     companion object {
         /** Spotify's token endpoint. */

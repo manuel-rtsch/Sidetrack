@@ -78,7 +78,10 @@ class StatusBlockLayoutTest {
         // The block is taller than the region now. Centring cannot help, so it starts at the
         // block's own 16 dp padding and the text scrolls out under the bottom edge. A block that
         // stayed centred would start above the region and lose its record's top instead.
-        assertTrue("the block starts at ${rows.first}, not at its 16 dp padding", rows.first in 12..24)
+        assertTrue(
+            "the block starts at ${rows.first}, not at its 16 dp padding",
+            rows.first in 12..24
+        )
         assertTrue("the block ends past the region: it was not clipped", rows.last <= 149)
     }
 }

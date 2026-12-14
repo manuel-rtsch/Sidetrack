@@ -40,11 +40,18 @@ internal object MusicLibraryTree {
 
     /** Liked songs and library artists: the list rows a search shelf also uses. */
     private fun shelf(root: JsonElement, section: LibrarySection): YouTubePage<YouTubeRow> {
-        val shelf = MusicJson.firstAt(root, SHELF) ?: MusicJson.firstAt(root, SHELF_CONTINUATION) ?: return YouTubePage()
+        val shelf =
+            MusicJson.firstAt(root, SHELF) ?: MusicJson.firstAt(root, SHELF_CONTINUATION)
+                ?: return YouTubePage()
         val items = MusicRows.rows(shelf).mapNotNull { row ->
             when (section) {
-                LibrarySection.Liked -> YouTubeRow.Song(MusicRows.track(row)).takeIf { it.track.videoId.isNotEmpty() }
-                else -> YouTubeRow.ArtistRow(MusicRows.artist(row)).takeIf { it.artist.browseId.isNotEmpty() }
+                LibrarySection.Liked -> YouTubeRow.Song(MusicRows.track(row)).takeIf {
+                    it.track.videoId.isNotEmpty()
+                }
+
+                else -> YouTubeRow.ArtistRow(MusicRows.artist(row)).takeIf {
+                    it.artist.browseId.isNotEmpty()
+                }
             }
         }
         return YouTubePage(items, MusicJson.continuationOf(shelf))
@@ -52,13 +59,20 @@ internal object MusicLibraryTree {
 
     /** Saved albums and playlists: two-row cards, where the address may be a watch playlist id. */
     private fun grid(root: JsonElement, section: LibrarySection): YouTubePage<YouTubeRow> {
-        val grid = MusicJson.firstAt(root, GRID) ?: MusicJson.firstAt(root, GRID_CONTINUATION) ?: return YouTubePage()
+        val grid =
+            MusicJson.firstAt(root, GRID) ?: MusicJson.firstAt(root, GRID_CONTINUATION)
+                ?: return YouTubePage()
         val cards = (grid["items"] as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonObject)?.get(CARD) as? JsonObject }
         val items = cards.mapNotNull { card ->
             when (section) {
-                LibrarySection.Albums -> YouTubeRow.AlbumRow(MusicRows.albumCard(card)).takeIf { it.album.browseId.isNotEmpty() }
-                else -> YouTubeRow.PlaylistRow(MusicRows.playlistCard(card)).takeIf { it.playlist.browseId.isNotEmpty() }
+                LibrarySection.Albums -> YouTubeRow.AlbumRow(MusicRows.albumCard(card)).takeIf {
+                    it.album.browseId.isNotEmpty()
+                }
+
+                else -> YouTubeRow.PlaylistRow(MusicRows.playlistCard(card)).takeIf {
+                    it.playlist.browseId.isNotEmpty()
+                }
             }
         }
         return YouTubePage(items, MusicJson.continuationOf(grid))

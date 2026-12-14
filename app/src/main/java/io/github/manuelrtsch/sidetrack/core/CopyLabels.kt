@@ -154,10 +154,18 @@ internal fun searchScopeSummary(
     val leftOut = SearchScope.entries.filter { it in supported && it !in chosen }
     return when {
         supported.isEmpty() -> resources.getString(R.string.search_scope_nothing)
+
         picked.size == supported.size -> resources.getString(R.string.search_scope_everything)
+
         picked.isEmpty() -> resources.getString(R.string.search_scope_nothing)
+
         picked.size == 1 -> label(picked.single())
-        leftOut.size == 1 -> resources.getString(R.string.search_scope_all_but, label(leftOut.single()))
+
+        leftOut.size == 1 -> resources.getString(
+            R.string.search_scope_all_but,
+            label(leftOut.single())
+        )
+
         else -> picked.joinToString(resources.getString(R.string.list_separator), transform = label)
     }
 }

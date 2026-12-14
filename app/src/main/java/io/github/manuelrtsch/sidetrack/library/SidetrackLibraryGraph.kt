@@ -102,7 +102,9 @@ import kotlinx.coroutines.launch
 
 internal fun NavGraphBuilder.libraryGraph(
     nav: NavHostController,
-    holdHomeForStartup: () -> Boolean = { false },
+    holdHomeForStartup: () -> Boolean = {
+        false
+    },
     onHomeArrived: () -> Unit = {},
     onKeypadBackOverride: ((() -> Boolean)?) -> Unit = {}
 ) {
@@ -266,8 +268,14 @@ internal fun NavGraphBuilder.libraryGraph(
                 val key = entry.arguments?.getString("key")
                 if (key != null) nav.navigate(createPlaylistRoute(key))
             },
-            onAdd = { playlist -> track?.let { vm.addToPlaylist(playlist, it) } ?: PlaylistAddResult.Failed },
-            onRemove = { playlist, index -> track?.let { vm.undoAddToPlaylist(playlist, it, index) } ?: false },
+            onAdd = { playlist ->
+                track?.let { vm.addToPlaylist(playlist, it) }
+                    ?: PlaylistAddResult.Failed
+            },
+            onRemove = { playlist, index ->
+                track?.let { vm.undoAddToPlaylist(playlist, it, index) }
+                    ?: false
+            },
             onDismissNotice = vm::dismissNotice,
             onUndoQueueReplace = vm::undoQueueReplace,
             onDismissNowPlaying = vm::dismissNowPlayingNotice
@@ -300,12 +308,27 @@ internal fun NavGraphBuilder.libraryGraph(
                 },
                 error = key?.let(library.collectionErrors::get),
                 errorTitle = when (type) {
-                    CollectionType.Album -> resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_album))
-                    CollectionType.Playlist -> resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_playlist))
-                    CollectionType.Show -> resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_show))
+                    CollectionType.Album -> resources.getString(
+                        R.string.collection_load_failed,
+                        resources.getString(R.string.noun_album)
+                    )
+
+                    CollectionType.Playlist -> resources.getString(
+                        R.string.collection_load_failed,
+                        resources.getString(R.string.noun_playlist)
+                    )
+
+                    CollectionType.Show -> resources.getString(
+                        R.string.collection_load_failed,
+                        resources.getString(R.string.noun_show)
+                    )
+
                     null -> resources.getString(R.string.status_load_failed)
                 },
-                missingTitle = resources.getString(R.string.status_not_available, resources.getString(R.string.noun_collection)),
+                missingTitle = resources.getString(
+                    R.string.status_not_available,
+                    resources.getString(R.string.noun_collection)
+                ),
                 onRetry = { mediaKey?.let { vm.retryCollection(it) } }
             )
         } else if (collection.type == CollectionType.Show) {
@@ -317,7 +340,9 @@ internal fun NavGraphBuilder.libraryGraph(
                 episodeProgress,
                 onBack = { nav.popBackStack() },
                 onPlay = {
-                    (collection.items.firstOrNull() as? Episode)?.let { vm.playEpisode(it, collection.key) }
+                    (collection.items.firstOrNull() as? Episode)?.let {
+                        vm.playEpisode(it, collection.key)
+                    }
                 },
                 onPlayPause = vm::togglePlayPause,
                 onItem = { index ->
@@ -331,7 +356,9 @@ internal fun NavGraphBuilder.libraryGraph(
                 onAddItemToQueue = vm::addToQueue,
                 onNowPlaying = { nav.openNowPlaying(vm) },
                 onArtwork = {
-                    nav.navigate(artworkRoute(collection.artRes, collection.artUrl, collection.title))
+                    nav.navigate(
+                        artworkRoute(collection.artRes, collection.artUrl, collection.title)
+                    )
                 },
                 onLoadMore = { vm.loadMoreCollection(mediaKey) },
                 loadingMore = mediaKey.encode() in library.collectionMorePending,
@@ -378,13 +405,18 @@ internal fun NavGraphBuilder.libraryGraph(
                     // playlist is also named so its library row can mark the track as playing;
                     // album and show rows already mark by the ids their items carry.
                     collection.items.getOrNull(index)?.let { item ->
-                        val origin = collection.key.takeIf { collection.type == CollectionType.Playlist }
+                        val origin = collection.key.takeIf {
+                            collection.type ==
+                                CollectionType.Playlist
+                        }
                         nav.openTrack(vm, item) { vm.playNow(item, origin) }
                     }
                 },
                 onSave = { vm.toggleSaved(collection) },
                 onArtist = {
-                    collection.artistId.mediaIdOrNull()?.let { nav.navigate(artistRoute(collection.key.with(MediaType.Artist, it))) }
+                    collection.artistId.mediaIdOrNull()?.let {
+                        nav.navigate(artistRoute(collection.key.with(MediaType.Artist, it)))
+                    }
                         ?: vm.notice(UiText.of(R.string.notice_no_artist_page))
                 },
                 onAddToQueue = { vm.queueCollection(collection) },
@@ -403,7 +435,9 @@ internal fun NavGraphBuilder.libraryGraph(
                 onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
                 onNowPlaying = { nav.openNowPlaying(vm) },
                 onArtwork = {
-                    nav.navigate(artworkRoute(collection.artRes, collection.artUrl, collection.title))
+                    nav.navigate(
+                        artworkRoute(collection.artRes, collection.artUrl, collection.title)
+                    )
                 },
                 onLoadMore = { vm.loadMoreCollection(mediaKey) },
                 loadingMore = mediaKey.encode() in library.collectionMorePending,
@@ -416,7 +450,11 @@ internal fun NavGraphBuilder.libraryGraph(
                 onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
                 // The edit page owns the name, the rows and the deletion, so the page only offers
                 // the way in, and only when there is something it could change.
-                onEdit = if (vm.playlistActions(collection).let { it.canRename || it.canDelete || it.canRemoveItems }) {
+                onEdit = if (vm.playlistActions(collection).let {
+                        it.canRename || it.canDelete ||
+                            it.canRemoveItems
+                    }
+                ) {
                     { nav.navigate(playlistEditRoute(collection.key)) }
                 } else {
                     null
@@ -438,7 +476,10 @@ internal fun NavGraphBuilder.libraryGraph(
                 } else {
                     null
                 },
-                saving = writes.isRunning(TaskKey.Action.Kind.SavePlaylist, collection.key.encode()),
+                saving = writes.isRunning(
+                    TaskKey.Action.Kind.SavePlaylist,
+                    collection.key.encode()
+                ),
                 canRename = actions.canRename,
                 canRemoveItems = actions.canRemoveItems,
                 canAddItems = actions.canAddItems,
@@ -541,7 +582,11 @@ internal fun NavGraphBuilder.libraryGraph(
         val route = entry.sidetrackArtistRoute(nav)
         val artist = route.artist
         if (artist == null) {
-            MissingArtistScreen(nav, route, title = LocalContext.current.resources.getString(R.string.artist_all_songs))
+            MissingArtistScreen(
+                nav,
+                route,
+                title = LocalContext.current.resources.getString(R.string.artist_all_songs)
+            )
         } else {
             val vm = route.vm
             val library = route.library
@@ -555,8 +600,12 @@ internal fun NavGraphBuilder.libraryGraph(
                     loading = artist.id in library.pendingArtistSongs,
                     loadingTitle = LocalContext.current.resources.getString(R.string.loading_songs),
                     error = library.artistSongsErrors[artist.id],
-                    errorTitle = LocalContext.current.resources.getString(R.string.artist_songs_load_failed),
-                    missingTitle = LocalContext.current.resources.getString(R.string.library_no_songs_for_artist),
+                    errorTitle = LocalContext.current.resources.getString(
+                        R.string.artist_songs_load_failed
+                    ),
+                    missingTitle = LocalContext.current.resources.getString(
+                        R.string.library_no_songs_for_artist
+                    ),
                     onRetry = { vm.retryArtistSongs(artist) }
                 )
             } else {
@@ -674,7 +723,9 @@ internal fun NavGraphBuilder.libraryGraph(
         SidetrackArtworkScreen(
             artRes = args?.getInt("artRes") ?: 0,
             artUrl = args?.getString("url")?.takeIf { it.isNotBlank() },
-            label = args?.getString("label").orEmpty().ifBlank { LocalContext.current.resources.getString(R.string.artwork_title) },
+            label = args?.getString("label").orEmpty().ifBlank {
+                LocalContext.current.resources.getString(R.string.artwork_title)
+            },
             onBack = { nav.popBackStack() },
             aspectRatio = args?.getFloat("ratio") ?: 1f
         )
@@ -686,7 +737,9 @@ internal fun NavGraphBuilder.libraryGraph(
         ReadingScreen(
             title = note?.title.orEmpty(),
             body = note?.body.orEmpty(),
-            label = note?.label.orEmpty().ifBlank { LocalContext.current.resources.getString(R.string.action_notes) },
+            label = note?.label.orEmpty().ifBlank {
+                LocalContext.current.resources.getString(R.string.action_notes)
+            },
             missingHint = LocalContext.current.resources.getString(R.string.notes_missing),
             onBack = { nav.popBackStack() }
         )
@@ -719,8 +772,14 @@ private fun PlaylistRoute(
             loading = key != null && key in library.pendingCollections,
             loadingTitle = resources.getString(R.string.loading_playlist),
             error = key?.let(library.collectionErrors::get),
-            errorTitle = resources.getString(R.string.collection_load_failed, resources.getString(R.string.noun_playlist)),
-            missingTitle = resources.getString(R.string.status_not_available, resources.getString(R.string.noun_playlist)),
+            errorTitle = resources.getString(
+                R.string.collection_load_failed,
+                resources.getString(R.string.noun_playlist)
+            ),
+            missingTitle = resources.getString(
+                R.string.status_not_available,
+                resources.getString(R.string.noun_playlist)
+            ),
             onRetry = { mediaKey?.let { vm.retryCollection(it) } }
         )
     } else {
@@ -735,19 +794,20 @@ private fun PlaylistRoute(
  * menu is the same menu in both: typing the wiring twice is how one of the two drifts. What
  * differs between the screens stays on the screen (its categories, its paging, its own actions).
  */
-private fun mediaRowActions(vm: SidetrackViewModel, nav: NavHostController): MediaRowActions = MediaRowActions(
-    onSaveCollection = { vm.toggleSaved(it) },
-    canFollow = vm.capabilities.supportsFollowArtist,
-    onFollow = { vm.toggleFollow(it) },
-    canRadio = vm.capabilities.supportsRadio,
-    onRadio = { nav.navigate(artistRadioRoute(it.key)) },
-    onQueueAlbum = { vm.queueAlbum(it) },
-    onQueuePlaylist = { vm.queuePlaylist(it) },
-    onAddLatestShowToQueue = { vm.queueLatestEpisode(it) },
-    onTrack = { track -> nav.openTrack(vm, track) { vm.playNow(track) } },
-    onPlaylist = { nav.navigate(collectionRoute(it.key)) },
-    onAlbum = { nav.navigate(collectionRoute(it.key)) },
-    onArtist = { nav.navigate(artistRoute(it.key)) },
-    onShow = { nav.navigate(collectionRoute(it.key)) },
-    onPrefetch = vm::prefetch
-)
+private fun mediaRowActions(vm: SidetrackViewModel, nav: NavHostController): MediaRowActions =
+    MediaRowActions(
+        onSaveCollection = { vm.toggleSaved(it) },
+        canFollow = vm.capabilities.supportsFollowArtist,
+        onFollow = { vm.toggleFollow(it) },
+        canRadio = vm.capabilities.supportsRadio,
+        onRadio = { nav.navigate(artistRadioRoute(it.key)) },
+        onQueueAlbum = { vm.queueAlbum(it) },
+        onQueuePlaylist = { vm.queuePlaylist(it) },
+        onAddLatestShowToQueue = { vm.queueLatestEpisode(it) },
+        onTrack = { track -> nav.openTrack(vm, track) { vm.playNow(track) } },
+        onPlaylist = { nav.navigate(collectionRoute(it.key)) },
+        onAlbum = { nav.navigate(collectionRoute(it.key)) },
+        onArtist = { nav.navigate(artistRoute(it.key)) },
+        onShow = { nav.navigate(collectionRoute(it.key)) },
+        onPrefetch = vm::prefetch
+    )

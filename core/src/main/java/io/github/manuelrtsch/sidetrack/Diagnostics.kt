@@ -61,7 +61,9 @@ object Diagnostics {
                     0L,
                     TimeUnit.MILLISECONDS,
                     ArrayBlockingQueue(256),
-                    { runnable -> Thread(runnable, "sidetrack-diagnostics").apply { isDaemon = true } },
+                    { runnable ->
+                        Thread(runnable, "sidetrack-diagnostics").apply { isDaemon = true }
+                    },
                     ThreadPoolExecutor.DiscardOldestPolicy()
                 )
             }
@@ -76,11 +78,14 @@ object Diagnostics {
         val context = app ?: return
         val worker = queue ?: return
         val text = "${stamp()} ${line.replace('\n', ' ')}\n"
-        runCatching { worker.execute { DownloadText.append(context, DIAGNOSTICS_FILE, text, MAX_BYTES) } }
+        runCatching {
+            worker.execute { DownloadText.append(context, DIAGNOSTICS_FILE, text, MAX_BYTES) }
+        }
     }
 
     /** The file to share, or null when nothing has been recorded yet. */
-    fun shareable(context: Context): Uri? = DownloadText.contentUri(context, DIAGNOSTICS_FILE) ?: DownloadText.contentUri(context, CRASH_FILE)
+    fun shareable(context: Context): Uri? = DownloadText.contentUri(context, DIAGNOSTICS_FILE)
+        ?: DownloadText.contentUri(context, CRASH_FILE)
 
     /** A share sheet for whatever exists, diagnostics first: it explains more than a stack trace. */
     fun shareIntent(context: Context): Intent? {
@@ -96,17 +101,18 @@ object Diagnostics {
     }
 
     /** The report body: what a reader needs to place the trace before they read it. */
-    fun crashReport(header: String, trace: String, recentLines: List<String>): String = buildString {
-        appendLine("===== Sidetrack crash ${stamp()} =====")
-        appendLine(header.trimEnd())
-        if (recentLines.isNotEmpty()) {
-            appendLine("----- last ${recentLines.size} lines -----")
-            recentLines.forEach(::appendLine)
+    fun crashReport(header: String, trace: String, recentLines: List<String>): String =
+        buildString {
+            appendLine("===== Sidetrack crash ${stamp()} =====")
+            appendLine(header.trimEnd())
+            if (recentLines.isNotEmpty()) {
+                appendLine("----- last ${recentLines.size} lines -----")
+                recentLines.forEach(::appendLine)
+            }
+            appendLine("----- stack trace -----")
+            appendLine(trace.trimEnd())
+            appendLine()
         }
-        appendLine("----- stack trace -----")
-        appendLine(trace.trimEnd())
-        appendLine()
-    }
 
     private fun recordCrash(header: () -> String, error: Throwable) {
         val context = app ?: return

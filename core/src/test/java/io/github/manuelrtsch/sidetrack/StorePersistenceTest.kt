@@ -75,7 +75,10 @@ class StorePersistenceTest {
         val first = QueueRepository(Random(1), load = store::read, save = store::write)
         first.playNow(tracks.first())
 
-        assertEquals(null, QueueRepository(Random(2), load = store::read, save = store::write).snapshot.origin)
+        assertEquals(
+            null,
+            QueueRepository(Random(2), load = store::read, save = store::write).snapshot.origin
+        )
     }
 
     @Test fun `a queue file from an unknown version falls back to an empty queue`() {
@@ -123,9 +126,14 @@ class StorePersistenceTest {
 
     @Test fun `resume point survives a restart with its offset`() {
         val file = tempFile("resume")
-        FilePositionStore(file).write(ResumePoint(MediaKey(ServiceId.Spotify, MediaType.Track, "b"), 42_500L))
+        FilePositionStore(
+            file
+        ).write(ResumePoint(MediaKey(ServiceId.Spotify, MediaType.Track, "b"), 42_500L))
 
-        assertEquals(ResumePoint(MediaKey(ServiceId.Spotify, MediaType.Track, "b"), 42_500L), FilePositionStore(file).read())
+        assertEquals(
+            ResumePoint(MediaKey(ServiceId.Spotify, MediaType.Track, "b"), 42_500L),
+            FilePositionStore(file).read()
+        )
     }
 
     @Test fun `a cleared resume point reads back as nothing`() {
@@ -180,7 +188,10 @@ class StorePersistenceTest {
             out.writeLong(42_500L)
         }
 
-        assertEquals(ResumePoint(MediaKey(ServiceId.Spotify, MediaType.Track, "b"), 42_500L), FilePositionStore(file).read())
+        assertEquals(
+            ResumePoint(MediaKey(ServiceId.Spotify, MediaType.Track, "b"), 42_500L),
+            FilePositionStore(file).read()
+        )
     }
 
     @Test fun `a version 2 queue keeps the service of each item`() {
@@ -247,7 +258,10 @@ class StorePersistenceTest {
         out.writeBoolean(false)
     }
 
-    private fun tempFile(name: String) = File(context.cacheDir, "sidetrack-$name-${System.nanoTime()}.bin").also { it.delete() }
+    private fun tempFile(name: String) =
+        File(context.cacheDir, "sidetrack-$name-${System.nanoTime()}.bin").also {
+            it.delete()
+        }
 
     private fun track(id: String) = Track(
         id = id,

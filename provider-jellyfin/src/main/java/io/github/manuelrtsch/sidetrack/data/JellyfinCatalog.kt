@@ -48,68 +48,100 @@ class JellyfinCatalog(
         playbackByItem[itemId]
     }
 
-    override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> = when (section) {
-        LibrarySection.Liked -> client().likedSongs(offset, limit).mapped { item, client -> item.toTrack(client) }.asEntries()
-        LibrarySection.Playlists -> client().playlists(offset, limit).mapped { item, client -> item.toPlaylist(client) }.asEntries()
-        LibrarySection.Albums -> client().albums(offset, limit).mapped { item, client -> item.toAlbum(client) }.asEntries()
-        LibrarySection.Artists -> client().favoriteArtists(offset, limit).mapped { item, client -> item.toArtist(client) }.asEntries()
+    override suspend fun library(
+        section: LibrarySection,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> = when (section) {
+        LibrarySection.Liked -> client().likedSongs(offset, limit).mapped { item, client ->
+            item.toTrack(client)
+        }.asEntries()
+
+        LibrarySection.Playlists -> client().playlists(offset, limit).mapped { item, client ->
+            item.toPlaylist(client)
+        }.asEntries()
+
+        LibrarySection.Albums -> client().albums(offset, limit).mapped { item, client ->
+            item.toAlbum(client)
+        }.asEntries()
+
+        LibrarySection.Artists -> client().favoriteArtists(offset, limit).mapped { item, client ->
+            item.toArtist(client)
+        }.asEntries()
+
         LibrarySection.Shows -> Page()
     }
 
-    override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? = when (key.type) {
-        MediaType.Album -> {
-            val album = client().item(key.id)?.toAlbum(client())
-            if (album == null) {
-                null
-            } else {
-                val page = client().albumTracks(key.id, offset, limit)
-                val total = album.trackCount.takeIf { it > 0 } ?: page.total
-                albumCollection(
-                    album = album,
+    override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? =
+        when (key.type) {
+            MediaType.Album -> {
+                val album = client().item(key.id)?.toAlbum(client())
+                if (album == null) {
+                    null
+                } else {
+                    val page = client().albumTracks(key.id, offset, limit)
+                    val total = album.trackCount.takeIf { it > 0 } ?: page.total
+                    albumCollection(
+                        album = album,
+                        items = page.items.map { it.toTrack(client()) },
+                        totalItems = total,
+                        hasMore = offset + page.items.size < total,
+                        service = ServiceId.Jellyfin
+                    )
+                }
+            }
+
+            MediaType.Playlist -> {
+                val playlist = client().playlist(key.id) ?: return null
+                val page = client().playlistItems(key.id, offset, limit)
+                val total = playlist.item.childCount?.takeIf { it > 0 } ?: page.total
+                playlistCollection(
+                    id = playlist.item.id,
+                    title = playlist.item.name,
+                    subtitle = JellyfinService.DISPLAY_NAME,
                     items = page.items.map { it.toTrack(client()) },
+                    artUrl = playlist.item.artUrl(client()),
                     totalItems = total,
                     hasMore = offset + page.items.size < total,
+                    actions = playlist.actions,
                     service = ServiceId.Jellyfin
                 )
             }
-        }
 
-        MediaType.Playlist -> {
-            val playlist = client().playlist(key.id) ?: return null
-            val page = client().playlistItems(key.id, offset, limit)
-            val total = playlist.item.childCount?.takeIf { it > 0 } ?: page.total
-            playlistCollection(
-                id = playlist.item.id,
-                title = playlist.item.name,
-                subtitle = JellyfinService.DISPLAY_NAME,
-                items = page.items.map { it.toTrack(client()) },
-                artUrl = playlist.item.artUrl(client()),
-                totalItems = total,
-                hasMore = offset + page.items.size < total,
-                actions = playlist.actions,
-                service = ServiceId.Jellyfin
-            )
+            else -> null
         }
-
-        else -> null
-    }
 
     override suspend fun artist(key: MediaKey): Artist? = client().item(key.id)?.toArtist(client())
 
-    override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> = client().artistAlbums(artist.id, offset, limit)
-        .mapped { item, client -> item.toAlbum(client) }
+    override suspend fun albums(artist: MediaKey, offset: Int, limit: Int): Page<Album> =
+        client().artistAlbums(artist.id, offset, limit)
+            .mapped { item, client -> item.toAlbum(client) }
 
-    override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> = client().artistTopTracks(artist.id, offset, limit)
-        .mapped { item, client -> item.toTrack(client) }
+    override suspend fun topTracks(artist: MediaKey, offset: Int, limit: Int): Page<Track> =
+        client().artistTopTracks(artist.id, offset, limit)
+            .mapped { item, client -> item.toTrack(client) }
 
-    override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
+    override suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): SearchResults {
         val result = client().search(query, scopes, offset, limit)
         val client = client()
         return SearchResults(
-            tracks = result.hints.filter { it.kind == JellyfinKind.Audio }.map { it.toTrack(client) },
-            artists = result.hints.filter { it.kind == JellyfinKind.Artist }.map { it.toArtist(client) },
-            albums = result.hints.filter { it.kind == JellyfinKind.Album }.map { it.toAlbum(client) },
-            playlists = result.hints.filter { it.kind == JellyfinKind.Playlist }.map { it.toPlaylist(client) }
+            tracks = result.hints.filter {
+                it.kind == JellyfinKind.Audio
+            }.map { it.toTrack(client) },
+            artists = result.hints.filter {
+                it.kind == JellyfinKind.Artist
+            }.map { it.toArtist(client) },
+            albums = result.hints.filter {
+                it.kind == JellyfinKind.Album
+            }.map { it.toAlbum(client) },
+            playlists = result.hints.filter {
+                it.kind == JellyfinKind.Playlist
+            }.map { it.toPlaylist(client) }
         )
     }
 
@@ -118,7 +150,10 @@ class JellyfinCatalog(
         val client = client()
         val quality = settings().audioQuality
         // Jellyfin states bitrates in bits per second, unlike Subsonic's kbps `maxBitRate`.
-        val info = client.playback(item.id, maxStreamingBitrate = quality.serverBitrateKbps?.times(1_000))
+        val info = client.playback(
+            item.id,
+            maxStreamingBitrate = quality.serverBitrateKbps?.times(1_000)
+        )
         synchronized(playbackByItem) {
             playbackByItem.clear()
             playbackByItem[item.id] = info
@@ -132,7 +167,14 @@ class JellyfinCatalog(
 
     override suspend fun radio(seed: MediaKey, offset: Int, limit: Int): Page<Track> {
         val page = client().instantMix(seed.id, seed.type, offset + limit)
-        return Page.of(page.items.drop(offset).take(limit).map { it.toTrack(client()) }, offset, limit, page.total)
+        return Page.of(
+            page.items.drop(offset).take(limit).map {
+                it.toTrack(client())
+            },
+            offset,
+            limit,
+            page.total
+        )
     }
 
     override suspend fun isSaved(item: MediaKey): Boolean? = when (item.type) {
@@ -175,7 +217,9 @@ class JellyfinCatalog(
     }
 }
 
-internal fun JellyfinItem.artUrl(client: JellyfinApi): String? = imageTag?.let { client.imageUrl(artItemId, it) }
+internal fun JellyfinItem.artUrl(client: JellyfinApi): String? = imageTag?.let {
+    client.imageUrl(artItemId, it)
+}
 
 /**
  * A hint without an image tag usually names an item whose artwork the server does not have — but a
@@ -235,7 +279,10 @@ internal fun JellyfinItem.toArtist(client: JellyfinApi): Artist = Artist(
  */
 private val PLAYLIST_ACTIONS = PlaylistActions.ServerDecides
 
-internal fun JellyfinItem.toPlaylist(client: JellyfinApi, actions: PlaylistActions = PLAYLIST_ACTIONS): Playlist = Playlist(
+internal fun JellyfinItem.toPlaylist(
+    client: JellyfinApi,
+    actions: PlaylistActions = PLAYLIST_ACTIONS
+): Playlist = Playlist(
     id = id,
     name = name,
     owner = "Jellyfin",
@@ -283,7 +330,10 @@ internal fun JellyfinSearchHint.toArtist(client: JellyfinApi): Artist = Artist(
     service = ServiceId.Jellyfin
 )
 
-internal fun JellyfinSearchHint.toPlaylist(client: JellyfinApi, actions: PlaylistActions = PLAYLIST_ACTIONS): Playlist = Playlist(
+internal fun JellyfinSearchHint.toPlaylist(
+    client: JellyfinApi,
+    actions: PlaylistActions = PLAYLIST_ACTIONS
+): Playlist = Playlist(
     id = itemId,
     name = name,
     owner = "Jellyfin",

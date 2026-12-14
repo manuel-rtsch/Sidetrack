@@ -65,7 +65,8 @@ class SubsonicAuth(
 
     override fun hasCredentials(): Boolean = credentials() != null
 
-    fun credentials(): SubsonicCredentials? = current ?: runCatching { store.read() }.getOrNull()?.also { current = it }
+    fun credentials(): SubsonicCredentials? =
+        current ?: runCatching { store.read() }.getOrNull()?.also { current = it }
 
     fun api(): SubsonicApi? = credentials()?.let {
         SubsonicApi(it, family, transport ?: HttpSubsonicTransport())
@@ -73,10 +74,20 @@ class SubsonicAuth(
 
     override suspend fun signIn(input: AuthInput): ServiceAccount {
         val password = input as? AuthInput.Password
-            ?: throw ServiceException(ServiceFailure.NotConnected, "${family.displayName} needs a server, username and password")
-        val credentials = SubsonicCredentials(password.serverUrl, password.username, password.password).normalized()
+            ?: throw ServiceException(
+                ServiceFailure.NotConnected,
+                "${family.displayName} needs a server, username and password"
+            )
+        val credentials = SubsonicCredentials(
+            password.serverUrl,
+            password.username,
+            password.password
+        ).normalized()
         if (credentials.username.isEmpty() || credentials.password.isEmpty()) {
-            throw ServiceException(ServiceFailure.NotConnected, "Enter your ${family.displayName} username and password")
+            throw ServiceException(
+                ServiceFailure.NotConnected,
+                "Enter your ${family.displayName} username and password"
+            )
         }
         SubsonicApi(credentials, family, transport ?: HttpSubsonicTransport()).ping()
         current = credentials

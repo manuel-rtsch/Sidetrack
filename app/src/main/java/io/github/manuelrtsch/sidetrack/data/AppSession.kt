@@ -59,9 +59,7 @@ fun serviceChoice(id: ServiceId): ServiceChoice? = KnownServices.firstOrNull { i
  * session, a queue or a store open behind the UI. Changing services means signing out first, which
  * is the only way back to the picker.
  */
-class AppSession internal constructor(
-    private val store: ActiveServiceStore?
-) {
+class AppSession internal constructor(private val store: ActiveServiceStore?) {
     private data class Installed(
         val choice: ServiceChoice,
         val provider: MusicServiceProvider,
@@ -96,7 +94,11 @@ class AppSession internal constructor(
     val playbackOrNull: PlaybackController? get() = installed?.runtime?.playback
 
     /** Selects a service for this process and for the next launch. */
-    internal fun install(choice: ServiceChoice, provider: MusicServiceProvider, runtime: ServiceRuntime) {
+    internal fun install(
+        choice: ServiceChoice,
+        provider: MusicServiceProvider,
+        runtime: ServiceRuntime
+    ) {
         installed = Installed(choice, provider, runtime)
         _active.value = choice.id
         store?.write(choice.id)
@@ -229,12 +231,16 @@ object AppSessions {
             ?.let { Selection(PlexProvider(it), it) }
 
         ServiceId.YouTubeMusic -> runCatching { YouTubeMusicRuntime(context) }
-            .onFailure { Log.w("SidetrackSession", "Could not build the YouTube Music session", it) }
+            .onFailure {
+                Log.w("SidetrackSession", "Could not build the YouTube Music session", it)
+            }
             .getOrNull()
             ?.let { Selection(YouTubeMusicProvider(it), it) }
 
         ServiceId.Device -> runCatching { LocalRuntime(context) }
-            .onFailure { Log.w("SidetrackSession", "Could not build the device library session", it) }
+            .onFailure {
+                Log.w("SidetrackSession", "Could not build the device library session", it)
+            }
             .getOrNull()
             ?.let { Selection(LocalProvider(it), it) }
 
@@ -242,7 +248,13 @@ object AppSessions {
         // class, and only the entry's identity, label and store names differ.
         else -> SubsonicFamily.of(choice.id)?.let { family ->
             runCatching { SubsonicRuntime(context, family) }
-                .onFailure { Log.w("SidetrackSession", "Could not build the ${family.displayName} session", it) }
+                .onFailure {
+                    Log.w(
+                        "SidetrackSession",
+                        "Could not build the ${family.displayName} session",
+                        it
+                    )
+                }
                 .getOrNull()
                 ?.let { Selection(SubsonicProvider(it, family), it) }
         }

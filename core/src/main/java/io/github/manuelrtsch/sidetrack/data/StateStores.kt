@@ -48,9 +48,20 @@ class FileQueueStore(file: File) : QueueStore {
             DataInputStream(BufferedInputStream(stream)).use { input ->
                 if (input.readInt() != MAGIC) return QueueRepository.Snapshot()
                 when (input.readInt()) {
-                    VERSION_1 -> input.readQueue(service = ServiceId.Spotify, versioned = false, hasOrigin = false)
-                    VERSION_2 -> input.readQueue(service = null, versioned = true, hasOrigin = false)
+                    VERSION_1 -> input.readQueue(
+                        service = ServiceId.Spotify,
+                        versioned = false,
+                        hasOrigin = false
+                    )
+
+                    VERSION_2 -> input.readQueue(
+                        service = null,
+                        versioned = true,
+                        hasOrigin = false
+                    )
+
                     VERSION_3 -> input.readQueue(service = null, versioned = true, hasOrigin = true)
+
                     else -> QueueRepository.Snapshot()
                 }
             }
@@ -81,7 +92,11 @@ class FileQueueStore(file: File) : QueueStore {
         }
     }
 
-    private fun DataInputStream.readQueue(service: ServiceId?, versioned: Boolean, hasOrigin: Boolean): QueueRepository.Snapshot {
+    private fun DataInputStream.readQueue(
+        service: ServiceId?,
+        versioned: Boolean,
+        hasOrigin: Boolean
+    ): QueueRepository.Snapshot {
         val shuffle = readBoolean()
         val repeat = RepeatMode.entries.getOrNull(readInt()) ?: RepeatMode.Off
         return QueueRepository.Snapshot(
@@ -135,7 +150,14 @@ class FilePositionStore(file: File) : PositionStore {
                     VERSION_1 -> {
                         val id = input.readUTF()
                         val position = input.readLong()
-                        if (id.isEmpty()) null else ResumePoint(MediaKey(ServiceId.Spotify, MediaType.Track, id), position.coerceAtLeast(0L))
+                        if (id.isEmpty()) {
+                            null
+                        } else {
+                            ResumePoint(
+                                MediaKey(ServiceId.Spotify, MediaType.Track, id),
+                                position.coerceAtLeast(0L)
+                            )
+                        }
                     }
 
                     VERSION_2 -> {
@@ -218,7 +240,10 @@ class FileHistoryStore(file: File) : HistoryStore {
         }
     }
 
-    private fun DataInputStream.readHistory(service: ServiceId?, versioned: Boolean): List<HistoryEntry> = List(readCount(MAX_HISTORY)) {
+    private fun DataInputStream.readHistory(
+        service: ServiceId?,
+        versioned: Boolean
+    ): List<HistoryEntry> = List(readCount(MAX_HISTORY)) {
         HistoryEntry(readItem(service, versioned), readLong())
     }
 
@@ -283,11 +308,18 @@ private fun DataOutputStream.writeItem(item: MediaItem, versioned: Boolean) {
     }
 }
 
-private fun DataInputStream.readItems(service: ServiceId?, versioned: Boolean): List<MediaItem> = List(readCount(MAX_ITEMS)) { readItem(service, versioned) }
+private fun DataInputStream.readItems(service: ServiceId?, versioned: Boolean): List<MediaItem> =
+    List(readCount(MAX_ITEMS)) {
+        readItem(service, versioned)
+    }
 
-private fun DataInputStream.readItemsOrNull(service: ServiceId?, versioned: Boolean): List<MediaItem>? = if (readBoolean()) readItems(service, versioned) else null
+private fun DataInputStream.readItemsOrNull(
+    service: ServiceId?,
+    versioned: Boolean
+): List<MediaItem>? = if (readBoolean()) readItems(service, versioned) else null
 
-private fun DataInputStream.readItemOrNull(service: ServiceId?, versioned: Boolean): MediaItem? = if (readBoolean()) readItem(service, versioned) else null
+private fun DataInputStream.readItemOrNull(service: ServiceId?, versioned: Boolean): MediaItem? =
+    if (readBoolean()) readItem(service, versioned) else null
 
 private fun DataInputStream.readItem(service: ServiceId?, versioned: Boolean): MediaItem {
     val itemService = if (versioned) ServiceId(readUTF()) else service ?: ServiceId.Spotify

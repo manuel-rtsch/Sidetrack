@@ -116,7 +116,8 @@ class SavesControllerTest {
     @Test
     fun `an item the user just saved is not asked about again`() = runTest {
         val store = UiStateStore(SidetrackUiState(signedIn = true))
-        val writer = MembershipWriter(savedKeys = setOf(track.key.encode()), followedKeys = emptySet())
+        val writer =
+            MembershipWriter(savedKeys = setOf(track.key.encode()), followedKeys = emptySet())
         val controller = controller(store, this, writer)
 
         controller.toggleSaved(track)
@@ -126,10 +127,18 @@ class SavesControllerTest {
         controller.lookUpMembership(listOf(track))
         advanceUntilIdle()
 
-        assertEquals("the optimistic write already answered for the row", afterToggle, writer.lookups)
+        assertEquals(
+            "the optimistic write already answered for the row",
+            afterToggle,
+            writer.lookups
+        )
     }
 
-    private fun controller(store: UiStateStore, scope: kotlinx.coroutines.CoroutineScope, writer: MediaLibraryWriter): SavesController {
+    private fun controller(
+        store: UiStateStore,
+        scope: kotlinx.coroutines.CoroutineScope,
+        writer: MediaLibraryWriter
+    ): SavesController {
         val mediaKeys = MediaKeys(ServiceId.Navidrome)
         return SavesController(
             store = store,
@@ -154,7 +163,8 @@ class SavesControllerTest {
         }
 
         override suspend fun addToPlaylist(playlist: MediaKey, item: MediaItem): Int? = null
-        override suspend fun removeFromPlaylist(playlist: MediaKey, item: MediaItem, index: Int?) = Unit
+        override suspend fun removeFromPlaylist(playlist: MediaKey, item: MediaItem, index: Int?) =
+            Unit
         override suspend fun renamePlaylist(playlist: MediaKey, name: String): Boolean = false
         override suspend fun deletePlaylist(playlist: MediaKey): Boolean = false
         override suspend fun createPlaylist(name: String, seed: List<MediaKey>): Playlist? = null

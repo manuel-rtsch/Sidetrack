@@ -23,7 +23,8 @@ class SearchScopeToggleSearchTest {
     private fun controller(
         store: UiStateStore,
         catalog: PagingCatalog,
-        saveScopes: (Set<SearchScope>) -> Unit = {}
+        saveScopes: (Set<SearchScope>) -> Unit = {
+        }
     ) = SearchController(
         store = store,
         catalog = SpotifyMediaCatalog(catalog),

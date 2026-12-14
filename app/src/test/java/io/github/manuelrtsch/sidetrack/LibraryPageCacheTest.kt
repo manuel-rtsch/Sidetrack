@@ -54,7 +54,10 @@ class LibraryPageCacheTest {
 
         val saved = opened.withLibraryItemAdded(LibraryFilter.Playlists, playlist, keys)
 
-        assertEquals(listOf<Any>(playlist), saved.libraryPages.getValue(LibraryFilter.Playlists).items)
+        assertEquals(
+            listOf<Any>(playlist),
+            saved.libraryPages.getValue(LibraryFilter.Playlists).items
+        )
         // Saves add rows to the end of the known list; they never reset it.
         assertTrue(saved.libraryPages.getValue(LibraryFilter.Playlists).hasMore)
         assertEquals(albums, saved.libraryPages.getValue(LibraryFilter.Albums).items)
@@ -69,7 +72,8 @@ class LibraryPageCacheTest {
 
     @Test
     fun `an unsave removes the row and reopens the paging slot`() {
-        val opened = state(LibraryFilter.Playlists to LibraryPage(listOf(playlist), hasMore = false))
+        val opened =
+            state(LibraryFilter.Playlists to LibraryPage(listOf(playlist), hasMore = false))
 
         val removed = opened.withLibraryItemRemoved(LibraryFilter.Playlists, playlist.id, keys)
 

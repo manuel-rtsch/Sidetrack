@@ -69,7 +69,13 @@ fun SidetrackAppearanceScreen(
 
     SidekitScaffold(
         resources.getString(R.string.settings_appearance),
-        actions = listOf(SideAction.back("back", backLabel ?: resources.getString(R.string.settings_title), onBack))
+        actions = listOf(
+            SideAction.back(
+                "back",
+                backLabel ?: resources.getString(R.string.settings_title),
+                onBack
+            )
+        )
     ) { padding ->
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
@@ -82,7 +88,17 @@ fun SidetrackAppearanceScreen(
         fun LazyListScope.appearanceRow(key: String, content: @Composable (Modifier) -> Unit) {
             val index = row++
             item(key = key) {
-                content(Modifier.listFade(list, index).then(if (key == firstKey) Modifier.focusRequester(first) else Modifier))
+                content(
+                    Modifier.listFade(list, index).then(
+                        if (key ==
+                            firstKey
+                        ) {
+                            Modifier.focusRequester(first)
+                        } else {
+                            Modifier
+                        }
+                    )
+                )
             }
         }
         SidekitList(padding, state = list) {
@@ -103,7 +119,9 @@ fun SidetrackAppearanceScreen(
                 SidetrackItem(
                     resources.getString(R.string.appearance_header_fade),
                     modifier,
-                    secondary = resources.getString(if (headerFade) R.string.toggle_on else R.string.toggle_off),
+                    secondary = resources.getString(
+                        if (headerFade) R.string.toggle_on else R.string.toggle_off
+                    ),
                     secondaryToEnd = true,
                     toggleable = headerFade,
                     onClick = { SidetrackLocalSettings(context).headerFade = !headerFade }
@@ -117,7 +135,11 @@ fun SidetrackAppearanceScreen(
                     resources.getString(R.string.now_playing),
                     modifier,
                     secondary = resources.getString(
-                        if (backdrop.enabled) R.string.appearance_now_playing_backdrop else R.string.appearance_now_playing_classic
+                        if (backdrop.enabled) {
+                            R.string.appearance_now_playing_backdrop
+                        } else {
+                            R.string.appearance_now_playing_classic
+                        }
                     ),
                     secondaryToEnd = true,
                     toggleable = backdrop.enabled,
@@ -148,10 +170,7 @@ fun SidetrackAppearanceScreen(
  * colour. Back returns to Appearance, which shows the same colour as its first row's value.
  */
 @Composable
-fun SidetrackThemeScreen(
-    onBack: () -> Unit,
-    backLabel: String? = null
-) {
+fun SidetrackThemeScreen(onBack: () -> Unit, backLabel: String? = null) {
     val context = LocalContext.current.applicationContext
     val resources = context.resources
     val list = rememberLazyListState()
@@ -160,7 +179,13 @@ fun SidetrackThemeScreen(
 
     SidekitScaffold(
         resources.getString(R.string.appearance_theme),
-        actions = listOf(SideAction.back("back", backLabel ?: resources.getString(R.string.settings_appearance), onBack))
+        actions = listOf(
+            SideAction.back(
+                "back",
+                backLabel ?: resources.getString(R.string.settings_appearance),
+                onBack
+            )
+        )
     ) { padding ->
         SidekitList(padding, state = list) {
             caseColourChoices(theme.caseColour) { store.writeCaseColour(it) }
@@ -173,10 +198,12 @@ fun SidetrackThemeScreen(
  * the row that would edit it is not composed on a host-backed install, so the read side is all
  * that runs there.
  */
-internal fun themeStore(context: android.content.Context) = SharedPreferencesSidekitThemeStore(context, SidetrackLocalSettings.FILE)
+internal fun themeStore(context: android.content.Context) =
+    SharedPreferencesSidekitThemeStore(context, SidetrackLocalSettings.FILE)
 
 /** The active case colour's name, or Original for Sidekit's own blue. */
-internal fun themeCaseColourLabel(colour: CaseColour?, context: android.content.Context): String = colour?.label(context) ?: context.getString(R.string.appearance_theme_original)
+internal fun themeCaseColourLabel(colour: CaseColour?, context: android.content.Context): String =
+    colour?.label(context) ?: context.getString(R.string.appearance_theme_original)
 
 /** Reads the saved header-fade choice and observes later changes. */
 @Composable

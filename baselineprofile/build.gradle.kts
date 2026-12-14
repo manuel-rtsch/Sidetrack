@@ -51,7 +51,9 @@ baselineProfile {
 // the app module's own task. Without this dependency a run would profile whichever fixture build
 // happened to be on the device, and a fresh device would fail to find the package at all. A
 // reinstall preserves app data, so the account the run needs survives it.
-tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTest") }.configureEach {
+tasks.matching {
+    it.name.startsWith("connected") && it.name.endsWith("AndroidTest")
+}.configureEach {
     val variant = name.removePrefix("connected").removeSuffix("AndroidTest")
     dependsOn(":app:install$variant")
 }

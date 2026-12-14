@@ -101,7 +101,8 @@ abstract class ServiceRuntimeContractTest {
      * history and resume files predate [StoreNames] and keep their unprefixed names so an existing
      * install does not lose them.
      */
-    protected open fun stateFile(name: String) = File(context.filesDir, "sidetracks-$storeKey-$name.bin")
+    protected open fun stateFile(name: String) =
+        File(context.filesDir, "sidetracks-$storeKey-$name.bin")
 
     @Before
     fun clearState() {
@@ -172,7 +173,9 @@ abstract class ServiceRuntimeContractTest {
     // comment goes here because it is the one that used to carry punctuation.
     @Test
     fun theResumePointIsReadFromItsOwnAccountFile() {
-        FilePositionStore(stateFile("resume")).write(ResumePoint(MediaKey(service, MediaType.Track, "one"), 42_000L))
+        FilePositionStore(
+            stateFile("resume")
+        ).write(ResumePoint(MediaKey(service, MediaType.Track, "one"), 42_000L))
 
         val runtime = runtime()
 

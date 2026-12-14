@@ -99,7 +99,14 @@ fun Seek(
         keyTargetMs != null -> keyTargetMs!!
         else -> secondMs
     }
-    val shownFraction = if (seekable) (shownPositionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
+    val shownFraction = if (seekable) {
+        (shownPositionMs.toFloat() / durationMs).coerceIn(
+            0f,
+            1f
+        )
+    } else {
+        0f
+    }
     val trackColor = SidekitTheme.colors.surfaceA4
     val progressColor = SidekitTheme.colors.light
     // The knob turns accent-coloured while the bar owns the keypad, so slide mode is visible.
@@ -158,7 +165,10 @@ fun Seek(
                         if (seekable) dragFraction = (offset.x / size.width).coerceIn(0f, 1f)
                     },
                     onHorizontalDrag = { change, _ ->
-                        if (seekable) dragFraction = (change.position.x / size.width).coerceIn(0f, 1f)
+                        if (seekable) {
+                            dragFraction =
+                                (change.position.x / size.width).coerceIn(0f, 1f)
+                        }
                     },
                     onDragEnd = {
                         val target = dragFraction
@@ -190,7 +200,13 @@ fun Seek(
             // Centred with the slot when there is one: the times and the chip read as one line.
             val timeAlignment = if (middle == null) Alignment.TopStart else Alignment.CenterStart
             SidekitText(
-                if (buffering) resources.getString(R.string.seek_buffering) else formatDuration(shownPositionMs),
+                if (buffering) {
+                    resources.getString(
+                        R.string.seek_buffering
+                    )
+                } else {
+                    formatDuration(shownPositionMs)
+                },
                 Modifier.align(timeAlignment),
                 style = timeStyle
             )
@@ -284,7 +300,12 @@ fun Seek(
                     // Centre the track and knob in the focus strip so the ring has equal air
                     // above and below them.
                     val y = (size.height - h) / 2
-                    drawRoundRect(trackColor, Offset(inset, y), Size(trackWidth, h), CornerRadius(h / 2))
+                    drawRoundRect(
+                        trackColor,
+                        Offset(inset, y),
+                        Size(trackWidth, h),
+                        CornerRadius(h / 2)
+                    )
                     if (barFraction > 0f) {
                         val filled = inset + trackWidth * barFraction
                         drawRoundRect(

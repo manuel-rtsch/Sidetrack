@@ -19,7 +19,11 @@ import org.jellyfin.sdk.model.api.TranscodingProfile
  * Kept out of [SdkJellyfinApi.playback] so the branch that the 0.4.0 regression lived in can be
  * asserted offline: a `FakeJellyfinApi` stubs `playback()` wholesale, so nothing else covers it.
  */
-internal fun playbackStreamUrl(transcodingUrl: String?, baseUrl: String, directUrl: String): String = when {
+internal fun playbackStreamUrl(
+    transcodingUrl: String?,
+    baseUrl: String,
+    directUrl: String
+): String = when {
     transcodingUrl.isNullOrBlank() -> directUrl
     transcodingUrl.startsWith("http") -> transcodingUrl
     else -> baseUrl + transcodingUrl
@@ -62,13 +66,29 @@ internal fun jellyfinMusicProfile(maxStreamingBitrate: Int?): DeviceProfile {
         maxStaticMusicBitrate = ceiling,
         musicStreamingTranscodingBitrate = maxStreamingBitrate,
         directPlayProfiles = listOf(
-            DirectPlayProfile(container = "flac", audioCodec = "flac", type = DlnaProfileType.AUDIO),
+            DirectPlayProfile(
+                container = "flac",
+                audioCodec = "flac",
+                type = DlnaProfileType.AUDIO
+            ),
             DirectPlayProfile(container = "mp3", audioCodec = "mp3", type = DlnaProfileType.AUDIO),
             DirectPlayProfile(container = "m4a", audioCodec = "aac", type = DlnaProfileType.AUDIO),
             DirectPlayProfile(container = "aac", audioCodec = "aac", type = DlnaProfileType.AUDIO),
-            DirectPlayProfile(container = "ogg", audioCodec = "vorbis", type = DlnaProfileType.AUDIO),
-            DirectPlayProfile(container = "opus", audioCodec = "opus", type = DlnaProfileType.AUDIO),
-            DirectPlayProfile(container = "wav", audioCodec = "pcm_s16le", type = DlnaProfileType.AUDIO)
+            DirectPlayProfile(
+                container = "ogg",
+                audioCodec = "vorbis",
+                type = DlnaProfileType.AUDIO
+            ),
+            DirectPlayProfile(
+                container = "opus",
+                audioCodec = "opus",
+                type = DlnaProfileType.AUDIO
+            ),
+            DirectPlayProfile(
+                container = "wav",
+                audioCodec = "pcm_s16le",
+                type = DlnaProfileType.AUDIO
+            )
         ),
         transcodingProfiles = listOf(
             TranscodingProfile(

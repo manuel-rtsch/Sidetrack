@@ -50,9 +50,14 @@ class PlaybackControllerSessionTest : PlaybackControllerTestBase() {
         focusResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
         val engine = FakeEngine()
         var notifications = 0
-        controller = newController(engine, context = context, notifySync = { _, _ -> notifications++ })
+        controller =
+            newController(engine, context = context, notifySync = { _, _ -> notifications++ })
 
-        controller.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 12_000L)
+        controller.start(
+            MediaKey(ServiceId.Spotify, MediaType.Track, "a"),
+            "spotify:track:a",
+            12_000L
+        )
 
         assertTrue(controller.isActive)
         assertSame(controller, registry.active)
@@ -298,7 +303,11 @@ class PlaybackControllerSessionTest : PlaybackControllerTestBase() {
     @Test fun `stop clears the slot and reports it to the queue owner`() = runTest {
         val engine = FakeEngine()
         controller = newController(engine)
-        controller.setNowPlaying(track(uri = "spotify:track:a"), 0L, PlaybackSource("a", "spotify:track:a"))
+        controller.setNowPlaying(
+            track(uri = "spotify:track:a"),
+            0L,
+            PlaybackSource("a", "spotify:track:a")
+        )
         var stopped = 0
         controller.onStopped = { stopped++ }
 
@@ -391,8 +400,14 @@ class PlaybackControllerSessionTest : PlaybackControllerTestBase() {
         )
 
         elapsed = 10_500L
-        assertTrue("the player's playing event ends the wait", controller.shouldApplyEvent(isPlaying = true))
-        assertTrue("a confirmed resume stops filtering", controller.shouldApplyEvent(isPlaying = false))
+        assertTrue(
+            "the player's playing event ends the wait",
+            controller.shouldApplyEvent(isPlaying = true)
+        )
+        assertTrue(
+            "a confirmed resume stops filtering",
+            controller.shouldApplyEvent(isPlaying = false)
+        )
     }
 
     @Test fun `an unconfirmed command stops filtering after the deadline`() = runTest {

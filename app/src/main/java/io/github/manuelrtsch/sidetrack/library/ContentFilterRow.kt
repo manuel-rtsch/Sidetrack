@@ -57,7 +57,13 @@ import io.github.manuelrtsch.sidetrack.core.search
  * between the compact row (78) and the spacious one (97), so it reads as the same weight in both
  * modes instead of looking derived from either.
  */
-internal fun categoryCell(width: Dp, columns: Int, gap: Dp): Dp = if (columns <= 0) 0.dp else (width - gap * (columns - 1)) / columns
+internal fun categoryCell(width: Dp, columns: Int, gap: Dp): Dp = if (columns <=
+    0
+) {
+    0.dp
+} else {
+    (width - gap * (columns - 1)) / columns
+}
 
 /**
  * The lazy-list slot of the category row. Library and Search both put it first, so it fades as

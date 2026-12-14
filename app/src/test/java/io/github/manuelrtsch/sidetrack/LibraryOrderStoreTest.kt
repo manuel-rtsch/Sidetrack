@@ -23,7 +23,11 @@ class LibraryOrderStoreTest {
         listOf("spotify:album:b", "spotify:album:a")
     )
     private val jellyfinAlbums = StoredLibraryOrder(
-        LibraryOrderScope(ServiceId.Jellyfin, serverAddress = "http://music.local:8096", LibraryFilter.Albums),
+        LibraryOrderScope(
+            ServiceId.Jellyfin,
+            serverAddress = "http://music.local:8096",
+            LibraryFilter.Albums
+        ),
         listOf("jellyfin:album:z")
     )
 
@@ -78,5 +82,8 @@ class LibraryOrderStoreTest {
         assertTrue(store.read().isEmpty())
     }
 
-    private fun tempFile(name: String): File = File(context.cacheDir, "sidetrack-$name-${System.nanoTime()}.bin").also { it.delete() }
+    private fun tempFile(name: String): File =
+        File(context.cacheDir, "sidetrack-$name-${System.nanoTime()}.bin").also {
+            it.delete()
+        }
 }

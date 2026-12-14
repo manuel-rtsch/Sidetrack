@@ -76,7 +76,10 @@ class MusicLibraryTreeTest {
 
     @Test
     fun `a playlist card without a page address is read from its watch endpoint`() {
-        val page = MusicLibraryTree.page(grid(PLAYLIST_CARD.replace("\"browseId\":\"VLPLlate\"", "\"playlistId\":\"PLlate\"")), LibrarySection.Playlists)
+        val page = MusicLibraryTree.page(
+            grid(PLAYLIST_CARD.replace("\"browseId\":\"VLPLlate\"", "\"playlistId\":\"PLlate\"")),
+            LibrarySection.Playlists
+        )
 
         assertEquals("VLPLlate", (page.items.single() as YouTubeRow.PlaylistRow).playlist.browseId)
     }
@@ -96,17 +99,35 @@ class MusicLibraryTreeTest {
     @Test
     fun `a section without an address or an answer is empty`() {
         assertNull(MusicLibraryTree.browseIdOf(LibrarySection.Shows))
-        assertTrue(MusicLibraryTree.page(json.parseToJsonElement("""{"contents":{}}"""), LibrarySection.Liked).items.isEmpty())
-        assertTrue(MusicLibraryTree.page(json.parseToJsonElement("""{"contents":{}}"""), LibrarySection.Albums).items.isEmpty())
-        assertTrue(MusicLibraryTree.page(root("search-songs"), LibrarySection.Shows).items.isEmpty())
+        assertTrue(
+            MusicLibraryTree.page(
+                json.parseToJsonElement("""{"contents":{}}"""),
+                LibrarySection.Liked
+            ).items.isEmpty()
+        )
+        assertTrue(
+            MusicLibraryTree.page(
+                json.parseToJsonElement("""{"contents":{}}"""),
+                LibrarySection.Albums
+            ).items.isEmpty()
+        )
+        assertTrue(
+            MusicLibraryTree.page(root("search-songs"), LibrarySection.Shows).items.isEmpty()
+        )
     }
 
     @Test
     fun `each section is the address the web player uses`() {
         assertEquals("FEmusic_liked_videos", MusicLibraryTree.browseIdOf(LibrarySection.Liked))
-        assertEquals("FEmusic_liked_playlists", MusicLibraryTree.browseIdOf(LibrarySection.Playlists))
+        assertEquals(
+            "FEmusic_liked_playlists",
+            MusicLibraryTree.browseIdOf(LibrarySection.Playlists)
+        )
         assertEquals("FEmusic_liked_albums", MusicLibraryTree.browseIdOf(LibrarySection.Albums))
-        assertEquals("FEmusic_library_corpus_track_artists", MusicLibraryTree.browseIdOf(LibrarySection.Artists))
+        assertEquals(
+            "FEmusic_library_corpus_track_artists",
+            MusicLibraryTree.browseIdOf(LibrarySection.Artists)
+        )
     }
 
     private fun grid(card: String): JsonElement = json.parseToJsonElement(
@@ -118,7 +139,8 @@ class MusicLibraryTreeTest {
         """{"contents":{"musicShelfRenderer":{"contents":[{"musicResponsiveListItemRenderer":$row}]}}}"""
     )
 
-    private fun root(name: String): JsonElement = json.parseToJsonElement(javaClass.getResource("/youtube/$name.json")!!.readText())
+    private fun root(name: String): JsonElement =
+        json.parseToJsonElement(javaClass.getResource("/youtube/$name.json")!!.readText())
 
     private companion object {
         const val LIBRARY_ARTIST_ROW = """{

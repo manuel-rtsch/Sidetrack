@@ -26,10 +26,11 @@ class SearchPageCacheTest {
     private val playlist = MockSpotifyDataSource.playlists.first()
     private val show = MockSpotifyDataSource.shows.first()
 
-    private fun state(vararg pages: Pair<SearchScope, LibraryPage>, query: String = "night") = SidetrackUiState(
-        query = query,
-        searchPages = mapOf(query to pages.toMap())
-    )
+    private fun state(vararg pages: Pair<SearchScope, LibraryPage>, query: String = "night") =
+        SidetrackUiState(
+            query = query,
+            searchPages = mapOf(query to pages.toMap())
+        )
 
     @Test
     fun `the open result set is a projection of its own query's pages`() {
@@ -54,7 +55,11 @@ class SearchPageCacheTest {
     fun `a first page replaces a list still on its first page`() {
         val opened = state(SearchScope.Tracks to LibraryPage(listOf(track), hasMore = true))
 
-        val replaced = opened.withSearchFirstPage(SearchScope.Tracks, listOf(track2), hasMore = false)
+        val replaced = opened.withSearchFirstPage(
+            SearchScope.Tracks,
+            listOf(track2),
+            hasMore = false
+        )
 
         assertEquals(listOf<Any>(track2), replaced.searchResults.tracks)
         assertFalse(SearchScope.Tracks in replaced.searchHasMore)
@@ -65,7 +70,11 @@ class SearchPageCacheTest {
         val deep = List(CATALOG_PAGE_SIZE + 1) { track }
         val opened = state(SearchScope.Tracks to LibraryPage(deep, hasMore = true))
 
-        val refreshed = opened.withSearchFirstPage(SearchScope.Tracks, listOf(track), hasMore = false)
+        val refreshed = opened.withSearchFirstPage(
+            SearchScope.Tracks,
+            listOf(track),
+            hasMore = false
+        )
 
         assertEquals(CATALOG_PAGE_SIZE + 1, refreshed.searchResults.tracks.size)
         assertTrue(SearchScope.Tracks in refreshed.searchHasMore)

@@ -47,7 +47,15 @@ internal data class InfoLineText(val credit: String, val details: String) {
  * they run for. Everything after the year is optional; a provider that reports no total running
  * time simply leaves the third fact out instead of shortening the line.
  */
-internal fun infoDetails(year: Int, count: String?, duration: String? = null): String = listOfNotNull(year.takeIf { it > 0 }?.toString(), count, duration).joinToString(" · ")
+internal fun infoDetails(year: Int, count: String?, duration: String? = null): String =
+    listOfNotNull(
+        year.takeIf {
+            it >
+                0
+        }?.toString(),
+        count,
+        duration
+    ).joinToString(" · ")
 
 /**
  * The header facts for any collection page. One order and one vocabulary for albums, playlists,
@@ -70,9 +78,17 @@ internal fun collectionInfo(collection: Collection): InfoLineText {
         collection.totalItems <= 0 -> null
 
         collection.type == CollectionType.Show ->
-            resources.getQuantityString(R.plurals.info_episodes, collection.totalItems, collection.totalItems)
+            resources.getQuantityString(
+                R.plurals.info_episodes,
+                collection.totalItems,
+                collection.totalItems
+            )
 
-        else -> resources.getQuantityString(R.plurals.info_tracks, collection.totalItems, collection.totalItems)
+        else -> resources.getQuantityString(
+            R.plurals.info_tracks,
+            collection.totalItems,
+            collection.totalItems
+        )
     }
     // Only a provider's own figure reaches the line: a sum over the loaded rows would name one page
     // and read as the whole playlist, and a single track's few seconds is not worth a third fact.
@@ -92,7 +108,13 @@ internal fun collectionInfo(collection: Collection): InfoLineText {
  * the row switches to two lines before the credit would have to ellipsise; [trailing] is the gap
  * and, when the line is a link, the arrow's slot.
  */
-internal fun infoLineStacks(creditWidth: Int, detailsWidth: Int, availableWidth: Int, trailing: Int): Boolean = creditWidth > 0 && detailsWidth > 0 && creditWidth + detailsWidth + trailing > availableWidth
+internal fun infoLineStacks(
+    creditWidth: Int,
+    detailsWidth: Int,
+    availableWidth: Int,
+    trailing: Int
+): Boolean =
+    creditWidth > 0 && detailsWidth > 0 && creditWidth + detailsWidth + trailing > availableWidth
 
 /**
  * How far the labels stay from the line's own edge. The focus ring is drawn on that edge, 5 dp
@@ -131,7 +153,15 @@ internal fun InfoLine(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val trailing = with(density) {
-        (if (text.credit.isNotBlank() && text.details.isNotBlank()) InfoLineGap else 0.dp).roundToPx() +
+        (
+            if (text.credit.isNotBlank() &&
+                text.details.isNotBlank()
+            ) {
+                InfoLineGap
+            } else {
+                0.dp
+            }
+            ).roundToPx() +
             (if (onClick != null) InfoLineArrowSlot else 0.dp).roundToPx()
     }
     BoxWithConstraints(
@@ -140,7 +170,11 @@ internal fun InfoLine(
             .clip(SidekitTheme.shapes.control)
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick)
+                    Modifier.clickable(
+                        onClickLabel = onClickLabel,
+                        role = Role.Button,
+                        onClick = onClick
+                    )
                 } else {
                     Modifier
                 }
@@ -148,24 +182,46 @@ internal fun InfoLine(
             .padding(horizontal = InfoLineInset, vertical = 4.dp)
     ) {
         val creditWidth = if (text.credit.isNotBlank()) {
-            measurer.measure(text.credit, style = creditStyle, maxLines = 1, softWrap = false).size.width
+            measurer.measure(
+                text.credit,
+                style = creditStyle,
+                maxLines = 1,
+                softWrap = false
+            ).size.width
         } else {
             0
         }
         val detailsWidth = if (text.details.isNotBlank()) {
-            measurer.measure(text.details, style = detailsStyle, maxLines = 1, softWrap = false).size.width
+            measurer.measure(
+                text.details,
+                style = detailsStyle,
+                maxLines = 1,
+                softWrap = false
+            ).size.width
         } else {
             0
         }
         val stacked = stacked ||
-            (constraints.hasBoundedWidth && infoLineStacks(creditWidth, detailsWidth, constraints.maxWidth, trailing))
+            (
+                constraints.hasBoundedWidth &&
+                    infoLineStacks(creditWidth, detailsWidth, constraints.maxWidth, trailing)
+                )
         if (stacked) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.5.dp)) {
                     SidekitText(text.credit, style = creditStyle, maxLines = 1)
-                    SidekitText(text.details, style = detailsStyle, color = SidekitTheme.colors.surfaceA6, maxLines = 1)
+                    SidekitText(
+                        text.details,
+                        style = detailsStyle,
+                        color = SidekitTheme.colors.surfaceA6,
+                        maxLines = 1
+                    )
                 }
-                if (onClick != null) LinkArrow(Modifier.padding(start = 8.dp), size = InfoLineArrowSize)
+                if (onClick !=
+                    null
+                ) {
+                    LinkArrow(Modifier.padding(start = 8.dp), size = InfoLineArrowSize)
+                }
             }
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -183,7 +239,11 @@ internal fun InfoLine(
                         textAlign = TextAlign.End
                     )
                 }
-                if (onClick != null) LinkArrow(Modifier.padding(start = 8.dp), size = InfoLineArrowSize)
+                if (onClick !=
+                    null
+                ) {
+                    LinkArrow(Modifier.padding(start = 8.dp), size = InfoLineArrowSize)
+                }
             }
         }
     }

@@ -30,23 +30,35 @@ class FakePlexApi : PlexApi {
 
     override suspend fun musicSections(): List<PlexSection> = sections
 
-    override suspend fun tracks(sectionKey: String, offset: Int, limit: Int, likedOnly: Boolean): PlexPage = page(tracks, offset, limit)
+    override suspend fun tracks(
+        sectionKey: String,
+        offset: Int,
+        limit: Int,
+        likedOnly: Boolean
+    ): PlexPage = page(tracks, offset, limit)
 
-    override suspend fun albums(sectionKey: String, offset: Int, limit: Int): PlexPage = page(albums, offset, limit)
+    override suspend fun albums(sectionKey: String, offset: Int, limit: Int): PlexPage =
+        page(albums, offset, limit)
 
-    override suspend fun artists(sectionKey: String, offset: Int, limit: Int): PlexPage = page(artists, offset, limit)
+    override suspend fun artists(sectionKey: String, offset: Int, limit: Int): PlexPage =
+        page(artists, offset, limit)
 
-    override suspend fun playlists(offset: Int, limit: Int): PlexPage = page(playlists, offset, limit)
+    override suspend fun playlists(offset: Int, limit: Int): PlexPage =
+        page(playlists, offset, limit)
 
-    override suspend fun playlistItems(playlistKey: String, offset: Int, limit: Int): PlexPage = page(playlistItems, offset, limit)
+    override suspend fun playlistItems(playlistKey: String, offset: Int, limit: Int): PlexPage =
+        page(playlistItems, offset, limit)
 
     override suspend fun item(ratingKey: String): PlexItem? = items[ratingKey]
 
-    override suspend fun albumTracks(albumKey: String, offset: Int, limit: Int): PlexPage = page(playlistItems, offset, limit)
+    override suspend fun albumTracks(albumKey: String, offset: Int, limit: Int): PlexPage =
+        page(playlistItems, offset, limit)
 
-    override suspend fun artistAlbums(artistKey: String, offset: Int, limit: Int): PlexPage = page(albums, offset, limit)
+    override suspend fun artistAlbums(artistKey: String, offset: Int, limit: Int): PlexPage =
+        page(albums, offset, limit)
 
-    override suspend fun artistTracks(artistKey: String, offset: Int, limit: Int): PlexPage = page(tracks, offset, limit)
+    override suspend fun artistTracks(artistKey: String, offset: Int, limit: Int): PlexPage =
+        page(tracks, offset, limit)
 
     override suspend fun search(query: String, limit: Int): PlexSearchResult = searchResult
 
@@ -64,7 +76,12 @@ class FakePlexApi : PlexApi {
 
     override suspend fun machineIdentifier(): String = machine
 
-    override suspend fun reportTimeline(ratingKey: String, state: String, timeMs: Long, durationMs: Long) {
+    override suspend fun reportTimeline(
+        ratingKey: String,
+        state: String,
+        timeMs: Long,
+        durationMs: Long
+    ) {
         timelines += Triple(ratingKey, state, timeMs)
     }
 
@@ -82,7 +99,11 @@ class FakePlexApi : PlexApi {
     }
 }
 
-internal fun trackItem(id: String, title: String = "Track $id", partKey: String = "/library/parts/$id/file.mp3") = PlexItem(
+internal fun trackItem(
+    id: String,
+    title: String = "Track $id",
+    partKey: String = "/library/parts/$id/file.mp3"
+) = PlexItem(
     ratingKey = id,
     title = title,
     kind = PlexKind.Track,
@@ -96,11 +117,12 @@ internal fun trackItem(id: String, title: String = "Track $id", partKey: String 
     partKey = partKey
 )
 
-internal fun playlistItem(id: String, title: String = "Playlist $id", smart: Boolean = false) = PlexItem(
-    ratingKey = id,
-    title = title,
-    kind = PlexKind.Playlist,
-    leafCount = 2,
-    smart = smart,
-    composite = "/playlists/$id/composite/1"
-)
+internal fun playlistItem(id: String, title: String = "Playlist $id", smart: Boolean = false) =
+    PlexItem(
+        ratingKey = id,
+        title = title,
+        kind = PlexKind.Playlist,
+        leafCount = 2,
+        smart = smart,
+        composite = "/playlists/$id/composite/1"
+    )

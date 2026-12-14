@@ -88,7 +88,12 @@ fun Modifier.rowState(audio: RowAudio?, saved: SavedBadge?): Modifier {
     }
     val membership = saved?.let { stringResource(it.label) }
     val label = when {
-        playback != null && membership != null -> stringResource(rowStateLabel, playback, membership)
+        playback != null && membership != null -> stringResource(
+            rowStateLabel,
+            playback,
+            membership
+        )
+
         else -> playback ?: membership.orEmpty()
     }
     return semantics { stateDescription = label }

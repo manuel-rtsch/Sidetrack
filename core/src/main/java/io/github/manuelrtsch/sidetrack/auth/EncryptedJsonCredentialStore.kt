@@ -36,7 +36,8 @@ abstract class EncryptedJsonCredentialStore<T>(protected val store: JsonStore) {
     }
 
     /** The text under [key], or null when it was never written or was left empty. */
-    protected fun JSONObject.readString(key: String): String? = optString(key).takeIf { it.isNotEmpty() }
+    protected fun JSONObject.readString(key: String): String? =
+        optString(key).takeIf { it.isNotEmpty() }
 
     companion object {
         /** Shown when sign-in worked but the session could not be kept on this device. */

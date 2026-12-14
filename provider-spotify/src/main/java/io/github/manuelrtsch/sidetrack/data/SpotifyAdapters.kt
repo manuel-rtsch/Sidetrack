@@ -45,7 +45,11 @@ class SpotifyMediaCatalog(
     /** The runtime supplies this so a read-only fallback can turn playlist editing off. */
     override val capabilities: ServiceCapabilities get() = catalogCapabilities()
 
-    override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> = catalog.library(section.toFilter(), offset, limit)
+    override suspend fun library(
+        section: LibrarySection,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> = catalog.library(section.toFilter(), offset, limit)
 
     override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? {
         val type = key.type.toCollectionType() ?: return null
@@ -55,7 +59,8 @@ class SpotifyMediaCatalog(
     override suspend fun artist(key: MediaKey): Artist? = catalog.artist(key.id)
 
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
-        val uri = item.uri ?: throw IllegalStateException("Spotify item ${item.key.encode()} has no URI")
+        val uri =
+            item.uri ?: throw IllegalStateException("Spotify item ${item.key.encode()} has no URI")
         return PlaybackSource(id = item.key.encode(), uri = uri)
     }
 
@@ -90,7 +95,9 @@ class SpotifyMediaCatalog(
         return Page(items = tracks, hasMore = tracks.size >= limit)
     }
 
-    override suspend fun radioStation(seed: MediaKey, limit: Int): Station = if (seed.type == MediaType.Artist) {
+    override suspend fun radioStation(seed: MediaKey, limit: Int): Station = if (seed.type ==
+        MediaType.Artist
+    ) {
         catalog.artistRadioStation(seed.id, limit)
     } else {
         catalog.songRadioStation(seed.id, limit)
@@ -98,9 +105,7 @@ class SpotifyMediaCatalog(
 }
 
 /** Spotify's existing writer behind the neutral [MediaLibraryWriter] contract. */
-class SpotifyMediaLibraryWriter(
-    private val writer: SpotifyLibraryWriter
-) : MediaLibraryWriter {
+class SpotifyMediaLibraryWriter(private val writer: SpotifyLibraryWriter) : MediaLibraryWriter {
     override suspend fun isSaved(item: MediaKey): Boolean? = when (item.type) {
         MediaType.Track -> writer.isTrackSaved(item.id)
         else -> item.type.toCollectionType()?.let { writer.isSaved(it, item.id) }
@@ -138,15 +143,15 @@ class SpotifyMediaLibraryWriter(
         writer.removeFromPlaylist(playlist.id, uri)
     }
 
-    override suspend fun renamePlaylist(playlist: MediaKey, name: String): Boolean = writer.renamePlaylist(playlist.id, name)
+    override suspend fun renamePlaylist(playlist: MediaKey, name: String): Boolean =
+        writer.renamePlaylist(playlist.id, name)
 
-    override suspend fun deletePlaylist(playlist: MediaKey): Boolean = writer.deletePlaylist(playlist.id)
+    override suspend fun deletePlaylist(playlist: MediaKey): Boolean =
+        writer.deletePlaylist(playlist.id)
 }
 
 /** Spotify's OAuth flow behind [ServiceAuth]. */
-class SpotifyServiceAuth(
-    private val session: SpotifySession
-) : ServiceAuth {
+class SpotifyServiceAuth(private val session: SpotifySession) : ServiceAuth {
     override suspend fun signIn(input: AuthInput): ServiceAccount {
         val browser = input as? AuthInput.Browser
             ?: throw IllegalArgumentException("Spotify needs a browser sign-in")
@@ -154,7 +159,8 @@ class SpotifyServiceAuth(
         return account()
     }
 
-    override suspend fun restore(): ServiceAccount? = if (session.signedIn.value) account() else null
+    override suspend fun restore(): ServiceAccount? =
+        if (session.signedIn.value) account() else null
 
     override suspend fun signOut() {
         session.signOut()
@@ -168,7 +174,8 @@ class SpotifyServiceAuth(
 }
 
 /** Spotify's editorial playlists are owned by the account `spotify`; show the brand instead. */
-internal fun spotifyOwnerName(owner: String): String = if (owner.equals("spotify", ignoreCase = true)) "Spotify" else owner
+internal fun spotifyOwnerName(owner: String): String =
+    if (owner.equals("spotify", ignoreCase = true)) "Spotify" else owner
 
 /** Spotify's identity and label, available without building a session or a runtime. */
 object SpotifyService {
@@ -180,9 +187,7 @@ object SpotifyService {
  * The Spotify provider. It wraps the existing session, catalog, writer and librespot engine so
  * the app can treat Spotify as one service among several without changing playback.
  */
-class SpotifyProvider(
-    private val session: SpotifySession
-) : MusicServiceProvider {
+class SpotifyProvider(private val session: SpotifySession) : MusicServiceProvider {
     override val id: ServiceId = SpotifyService.id
     override val displayName: String = SpotifyService.DISPLAY_NAME
     override val capabilities: ServiceCapabilities = ServiceCapabilities.All

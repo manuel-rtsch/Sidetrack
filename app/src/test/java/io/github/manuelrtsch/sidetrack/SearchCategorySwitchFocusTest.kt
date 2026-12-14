@@ -83,7 +83,9 @@ class SearchCategorySwitchFocusTest {
         compose.onNodeWithText(from).requestFocus()
         compose.waitForIdle()
         compose.onNode(isFocused()).performKeyInput { keyDown(key) }
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(KeypadTiming.LONG_PRESS_MS + 100))
+        shadowOf(
+            Looper.getMainLooper()
+        ).idleFor(Duration.ofMillis(KeypadTiming.LONG_PRESS_MS + 100))
         compose.waitForIdle()
         compose.onNode(isFocused()).performKeyInput { keyUp(key) }
         compose.waitForIdle()

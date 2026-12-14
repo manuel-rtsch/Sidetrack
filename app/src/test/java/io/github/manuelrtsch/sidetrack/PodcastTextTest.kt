@@ -24,7 +24,10 @@ class PodcastTextTest {
 
     @Test
     fun decodesCommonAndNumericEntities() {
-        assertEquals("Tom & Jerry — “live”…", plainPodcastText("Tom &amp; Jerry &mdash; &ldquo;live&rdquo;&hellip;"))
+        assertEquals(
+            "Tom & Jerry — “live”…",
+            plainPodcastText("Tom &amp; Jerry &mdash; &ldquo;live&rdquo;&hellip;")
+        )
         assertEquals("A + B", plainPodcastText("A &#43; B"))
     }
 
@@ -57,7 +60,10 @@ class PodcastTextTest {
             episodeNumber = 42,
             explicit = true
         )
-        assertEquals("Ep. 42 · 9 Apr 2025 · 42:09 · E", episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources))
+        assertEquals(
+            "Ep. 42 · 9 Apr 2025 · 42:09 · E",
+            episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources)
+        )
     }
 
     @Test
@@ -92,8 +98,18 @@ class PodcastTextTest {
         )
         val progress = EpisodeProgress("e1", 1_200_000L, 2_529_000L, 0L, completed = false)
 
-        assertEquals("Ep. 42 · 9 Apr 2025 · 23m left", episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources, progress))
-        assertEquals("Ep. 42 · 9 Apr 2025 · Played", episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources, progress.copy(completed = true)))
+        assertEquals(
+            "Ep. 42 · 9 Apr 2025 · 23m left",
+            episodeMetaLine(episode, RuntimeEnvironment.getApplication().resources, progress)
+        )
+        assertEquals(
+            "Ep. 42 · 9 Apr 2025 · Played",
+            episodeMetaLine(
+                episode,
+                RuntimeEnvironment.getApplication().resources,
+                progress.copy(completed = true)
+            )
+        )
     }
 
     @Test

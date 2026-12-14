@@ -36,18 +36,38 @@ class PlaylistShowGutterTest : GutterTestBase() {
 
     private fun showPlaylist(
         saved: Boolean = false,
-        onSave: () -> Unit = {},
+        onSave: () -> Unit = {
+        },
         onQueue: () -> Unit = {}
     ) = showGutterRow { gutter, bar ->
-        PlaylistGutterRow(key, playlist, gutter, bar, saved = saved, onSave = onSave, onAddToQueue = onQueue, onClick = {})
+        PlaylistGutterRow(
+            key,
+            playlist,
+            gutter,
+            bar,
+            saved = saved,
+            onSave = onSave,
+            onAddToQueue = onQueue,
+            onClick = {}
+        )
     }
 
     private fun showShow(
         saved: Boolean = false,
-        onSave: () -> Unit = {},
+        onSave: () -> Unit = {
+        },
         onQueueLatest: () -> Unit = {}
     ) = showGutterRow { gutter, bar ->
-        ShowGutterRow(key, show, gutter, bar, saved = saved, onSave = onSave, onAddLatestToQueue = onQueueLatest, onClick = {})
+        ShowGutterRow(
+            key,
+            show,
+            gutter,
+            bar,
+            saved = saved,
+            onSave = onSave,
+            onAddLatestToQueue = onQueueLatest,
+            onClick = {}
+        )
     }
 
     @Test

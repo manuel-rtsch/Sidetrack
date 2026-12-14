@@ -63,7 +63,10 @@ class RadioStationStateTest {
 
     @Test
     fun aFailureIsReportedInsteadOfTheLoad() {
-        val state = RadioUiState(radioSeedId = "seed", radioError = UiText.of(R.string.notice_radio_no_similar))
+        val state = RadioUiState(
+            radioSeedId = "seed",
+            radioError = UiText.of(R.string.notice_radio_no_similar)
+        )
             .songStation("seed")
 
         assertEquals(UiText.of(R.string.notice_radio_no_similar), state.error)

@@ -27,7 +27,12 @@ internal object MusicRows {
      * A playable row. [album], [albumBrowseId] and [artist] are the page's own values, used when the
      * row does not repeat them: a track inside an album prints its title and artist, not its album.
      */
-    fun track(row: JsonObject, album: String = "", albumBrowseId: String? = null, artist: String = ""): YouTubeTrack {
+    fun track(
+        row: JsonObject,
+        album: String = "",
+        albumBrowseId: String? = null,
+        artist: String = ""
+    ): YouTubeTrack {
         val columns = columns(row)
         val details = columns.drop(1).flatMap { MusicJson.detailRuns(it.path(FLEX, "text")) }
         val duration = durations(row, columns)
@@ -51,7 +56,9 @@ internal object MusicRows {
     fun album(row: JsonObject): YouTubeAlbum {
         val details = MusicJson.detailRuns(columns(row).getOrNull(1)?.path(FLEX, "text"))
         val artistRun = details.firstOrNull { it.browseId?.startsWith(CHANNEL_PREFIX) == true }
-        val year = details.lastOrNull { MusicJson.yearOf(it.text) != 0 }?.let { MusicJson.yearOf(it.text) } ?: 0
+        val year =
+            details.lastOrNull { MusicJson.yearOf(it.text) != 0 }?.let { MusicJson.yearOf(it.text) }
+                ?: 0
         return YouTubeAlbum(
             browseId = MusicJson.browseIdOf(row).orEmpty(),
             title = MusicJson.textOf(columns(row).firstOrNull()?.path(FLEX, "text")),
@@ -93,14 +100,18 @@ internal object MusicRows {
     /** A playlist row: the owner links to a channel, so its name and id come from the same run. */
     fun playlist(row: JsonObject): YouTubePlaylist {
         val details = MusicJson.detailRuns(columns(row).getOrNull(1)?.path(FLEX, "text"))
-        val ownerRun = details.firstOrNull { it.browseId?.startsWith(CHANNEL_PREFIX) == true } ?: details.firstOrNull()
+        val ownerRun =
+            details.firstOrNull { it.browseId?.startsWith(CHANNEL_PREFIX) == true }
+                ?: details.firstOrNull()
         return YouTubePlaylist(
             browseId = MusicJson.browseIdOf(row).orEmpty(),
             title = MusicJson.textOf(columns(row).firstOrNull()?.path(FLEX, "text")),
             owner = ownerRun?.text.orEmpty(),
             ownerBrowseId = ownerRun?.browseId,
             artUrl = MusicJson.artUrlOf(row),
-            trackCount = details.firstNotNullOfOrNull { SongCount.find(it.text)?.groupValues?.get(1)?.toIntOrNull() }
+            trackCount = details.firstNotNullOfOrNull {
+                SongCount.find(it.text)?.groupValues?.get(1)?.toIntOrNull()
+            }
         )
     }
 
@@ -116,7 +127,11 @@ internal object MusicRows {
             title = MusicJson.textOf(card["title"]),
             artist = artistRun?.text.orEmpty(),
             artistBrowseId = artistRun?.browseId,
-            year = details.lastOrNull { MusicJson.yearOf(it.text) != 0 }?.let { MusicJson.yearOf(it.text) } ?: 0,
+            year =
+                details.lastOrNull {
+                    MusicJson.yearOf(it.text) != 0
+                }?.let { MusicJson.yearOf(it.text) }
+                    ?: 0,
             artUrl = MusicJson.artUrlOf(card)
         )
     }
@@ -139,7 +154,9 @@ internal object MusicRows {
             owner = ownerRun?.text.orEmpty(),
             ownerBrowseId = ownerRun?.browseId,
             artUrl = MusicJson.artUrlOf(card),
-            trackCount = details.firstNotNullOfOrNull { SongCount.find(it.text)?.groupValues?.get(1)?.toIntOrNull() }
+            trackCount = details.firstNotNullOfOrNull {
+                SongCount.find(it.text)?.groupValues?.get(1)?.toIntOrNull()
+            }
         )
     }
 
@@ -173,8 +190,9 @@ internal object MusicRows {
             .firstOrNull()
     }
 
-    private fun columns(row: JsonObject): List<JsonObject> = (row["flexColumns"] as? JsonArray).orEmpty()
-        .mapNotNull { it as? JsonObject }
+    private fun columns(row: JsonObject): List<JsonObject> =
+        (row["flexColumns"] as? JsonArray).orEmpty()
+            .mapNotNull { it as? JsonObject }
 
     private const val CHANNEL_PREFIX = "UC"
 

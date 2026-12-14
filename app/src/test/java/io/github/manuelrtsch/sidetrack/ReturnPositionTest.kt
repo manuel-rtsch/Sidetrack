@@ -31,13 +31,22 @@ class ReturnPositionTest {
     @Test
     fun `the slot is counted from the first row, not from the top of the list`() {
         // Index 2 is the first row: the tiles and the credit line sit above it.
-        assertEquals("trackA", returnRowKey(remembered = null, index = 2, rowKeys = keys, firstRowIndex = 2))
-        assertEquals("trackC", returnRowKey(remembered = null, index = 4, rowKeys = keys, firstRowIndex = 2))
+        assertEquals(
+            "trackA",
+            returnRowKey(remembered = null, index = 2, rowKeys = keys, firstRowIndex = 2)
+        )
+        assertEquals(
+            "trackC",
+            returnRowKey(remembered = null, index = 4, rowKeys = keys, firstRowIndex = 2)
+        )
     }
 
     @Test
     fun `a slot below the last row stays on the last row`() {
-        assertEquals("trackD", returnRowKey(remembered = null, index = 60, rowKeys = keys, firstRowIndex = 2))
+        assertEquals(
+            "trackD",
+            returnRowKey(remembered = null, index = 60, rowKeys = keys, firstRowIndex = 2)
+        )
     }
 
     @Test
@@ -49,13 +58,19 @@ class ReturnPositionTest {
     fun `the first visible row skips the header above the rows`() {
         assertEquals(
             "trackB",
-            visibleReturnRowKey(visibleIndices = listOf(0, 1, 3, 4), rowKeys = keys, firstRowIndex = 2)
+            visibleReturnRowKey(
+                visibleIndices = listOf(0, 1, 3, 4),
+                rowKeys = keys,
+                firstRowIndex = 2
+            )
         )
     }
 
     @Test
     fun `a window showing only header rows names no row`() {
-        assertNull(visibleReturnRowKey(visibleIndices = listOf(0, 1), rowKeys = keys, firstRowIndex = 2))
+        assertNull(
+            visibleReturnRowKey(visibleIndices = listOf(0, 1), rowKeys = keys, firstRowIndex = 2)
+        )
     }
 
     @Test

@@ -81,7 +81,11 @@ class InnerTubeMusicApi private constructor(
     private val sabr: SabrPlayback = SabrPlayback(http)
 ) : MusicApi {
 
-    override suspend fun search(query: String, scope: SearchScope, continuation: String?): YouTubePage<YouTubeRow> {
+    override suspend fun search(
+        query: String,
+        scope: SearchScope,
+        continuation: String?
+    ): YouTubePage<YouTubeRow> {
         val filter = SearchFilter.of(scope) ?: return YouTubePage()
         // A continuation request carries the token and nothing else: the query and the filter are
         // already inside it, which is why the shelved answer needs no second parameter.
@@ -93,9 +97,16 @@ class InnerTubeMusicApi private constructor(
         return MusicSearchTree.page(json.parseToJsonElement(body), scope)
     }
 
-    override suspend fun collection(browseId: String, continuation: String?): YouTubeCollectionPage = MusicBrowseTree.collectionPage(json.parseToJsonElement(browse(browseId, continuation)))
+    override suspend fun collection(
+        browseId: String,
+        continuation: String?
+    ): YouTubeCollectionPage =
+        MusicBrowseTree.collectionPage(json.parseToJsonElement(browse(browseId, continuation)))
 
-    override suspend fun library(section: LibrarySection, continuation: String?): YouTubePage<YouTubeRow> {
+    override suspend fun library(
+        section: LibrarySection,
+        continuation: String?
+    ): YouTubePage<YouTubeRow> {
         val browseId = MusicLibraryTree.browseIdOf(section) ?: return YouTubePage()
         val body = try {
             tube.browse(
@@ -106,9 +117,18 @@ class InnerTubeMusicApi private constructor(
         } catch (refused: InnerTubeHttpException) {
             // A cookie YouTube has stopped accepting answers 401 or 403, which is not a network
             // failure: the catalog turns it into an expiry and forgets the credential.
-            if (refused.status.value == HTTP_UNAUTHORIZED || refused.status.value == HTTP_FORBIDDEN) {
-                Log.w(TAG, "library ${section.name.lowercase()} refused: HTTP ${refused.status.value}")
-                throw ServiceException(ServiceFailure.AuthenticationExpired, REFUSED_ACCOUNT, refused)
+            if (refused.status.value == HTTP_UNAUTHORIZED ||
+                refused.status.value == HTTP_FORBIDDEN
+            ) {
+                Log.w(
+                    TAG,
+                    "library ${section.name.lowercase()} refused: HTTP ${refused.status.value}"
+                )
+                throw ServiceException(
+                    ServiceFailure.AuthenticationExpired,
+                    REFUSED_ACCOUNT,
+                    refused
+                )
             }
             throw refused
         } catch (transport: Throwable) {
@@ -144,7 +164,10 @@ class InnerTubeMusicApi private constructor(
         return page
     }
 
-    override suspend fun radio(station: YouTubeStation, continuation: String?): YouTubePage<YouTubeTrack> {
+    override suspend fun radio(
+        station: YouTubeStation,
+        continuation: String?
+    ): YouTubePage<YouTubeTrack> {
         // A continuation carries the station already; only the first request has to name it.
         val body = tube.next(
             client = YouTubeClient.WEB_REMIX,
@@ -177,24 +200,33 @@ class InnerTubeMusicApi private constructor(
     }
 
     override suspend fun createPlaylist(title: String): String? {
-        val body = mutation("create a playlist") { tube.createPlaylist(YouTubeClient.WEB_REMIX, title) }
+        val body =
+            mutation("create a playlist") { tube.createPlaylist(YouTubeClient.WEB_REMIX, title) }
         return json.parseToJsonElement(body.runCatching { this }.getOrElse { "" })
             .let { (it as? JsonObject)?.get("playlistId")?.asText() }
             ?.takeIf(String::isNotBlank)
     }
 
     override suspend fun addToPlaylist(playlistId: String, videoId: String) {
-        mutation("add to the playlist") { tube.addToPlaylist(YouTubeClient.WEB_REMIX, playlistId, videoId) }
+        mutation("add to the playlist") {
+            tube.addToPlaylist(YouTubeClient.WEB_REMIX, playlistId, videoId)
+        }
     }
 
-    override suspend fun removeFromPlaylist(playlistId: String, videoId: String, setVideoId: String) {
+    override suspend fun removeFromPlaylist(
+        playlistId: String,
+        videoId: String,
+        setVideoId: String
+    ) {
         mutation("remove from the playlist") {
             tube.removePlaylistSong(YouTubeClient.WEB_REMIX, playlistId, setVideoId, videoId)
         }
     }
 
     override suspend fun renamePlaylist(playlistId: String, title: String) {
-        mutation("rename the playlist") { tube.renamePlaylist(YouTubeClient.WEB_REMIX, playlistId, title) }
+        mutation("rename the playlist") {
+            tube.renamePlaylist(YouTubeClient.WEB_REMIX, playlistId, title)
+        }
     }
 
     override suspend fun deletePlaylist(playlistId: String) {
@@ -218,26 +250,37 @@ class InnerTubeMusicApi private constructor(
             if (e.status.value == HTTP_UNAUTHORIZED || e.status.value == HTTP_FORBIDDEN) {
                 throw ServiceException(ServiceFailure.AuthenticationExpired, REFUSED_ACCOUNT, e)
             }
-            throw ServiceException(ServiceFailure.NotAllowed, "YouTube Music refused to $operation (HTTP ${e.status.value})", e)
+            throw ServiceException(
+                ServiceFailure.NotAllowed,
+                "YouTube Music refused to $operation (HTTP ${e.status.value})",
+                e
+            )
         }
         if (response.status.value == HTTP_UNAUTHORIZED || response.status.value == HTTP_FORBIDDEN) {
             throw ServiceException(ServiceFailure.AuthenticationExpired, REFUSED_ACCOUNT)
         }
         val text = runCatching { response.bodyAsText() }.getOrDefault("")
         if (!response.status.isSuccess()) {
-            throw ServiceException(ServiceFailure.NotAllowed, "YouTube Music refused to $operation (HTTP ${response.status.value})")
+            throw ServiceException(
+                ServiceFailure.NotAllowed,
+                "YouTube Music refused to $operation (HTTP ${response.status.value})"
+            )
         }
         // A 200 whose body names an error is a refusal: the service understood and said no.
         val error = runCatching {
             (json.parseToJsonElement(text) as? JsonObject)?.get("error")?.toString()
         }.getOrNull()
         if (error != null) {
-            throw ServiceException(ServiceFailure.NotAllowed, "YouTube Music refused to $operation: ${error.take(EXCERPT)}")
+            throw ServiceException(
+                ServiceFailure.NotAllowed,
+                "YouTube Music refused to $operation: ${error.take(EXCERPT)}"
+            )
         }
         return text
     }
 
-    override suspend fun resolve(videoId: String, quality: AudioQuality): YouTubeStream = extract(videoId, quality, ContentHints(wantVideo = false))
+    override suspend fun resolve(videoId: String, quality: AudioQuality): YouTubeStream =
+        extract(videoId, quality, ContentHints(wantVideo = false))
 
     /**
      * The same extraction with SABR asked for first.
@@ -247,9 +290,16 @@ class InnerTubeMusicApi private constructor(
      * exercised on the day it broke. Nothing in the app asks for it — a forced SABR answer is not a
      * better one — so it stays out of [MusicApi] and out of the catalog.
      */
-    internal suspend fun resolveWithSabr(videoId: String, quality: AudioQuality = AudioQuality.High): YouTubeStream = extract(videoId, quality, ContentHints(wantVideo = false, sabrFirst = true))
+    internal suspend fun resolveWithSabr(
+        videoId: String,
+        quality: AudioQuality = AudioQuality.High
+    ): YouTubeStream = extract(videoId, quality, ContentHints(wantVideo = false, sabrFirst = true))
 
-    private suspend fun extract(videoId: String, quality: AudioQuality, hints: ContentHints): YouTubeStream {
+    private suspend fun extract(
+        videoId: String,
+        quality: AudioQuality,
+        hints: ContentHints
+    ): YouTubeStream {
         val stream = try {
             extractor.extract(
                 videoId = videoId,
@@ -280,7 +330,14 @@ class InnerTubeMusicApi private constructor(
     }
 
     /** One browse request, as text: every page here is a renderer tree, not a typed model. */
-    private suspend fun browse(browseId: String, continuation: String?): String = tube.browse(YouTubeClient.WEB_REMIX, browseId = browseId.takeIf { continuation == null }, continuation = continuation)
+    private suspend fun browse(browseId: String, continuation: String?): String = tube.browse(
+        YouTubeClient.WEB_REMIX,
+        browseId = browseId.takeIf {
+            continuation ==
+                null
+        },
+        continuation = continuation
+    )
         .bodyAsText()
 
     override fun close() {
@@ -322,7 +379,10 @@ class InnerTubeMusicApi private constructor(
          * and an anonymous one keeps the visitor YouTube hands out. The session is applied before
          * the extractor is built, so a player request cannot run against the previous identity.
          */
-        fun create(session: YouTubeSession? = null, http: HttpClient = client()): InnerTubeMusicApi {
+        fun create(
+            session: YouTubeSession? = null,
+            http: HttpClient = client()
+        ): InnerTubeMusicApi {
             val tube = InnerTube(http)
             if (session != null) {
                 tube.replaceSession(
@@ -352,11 +412,12 @@ class InnerTubeMusicApi private constructor(
  * [AudioQuality.High] leaves the pick to the extractor, which is the default the adapter shipped
  * with; [AudioQuality.Normal] is the only one that asks for less.
  */
-internal fun AudioQuality.ofExtractor(): com.metrolist.innertubex.extraction.AudioQuality = when (this) {
-    AudioQuality.Normal -> com.metrolist.innertubex.extraction.AudioQuality.LOW
-    AudioQuality.High -> com.metrolist.innertubex.extraction.AudioQuality.AUTO
-    AudioQuality.VeryHigh -> com.metrolist.innertubex.extraction.AudioQuality.HIGH
-}
+internal fun AudioQuality.ofExtractor(): com.metrolist.innertubex.extraction.AudioQuality =
+    when (this) {
+        AudioQuality.Normal -> com.metrolist.innertubex.extraction.AudioQuality.LOW
+        AudioQuality.High -> com.metrolist.innertubex.extraction.AudioQuality.AUTO
+        AudioQuality.VeryHigh -> com.metrolist.innertubex.extraction.AudioQuality.HIGH
+    }
 
 private fun ExtractedStream.toExtractedAudio(): ExtractedAudio = ExtractedAudio(
     videoId = videoId,

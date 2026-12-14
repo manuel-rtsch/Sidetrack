@@ -76,7 +76,10 @@ class SpotifyPkceTest {
     // --- callback classification ---------------------------------------------------------------
 
     @Test fun `a code with the expected state is a code`() {
-        assertEquals(Callback.Code("abc"), SpotifyPkce.parseCallback("/login?code=abc&state=xyz", "xyz"))
+        assertEquals(
+            Callback.Code("abc"),
+            SpotifyPkce.parseCallback("/login?code=abc&state=xyz", "xyz")
+        )
     }
 
     @Test fun `a mismatched state fails even when it carries a code`() {

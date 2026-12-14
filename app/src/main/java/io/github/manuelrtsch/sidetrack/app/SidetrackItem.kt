@@ -73,8 +73,19 @@ fun SidetrackItem(
             // An end-aligned value is a state ("On", "Off", a bitrate): it must keep its slot.
             // The title then takes what is left and ellipsises there, instead of claiming its full
             // intrinsic width and pushing the value out of the row.
-            val titleModifier = if (secondaryToEnd && secondary != null) Modifier.weight(1f) else Modifier
-            SidekitText(title, titleModifier, color = contentColor, textDecoration = titleDecoration)
+            val titleModifier = if (secondaryToEnd &&
+                secondary != null
+            ) {
+                Modifier.weight(1f)
+            } else {
+                Modifier
+            }
+            SidekitText(
+                title,
+                titleModifier,
+                color = contentColor,
+                textDecoration = titleDecoration
+            )
             if (secondary != null) {
                 if (!secondaryToEnd && secondaryNoEllipsis) Spacer(Modifier.weight(1f))
                 SidekitText(
@@ -104,7 +115,9 @@ fun SidetrackItem(
                 .height(SidekitTheme.spacing.itemHeight)
                 .clip(SidekitTheme.shapes.item)
                 .background(background)
-                .toggleable(value = toggleable, role = toggleRole, onValueChange = { onClick?.invoke() }),
+                .toggleable(value = toggleable, role = toggleRole, onValueChange = {
+                    onClick?.invoke()
+                }),
             contentAlignment = Alignment.CenterStart
         ) { content() }
 
@@ -113,7 +126,9 @@ fun SidetrackItem(
                 .height(SidekitTheme.spacing.itemHeight)
                 .clip(SidekitTheme.shapes.item)
                 .background(background)
-                .selectable(selected = selected, role = selectionRole, onClick = { onClick?.invoke() }),
+                .selectable(selected = selected, role = selectionRole, onClick = {
+                    onClick?.invoke()
+                }),
             contentAlignment = Alignment.CenterStart
         ) { content() }
 

@@ -176,7 +176,9 @@ fun ShowScreen(
     )
     val options = sidetrackOptions(
         resources,
-        collection.items.firstOrNull()?.let { addToQueueOption(resources, onClick = onAddLatestToQueue) },
+        collection.items.firstOrNull()?.let {
+            addToQueueOption(resources, onClick = onAddLatestToQueue)
+        },
         onNowPlaying = onNowPlaying
     )
     SidekitScaffold(
@@ -195,7 +197,9 @@ fun ShowScreen(
         LaunchedEffect(collection.id) { moreFocus.reset() }
         val latest = collection.items.firstOrNull() as? Episode
         val latestProgress = latest?.let { episodeProgress[it.id] }
-        val playLabel = if (latestProgress != null && !latestProgress.completed && latestProgress.positionMs >= EPISODE_MIN_RESUME_MS) {
+        val playLabel = if (latestProgress != null && !latestProgress.completed &&
+            latestProgress.positionMs >= EPISODE_MIN_RESUME_MS
+        ) {
             resources.getString(R.string.podcast_continue_latest)
         } else {
             resources.getString(R.string.podcast_play_latest)
@@ -245,7 +249,13 @@ fun ShowScreen(
                     )
                     IconTile(
                         savedCollectionGlyph(savedCollection),
-                        if (savedCollection) resources.getString(R.string.a11y_saved) else resources.getString(R.string.action_save),
+                        if (savedCollection) {
+                            resources.getString(
+                                R.string.a11y_saved
+                            )
+                        } else {
+                            resources.getString(R.string.action_save)
+                        },
                         onSave,
                         tone = if (savedCollection) TileTone.Active else TileTone.Neutral
                     )
@@ -311,7 +321,9 @@ fun ShowScreen(
                             onClick = { onItem(index) }
                         )
                         AnimatedVisibility(
-                            visible = gutters.isDetailOpen(item.id) && item.description.isNotBlank(),
+                            visible = gutters.isDetailOpen(
+                                item.id
+                            ) && item.description.isNotBlank(),
                             enter = expandVertically(
                                 animationSpec = tween(durationMillis = EPISODE_NOTES_ANIM_MS)
                             ) + fadeIn(
@@ -399,7 +411,14 @@ private fun EpisodeRow(
         // and a progress line, which cannot fit the fixed single-item height. The notes are a
         // sibling item below, so the normal gutter slide never carries them off-screen.
         Box(
-            gutterRowModifier(key, selected, focus, rowFocus, focusRequester, Modifier.fillMaxWidth())
+            gutterRowModifier(
+                key,
+                selected,
+                focus,
+                rowFocus,
+                focusRequester,
+                Modifier.fillMaxWidth()
+            )
                 .clip(SidekitTheme.shapes.item)
                 .background(if (episode.playable) colors.surfaceA3 else colors.surfaceA2)
                 .playbackState(audio)
@@ -430,7 +449,11 @@ private fun EpisodeRow(
                         artUrl = episode.artUrl
                     )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        SidekitText(episode.title, style = SidekitTheme.typography.bodySmall, maxLines = 2)
+                        SidekitText(
+                            episode.title,
+                            style = SidekitTheme.typography.bodySmall,
+                            maxLines = 2
+                        )
                         SidekitText(
                             episodeMetaLine(
                                 episode,

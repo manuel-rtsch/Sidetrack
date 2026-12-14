@@ -113,7 +113,12 @@ class SidetrackActivity : SidetrackKeypadActivity() {
     }
 
     override val stores: SidekitStores.Stores by lazy {
-        val stores = SidekitStores.forHostOrLocal(this, intent, SidetrackLocalSettings.FILE, SidetrackLocalSettings.KEYPAD_FILE)
+        val stores = SidekitStores.forHostOrLocal(
+            this,
+            intent,
+            SidetrackLocalSettings.FILE,
+            SidetrackLocalSettings.KEYPAD_FILE
+        )
         // A Sidekit host owns the layout; without one, Sidetrack defaults to compact.
         stores
     }
@@ -140,7 +145,14 @@ class SidetrackActivity : SidetrackKeypadActivity() {
      * the module and input mode it started with, so QWERTY's navigation cross never activates.
      */
     override fun onSidekitResume(keypad: Keypad) {
-        val config = if (stores.isHostBacked) SidekitConfigClient.read(this, stores.hostAuthority) else null
+        val config = if (stores.isHostBacked) {
+            SidekitConfigClient.read(
+                this,
+                stores.hostAuthority
+            )
+        } else {
+            null
+        }
         // Standalone Sidetrack keeps its own input mode; a host build owns it when present.
         val local = SidetrackLocalSettings(this)
         keypad.applyInputMode(config?.inputModeOrDefault() ?: local.inputMode)
@@ -175,7 +187,8 @@ class SidetrackActivity : SidetrackKeypadActivity() {
         return mediaKeys.handle(event) || super.onKeyDown(keyCode, event)
     }
 
-    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean = mediaKeys.handle(event) || super.onKeyUp(keyCode, event)
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean =
+        mediaKeys.handle(event) || super.onKeyUp(keyCode, event)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

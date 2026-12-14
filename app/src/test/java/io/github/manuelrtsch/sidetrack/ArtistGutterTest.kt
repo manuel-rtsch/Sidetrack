@@ -36,7 +36,8 @@ class ArtistGutterTest : GutterTestBase() {
         canFollow: Boolean = true,
         canRadio: Boolean = true,
         followed: Boolean = false,
-        onFollow: () -> Unit = {},
+        onFollow: () -> Unit = {
+        },
         onRadio: () -> Unit = {},
         onOpen: () -> Unit = {}
     ) = showGutterRow { gutter, bar ->
@@ -141,7 +142,10 @@ class ArtistGutterTest : GutterTestBase() {
         compose.runOnIdle {
             val restore = requireNotNull(barState().restore)
             assertEquals("Restore artist", restore.label.resolve(resources))
-            assertEquals("Restore ${artist.name} to your library", restore.description.resolve(resources))
+            assertEquals(
+                "Restore ${artist.name} to your library",
+                restore.description.resolve(resources)
+            )
             assertEquals(1, follows)
         }
     }

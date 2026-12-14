@@ -43,7 +43,8 @@ val standaloneDemo = providers.gradleProperty("sidetrackStandaloneDemo")
 //   ./gradlew testDebugUnitTest -PsidetrackScreenshotsRecord   (rewrite the baselines)
 //   ./gradlew testDebugUnitTest -PsidetrackIntegration        (live Navidrome/Jellyfin servers)
 val recordScreenshots = providers.gradleProperty("sidetrackScreenshotsRecord").isPresent
-val runScreenshotTests = recordScreenshots || providers.gradleProperty("sidetrackScreenshots").isPresent
+val runScreenshotTests =
+    recordScreenshots || providers.gradleProperty("sidetrackScreenshots").isPresent
 val runIntegrationTests = providers.gradleProperty("sidetrackIntegration").isPresent
 
 val packagedAbis = providers.gradleProperty("sidetrackAbis")
@@ -58,7 +59,9 @@ val composeReports = providers.gradleProperty("sidetrackComposeReports").isPrese
 composeCompiler {
     // A written stability promise for the :core models, which are immutable but carry collections
     // the compiler cannot prove about. See compose_stability.conf.
-    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose_stability.conf"))
+    stabilityConfigurationFiles.add(
+        rootProject.layout.projectDirectory.file("compose_stability.conf")
+    )
     if (composeReports) {
         reportsDestination = layout.buildDirectory.dir("compose_reports")
         metricsDestination = layout.buildDirectory.dir("compose_metrics")
@@ -144,8 +147,13 @@ android {
             manifestPlaceholders["appLabel"] = "Sidetrack Dev"
         }
         release {
-            if (releaseKeystorePropertiesFile.isFile) signingConfig = signingConfigs.getByName("release")
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (releaseKeystorePropertiesFile.isFile) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             optimization {
                 enable = true
             }
@@ -235,9 +243,17 @@ android {
     }
 
     packaging {
-        resources.merges += setOf("META-INF/NOTICE.md", "META-INF/LICENSE.md", "META-INF/LICENSE.txt", "META-INF/NOTICE.txt")
+        resources.merges +=
+            setOf(
+                "META-INF/NOTICE.md",
+                "META-INF/LICENSE.md",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE.txt"
+            )
     }
-    sourceSets["main"].jniLibs.directories.add(layout.buildDirectory.dir("generated/spotifyJniLibs").get().asFile.absolutePath)
+    sourceSets["main"].jniLibs.directories.add(
+        layout.buildDirectory.dir("generated/spotifyJniLibs").get().asFile.absolutePath
+    )
     // The demo catalog is a fictional pack from the screenshot suite, so it reuses the mock
     // cover art that lives in the debug resources. The drawables are only ever packaged in
     // debug and demo builds.
@@ -277,7 +293,13 @@ android {
         // AGP, Kotlin, and the AndroidX libraries are pinned to the Sidekit toolchain. Version
         // availability is reviewed with that toolchain, not on every Sidetrack lint run. targetSdk
         // stays at 36 until the Sidekit host has been tested against 37.
-        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable", "OldTargetApi")
+        disable +=
+            setOf(
+                "AndroidGradlePluginVersion",
+                "GradleDependency",
+                "NewerVersionAvailable",
+                "OldTargetApi"
+            )
     }
 }
 
@@ -302,7 +324,9 @@ val nativeEnabled = providers.gradleProperty("sidetrackNative")
 val ndk = if (!nativeEnabled || cargo == null) {
     null
 } else {
-    runCatching { androidComponents.sdkComponents.ndkDirectory.get().asFile }.getOrNull()?.takeIf { it.isDirectory }
+    runCatching { androidComponents.sdkComponents.ndkDirectory.get().asFile }
+        .getOrNull()
+        ?.takeIf { it.isDirectory }
 }
 
 // Rust bakes absolute source paths into panic messages and into the `protobuf` build-script output:
@@ -324,9 +348,22 @@ val buildSpotifyNative = tasks.register<Exec>("buildSpotifyNative") {
     group = "native"
     enabled = nativeEnabled && cargo != null && ndk != null
     when {
-        !nativeEnabled -> logger.lifecycle("Sidetrack: native playback is off; pass -PsidetrackNative=true to build libsidetrack_spotify.so.")
-        cargo == null -> logger.warn("Sidetrack: cargo is unavailable; libsidetrack_spotify.so will not be packaged.")
-        ndk == null -> logger.warn("Sidetrack: the Android NDK is unavailable; libsidetrack_spotify.so will not be packaged.")
+        !nativeEnabled ->
+            logger.lifecycle(
+                "Sidetrack: native playback is off; pass -PsidetrackNative=true " +
+                    "to build libsidetrack_spotify.so."
+            )
+
+        cargo == null ->
+            logger.warn(
+                "Sidetrack: cargo is unavailable; libsidetrack_spotify.so will not be packaged."
+            )
+
+        ndk == null ->
+            logger.warn(
+                "Sidetrack: the Android NDK is unavailable; " +
+                    "libsidetrack_spotify.so will not be packaged."
+            )
     }
     workingDir = rootProject.file("native/sidetrack-spotify")
     commandLine(
@@ -341,12 +378,16 @@ val buildSpotifyNative = tasks.register<Exec>("buildSpotifyNative") {
     if (ndk != null) environment("ANDROID_NDK_HOME", ndk.absolutePath)
     environment("RUSTFLAGS", rustFlags)
     inputs.dir(rootProject.file("native/sidetrack-spotify/src"))
-    inputs.files(rootProject.file("native/sidetrack-spotify/Cargo.toml"), rootProject.file("native/sidetrack-spotify/Cargo.lock"))
+    inputs.files(
+        rootProject.file("native/sidetrack-spotify/Cargo.toml"),
+        rootProject.file("native/sidetrack-spotify/Cargo.lock")
+    )
     outputs.dir(spotifyJniLibs)
 }
 
 tasks.matching {
-    it.name.startsWith("merge") && (it.name.endsWith("NativeLibs") || it.name.endsWith("JniLibFolders"))
+    it.name.startsWith("merge") &&
+        (it.name.endsWith("NativeLibs") || it.name.endsWith("JniLibFolders"))
 }.configureEach {
     dependsOn(buildSpotifyNative)
 }
@@ -387,8 +428,14 @@ val verifySpotifyNative = tasks.register("verifySpotifyNative") {
                 buildString {
                     appendLine("Sidetrack: this release build has no native Spotify bridge.")
                     appendLine("  - native playback is off, or cargo / the Android NDK is missing")
-                    appendLine("Build it with -PsidetrackNative=true, which needs cargo and the Android NDK.")
-                    appendLine("For local iteration use assembleDebug / assembleDev, which do not need either.")
+                    appendLine(
+                        "Build it with -PsidetrackNative=true, which needs cargo and " +
+                            "the Android NDK."
+                    )
+                    appendLine(
+                        "For local iteration use assembleDebug / assembleDev, " +
+                            "which do not need either."
+                    )
                 }
             )
         }
@@ -412,12 +459,20 @@ val verifySpotifyNative = tasks.register("verifySpotifyNative") {
                 buildString {
                     appendLine("Sidetrack: this release build has no native Spotify bridge.")
                     problems.forEach { appendLine("  - $it") }
-                    appendLine("Build it with -PsidetrackNative=true, which needs cargo and the Android NDK.")
-                    appendLine("For local iteration use assembleDebug / assembleDev, which do not need either.")
+                    appendLine(
+                        "Build it with -PsidetrackNative=true, which needs cargo and " +
+                            "the Android NDK."
+                    )
+                    appendLine(
+                        "For local iteration use assembleDebug / assembleDev, " +
+                            "which do not need either."
+                    )
                 }
             )
         }
-        logger.lifecycle("Sidetrack: native Spotify bridge verified for ${abis.joinToString(", ")}.")
+        logger.lifecycle(
+            "Sidetrack: native Spotify bridge verified for ${abis.joinToString(", ")}."
+        )
     }
 }
 
@@ -426,14 +481,21 @@ val verifySpotifyNative = tasks.register("verifySpotifyNative") {
 // packaging rules have all had their say.
 val verifyReleaseApk = tasks.register("verifyReleaseApk") {
     group = "verification"
-    description = "Checks that the packaged release APK carries the native bridge for every ABI it ships."
+    description =
+        "Checks that the packaged release APK carries the native bridge for every " +
+        "ABI it ships."
     dependsOn("packageRelease")
     val apkDir = layout.buildDirectory.dir("outputs/apk/release")
     val abis = requiredBridgeAbis
     inputs.dir(apkDir)
     doLast {
-        val apks = apkDir.get().asFile.listFiles { file -> file.isFile && file.extension == "apk" }.orEmpty()
-        if (apks.isEmpty()) throw GradleException("Sidetrack: no release APK was packaged into $apkDir.")
+        val apks =
+            apkDir.get().asFile.listFiles { file ->
+                file.isFile && file.extension == "apk"
+            }.orEmpty()
+        if (apks.isEmpty()) {
+            throw GradleException("Sidetrack: no release APK was packaged into $apkDir.")
+        }
         apks.forEach { apk ->
             val bridgeAbis = ZipFile(apk).use { zip ->
                 zip.entries().asSequence()
@@ -446,14 +508,23 @@ val verifyReleaseApk = tasks.register("verifyReleaseApk") {
             if (missing.isNotEmpty()) {
                 throw GradleException(
                     buildString {
-                        appendLine("Sidetrack: ${apk.name} ships without the native Spotify bridge.")
+                        appendLine(
+                            "Sidetrack: ${apk.name} ships without the native Spotify bridge."
+                        )
                         appendLine("  expected: ${abis.joinToString(", ")}")
-                        appendLine("  packaged: ${bridgeAbis.sorted().joinToString(", ").ifBlank { "none" }}")
+                        appendLine(
+                            "  packaged: ${bridgeAbis.sorted().joinToString(", ").ifBlank {
+                                "none"
+                            }}"
+                        )
                         appendLine("  missing:  ${missing.joinToString(", ")}")
                     }
                 )
             }
-            logger.lifecycle("Sidetrack: ${apk.name} carries libsidetrack_spotify.so for ${bridgeAbis.sorted().joinToString(", ")}.")
+            logger.lifecycle(
+                "Sidetrack: ${apk.name} carries libsidetrack_spotify.so for " +
+                    "${bridgeAbis.sorted().joinToString(", ")}."
+            )
         }
     }
 }
@@ -592,7 +663,11 @@ kover {
                     minBound(if (runScreenshotTests) 78 else 75)
                 }
                 rule("product branch coverage") {
-                    minBound(if (runScreenshotTests) 55 else 52, CoverageUnit.BRANCH, AggregationType.COVERED_PERCENTAGE)
+                    minBound(
+                        if (runScreenshotTests) 55 else 52,
+                        CoverageUnit.BRANCH,
+                        AggregationType.COVERED_PERCENTAGE
+                    )
                 }
             }
         }

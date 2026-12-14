@@ -102,6 +102,7 @@ class LastServerUrlTest {
     }
 
     private class RejectingRuntime : SilentServiceRuntime() {
-        override suspend fun signIn(input: AuthInput): Unit = throw ServiceException(ServiceFailure.Network, "Could not reach the server")
+        override suspend fun signIn(input: AuthInput): Unit =
+            throw ServiceException(ServiceFailure.Network, "Could not reach the server")
     }
 }

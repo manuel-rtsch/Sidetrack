@@ -92,7 +92,9 @@ class ListPagingResetTest {
         assertEquals(CATALOG_PAGE_SIZE * 2 + 5, vm.state.value.libraryItems.size)
     }
 
-    @Test fun `a collection reopens on its first page without refetching it`() = runTest(dispatcher) {
+    @Test fun `a collection reopens on its first page without refetching it`() = runTest(
+        dispatcher
+    ) {
         val catalog = PagingCatalog()
         val vm = viewModel(catalog)
         val type = CollectionType.Playlist
@@ -170,7 +172,9 @@ class ListPagingResetTest {
         assertEquals(listOf(0, 0, CATALOG_PAGE_SIZE), catalog.searchOffsets)
     }
 
-    @Test fun `the library warm-up shares one request with an opened category`() = runTest(dispatcher) {
+    @Test fun `the library warm-up shares one request with an opened category`() = runTest(
+        dispatcher
+    ) {
         val likedGate = CompletableDeferred<Unit>()
         val playlistsGate = CompletableDeferred<Unit>()
         val catalog = GatedLibraryCatalog(
@@ -212,27 +216,35 @@ class ListPagingResetTest {
      * in the prompt bar said it twice at once -- once under the status vinyl, once over the action
      * bar -- and left the second copy on screen after the network came back.
      */
-    @Test fun `a failed warm-up stays on its category and does not reach the prompt bar`() = runTest(dispatcher) {
-        val catalog = WarmUpFailureCatalog(failing = LibraryFilter.LikedSongs)
-        val vm = viewModel(catalog, online = false)
+    @Test fun `a failed warm-up stays on its category and does not reach the prompt bar`() =
+        runTest(dispatcher) {
+            val catalog = WarmUpFailureCatalog(failing = LibraryFilter.LikedSongs)
+            val vm = viewModel(catalog, online = false)
 
-        vm.openLibrary()
-        advanceUntilIdle()
-        vm.warmLibrarySections()
-        advanceUntilIdle()
+            vm.openLibrary()
+            advanceUntilIdle()
+            vm.warmLibrarySections()
+            advanceUntilIdle()
 
-        // The failure is on the category it happened on, where LibraryScreen renders LoadSurface.
-        assertTrue("the first page was attempted", (LibraryFilter.LikedSongs to 0) in catalog.calls)
-        assertNotNull("the failed page keeps its error", vm.state.value.libraryPages[LibraryFilter.LikedSongs]?.error)
-        // A warm-up never raises the prompt bar: the failed page already reports its own failure,
-        // and a second copy of it sat in the bar for as long as the network stayed down.
-        assertNull(vm.state.value.notice)
-    }
+            // The failure is on the category it happened on, where LibraryScreen renders LoadSurface.
+            assertTrue(
+                "the first page was attempted",
+                (LibraryFilter.LikedSongs to 0) in catalog.calls
+            )
+            assertNotNull(
+                "the failed page keeps its error",
+                vm.state.value.libraryPages[LibraryFilter.LikedSongs]?.error
+            )
+            // A warm-up never raises the prompt bar: the failed page already reports its own failure,
+            // and a second copy of it sat in the bar for as long as the network stayed down.
+            assertNull(vm.state.value.notice)
+        }
 
     @Test fun `a prefetched collection opens from cache`() = runTest(dispatcher) {
         val catalog = PagingCatalog()
         val vm = viewModel(catalog)
-        val album = Album("prefetched", "Album", "Ada", PagingCatalog.ARTIST_ID, 2024, 0, emptyList())
+        val album =
+            Album("prefetched", "Album", "Ada", PagingCatalog.ARTIST_ID, 2024, 0, emptyList())
 
         vm.prefetch(album)
         advanceUntilIdle()
@@ -344,23 +356,22 @@ class ListPagingResetTest {
         assertEquals(fetched, catalog.searchOffsets.size)
     }
 
-    private fun viewModel(catalog: SpotifyCatalog, online: Boolean = true): SidetrackViewModel = SidetrackViewModel(
-        SpotifyMediaCatalog(catalog),
-        // The runtime only carries the signed-in flag the library and search entries check; the
-        // catalog above is what answers, so the fixture decides every page.
-        session = OfflineToggleRuntime(signedInFlow = MutableStateFlow(true), online = online),
-        simulatePlayback = false
-    ).also { viewModels += it }
+    private fun viewModel(catalog: SpotifyCatalog, online: Boolean = true): SidetrackViewModel =
+        SidetrackViewModel(
+            SpotifyMediaCatalog(catalog),
+            // The runtime only carries the signed-in flag the library and search entries check; the
+            // catalog above is what answers, so the fixture decides every page.
+            session = OfflineToggleRuntime(signedInFlow = MutableStateFlow(true), online = online),
+            simulatePlayback = false
+        ).also { viewModels += it }
 }
 
 /**
  * [RecordingServiceRuntime] whose reachability a test can set, so a failed page names the truth:
  * offline copy for a device that lost its network, unreachable copy for one that kept it.
  */
-private class OfflineToggleRuntime(
-    signedInFlow: MutableStateFlow<Boolean>,
-    online: Boolean
-) : RecordingServiceRuntime(signedInFlow = signedInFlow) {
+private class OfflineToggleRuntime(signedInFlow: MutableStateFlow<Boolean>, online: Boolean) :
+    RecordingServiceRuntime(signedInFlow = signedInFlow) {
     override val isOnline: Boolean = online
 }
 
@@ -368,9 +379,17 @@ private class OfflineToggleRuntime(
 private class WarmUpFailureCatalog(private val failing: LibraryFilter) : PagingCatalog() {
     val calls = mutableListOf<Pair<LibraryFilter, Int>>()
 
-    override suspend fun library(filter: LibraryFilter, offset: Int, limit: Int): Page<LibraryEntry> {
+    override suspend fun library(
+        filter: LibraryFilter,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> {
         calls += filter to offset
-        if (filter == failing && offset == 0) throw ServiceException(ServiceFailure.Network, "offline")
+        if (filter == failing &&
+            offset == 0
+        ) {
+            throw ServiceException(ServiceFailure.Network, "offline")
+        }
         return super.library(filter, offset, limit)
     }
 }
@@ -381,7 +400,11 @@ private class GatedLibraryCatalog(
 ) : PagingCatalog() {
     val calls = mutableListOf<Pair<LibraryFilter, Int>>()
 
-    override suspend fun library(filter: LibraryFilter, offset: Int, limit: Int): Page<LibraryEntry> {
+    override suspend fun library(
+        filter: LibraryFilter,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> {
         calls += filter to offset
         gates[filter]?.takeIf { offset == 0 }?.await()
         return super.library(filter, offset, limit)

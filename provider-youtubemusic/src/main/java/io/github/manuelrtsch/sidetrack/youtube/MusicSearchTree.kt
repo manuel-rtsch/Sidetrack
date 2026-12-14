@@ -17,10 +17,22 @@ internal object MusicSearchTree {
         val rows = MusicRows.rows(shelf)
         val items = rows.mapNotNull { row ->
             when (scope) {
-                SearchScope.Tracks -> YouTubeRow.Song(MusicRows.track(row)).takeIf { it.track.videoId.isNotEmpty() }
-                SearchScope.Albums -> YouTubeRow.AlbumRow(MusicRows.album(row)).takeIf { it.album.browseId.isNotEmpty() }
-                SearchScope.Artists -> YouTubeRow.ArtistRow(MusicRows.artist(row)).takeIf { it.artist.browseId.isNotEmpty() }
-                SearchScope.Playlists -> YouTubeRow.PlaylistRow(MusicRows.playlist(row)).takeIf { it.playlist.browseId.isNotEmpty() }
+                SearchScope.Tracks -> YouTubeRow.Song(MusicRows.track(row)).takeIf {
+                    it.track.videoId.isNotEmpty()
+                }
+
+                SearchScope.Albums -> YouTubeRow.AlbumRow(MusicRows.album(row)).takeIf {
+                    it.album.browseId.isNotEmpty()
+                }
+
+                SearchScope.Artists -> YouTubeRow.ArtistRow(MusicRows.artist(row)).takeIf {
+                    it.artist.browseId.isNotEmpty()
+                }
+
+                SearchScope.Playlists -> YouTubeRow.PlaylistRow(MusicRows.playlist(row)).takeIf {
+                    it.playlist.browseId.isNotEmpty()
+                }
+
                 SearchScope.Shows -> null
             }
         }

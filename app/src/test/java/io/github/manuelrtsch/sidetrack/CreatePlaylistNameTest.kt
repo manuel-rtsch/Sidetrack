@@ -63,7 +63,8 @@ class CreatePlaylistNameTest {
         lateinit var keypad: Keypad
         compose.setContent {
             val scope = rememberCoroutineScope()
-            keypad = remember { Keypad.forTesting(scope, T9Words.parse("playlist"), KeypadModule.T9) }
+            keypad =
+                remember { Keypad.forTesting(scope, T9Words.parse("playlist"), KeypadModule.T9) }
             SidekitTheme {
                 SidekitCanvas(keypad = keypad) {
                     CreatePlaylistScreen(

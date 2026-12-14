@@ -126,7 +126,9 @@ class YouTubeMusicCatalog(
             var calls = 0
             while (calls < MAX_MEMBERSHIP_CALLS) {
                 val fresh = cursor.rows.page(cursor.rows.rows.size, CATALOG_PAGE_SIZE) { token ->
-                    call("Couldn't check this playlist") { client().collection(playlist.id, token) }.tracks
+                    call("Couldn't check this playlist") {
+                        client().collection(playlist.id, token)
+                    }.tracks
                 }
                 if (fresh.any { it.videoId == item.id }) return@withLock true
                 if (cursor.rows.done) return@withLock false
@@ -147,13 +149,21 @@ class YouTubeMusicCatalog(
     override suspend fun isFollowed(artist: MediaKey): Boolean? = null
 
     override suspend fun setSaved(item: MediaKey, saved: Boolean) {
-        if (item.type != MediaType.Track) throw ServiceException(ServiceFailure.NotAllowed, SAVES_TRACKS)
-        write(if (saved) "save this track" else "remove this track from your library") { it.setSaved(item.id, saved) }
+        if (item.type !=
+            MediaType.Track
+        ) {
+            throw ServiceException(ServiceFailure.NotAllowed, SAVES_TRACKS)
+        }
+        write(if (saved) "save this track" else "remove this track from your library") {
+            it.setSaved(item.id, saved)
+        }
         forgetLibrary()
     }
 
     override suspend fun setFollowed(artist: MediaKey, followed: Boolean) {
-        write(if (followed) "follow this artist" else "stop following this artist") { it.setFollowed(artist.id, followed) }
+        write(if (followed) "follow this artist" else "stop following this artist") {
+            it.setFollowed(artist.id, followed)
+        }
         forgetLibrary()
     }
 
@@ -187,18 +197,31 @@ class YouTubeMusicCatalog(
     private fun client(): MusicApi = api()
         ?: throw ServiceException(ServiceFailure.NotConnected, "Connect YouTube Music in Settings")
 
-    override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): SearchResults {
+    override suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): SearchResults {
         val term = query.trim()
         if (term.isEmpty()) return SearchResults()
         val size = maxOf(limit, CATALOG_PAGE_SIZE)
         return SearchResults(
-            tracks = rowsOf(term, SearchScope.Tracks, scopes, offset, size) { (it as? YouTubeRow.Song)?.track }
+            tracks = rowsOf(term, SearchScope.Tracks, scopes, offset, size) {
+                (it as? YouTubeRow.Song)?.track
+            }
                 .map(::toTrack),
-            albums = rowsOf(term, SearchScope.Albums, scopes, offset, size) { (it as? YouTubeRow.AlbumRow)?.album }
+            albums = rowsOf(term, SearchScope.Albums, scopes, offset, size) {
+                (it as? YouTubeRow.AlbumRow)?.album
+            }
                 .map(::toAlbum),
-            artists = rowsOf(term, SearchScope.Artists, scopes, offset, size) { (it as? YouTubeRow.ArtistRow)?.artist }
+            artists = rowsOf(term, SearchScope.Artists, scopes, offset, size) {
+                (it as? YouTubeRow.ArtistRow)?.artist
+            }
                 .map(::toArtist),
-            playlists = rowsOf(term, SearchScope.Playlists, scopes, offset, size) { (it as? YouTubeRow.PlaylistRow)?.playlist }
+            playlists = rowsOf(term, SearchScope.Playlists, scopes, offset, size) {
+                (it as? YouTubeRow.PlaylistRow)?.playlist
+            }
                 .map(::toPlaylist)
         )
     }
@@ -213,7 +236,9 @@ class YouTubeMusicCatalog(
         val cursor = cursorFor(collections, key.id) { CollectionCursor() }
         val rows = cursor.mutex.withLock {
             cursor.rows.page(offset, size) { token ->
-                call("Couldn't open this ${key.type.name.lowercase()}") { client().collection(key.id, token) }
+                call("Couldn't open this ${key.type.name.lowercase()}") {
+                    client().collection(key.id, token)
+                }
                     .also { page -> page.head?.let { cursor.head = it } }
                     .tracks
             }
@@ -227,9 +252,17 @@ class YouTubeMusicCatalog(
             // The banner names the artist only on an album; a playlist has no owner in it.
             credit = head?.artist.orEmpty(),
             year = MusicJson.yearOf(head?.subtitle),
-            creditKind = if (type == CollectionType.Playlist) CollectionCredit.Owner else CollectionCredit.Artist,
+            creditKind = if (type ==
+                CollectionType.Playlist
+            ) {
+                CollectionCredit.Owner
+            } else {
+                CollectionCredit.Artist
+            },
             artRes = 0,
-            items = rows.map { toTrack(it, albumId = key.id.takeIf { type == CollectionType.Album }.orEmpty()) },
+            items = rows.map {
+                toTrack(it, albumId = key.id.takeIf { type == CollectionType.Album }.orEmpty())
+            },
             artistId = head?.artistBrowseId,
             artUrl = head?.artUrl,
             totalItems = head?.trackCount ?: rows.size,
@@ -251,7 +284,11 @@ class YouTubeMusicCatalog(
         )
     }
 
-    override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> {
+    override suspend fun library(
+        section: LibrarySection,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> {
         if (!hasAccount()) return Page()
         val size = maxOf(limit, CATALOG_PAGE_SIZE)
         val cursor = cursorFor(librarySections, section) { Cursor(::rowId) }
@@ -265,7 +302,14 @@ class YouTubeMusicCatalog(
             // A cookie YouTube no longer accepts is not a failed request: it is an account that has
             // to be connected again. Forget it here so the next screen says so once.
             val refused = e.failure == ServiceFailure.AuthenticationExpired && onAccountExpired()
-            throw if (refused) ServiceException(ServiceFailure.AuthenticationExpired, EXPIRED) else e
+            throw if (refused) {
+                ServiceException(
+                    ServiceFailure.AuthenticationExpired,
+                    EXPIRED
+                )
+            } else {
+                e
+            }
         }
         val items = rows.mapNotNull { row ->
             when (row) {
@@ -316,10 +360,17 @@ class YouTubeMusicCatalog(
         val cursor = cursorFor(collections, playlistId) { CollectionCursor() }
         val rows = cursor.mutex.withLock {
             cursor.rows.page(offset, size) { token ->
-                call("Couldn't open this artist's songs") { client().collection(playlistId, token) }.tracks
+                call("Couldn't open this artist's songs") {
+                    client().collection(playlistId, token)
+                }.tracks
             }
         }
-        return Page(items = rows.map { toTrack(it) }, hasMore = cursor.hasMore(rows.size, offset, size))
+        return Page(
+            items = rows.map {
+                toTrack(it)
+            },
+            hasMore = cursor.hasMore(rows.size, offset, size)
+        )
     }
 
     override suspend fun radio(seed: MediaKey, offset: Int, limit: Int): Page<Track> {
@@ -327,7 +378,9 @@ class YouTubeMusicCatalog(
         val size = maxOf(limit, CATALOG_PAGE_SIZE)
         val cursor = cursorFor(stations, station.playlistId) { Cursor(YouTubeTrack::videoId) }
         val rows = cursor.mutex.withLock {
-            cursor.page(offset, size) { token -> call("Couldn't start this station") { client().radio(station, token) } }
+            cursor.page(offset, size) { token ->
+                call("Couldn't start this station") { client().radio(station, token) }
+            }
         }
         return Page(
             items = rows.map { toTrack(it) },
@@ -336,7 +389,8 @@ class YouTubeMusicCatalog(
     }
 
     override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource {
-        val stream = call("Couldn't resolve this track") { client().resolve(item.id, audioQuality()) }
+        val stream =
+            call("Couldn't resolve this track") { client().resolve(item.id, audioQuality()) }
         // A SABR-only extraction hands back no URL. Offering the row and failing at the player
         // would read as a bug in playback; naming the reason here reads as what it is.
         val source = stream.source
@@ -361,7 +415,9 @@ class YouTubeMusicCatalog(
         if (scope !in scopes) return emptyList()
         val cursor = cursorFor(searches, SearchKey(query, scope)) { Cursor(::rowId) }
         val rows = cursor.mutex.withLock {
-            cursor.page(offset, limit) { token -> call("Couldn't search YouTube Music") { client().search(query, scope, token) } }
+            cursor.page(offset, limit) { token ->
+                call("Couldn't search YouTube Music") { client().search(query, scope, token) }
+            }
         }
         return rows.mapNotNull(pick)
     }
@@ -375,9 +431,10 @@ class YouTubeMusicCatalog(
     }
 
     /** The cursor for [key], created once and remembered inside a small LRU. */
-    private suspend fun <K, C> cursorFor(map: Lru<K, C>, key: K, create: () -> C): C = cursors.withLock {
-        map[key] ?: create().also { map[key] = it }
-    }
+    private suspend fun <K, C> cursorFor(map: Lru<K, C>, key: K, create: () -> C): C =
+        cursors.withLock {
+            map[key] ?: create().also { map[key] = it }
+        }
 
     /**
      * One write, with the account check every write needs in front of it.
@@ -439,19 +496,20 @@ class YouTubeMusicCatalog(
         is YouTubeRow.PlaylistRow -> row.playlist.browseId
     }
 
-    private fun toTrack(row: YouTubeTrack, albumId: String = row.albumBrowseId.orEmpty()): Track = Track(
-        id = row.videoId,
-        title = row.title,
-        artist = row.artist,
-        // A row links to its artist when YouTube knows one; the name is the identity it always has.
-        artistId = row.artistBrowseId ?: row.artist,
-        albumId = albumId,
-        artRes = 0,
-        durationMs = durationMsOf(row.durationText),
-        playable = true,
-        artUrl = row.artUrl,
-        service = ServiceId.YouTubeMusic
-    )
+    private fun toTrack(row: YouTubeTrack, albumId: String = row.albumBrowseId.orEmpty()): Track =
+        Track(
+            id = row.videoId,
+            title = row.title,
+            artist = row.artist,
+            // A row links to its artist when YouTube knows one; the name is the identity it always has.
+            artistId = row.artistBrowseId ?: row.artist,
+            albumId = albumId,
+            artRes = 0,
+            durationMs = durationMsOf(row.durationText),
+            playable = true,
+            artUrl = row.artUrl,
+            service = ServiceId.YouTubeMusic
+        )
 
     private fun toAlbum(album: YouTubeAlbum): Album = Album(
         id = album.browseId,
@@ -507,7 +565,11 @@ class YouTubeMusicCatalog(
          * `rows.size < offset + limit` rather than `<=` on purpose: a shelf that answers exactly the
          * window asked for may still have a token, and the caller has to be able to ask for one more.
          */
-        suspend fun page(offset: Int, limit: Int, fetch: suspend (String?) -> YouTubePage<T>): List<T> {
+        suspend fun page(
+            offset: Int,
+            limit: Int,
+            fetch: suspend (String?) -> YouTubePage<T>
+        ): List<T> {
             var fetched = 0
             while (!done && rows.size < offset + limit && fetched < MAX_PAGES_PER_CALL) {
                 val answer = fetch(continuation.takeIf { started })
@@ -523,7 +585,8 @@ class YouTubeMusicCatalog(
         }
 
         /** True when the window asked for is filled but the chain still has somewhere to go. */
-        fun hasMore(returned: Int, offset: Int, limit: Int): Boolean = (!done && returned == limit) || offset + returned < rows.size
+        fun hasMore(returned: Int, offset: Int, limit: Int): Boolean =
+            (!done && returned == limit) || offset + returned < rows.size
     }
 
     private class CollectionCursor {
@@ -534,7 +597,8 @@ class YouTubeMusicCatalog(
         val rows = Cursor<YouTubeTrack>(YouTubeTrack::entryKey)
         var head: YouTubeCollectionHead? = null
 
-        fun hasMore(returned: Int, offset: Int, limit: Int): Boolean = rows.hasMore(returned, offset, limit)
+        fun hasMore(returned: Int, offset: Int, limit: Int): Boolean =
+            rows.hasMore(returned, offset, limit)
     }
 
     private data class SearchKey(val query: String, val scope: SearchScope)

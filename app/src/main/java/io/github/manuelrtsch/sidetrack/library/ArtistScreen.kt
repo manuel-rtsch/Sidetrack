@@ -107,7 +107,10 @@ fun ArtistScreen(
         // Tiles, then the "Top tracks" label, then the tracks. The album section follows the
         // tracks, their Load more row and the "All songs" link, so its base moves with the track page.
         val tracksBase = 2
-        val albumsBase = tracksBase + tracks.size + (if (trackHasMore) 1 else 0) + (if (onAllSongs != null) 1 else 0) + 1
+        val albumsBase =
+            tracksBase + tracks.size + (if (trackHasMore) 1 else 0) +
+                (if (onAllSongs != null) 1 else 0) +
+                1
         LaunchedEffect(artist.id) {
             tracksFocus.reset()
             albumsFocus.reset()
@@ -123,8 +126,20 @@ fun ArtistScreen(
             requestRow = rows.bar.rows::request,
             firstRowIndex = tracksBase
         )
-        LoadMoreFocus(tracksFocus, listState, tracks.size, loadingMore, firstItemListIndex = tracksBase)
-        LoadMoreFocus(albumsFocus, listState, albums.size, loadingMore, firstItemListIndex = albumsBase)
+        LoadMoreFocus(
+            tracksFocus,
+            listState,
+            tracks.size,
+            loadingMore,
+            firstItemListIndex = tracksBase
+        )
+        LoadMoreFocus(
+            albumsFocus,
+            listState,
+            albums.size,
+            loadingMore,
+            firstItemListIndex = albumsBase
+        )
         val trackKeys = remember(tracks) { mediaRowKeys(tracks) }
         val albumKeys = remember(albums) { mediaRowKeys(albums) }
         // The artist's name is already the page title, so repeating it under every top track
@@ -139,7 +154,13 @@ fun ArtistScreen(
                     if (canFollow) {
                         IconTile(
                             if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
-                            if (followed) resources.getString(R.string.a11y_following) else resources.getString(R.string.action_follow),
+                            if (followed) {
+                                resources.getString(
+                                    R.string.a11y_following
+                                )
+                            } else {
+                                resources.getString(R.string.action_follow)
+                            },
                             onFollow,
                             tone = if (followed) TileTone.Active else TileTone.Neutral
                         )

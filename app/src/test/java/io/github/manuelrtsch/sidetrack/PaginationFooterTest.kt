@@ -55,9 +55,14 @@ class PaginationFooterTest {
 
         // The footer keeps the list's shape: one line, one press. The rows above it are still
         // there, so the failure is a retry rather than an ending.
-        compose.onNodeWithText("Couldn't show more · Try again").assertExists().assertHasClickAction()
+        compose.onNodeWithText(
+            "Couldn't show more · Try again"
+        ).assertExists().assertHasClickAction()
         compose.onNodeWithText("Load more tracks").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Loading…", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription(
+            "Loading…",
+            useUnmergedTree = true
+        ).assertDoesNotExist()
     }
 
     @Test
@@ -82,6 +87,9 @@ class PaginationFooterTest {
             }
         }
 
-        compose.onNodeWithContentDescription("Loading…", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription(
+            "Loading…",
+            useUnmergedTree = true
+        ).assertDoesNotExist()
     }
 }

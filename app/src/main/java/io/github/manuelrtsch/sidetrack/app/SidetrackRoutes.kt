@@ -89,7 +89,8 @@ internal val NOTES = "$ROOT/notes/{key}"
 internal fun collectionRoute(key: MediaKey) = "$ROOT/collection/${Uri.encode(key.encode())}"
 internal fun playlistEditRoute(key: MediaKey) = "$ROOT/playlist/edit/${Uri.encode(key.encode())}"
 internal fun playlistAddRoute(key: MediaKey) = "$ROOT/playlist/add/${Uri.encode(key.encode())}"
-internal fun createPlaylistRoute(seed: String? = null) = "$ROOT/playlist/create?seed=${Uri.encode(seed.orEmpty())}"
+internal fun createPlaylistRoute(seed: String? = null) =
+    "$ROOT/playlist/create?seed=${Uri.encode(seed.orEmpty())}"
 internal fun artistRoute(key: MediaKey) = "$ROOT/artist/${Uri.encode(key.encode())}"
 internal fun addToRoute(key: String) = "$ROOT/add/${Uri.encode(key)}"
 internal fun artistRadioRoute(key: MediaKey) = "$ROOT/artist-radio/${Uri.encode(key.encode())}"
@@ -98,7 +99,9 @@ internal fun MediaKey.with(type: MediaType, id: String) = MediaKey(service, type
 internal fun artworkRoute(artRes: Int, artUrl: String?, label: String, ratio: Float = 1f): String {
     // Blank when the caller has no title: the artwork screen's own label resource takes over.
     val safeLabel = label.mediaTextOrNull().orEmpty()
-    return "$ROOT/artwork/$artRes?url=${Uri.encode(artUrl.mediaTextOrNull().orEmpty())}&label=${Uri.encode(safeLabel)}&ratio=$ratio"
+    return "$ROOT/artwork/$artRes?url=${Uri.encode(
+        artUrl.mediaTextOrNull().orEmpty()
+    )}&label=${Uri.encode(safeLabel)}&ratio=$ratio"
 }
 internal fun notesRoute(key: String) = "$ROOT/notes/${Uri.encode(key)}"
 internal fun changelogEntryRoute(version: String) = "$ROOT/changelog/${Uri.encode(version)}"
@@ -153,7 +156,8 @@ internal val KEYPAD_BACK_ROUTES = setOf(
     NOTES
 )
 
-internal fun keypadBackIsLeftAction(route: String?, canPop: Boolean): Boolean = canPop && route in KEYPAD_BACK_ROUTES
+internal fun keypadBackIsLeftAction(route: String?, canPop: Boolean): Boolean =
+    canPop && route in KEYPAD_BACK_ROUTES
 
 /** The keypad Back key is the touch/keypad equivalent of the screen's left action. */
 internal fun NavHostController.keypadBack(): Boolean {
@@ -205,7 +209,8 @@ internal fun NavHostController.openSaveTo(track: Track) {
  * The row action as a screen should receive it: the Add-to picker where the account may change a
  * playlist, and nothing at all where it may not.
  */
-internal fun NavHostController.saveToAction(capable: Boolean): ((Track) -> Unit)? = if (capable) { track -> openSaveTo(track) } else null
+internal fun NavHostController.saveToAction(capable: Boolean): ((Track) -> Unit)? =
+    if (capable) { track -> openSaveTo(track) } else null
 
 /**
  * Closes the playlist editor and the playlist page it belongs to: a deleted playlist has no page

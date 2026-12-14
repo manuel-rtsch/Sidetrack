@@ -83,7 +83,8 @@ internal class AccountController(
      * A service that signs in on its own page: the screen already completed the login and read the
      * session the page left. The provider verifies it before anything is stored.
      */
-    fun signInWeb(cookie: String, values: Map<String, String>) = startSignIn(AuthInput.Web(cookie, values))
+    fun signInWeb(cookie: String, values: Map<String, String>) =
+        startSignIn(AuthInput.Web(cookie, values))
 
     /** A self-hosted flow: server URL, username and password instead of a browser. */
     fun signIn(serverUrl: String, username: String, password: String) {
@@ -117,7 +118,9 @@ internal class AccountController(
             } catch (e: CredentialPersistenceException) {
                 // The session is live for this run; only keeping it for the next launch failed.
                 rememberPasswordServer(input)
-                store.update { it.copy(signedIn = true).say(UiText.of(R.string.notice_credentials_not_stored)) }
+                store.update {
+                    it.copy(signedIn = true).say(UiText.of(R.string.notice_credentials_not_stored))
+                }
                 load()
             } catch (e: Throwable) {
                 // Sign-in runs on the main thread and touches the keystore, the browser and the

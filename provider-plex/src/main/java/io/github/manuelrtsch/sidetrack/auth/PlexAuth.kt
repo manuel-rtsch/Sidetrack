@@ -103,7 +103,11 @@ data class PlexResource(
     val connections: List<PlexConnection>
 )
 
-data class PlexServerIdentity(val machineIdentifier: String, val claimed: Boolean, val version: String)
+data class PlexServerIdentity(
+    val machineIdentifier: String,
+    val claimed: Boolean,
+    val version: String
+)
 
 data class PlexAccountInfo(val username: String)
 
@@ -115,7 +119,11 @@ interface PlexAccountClient {
     suspend fun createPin(clientIdentifier: String): PlexPin
     suspend fun pinToken(clientIdentifier: String, pinId: Long): String?
     suspend fun resources(clientIdentifier: String, token: String): List<PlexResource>
-    suspend fun identity(serverUrl: String, token: String, clientIdentifier: String): PlexServerIdentity?
+    suspend fun identity(
+        serverUrl: String,
+        token: String,
+        clientIdentifier: String
+    ): PlexServerIdentity?
     suspend fun account(clientIdentifier: String, token: String): PlexAccountInfo?
 }
 
@@ -141,10 +149,11 @@ class PlexAuth(
 
     override fun hasCredentials(): Boolean = credentials() != null
 
-    fun credentials(): PlexCredentials? = current ?: runCatching { store.read() }.getOrNull()?.also {
-        current = it
-        runCatching { ArtworkAccess.install(HttpPlexApi(it).headers) }
-    }
+    fun credentials(): PlexCredentials? =
+        current ?: runCatching { store.read() }.getOrNull()?.also {
+            current = it
+            runCatching { ArtworkAccess.install(HttpPlexApi(it).headers) }
+        }
 
     fun api(): PlexApi? = credentials()?.let { HttpPlexApi(it) }
 
@@ -211,14 +220,19 @@ class PlexAuth(
                         // Plain HTTP first: it works on every Plex install, while the plex.direct
                         // certificate is not in Android's trust store on every device.
                         add("http://${connection.address}:${connection.port}")
-                        add("${connection.protocol.ifBlank { "http" }}://${connection.address}:${connection.port}")
+                        add(
+                            "${connection.protocol.ifBlank {
+                                "http"
+                            }}://${connection.address}:${connection.port}"
+                        )
                     }
                     add(connection.uri)
                 }
                 resource.connections.filter { it.relay }.forEach { add(it.uri) }
             }.filter { it.isNotBlank() }.distinct()
             for (candidate in candidates) {
-                val normalized = runCatching { normalizePlexServerUrl(candidate) }.getOrNull() ?: continue
+                val normalized =
+                    runCatching { normalizePlexServerUrl(candidate) }.getOrNull() ?: continue
                 val identity = runCatching { client.identity(normalized, token, clientIdentifier) }
                     .onFailure { failures += "${it::class.java.simpleName}: ${it.message}" }
                     .getOrNull() ?: continue
@@ -274,7 +288,8 @@ class PlexAuth(
  * Plex's client identity for this install: it keys a PIN and a server session, so it must not change
  * between attempts. Android's per-install id is stable and needs no storage.
  */
-@SuppressLint("HardwareIds") // A stable per-install Plex client id; hashed before it leaves the app.
+// A stable per-install Plex client id; hashed before it leaves the app.
+@SuppressLint("HardwareIds")
 fun plexClientIdentifier(context: Context): String {
     val androidId = runCatching {
         Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
@@ -343,9 +358,15 @@ class PlexAccountHttpClient(
         }
     }
 
-    override suspend fun identity(serverUrl: String, token: String, clientIdentifier: String): PlexServerIdentity? {
+    override suspend fun identity(
+        serverUrl: String,
+        token: String,
+        clientIdentifier: String
+    ): PlexServerIdentity? {
         val body = request("GET", "$serverUrl/identity", token)
-        val container = runCatching { JSONObject(body).getJSONObject("MediaContainer") }.getOrNull() ?: return null
+        val container =
+            runCatching { JSONObject(body).getJSONObject("MediaContainer") }.getOrNull()
+                ?: return null
         return PlexServerIdentity(
             machineIdentifier = container.stringOrNull("machineIdentifier").orEmpty(),
             claimed = container.optBoolean("claimed", false),
@@ -386,7 +407,10 @@ class PlexAccountHttpClient(
         }
         if (!response.isSuccess) {
             Log.w("SidetrackPlex", "plex.tv HTTP ${response.status} ${url.substringBefore('?')}")
-            throw ServiceException(ServiceFailure.forHttpStatus(response.status), "plex.tv returned HTTP ${response.status}")
+            throw ServiceException(
+                ServiceFailure.forHttpStatus(response.status),
+                "plex.tv returned HTTP ${response.status}"
+            )
         }
         return response.body
     }

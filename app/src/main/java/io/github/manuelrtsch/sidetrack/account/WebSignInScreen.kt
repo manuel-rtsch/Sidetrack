@@ -110,7 +110,11 @@ internal fun WebSignInScreen(
                     SideAction.forward(
                         "continue",
                         resources.getString(
-                            if (pending) R.string.signin_signing_in else R.string.onboarding_continue
+                            if (pending) {
+                                R.string.signin_signing_in
+                            } else {
+                                R.string.onboarding_continue
+                            }
                         ),
                         { onWebSignIn(session.cookie, session.values) }
                     )
@@ -118,7 +122,8 @@ internal fun WebSignInScreen(
             }
         }
     }
-    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, resources)
+    val actions =
+        noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, resources)
     // The page is a box like the rest of the app: it sits in the scaffold's content padding and is
     // cut to the item shape, so a square web page cannot square off the screen.
     val shape = SidekitTheme.shapes.item
@@ -157,7 +162,9 @@ private fun WebView.clipToShape(shape: Shape, density: Density, layoutDirection:
     outlineProvider = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) {
             val size = Size(view.width.toFloat(), view.height.toFloat())
-            val drawn = runCatching { shape.createOutline(size, layoutDirection, density) }.getOrNull()
+            val drawn = runCatching {
+                shape.createOutline(size, layoutDirection, density)
+            }.getOrNull()
             if (drawn is ComposeOutline.Rounded) {
                 // One radius for every corner: the item shape is a rounded rectangle, and the
                 // platform outline can only carry a uniform one.
@@ -194,7 +201,8 @@ private fun signInWebView(
             captureSession(view, signIn, onCaptured)
         }
 
-        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = // Anything that is not the web stays out of the app: an intent:// or a store link
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
+            // Anything that is not the web stays out of the app: an intent:// or a store link
             // cannot be rendered here, and letting the platform try would leave the screen.
             !request.url.scheme.orEmpty().startsWith("http")
     }
@@ -208,7 +216,8 @@ private fun signInWebView(
 internal fun isCookiePage(url: String, cookieUrl: String): Boolean {
     val host = runCatching { java.net.URI(url).host }.getOrNull() ?: return false
     val cookieHost = runCatching { java.net.URI(cookieUrl).host }.getOrNull() ?: return false
-    return host.equals(cookieHost, ignoreCase = true) || host.endsWith(".$cookieHost", ignoreCase = true)
+    return host.equals(cookieHost, ignoreCase = true) ||
+        host.endsWith(".$cookieHost", ignoreCase = true)
 }
 
 /**
@@ -261,5 +270,7 @@ private val AUTH_COOKIES = listOf("SAPISID", "__Secure-3PAPISID", "__Secure-1PAP
 internal fun jsString(raw: String?): String? {
     val value = raw?.trim().orEmpty()
     if (!value.startsWith("\"")) return null
-    return runCatching { JSONTokener(value).nextValue() as? String }.getOrNull()?.takeIf { it.isNotBlank() }
+    return runCatching {
+        JSONTokener(value).nextValue() as? String
+    }.getOrNull()?.takeIf { it.isNotBlank() }
 }

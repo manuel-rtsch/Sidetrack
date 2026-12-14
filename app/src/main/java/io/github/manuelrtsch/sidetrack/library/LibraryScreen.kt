@@ -244,7 +244,15 @@ internal fun LibraryScreen(
             val keys = orderedSource().map(::mediaRowKey)
             val key = reorder.liftedKey()
             val placed = reorder.from
-            leaveReorderMode(if (key != null && placed != null) ReorderCursorHome(key, placed) else null)
+            leaveReorderMode(
+                if (key != null &&
+                    placed != null
+                ) {
+                    ReorderCursorHome(key, placed)
+                } else {
+                    null
+                }
+            )
             when {
                 clearing -> onResetOrder()
                 moved -> onSaveOrder(keys)
@@ -255,7 +263,15 @@ internal fun LibraryScreen(
         if (reorderMode) {
             val key = reorder.liftedKey()
             val origin = reorder.origin
-            leaveReorderMode(if (key != null && origin >= 0) ReorderCursorHome(key, origin) else null)
+            leaveReorderMode(
+                if (key != null &&
+                    origin >= 0
+                ) {
+                    ReorderCursorHome(key, origin)
+                } else {
+                    null
+                }
+            )
         }
     }
     // Reset drafts the provider order and stays in the mode, so Done commits the clear and Cancel
@@ -334,7 +350,15 @@ internal fun LibraryScreen(
             if (retryable) {
                 add(retryAction(onRetry, resources))
             } else {
-                add(SideAction("search", resources.getString(R.string.action_search), SidekitIcon.Search, motion = ActionMotion.Forward, onClick = onSearch))
+                add(
+                    SideAction(
+                        "search",
+                        resources.getString(R.string.action_search),
+                        SidekitIcon.Search,
+                        motion = ActionMotion.Forward,
+                        onClick = onSearch
+                    )
+                )
             }
         }
     }
@@ -343,7 +367,15 @@ internal fun LibraryScreen(
     } else {
         rowActionBarActions(
             rows.bar,
-            sidetrackActions(chrome, onDismissNotice, onNowPlaying, onDismissNowPlaying, baseActions, onUndoQueueReplace, resources = resources),
+            sidetrackActions(
+                chrome,
+                onDismissNotice,
+                onNowPlaying,
+                onDismissNowPlaying,
+                baseActions,
+                onUndoQueueReplace,
+                resources = resources
+            ),
             resources = resources
         )
     }
@@ -357,7 +389,15 @@ internal fun LibraryScreen(
     // Options holds at most two entries. Playlists already spend one on New playlist, so the
     // Now Playing shortcut yields to Reorder there; every other category keeps it.
     val createAction = playlistCreateOption(canCreatePlaylist, filter, resources, onCreatePlaylist)
-    val reorderAction = if (reorderMode) null else reorderOption(items.size, resources, startReorder)
+    val reorderAction = if (reorderMode) {
+        null
+    } else {
+        reorderOption(
+            items.size,
+            resources,
+            startReorder
+        )
+    }
     val resetAction = if (reorderMode) resetOrderOption(filter, resources, resetReorder) else null
     val options = if (reorderMode) {
         listOfNotNull(resetAction)

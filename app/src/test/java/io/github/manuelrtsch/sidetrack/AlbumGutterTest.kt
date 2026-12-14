@@ -33,10 +33,20 @@ class AlbumGutterTest : GutterTestBase() {
 
     private fun showRow(
         saved: Boolean = false,
-        onSave: () -> Unit = {},
+        onSave: () -> Unit = {
+        },
         onQueue: () -> Unit = {}
     ) = showGutterRow { gutter, bar ->
-        AlbumGutterRow(key, album, gutter, bar, saved = saved, onSave = onSave, onAddToQueue = onQueue, onClick = {})
+        AlbumGutterRow(
+            key,
+            album,
+            gutter,
+            bar,
+            saved = saved,
+            onSave = onSave,
+            onAddToQueue = onQueue,
+            onClick = {}
+        )
     }
 
     @Test

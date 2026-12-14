@@ -81,7 +81,13 @@ data class PlaybackUiState(
         is Playlist -> markIf { origin == entry.key }
     }
 
-    private inline fun markIf(contains: () -> Boolean): RowAudio? = if (current != null && contains()) rowAudio() else null
+    private inline fun markIf(contains: () -> Boolean): RowAudio? = if (current != null &&
+        contains()
+    ) {
+        rowAudio()
+    } else {
+        null
+    }
 
     private fun rowAudio() = RowAudio(transport.isPlaying, position)
 }
@@ -190,9 +196,15 @@ data class SavedUiState(
  */
 data class WritesUiState(val actions: Set<TaskKey.Action> = emptySet()) {
 
-    fun isRunning(kind: TaskKey.Action.Kind, target: String? = null): Boolean = actions.any { it.kind == kind && (target == null || it.target == target) }
+    fun isRunning(kind: TaskKey.Action.Kind, target: String? = null): Boolean = actions.any {
+        it.kind ==
+            kind &&
+            (target == null || it.target == target)
+    }
 
-    fun targets(kind: TaskKey.Action.Kind): Set<String> = actions.filter { it.kind == kind }.mapTo(mutableSetOf()) { it.target }
+    fun targets(kind: TaskKey.Action.Kind): Set<String> = actions.filter {
+        it.kind == kind
+    }.mapTo(mutableSetOf()) { it.target }
 }
 
 /**
@@ -286,7 +298,13 @@ internal fun RadioUiState.artistStation(artistId: String): StationScreenState {
 val SidetrackUiState.playback: PlaybackUiState
     get() = PlaybackUiState(current, upcoming, history, recent, transport, shuffle, repeat, origin)
 
-private inline fun <reified K : TaskKey> Map<TaskKey, UiText>.byKey(): Map<K, UiText> = entries.mapNotNull { (key, message) -> (key as? K)?.let { it to message } }.toMap()
+private inline fun <reified K : TaskKey> Map<TaskKey, UiText>.byKey(): Map<K, UiText> =
+    entries.mapNotNull { (key, message) ->
+        (key as? K)?.let {
+            it to
+                message
+        }
+    }.toMap()
 
 val SidetrackUiState.library: LibraryUiState
     get() = LibraryUiState(
@@ -296,27 +314,67 @@ val SidetrackUiState.library: LibraryUiState
         librarySectionHasMore = librarySectionHasMore,
         // The paging flags are projections of the record now: one writer for the work in flight,
         // and the same identity on the controller side and the footer side.
-        libraryPendingPages = runningTasks.filterIsInstance<TaskKey.Library>().mapTo(mutableSetOf()) { it.filter },
-        libraryMorePendingPages = runningTasks.filterIsInstance<TaskKey.LibraryMore>().mapTo(mutableSetOf()) { it.filter },
+        libraryPendingPages = runningTasks.filterIsInstance<TaskKey.Library>().mapTo(
+            mutableSetOf()
+        ) {
+            it.filter
+        },
+        libraryMorePendingPages = runningTasks.filterIsInstance<TaskKey.LibraryMore>().mapTo(
+            mutableSetOf()
+        ) {
+            it.filter
+        },
         filter = filter,
         collections = collections,
         artists = artists,
         artistSongHasMore = artistSongHasMore,
-        pendingCollections = runningTasks.filterIsInstance<TaskKey.Collection>().mapTo(mutableSetOf()) { it.key },
-        pendingArtists = runningTasks.filterIsInstance<TaskKey.Artist>().mapTo(mutableSetOf()) { it.id },
+        pendingCollections = runningTasks.filterIsInstance<TaskKey.Collection>().mapTo(
+            mutableSetOf()
+        ) {
+            it.key
+        },
+        pendingArtists = runningTasks.filterIsInstance<TaskKey.Artist>().mapTo(mutableSetOf()) {
+            it.id
+        },
         collectionErrors = collectionErrors,
         artistErrors = artistErrors,
-        collectionMorePending = runningTasks.filterIsInstance<TaskKey.CollectionMore>().mapTo(mutableSetOf()) { it.key },
+        collectionMorePending = runningTasks.filterIsInstance<TaskKey.CollectionMore>().mapTo(
+            mutableSetOf()
+        ) {
+            it.key
+        },
         artistAlbumHasMore = artistAlbumHasMore,
         artistTrackHasMore = artistTrackHasMore,
-        artistMorePending = runningTasks.filterIsInstance<TaskKey.ArtistMore>().mapTo(mutableSetOf()) { it.id },
-        pendingArtistSongs = runningTasks.filterIsInstance<TaskKey.ArtistSongs>().mapTo(mutableSetOf()) { it.id },
-        artistSongsMorePending = runningTasks.filterIsInstance<TaskKey.ArtistSongsMore>().mapTo(mutableSetOf()) { it.id },
-        libraryMoreErrors = taskFailures.byKey<TaskKey.LibraryMore>().mapKeys { (task, _) -> task.filter },
-        collectionMoreErrors = taskFailures.byKey<TaskKey.CollectionMore>().mapKeys { (task, _) -> task.key },
-        artistMoreErrors = taskFailures.byKey<TaskKey.ArtistMore>().mapKeys { (task, _) -> task.id },
-        artistSongsErrors = taskFailures.byKey<TaskKey.ArtistSongs>().mapKeys { (task, _) -> task.id },
-        artistSongsMoreErrors = taskFailures.byKey<TaskKey.ArtistSongsMore>().mapKeys { (task, _) -> task.id }
+        artistMorePending = runningTasks.filterIsInstance<TaskKey.ArtistMore>().mapTo(
+            mutableSetOf()
+        ) {
+            it.id
+        },
+        pendingArtistSongs = runningTasks.filterIsInstance<TaskKey.ArtistSongs>().mapTo(
+            mutableSetOf()
+        ) {
+            it.id
+        },
+        artistSongsMorePending = runningTasks.filterIsInstance<TaskKey.ArtistSongsMore>().mapTo(
+            mutableSetOf()
+        ) {
+            it.id
+        },
+        libraryMoreErrors = taskFailures.byKey<TaskKey.LibraryMore>().mapKeys { (task, _) ->
+            task.filter
+        },
+        collectionMoreErrors = taskFailures.byKey<TaskKey.CollectionMore>().mapKeys { (task, _) ->
+            task.key
+        },
+        artistMoreErrors = taskFailures.byKey<TaskKey.ArtistMore>().mapKeys { (task, _) ->
+            task.id
+        },
+        artistSongsErrors = taskFailures.byKey<TaskKey.ArtistSongs>().mapKeys { (task, _) ->
+            task.id
+        },
+        artistSongsMoreErrors = taskFailures.byKey<TaskKey.ArtistSongsMore>().mapKeys { (task, _) ->
+            task.id
+        }
     )
 
 val SidetrackUiState.search: SearchUiState
@@ -328,7 +386,9 @@ val SidetrackUiState.search: SearchUiState
         loadedScopes = searchPagesForQuery.keys,
         searchMorePending = runningTasks.filterIsInstance<TaskKey.SearchMore>()
             .mapTo(mutableSetOf()) { it.scope },
-        searchMoreErrors = taskFailures.byKey<TaskKey.SearchMore>().mapKeys { (task, _) -> task.scope },
+        searchMoreErrors = taskFailures.byKey<TaskKey.SearchMore>().mapKeys { (task, _) ->
+            task.scope
+        },
         searchScopes = searchScopes,
         searchHistory = searchHistory,
         query = query

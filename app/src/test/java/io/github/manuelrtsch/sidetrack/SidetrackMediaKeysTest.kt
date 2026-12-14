@@ -60,5 +60,6 @@ class SidetrackMediaKeysTest {
         assertFalse(orphan.handle(event(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)))
     }
 
-    private fun event(action: Int, keyCode: Int, repeat: Int = 0) = KeyEvent(0L, 0L, action, keyCode, repeat)
+    private fun event(action: Int, keyCode: Int, repeat: Int = 0) =
+        KeyEvent(0L, 0L, action, keyCode, repeat)
 }

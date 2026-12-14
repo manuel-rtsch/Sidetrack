@@ -24,7 +24,10 @@ class RowKeysTest {
 
     @Test
     fun `a collection keeps its row key when its metadata changes`() {
-        assertEquals(mediaRowKey(album()), mediaRowKey(album(title = "Blue (Remastered)", year = 2021)))
+        assertEquals(
+            mediaRowKey(album()),
+            mediaRowKey(album(title = "Blue (Remastered)", year = 2021))
+        )
     }
 
     @Test

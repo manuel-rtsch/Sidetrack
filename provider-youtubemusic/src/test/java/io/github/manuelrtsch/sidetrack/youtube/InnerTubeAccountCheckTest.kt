@@ -23,10 +23,19 @@ import org.junit.Test
 class InnerTubeAccountCheckTest {
 
     @Test fun `the cookies are sent as a session and the answer names the account`() = runTest {
-        val engine = MockEngine { respond(ACCOUNTS, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")) }
+        val engine =
+            MockEngine {
+                respond(
+                    ACCOUNTS,
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
         val check = InnerTubeAccountCheck { client(engine) }
 
-        val account = check.accountOf(YouTubeSession(cookie = COOKIE, authUser = "1", dataSyncId = "sync"))
+        val account = check.accountOf(
+            YouTubeSession(cookie = COOKIE, authUser = "1", dataSyncId = "sync")
+        )
 
         assertEquals("page-1", account?.id)
         assertEquals("Fixture channel", account?.name)
@@ -43,7 +52,14 @@ class InnerTubeAccountCheckTest {
     @Test fun `an acknowledgement instead of a list is no account`() = runTest {
         // What WEB_REMIX answers: a 200 whose only body is "OK". Reading it as success would store
         // a session YouTube just declined to describe.
-        val engine = MockEngine { respond(ACK, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")) }
+        val engine =
+            MockEngine {
+                respond(
+                    ACK,
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
         val check = InnerTubeAccountCheck { client(engine) }
 
         assertNull(check.accountOf(YouTubeSession(cookie = COOKIE)))
@@ -57,7 +73,14 @@ class InnerTubeAccountCheckTest {
     }
 
     @Test fun `an anonymous session is never sent to YouTube`() = runTest {
-        val engine = MockEngine { respond(ACCOUNTS, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json")) }
+        val engine =
+            MockEngine {
+                respond(
+                    ACCOUNTS,
+                    HttpStatusCode.OK,
+                    headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            }
         val check = InnerTubeAccountCheck { client(engine) }
 
         assertNull(check.accountOf(YouTubeSession()))
@@ -73,7 +96,9 @@ class InnerTubeAccountCheckTest {
     private companion object {
         const val COOKIE = "SID=abc; SAPISID=sapisid-secret; __Secure-3PAPISID=secure"
 
-        const val ACK = """{"responseContext":{"serviceTrackingParams":[]},"selectText":{"runs":[{"text":"OK"}]}}"""
+        val ACK = """
+            {"responseContext":{"serviceTrackingParams":[]},"selectText":{"runs":[{"text":"OK"}]}}
+        """.trimIndent()
 
         val ACCOUNTS = """
             {"actions":[{"getMultiPageMenuAction":{"menu":{"multiPageMenuRenderer":{"sections":[

@@ -31,7 +31,14 @@ import io.github.manuelrtsch.sidetrack.ui.VinylSpinner
  * Attach an optional focus target. A screen that wants the keypad to land on a particular tile
  * passes its requester here; every other caller leaves the modifier untouched.
  */
-internal fun Modifier.focusRequesterOrNothing(requester: FocusRequester?): Modifier = if (requester == null) this else focusRequester(requester)
+internal fun Modifier.focusRequesterOrNothing(requester: FocusRequester?): Modifier =
+    if (requester ==
+        null
+    ) {
+        this
+    } else {
+        focusRequester(requester)
+    }
 
 @Composable
 fun RowScope.IconTile(
@@ -58,7 +65,8 @@ fun RowScope.IconTile(
  * while off, green while engaged. Shuffle and Repeat share this one function; before it, an
  * engaged shuffle was a lighter grey (`surfaceA5`) than an idle one, which no other control did.
  */
-internal fun transportToggleTone(active: Boolean): TileTone = if (active) TileTone.Active else TileTone.Neutral
+internal fun transportToggleTone(active: Boolean): TileTone =
+    if (active) TileTone.Active else TileTone.Neutral
 
 /**
  * Repeat is a three-state cycle (off, context, track), so the two on-states need distinct
@@ -122,10 +130,7 @@ fun RowScope.SkipTile(
  * that promises audio. Pressing it still cancels the start through the ordinary play/pause path.
  */
 @Composable
-fun StartingTile(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+fun StartingTile(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = SidekitTheme.colors
     val resources = LocalContext.current.resources
     SidekitTile(

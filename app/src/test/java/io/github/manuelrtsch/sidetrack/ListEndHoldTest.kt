@@ -110,12 +110,20 @@ class ListEndHoldTest {
     fun aRepeatWithoutACountIsPartOfTheHold() {
         val gate = HoldAtListEnd()
         gate.heldPress()
-        assertTrue(gate.onKey(event(action = KeyEvent.ACTION_DOWN, downTime = 1_000, eventTime = 1_500)))
+        assertTrue(
+            gate.onKey(event(action = KeyEvent.ACTION_DOWN, downTime = 1_000, eventTime = 1_500))
+        )
         // Part of the same press, so it goes on being eaten even if the next one carries nothing.
-        assertTrue(gate.onKey(event(action = KeyEvent.ACTION_DOWN, downTime = 1_000, eventTime = 1_000)))
-        assertFalse(gate.onKey(event(action = KeyEvent.ACTION_UP, downTime = 1_000, eventTime = 1_600)))
+        assertTrue(
+            gate.onKey(event(action = KeyEvent.ACTION_DOWN, downTime = 1_000, eventTime = 1_000))
+        )
+        assertFalse(
+            gate.onKey(event(action = KeyEvent.ACTION_UP, downTime = 1_000, eventTime = 1_600))
+        )
         // The press is over: a new one is a move, not a hold.
-        assertFalse(gate.onKey(event(action = KeyEvent.ACTION_DOWN, downTime = 2_000, eventTime = 2_000)))
+        assertFalse(
+            gate.onKey(event(action = KeyEvent.ACTION_DOWN, downTime = 2_000, eventTime = 2_000))
+        )
     }
 
     @Test
@@ -123,7 +131,9 @@ class ListEndHoldTest {
         val gate = HoldAtListEnd()
         gate.heldPress()
         assertFalse(gate.onKey(event(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.ACTION_DOWN, 1_000, 1_500)))
-        assertFalse(gate.onKey(event(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.ACTION_DOWN, 1_000, 1_500)))
+        assertFalse(
+            gate.onKey(event(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.ACTION_DOWN, 1_000, 1_500))
+        )
     }
 
     private fun event(

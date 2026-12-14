@@ -53,7 +53,15 @@ class YouTubeMusicAuthTest {
     }
 
     @Test fun `an expired account becomes the anonymous session, not a signed-out app`() = runTest {
-        auth.signIn(AuthInput.Web(cookie, mapOf(YouTubePageValues.AUTH_USER to "1", YouTubePageValues.DATA_SYNC_ID to "gaia||page")))
+        auth.signIn(
+            AuthInput.Web(
+                cookie,
+                mapOf(
+                    YouTubePageValues.AUTH_USER to "1",
+                    YouTubePageValues.DATA_SYNC_ID to "gaia||page"
+                )
+            )
+        )
 
         assertTrue(auth.expire())
 
@@ -130,7 +138,9 @@ class YouTubeMusicAuthTest {
 
     @Test fun `a web sign-in with no cookie is refused`() = runTest {
         val failure = try {
-            auth.signIn(AuthInput.Web(cookie = "", values = mapOf(YouTubePageValues.AUTH_USER to "0")))
+            auth.signIn(
+                AuthInput.Web(cookie = "", values = mapOf(YouTubePageValues.AUTH_USER to "0"))
+            )
             null
         } catch (e: ServiceException) {
             e
@@ -199,7 +209,9 @@ class YouTubeMusicAuthTest {
 }
 
 /** The account check the tests drive: what YouTube would say, without the network. */
-private class FakeAccountCheck(var account: YouTubeAccount? = YouTubeAccount("page-1", "Fixture channel")) : YouTubeAccountCheck {
+private class FakeAccountCheck(
+    var account: YouTubeAccount? = YouTubeAccount("page-1", "Fixture channel")
+) : YouTubeAccountCheck {
     var checks = 0
     var seen: YouTubeSession? = null
 

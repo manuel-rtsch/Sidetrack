@@ -193,7 +193,14 @@ fun SidetrackOnboardingScreen(
     SidetrackOnboardingContent(
         step = step,
         module = module,
-        keypadLabel = custom?.let { "${keypadModuleLabel(it, LocalContext.current.resources)}${LocalContext.current.resources.getString(R.string.keypad_custom_suffix)}" } ?: keypadModuleLabel(module, LocalContext.current.resources),
+        keypadLabel =
+            custom?.let {
+                "${keypadModuleLabel(
+                    it,
+                    LocalContext.current.resources
+                )}${LocalContext.current.resources.getString(R.string.keypad_custom_suffix)}"
+            }
+                ?: keypadModuleLabel(module, LocalContext.current.resources),
         customMapping = custom != null,
         showKeypadBack = !hostBacked,
         keypadBackEnabled = keypadBackEnabled,
@@ -250,9 +257,23 @@ internal fun SidetrackOnboardingContent(
             add(SideAction.back("back", resources.getString(R.string.action_back), onBack))
         }
         if (last) {
-            add(SideAction.forward("done", resources.getString(if (firstRun) R.string.onboarding_get_started else R.string.action_done), onDone))
+            add(
+                SideAction.forward(
+                    "done",
+                    resources.getString(
+                        if (firstRun) R.string.onboarding_get_started else R.string.action_done
+                    ),
+                    onDone
+                )
+            )
         } else {
-            add(SideAction.forward("continue", resources.getString(R.string.onboarding_continue), onStepForward))
+            add(
+                SideAction.forward(
+                    "continue",
+                    resources.getString(R.string.onboarding_continue),
+                    onStepForward
+                )
+            )
         }
     }
 
@@ -267,7 +288,12 @@ internal fun SidetrackOnboardingContent(
             LocalContext.current.resources,
             aboutOption(LocalContext.current.resources, onAbout),
             onSkip?.let {
-                SideAction("skipSetup", resources.getString(R.string.onboarding_skip_setup), tone = ActionTone.Muted, onClick = it)
+                SideAction(
+                    "skipSetup",
+                    resources.getString(R.string.onboarding_skip_setup),
+                    tone = ActionTone.Muted,
+                    onClick = it
+                )
             }
         )
     ) { padding ->
@@ -386,7 +412,13 @@ private fun KeypadSetupPage(
             item(key = "keypadBack") {
                 SidetrackItem(
                     resources.getString(R.string.keypad_back_key),
-                    secondary = if (keypadBackEnabled) resources.getString(R.string.toggle_on) else resources.getString(R.string.keypad_back_off_enable),
+                    secondary = if (keypadBackEnabled) {
+                        resources.getString(
+                            R.string.toggle_on
+                        )
+                    } else {
+                        resources.getString(R.string.keypad_back_off_enable)
+                    },
                     secondaryToEnd = true,
                     onClick = onOpenKeypadAccess
                 )
@@ -413,11 +445,7 @@ private fun KeypadSetupPage(
  * labels taught on the first page have somewhere to be looked up before setup ends.
  */
 @Composable
-private fun KeypadGuidePage(
-    padding: PaddingValues,
-    module: KeypadModule,
-    customMapping: Boolean
-) {
+private fun KeypadGuidePage(padding: PaddingValues, module: KeypadModule, customMapping: Boolean) {
     val list = rememberLazyListState()
     val resources = LocalContext.current.resources
     // Read in the page's composition: the guide items are added from the list scope, not a composable.

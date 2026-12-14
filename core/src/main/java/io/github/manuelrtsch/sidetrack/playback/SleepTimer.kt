@@ -38,7 +38,8 @@ sealed interface SleepTimerState {
 }
 
 /** Whole minutes left, rounded up so the first minute still reads as the chosen duration. */
-fun sleepTimerRemainingMinutes(deadlineElapsedMs: Long, nowElapsedMs: Long): Int = sleepTimerRemainingMinutes(deadlineElapsedMs - nowElapsedMs)
+fun sleepTimerRemainingMinutes(deadlineElapsedMs: Long, nowElapsedMs: Long): Int =
+    sleepTimerRemainingMinutes(deadlineElapsedMs - nowElapsedMs)
 
 /** Whole minutes left in an already-computed remainder, rounded up. */
 fun sleepTimerRemainingMinutes(remainingMs: Long): Int {

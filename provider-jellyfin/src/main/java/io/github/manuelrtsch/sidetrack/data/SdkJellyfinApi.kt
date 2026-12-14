@@ -55,10 +55,7 @@ import org.jellyfin.sdk.model.api.UpdatePlaylistDto
  * this instance for the session. Every call maps an SDK failure through [jellyfinFailure] so the
  * UI only ever sees a [ServiceFailure].
  */
-class SdkJellyfinApi(
-    context: Context,
-    private val credentials: JellyfinCredentials
-) : JellyfinApi {
+class SdkJellyfinApi(context: Context, private val credentials: JellyfinCredentials) : JellyfinApi {
     private val jellyfin = createJellyfin {
         this.context = context.applicationContext
         clientInfo = ClientInfo(name = JELLYFIN_CLIENT_NAME, version = BuildConfig.VERSION_NAME)
@@ -78,7 +75,10 @@ class SdkJellyfinApi(
         ?.let { parseJellyfinId(it) }
 
     private fun uuid(id: String): UUID = parseJellyfinId(id)
-        ?: throw ServiceException(ServiceFailure.TrackUnavailable, "Jellyfin returned an id Sidetrack cannot read")
+        ?: throw ServiceException(
+            ServiceFailure.TrackUnavailable,
+            "Jellyfin returned an id Sidetrack cannot read"
+        )
 
     override suspend fun likedSongs(offset: Int, limit: Int): JellyfinPage = call {
         api.libraryApi.getItems(
@@ -138,24 +138,34 @@ class SdkJellyfinApi(
         runCatching { api.libraryApi.getItem(uuid(id), userId).content }
             .getOrElse { error ->
                 // A deleted album or a stale queue entry is "not there", not "the server is down".
-                if ((jellyfinFailure(error).failure == ServiceFailure.NotConnected)) null else throw error
+                if ((
+                    jellyfinFailure(
+                        error
+                    ).failure == ServiceFailure.NotConnected
+                    )
+                ) {
+                    null
+                } else {
+                    throw error
+                }
             }
             ?.toItem()
     }
 
-    override suspend fun albumTracks(albumId: String, offset: Int, limit: Int): JellyfinPage = call {
-        api.libraryApi.getItems(
-            userId = userId,
-            parentId = uuid(albumId),
-            includeItemTypes = listOf(BaseItemKind.AUDIO),
-            recursive = false,
-            startIndex = offset,
-            limit = limit,
-            sortBy = listOf(ItemSortBy.PARENT_INDEX_NUMBER, ItemSortBy.INDEX_NUMBER),
-            fields = ITEM_FIELDS,
-            enableUserData = true
-        ).content.toPage()
-    }
+    override suspend fun albumTracks(albumId: String, offset: Int, limit: Int): JellyfinPage =
+        call {
+            api.libraryApi.getItems(
+                userId = userId,
+                parentId = uuid(albumId),
+                includeItemTypes = listOf(BaseItemKind.AUDIO),
+                recursive = false,
+                startIndex = offset,
+                limit = limit,
+                sortBy = listOf(ItemSortBy.PARENT_INDEX_NUMBER, ItemSortBy.INDEX_NUMBER),
+                fields = ITEM_FIELDS,
+                enableUserData = true
+            ).content.toPage()
+        }
 
     override suspend fun playlist(id: String): JellyfinPlaylist? = call {
         val detail = runCatching { api.playlistApi.getPlaylist(uuid(id)).content }
@@ -179,37 +189,44 @@ class SdkJellyfinApi(
         ).content.toPage()
     }
 
-    override suspend fun artistAlbums(artistId: String, offset: Int, limit: Int): JellyfinPage = call {
-        api.libraryApi.getItems(
-            userId = userId,
-            includeItemTypes = listOf(BaseItemKind.MUSIC_ALBUM),
-            albumArtistIds = listOf(uuid(artistId)),
-            recursive = true,
-            startIndex = offset,
-            limit = limit,
-            sortBy = listOf(ItemSortBy.SORT_NAME),
-            fields = ITEM_FIELDS,
-            enableUserData = true
-        ).content.toPage()
-    }
+    override suspend fun artistAlbums(artistId: String, offset: Int, limit: Int): JellyfinPage =
+        call {
+            api.libraryApi.getItems(
+                userId = userId,
+                includeItemTypes = listOf(BaseItemKind.MUSIC_ALBUM),
+                albumArtistIds = listOf(uuid(artistId)),
+                recursive = true,
+                startIndex = offset,
+                limit = limit,
+                sortBy = listOf(ItemSortBy.SORT_NAME),
+                fields = ITEM_FIELDS,
+                enableUserData = true
+            ).content.toPage()
+        }
 
-    override suspend fun artistTopTracks(artistId: String, offset: Int, limit: Int): JellyfinPage = call {
-        // Jellyfin has no top-songs endpoint; play count is the closest honest ordering.
-        api.libraryApi.getItems(
-            userId = userId,
-            artistIds = listOf(uuid(artistId)),
-            includeItemTypes = listOf(BaseItemKind.AUDIO),
-            recursive = true,
-            startIndex = offset,
-            limit = limit,
-            sortBy = listOf(ItemSortBy.PLAY_COUNT),
-            sortOrder = listOf(SortOrder.DESCENDING),
-            fields = ITEM_FIELDS,
-            enableUserData = true
-        ).content.toPage()
-    }
+    override suspend fun artistTopTracks(artistId: String, offset: Int, limit: Int): JellyfinPage =
+        call {
+            // Jellyfin has no top-songs endpoint; play count is the closest honest ordering.
+            api.libraryApi.getItems(
+                userId = userId,
+                artistIds = listOf(uuid(artistId)),
+                includeItemTypes = listOf(BaseItemKind.AUDIO),
+                recursive = true,
+                startIndex = offset,
+                limit = limit,
+                sortBy = listOf(ItemSortBy.PLAY_COUNT),
+                sortOrder = listOf(SortOrder.DESCENDING),
+                fields = ITEM_FIELDS,
+                enableUserData = true
+            ).content.toPage()
+        }
 
-    override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): JellyfinSearchResult = call {
+    override suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): JellyfinSearchResult = call {
         val kinds = buildList {
             if (SearchScope.Tracks in scopes) add(BaseItemKind.AUDIO)
             if (SearchScope.Artists in scopes) add(BaseItemKind.MUSIC_ARTIST)
@@ -233,7 +250,11 @@ class SdkJellyfinApi(
         result.toSearchResult()
     }
 
-    override suspend fun instantMix(seed: String, type: SidetrackMediaType, limit: Int): JellyfinPage = call {
+    override suspend fun instantMix(
+        seed: String,
+        type: SidetrackMediaType,
+        limit: Int
+    ): JellyfinPage = call {
         api.instantMixApi.getInstantMixFromItem(
             itemId = uuid(seed),
             userId = userId,
@@ -246,7 +267,13 @@ class SdkJellyfinApi(
     override suspend fun userData(id: String): JellyfinUserData? = call {
         runCatching { api.userDataApi.getItemUserData(uuid(id), userId).content }
             .getOrElse { error ->
-                if (jellyfinFailure(error).failure == ServiceFailure.NotConnected) null else throw error
+                if (jellyfinFailure(error).failure ==
+                    ServiceFailure.NotConnected
+                ) {
+                    null
+                } else {
+                    throw error
+                }
             }
             ?.let {
                 JellyfinUserData(
@@ -301,12 +328,18 @@ class SdkJellyfinApi(
         before
     }
 
-    override suspend fun removeFromPlaylist(playlistId: String, itemId: String, index: Int?) = call {
-        // Jellyfin removes by playlist entry id, which is not the media item id.
-        val entryId = playlistEntryId(playlistId = playlistId, itemId = itemId, index = index) ?: return@call
-        api.playlistApi.removeItemFromPlaylist(playlistId = playlistId, entryIds = listOf(entryId))
-        Unit
-    }
+    override suspend fun removeFromPlaylist(playlistId: String, itemId: String, index: Int?) =
+        call {
+            // Jellyfin removes by playlist entry id, which is not the media item id.
+            val entryId =
+                playlistEntryId(playlistId = playlistId, itemId = itemId, index = index)
+                    ?: return@call
+            api.playlistApi.removeItemFromPlaylist(
+                playlistId = playlistId,
+                entryIds = listOf(entryId)
+            )
+            Unit
+        }
 
     override suspend fun renamePlaylist(playlistId: String, name: String) = call {
         api.playlistApi.updatePlaylist(uuid(playlistId), UpdatePlaylistDto(name = name))
@@ -351,56 +384,66 @@ class SdkJellyfinApi(
                 startIndex = start,
                 limit = limit,
                 fields = listOf(ItemFields.PARENT_ID)
-            ).content.items.map { PlaylistEntry(entryId = it.playlistItemId, itemId = it.id.toString()) }
+            ).content.items.map {
+                PlaylistEntry(entryId = it.playlistItemId, itemId = it.id.toString())
+            }
         }
     }
 
-    override suspend fun playback(itemId: String, maxStreamingBitrate: Int?): JellyfinPlaybackInfo = call {
-        val response = api.mediaInfoApi.getPostedPlaybackInfo(
-            uuid(itemId),
-            PlaybackInfoDto(
-                userId = userId,
-                maxStreamingBitrate = maxStreamingBitrate,
-                deviceProfile = jellyfinMusicProfile(maxStreamingBitrate),
-                enableDirectPlay = true,
-                enableDirectStream = true,
-                enableTranscoding = true,
-                allowAudioStreamCopy = true
+    override suspend fun playback(itemId: String, maxStreamingBitrate: Int?): JellyfinPlaybackInfo =
+        call {
+            val response = api.mediaInfoApi.getPostedPlaybackInfo(
+                uuid(itemId),
+                PlaybackInfoDto(
+                    userId = userId,
+                    maxStreamingBitrate = maxStreamingBitrate,
+                    deviceProfile = jellyfinMusicProfile(maxStreamingBitrate),
+                    enableDirectPlay = true,
+                    enableDirectStream = true,
+                    enableTranscoding = true,
+                    allowAudioStreamCopy = true
+                )
+            ).content
+            val source = response.mediaSources.firstOrNull()
+            val directPlay = source?.transcodingUrl == null && source?.supportsDirectPlay == true
+            val url = playbackStreamUrl(
+                transcodingUrl = source?.transcodingUrl,
+                baseUrl = api.baseUrl?.trimEnd('/').orEmpty(),
+                directUrl = directPlayStreamUrl(
+                    audio = api.audioApi,
+                    itemId = uuid(itemId),
+                    container = source?.container,
+                    mediaSourceId = source?.id,
+                    deviceId = api.deviceInfo.id,
+                    playSessionId = response.playSessionId
+                )
             )
-        ).content
-        val source = response.mediaSources.firstOrNull()
-        val directPlay = source?.transcodingUrl == null && source?.supportsDirectPlay == true
-        val url = playbackStreamUrl(
-            transcodingUrl = source?.transcodingUrl,
-            baseUrl = api.baseUrl?.trimEnd('/').orEmpty(),
-            directUrl = directPlayStreamUrl(
-                audio = api.audioApi,
-                itemId = uuid(itemId),
-                container = source?.container,
+            val headers = buildMap {
+                source?.requiredHttpHeaders?.forEach { (key, value) ->
+                    if (value !=
+                        null
+                    ) {
+                        put(key, value)
+                    }
+                }
+                putAll(credentials.headers())
+            }
+            JellyfinPlaybackInfo(
+                url = url,
+                headers = headers,
+                playSessionId = response.playSessionId,
                 mediaSourceId = source?.id,
-                deviceId = api.deviceInfo.id,
-                playSessionId = response.playSessionId
+                directPlay = directPlay
             )
-        )
-        val headers = buildMap {
-            source?.requiredHttpHeaders?.forEach { (key, value) -> if (value != null) put(key, value) }
-            putAll(credentials.headers())
         }
-        JellyfinPlaybackInfo(
-            url = url,
-            headers = headers,
-            playSessionId = response.playSessionId,
-            mediaSourceId = source?.id,
-            directPlay = directPlay
-        )
-    }
 
-    override fun imageUrl(id: String, tag: String?, maxHeight: Int): String = api.imageApi.getItemImageUrl(
-        itemId = uuid(id),
-        imageType = ImageType.PRIMARY,
-        maxHeight = maxHeight,
-        tag = tag
-    )
+    override fun imageUrl(id: String, tag: String?, maxHeight: Int): String =
+        api.imageApi.getItemImageUrl(
+            itemId = uuid(id),
+            imageType = ImageType.PRIMARY,
+            maxHeight = maxHeight,
+            tag = tag
+        )
 
     override suspend fun announceCapabilities() = call {
         api.sessionApi.postFullCapabilities(
@@ -483,7 +526,8 @@ class SdkJellyfinApi(
         playbackOrder = PlaybackOrder.DEFAULT
     )
 
-    private fun JellyfinPlaybackReport.playMethod(): PlayMethod = if (directPlay) PlayMethod.DIRECT_PLAY else PlayMethod.TRANSCODE
+    private fun JellyfinPlaybackReport.playMethod(): PlayMethod =
+        if (directPlay) PlayMethod.DIRECT_PLAY else PlayMethod.TRANSCODE
 }
 
 /** One playlist entry as the removal scan needs it: the id to remove by, and the item it holds. */

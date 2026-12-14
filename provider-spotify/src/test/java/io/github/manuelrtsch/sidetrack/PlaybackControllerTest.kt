@@ -27,7 +27,12 @@ class PlaybackControllerTest {
     @Test fun `start claims the session and loads the track`() = runTest {
         val gateway = FakeGateway()
         val registry = MediaSessionRegistry()
-        val playback = librespotPlaybackController(gateway, CoroutineScope(StandardTestDispatcher(testScheduler)), registry)
+        val playback =
+            librespotPlaybackController(
+                gateway,
+                CoroutineScope(StandardTestDispatcher(testScheduler)),
+                registry
+            )
 
         playback.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
 
@@ -42,7 +47,12 @@ class PlaybackControllerTest {
     fun `starting another owner pauses Sidetrack`() = runTest {
         val gateway = FakeGateway()
         val registry = MediaSessionRegistry()
-        val playback = librespotPlaybackController(gateway, CoroutineScope(StandardTestDispatcher(testScheduler)), registry)
+        val playback =
+            librespotPlaybackController(
+                gateway,
+                CoroutineScope(StandardTestDispatcher(testScheduler)),
+                registry
+            )
         val other = FakeOwner()
         registry.register(other)
         playback.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
@@ -57,7 +67,12 @@ class PlaybackControllerTest {
 
     @Test fun `play with nothing loaded asks the owner to start the item`() = runTest {
         val gateway = FakeGateway()
-        val playback = librespotPlaybackController(gateway, CoroutineScope(StandardTestDispatcher(testScheduler)), MediaSessionRegistry())
+        val playback =
+            librespotPlaybackController(
+                gateway,
+                CoroutineScope(StandardTestDispatcher(testScheduler)),
+                MediaSessionRegistry()
+            )
         var restarts = 0
         playback.onResumeWithoutSource = { restarts++ }
 
@@ -70,7 +85,12 @@ class PlaybackControllerTest {
 
     @Test fun `play with nothing loaded falls back when no ViewModel is attached`() = runTest {
         val gateway = FakeGateway()
-        val playback = librespotPlaybackController(gateway, CoroutineScope(StandardTestDispatcher(testScheduler)), MediaSessionRegistry())
+        val playback =
+            librespotPlaybackController(
+                gateway,
+                CoroutineScope(StandardTestDispatcher(testScheduler)),
+                MediaSessionRegistry()
+            )
         var restarts = 0
         playback.fallbackResume = { restarts++ }
 
@@ -81,7 +101,12 @@ class PlaybackControllerTest {
 
     @Test fun `play with nothing loaded and nobody to start it reports failure`() = runTest {
         val gateway = FakeGateway()
-        val playback = librespotPlaybackController(gateway, CoroutineScope(StandardTestDispatcher(testScheduler)), MediaSessionRegistry())
+        val playback =
+            librespotPlaybackController(
+                gateway,
+                CoroutineScope(StandardTestDispatcher(testScheduler)),
+                MediaSessionRegistry()
+            )
 
         assertFalse(playback.resume())
         assertEquals(0, gateway.plays)
@@ -90,9 +115,16 @@ class PlaybackControllerTest {
     @Test fun `failed load releases the session`() = runTest {
         val gateway = FakeGateway(failLoad = true)
         val registry = MediaSessionRegistry()
-        val playback = librespotPlaybackController(gateway, CoroutineScope(StandardTestDispatcher(testScheduler)), registry)
+        val playback =
+            librespotPlaybackController(
+                gateway,
+                CoroutineScope(StandardTestDispatcher(testScheduler)),
+                registry
+            )
 
-        runCatching { playback.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L) }
+        runCatching {
+            playback.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
+        }
 
         assertFalse(playback.isActive)
         assertNull(registry.active)
@@ -101,7 +133,12 @@ class PlaybackControllerTest {
     @Test fun `stop deactivates and tells the gateway`() = runTest {
         val gateway = FakeGateway()
         val registry = MediaSessionRegistry()
-        val playback = librespotPlaybackController(gateway, CoroutineScope(StandardTestDispatcher(testScheduler)), registry)
+        val playback =
+            librespotPlaybackController(
+                gateway,
+                CoroutineScope(StandardTestDispatcher(testScheduler)),
+                registry
+            )
         var stopped = false
         playback.onStopped = { stopped = true }
         playback.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
@@ -336,7 +373,11 @@ class PlaybackControllerTest {
             ),
             12_000L
         )
-        playback.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 12_000L)
+        playback.start(
+            MediaKey(ServiceId.Spotify, MediaType.Track, "a"),
+            "spotify:track:a",
+            12_000L
+        )
         return gateway to playback
     }
 

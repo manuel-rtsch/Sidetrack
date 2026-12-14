@@ -19,8 +19,14 @@ import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 /** TalkBack description for the square, which is the timer's only control on Now Playing. */
 fun SleepTimerState.statusDescription(): UiText = when (this) {
     SleepTimerState.Off -> UiText.of(R.string.sleep_timer_status_off)
+
     SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_status_end_of_track)
-    is SleepTimerState.Countdown -> UiText.quantity(R.plurals.sleep_timer_status_countdown, remainingMinutes)
+
+    is SleepTimerState.Countdown -> UiText.quantity(
+        R.plurals.sleep_timer_status_countdown,
+        remainingMinutes
+    )
+
     SleepTimerState.Finished -> UiText.of(R.string.sleep_timer_status_finished)
 }
 
@@ -31,8 +37,14 @@ fun SleepTimerState.statusDescription(): UiText = when (this) {
  */
 fun SleepTimerState.tileText(): UiText? = when (this) {
     SleepTimerState.Off -> null
+
     SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_end_of_track)
-    is SleepTimerState.Countdown -> UiText.quantity(R.plurals.sleep_timer_tile_countdown, remainingMinutes)
+
+    is SleepTimerState.Countdown -> UiText.quantity(
+        R.plurals.sleep_timer_tile_countdown,
+        remainingMinutes
+    )
+
     SleepTimerState.Finished -> UiText.of(R.string.sleep_timer_tile_done)
 }
 
@@ -42,7 +54,10 @@ fun SleepTimerState.notificationSuffix(): UiText? = when (this) {
 
     SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_notification_end_of_track)
 
-    is SleepTimerState.Countdown -> UiText.quantity(R.plurals.sleep_timer_notification_countdown, remainingMinutes)
+    is SleepTimerState.Countdown -> UiText.quantity(
+        R.plurals.sleep_timer_notification_countdown,
+        remainingMinutes
+    )
 
     // The timer already did its job; a suffix would claim one is still running.
     SleepTimerState.Finished -> null

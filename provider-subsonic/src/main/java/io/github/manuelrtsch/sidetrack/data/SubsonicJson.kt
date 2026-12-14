@@ -10,8 +10,9 @@ import io.github.manuelrtsch.sidetrack.mediaTextOrNull
 import java.security.MessageDigest
 import org.json.JSONObject
 
-internal fun md5(value: String): String = MessageDigest.getInstance("MD5").digest(value.toByteArray(Charsets.UTF_8))
-    .joinToString("") { "%02x".format(it) }
+internal fun md5(value: String): String =
+    MessageDigest.getInstance("MD5").digest(value.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
 
 internal fun JSONObject?.starred(): Boolean = this?.optString("starred").orEmpty().isNotEmpty()
 
@@ -26,7 +27,9 @@ internal fun JSONObject?.objects(name: String): List<JSONObject> {
 
 internal fun JSONObject.toTrack(service: ServiceId, cover: (String?) -> String?): Track {
     val id = optString("id")
-    val albumId = optString("albumId").ifEmpty { optString("parent").ifEmpty { optString("album") } }
+    val albumId = optString("albumId").ifEmpty {
+        optString("parent").ifEmpty { optString("album") }
+    }
     return Track(
         id = id,
         title = optString("title").ifEmpty { optString("name") },
@@ -72,7 +75,11 @@ internal fun JSONObject.toArtist(service: ServiceId, cover: (String?) -> String?
     )
 }
 
-internal fun JSONObject.toPlaylist(service: ServiceId, cover: (String?) -> String?, currentUser: String): Playlist {
+internal fun JSONObject.toPlaylist(
+    service: ServiceId,
+    cover: (String?) -> String?,
+    currentUser: String
+): Playlist {
     val entries = objects("entry").map { it.toTrack(service, cover) }
     val owner = optString("owner").ifEmpty { optString("username") }
     // Subsonic has no per-playlist permission flag. A playlist without an owner is one the server

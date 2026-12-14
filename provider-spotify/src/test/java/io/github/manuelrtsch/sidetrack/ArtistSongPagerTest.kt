@@ -81,7 +81,9 @@ class ArtistSongPagerTest {
     @Test
     fun `a long catalogue pages one batch at a time and Load more continues`() = runTest {
         val tracksPerAlbum = 8
-        val albums = (0 until CATALOG_PAGE_SIZE / tracksPerAlbum + 1).map { album("a$it", tracksPerAlbum) }
+        val albums = (0 until CATALOG_PAGE_SIZE / tracksPerAlbum + 1).map {
+            album("a$it", tracksPerAlbum)
+        }
         val pager = pager(albums)
         val all = albums.flatMap { it.tracks }.map { it.id }
 
@@ -109,7 +111,10 @@ class ArtistSongPagerTest {
     @Test
     fun `a song on two albums is listed once, where it first appears`() = runTest {
         val single = album("single", 1)
-        val album = album("album", 2).copy(tracks = listOf(track("single-0", "album"), track("album-1", "album")))
+        val album = album(
+            "album",
+            2
+        ).copy(tracks = listOf(track("single-0", "album"), track("album-1", "album")))
         val pager = pager(listOf(single, album))
 
         val page = pager.page(artist, 0, CATALOG_PAGE_SIZE)

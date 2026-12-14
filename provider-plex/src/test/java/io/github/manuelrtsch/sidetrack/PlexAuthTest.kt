@@ -76,7 +76,10 @@ class PlexAuthTest {
         val auth = auth()
         val error = runCatching { auth.signIn(AuthInput.Browser { }) }.exceptionOrNull()
         assertTrue(error is ServiceException)
-        assertEquals(ServiceFailure.NotConnected, (error as? ServiceException)?.failure ?: ServiceFailure.Unknown)
+        assertEquals(
+            ServiceFailure.NotConnected,
+            (error as? ServiceException)?.failure ?: ServiceFailure.Unknown
+        )
         assertFalse(auth.hasCredentials())
     }
 
@@ -124,15 +127,23 @@ class PlexAuthTest {
 
         override suspend fun pinToken(clientIdentifier: String, pinId: Long): String? = tokenValue
 
-        override suspend fun resources(clientIdentifier: String, token: String): List<PlexResource> = resourcesValue
+        override suspend fun resources(
+            clientIdentifier: String,
+            token: String
+        ): List<PlexResource> = resourcesValue
 
-        override suspend fun identity(serverUrl: String, token: String, clientIdentifier: String): PlexServerIdentity? {
+        override suspend fun identity(
+            serverUrl: String,
+            token: String,
+            clientIdentifier: String
+        ): PlexServerIdentity? {
             identityCalls += serverUrl
             if (!serverUrl.startsWith("http://127.0.0.1")) return null
             return PlexServerIdentity("machine-1", claimed, "1.43")
         }
 
-        override suspend fun account(clientIdentifier: String, token: String) = PlexAccountInfo("demo")
+        override suspend fun account(clientIdentifier: String, token: String) =
+            PlexAccountInfo("demo")
     }
 
     private class MemoryStore : JsonStore {

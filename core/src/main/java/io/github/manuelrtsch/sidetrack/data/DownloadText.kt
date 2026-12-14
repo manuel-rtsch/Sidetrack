@@ -30,12 +30,7 @@ object DownloadText {
     const val MAX_BYTES = 64L * 1024L
 
     @Synchronized
-    fun append(
-        context: Context,
-        fileName: String,
-        text: String,
-        maxBytes: Long = MAX_BYTES
-    ) {
+    fun append(context: Context, fileName: String, text: String, maxBytes: Long = MAX_BYTES) {
         val app = context.applicationContext
         val fallback = File(app.getExternalFilesDir(null) ?: app.filesDir, fileName)
         // MediaStore.Downloads is Android 10+, and so is writing there without a storage grant.
@@ -70,13 +65,22 @@ object DownloadText {
      * here; this annotation is the same fact stated where lint reads it.
      */
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun appendToDownloads(context: Context, fileName: String, text: String, maxBytes: Long) {
+    private fun appendToDownloads(
+        context: Context,
+        fileName: String,
+        text: String,
+        maxBytes: Long
+    ) {
         val resolver = context.contentResolver
         val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         val relative = relative(fileName)
         val existing = find(resolver, collection, fileName, relative)
         val uri = when {
-            existing != null && existing.second < maxBytes -> ContentUris.withAppendedId(collection, existing.first)
+            existing != null && existing.second < maxBytes -> ContentUris.withAppendedId(
+                collection,
+                existing.first
+            )
+
             else -> create(resolver, collection, fileName, relative, replacing = existing != null)
         }
         resolver.openOutputStream(uri, "wa")?.use { it.write(text.toByteArray()) }
@@ -84,7 +88,12 @@ object DownloadText {
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun find(resolver: ContentResolver, collection: Uri, fileName: String, relative: String): Pair<Long, Long>? = resolver.query(
+    private fun find(
+        resolver: ContentResolver,
+        collection: Uri,
+        fileName: String,
+        relative: String
+    ): Pair<Long, Long>? = resolver.query(
         collection,
         arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.SIZE),
         "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?",

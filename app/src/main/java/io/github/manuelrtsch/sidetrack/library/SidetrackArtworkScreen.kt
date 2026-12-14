@@ -69,8 +69,11 @@ fun SidetrackArtworkScreen(
     val remoteUrl = artUrl.mediaTextOrNull()
     val painter = if (remoteUrl == null && artRes != 0) painterResource(artRes) else null
     val intrinsic = painter?.intrinsicSize
-    val ratio = if (intrinsic != null && intrinsic.width.isFinite() && intrinsic.height.isFinite() &&
-        intrinsic.width > 0f && intrinsic.height > 0f
+    val ratio = if (intrinsic != null &&
+        intrinsic.width.isFinite() &&
+        intrinsic.height.isFinite() &&
+        intrinsic.width > 0f &&
+        intrinsic.height > 0f
     ) {
         intrinsic.width / intrinsic.height
     } else {
@@ -186,7 +189,11 @@ private fun RemoteArtworkContent(
                 contentScale = ContentScale.Crop
             )
         } else {
-            SidekitIconImage(SidekitIcon.Album, Modifier.align(Alignment.Center), contentDescription = label)
+            SidekitIconImage(
+                SidekitIcon.Album,
+                Modifier.align(Alignment.Center),
+                contentDescription = label
+            )
         }
     }
 }

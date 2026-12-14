@@ -63,10 +63,7 @@ sealed interface PlaylistAddResult {
  * The editor's whole draft, committed by one Save press: the name it carries and the entries it
  * took out. The service is not touched until [PlaylistController.saveEdits] runs.
  */
-data class PlaylistEdits(
-    val name: String,
-    val removals: List<PlaylistRemoval> = emptyList()
-)
+data class PlaylistEdits(val name: String, val removals: List<PlaylistRemoval> = emptyList())
 
 /**
  * The playlist writes the UI can reach: create a playlist, append one track, take one entry back
@@ -91,7 +88,8 @@ internal class PlaylistController(
 
     private var choicesOffset = 0
 
-    private fun action(kind: TaskKey.Action.Kind, target: String = "") = TaskKey.Action(kind, target)
+    private fun action(kind: TaskKey.Action.Kind, target: String = "") =
+        TaskKey.Action(kind, target)
 
     /**
      * Creates a playlist named [name], seeded with [seed] in that order, on the active service.
@@ -100,7 +98,10 @@ internal class PlaylistController(
      * The write goes through the registry, so a second press while the first is still with the
      * service is refused instead of creating a second playlist with the same name.
      */
-    suspend fun create(name: String, seed: List<MediaKey> = emptyList()): Playlist? = tasks.submit(action(TaskKey.Action.Kind.CreatePlaylist)) { createNow(name, seed) }
+    suspend fun create(name: String, seed: List<MediaKey> = emptyList()): Playlist? =
+        tasks.submit(action(TaskKey.Action.Kind.CreatePlaylist)) {
+            createNow(name, seed)
+        }
 
     private suspend fun createNow(name: String, seed: List<MediaKey>): Playlist? {
         val trimmed = name.trim()
@@ -182,7 +183,9 @@ internal class PlaylistController(
                     val merged = if (reset) {
                         addable
                     } else {
-                        (it.playlistChoices + addable).distinctBy { playlist -> playlist.key.encode() }
+                        (it.playlistChoices + addable).distinctBy { playlist ->
+                            playlist.key.encode()
+                        }
                     }
                     it.copy(
                         playlistChoices = merged,
@@ -244,7 +247,16 @@ internal class PlaylistController(
      */
     suspend fun add(playlist: Playlist, item: MediaItem): PlaylistAddResult = tasks.submit(
         action(TaskKey.Action.Kind.AddToPlaylist, playlist.key.encode())
-    ) { addNow(playlist.key, capabilities().playlistActions(playlist), playlist.trackCount, item, keepPage = false) } ?: PlaylistAddResult.Failed
+    ) {
+        addNow(
+            playlist.key,
+            capabilities().playlistActions(playlist),
+            playlist.trackCount,
+            item,
+            keepPage = false
+        )
+    }
+        ?: PlaylistAddResult.Failed
 
     /**
      * Adds from the playlist's own editor: the open page is patched with the new row instead of
@@ -253,7 +265,16 @@ internal class PlaylistController(
      */
     suspend fun add(collection: Collection, item: MediaItem): PlaylistAddResult = tasks.submit(
         action(TaskKey.Action.Kind.AddToPlaylist, "${collection.key.encode()}:${item.key.encode()}")
-    ) { addNow(collection.key, capabilities().playlistActions(collection), collection.totalItems, item, keepPage = true) } ?: PlaylistAddResult.Failed
+    ) {
+        addNow(
+            collection.key,
+            capabilities().playlistActions(collection),
+            collection.totalItems,
+            item,
+            keepPage = true
+        )
+    }
+        ?: PlaylistAddResult.Failed
 
     private suspend fun addNow(
         key: MediaKey,
@@ -312,7 +333,9 @@ internal class PlaylistController(
                         .withContainedPlaylist(item.key, key)
                 }
                 // Keep the confirmation a fixed width: a long track title would stretch the bar.
-                store.update { it.say(UiText.of(R.string.notice_added_track_to_playlist), NoticeKind.Success) }
+                store.update {
+                    it.say(UiText.of(R.string.notice_added_track_to_playlist), NoticeKind.Success)
+                }
                 PlaylistAddResult.Added(index)
             }
         } catch (e: CancellationException) {
@@ -352,10 +375,31 @@ internal class PlaylistController(
                 if (at != null) items.removeAt(at)
                 val next = current?.copy(
                     items = items,
-                    totalItems = (current.totalItems - if (at != null) 1 else 0).coerceAtLeast(items.size)
+                    totalItems = (
+                        current.totalItems - if (at !=
+                            null
+                        ) {
+                            1
+                        } else {
+                            0
+                        }
+                        ).coerceAtLeast(items.size)
                 )
-                val count = (state.playlistTrackCount(playlist.key, playlist.trackCount) - 1).coerceAtLeast(0)
-                state.copy(collections = if (next != null) state.collections + (cacheKey to next) else state.collections)
+                val count = (
+                    state.playlistTrackCount(
+                        playlist.key,
+                        playlist.trackCount
+                    ) - 1
+                    ).coerceAtLeast(0)
+                state.copy(
+                    collections = if (next !=
+                        null
+                    ) {
+                        state.collections + (cacheKey to next)
+                    } else {
+                        state.collections
+                    }
+                )
                     .withPlaylistTrackCount(playlist.key, count)
                     .withoutContainedPlaylist(item.key, playlist.key)
             }
@@ -397,7 +441,17 @@ internal class PlaylistController(
         }
         if (!renaming && removals.isEmpty()) return true
         val writer = writer ?: run {
-            store.update { it.say(UiText.of(if (renaming) R.string.notice_cannot_rename_playlists else R.string.notice_cannot_edit_playlists)) }
+            store.update {
+                it.say(
+                    UiText.of(
+                        if (renaming) {
+                            R.string.notice_cannot_rename_playlists
+                        } else {
+                            R.string.notice_cannot_edit_playlists
+                        }
+                    )
+                )
+            }
             return false
         }
         if (renaming) {
@@ -478,7 +532,12 @@ internal class PlaylistController(
             }
             // The notice names the kind, never the new title: a rename can carry 100 characters
             // and the bar's label slot is one dense line. The row that changed says the rest.
-            store.update { it.withPlaylistRenamed(collection.key, trimmed).say(UiText.of(R.string.notice_renamed_playlist), NoticeKind.Success) }
+            store.update {
+                it.withPlaylistRenamed(
+                    collection.key,
+                    trimmed
+                ).say(UiText.of(R.string.notice_renamed_playlist), NoticeKind.Success)
+            }
             true
         } catch (e: CancellationException) {
             throw e
@@ -511,7 +570,11 @@ internal class PlaylistController(
                 return false
             }
             // Kind, not title: the same reason the rename notice gives, and the page is gone by now.
-            store.update { it.withPlaylistRemoved(collection.key).say(UiText.of(R.string.notice_deleted_playlist), NoticeKind.Success) }
+            store.update {
+                it.withPlaylistRemoved(
+                    collection.key
+                ).say(UiText.of(R.string.notice_deleted_playlist), NoticeKind.Success)
+            }
             true
         } catch (e: CancellationException) {
             throw e
@@ -552,7 +615,15 @@ internal class PlaylistController(
                     if (at != null) items.removeAt(at)
                     val next = current.copy(
                         items = items,
-                        totalItems = (current.totalItems - if (at != null) 1 else 0).coerceAtLeast(items.size)
+                        totalItems = (
+                            current.totalItems - if (at !=
+                                null
+                            ) {
+                                1
+                            } else {
+                                0
+                            }
+                            ).coerceAtLeast(items.size)
                     )
                     // No notice: the confirmation named the act and the row leaves the list in
                     // front of the user. A failure is the only outcome that needs words.
@@ -579,10 +650,14 @@ internal class PlaylistController(
         collections[encoded]?.let { return it.totalItems }
         playlistChoices.firstOrNull { it.matches() }?.let { return it.trackCount }
         libraryPages.values.forEach { page ->
-            page.items.filterIsInstance<Playlist>().firstOrNull { it.matches() }?.let { return it.trackCount }
+            page.items.filterIsInstance<Playlist>().firstOrNull {
+                it.matches()
+            }?.let { return it.trackCount }
         }
         librarySections.values.forEach { items ->
-            items.filterIsInstance<Playlist>().firstOrNull { it.matches() }?.let { return it.trackCount }
+            items.filterIsInstance<Playlist>().firstOrNull {
+                it.matches()
+            }?.let { return it.trackCount }
         }
         searchResultsFor(searchPagesForQuery).run {
             playlists.firstOrNull { it.matches() }?.let { return it.trackCount }

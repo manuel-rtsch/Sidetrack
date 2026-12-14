@@ -24,7 +24,8 @@ val LocalServiceId: ServiceId = ServiceId.Device
  */
 val LocalAudioPermission: String
     get() = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> Manifest.permission.READ_MEDIA_AUDIO
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+            Manifest.permission.READ_MEDIA_AUDIO
 
         // Below Android 10 the playlist files live in the music folder, which only a write grant
         // reaches. Write and read are one permission group there, so the grant covers both.
@@ -46,16 +47,23 @@ class LocalAuth(private val context: Context) : RuntimeAuth {
     @Volatile
     private var signedOut = false
 
-    fun hasAccess(): Boolean = ContextCompat.checkSelfPermission(context, LocalAudioPermission) == PackageManager.PERMISSION_GRANTED
+    fun hasAccess(): Boolean = ContextCompat.checkSelfPermission(context, LocalAudioPermission) ==
+        PackageManager.PERMISSION_GRANTED
 
     override fun hasCredentials(): Boolean = !signedOut && hasAccess()
 
     override suspend fun signIn(input: AuthInput): ServiceAccount {
         if (input !is AuthInput.Device) {
-            throw ServiceException(ServiceFailure.NotConnected, "This library needs access to your music, not an account")
+            throw ServiceException(
+                ServiceFailure.NotConnected,
+                "This library needs access to your music, not an account"
+            )
         }
         if (!hasAccess()) {
-            throw ServiceException(ServiceFailure.NotConnected, "Allow access to your music to use this library")
+            throw ServiceException(
+                ServiceFailure.NotConnected,
+                "Allow access to your music to use this library"
+            )
         }
         signedOut = false
         return account()

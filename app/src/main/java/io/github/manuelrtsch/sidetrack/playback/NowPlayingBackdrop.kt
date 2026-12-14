@@ -42,8 +42,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInRoot
@@ -104,7 +104,9 @@ import kotlinx.coroutines.withContext
  * in step when the pref changes elsewhere.
  */
 @Stable
-internal class NowPlayingBackdropSetting internal constructor(private val settings: SidetrackLocalSettings) {
+internal class NowPlayingBackdropSetting internal constructor(
+    private val settings: SidetrackLocalSettings
+) {
     var enabled by mutableStateOf(settings.nowPlayingBackdrop)
         private set
 
@@ -155,7 +157,7 @@ private val ClearAlpha = 0.15f
  * without it on most artwork, and it costs the top of bright covers their brightest band. Off for
  * now.
  */
-private const val TopFadeEnabled = false
+private const val TOP_FADE_ENABLED = false
 
 /**
  * The contrast ratio the words' shade aims for: WCAG AA for normal text. The title is large text,
@@ -164,13 +166,13 @@ private const val TopFadeEnabled = false
  * the words to this ratio against the text colour, and none at all where the artwork already meets
  * it, which is most dark covers.
  */
-private const val TargetContrast = 4.5f
+private const val TARGET_CONTRAST = 4.5f
 
 /** The most the words' shade may darken, however bright the artwork: past this the cover stops reading as a cover. */
-private const val MaxTextShade = 0.75f
+private const val MAX_TEXT_SHADE = 0.75f
 
 /** The words' shade before the artwork's brightness has been measured: the first frame only. */
-private const val FallbackTextShade = 0.35f
+private const val FALLBACK_TEXT_SHADE = 0.35f
 
 /** How far above the title the shade starts, and how far below the artist it has faded out again. */
 private val TextShadeFadeIn = 80.dp
@@ -212,19 +214,24 @@ private fun smoothstep(value: Float): Float {
 }
 
 /** The artwork sampled this small for the words' shade: one pixel per row band, sixteen across. */
-private const val LuminanceColumns = 16
-private const val LuminanceRows = 32
+private const val LUMINANCE_COLUMNS = 16
+private const val LUMINANCE_ROWS = 32
 
 /** WCAG's sRGB decode: an encoded channel to linear light. */
-private fun toLinear(channel: Float): Float =
-    if (channel <= 0.04045f) channel / 12.92f else ((channel + 0.055f) / 1.055f).pow(2.4f)
+private fun toLinear(channel: Float): Float = if (channel <=
+    0.04045f
+) {
+    channel / 12.92f
+} else {
+    ((channel + 0.055f) / 1.055f).pow(2.4f)
+}
 
 /** The relative luminance of an encoded sRGB colour (WCAG). */
 private fun luminance(r: Float, g: Float, b: Float): Float =
     0.2126f * toLinear(r) + 0.7152f * toLinear(g) + 0.0722f * toLinear(b)
 
 /**
- * The least black overlay that brings the artwork's colour down to [TargetContrast] against text
+ * The least black overlay that brings the artwork's colour down to [TARGET_CONTRAST] against text
  * of [textLuminance]: zero where the artwork already meets the ratio on its own. The overlay
  * blends in sRGB, so the search runs on the encoded channels and judges the result in linear
  * light; twelve bisections are four orders of magnitude finer than a step of alpha.
@@ -235,18 +242,18 @@ private fun shadeAlpha(artwork: Triple<Float, Float, Float>, textLuminance: Floa
         val light = luminance(artwork.first * scale, artwork.second * scale, artwork.third * scale)
         return (maxOf(textLuminance, light) + 0.05f) / (minOf(textLuminance, light) + 0.05f)
     }
-    if (contrast(0f) >= TargetContrast) return 0f
+    if (contrast(0f) >= TARGET_CONTRAST) return 0f
     var low = 0f
     var high = 1f
     repeat(12) {
         val middle = (low + high) / 2f
-        if (contrast(middle) >= TargetContrast) high = middle else low = middle
+        if (contrast(middle) >= TARGET_CONTRAST) high = middle else low = middle
     }
-    return high.coerceAtMost(MaxTextShade)
+    return high.coerceAtMost(MAX_TEXT_SHADE)
 }
 
 /**
- * The artwork's brightness row by row: the mean encoded sRGB colour of each of [LuminanceRows]
+ * The artwork's brightness row by row: the mean encoded sRGB colour of each of [LUMINANCE_ROWS]
  * horizontal bands of [scaled], averaged over the middle half of the width — the strip the
  * centred words sit on, not the edges the panel may crop away.
  */
@@ -255,8 +262,8 @@ private fun rowChannels(scaled: Bitmap): FloatArray {
     scaled.getPixels(pixels, 0, scaled.width, 0, 0, scaled.width, scaled.height)
     val from = scaled.width / 4
     val width = scaled.width - 2 * from
-    val out = FloatArray(LuminanceRows * 3)
-    for (row in 0 until LuminanceRows) {
+    val out = FloatArray(LUMINANCE_ROWS * 3)
+    for (row in 0 until LUMINANCE_ROWS) {
         var r = 0f
         var g = 0f
         var b = 0f
@@ -276,7 +283,7 @@ private fun rowChannels(scaled: Bitmap): FloatArray {
 /**
  * The one scrim over the whole panel: solid black behind the action bar, up through the lightest
  * band of artwork, darkest across the words, and back through a slightly brighter band — into the
- * top edge, whose fade to black [TopFadeEnabled] decides. One gradient rather than a base plus a
+ * top edge, whose fade to black [TOP_FADE_ENABLED] decides. One gradient rather than a base plus a
  * shade plus two edge fades, because stacked fades superpose — every transition was the sum of two
  * or three ramps, and on bright artwork the pile-ups read as bands rather than as one darkening.
  *
@@ -312,8 +319,14 @@ private fun BoxScope.PanelScrim(
     // The words' shade: the artwork's own brightness in the band the words occupy, read off the
     // row profile. Before the profile exists, a middling shade holds the first frame.
     val textShade = rows?.let { profile ->
-        val from = ((textTop.value / side.value) * LuminanceRows).toInt().coerceIn(0, LuminanceRows - 1)
-        val to = (((textBottom.value / side.value) * LuminanceRows).toInt() + 1).coerceIn(from + 1, LuminanceRows)
+        val from = ((textTop.value / side.value) * LUMINANCE_ROWS).toInt().coerceIn(
+            0,
+            LUMINANCE_ROWS - 1
+        )
+        val to = (((textBottom.value / side.value) * LUMINANCE_ROWS).toInt() + 1).coerceIn(
+            from + 1,
+            LUMINANCE_ROWS
+        )
         var r = 0f
         var g = 0f
         var b = 0f
@@ -323,13 +336,16 @@ private fun BoxScope.PanelScrim(
             b += profile[row * 3 + 2]
         }
         val bands = (to - from).toFloat()
-        shadeAlpha(Triple(r / bands, g / bands, b / bands), luminance(text.red, text.green, text.blue))
-    } ?: FallbackTextShade
+        shadeAlpha(
+            Triple(r / bands, g / bands, b / bands),
+            luminance(text.red, text.green, text.blue)
+        )
+    } ?: FALLBACK_TEXT_SHADE
     // Never lighter than the bands around it: the wash dips to the words, it does not rise.
     val shade = textShade.coerceAtLeast(ClearAlpha)
     // Sorted so a low title or a tall panel compresses the segments instead of inverting them.
     val anchors = listOf(
-        0.dp to (if (TopFadeEnabled) EdgeAlpha else TopBandAlpha),
+        0.dp to (if (TOP_FADE_ENABLED) EdgeAlpha else TopBandAlpha),
         (maxHeight * TopBandReach) to TopBandAlpha,
         (textTop - TextShadeFadeIn) to TopBandAlpha,
         textTop to shade,
@@ -383,7 +399,9 @@ internal fun ArtworkBackdrop(
                     if (onOpenAlbum == null) {
                         Modifier
                     } else {
-                        val openAlbumLabel = LocalContext.current.resources.getString(R.string.a11y_open_album)
+                        val openAlbumLabel = LocalContext.current.resources.getString(
+                            R.string.a11y_open_album
+                        )
                         Modifier
                             .pointerInput(item.id) { detectTapGestures { open?.invoke() } }
                             .semantics {
@@ -399,14 +417,22 @@ internal fun ArtworkBackdrop(
 }
 
 @Composable
-private fun BackdropImage(bitmap: ImageBitmap?, artRes: Int, side: Dp, blurSupported: Boolean, modifier: Modifier = Modifier) {
+private fun BackdropImage(
+    bitmap: ImageBitmap?,
+    artRes: Int,
+    side: Dp,
+    blurSupported: Boolean,
+    modifier: Modifier = Modifier
+) {
     Box(modifier.size(side)) {
         when {
             bitmap != null -> key(bitmap) {
                 Image(
                     bitmap,
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize().then(if (blurSupported) Modifier.blur(BackdropBlur) else Modifier),
+                    modifier = Modifier.fillMaxSize().then(
+                        if (blurSupported) Modifier.blur(BackdropBlur) else Modifier
+                    ),
                     contentScale = ContentScale.FillBounds,
                     filterQuality = FilterQuality.Medium
                 )
@@ -415,7 +441,9 @@ private fun BackdropImage(bitmap: ImageBitmap?, artRes: Int, side: Dp, blurSuppo
             artRes != 0 -> Image(
                 painterResource(artRes),
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize().then(if (blurSupported) Modifier.blur(BackdropBlur) else Modifier),
+                modifier = Modifier.fillMaxSize().then(
+                    if (blurSupported) Modifier.blur(BackdropBlur) else Modifier
+                ),
                 contentScale = ContentScale.Crop
             )
         }
@@ -429,7 +457,11 @@ private fun BackdropImage(bitmap: ImageBitmap?, artRes: Int, side: Dp, blurSuppo
  * it needs the panel's own size and is the one case where the two requests diverge.
  */
 @Composable
-private fun rememberBackdropBitmap(artUrl: String?, side: Dp, blurSupported: Boolean): ImageBitmap? {
+private fun rememberBackdropBitmap(
+    artUrl: String?,
+    side: Dp,
+    blurSupported: Boolean
+): ImageBitmap? {
     val url = artUrl.mediaTextOrNull() ?: return null
     val context = LocalContext.current.applicationContext
     val px = if (blurSupported) {
@@ -462,13 +494,22 @@ private fun rememberBackdropRows(bitmap: ImageBitmap?, artRes: Int): FloatArray?
         rows = withContext(Dispatchers.Default) {
             when {
                 bitmap != null -> rowChannels(
-                    Bitmap.createScaledBitmap(bitmap.asAndroidBitmap(), LuminanceColumns, LuminanceRows, true)
+                    Bitmap.createScaledBitmap(
+                        bitmap.asAndroidBitmap(),
+                        LUMINANCE_COLUMNS,
+                        LUMINANCE_ROWS,
+                        true
+                    )
                 )
 
                 artRes != 0 -> {
                     val drawable = context.getDrawable(artRes) ?: return@withContext null
-                    val scaled = Bitmap.createBitmap(LuminanceColumns, LuminanceRows, Bitmap.Config.ARGB_8888)
-                    val bounds = android.graphics.Rect(0, 0, LuminanceColumns, LuminanceRows)
+                    val scaled = Bitmap.createBitmap(
+                        LUMINANCE_COLUMNS,
+                        LUMINANCE_ROWS,
+                        Bitmap.Config.ARGB_8888
+                    )
+                    val bounds = android.graphics.Rect(0, 0, LUMINANCE_COLUMNS, LUMINANCE_ROWS)
                     drawable.setBounds(bounds)
                     drawable.draw(android.graphics.Canvas(scaled))
                     rowChannels(scaled)
@@ -538,7 +579,9 @@ internal fun BackdroppedNowPlayingBody(
                     current.creator,
                     Modifier.fillMaxWidth().clickable(
                         enabled = artistAction != null,
-                        onClickLabel = LocalContext.current.resources.getString(R.string.a11y_open_artist),
+                        onClickLabel = LocalContext.current.resources.getString(
+                            R.string.a11y_open_artist
+                        ),
                         role = Role.Button,
                         onClick = { artistAction?.invoke() }
                     ),
@@ -590,12 +633,20 @@ private fun AlbumRow(albumId: String, onOpenAlbum: () -> Unit) {
         Modifier
             .heightIn(min = 48.dp)
             .clip(SidekitTheme.shapes.control)
-            .clickable(onClickLabel = resources.getString(R.string.a11y_open_album), role = Role.Button, onClick = onOpenAlbum)
+            .clickable(
+                onClickLabel = resources.getString(R.string.a11y_open_album),
+                role = Role.Button,
+                onClick = onOpenAlbum
+            )
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         SidekitIconImage(SidekitIcon.Album, size = 24.dp, tint = colors.light)
-        SidekitText(resources.getString(R.string.category_album), style = SidekitTheme.typography.small, color = colors.light)
+        SidekitText(
+            resources.getString(R.string.category_album),
+            style = SidekitTheme.typography.small,
+            color = colors.light
+        )
     }
 }

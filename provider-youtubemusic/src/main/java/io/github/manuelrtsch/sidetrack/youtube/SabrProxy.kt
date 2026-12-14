@@ -91,7 +91,10 @@ internal class SabrProxy(
         } catch (failed: Throwable) {
             // A refused seek or a client that went away is not a provider failure: the connection
             // ends, and Media3 reports what it could not read.
-            Log.d(TAG, "sabr proxy ${server.localPort}: ${failed::class.simpleName}: ${failed.message}")
+            Log.d(
+                TAG,
+                "sabr proxy ${server.localPort}: ${failed::class.simpleName}: ${failed.message}"
+            )
         } finally {
             activeConnections--
             lastRequestAtMs = now()
@@ -114,7 +117,14 @@ internal class SabrProxy(
         if (requestLine.size < 2) return null
         val headers = lines.drop(1).mapNotNull { line ->
             val colon = line.indexOf(':')
-            if (colon <= 0) null else line.substring(0, colon).trim().lowercase() to line.substring(colon + 1).trim()
+            if (colon <=
+                0
+            ) {
+                null
+            } else {
+                line.substring(0, colon).trim().lowercase() to
+                    line.substring(colon + 1).trim()
+            }
         }.toMap()
         return Request(requestLine[0].uppercase(), requestLine[1], headers)
     }
@@ -169,7 +179,9 @@ internal class SabrProxy(
     private fun writeHead(output: OutputStream, answer: Answer) {
         val head = buildString {
             append("HTTP/1.1 ").append(answer.status).append("\r\n")
-            answer.headers.forEach { (name, value) -> append(name).append(": ").append(value).append("\r\n") }
+            answer.headers.forEach { (name, value) ->
+                append(name).append(": ").append(value).append("\r\n")
+            }
             // A refusal is an answer with no body, not an answer whose body is missing.
             if (!answer.body) append("Content-Length: 0\r\n")
             append("Connection: close\r\n\r\n")
@@ -183,12 +195,21 @@ internal class SabrProxy(
         var cursor = answer.start
         var remaining = answer.length
         while (remaining == null || remaining > 0) {
-            val wanted = if (remaining == null) BODY_CHUNK else minOf(BODY_CHUNK.toLong(), remaining).toInt()
+            val wanted = if (remaining ==
+                null
+            ) {
+                BODY_CHUNK
+            } else {
+                minOf(BODY_CHUNK.toLong(), remaining).toInt()
+            }
             val read = try {
                 stream.read(cursor, buffer, wanted)
             } catch (refused: Throwable) {
                 if (refused is CancellationException) throw refused
-                Log.w(TAG, "sabr proxy ${server.localPort}: upstream failed at $cursor: ${refused.message}")
+                Log.w(
+                    TAG,
+                    "sabr proxy ${server.localPort}: upstream failed at $cursor: ${refused.message}"
+                )
                 return
             }
             // A body shorter than its Content-Length is worse than no body: the connection ends
@@ -304,7 +325,10 @@ internal class SabrPlayback(
         val proxy = try {
             SabrProxy(scope, stream, contentType(bootstrap.mimeType), bootstrap.contentLengthBytes)
         } catch (failed: IOException) {
-            Log.w(TAG, "sabr proxy for ${bootstrap.videoId} could not open a loopback socket: ${failed.message}")
+            Log.w(
+                TAG,
+                "sabr proxy for ${bootstrap.videoId} could not open a loopback socket: ${failed.message}"
+            )
             return null
         }
         synchronized(plays) {
@@ -324,11 +348,16 @@ internal class SabrPlayback(
     private suspend fun reap() {
         val now = SabrProxy.now()
         val idle = synchronized(plays) {
-            plays.values.filter { it.activeConnections == 0 && now - it.lastRequestAtMs > IDLE_HIBERNATE_MS }
+            plays.values.filter {
+                it.activeConnections == 0 &&
+                    now - it.lastRequestAtMs > IDLE_HIBERNATE_MS
+            }
         }
         idle.forEach { proxy ->
             runCatching { proxy.hibernate() }
-                .onSuccess { Log.d(TAG, "sabr proxy ${proxy.url.substringBeforeLast('/')} hibernated") }
+                .onSuccess {
+                    Log.d(TAG, "sabr proxy ${proxy.url.substringBeforeLast('/')} hibernated")
+                }
         }
     }
 
@@ -343,7 +372,8 @@ internal class SabrPlayback(
         private const val TAG = "SidetrackYouTube"
 
         /** An audio/webm the container sniffer would find anyway; a correct name costs one line. */
-        private fun contentType(mimeType: String): String = mimeType.substringBefore(';').trim().ifBlank { "application/octet-stream" }
+        private fun contentType(mimeType: String): String =
+            mimeType.substringBefore(';').trim().ifBlank { "application/octet-stream" }
 
         /** Two plays is the queue's real shape, one now and one behind it. */
         const val MAX_PLAYS: Int = 4

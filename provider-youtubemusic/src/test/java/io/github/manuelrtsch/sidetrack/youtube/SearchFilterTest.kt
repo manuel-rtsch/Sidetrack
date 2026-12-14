@@ -35,7 +35,10 @@ class SearchFilterTest {
         assertNull(SearchFilter.All.requestParams)
         // The rest are opaque base64 protobufs; only their presence matters, not their contents.
         SearchFilter.entries.filter { it != SearchFilter.All }.forEach { filter ->
-            assertTrue("${filter.name} must carry params", filter.requestParams.orEmpty().isNotEmpty())
+            assertTrue(
+                "${filter.name} must carry params",
+                filter.requestParams.orEmpty().isNotEmpty()
+            )
         }
     }
 

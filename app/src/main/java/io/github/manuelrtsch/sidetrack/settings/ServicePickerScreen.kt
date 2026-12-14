@@ -53,14 +53,27 @@ fun ServicePickerScreen(
         listOf(
             // Both wear the theme colour: on the first screen the app shows, the two ways to find
             // out what it is are the main actions, not a grey afterthought.
-            SideAction("about", resources.getString(R.string.about_title), motion = ActionMotion.Up, onClick = onAbout),
-            SideAction("help", resources.getString(R.string.welcome_help), motion = ActionMotion.Up, onClick = onHelp)
+            SideAction(
+                "about",
+                resources.getString(R.string.about_title),
+                motion = ActionMotion.Up,
+                onClick = onAbout
+            ),
+            SideAction(
+                "help",
+                resources.getString(R.string.welcome_help),
+                motion = ActionMotion.Up,
+                onClick = onHelp
+            )
         )
     }
     // "Welcome", not "Welcome to Sidetrack": the shared header is one line at title size, and the
     // longer string truncates on the wheel ("Welcome to Sid…"). The box carries the greeting's
     // second half by telling the user what to do.
-    SidekitScaffold(title = resources.getString(R.string.welcome_title), actions = actions) { padding ->
+    SidekitScaffold(
+        title = resources.getString(R.string.welcome_title),
+        actions = actions
+    ) { padding ->
         val listState = rememberLazyListState()
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
@@ -82,10 +95,21 @@ fun ServicePickerScreen(
                         Modifier.listFade(listState, index + 1).then(
                             if (index == 0) Modifier.focusRequester(first) else Modifier
                         ),
-                        secondary = if (unavailable == provider.id) resources.getString(R.string.service_not_in_build) else null,
+                        secondary = if (unavailable ==
+                            provider.id
+                        ) {
+                            resources.getString(R.string.service_not_in_build)
+                        } else {
+                            null
+                        },
                         secondaryToEnd = true,
                         onClick = {
-                            if (onSelect(provider.id)) unavailable = null else unavailable = provider.id
+                            if (onSelect(provider.id)) {
+                                unavailable = null
+                            } else {
+                                unavailable =
+                                    provider.id
+                            }
                         }
                     )
                 }

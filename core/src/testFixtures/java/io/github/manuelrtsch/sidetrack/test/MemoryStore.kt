@@ -27,7 +27,8 @@ open class MemoryStore : JsonStore {
 class FailingWriteStore : JsonStore {
     override fun read(): JSONObject = JSONObject()
 
-    override fun write(value: JSONObject): Unit = throw EncryptedStoreException("keystore unavailable")
+    override fun write(value: JSONObject): Unit =
+        throw EncryptedStoreException("keystore unavailable")
 
     override fun clear() = Unit
 }

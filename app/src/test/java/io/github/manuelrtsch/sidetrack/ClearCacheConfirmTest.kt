@@ -58,7 +58,10 @@ class ClearCacheConfirmTest {
     private fun openClearCache() {
         compose.runOnIdle { chrome.toggleOptions() }
         compose.waitForIdle()
-        val size = Formatter.formatShortFileSize(ApplicationProvider.getApplicationContext(), 69L * 1024 * 1024)
+        val size = Formatter.formatShortFileSize(
+            ApplicationProvider.getApplicationContext(),
+            69L * 1024 * 1024
+        )
         compose.onNodeWithText("Clear cache ($size)").performClick()
         compose.waitForIdle()
     }
@@ -69,9 +72,13 @@ class ClearCacheConfirmTest {
         openClearCache()
 
         assertEquals("The entry only asks", 0, cleared)
-        compose.onNodeWithContentDescription("Clear the cache? Nothing can be brought back").assertExists()
+        compose.onNodeWithContentDescription(
+            "Clear the cache? Nothing can be brought back"
+        ).assertExists()
 
-        compose.onNodeWithContentDescription("Clear the cache? Nothing can be brought back").performClick()
+        compose.onNodeWithContentDescription(
+            "Clear the cache? Nothing can be brought back"
+        ).performClick()
         compose.waitForIdle()
         assertEquals(1, cleared)
     }
@@ -85,6 +92,8 @@ class ClearCacheConfirmTest {
         compose.waitForIdle()
 
         assertEquals(0, cleared)
-        compose.onNodeWithContentDescription("Clear the cache? Nothing can be brought back").assertDoesNotExist()
+        compose.onNodeWithContentDescription(
+            "Clear the cache? Nothing can be brought back"
+        ).assertDoesNotExist()
     }
 }

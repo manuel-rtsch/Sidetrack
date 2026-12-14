@@ -107,7 +107,8 @@ class AboutVersionTest {
         compose.setContent {
             SidekitTheme(spacing = SidekitSpacing.Compact) {
                 SidekitCanvas {
-                    SidetrackAboutScreen(onBack = {}, onChangelog = { opened = true }, onLicences = {})
+                    SidetrackAboutScreen(onBack = {
+                    }, onChangelog = { opened = true }, onLicences = {})
                 }
             }
         }

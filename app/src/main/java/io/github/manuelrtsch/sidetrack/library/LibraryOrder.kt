@@ -28,10 +28,7 @@ data class LibraryOrderScope(
 )
 
 /** One persisted order ready for the file. */
-data class StoredLibraryOrder(
-    val scope: LibraryOrderScope,
-    val keys: List<String>
-)
+data class StoredLibraryOrder(val scope: LibraryOrderScope, val keys: List<String>)
 
 /** Persists the saved row order. A corrupt or missing store reads as no orders. */
 interface LibraryOrderStore {
@@ -64,7 +61,9 @@ class FileLibraryOrderStore(file: File) : LibraryOrderStore {
                         val keys = List(keyCount) { input.readUTF() }
                         val filter = LibraryFilter.entries.firstOrNull { it.name == filterName }
                         if (service.value.isNotEmpty() && filter != null) {
-                            add(StoredLibraryOrder(LibraryOrderScope(service, server, filter), keys))
+                            add(
+                                StoredLibraryOrder(LibraryOrderScope(service, server, filter), keys)
+                            )
                         }
                     }
                 }
@@ -106,9 +105,8 @@ class FileLibraryOrderStore(file: File) : LibraryOrderStore {
 }
 
 /** The in-memory default for tests and fixtures; the app injects [FileLibraryOrderStore]. */
-class InMemoryLibraryOrderStore(
-    initial: List<StoredLibraryOrder> = emptyList()
-) : LibraryOrderStore {
+class InMemoryLibraryOrderStore(initial: List<StoredLibraryOrder> = emptyList()) :
+    LibraryOrderStore {
     private var orders = initial
 
     override fun read(): List<StoredLibraryOrder> = orders
@@ -167,7 +165,8 @@ internal fun orderLibraryItems(source: List<Any>, mask: List<String>): List<Any>
 }
 
 /** The list as drawn: the ordered source, cut to the page prefix the list currently shows. */
-internal fun LibraryPage.orderedItems(mask: List<String>): List<Any> = orderLibraryItems(items, mask).take(visibleCount.coerceIn(0, items.size))
+internal fun LibraryPage.orderedItems(mask: List<String>): List<Any> =
+    orderLibraryItems(items, mask).take(visibleCount.coerceIn(0, items.size))
 
 /** Moves one entry from [from] to [to] with the same clamping the list uses. */
 internal fun moveLibraryOrder(keys: List<String>, from: Int, to: Int): List<String> {

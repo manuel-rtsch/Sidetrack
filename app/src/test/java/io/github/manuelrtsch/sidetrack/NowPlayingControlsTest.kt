@@ -41,9 +41,12 @@ class NowPlayingControlsTest {
         current: MediaItem = track,
         timer: SleepTimerState = SleepTimerState.Off,
         saved: Boolean = false,
-        onSleepTimer: () -> Unit = {},
+        onSleepTimer: () -> Unit = {
+        },
         onSave: () -> Unit = {},
-        onSaveTo: ((Track) -> Unit)? = null
+        onSaveTo: (
+            (Track) -> Unit
+        )? = null
     ): ChromeState {
         val chrome = ChromeState()
         val state = screenshotState().copy(
@@ -57,7 +60,13 @@ class NowPlayingControlsTest {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 SidekitTheme(spacing = SidekitSpacing.Compact) {
                     SidekitCanvas(chrome = chrome) {
-                        NowPlayingUnderTest(state, timer, onSleepTimer = onSleepTimer, onSave = onSave, onSaveTo = onSaveTo)
+                        NowPlayingUnderTest(
+                            state,
+                            timer,
+                            onSleepTimer = onSleepTimer,
+                            onSave = onSave,
+                            onSaveTo = onSaveTo
+                        )
                     }
                 }
             }
@@ -118,7 +127,9 @@ class NowPlayingControlsTest {
         // square is absent rather than drawn and refused.
         show(current = episode)
 
-        compose.onNodeWithContentDescription("Add ${episode.title} to Liked Songs").assertDoesNotExist()
+        compose.onNodeWithContentDescription(
+            "Add ${episode.title} to Liked Songs"
+        ).assertDoesNotExist()
     }
 
     @Test
@@ -126,7 +137,9 @@ class NowPlayingControlsTest {
         show(saved = true)
 
         compose.onNodeWithContentDescription("${track.title} is in Liked Songs").assertExists()
-        compose.onNodeWithContentDescription("Add ${track.title} to Liked Songs").assertDoesNotExist()
+        compose.onNodeWithContentDescription(
+            "Add ${track.title} to Liked Songs"
+        ).assertDoesNotExist()
     }
 
     @Test
@@ -136,8 +149,12 @@ class NowPlayingControlsTest {
         var opened: Track? = null
         show(onSaveTo = { opened = it })
 
-        compose.onNodeWithContentDescription("Save ${track.title} to Liked Songs or a playlist").assertExists()
-        compose.onNodeWithContentDescription("Save ${track.title} to Liked Songs or a playlist").performClick()
+        compose.onNodeWithContentDescription(
+            "Save ${track.title} to Liked Songs or a playlist"
+        ).assertExists()
+        compose.onNodeWithContentDescription(
+            "Save ${track.title} to Liked Songs or a playlist"
+        ).performClick()
         compose.waitForIdle()
 
         assertEquals(track, opened)
@@ -147,8 +164,12 @@ class NowPlayingControlsTest {
     fun `the save-to square says the track is already in liked songs`() {
         show(saved = true, onSaveTo = {})
 
-        compose.onNodeWithContentDescription("Choose where to save ${track.title}; it is in Liked Songs").assertExists()
-        compose.onNodeWithContentDescription("Save ${track.title} to Liked Songs or a playlist").assertDoesNotExist()
+        compose.onNodeWithContentDescription(
+            "Choose where to save ${track.title}; it is in Liked Songs"
+        ).assertExists()
+        compose.onNodeWithContentDescription(
+            "Save ${track.title} to Liked Songs or a playlist"
+        ).assertDoesNotExist()
     }
 
     @Test

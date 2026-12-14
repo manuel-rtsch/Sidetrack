@@ -124,7 +124,8 @@ class LibraryReorderTest {
         compose.waitForIdle()
     }
 
-    private fun top(title: String) = compose.onNodeWithText(title).fetchSemanticsNode().boundsInRoot.top
+    private fun top(title: String) =
+        compose.onNodeWithText(title).fetchSemanticsNode().boundsInRoot.top
 
     @Test
     fun orderIsOfferedOnlyWhenTheListCanMove() {

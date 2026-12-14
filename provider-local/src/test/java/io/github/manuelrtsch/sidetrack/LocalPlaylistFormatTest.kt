@@ -33,9 +33,13 @@ class LocalPlaylistFormatTest {
     }
 
     @Test fun `a playlist another app wrote keeps its file name as identity`() {
-        val text = "#EXTM3U\n#EXTINF:120,Some Artist - Some Title\n/storage/emulated/0/Music/some.mp3\n"
+        val text =
+            "#EXTM3U\n#EXTINF:120,Some Artist - Some Title\n/storage/emulated/0/Music/some.mp3\n"
 
-        val (id, entries) = LocalPlaylistFormat.decode(text, fallbackId = "name:Someone else's mix.m3u8")
+        val (id, entries) = LocalPlaylistFormat.decode(
+            text,
+            fallbackId = "name:Someone else's mix.m3u8"
+        )
 
         assertEquals("name:Someone else's mix.m3u8", id)
         assertEquals(listOf("/storage/emulated/0/Music/some.mp3"), entries)
@@ -50,7 +54,10 @@ class LocalPlaylistFormatTest {
     }
 
     @Test fun `an empty token falls back instead of producing an unusable identity`() {
-        val (id, entries) = LocalPlaylistFormat.decode("#EXTM3U\n#SIDETRACK-ID:   \n/music/a.mp3\n", fallbackId = "name:x.m3u8")
+        val (id, entries) = LocalPlaylistFormat.decode(
+            "#EXTM3U\n#SIDETRACK-ID:   \n/music/a.mp3\n",
+            fallbackId = "name:x.m3u8"
+        )
 
         assertEquals("name:x.m3u8", id)
         assertEquals(listOf("/music/a.mp3"), entries)

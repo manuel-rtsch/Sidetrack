@@ -30,11 +30,7 @@ import org.robolectric.annotation.GraphicsMode
 class SignInPendingTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun show(
-        pending: Boolean,
-        passwordAuth: Boolean = false,
-        deviceAuth: Boolean = false
-    ) {
+    private fun show(pending: Boolean, passwordAuth: Boolean = false, deviceAuth: Boolean = false) {
         compose.setContent {
             SidekitPreviewFrame {
                 SignInScreen(
@@ -58,7 +54,12 @@ class SignInPendingTest {
         // The status block is one semantics node; the hint is its state, not a second node.
         compose.onNodeWithContentDescription("Waiting for Spotify…")
             .assertExists()
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Finish in the browser"))
+            .assert(
+                SemanticsMatcher.expectValue(
+                    SemanticsProperties.StateDescription,
+                    "Finish in the browser"
+                )
+            )
         // Back is the only way out of a browser round-trip; the primary action stays live because
         // a second press supersedes an attempt the browser abandoned.
         compose.onNodeWithContentDescription("Back").assertExists()

@@ -93,7 +93,13 @@ fun ArtistSongsScreen(
         // Tiles, then the "All songs" label, then the rows.
         val songsBase = 2
         LaunchedEffect(artist.id) { songsFocus.reset() }
-        LoadMoreFocus(songsFocus, listState, songs.size, loadingMore, firstItemListIndex = songsBase)
+        LoadMoreFocus(
+            songsFocus,
+            listState,
+            songs.size,
+            loadingMore,
+            firstItemListIndex = songsBase
+        )
         val songKeys = remember(songs) { mediaRowKeys(songs) }
         // Coming back from Save to (or from Now Playing) keeps the row the user was on.
         rememberReturnPosition(

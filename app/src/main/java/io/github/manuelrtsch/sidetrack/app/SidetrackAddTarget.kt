@@ -14,8 +14,13 @@ import java.util.LinkedHashMap
  */
 internal object SidetrackAddTarget {
     private var sequence = 0
-    private val entries = object : LinkedHashMap<String, Track>(ROUTE_TARGET_CAPACITY, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Track>?): Boolean = size > ROUTE_TARGET_CAPACITY
+    private val entries = object : LinkedHashMap<String, Track>(
+        ROUTE_TARGET_CAPACITY,
+        0.75f,
+        true
+    ) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Track>?): Boolean =
+            size > ROUTE_TARGET_CAPACITY
     }
 
     fun remember(track: Track): String {

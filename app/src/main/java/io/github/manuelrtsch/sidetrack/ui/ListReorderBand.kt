@@ -27,7 +27,8 @@ import kotlinx.coroutines.launch
  * A row the viewport has not built cannot take focus, and a repeating key would outrun the glide
  * and lose the focused row. Both park immediately; a deliberate single step glides.
  */
-internal fun parkImmediately(composed: Boolean, sinceLastFocusMs: Long): Boolean = !composed || sinceLastFocusMs <= HOLD_WINDOW_MS
+internal fun parkImmediately(composed: Boolean, sinceLastFocusMs: Long): Boolean =
+    !composed || sinceLastFocusMs <= HOLD_WINDOW_MS
 
 /**
  * Keeps the focused or lifted row inside a band below the scaffold's top padding.

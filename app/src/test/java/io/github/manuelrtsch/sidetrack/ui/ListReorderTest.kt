@@ -93,19 +93,31 @@ class ListReorderTest {
     }
 
     @Test fun `a row dragged past the top is parked at the viewport start`() {
-        assertEquals(0f, clampToViewport(-120f, viewportStart = 0f, viewportEnd = 555f, pitch = 77f))
+        assertEquals(
+            0f,
+            clampToViewport(-120f, viewportStart = 0f, viewportEnd = 555f, pitch = 77f)
+        )
     }
 
     @Test fun `a row dragged past the bottom keeps its last visible slot`() {
-        assertEquals(478f, clampToViewport(700f, viewportStart = 0f, viewportEnd = 555f, pitch = 77f))
+        assertEquals(
+            478f,
+            clampToViewport(700f, viewportStart = 0f, viewportEnd = 555f, pitch = 77f)
+        )
     }
 
     @Test fun `a row between the edges follows the finger`() {
-        assertEquals(250f, clampToViewport(250f, viewportStart = 0f, viewportEnd = 555f, pitch = 77f))
+        assertEquals(
+            250f,
+            clampToViewport(250f, viewportStart = 0f, viewportEnd = 555f, pitch = 77f)
+        )
     }
 
     @Test fun `a viewport shorter than a row clamps to its start`() {
-        assertEquals(10f, clampToViewport(200f, viewportStart = 10f, viewportEnd = 40f, pitch = 77f))
+        assertEquals(
+            10f,
+            clampToViewport(200f, viewportStart = 10f, viewportEnd = 40f, pitch = 77f)
+        )
     }
 
     @Test fun `a lift is recognized by key, not by the slot the data moved it to`() {

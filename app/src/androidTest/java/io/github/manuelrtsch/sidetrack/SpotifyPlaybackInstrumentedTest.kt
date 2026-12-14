@@ -41,7 +41,13 @@ class SpotifyPlaybackInstrumentedTest {
     @Test
     fun mediaSessionPublishesMetadataAndPauseState() {
         val gateway = FakeGateway()
-        val playback = librespotPlaybackController(gateway, scope, MediaSessionRegistry(), context = silentContext)
+        val playback =
+            librespotPlaybackController(
+                gateway,
+                scope,
+                MediaSessionRegistry(),
+                context = silentContext
+            )
         onMain {
             playback.setNowPlaying(track("Session track"), 12_000L)
             playback.updateState(true, 12_000L)
@@ -50,7 +56,10 @@ class SpotifyPlaybackInstrumentedTest {
         val controller = MediaController(silentContext, requireNotNull(playback.sessionToken))
 
         waitUntil { controller.playbackState?.state == PlaybackState.STATE_PLAYING }
-        assertEquals("Session track", controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE))
+        assertEquals(
+            "Session track",
+            controller.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
+        )
         assertTrue((controller.playbackState?.position ?: -1L) >= 12_000L)
 
         onMain { playback.pause() }
@@ -65,7 +74,8 @@ class SpotifyPlaybackInstrumentedTest {
     fun activatingAnotherMediaOwnerPausesSidetrack() {
         val gateway = FakeGateway()
         val registry = MediaSessionRegistry()
-        val playback = librespotPlaybackController(gateway, scope, registry, context = silentContext)
+        val playback =
+            librespotPlaybackController(gateway, scope, registry, context = silentContext)
         val music = FakeOwner("music")
         registry.register(music)
         onMain {
@@ -89,7 +99,13 @@ class SpotifyPlaybackInstrumentedTest {
     @Test
     fun headphoneUnplugPausesPlayback() {
         val gateway = FakeGateway()
-        val playback = librespotPlaybackController(gateway, scope, MediaSessionRegistry(), context = silentContext)
+        val playback =
+            librespotPlaybackController(
+                gateway,
+                scope,
+                MediaSessionRegistry(),
+                context = silentContext
+            )
         onMain {
             playback.setNowPlaying(track("Unplugged"), 0L)
             playback.updateState(true, 0L)

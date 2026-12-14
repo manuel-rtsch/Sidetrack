@@ -45,7 +45,9 @@ object SpotifyPkce {
      * encoding for the verifier, and the verifier's alphabet is ASCII anyway.
      */
     fun challenge(verifier: String): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII))
+        val digest = MessageDigest.getInstance(
+            "SHA-256"
+        ).digest(verifier.toByteArray(Charsets.US_ASCII))
         return base64Url(digest)
     }
 
@@ -76,7 +78,10 @@ object SpotifyPkce {
             "code_challenge_method" to CHALLENGE_METHOD,
             "code_challenge" to challenge
         )
-        return parameters.joinToString(separator = "&", prefix = "$AUTHORIZE_URL?") { (name, value) ->
+        return parameters.joinToString(
+            separator = "&",
+            prefix = "$AUTHORIZE_URL?"
+        ) { (name, value) ->
             "$name=${urlEncode(value)}"
         }
     }
@@ -99,7 +104,13 @@ object SpotifyPkce {
         val parameters = queryParameters(target)
         val error = parameters["error"]
         if (error != null) {
-            val message = if (error == "access_denied") CANCELLED else "Spotify rejected the sign-in: $error"
+            val message = if (error ==
+                "access_denied"
+            ) {
+                CANCELLED
+            } else {
+                "Spotify rejected the sign-in: $error"
+            }
             return Callback.Failure(message)
         }
         val state = parameters["state"]
@@ -140,11 +151,14 @@ object SpotifyPkce {
         return parameters
     }
 
-    private fun randomBytes(random: SecureRandom): ByteArray = ByteArray(VERIFIER_BYTES).also(random::nextBytes)
+    private fun randomBytes(random: SecureRandom): ByteArray =
+        ByteArray(VERIFIER_BYTES).also(random::nextBytes)
 
     /** Base64-URL without padding: the alphabet RFC 7636 allows, in the JDK since API 26. */
-    private fun base64Url(bytes: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+    private fun base64Url(bytes: ByteArray): String =
+        Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 
     /** Form decoding, tolerant of the escapes a stray probe may carry. */
-    private fun decode(value: String): String = runCatching { URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
+    private fun decode(value: String): String =
+        runCatching { URLDecoder.decode(value, "UTF-8") }.getOrDefault(value)
 }

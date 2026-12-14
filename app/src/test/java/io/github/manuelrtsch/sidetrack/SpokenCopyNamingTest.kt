@@ -46,7 +46,8 @@ class SpokenCopyNamingTest {
      * label is its `contentDescription`/`onClickLabel` and nothing else, and the swipe reveal's
      * action block, which is the same square reached by a gesture.
      */
-    private val spokenCall = Regex("""\b(IconTile|SkipTile|SidekitIconItem|ArtworkTile|RowActionSquare|SwipeAction)\(""")
+    private val spokenCall =
+        Regex("""\b(IconTile|SkipTile|SidekitIconItem|ArtworkTile|RowActionSquare|SwipeAction)\(""")
 
     private enum class Kind { Spoken, Drawn, Indirect }
 
@@ -56,9 +57,16 @@ class SpokenCopyNamingTest {
     fun `a spoken-only key takes the a11y prefix`() {
         val offenders = occurrences()
             .groupBy { it.key }
-            .filterValues { occ -> occ.none { it.kind == Kind.Drawn } && occ.any { it.kind == Kind.Spoken } }
+            .filterValues { occ ->
+                occ.none { it.kind == Kind.Drawn } &&
+                    occ.any { it.kind == Kind.Spoken }
+            }
             .filterKeys { !it.startsWith("a11y_") }
-            .map { (key, occ) -> "$key is only spoken, so it is a11y_${key.removePrefix("action_")}: ${occ.first().where}" }
+            .map { (key, occ) ->
+                "$key is only spoken, so it is a11y_${key.removePrefix(
+                    "action_"
+                )}: ${occ.first().where}"
+            }
 
         assertTrue(
             "A key that is only ever a contentDescription/onClickLabel/stateDescription is " +
@@ -79,8 +87,9 @@ class SpokenCopyNamingTest {
             }
 
         assertTrue(
-            "The a11y_ prefix means spoken and only spoken; a surface that draws it needs a drawn " +
-                "label of its own or a key without the prefix:\n" + offenders.joinToString("\n"),
+            "The a11y_ prefix means spoken and only spoken; a surface that draws it " +
+                "needs a drawn label of its own or a key without the prefix:\n" +
+                offenders.joinToString("\n"),
             offenders.isEmpty()
         )
     }
@@ -92,7 +101,10 @@ class SpokenCopyNamingTest {
             val text = file.readText()
             val lines = text.split("\n")
             val starts = IntArray(lines.size + 1).also { offsets ->
-                lines.forEachIndexed { index, line -> offsets[index + 1] = offsets[index] + line.length + 1 }
+                lines.forEachIndexed { index, line ->
+                    offsets[index + 1] =
+                        offsets[index] + line.length + 1
+                }
             }
             fun lineAt(position: Int): Int {
                 var low = 0
@@ -104,14 +116,21 @@ class SpokenCopyNamingTest {
                 return low
             }
 
-            val spokenRanges = spokenCall.findAll(text).map { it.range.first to closingParen(text, it.range.last) }.toList() +
-                restoreDescriptionRanges(text) + pendingRestoreDescriptionRanges(text)
+            val spokenRanges =
+                spokenCall.findAll(text).map {
+                    it.range.first to closingParen(text, it.range.last)
+                }.toList() +
+                    restoreDescriptionRanges(text) + pendingRestoreDescriptionRanges(text)
 
             keyRef.findAll(text).map { match ->
                 val line = lineAt(match.range.first)
-                val statement = lines.subList(maxOf(0, line - 3), minOf(lines.size, line)).joinToString("\n")
-                val spoken = spokenRanges.any { (start, end) -> match.range.first in start until end } ||
-                    spokenKeyword.containsMatchIn(statement)
+                val statement = lines.subList(
+                    maxOf(0, line - 3),
+                    minOf(lines.size, line)
+                ).joinToString("\n")
+                val spoken =
+                    spokenRanges.any { (start, end) -> match.range.first in start until end } ||
+                        spokenKeyword.containsMatchIn(statement)
                 Occ(
                     key = match.groupValues[1],
                     where = "${file.relativeTo(app)}:$line",
@@ -119,8 +138,10 @@ class SpokenCopyNamingTest {
                         spoken -> Kind.Spoken
 
                         // A local read once and spoken later through its name: the call site that
-                        // speaks it has no key on the line, so it cannot decide either way.
-                        lines[line - 1].contains(Regex("""\bval\s+\w+\s*=""")) -> Kind.Indirect
+                        // speaks it has no key on the line, so it cannot decide either way. A
+                        // wrapped call can push the key off the assignment line, so the check
+                        // scans the same statement window as the keyword check.
+                        statement.contains(Regex("""\bval\s+\w+\s*=""")) -> Kind.Indirect
 
                         else -> Kind.Drawn
                     },
@@ -131,13 +152,31 @@ class SpokenCopyNamingTest {
     }
 
     /** The description argument of `restoreAction(key, label, description, …)`, by position. */
-    private fun restoreDescriptionRanges(text: String): List<Pair<Int, Int>> = callRanges(text, """\brestoreAction\(""").mapNotNull { (start, args) -> args.getOrNull(2)?.let { start + it.first to start + it.second } }
+    private fun restoreDescriptionRanges(text: String): List<Pair<Int, Int>> =
+        callRanges(text, """\brestoreAction\(""").mapNotNull { (start, args) ->
+            args.getOrNull(2)?.let {
+                start +
+                    it.first to
+                    start + it.second
+            }
+        }
 
     /** The description argument of `PendingRestore(label, description, …)`, by position. */
-    private fun pendingRestoreDescriptionRanges(text: String): List<Pair<Int, Int>> = callRanges(text, """\bPendingRestore\(""").mapNotNull { (start, args) -> args.getOrNull(1)?.let { start + it.first to start + it.second } }
+    private fun pendingRestoreDescriptionRanges(text: String): List<Pair<Int, Int>> =
+        callRanges(text, """\bPendingRestore\(""").mapNotNull { (start, args) ->
+            args.getOrNull(1)?.let {
+                start +
+                    it.first to
+                    start + it.second
+            }
+        }
 
     /** Each call's argument ranges, relative to the opening parenthesis. */
-    private fun callRanges(text: String, opener: String): List<Pair<Int, List<Pair<Int, Int>>>> = Regex(opener).findAll(text).map { match -> match.range.first to arguments(text, match.range.last) }.toList()
+    private fun callRanges(text: String, opener: String): List<Pair<Int, List<Pair<Int, Int>>>> =
+        Regex(opener).findAll(text).map { match ->
+            match.range.first to
+                arguments(text, match.range.last)
+        }.toList()
 
     /** Top-level argument spans of the call whose `(` is at [open], relative to [open]. */
     private fun arguments(text: String, open: Int): List<Pair<Int, Int>> {

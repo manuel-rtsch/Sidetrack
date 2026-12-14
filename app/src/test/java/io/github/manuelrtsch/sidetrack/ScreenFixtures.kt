@@ -87,11 +87,7 @@ fun ComposeContentTestRule.showLibrary(
  * tile for Edit.
  */
 @Composable
-fun CollectionShot(
-    collection: Collection,
-    state: SidetrackUiState,
-    onEdit: (() -> Unit)? = null
-) {
+fun CollectionShot(collection: Collection, state: SidetrackUiState, onEdit: (() -> Unit)? = null) {
     CollectionScreen(
         collection,
         state.saved,

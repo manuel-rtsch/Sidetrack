@@ -204,7 +204,8 @@ class ReplayGainTagsTest {
         }.toByteArray()
     }
 
-    private fun be32(value: Int): ByteArray = ByteBuffer.allocate(4).order(ByteOrder.BIG_ENDIAN).putInt(value).array()
+    private fun be32(value: Int): ByteArray =
+        ByteBuffer.allocate(4).order(ByteOrder.BIG_ENDIAN).putInt(value).array()
 
     private fun be24(value: Int): ByteArray = byteArrayOf(
         (value ushr 16).toByte(),
@@ -212,7 +213,8 @@ class ReplayGainTagsTest {
         value.toByte()
     )
 
-    private fun le32(value: Int): ByteArray = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(value).array()
+    private fun le32(value: Int): ByteArray =
+        ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN).putInt(value).array()
 
     private fun synchsafe(value: Int): ByteArray = byteArrayOf(
         ((value ushr 21) and 0x7F).toByte(),

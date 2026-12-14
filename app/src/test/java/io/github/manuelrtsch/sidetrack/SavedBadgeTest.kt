@@ -44,7 +44,8 @@ class SavedBadgeTest {
     private val saved = SavedBadge(likeGlyph, R.string.a11y_saved)
     private val followed = SavedBadge(likeGlyph, R.string.a11y_following)
 
-    private fun stateDescription(value: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, value)
+    private fun stateDescription(value: String) =
+        SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, value)
 
     private fun savedChip() = compose.onNodeWithTag(SAVED_BADGE_TAG, useUnmergedTree = true)
 
@@ -162,7 +163,9 @@ class SavedBadgeTest {
         compose.waitForIdle()
 
         savedChip().assertDoesNotExist()
-        compose.onNodeWithText("Afterglow").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        compose.onNodeWithText(
+            "Afterglow"
+        ).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
     }
 
     @Test
@@ -176,7 +179,8 @@ class SavedBadgeTest {
             artRes = 0,
             tracks = listOf(track)
         )
-        val artist = Artist(id = track.artistId, name = track.artist, artRes = 0, albumIds = emptyList())
+        val artist =
+            Artist(id = track.artistId, name = track.artist, artRes = 0, albumIds = emptyList())
         val savedState = SavedUiState(
             savedTrackIds = setOf(track.key.encode()),
             savedCollectionKeys = setOf(album.key.encode()),
@@ -184,8 +188,14 @@ class SavedBadgeTest {
         )
 
         assertEquals(SavedBadge(likeGlyph, R.string.a11y_saved), savedBadge(track, savedState))
-        assertEquals(SavedBadge(SidekitIcon.Bookmark, R.string.a11y_saved), savedBadge(album, savedState))
-        assertEquals(SavedBadge(SidekitIcon.Artist, R.string.a11y_following), savedBadge(artist, savedState))
+        assertEquals(
+            SavedBadge(SidekitIcon.Bookmark, R.string.a11y_saved),
+            savedBadge(album, savedState)
+        )
+        assertEquals(
+            SavedBadge(SidekitIcon.Artist, R.string.a11y_following),
+            savedBadge(artist, savedState)
+        )
 
         assertNull(savedBadge(track.copy(id = "other"), savedState))
         assertNull(savedBadge(album.copy(id = "other"), savedState))

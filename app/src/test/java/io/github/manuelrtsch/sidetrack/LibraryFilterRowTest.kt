@@ -26,12 +26,14 @@ class LibraryFilterRowTest {
     @get:Rule val compose = createComposeRule()
 
     /** What Navidrome can fill: no Shows, because the Subsonic podcast endpoints are stubs. */
-    private val navidromeFilters: Set<LibraryFilter> = ServiceCapabilities.Subsonic.availableLibraryFilters
+    private val navidromeFilters: Set<LibraryFilter> =
+        ServiceCapabilities.Subsonic.availableLibraryFilters
 
     private fun show(
         filter: LibraryFilter,
         supportedFilters: Set<LibraryFilter> = LibraryFilter.entries.toSet(),
-        onFilter: (LibraryFilter) -> Unit = {}
+        onFilter: (LibraryFilter) -> Unit = {
+        }
     ) = compose.showLibrary(filter, supportedFilters, onFilter)
 
     @Test

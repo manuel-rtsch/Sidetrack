@@ -26,7 +26,10 @@ class SleepTimerCopyTest {
     fun `status text reports the live remainder`() {
         val timer = SleepTimerState.Countdown(30, 1_800_000L, 23)
 
-        assertEquals("Sleep timer, pauses in 23 minutes", timer.statusDescription().resolve(resources))
+        assertEquals(
+            "Sleep timer, pauses in 23 minutes",
+            timer.statusDescription().resolve(resources)
+        )
         assertEquals("23 min left", timer.tileText()?.resolve(resources))
         assertEquals("pauses in 23 min", timer.notificationSuffix()?.resolve(resources))
         assertEquals(
@@ -52,7 +55,10 @@ class SleepTimerCopyTest {
     fun `off clears every surface`() {
         // The square is a control, so it still names itself with nothing armed; the tile and the
         // notification have nothing to say and stay away.
-        assertEquals("Sleep timer, not set", SleepTimerState.Off.statusDescription().resolve(resources))
+        assertEquals(
+            "Sleep timer, not set",
+            SleepTimerState.Off.statusDescription().resolve(resources)
+        )
         assertNull(SleepTimerState.Off.tileText())
         assertNull(SleepTimerState.Off.notificationSuffix())
     }

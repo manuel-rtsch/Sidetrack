@@ -194,5 +194,6 @@ internal class PlaybackEffects(
     }
 
     /** The offset this item should start at when it becomes current. */
-    fun itemStartPosition(item: MediaItem): Long = (item as? Episode)?.let { episodes.resumePosition(it.id) } ?: 0L
+    fun itemStartPosition(item: MediaItem): Long =
+        (item as? Episode)?.let { episodes.resumePosition(it.id) } ?: 0L
 }

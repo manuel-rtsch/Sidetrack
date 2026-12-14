@@ -90,7 +90,14 @@ class ListReorderDragTest {
         val info = listState.layoutInfo
         val pitch = pitch(info)
         val start = info.visibleItemsInfo.first { it.key == "row1" }.offset.toFloat()
-        state.begin(index = 1, count = rows.size, listOffset = start, key = "row1", touch = 10f, firstItem = 0)
+        state.begin(
+            index = 1,
+            count = rows.size,
+            listOffset = start,
+            key = "row1",
+            touch = 10f,
+            firstItem = 0
+        )
 
         state.dragTo(info.viewportEndOffset + 400f)
 
@@ -118,7 +125,14 @@ class ListReorderDragTest {
         val state = layOut(count = 20)
         val info = listState.layoutInfo
         val start = info.visibleItemsInfo.first { it.key == "row3" }.offset.toFloat()
-        state.begin(index = 3, count = rows.size, listOffset = start, key = "row3", touch = 10f, firstItem = 0)
+        state.begin(
+            index = 3,
+            count = rows.size,
+            listOffset = start,
+            key = "row3",
+            touch = 10f,
+            firstItem = 0
+        )
 
         state.dragTo(-500f)
 
@@ -201,7 +215,10 @@ class ListReorderDragTest {
 
         assertTrue("the held finger scrolled the list", screen.listState.firstVisibleItemIndex > 0)
         assertTrue("the row advanced slot by slot", screen.moves.size > 1)
-        assertTrue("the row kept moving while the finger was still", screen.moves.last().second > screen.moves.first().second)
+        assertTrue(
+            "the row kept moving while the finger was still",
+            screen.moves.last().second > screen.moves.first().second
+        )
         assertEquals("row1", screen.rows[screen.moves.last().second])
         assertEquals(-1, screen.reorder.to)
         assertEquals(null, screen.reorder.from)
@@ -235,8 +252,15 @@ class ListReorderDragTest {
 
         assertTrue("the held finger walked the row up the queue", screen.moves.size > 2)
         screen.moves.zipWithNext().forEach { (before, after) ->
-            assertEquals("every move picks up where the last one dropped", before.second, after.first)
-            assertTrue("the row only ever climbs while the finger is held: ${screen.moves}", after.second < after.first)
+            assertEquals(
+                "every move picks up where the last one dropped",
+                before.second,
+                after.first
+            )
+            assertTrue(
+                "the row only ever climbs while the finger is held: ${screen.moves}",
+                after.second < after.first
+            )
         }
         // The flicker was the viewport being shoved one row down and back by LazyList's scroll
         // anchoring, which follows the first visible row when a reorder moves it. A held finger
@@ -259,7 +283,12 @@ class ListReorderDragTest {
             key = "row3",
             firstItem = 0
         )
-        assertEquals("a lift draws nothing over the slot it starts in", 0f, state.drawTranslation("row3"), 0.5f)
+        assertEquals(
+            "a lift draws nothing over the slot it starts in",
+            0f,
+            state.drawTranslation("row3"),
+            0.5f
+        )
 
         // One keypad step commits the move and the band scrolls so the row above it becomes the
         // first visible one. The row's slot therefore moves a row up the viewport while the offset
@@ -268,9 +297,21 @@ class ListReorderDragTest {
         compose.runOnIdle { listState.requestScrollToItem(3) }
         compose.waitForIdle()
 
-        val slotTop = listState.layoutInfo.visibleItemsInfo.first { it.key == "row3" }.offset.toFloat()
-        assertEquals("the row is drawn where the data put it", 0f, state.drawTranslation("row3"), 0.5f)
-        assertEquals("the lifted row stays part of the list", slotTop, drawnTop(state, "row3"), 0.5f)
+        val slotTop = listState.layoutInfo.visibleItemsInfo.first {
+            it.key == "row3"
+        }.offset.toFloat()
+        assertEquals(
+            "the row is drawn where the data put it",
+            0f,
+            state.drawTranslation("row3"),
+            0.5f
+        )
+        assertEquals(
+            "the lifted row stays part of the list",
+            slotTop,
+            drawnTop(state, "row3"),
+            0.5f
+        )
         assertTrue("the band really scrolled the viewport", slotTop < start)
         assertTrue("the step moved the row", state.hasMoved)
         assertEquals(4, state.from)
@@ -298,7 +339,10 @@ class ListReorderDragTest {
     }
 
     /** The row height plus the gap, read from the layout instead of assuming a density. */
-    private fun pitch(info: androidx.compose.foundation.lazy.LazyListLayoutInfo): Float = (info.visibleItemsInfo[1].offset - info.visibleItemsInfo[0].offset).toFloat()
+    private fun pitch(info: androidx.compose.foundation.lazy.LazyListLayoutInfo): Float = (
+        info.visibleItemsInfo[1].offset -
+            info.visibleItemsInfo[0].offset
+        ).toFloat()
 
     /** Where the row is actually drawn: its slot's top plus the translation the layer applies. */
     private fun drawnTop(state: ListReorderState, key: String): Float {

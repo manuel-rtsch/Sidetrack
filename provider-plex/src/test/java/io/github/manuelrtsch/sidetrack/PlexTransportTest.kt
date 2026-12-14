@@ -47,7 +47,11 @@ class PlexTransportTest {
             val error = runCatching { transport.get(server.url) }.exceptionOrNull()
 
             assertTrue("HTTP $status did not raise a ServiceException", error is ServiceException)
-            assertEquals("HTTP $status read as the wrong failure", failure, (error as ServiceException).failure)
+            assertEquals(
+                "HTTP $status read as the wrong failure",
+                failure,
+                (error as ServiceException).failure
+            )
             assertEquals("HTTP $status", "Plex returned HTTP $status", error.message)
         }
     }
@@ -64,7 +68,10 @@ class PlexTransportTest {
 
     /** A Plex server on a loopback port that answers whatever status the test last set. */
     private class FakePlexServer {
-        private val http = HttpServer.create(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0), 0)
+        private val http = HttpServer.create(
+            InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0),
+            0
+        )
 
         @Volatile
         var status = 200

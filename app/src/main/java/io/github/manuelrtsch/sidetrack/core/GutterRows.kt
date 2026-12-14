@@ -157,7 +157,15 @@ private fun RowActionBarState.membershipAction(
             )
         }
     }
-    return if (follow) followRowAction(title, member, press) else saveRowAction(title, member, press)
+    return if (follow) {
+        followRowAction(
+            title,
+            member,
+            press
+        )
+    } else {
+        saveRowAction(title, member, press)
+    }
 }
 
 /**
@@ -292,7 +300,10 @@ fun ShowGutterRow(
         rowActions(
             // A show queues its latest episode, and says `Queue` like every other row: the
             // description names the episode, the notice says an episode landed.
-            addToQueueRowAction(stringResource(R.string.noun_latest_episode, show.name), onClick = onAddLatestToQueue),
+            addToQueueRowAction(
+                stringResource(R.string.noun_latest_episode, show.name),
+                onClick = onAddLatestToQueue
+            ),
             bar.membershipAction(
                 key,
                 show.name,
@@ -407,13 +418,17 @@ fun HistoryRow(
         val track = item as? Track
         val membership = when {
             onSaveTo != null && track != null -> saveToRowAction(item.title) { onSaveTo(track) }
+
             onRemove != null -> removeFromHistoryRowAction(item.title) {
                 val undo = onRemove(item)
                 if (undo != null) {
                     bar.showRestore(
                         PendingRestore(
                             label = UiText.of(R.string.action_restore_track),
-                            description = UiText.of(R.string.a11y_restore_title_to_history, item.title),
+                            description = UiText.of(
+                                R.string.a11y_restore_title_to_history,
+                                item.title
+                            ),
                             onClick = undo,
                             returnKey = key,
                             neighbourKey = neighbourKey
@@ -421,6 +436,7 @@ fun HistoryRow(
                     )
                 }
             }
+
             else -> null
         }
         GutterMeatball(

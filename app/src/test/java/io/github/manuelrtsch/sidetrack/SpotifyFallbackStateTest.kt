@@ -58,7 +58,10 @@ class SpotifyFallbackStateTest {
         val error = SpotifyGatewayException(SpotifyFailure.NotConnected, "session lost")
 
         assertEquals(UiText.of(R.string.service_not_connected), catalogNotice(error, online = true))
-        assertEquals(UiText.of(R.string.service_no_connection), catalogNotice(error, online = false))
+        assertEquals(
+            UiText.of(R.string.service_no_connection),
+            catalogNotice(error, online = false)
+        )
         assertEquals(UiText.of(R.string.service_not_ready), playbackNotice(error, online = true))
     }
 
@@ -71,7 +74,10 @@ class SpotifyFallbackStateTest {
         vm.ensureCollection(type, id)
         advanceUntilIdle()
 
-        assertEquals(UiText.of(R.string.service_unreachable), vm.state.value.collectionErrors["local:${type.route}:$id"])
+        assertEquals(
+            UiText.of(R.string.service_unreachable),
+            vm.state.value.collectionErrors["local:${type.route}:$id"]
+        )
         assertNull(vm.collection(type, id))
 
         catalog.failing = false
@@ -104,7 +110,8 @@ class SpotifyFallbackStateTest {
     @Test fun `song radio queues its station behind the playing seed`() = runTest(dispatcher) {
         val (seed, station) = lateNightRadio()
         val catalog = object : SpotifyCatalog by MockSpotifyDataSource {
-            override suspend fun songRadioStation(trackId: String, limit: Int): Station = Station(station)
+            override suspend fun songRadioStation(trackId: String, limit: Int): Station =
+                Station(station)
         }
         val vm = viewModel(catalog)
 
@@ -122,7 +129,8 @@ class SpotifyFallbackStateTest {
     @Test fun `song radio saves its backing playlist`() = runTest(dispatcher) {
         val (seed, station) = lateNightRadio()
         val catalog = object : SpotifyCatalog by MockSpotifyDataSource {
-            override suspend fun songRadioStation(trackId: String, limit: Int): Station = Station(station, playlistId = "37i9dQZF1DXcBWIGoYBM5M")
+            override suspend fun songRadioStation(trackId: String, limit: Int): Station =
+                Station(station, playlistId = "37i9dQZF1DXcBWIGoYBM5M")
         }
         val writes = mutableListOf<Pair<String, Boolean>>()
         val writer = object : SpotifyLibraryWriter {
@@ -135,7 +143,14 @@ class SpotifyFallbackStateTest {
             }
             override suspend fun setArtistFollowed(id: String, followed: Boolean) = Unit
         }
-        val vm = SidetrackViewModel(SpotifyMediaCatalog(catalog), SpotifyMediaLibraryWriter(writer), simulatePlayback = false).also { viewModels += it }
+        val vm = SidetrackViewModel(
+            SpotifyMediaCatalog(catalog),
+            SpotifyMediaLibraryWriter(writer),
+            simulatePlayback = false
+        ).also {
+            viewModels +=
+                it
+        }
 
         vm.playItem(seed)
         advanceUntilIdle()
@@ -152,7 +167,9 @@ class SpotifyFallbackStateTest {
         assertEquals(listOf("37i9dQZF1DXcBWIGoYBM5M" to true), writes)
     }
 
-    @Test fun `adding to queue before playback keeps the item and confirms it`() = runTest(dispatcher) {
+    @Test fun `adding to queue before playback keeps the item and confirms it`() = runTest(
+        dispatcher
+    ) {
         val vm = viewModel(MockSpotifyDataSource)
         val track = MockSpotifyDataSource.playlist("late_night")!!.tracks.first()
 
@@ -160,7 +177,10 @@ class SpotifyFallbackStateTest {
 
         assertNull(vm.state.value.current)
         assertEquals(listOf(track.id), vm.state.value.upcoming.map { it.id })
-        assertEquals(UiText.quantity(R.plurals.notice_added_tracks_to_queue, 1), vm.state.value.notice)
+        assertEquals(
+            UiText.quantity(R.plurals.notice_added_tracks_to_queue, 1),
+            vm.state.value.notice
+        )
     }
 
     @Test fun `queueing a collection appends every track as one batch`() = runTest(dispatcher) {
@@ -178,7 +198,10 @@ class SpotifyFallbackStateTest {
         vm.queueCollection(collection)
 
         assertEquals(playlist.tracks.map { it.id }, vm.state.value.upcoming.map { it.id })
-        assertEquals(UiText.quantity(R.plurals.notice_added_tracks_to_queue, playlist.tracks.size), vm.state.value.notice)
+        assertEquals(
+            UiText.quantity(R.plurals.notice_added_tracks_to_queue, playlist.tracks.size),
+            vm.state.value.notice
+        )
     }
 
     @Test fun `queueing a paged collection loads every page first`() = runTest(dispatcher) {
@@ -197,8 +220,13 @@ class SpotifyFallbackStateTest {
         advanceUntilIdle()
 
         assertEquals(all.map { it.id }, vm.state.value.upcoming.map { it.id })
-        assertFalse(vm.libraryState.value.collectionMorePending.contains("spotify:${type.route}:$id"))
-        assertEquals(UiText.quantity(R.plurals.notice_added_tracks_to_queue, all.size), vm.state.value.notice)
+        assertFalse(
+            vm.libraryState.value.collectionMorePending.contains("spotify:${type.route}:$id")
+        )
+        assertEquals(
+            UiText.quantity(R.plurals.notice_added_tracks_to_queue, all.size),
+            vm.state.value.notice
+        )
     }
 
     @Test fun `a failed page load queues nothing`() = runTest(dispatcher) {
@@ -215,7 +243,9 @@ class SpotifyFallbackStateTest {
 
         assertTrue(vm.state.value.upcoming.isEmpty())
         assertEquals(UiText.of(R.string.service_unreachable), vm.state.value.notice)
-        assertFalse(vm.libraryState.value.collectionMorePending.contains("spotify:${type.route}:$id"))
+        assertFalse(
+            vm.libraryState.value.collectionMorePending.contains("spotify:${type.route}:$id")
+        )
     }
 
     @Test fun `a late song radio response does not overwrite queue edits`() = runTest(dispatcher) {
@@ -245,23 +275,22 @@ class SpotifyFallbackStateTest {
         assertNull(vm.state.value.radioError)
     }
 
-    @Test fun `play artist queues every top track, not just the loaded page`() = runTest(dispatcher) {
+    @Test fun `play artist queues every top track, not just the loaded page`() = runTest(
+        dispatcher
+    ) {
         val artist = MockSpotifyDataSource.artists.first { it.id == "aurora" }
         val base = MockSpotifyDataSource.playlist("late_night")!!.tracks.first()
         val all = (0 until CATALOG_PAGE_SIZE * 2 + 5).map {
             base.copy(id = "top$it", title = "Top $it")
         }
         val catalog = object : SpotifyCatalog by MockSpotifyDataSource {
-            override suspend fun topTracks(
-                artist: Artist,
-                offset: Int,
-                limit: Int
-            ): Page<Track> = Page.of(
-                all.drop(offset).take(limit),
-                offset,
-                limit,
-                all.size
-            )
+            override suspend fun topTracks(artist: Artist, offset: Int, limit: Int): Page<Track> =
+                Page.of(
+                    all.drop(offset).take(limit),
+                    offset,
+                    limit,
+                    all.size
+                )
         }
         val vm = viewModel(catalog)
 
@@ -280,14 +309,13 @@ class SpotifyFallbackStateTest {
         assertFalse(vm.state.value.artistTrackHasMore.getValue(artist.id))
     }
 
-    @Test fun `play artist without top tracks says so instead of doing nothing`() = runTest(dispatcher) {
+    @Test fun `play artist without top tracks says so instead of doing nothing`() = runTest(
+        dispatcher
+    ) {
         val artist = MockSpotifyDataSource.artists.first()
         val catalog = object : SpotifyCatalog by MockSpotifyDataSource {
-            override suspend fun topTracks(
-                artist: Artist,
-                offset: Int,
-                limit: Int
-            ): Page<Track> = Page()
+            override suspend fun topTracks(artist: Artist, offset: Int, limit: Int): Page<Track> =
+                Page()
         }
         val vm = viewModel(catalog)
 
@@ -303,9 +331,21 @@ class SpotifyFallbackStateTest {
     @Test fun `artist radio builds a station without touching the queue`() = runTest(dispatcher) {
         val artist = MockSpotifyDataSource.artists.first { it.id == "aurora" }
         val station = MockSpotifyDataSource.topTracks(artist, 4)
-        val playing = MockSpotifyDataSource.albums.flatMap { it.tracks }.first { it.artistId != artist.id }
+        val playing = MockSpotifyDataSource.albums.flatMap { it.tracks }.first {
+            it.artistId !=
+                artist.id
+        }
         val catalog = object : SpotifyCatalog by MockSpotifyDataSource {
-            override suspend fun artistRadioStation(artistId: String, limit: Int): Station = Station(if (artistId == artist.id) station else emptyList())
+            override suspend fun artistRadioStation(artistId: String, limit: Int): Station =
+                Station(
+                    if (artistId ==
+                        artist.id
+                    ) {
+                        station
+                    } else {
+                        emptyList()
+                    }
+                )
         }
         val vm = viewModel(catalog)
         vm.playItem(playing)
@@ -326,24 +366,30 @@ class SpotifyFallbackStateTest {
         assertEquals(station.drop(2).map { it.id }, vm.state.value.upcoming.map { it.id })
     }
 
-    @Test fun `a collection row tap plays the visible page instead of waiting for every page`() = runTest(dispatcher) {
-        val vm = viewModel(MockSpotifyDataSource)
-        val page = MockSpotifyDataSource.collection(CollectionType.Playlist, "late_night", 0, 3)!!
-        val full = MockSpotifyDataSource.playlist("late_night")!!.tracks
-        assertTrue(page.hasMore)
+    @Test fun `a collection row tap plays the visible page instead of waiting for every page`() =
+        runTest(dispatcher) {
+            val vm = viewModel(MockSpotifyDataSource)
+            val page = MockSpotifyDataSource.collection(
+                CollectionType.Playlist,
+                "late_night",
+                0,
+                3
+            )!!
+            val full = MockSpotifyDataSource.playlist("late_night")!!.tracks
+            assertTrue(page.hasMore)
 
-        vm.playCollection(page, 0)
+            vm.playCollection(page, 0)
 
-        // The tap plays immediately: no dispatcher advance, no request in front of the first note.
-        assertEquals(page.items.first().id, vm.state.value.current?.id)
-        assertEquals(page.items.drop(1).map { it.id }, vm.state.value.upcoming.map { it.id })
+            // The tap plays immediately: no dispatcher advance, no request in front of the first note.
+            assertEquals(page.items.first().id, vm.state.value.current?.id)
+            assertEquals(page.items.drop(1).map { it.id }, vm.state.value.upcoming.map { it.id })
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        // The pages behind "See more" join the tail once they arrive, so the queue still matches
-        // the whole playlist and repeat-context loops all of it.
-        assertEquals(full.drop(1).map { it.id }, vm.state.value.upcoming.map { it.id })
-    }
+            // The pages behind "See more" join the tail once they arrive, so the queue still matches
+            // the whole playlist and repeat-context loops all of it.
+            assertEquals(full.drop(1).map { it.id }, vm.state.value.upcoming.map { it.id })
+        }
 
     @Test fun `a failed later page still plays the tapped track`() = runTest(dispatcher) {
         val catalog = object : SpotifyCatalog by MockSpotifyDataSource {
@@ -352,7 +398,9 @@ class SpotifyFallbackStateTest {
                 id: String,
                 offset: Int,
                 limit: Int
-            ): Collection? = if (offset > 0) {
+            ): Collection? = if (offset >
+                0
+            ) {
                 throw SpotifyGatewayException(SpotifyFailure.Network, "offline")
             } else {
                 MockSpotifyDataSource.collection(type, id, offset, limit)
@@ -366,7 +414,11 @@ class SpotifyFallbackStateTest {
 
         assertEquals(page.items.first().id, vm.state.value.current?.id)
         assertEquals(page.items.drop(1).map { it.id }, vm.state.value.upcoming.map { it.id })
-        assertTrue(vm.state.value.notice?.resolve(ApplicationProvider.getApplicationContext<Context>().resources).orEmpty().startsWith("Playing what's loaded"))
+        assertTrue(
+            vm.state.value.notice?.resolve(
+                ApplicationProvider.getApplicationContext<Context>().resources
+            ).orEmpty().startsWith("Playing what's loaded")
+        )
     }
 
     /** A radio seed and the station it asks for: the first track of a playlist and the next three. */
@@ -382,31 +434,36 @@ class SpotifyFallbackStateTest {
     }
 
     /** The catalogue behind a "long" playlist: every page from [all], or a network failure after the first. */
-    private fun longPlaylistCatalog(all: List<Track>, offlineAfterFirstPage: Boolean = false) = object : SpotifyCatalog by MockSpotifyDataSource {
-        override suspend fun collection(
-            type: CollectionType,
-            id: String,
-            offset: Int,
-            limit: Int
-        ): Collection {
-            if (offlineAfterFirstPage && offset > 0) {
-                throw SpotifyGatewayException(SpotifyFailure.Network, "offline")
+    private fun longPlaylistCatalog(all: List<Track>, offlineAfterFirstPage: Boolean = false) =
+        object : SpotifyCatalog by MockSpotifyDataSource {
+            override suspend fun collection(
+                type: CollectionType,
+                id: String,
+                offset: Int,
+                limit: Int
+            ): Collection {
+                if (offlineAfterFirstPage && offset > 0) {
+                    throw SpotifyGatewayException(SpotifyFailure.Network, "offline")
+                }
+                val items = all.drop(offset).take(limit)
+                return Collection(
+                    type = type,
+                    id = id,
+                    title = "Long playlist",
+                    subtitle = "You · ${all.size} tracks",
+                    artRes = all.first().artRes,
+                    items = items,
+                    totalItems = all.size,
+                    hasMore = offset + items.size < all.size
+                )
             }
-            val items = all.drop(offset).take(limit)
-            return Collection(
-                type = type,
-                id = id,
-                title = "Long playlist",
-                subtitle = "You · ${all.size} tracks",
-                artRes = all.first().artRes,
-                items = items,
-                totalItems = all.size,
-                hasMore = offset + items.size < all.size
-            )
         }
-    }
 
-    private fun viewModel(catalog: SpotifyCatalog) = SidetrackViewModel(SpotifyMediaCatalog(catalog), simulatePlayback = false).also { viewModels += it }
+    private fun viewModel(catalog: SpotifyCatalog) =
+        SidetrackViewModel(SpotifyMediaCatalog(catalog), simulatePlayback = false).also {
+            viewModels +=
+                it
+        }
 
     private class FlakyCatalog : SpotifyCatalog by MockSpotifyDataSource {
         var failing = true

@@ -113,7 +113,8 @@ internal fun rememberReturnPosition(
     listDrawn: Boolean = true,
     restoreScroll: Boolean = true
 ) {
-    val saved = rememberSaveable(stateSaver = ReturnPositionSaver) { mutableStateOf<ReturnPosition?>(null) }
+    val saved =
+        rememberSaveable(stateSaver = ReturnPositionSaver) { mutableStateOf<ReturnPosition?>(null) }
     // The page this composition has already placed the cursor for. A new composition (the return
     // itself) starts empty and places it again; every frame after that leaves the user's own moves
     // alone.
@@ -132,7 +133,10 @@ internal fun rememberReturnPosition(
         }
         if (restoreScroll) {
             val last = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
-            listState.scrollToItem(position.index.coerceIn(0, last), position.offset.coerceAtLeast(0))
+            listState.scrollToItem(
+                position.index.coerceIn(0, last),
+                position.offset.coerceAtLeast(0)
+            )
         }
         // A list that never had a cursor keeps none: focusing a row of its own would move it.
         if (position.rowKey == null) {

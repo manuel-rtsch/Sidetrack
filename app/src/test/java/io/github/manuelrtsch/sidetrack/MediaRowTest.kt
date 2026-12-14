@@ -87,9 +87,15 @@ class MediaRowTest {
             .fetchSemanticsNode().boundsInRoot
         val title = compose.onNodeWithText("Low Tide", useUnmergedTree = true)
             .fetchSemanticsNode().boundsInRoot
-        assertTrue("the chip should share the artist line", abs(badge.center.y - artist.center.y) < 2f)
+        assertTrue(
+            "the chip should share the artist line",
+            abs(badge.center.y - artist.center.y) < 2f
+        )
         assertTrue("the chip should start the line", badge.right <= artist.left + 2f)
-        assertTrue("the chip should sit in the text column, not on the cover", badge.left >= title.left - 2f)
+        assertTrue(
+            "the chip should sit in the text column, not on the cover",
+            badge.left >= title.left - 2f
+        )
         compose.onNodeWithText("Aurora Vale · E").assertDoesNotExist()
     }
 
@@ -102,7 +108,10 @@ class MediaRowTest {
             .fetchSemanticsNode().boundsInRoot
         val artist = compose.onNodeWithText("The Static Coast", useUnmergedTree = true)
             .fetchSemanticsNode().boundsInRoot
-        assertTrue("the chip should share the artist line", abs(badge.center.y - artist.center.y) < 2f)
+        assertTrue(
+            "the chip should share the artist line",
+            abs(badge.center.y - artist.center.y) < 2f
+        )
         assertTrue("the chip should start the line", badge.right <= artist.left + 2f)
         compose.onNodeWithText("The Static Coast · E").assertDoesNotExist()
     }

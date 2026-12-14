@@ -15,7 +15,6 @@ import io.github.manuelrtsch.sidetrack.mediaTextOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,9 +39,15 @@ class PlaybackController(
     /** Monotonic clock seam: the sleep timer's deadline math is the only consumer. */
     private val elapsedTime: () -> Long = { SystemClock.elapsedRealtime() },
     /** Rebuilds the notification for a state-only change, such as a sleep-timer tick. */
-    private val notifyRefresh: (Context, PlaybackController) -> Unit = { c, p -> PlaybackNotificationHooks.refresh(c, p) },
+    private val notifyRefresh: (
+        Context,
+        PlaybackController
+    ) -> Unit = { c, p -> PlaybackNotificationHooks.refresh(c, p) },
     /** Starts or brings the notification in line with the player. */
-    private val notifySync: (Context, PlaybackController) -> Unit = { c, p -> PlaybackNotificationHooks.sync(c, p) }
+    private val notifySync: (
+        Context,
+        PlaybackController
+    ) -> Unit = { c, p -> PlaybackNotificationHooks.sync(c, p) }
 ) : MediaSessionOwner {
     override val sessionId = "sidetrack"
     override val notificationChannelId = PlaybackNotificationHooks.CHANNEL_ID
@@ -79,9 +84,7 @@ class PlaybackController(
      * captures this and gives up when it moved: pressing pause, play or next, or starting another
      * item, is a decision that a later retry must not override.
      */
-    @Volatile
-    var transportGeneration: Long = 0L
-        private set
+    val transportGeneration: Long get() = commands.generation
 
     private val _notice = MutableStateFlow<PlaybackNotice?>(null)
 
@@ -96,27 +99,22 @@ class PlaybackController(
     /** True while the engine has no audio for the current position. */
     val buffering: StateFlow<Boolean> = _buffering.asStateFlow()
 
-    private val sleepFade = SleepFade(scope, applyGain = { engine.setVolume(it) })
-
-    /**
-     * Whether the end-of-track mode has spent its one fade on the current item. A user pause or
-     * seek during it cancels the ramp and restores unity, and that is a decision to keep hearing
-     * the item; re-arming would fade it again a second later and pause it after all.
-     */
-    private var endOfTrackFadeUsed = false
-
-    private val sleepTimers = SleepTimerRunner(
-        scope = scope,
-        playing = { playing },
-        elapsedTime = elapsedTime,
-        onExpire = { beginSleepFade() }
-    )
-
     /**
      * The sleep timer lives on the process-wide player, not the ViewModel, so backing out of
-     * Sidetrack cannot silently cancel it.
+     * Sidetrack cannot silently cancel it. [SleepTimerPlan] owns the countdown and the ramp;
+     * the controller keeps the player-touching half.
      */
-    val sleepTimer: StateFlow<SleepTimerState> = sleepTimers.state
+    private val sleepPlan: SleepTimerPlan = SleepTimerPlan(
+        scope = scope,
+        applyGain = { engine.setVolume(it) },
+        playing = { playing },
+        elapsedTime = elapsedTime,
+        itemDurationMs = { current?.durationMs },
+        positionMs = { positionMs },
+        pauseAtSilence = { pauseInternal(abandonFocus = true, restoreFade = false) }
+    )
+
+    val sleepTimer: StateFlow<SleepTimerState> = sleepPlan.state
 
     @Volatile
     var notificationArt: Bitmap? = null
@@ -169,28 +167,8 @@ class PlaybackController(
 
     private val noisy = NoisyAudioGuard(context) { onAudioBecomingNoisy() }
 
-    /**
-     * The last play/pause intent: librespot events arrive out of order after rapid taps, and one
-     * that belongs to a superseded command must be ignored.
-     */
-    @Volatile
-    private var lastCommandWasPause = false
-
-    @Volatile
-    private var lastCommandAt = 0L
-
-    /**
-     * Play/pause state a transport command asked for but that no native event has confirmed yet,
-     * or null when there is nothing outstanding. A contradicting event inside the confirmation
-     * deadline is stale, not news: librespot reports `paused` when a silent rebuild finishes
-     * loading, and that can land seconds after the user already pressed play.
-     */
-    @Volatile
-    private var awaitingState: Boolean? = null
-
-    /** When an unconfirmed [awaitingState] stops being trusted, on the [elapsedTime] clock. */
-    @Volatile
-    private var awaitingUntil = 0L
+    /** The last play/pause intent, so a stale native event cannot override a fresh command. */
+    private val commands: CommandExpectation = CommandExpectation(elapsedTime)
 
     /** Headphones unplugged: pause rather than play out loud. */
     fun onAudioBecomingNoisy() = pause()
@@ -230,6 +208,33 @@ class PlaybackController(
     /** Registers once so starting local Music can pause this owner even before the first track. */
     fun register() = registry.register(this)
 
+    /**
+     * Takes the session for a transport command: records the intent, registers the owner, asks
+     * for focus, then marks the session active. False when focus denies, in which case nothing
+     * was claimed.
+     */
+    private fun claimSession(command: String): Boolean {
+        commands.expect(isPlaying = true)
+        register()
+        if (focus?.request() == false) {
+            SidetrackDebug.log("$command aborted: audio focus denied")
+            commands.clear()
+            return false
+        }
+        registry.activate(this)
+        playing = true
+        return true
+    }
+
+    /** Gives the session back when a command never reached the player. */
+    private fun releaseSession() {
+        commands.clear()
+        playing = false
+        focus?.abandon()
+        registry.deactivate(this)
+        publish()
+    }
+
     fun emitNotice(notice: PlaybackNotice?) {
         _notice.value = notice
     }
@@ -249,7 +254,7 @@ class PlaybackController(
      */
     private fun handleAudioStalled() {
         if (!playing) return
-        sleepFade.cancel()
+        sleepPlan.cancelFade()
         playing = false
         publish()
         emitNotice(PlaybackNotice.Reconnecting)
@@ -261,81 +266,20 @@ class PlaybackController(
         }
     }
 
-    fun setSleepTimer(minutes: Int) {
-        // Arming a new timer during a ramp means the user wants music, not a pause.
-        sleepFade.cancel()
-        endOfTrackFadeUsed = false
-        sleepTimers.set(minutes)
-    }
+    fun setSleepTimer(minutes: Int) = sleepPlan.set(minutes)
 
-    fun setSleepTimerEndOfTrack() {
-        sleepFade.cancel()
-        endOfTrackFadeUsed = false
-        sleepTimers.setEndOfTrack()
-        // Armed in the item's last seconds, the tail still has a fade left to spend.
-        maybeFadeEndOfTrack()
-    }
+    fun setSleepTimerEndOfTrack() = sleepPlan.setEndOfTrack()
 
-    fun clearSleepTimer() {
-        sleepFade.cancel()
-        endOfTrackFadeUsed = false
-        sleepTimers.clear()
-    }
-
-    /**
-     * The countdown reached zero. The timer already reports [SleepTimerState.Finished]; this owns
-     * the audible part, so the state model stays untouched.
-     */
-    private fun beginSleepFade() {
-        if (!playing) {
-            sleepFade.cancel()
-            return
-        }
-        sleepFade.start {
-            // The ramp has already reached zero; restoring here would un-fade the tail.
-            pauseInternal(abandonFocus = true, restoreFade = false)
-        }
-    }
-
-    /**
-     * The end-of-track mode's sound: the item's last [SleepFade.DEFAULT_DURATION_MS] fade to
-     * silence so the boundary is heard as an ending rather than a cut.
-     *
-     * It deliberately does not pause. The item's own end is the pause point, and pausing first
-     * would let the end event advance the queue instead of parking at it. A start that arrives
-     * after the fade (the user picked something else) restores unity, so a cancelled tail cannot
-     * leave the next track quiet.
-     */
-    private fun maybeFadeEndOfTrack() {
-        if (endOfTrackFadeUsed || !playing || sleepFade.isRunning) return
-        if (sleepTimers.state.value != SleepTimerState.EndOfTrack) return
-        val duration = current?.durationMs ?: return
-        if (duration <= 0L) return
-        val remaining = duration - positionMs
-        if (remaining <= 0L || remaining > SleepFade.DEFAULT_DURATION_MS) return
-        endOfTrackFadeUsed = true
-        SidetrackDebug.log { "end-of-track fade remainingMs=$remaining" }
-        sleepFade.start(durationMs = remaining, silenceHoldMs = 0L) {
-            SidetrackDebug.log { "end-of-track fade reached silence" }
-        }
-    }
+    fun clearSleepTimer() = sleepPlan.clear()
 
     /**
      * Called by the ViewModel when librespot reports the end of a track. Returns true once when
      * the end-of-track mode consumed the event, so normal repeat/advance must not run.
      */
-    fun consumeEndOfTrackTimer(): Boolean = sleepTimers.consumeEndOfTrack()
+    fun consumeEndOfTrackTimer(): Boolean = sleepPlan.consumeEndOfTrack()
 
-    fun setNowPlaying(
-        item: MediaItem?,
-        position: Long = 0L,
-        source: PlaybackSource? = null
-    ) {
-        if (item != null && item.id != current?.id) {
-            // A different item has its own tail; the previous item's spent fade says nothing.
-            endOfTrackFadeUsed = false
-            if (!sleepFade.isRunning) sleepTimers.clearFinished()
-        }
+    fun setNowPlaying(item: MediaItem?, position: Long = 0L, source: PlaybackSource? = null) {
+        if (item != null && item.id != current?.id) sleepPlan.itemStarted()
         current = item
         currentSource = source ?: item?.uri?.let { PlaybackSource(item.key.encode(), it) }
         positionMs = position
@@ -349,7 +293,13 @@ class PlaybackController(
         if (artUrl != null && context != null) {
             artJob = scope.launch {
                 val bitmap = try {
-                    ArtworkImages.load(context, artUrl, ARTWORK_CACHE_PX, ARTWORK_CACHE_PX, ArtworkAccess.current())
+                    ArtworkImages.load(
+                        context,
+                        artUrl,
+                        ARTWORK_CACHE_PX,
+                        ARTWORK_CACHE_PX,
+                        ArtworkAccess.current()
+                    )
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
@@ -369,14 +319,13 @@ class PlaybackController(
     fun updateState(isPlaying: Boolean, position: Long) {
         playing = isPlaying
         if (isPlaying) {
-            // A track advancing mid-ramp is not a user decision to keep listening.
-            if (!sleepFade.isRunning) sleepTimers.onPlaybackStarted()
+            sleepPlan.playbackStarted()
         } else {
-            sleepTimers.hold()
+            sleepPlan.playbackPaused()
         }
         positionMs = position
         engine.updateState(isPlaying, position)
-        maybeFadeEndOfTrack()
+        sleepPlan.positionChanged()
         publish()
     }
 
@@ -387,7 +336,7 @@ class PlaybackController(
     fun updatePosition(position: Long) {
         positionMs = position
         engine.updatePosition(position)
-        maybeFadeEndOfTrack()
+        sleepPlan.positionChanged()
         sessionBinder.publishPosition(position, playing)
     }
 
@@ -400,78 +349,8 @@ class PlaybackController(
         if (sessionBinder.setQueue(items, current)) publish()
     }
 
-    /**
-     * Whether a native playing/paused event still matches the user's latest intent.
-     *
-     * Two rules, in order. A command that no event has confirmed yet owns the state: a
-     * contradicting event is dropped until the deadline, because it can only be a stale report
-     * of what the player was doing before the command landed (a rebuild's `paused` arriving
-     * while a resume is still fetching, for instance). A confirming event clears the intent.
-     * Once nothing is outstanding, the short command window still absorbs rapid taps, and after
-     * that events from other clients are accepted again.
-     */
-    fun shouldApplyEvent(isPlaying: Boolean): Boolean {
-        val now = elapsedTime()
-        val awaiting = awaitingState
-        if (awaiting != null) {
-            if (isPlaying == awaiting) {
-                awaitingState = null
-                SidetrackDebug.log {
-                    "command confirmed: isPlaying=$isPlaying after ${now - lastCommandAt}ms"
-                }
-                return true
-            }
-            val remaining = awaitingUntil - now
-            if (remaining > 0) {
-                SidetrackDebug.log {
-                    "stale event dropped: isPlaying=$isPlaying, command asked for $awaiting " +
-                        "(${remaining}ms of confirmation left)"
-                }
-                return false
-            }
-            // Nothing the player reports will be attributed to the command after this, so a
-            // command the player never honoured leaves no other trace: say so while we still can.
-            SidetrackDebug.log {
-                "command unconfirmed after ${now - lastCommandAt}ms: asked for $awaiting"
-            }
-            awaitingState = null
-        }
-        val age = now - lastCommandAt
-        if (age > COMMAND_EVENT_WINDOW_MS) return true
-        return if (isPlaying) !lastCommandWasPause else lastCommandWasPause
-    }
-
-    /**
-     * Records what a transport command asked for, so [shouldApplyEvent] can tell a stale native
-     * event from a real one. Every command path must come through here.
-     */
-    private fun expectState(isPlaying: Boolean) {
-        val now = elapsedTime()
-        transportGeneration += 1
-        lastCommandWasPause = !isPlaying
-        lastCommandAt = now
-        awaitingState = isPlaying
-        awaitingUntil = now + COMMAND_CONFIRM_TIMEOUT_MS
-    }
-
-    /** A command that never reached the player must not keep filtering events. */
-    private fun clearExpectation() {
-        awaitingState = null
-    }
-
-    /**
-     * Walks back a half-made activation: nothing will play, so nothing may keep claiming it did.
-     * No expected playing state, no held focus, no registry slot pointing at a silent owner. The
-     * start and resume failure paths all end here, so the teardown cannot drift between them —
-     * one missed leg would leave focus held or a phantom active session behind.
-     */
-    private fun revertToIdle() {
-        playing = false
-        clearExpectation()
-        focus?.abandon()
-        registry.deactivate(this)
-        publish()
-    }
+    /** Whether a native playing/paused event still matches the user's latest intent. */
+    fun shouldApplyEvent(isPlaying: Boolean): Boolean = commands.shouldApply(isPlaying)
 
     /**
      * [keepAudioSink] is set for a gapless automatic transition: librespot has already pre-buffered
@@ -495,28 +374,18 @@ class PlaybackController(
             replayGainDb = replayGainDb
         )
         currentSource = source
-        // A start after a completed ramp must restore unity, but an automatic advance can land
-        // inside the ramp: that one keeps fading and must not clear the finished notice.
-        if (!sleepFade.isRunning) sleepFade.cancel()
-        expectState(isPlaying = true)
-        register()
-        if (focus?.request() == false) {
-            SidetrackDebug.log("start aborted: audio focus denied")
-            clearExpectation()
-            return
-        }
-        registry.activate(this)
-        playing = true
+        sleepPlan.beginTrack()
+        if (!claimSession("start")) return
         this.positionMs = positionMs
         publish()
         try {
             engine.start(source, positionMs, keepAudioSink)
         } catch (t: Throwable) {
             SidetrackDebug.log("start failed", t)
-            revertToIdle()
+            releaseSession()
             throw t
         }
-        if (!sleepFade.isRunning) sleepTimers.onPlaybackStarted()
+        sleepPlan.playbackStarted()
     }
 
     /**
@@ -543,30 +412,22 @@ class PlaybackController(
             return start != null
         }
         // A resume during the timer's ramp is a user decision: cancel the fade at unity first.
-        sleepFade.cancel()
-        expectState(isPlaying = true)
-        register()
-        if (focus?.request() == false) {
-            SidetrackDebug.log("resume aborted: audio focus denied")
-            clearExpectation()
-            return false
-        }
-        registry.activate(this)
-        playing = true
+        sleepPlan.cancelFade()
+        if (!claimSession("resume")) return false
         publish()
         val started = try {
             engine.resume(positionMs)
         } catch (t: Throwable) {
             // A throw means the command never reached the player, so the intent must not linger.
-            revertToIdle()
+            releaseSession()
             throw t
         }
-        if (started) sleepTimers.onPlaybackStarted()
+        if (started) sleepPlan.playbackStarted()
         if (!started) {
             // An engine that cannot deliver audio has not earned the session or the focus request:
             // leaving the registry on a silent owner contradicts what [MediaSessionRegistry.active]
             // means, and holding focus keeps the app that just paused for us paused.
-            revertToIdle()
+            releaseSession()
             return false
         }
         return true
@@ -590,12 +451,12 @@ class PlaybackController(
      */
     private fun pauseInternal(abandonFocus: Boolean, restoreFade: Boolean = true) {
         SidetrackDebug.log("pauseInternal abandonFocus=$abandonFocus")
-        if (restoreFade) sleepFade.cancel()
+        if (restoreFade) sleepPlan.cancelFade()
         // The UI clock owns the position: the decoder's `paused` event is ahead by the PCM buffer.
         playing = false
-        sleepTimers.hold()
+        sleepPlan.playbackPaused()
         _buffering.value = false
-        expectState(isPlaying = false)
+        commands.expect(isPlaying = false)
         if (abandonFocus) focus?.abandon()
         registry.deactivate(this)
         publish()
@@ -604,11 +465,7 @@ class PlaybackController(
     }
 
     suspend fun seek(positionMs: Long) {
-        // A seek moves the boundary the end-of-track fade was timed to; let it re-arm there.
-        if (sleepTimers.state.value == SleepTimerState.EndOfTrack) {
-            endOfTrackFadeUsed = false
-            sleepFade.cancel()
-        }
+        sleepPlan.seekMoved()
         this.positionMs = positionMs
         publish()
         engine.seek(positionMs)
@@ -616,7 +473,13 @@ class PlaybackController(
 
     fun requestSeek(positionMs: Long) {
         val callback = onSeek
-        if (callback != null) callback(positionMs) else scope.launch { runCatching { seek(positionMs) } }
+        if (callback !=
+            null
+        ) {
+            callback(positionMs)
+        } else {
+            scope.launch { runCatching { seek(positionMs) } }
+        }
     }
 
     fun requestNext() = (onNext ?: fallbackNext)?.invoke()
@@ -630,7 +493,9 @@ class PlaybackController(
             ?: item?.uri?.let { PlaybackSource(id = item.key.encode(), uri = it) }
         val position = positionMs
         val wasPlaying = playing
-        SidetrackDebug.log("reconfigure uri=${source?.uri} positionMs=$position wasPlaying=$wasPlaying")
+        SidetrackDebug.log(
+            "reconfigure uri=${source?.uri} positionMs=$position wasPlaying=$wasPlaying"
+        )
         val rebuilt = engine.reconfigure(source, position, wasPlaying)
         if (!rebuilt) {
             // A bitrate or normalization change that does nothing and says nothing reads as a
@@ -653,7 +518,7 @@ class PlaybackController(
         clearSleepTimer()
         playing = false
         _buffering.value = false
-        expectState(isPlaying = false)
+        commands.expect(isPlaying = false)
         focus?.abandon()
         registry.deactivate(this)
         engine.invalidateCommands()
@@ -693,31 +558,4 @@ class PlaybackController(
         noisy.update(playing)
         context?.let { notifySync(it, this) }
     }
-
-    private companion object {
-        /** How long after a command a contradicting native event is treated as stale. */
-        const val COMMAND_EVENT_WINDOW_MS = 2_000L
-
-        /**
-         * How long an unconfirmed command may keep silencing contradicting events. librespot
-         * queues transport commands behind an in-flight load, so a resume that follows a silent
-         * rebuild can take several seconds to report `playing`; the field log shows 8.5 s.
-         */
-        const val COMMAND_CONFIRM_TIMEOUT_MS = 12_000L
-    }
-}
-
-/** A transient line about playback upkeep the UI should surface. */
-enum class PlaybackNotice {
-    /** A silent drain was detected and the player is being rebuilt. */
-    Reconnecting,
-
-    /** An audio setting could not be applied until playback goes silent. */
-    ReconfigureDeferred,
-
-    /** The native access point is unreachable and browsing has fallen back to the Web API. */
-    BrowsingDegraded,
-
-    /** Recovery gave up or is waiting for a network; playback is paused, not merely silent. */
-    PlaybackStopped
 }

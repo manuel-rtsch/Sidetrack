@@ -433,14 +433,22 @@ class NativeSpotifyGatewayTest {
             return tokenReason
         }
         override fun hasPlayer() = playerCreated
-        override fun createPlayer(bitrateKbps: Int, normalization: Boolean, gapless: Boolean): Boolean {
+        override fun createPlayer(
+            bitrateKbps: Int,
+            normalization: Boolean,
+            gapless: Boolean
+        ): Boolean {
             playerCreated = true
             this.bitrateKbps = bitrateKbps
             this.normalization = normalization
             this.gapless = gapless
             return isAvailable
         }
-        override fun recreatePlayer(bitrateKbps: Int, normalization: Boolean, gapless: Boolean): Boolean {
+        override fun recreatePlayer(
+            bitrateKbps: Int,
+            normalization: Boolean,
+            gapless: Boolean
+        ): Boolean {
             playerRecreated = true
             this.bitrateKbps = bitrateKbps
             this.normalization = normalization

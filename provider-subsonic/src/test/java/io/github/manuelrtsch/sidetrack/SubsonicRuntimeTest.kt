@@ -33,7 +33,8 @@ class SubsonicRuntimeTest : ServiceRuntimeContractTest() {
     override val service: ServiceId = ServiceId.Navidrome
     override val capabilities: ServiceCapabilities = ServiceCapabilities.Subsonic
 
-    private fun auth(store: JsonStore) = SubsonicAuth(SubsonicCredentialStore(context, "navidrome-runtime-test", store))
+    private fun auth(store: JsonStore) =
+        SubsonicAuth(SubsonicCredentialStore(context, "navidrome-runtime-test", store))
 
     private fun subsonicRuntime(
         store: JsonStore = MemoryStore(),

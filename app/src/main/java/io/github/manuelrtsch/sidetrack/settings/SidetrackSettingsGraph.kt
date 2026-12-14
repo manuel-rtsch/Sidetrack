@@ -69,7 +69,8 @@ import kotlinx.coroutines.launch
 internal fun NavGraphBuilder.settingsGraph(
     nav: NavHostController,
     hostBacked: Boolean,
-    onKeypadBackOverride: ((() -> Boolean)?) -> Unit = {}
+    onKeypadBackOverride: ((() -> Boolean)?) -> Unit = {
+    }
 ) {
     composable(SETTINGS) { entry ->
         val vm = entry.sidetrackViewModel(nav)
@@ -233,7 +234,9 @@ internal fun NavGraphBuilder.settingsGraph(
             SharedPreferencesKeypadPreferences(context, SidetrackLocalSettings.KEYPAD_FILE)
         }
         SidetrackKeypadModuleScreen(
-            module = keypad?.mapper?.customModule ?: keypad?.module ?: keypadPrefs.module() ?: KeypadModule.T9,
+            module =
+                keypad?.mapper?.customModule ?: keypad?.module ?: keypadPrefs.module()
+                    ?: KeypadModule.T9,
             onBack = { nav.popBackStack() },
             onSelect = { module -> selectKeypadModule(keypad, keypadPrefs, module) },
             backLabel = keypadModuleBackLabel(nav, LocalContext.current.resources),
@@ -350,7 +353,14 @@ internal fun NavGraphBuilder.settingsGraph(
         val context = LocalContext.current
         LaunchedEffect(account.signedIn) {
             if (account.signedIn) {
-                val next = if (SidetrackLocalSettings(context).needsOnboarding()) ONBOARDING else HOME
+                val next = if (SidetrackLocalSettings(
+                        context
+                    ).needsOnboarding()
+                ) {
+                    ONBOARDING
+                } else {
+                    HOME
+                }
                 nav.navigate(next) {
                     popUpTo(ROOT) { inclusive = false }
                     launchSingleTop = true
@@ -385,7 +395,10 @@ internal fun NavGraphBuilder.settingsGraph(
         }
         // A device library signs in by asking for the media permission. The result is handed to
         // the provider either way: it checks the grant itself and names what is missing.
-        val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.signInDevice() }
+        val permission =
+            rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+                vm.signInDevice()
+            }
         SignInScreen(
             chrome,
             onBack = {
@@ -445,7 +458,10 @@ private fun onboardingPages(
 }
 
 /** Back returns to the page that opened a settings screen, not always to Settings. */
-private fun settingsBackLabel(nav: NavHostController, resources: android.content.res.Resources): String = resources.getString(
+private fun settingsBackLabel(
+    nav: NavHostController,
+    resources: android.content.res.Resources
+): String = resources.getString(
     when (nav.previousBackStackEntry?.destination?.route) {
         ONBOARDING, HELP -> R.string.welcome_title
 
@@ -460,7 +476,10 @@ private fun settingsBackLabel(nav: NavHostController, resources: android.content
  * The guide is a page of its own, reached from its Keyboard row and from the layout picker's guide
  * action, so Back names whichever page opened it.
  */
-private fun keypadGuideBackLabel(nav: NavHostController, resources: android.content.res.Resources): String = resources.getString(
+private fun keypadGuideBackLabel(
+    nav: NavHostController,
+    resources: android.content.res.Resources
+): String = resources.getString(
     when (nav.previousBackStackEntry?.destination?.route) {
         KEYBOARD -> R.string.keyboard_title
         KEYPAD_MODULE -> R.string.keyboard_layout_title
@@ -469,7 +488,10 @@ private fun keypadGuideBackLabel(nav: NavHostController, resources: android.cont
 )
 
 /** The module picker is reached from setup and from the keypad settings page. */
-private fun keypadModuleBackLabel(nav: NavHostController, resources: android.content.res.Resources): String = resources.getString(
+private fun keypadModuleBackLabel(
+    nav: NavHostController,
+    resources: android.content.res.Resources
+): String = resources.getString(
     when (nav.previousBackStackEntry?.destination?.route) {
         ONBOARDING, HELP -> R.string.welcome_title
         KEYBOARD -> R.string.settings_keypad

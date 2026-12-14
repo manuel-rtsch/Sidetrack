@@ -72,7 +72,10 @@ class SpotifyAudioSinkTest {
         listOf(valid, invalid, missing).forEach { native ->
             val sink = sink(native)
             sink.start()
-            assertNotNull("a track is created for format ${native.format}", sink.currentPositionMs())
+            assertNotNull(
+                "a track is created for format ${native.format}",
+                sink.currentPositionMs()
+            )
             sink.stop()
         }
     }

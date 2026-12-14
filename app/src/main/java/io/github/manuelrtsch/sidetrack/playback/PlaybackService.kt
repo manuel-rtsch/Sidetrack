@@ -82,7 +82,10 @@ class PlaybackService : Service() {
         // from the notification starts the service again, so only do this when it is not already
         // foreground: otherwise the real notification is replaced by the placeholder on each press.
         if (!foreground) {
-            promoteToForeground(PlaybackNotificationHooks.NOTIFICATION_ID, placeholderNotification())
+            promoteToForeground(
+                PlaybackNotificationHooks.NOTIFICATION_ID,
+                placeholderNotification()
+            )
             foreground = true
         }
         val session = AppSessions.get(this)
@@ -149,15 +152,16 @@ class PlaybackService : Service() {
      * Notification posted the instant the service starts, before the player state is available.
      * It only has to satisfy the foreground requirement; [update] replaces it right after.
      */
-    private fun placeholderNotification(): Notification = Notification.Builder(this, PlaybackNotificationHooks.CHANNEL_ID)
-        .setSmallIcon(SidekitIcon.MusicNote2.drawable)
-        .setContentTitle(getString(R.string.app_name))
-        .setContentIntent(openIntent())
-        .setOngoing(true)
-        .setShowWhen(false)
-        .setOnlyAlertOnce(true)
-        .setVisibility(Notification.VISIBILITY_PUBLIC)
-        .build()
+    private fun placeholderNotification(): Notification =
+        Notification.Builder(this, PlaybackNotificationHooks.CHANNEL_ID)
+            .setSmallIcon(SidekitIcon.MusicNote2.drawable)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentIntent(openIntent())
+            .setOngoing(true)
+            .setShowWhen(false)
+            .setOnlyAlertOnce(true)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .build()
 
     private fun notification(playback: PlaybackController, playing: Boolean): Notification {
         val timer = playback.sleepTimer.value

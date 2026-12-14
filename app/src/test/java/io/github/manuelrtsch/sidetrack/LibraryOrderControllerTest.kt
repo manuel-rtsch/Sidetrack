@@ -44,36 +44,51 @@ class LibraryOrderControllerTest {
         Dispatchers.resetMain()
     }
 
-    @Test fun `a page two row moved to the top stays visible and Load more does not skip rows`() = runTest(dispatcher) {
-        val catalog = PagingCatalog()
-        val vm = viewModel(catalog)
-        vm.openLibrary()
-        advanceUntilIdle()
-        vm.loadMoreLibrary()
-        advanceUntilIdle()
+    @Test fun `a page two row moved to the top stays visible and Load more does not skip rows`() =
+        runTest(dispatcher) {
+            val catalog = PagingCatalog()
+            val vm = viewModel(catalog)
+            vm.openLibrary()
+            advanceUntilIdle()
+            vm.loadMoreLibrary()
+            advanceUntilIdle()
 
-        val page = vm.state.value.libraryPages.getValue(filter)
-        assertEquals(CATALOG_PAGE_SIZE * 2, page.items.size)
-        val keys = page.items.map(::mediaRowKey)
-        val moved = listOf(keys[40]) + keys.filterIndexed { index, _ -> index != 40 }
-        vm.saveLibraryOrder(moved)
+            val page = vm.state.value.libraryPages.getValue(filter)
+            assertEquals(CATALOG_PAGE_SIZE * 2, page.items.size)
+            val keys = page.items.map(::mediaRowKey)
+            val moved = listOf(keys[40]) + keys.filterIndexed { index, _ -> index != 40 }
+            vm.saveLibraryOrder(moved)
 
-        vm.openLibrary()
-        advanceUntilIdle()
+            vm.openLibrary()
+            advanceUntilIdle()
 
-        assertEquals("entry shows one page", CATALOG_PAGE_SIZE, vm.state.value.libraryItems.size)
-        assertEquals("the moved row is on it", moved.first(), mediaRowKey(vm.state.value.libraryItems.first()))
-        assertEquals("the source keeps both pages", CATALOG_PAGE_SIZE * 2, vm.state.value.libraryPages.getValue(filter).items.size)
+            assertEquals(
+                "entry shows one page",
+                CATALOG_PAGE_SIZE,
+                vm.state.value.libraryItems.size
+            )
+            assertEquals(
+                "the moved row is on it",
+                moved.first(),
+                mediaRowKey(vm.state.value.libraryItems.first())
+            )
+            assertEquals(
+                "the source keeps both pages",
+                CATALOG_PAGE_SIZE * 2,
+                vm.state.value.libraryPages.getValue(filter).items.size
+            )
 
-        vm.loadMoreLibrary()
-        advanceUntilIdle()
+            vm.loadMoreLibrary()
+            advanceUntilIdle()
 
-        // The next request starts after every row already loaded, not after the visible prefix.
-        assertEquals(CATALOG_PAGE_SIZE * 2, catalog.libraryOffsets.last())
-        assertEquals(CATALOG_PAGE_SIZE * 2 + 5, vm.state.value.libraryItems.size)
-    }
+            // The next request starts after every row already loaded, not after the visible prefix.
+            assertEquals(CATALOG_PAGE_SIZE * 2, catalog.libraryOffsets.last())
+            assertEquals(CATALOG_PAGE_SIZE * 2 + 5, vm.state.value.libraryItems.size)
+        }
 
-    @Test fun `a saved order survives a new view model over the same store`() = runTest(dispatcher) {
+    @Test fun `a saved order survives a new view model over the same store`() = runTest(
+        dispatcher
+    ) {
         val store = InMemoryLibraryOrderStore()
         val first = viewModel(PagingCatalog(), store)
         first.openLibrary()
@@ -106,20 +121,21 @@ class LibraryOrderControllerTest {
         assertEquals(CATALOG_PAGE_SIZE, vm.state.value.libraryPages.getValue(filter).items.size)
     }
 
-    @Test fun `reset returns the category to provider order and clears the store`() = runTest(dispatcher) {
-        val store = InMemoryLibraryOrderStore()
-        val vm = viewModel(PagingCatalog(), store)
-        vm.openLibrary()
-        advanceUntilIdle()
-        val keys = vm.state.value.libraryItems.map(::mediaRowKey)
-        vm.saveLibraryOrder(listOf(keys[5]) + keys.filterIndexed { index, _ -> index != 5 })
+    @Test fun `reset returns the category to provider order and clears the store`() =
+        runTest(dispatcher) {
+            val store = InMemoryLibraryOrderStore()
+            val vm = viewModel(PagingCatalog(), store)
+            vm.openLibrary()
+            advanceUntilIdle()
+            val keys = vm.state.value.libraryItems.map(::mediaRowKey)
+            vm.saveLibraryOrder(listOf(keys[5]) + keys.filterIndexed { index, _ -> index != 5 })
 
-        vm.resetLibraryOrder()
-        advanceUntilIdle()
+            vm.resetLibraryOrder()
+            advanceUntilIdle()
 
-        assertTrue(vm.state.value.libraryOrders.isEmpty())
-        assertEquals(keys, vm.state.value.libraryItems.map(::mediaRowKey))
-    }
+            assertTrue(vm.state.value.libraryOrders.isEmpty())
+            assertEquals(keys, vm.state.value.libraryItems.map(::mediaRowKey))
+        }
 
     private fun viewModel(
         catalog: SpotifyCatalog,

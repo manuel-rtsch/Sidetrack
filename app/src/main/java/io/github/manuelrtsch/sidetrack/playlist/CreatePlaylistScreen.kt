@@ -116,7 +116,9 @@ fun CreatePlaylistScreen(
     val canCreate = name.trim().isNotEmpty()
     val seeds = remember(recentTracks, seedTracks) {
         // The caller's seeds come first and are never squeezed out by the recent cap.
-        (seedTracks + recentTracks).distinctBy { it.key.encode() }.take(RECENT_SEED_LIMIT + seedTracks.size)
+        (seedTracks + recentTracks).distinctBy {
+            it.key.encode()
+        }.take(RECENT_SEED_LIMIT + seedTracks.size)
     }
     val submit = {
         if (canCreate && !creating) {
@@ -137,7 +139,21 @@ fun CreatePlaylistScreen(
         showNowPlayingNotice = false,
         actions = buildList {
             add(SideAction.back("back", resources.getString(R.string.action_library), onBack))
-            if (canCreate) add(SideAction.forward("create", if (creating) resources.getString(R.string.playlist_creating) else resources.getString(R.string.action_create), submit))
+            if (canCreate) {
+                add(
+                    SideAction.forward(
+                        "create",
+                        if (creating) {
+                            resources.getString(
+                                R.string.playlist_creating
+                            )
+                        } else {
+                            resources.getString(R.string.action_create)
+                        },
+                        submit
+                    )
+                )
+            }
         }
     )
     SidekitScaffold(
@@ -156,7 +172,16 @@ fun CreatePlaylistScreen(
             if (seeds.isNotEmpty()) {
                 item(key = "seedHeader") {
                     SectionLabel(
-                        if (selected.isEmpty()) resources.getString(R.string.playlist_start_with) else resources.getString(R.string.playlist_start_with_selected, selected.size),
+                        if (selected.isEmpty()) {
+                            resources.getString(
+                                R.string.playlist_start_with
+                            )
+                        } else {
+                            resources.getString(
+                                R.string.playlist_start_with_selected,
+                                selected.size
+                            )
+                        },
                         Modifier.listFade(listState, 1)
                     )
                 }

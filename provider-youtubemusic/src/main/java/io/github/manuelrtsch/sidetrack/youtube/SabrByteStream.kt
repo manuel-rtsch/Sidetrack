@@ -82,7 +82,12 @@ internal class SabrByteStream(
      */
     suspend fun hibernate() = mutex.withLock { restart() }
 
-    private fun copy(offset: Long, destination: ByteArray, destinationOffset: Int, length: Int): Int {
+    private fun copy(
+        offset: Long,
+        destination: ByteArray,
+        destinationOffset: Int,
+        length: Int
+    ): Int {
         val first = kept.indexOfFirst { offset < it.offset + it.data.size }
         if (first < 0) return -1
         var written = 0

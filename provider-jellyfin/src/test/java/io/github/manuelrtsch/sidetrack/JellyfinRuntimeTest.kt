@@ -49,7 +49,13 @@ class JellyfinRuntimeTest : ServiceRuntimeContractTest() {
 
     private fun jellyfinRuntime(
         store: JsonStore,
-        authenticator: JellyfinAuthenticator = JellyfinAuthenticator { _, _, _ -> credentials }
+        authenticator: JellyfinAuthenticator = JellyfinAuthenticator {
+                _,
+                _,
+                _
+            ->
+            credentials
+        }
     ) = JellyfinRuntime(context, JellyfinAuth(JellyfinCredentialStore(store), authenticator))
 
     override fun storedCredential(): JSONObject = JSONObject()

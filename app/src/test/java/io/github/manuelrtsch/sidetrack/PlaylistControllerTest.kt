@@ -84,7 +84,9 @@ class PlaylistControllerTest {
     @Test
     fun `the picker reopens on its first page`() = runTest {
         val firstPage = (1..CATALOG_PAGE_SIZE).map { playlist("p$it", PlaylistActions.All) }
-        val secondPage = (CATALOG_PAGE_SIZE + 1..CATALOG_PAGE_SIZE + 5).map { playlist("p$it", PlaylistActions.All) }
+        val secondPage = (CATALOG_PAGE_SIZE + 1..CATALOG_PAGE_SIZE + 5).map {
+            playlist("p$it", PlaylistActions.All)
+        }
         val catalog = FakeCatalog(
             playlistPages = mapOf(0 to firstPage, CATALOG_PAGE_SIZE to secondPage)
         )
@@ -152,7 +154,9 @@ class PlaylistControllerTest {
         assertEquals(second, writer.containsItem)
         assertEquals(0, writer.addCalls)
         // The row earns its checkmark from the mark, not from this visit's added map.
-        assertTrue(target.key.encode() in state.value.playlistMembership[second.key.encode()].orEmpty())
+        assertTrue(
+            target.key.encode() in state.value.playlistMembership[second.key.encode()].orEmpty()
+        )
     }
 
     @Test
@@ -252,7 +256,10 @@ class PlaylistControllerTest {
         assertTrue(
             cached.controller.saveEdits(
                 cached.collection,
-                PlaylistEdits("New name", listOf(PlaylistRemoval(first, 0), PlaylistRemoval(third, 2)))
+                PlaylistEdits(
+                    "New name",
+                    listOf(PlaylistRemoval(first, 0), PlaylistRemoval(third, 2))
+                )
             )
         )
 
@@ -273,7 +280,13 @@ class PlaylistControllerTest {
         val writer = FakeWriter()
         val controller = controller(FakeCatalog(), store(), this, writer = writer)
 
-        assertEquals(false, controller.saveEdits(readOnly, PlaylistEdits("New name", listOf(PlaylistRemoval(first, 0)))))
+        assertEquals(
+            false,
+            controller.saveEdits(
+                readOnly,
+                PlaylistEdits("New name", listOf(PlaylistRemoval(first, 0)))
+            )
+        )
         assertEquals(0, writer.renamedCalls)
         assertEquals(0, writer.removedCalls)
     }
@@ -337,7 +350,9 @@ class PlaylistControllerTest {
 
         assertEquals(target.key, cached.writer.deletedPlaylist)
         assertTrue(cacheKey !in cached.store.value.collections)
-        assertTrue(cached.store.value.libraryPages.getValue(LibraryFilter.Playlists).items.isEmpty())
+        assertTrue(
+            cached.store.value.libraryPages.getValue(LibraryFilter.Playlists).items.isEmpty()
+        )
         assertEquals(UiText.of(R.string.notice_deleted_playlist), cached.store.value.notice)
         assertEquals(NoticeKind.Success, cached.store.value.noticeKind)
     }
@@ -411,7 +426,13 @@ class PlaylistControllerTest {
             collections = mapOf(target.key.encode() to cached),
             libraryPages = mapOf(LibraryFilter.Playlists to LibraryPage(listOf(target)))
         )
-        return CachedTarget(target, cached, store, writer, controller(FakeCatalog(), store, this, writer = writer))
+        return CachedTarget(
+            target,
+            cached,
+            store,
+            writer,
+            controller(FakeCatalog(), store, this, writer = writer)
+        )
     }
 
     private fun store(
@@ -457,7 +478,12 @@ class PlaylistControllerTest {
         actions = actions
     )
 
-    private fun collection(id: String, items: List<Track>, actions: PlaylistActions, subtitle: String = "You") = Collection(
+    private fun collection(
+        id: String,
+        items: List<Track>,
+        actions: PlaylistActions,
+        subtitle: String = "You"
+    ) = Collection(
         type = CollectionType.Playlist,
         id = id,
         title = id.replaceFirstChar { it.uppercase() },
@@ -467,12 +493,15 @@ class PlaylistControllerTest {
         playlistActions = actions
     )
 
-    private class FakeCatalog(
-        private val playlistPages: Map<Int, List<Playlist>> = emptyMap()
-    ) : SilentMediaCatalog(ServiceCapabilities.All) {
+    private class FakeCatalog(private val playlistPages: Map<Int, List<Playlist>> = emptyMap()) :
+        SilentMediaCatalog(ServiceCapabilities.All) {
         val requestedOffsets = mutableListOf<Int>()
 
-        override suspend fun library(section: LibrarySection, offset: Int, limit: Int): Page<LibraryEntry> {
+        override suspend fun library(
+            section: LibrarySection,
+            offset: Int,
+            limit: Int
+        ): Page<LibraryEntry> {
             if (section != LibrarySection.Playlists) return Page()
             requestedOffsets += offset
             return Page(
@@ -482,7 +511,8 @@ class PlaylistControllerTest {
             )
         }
 
-        override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource = PlaybackSource(id = item.key.encode(), uri = "")
+        override suspend fun resolvePlaybackSource(item: MediaItem): PlaybackSource =
+            PlaybackSource(id = item.key.encode(), uri = "")
     }
 
     private class FakeWriter(

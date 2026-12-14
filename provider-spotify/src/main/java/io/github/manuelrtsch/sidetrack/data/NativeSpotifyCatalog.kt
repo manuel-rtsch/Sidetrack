@@ -39,7 +39,11 @@ class NativeSpotifyCatalog(
     SpotifyLibraryWriter {
     private val songPager = ArtistSongPager(albums = ::albumsBy, collection = ::collection)
 
-    override suspend fun library(filter: LibraryFilter, offset: Int, limit: Int): Page<LibraryEntry> {
+    override suspend fun library(
+        filter: LibraryFilter,
+        offset: Int,
+        limit: Int
+    ): Page<LibraryEntry> {
         val text = callText { native.catalogLibrary(filter.name, offset.toLong(), limit.toLong()) }
         // The native catalog answers with `{items, total}` so paging does not have to guess from
         // how many entries survived metadata hydration. A bare array is still accepted.
@@ -72,25 +76,46 @@ class NativeSpotifyCatalog(
     }
 
     override suspend fun albumsBy(artist: Artist, offset: Int, limit: Int): Page<Album> {
-        val array = parseArray(callText { native.catalogAlbumsBy(artist.id, offset.toLong(), limit.toLong()) })
+        val array =
+            parseArray(
+                callText {
+                    native.catalogAlbumsBy(artist.id, offset.toLong(), limit.toLong())
+                }
+            )
         return Page.of(array.albums(), offset, limit)
     }
 
     override suspend fun topTracks(artist: Artist, offset: Int, limit: Int): Page<Track> {
-        val array = parseArray(callText { native.catalogTopTracks(artist.id, offset.toLong(), limit.toLong()) })
+        val array =
+            parseArray(
+                callText {
+                    native.catalogTopTracks(artist.id, offset.toLong(), limit.toLong())
+                }
+            )
         return Page.of(array.tracks(), offset, limit)
     }
 
     /** librespot has no artist-catalogue call, so the albums stand in for it. */
-    override suspend fun artistSongs(artist: Artist, offset: Int, limit: Int): Page<Track> = songPager.page(artist, offset, limit)
+    override suspend fun artistSongs(artist: Artist, offset: Int, limit: Int): Page<Track> =
+        songPager.page(artist, offset, limit)
 
-    override suspend fun songRadio(trackId: String, limit: Int): List<Track> = songRadioStation(trackId, limit).tracks
+    override suspend fun songRadio(trackId: String, limit: Int): List<Track> =
+        songRadioStation(trackId, limit).tracks
 
-    override suspend fun artistRadio(artistId: String, limit: Int): List<Track> = artistRadioStation(artistId, limit).tracks
+    override suspend fun artistRadio(artistId: String, limit: Int): List<Track> =
+        artistRadioStation(artistId, limit).tracks
 
-    override suspend fun songRadioStation(trackId: String, limit: Int): Station = parseStation(callText { native.catalogSongRadio(trackId, limit.toLong()) })
+    override suspend fun songRadioStation(trackId: String, limit: Int): Station = parseStation(
+        callText {
+            native.catalogSongRadio(trackId, limit.toLong())
+        }
+    )
 
-    override suspend fun artistRadioStation(artistId: String, limit: Int): Station = parseStation(callText { native.catalogArtistRadio(artistId, limit.toLong()) })
+    override suspend fun artistRadioStation(artistId: String, limit: Int): Station = parseStation(
+        callText {
+            native.catalogArtistRadio(artistId, limit.toLong())
+        }
+    )
 
     override suspend fun search(
         query: String,
@@ -99,7 +124,8 @@ class NativeSpotifyCatalog(
         limit: Int
     ): SearchResults {
         val scopeJson = JSONArray(scopes.map { it.name }).toString()
-        val json = call { native.catalogSearch(query.trim(), scopeJson, offset.toLong(), limit.toLong()) }
+        val json =
+            call { native.catalogSearch(query.trim(), scopeJson, offset.toLong(), limit.toLong()) }
         return SearchResults(
             tracks = json.optJSONArray("tracks").tracks(),
             artists = json.optJSONArray("artists").artists(),
@@ -109,7 +135,8 @@ class NativeSpotifyCatalog(
         )
     }
 
-    override suspend fun isTrackSaved(id: String): Boolean? = contains("collection", "spotify:track:$id")
+    override suspend fun isTrackSaved(id: String): Boolean? =
+        contains("collection", "spotify:track:$id")
 
     override suspend fun isSaved(type: CollectionType, id: String): Boolean? = when (type) {
         CollectionType.Album -> contains("collection", "spotify:album:$id")
@@ -117,9 +144,11 @@ class NativeSpotifyCatalog(
         CollectionType.Playlist -> playlistSaved(id)
     }
 
-    override suspend fun isArtistFollowed(id: String): Boolean? = contains("artist", "spotify:artist:$id")
+    override suspend fun isArtistFollowed(id: String): Boolean? =
+        contains("artist", "spotify:artist:$id")
 
-    override suspend fun setTrackSaved(id: String, saved: Boolean) = writeCollection("collection", "spotify:track:$id", saved)
+    override suspend fun setTrackSaved(id: String, saved: Boolean) =
+        writeCollection("collection", "spotify:track:$id", saved)
 
     override suspend fun setSaved(type: CollectionType, id: String, saved: Boolean) {
         when (type) {
@@ -129,15 +158,20 @@ class NativeSpotifyCatalog(
         }
     }
 
-    override suspend fun setArtistFollowed(id: String, followed: Boolean) = writeCollection("artist", "spotify:artist:$id", followed)
+    override suspend fun setArtistFollowed(id: String, followed: Boolean) =
+        writeCollection("artist", "spotify:artist:$id", followed)
 
-    override suspend fun addToPlaylist(playlistId: String, uri: String): Int? = withContext(Dispatchers.IO) {
-        ensureSession()
-        val text = playlistWrite(native.playlistItemsAdd(playlistId, JSONArray(listOf(uri)).toString()))
-        runCatching { text.toInt() }.getOrElse {
-            fail(SpotifyFailure.Unknown, "Spotify returned an unreadable playlist response")
+    override suspend fun addToPlaylist(playlistId: String, uri: String): Int? =
+        withContext(Dispatchers.IO) {
+            ensureSession()
+            val text =
+                playlistWrite(
+                    native.playlistItemsAdd(playlistId, JSONArray(listOf(uri)).toString())
+                )
+            runCatching { text.toInt() }.getOrElse {
+                fail(SpotifyFailure.Unknown, "Spotify returned an unreadable playlist response")
+            }
         }
-    }
 
     override suspend fun removeFromPlaylist(playlistId: String, uri: String) {
         withContext(Dispatchers.IO) {
@@ -146,11 +180,12 @@ class NativeSpotifyCatalog(
         }
     }
 
-    override suspend fun renamePlaylist(playlistId: String, name: String): Boolean = withContext(Dispatchers.IO) {
-        ensureSession()
-        playlistWrite(native.playlistRename(playlistId, name))
-        true
-    }
+    override suspend fun renamePlaylist(playlistId: String, name: String): Boolean =
+        withContext(Dispatchers.IO) {
+            ensureSession()
+            playlistWrite(native.playlistRename(playlistId, name))
+            true
+        }
 
     override suspend fun deletePlaylist(playlistId: String): Boolean {
         // Spotify's delete is the library write it already has: the playlist leaves the account's
@@ -175,7 +210,10 @@ class NativeSpotifyCatalog(
                     error.contains("forbidden", ignoreCase = true) ||
                         error.contains("not yours", ignoreCase = true) -> SpotifyFailure.NotAllowed
 
-                    error.contains("SESSION", ignoreCase = true) -> SpotifyFailure.AuthenticationExpired
+                    error.contains(
+                        "SESSION",
+                        ignoreCase = true
+                    ) -> SpotifyFailure.AuthenticationExpired
 
                     else -> SpotifyFailure.Network
                 }
@@ -201,11 +239,12 @@ class NativeSpotifyCatalog(
      * Whether the playlist already holds the track. One playlist metadata fetch answers it; a
      * transport that never answers stays null, which keeps the caller on the plain add.
      */
-    override suspend fun playlistContains(playlistId: String, uri: String): Boolean? = withContext(Dispatchers.IO) {
-        ensureSession()
-        val text = callText { native.playlistContains(playlistId, uri) }
-        runCatching { text.toBooleanStrict() }.getOrNull()
-    }
+    override suspend fun playlistContains(playlistId: String, uri: String): Boolean? =
+        withContext(Dispatchers.IO) {
+            ensureSession()
+            val text = callText { native.playlistContains(playlistId, uri) }
+            runCatching { text.toBooleanStrict() }.getOrNull()
+        }
 
     private suspend fun writeCollection(set: String, uri: String, saved: Boolean) {
         withContext(Dispatchers.IO) {
@@ -234,13 +273,17 @@ class NativeSpotifyCatalog(
 
     private suspend fun callText(block: () -> String?): String = withContext(Dispatchers.IO) {
         ensureSession()
-        val text = block() ?: fail(SpotifyFailure.Network, "Spotify didn't return a catalog response")
+        val text =
+            block() ?: fail(SpotifyFailure.Network, "Spotify didn't return a catalog response")
         if (text.startsWith("{")) {
             val error = runCatching { JSONObject(text).optString("error") }.getOrDefault("")
             if (error.isNotEmpty()) {
                 android.util.Log.w("SidetrackCatalog", error)
                 val failure = when {
-                    error.contains("SESSION", ignoreCase = true) -> SpotifyFailure.AuthenticationExpired
+                    error.contains(
+                        "SESSION",
+                        ignoreCase = true
+                    ) -> SpotifyFailure.AuthenticationExpired
 
                     error.contains("forbidden", ignoreCase = true) ||
                         error.contains("not yours", ignoreCase = true) -> SpotifyFailure.NotAllowed
@@ -280,7 +323,8 @@ class NativeSpotifyCatalog(
         fail(SpotifyFailure.Unknown, "Spotify returned an unreadable catalog response")
     }
 
-    private fun fail(failure: SpotifyFailure, message: String): Nothing = throw SpotifyGatewayException(failure, message)
+    private fun fail(failure: SpotifyFailure, message: String): Nothing =
+        throw SpotifyGatewayException(failure, message)
 }
 
 private fun JSONArray?.tracks(): List<Track> = buildList {
@@ -411,7 +455,11 @@ private fun artistFromNative(json: JSONObject): Artist? {
         name = json.optString("name", "Unknown artist"),
         artRes = 0,
         albumIds = buildList {
-            for (i in 0 until albumIds.length()) albumIds.optString(i).takeIf { it.isNotEmpty() }?.let(::add)
+            for (i in 0 until albumIds.length()) {
+                albumIds.optString(i).takeIf {
+                    it.isNotEmpty()
+                }?.let(::add)
+            }
         },
         artUrl = json.optString("artUrl").mediaTextOrNull(),
         albumCount = json.optInt("albumCount", albumIds.length()),

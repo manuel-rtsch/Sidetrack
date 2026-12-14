@@ -47,7 +47,8 @@ class LocalRuntime(
      * preferred: Sidetrack's queue mixes albums, so an album gain would make one track in a shuffle
      * quieter than its neighbours. A file with only an album gain still gets that value.
      */
-    override suspend fun playbackGain(item: MediaItem, source: PlaybackSource): Float? = replayGain.read(source.uri)?.gainDb()
+    override suspend fun playbackGain(item: MediaItem, source: PlaybackSource): Float? =
+        replayGain.read(source.uri)?.gainDb()
 
     private companion object {
         const val LIKED_FILE = "sidetrack-device-liked.txt"
@@ -60,11 +61,14 @@ class LocalRuntime(
  * Android 10 made MediaStore the only way into the shared music folder; below that the folder is
  * addressed by path and the write needs the storage grant the device library already asks for.
  */
-internal fun defaultPlaylistFiles(context: Context): LocalPlaylistFiles = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-    MediaStorePlaylistFiles(context)
-} else {
-    FilePlaylistFiles()
-}
+internal fun defaultPlaylistFiles(context: Context): LocalPlaylistFiles =
+    if (Build.VERSION.SDK_INT >=
+        Build.VERSION_CODES.Q
+    ) {
+        MediaStorePlaylistFiles(context)
+    } else {
+        FilePlaylistFiles()
+    }
 
 /**
  * The device library as a registered service.

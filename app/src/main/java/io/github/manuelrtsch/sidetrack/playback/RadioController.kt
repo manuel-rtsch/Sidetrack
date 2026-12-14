@@ -68,7 +68,11 @@ internal class RadioController(
         if (seed == null) {
             tasks.cancelWhere { it is TaskKey.Radio }
             store.update {
-                it.copy(radio = null, radioSeedId = null, radioError = UiText.of(R.string.state_nothing_playing))
+                it.copy(
+                    radio = null,
+                    radioSeedId = null,
+                    radioError = UiText.of(R.string.state_nothing_playing)
+                )
             }
             return
         }
@@ -103,7 +107,9 @@ internal class RadioController(
 
     fun retryArtistRadio(artist: Artist) {
         tasks.cancelWhere { it is TaskKey.ArtistRadio }
-        store.update { it.copy(artistRadio = null, artistRadioArtistId = null, artistRadioError = null) }
+        store.update {
+            it.copy(artistRadio = null, artistRadioArtistId = null, artistRadioError = null)
+        }
         ensureArtistRadio(artist)
     }
 
@@ -152,8 +158,15 @@ internal class RadioController(
                 val station = Collection(
                     type = CollectionType.Playlist,
                     id = result.playlistId ?: "artistradio:$id",
-                    title = resources?.getString(R.string.radio_artist_title, artist.name).orEmpty(),
-                    subtitle = resources?.getString(R.string.radio_based_on, artist.name, tracks.size).orEmpty(),
+                    title = resources?.getString(
+                        R.string.radio_artist_title,
+                        artist.name
+                    ).orEmpty(),
+                    subtitle = resources?.getString(
+                        R.string.radio_based_on,
+                        artist.name,
+                        tracks.size
+                    ).orEmpty(),
                     credit = artist.name,
                     creditKind = CollectionCredit.Seed,
                     artRes = artist.artRes,
@@ -164,7 +177,12 @@ internal class RadioController(
                     saveable = result.playlistId != null
                 )
                 val saved = result.playlistId?.let {
-                    runCatching { hints.savedCollection(mediaKeys.media(CollectionType.Playlist, it), mediaKeys.collection(CollectionType.Playlist, it)) }.getOrNull()
+                    runCatching {
+                        hints.savedCollection(
+                            mediaKeys.media(CollectionType.Playlist, it),
+                            mediaKeys.collection(CollectionType.Playlist, it)
+                        )
+                    }.getOrNull()
                 }
                 store.update {
                     it.copy(
@@ -199,14 +217,20 @@ internal class RadioController(
                     .filter { it.playable && it.id != seed.id }
                     .distinctBy { it.id }
                 if (tracks.isEmpty()) {
-                    store.update { it.copy(radioError = UiText.of(R.string.notice_radio_no_similar)) }
+                    store.update {
+                        it.copy(radioError = UiText.of(R.string.notice_radio_no_similar))
+                    }
                     return@start
                 }
                 val station = Collection(
                     type = CollectionType.Playlist,
                     id = result.playlistId ?: "radio:${seed.id}",
                     title = resources?.getString(R.string.option_song_radio).orEmpty(),
-                    subtitle = resources?.getString(R.string.radio_based_on, seed.title, tracks.size).orEmpty(),
+                    subtitle = resources?.getString(
+                        R.string.radio_based_on,
+                        seed.title,
+                        tracks.size
+                    ).orEmpty(),
                     credit = seed.title,
                     creditKind = CollectionCredit.Seed,
                     artRes = seed.artRes,
@@ -217,7 +241,12 @@ internal class RadioController(
                     saveable = result.playlistId != null
                 )
                 val saved = result.playlistId?.let {
-                    runCatching { hints.savedCollection(mediaKeys.media(CollectionType.Playlist, it), mediaKeys.collection(CollectionType.Playlist, it)) }.getOrNull()
+                    runCatching {
+                        hints.savedCollection(
+                            mediaKeys.media(CollectionType.Playlist, it),
+                            mediaKeys.collection(CollectionType.Playlist, it)
+                        )
+                    }.getOrNull()
                 }
                 store.update {
                     it.copy(
@@ -239,7 +268,10 @@ internal class RadioController(
                     queueNow.upcoming == queueAtRequest.upcoming &&
                     queueNow.shuffle == queueAtRequest.shuffle
                 ) {
-                    effects.applyQueue(queue.play(listOf(seed) + tracks, 0, queueNow.origin), syncNowPlaying = false)
+                    effects.applyQueue(
+                        queue.play(listOf(seed) + tracks, 0, queueNow.origin),
+                        syncNowPlaying = false
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e

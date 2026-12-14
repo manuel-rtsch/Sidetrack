@@ -56,12 +56,21 @@ internal class FakeJellyfinApi : JellyfinApi {
     override suspend fun favoriteArtists(offset: Int, limit: Int): JellyfinPage = artists
     override suspend fun resumeItems(limit: Int): JellyfinPage = resume
     override suspend fun item(id: String): JellyfinItem? = items[id]
-    override suspend fun albumTracks(albumId: String, offset: Int, limit: Int): JellyfinPage = albumTracks
+    override suspend fun albumTracks(albumId: String, offset: Int, limit: Int): JellyfinPage =
+        albumTracks
     override suspend fun playlist(id: String): JellyfinPlaylist? = playlistDetails[id]
-    override suspend fun playlistItems(playlistId: String, offset: Int, limit: Int): JellyfinPage = playlistItems
-    override suspend fun artistAlbums(artistId: String, offset: Int, limit: Int): JellyfinPage = artistAlbums
-    override suspend fun artistTopTracks(artistId: String, offset: Int, limit: Int): JellyfinPage = artistTopTracks
-    override suspend fun search(query: String, scopes: Set<SearchScope>, offset: Int, limit: Int): JellyfinSearchResult = searchResult
+    override suspend fun playlistItems(playlistId: String, offset: Int, limit: Int): JellyfinPage =
+        playlistItems
+    override suspend fun artistAlbums(artistId: String, offset: Int, limit: Int): JellyfinPage =
+        artistAlbums
+    override suspend fun artistTopTracks(artistId: String, offset: Int, limit: Int): JellyfinPage =
+        artistTopTracks
+    override suspend fun search(
+        query: String,
+        scopes: Set<SearchScope>,
+        offset: Int,
+        limit: Int
+    ): JellyfinSearchResult = searchResult
 
     override suspend fun instantMix(seedId: String, seedType: MediaType, limit: Int): JellyfinPage {
         lastMixSeed = seedId to seedType
@@ -97,7 +106,8 @@ internal class FakeJellyfinApi : JellyfinApi {
         return playback
     }
 
-    override fun imageUrl(id: String, tag: String?, maxHeight: Int): String = "https://jellyfin.example/Items/$id/Images/Primary" + (tag?.let { "?tag=$it" } ?: "")
+    override fun imageUrl(id: String, tag: String?, maxHeight: Int): String =
+        "https://jellyfin.example/Items/$id/Images/Primary" + (tag?.let { "?tag=$it" } ?: "")
 
     override suspend fun announceCapabilities() {
         announced = true

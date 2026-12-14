@@ -20,7 +20,8 @@ internal class SidetrackLocalSettings(context: Context) {
     private val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
     var inputMode: T9Mode
-        get() = T9Mode.entries.firstOrNull { it.name == prefs.getString(KEY_INPUT_MODE, null) } ?: T9Mode.MultiTap
+        get() = T9Mode.entries.firstOrNull { it.name == prefs.getString(KEY_INPUT_MODE, null) }
+            ?: T9Mode.MultiTap
         set(value) {
             prefs.edit { putString(KEY_INPUT_MODE, value.name) }
         }
@@ -35,7 +36,8 @@ internal class SidetrackLocalSettings(context: Context) {
             prefs.edit { putBoolean(KEY_NOW_PLAYING_BACKDROP, value) }
         }
 
-    fun observeNowPlayingBackdrop(onChange: () -> Unit): () -> Unit = observe(KEY_NOW_PLAYING_BACKDROP, onChange)
+    fun observeNowPlayingBackdrop(onChange: () -> Unit): () -> Unit =
+        observe(KEY_NOW_PLAYING_BACKDROP, onChange)
 
     /**
      * Shrinks the media rows by about a fifth so five fit where four used to. Off by default: the
@@ -60,7 +62,8 @@ internal class SidetrackLocalSettings(context: Context) {
             prefs.edit { putBoolean(KEY_ADAPTIVE_ACTION_BAR, value) }
         }
 
-    fun observeAdaptiveActionBar(onChange: () -> Unit): () -> Unit = observe(KEY_ADAPTIVE_ACTION_BAR, onChange)
+    fun observeAdaptiveActionBar(onChange: () -> Unit): () -> Unit =
+        observe(KEY_ADAPTIVE_ACTION_BAR, onChange)
 
     /**
      * Fades the top of a scrolled list into the header. On by default: the shade keeps a list from
@@ -122,7 +125,9 @@ internal class SidetrackLocalSettings(context: Context) {
         prefs.edit {
             putString(
                 searchScopesKey(service),
-                SearchScope.entries.filter { it in scopes }.joinToString(SCOPE_SEPARATOR) { it.name }
+                SearchScope.entries.filter {
+                    it in scopes
+                }.joinToString(SCOPE_SEPARATOR) { it.name }
             )
         }
     }

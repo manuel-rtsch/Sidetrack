@@ -20,7 +20,8 @@ import java.util.UUID
  * is in it. [root] is injectable so the file handling can be tested against a temporary folder.
  */
 class FilePlaylistFiles(
-    private val root: File = File(Environment.getExternalStorageDirectory(), LocalPlaylistFormat.FOLDER)
+    private val root: File =
+        File(Environment.getExternalStorageDirectory(), LocalPlaylistFormat.FOLDER)
 ) : LocalPlaylistFiles {
 
     override fun list(): List<LocalPlaylistFile> = entries().map { it.second }
@@ -42,16 +43,25 @@ class FilePlaylistFiles(
         val target = File(root, LocalPlaylistFormat.fileNameFor(name))
         // Renaming onto another playlist's name would silently merge the two, so it is refused.
         if (target.exists() && target.name != file.name) {
-            throw ServiceException(ServiceFailure.Unavailable, "A playlist with that name already exists")
+            throw ServiceException(
+                ServiceFailure.Unavailable,
+                "A playlist with that name already exists"
+            )
         }
         if (!file.renameTo(target)) {
-            throw ServiceException(ServiceFailure.Unavailable, "The device did not rename the playlist file")
+            throw ServiceException(
+                ServiceFailure.Unavailable,
+                "The device did not rename the playlist file"
+            )
         }
     }
 
     override fun delete(id: String) {
         if (!fileWith(id).delete()) {
-            throw ServiceException(ServiceFailure.Unavailable, "The device did not delete the playlist file")
+            throw ServiceException(
+                ServiceFailure.Unavailable,
+                "The device did not delete the playlist file"
+            )
         }
     }
 
@@ -62,7 +72,8 @@ class FilePlaylistFiles(
     /** Every readable `.m3u8` directly in the folder, in the order a person would read the list. */
     private fun entries(): List<Pair<File, LocalPlaylistFile>> = runCatching {
         root.listFiles { file ->
-            file.isFile && file.name.endsWith(LocalPlaylistFormat.EXTENSION, ignoreCase = true) && file.canRead()
+            file.isFile && file.name.endsWith(LocalPlaylistFormat.EXTENSION, ignoreCase = true) &&
+                file.canRead()
         }?.sortedBy { it.name.lowercase() }
             .orEmpty()
             .mapNotNull { file -> read(file)?.let { file to it } }
@@ -72,7 +83,10 @@ class FilePlaylistFiles(
 
     /** Reads one file, or null when it vanished or cannot be parsed. */
     private fun read(file: File): LocalPlaylistFile? = runCatching {
-        val (id, entries) = LocalPlaylistFormat.decode(file.readText(), fallbackId = "name:${file.name}")
+        val (id, entries) = LocalPlaylistFormat.decode(
+            file.readText(),
+            fallbackId = "name:${file.name}"
+        )
         LocalPlaylistFile(id = id, name = LocalPlaylistFormat.nameFor(file.name), entries = entries)
     }.onFailure {
         SidetrackDebug.log("local-playlists read failed for ${file.name}: ${it.message}")
@@ -84,7 +98,10 @@ class FilePlaylistFiles(
             file.writeText(LocalPlaylistFormat.encode(id, entries))
         }
             .getOrElse {
-                throw ServiceException(ServiceFailure.Unavailable, "The device did not write the playlist file")
+                throw ServiceException(
+                    ServiceFailure.Unavailable,
+                    "The device did not write the playlist file"
+                )
             }
     }
 }

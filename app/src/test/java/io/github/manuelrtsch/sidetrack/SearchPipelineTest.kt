@@ -25,7 +25,8 @@ class SearchPipelineTest {
         store: UiStateStore,
         catalog: PagingCatalog,
         strategy: SearchScopeStrategy,
-        lookUpMembership: (List<Any>) -> Unit = {}
+        lookUpMembership: (List<Any>) -> Unit = {
+        }
     ) = SearchController(
         store = store,
         catalog = SpotifyMediaCatalog(catalog),
@@ -53,7 +54,12 @@ class SearchPipelineTest {
         assertEquals(2, catalog.searchCalls.size)
         assertEquals(setOf(SearchScope.Tracks), catalog.searchCalls[0])
         assertEquals(
-            setOf(SearchScope.Playlists, SearchScope.Albums, SearchScope.Artists, SearchScope.Shows),
+            setOf(
+                SearchScope.Playlists,
+                SearchScope.Albums,
+                SearchScope.Artists,
+                SearchScope.Shows
+            ),
             catalog.searchCalls[1]
         )
         assertEquals(allScopes, store.value.searchPagesForQuery.keys)
@@ -110,6 +116,9 @@ class SearchPipelineTest {
         // The next page is handed over too, so rows behind the fold get their mark before they
         // are ever composed.
         assertEquals(CATALOG_PAGE_SIZE, looked.single().size)
-        assertEquals("row$CATALOG_PAGE_SIZE", (looked.single().first() as Track).title.removePrefix("Row "))
+        assertEquals(
+            "row$CATALOG_PAGE_SIZE",
+            (looked.single().first() as Track).title.removePrefix("Row ")
+        )
     }
 }

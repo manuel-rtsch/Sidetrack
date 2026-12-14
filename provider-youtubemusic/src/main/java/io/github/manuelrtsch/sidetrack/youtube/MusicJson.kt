@@ -24,9 +24,11 @@ internal object MusicJson {
     val DURATION = Regex("""\d+:\d{2}(:\d{2})?""")
 
     /** Every object under a renderer name, wherever the tree put it. */
-    fun objectsAt(node: JsonElement, renderer: String): List<JsonObject> = buildList { collect(node, renderer, this) }
+    fun objectsAt(node: JsonElement, renderer: String): List<JsonObject> =
+        buildList { collect(node, renderer, this) }
 
-    fun firstAt(node: JsonElement, renderer: String): JsonObject? = objectsAt(node, renderer).firstOrNull()
+    fun firstAt(node: JsonElement, renderer: String): JsonObject? =
+        objectsAt(node, renderer).firstOrNull()
 
     /**
      * The object holding a list's rows, whichever way it arrived.
@@ -103,7 +105,9 @@ internal object MusicJson {
      * few different places depending on the row, so it is found by name rather than by path.
      */
     fun stringValueOf(node: JsonElement?, name: String): String? = when (node) {
-        is JsonObject -> (node[name] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf(String::isNotBlank)
+        is JsonObject -> (node[name] as? JsonPrimitive)?.takeIf {
+            it.isString
+        }?.content?.takeIf(String::isNotBlank)
             ?: node.values.firstNotNullOfOrNull { stringValueOf(it, name) }
 
         is JsonArray -> node.firstNotNullOfOrNull { stringValueOf(it, name) }
@@ -112,11 +116,13 @@ internal object MusicJson {
     }
 
     /** The `browseId` a run, a row or a two-row card navigates to. */
-    fun browseIdOf(node: JsonElement?): String? = node.path("navigationEndpoint", "browseEndpoint", "browseId").asText()
+    fun browseIdOf(node: JsonElement?): String? =
+        node.path("navigationEndpoint", "browseEndpoint", "browseId").asText()
 
     /** The bare playlist id a card navigates to, before the `VL` prefix a page address needs. */
-    fun watchPlaylistIdOf(node: JsonElement?): String? = node.path("navigationEndpoint", "watchEndpoint", "playlistId").asText()
-        ?: node.path("navigationEndpoint", "watchPlaylistEndpoint", "playlistId").asText()
+    fun watchPlaylistIdOf(node: JsonElement?): String? =
+        node.path("navigationEndpoint", "watchEndpoint", "playlistId").asText()
+            ?: node.path("navigationEndpoint", "watchPlaylistEndpoint", "playlistId").asText()
 
     /** The video id a row plays, from its item data or from the play button's overlay. */
     fun videoIdOf(row: JsonObject): String? = row.path("playlistItemData", "videoId").asText()
@@ -136,7 +142,12 @@ internal object MusicJson {
     fun artUrlOf(node: JsonElement?): String? {
         val thumbnails = (
             node.path("thumbnail", "musicThumbnailRenderer", "thumbnail", "thumbnails")
-                ?: node.path("thumbnailRenderer", "musicThumbnailRenderer", "thumbnail", "thumbnails")
+                ?: node.path(
+                    "thumbnailRenderer",
+                    "musicThumbnailRenderer",
+                    "thumbnail",
+                    "thumbnails"
+                )
             )
             as? JsonArray
         return thumbnails.orEmpty()
@@ -168,7 +179,10 @@ internal object MusicJson {
         (node["continuationCommand"] as? JsonObject)?.let { command ->
             (command["token"] ?: command["request"]).asText()?.let { return it }
         }
-        val data = (node["nextContinuationData"] ?: node["reloadContinuationData"] ?: node["nextRadioContinuationData"]) as? JsonObject
+        val data = (
+            node["nextContinuationData"] ?: node["reloadContinuationData"]
+                ?: node["nextRadioContinuationData"]
+            ) as? JsonObject
         return data?.get("continuation").asText()
     }
 
@@ -186,6 +200,10 @@ internal object MusicJson {
     }
 }
 
-internal fun JsonElement?.asText(): String? = (this as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content
+internal fun JsonElement?.asText(): String? = (this as? JsonPrimitive)?.takeIf {
+    it !is JsonNull
+}?.content
 
-internal fun JsonElement?.path(vararg keys: String): JsonElement? = keys.fold(this) { node, key -> (node as? JsonObject)?.get(key) }
+internal fun JsonElement?.path(vararg keys: String): JsonElement? = keys.fold(this) { node, key ->
+    (node as? JsonObject)?.get(key)
+}

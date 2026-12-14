@@ -78,7 +78,15 @@ object FakeCatalog {
         t("ns2", "Static Bloom", TRIO_ID, "night_signals", R.drawable.cover_night_signals, 194),
         t("ns3", "Midnight Radio", TRIO_ID, "night_signals", R.drawable.cover_night_signals, 243),
         t("ns4", "Paper Moon", TRIO_ID, "night_signals", R.drawable.cover_night_signals, 211),
-        t("ns5", "Low Tide", TRIO_ID, "night_signals", R.drawable.cover_night_signals, 258, explicit = true),
+        t(
+            "ns5",
+            "Low Tide",
+            TRIO_ID,
+            "night_signals",
+            R.drawable.cover_night_signals,
+            258,
+            explicit = true
+        ),
         t("ns6", "Neon Rooms", TRIO_ID, "night_signals", R.drawable.cover_night_signals, 202),
         t("ns7", "Slow Motion", TRIO_ID, "night_signals", R.drawable.cover_night_signals, 236),
         t("ns8", "Satellite", TRIO_ID, "night_signals", R.drawable.cover_night_signals, 188),
@@ -111,9 +119,24 @@ object FakeCatalog {
     private val roomsWeLeft = listOf(
         t("rw1", "Rooms We Left", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 239),
         t("rw2", "Hallway Light", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 204),
-        t("rw3", "Furniture", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 217, explicit = true),
+        t(
+            "rw3",
+            "Furniture",
+            "static",
+            "rooms_we_left",
+            R.drawable.cover_rooms_we_left,
+            217,
+            explicit = true
+        ),
         t("rw4", "A Door, Ajar", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 251),
-        t("rw5", "Everything We Kept", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 268),
+        t(
+            "rw5",
+            "Everything We Kept",
+            "static",
+            "rooms_we_left",
+            R.drawable.cover_rooms_we_left,
+            268
+        ),
         t("rw6", "Keys", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 185),
         t("rw7", "After the Lease", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 233),
         t("rw8", "Empty House", "static", "rooms_we_left", R.drawable.cover_rooms_we_left, 297)
@@ -126,7 +149,14 @@ object FakeCatalog {
         t("go4", "Honey", "ivy", "golden_hour", R.drawable.cover_golden_hour, 209),
         t("go5", "Porch Song", "ivy", "golden_hour", R.drawable.cover_golden_hour, 257),
         t("go6", "Warm Front", "ivy", "golden_hour", R.drawable.cover_golden_hour, 188),
-        t("go7", "Before the Streetlights", "ivy", "golden_hour", R.drawable.cover_golden_hour, 236),
+        t(
+            "go7",
+            "Before the Streetlights",
+            "ivy",
+            "golden_hour",
+            R.drawable.cover_golden_hour,
+            236
+        ),
         t("go8", "Still Daylight", "ivy", "golden_hour", R.drawable.cover_golden_hour, 265)
     )
 
@@ -149,22 +179,67 @@ object FakeCatalog {
     )
 
     private val artistRows = listOf(
-        ArtistRow(TRIO_ID, "Aurora Vale", R.drawable.cover_aurora_vale, listOf("night_signals", "glass_hours")),
+        ArtistRow(
+            TRIO_ID,
+            "Aurora Vale",
+            R.drawable.cover_aurora_vale,
+            listOf("night_signals", "glass_hours")
+        ),
         ArtistRow("mira", "Mira Sol", R.drawable.cover_mira_sol, listOf("coastline")),
-        ArtistRow("static", "The Static Coast", R.drawable.cover_static_coast, listOf("rooms_we_left")),
+        ArtistRow(
+            "static",
+            "The Static Coast",
+            R.drawable.cover_static_coast,
+            listOf("rooms_we_left")
+        ),
         ArtistRow("ivy", "Ivy & Ash", R.drawable.cover_ivy_ash, listOf("golden_hour")),
         ArtistRow("lumen", "Lumen Park", R.drawable.cover_lumen_park, listOf("soft_focus")),
         ArtistRow(NORTHLIGHT_ID, "Northlight", R.drawable.cover_northlight, listOf("northlight"))
     )
 
     private val albumRows = listOf(
-        AlbumRow("night_signals", "Night Signals", TRIO_ID, 2024, R.drawable.cover_night_signals, nightSignals),
-        AlbumRow("glass_hours", "Glass Hours", TRIO_ID, 2022, R.drawable.cover_glass_hours, glassHours),
+        AlbumRow(
+            "night_signals",
+            "Night Signals",
+            TRIO_ID,
+            2024,
+            R.drawable.cover_night_signals,
+            nightSignals
+        ),
+        AlbumRow(
+            "glass_hours",
+            "Glass Hours",
+            TRIO_ID,
+            2022,
+            R.drawable.cover_glass_hours,
+            glassHours
+        ),
         AlbumRow("coastline", "Coastline", "mira", 2023, R.drawable.cover_coastline, coastline),
-        AlbumRow("rooms_we_left", "Rooms We Left", "static", 2024, R.drawable.cover_rooms_we_left, roomsWeLeft),
-        AlbumRow("golden_hour", "Golden Hour", "ivy", 2021, R.drawable.cover_golden_hour, goldenHour),
+        AlbumRow(
+            "rooms_we_left",
+            "Rooms We Left",
+            "static",
+            2024,
+            R.drawable.cover_rooms_we_left,
+            roomsWeLeft
+        ),
+        AlbumRow(
+            "golden_hour",
+            "Golden Hour",
+            "ivy",
+            2021,
+            R.drawable.cover_golden_hour,
+            goldenHour
+        ),
         AlbumRow("soft_focus", "Soft Focus", "lumen", 2025, R.drawable.cover_soft_focus, softFocus),
-        AlbumRow("northlight", "Northlight", NORTHLIGHT_ID, 2025, R.drawable.cover_northlight, northlight)
+        AlbumRow(
+            "northlight",
+            "Northlight",
+            NORTHLIGHT_ID,
+            2025,
+            R.drawable.cover_northlight,
+            northlight
+        )
     )
 
     private val playlistRows = listOf(
@@ -209,7 +284,8 @@ object FakeCatalog {
     /** The playlists the screenshot suite was baselined against; the demo build serves them all. */
     private const val SHARED_PLAYLISTS = 4
 
-    private val likedIds = listOf("ns1", "ns4", "co1", "co3", "rw2", "go1", "go6", "sf3", "gh4", "ns8")
+    private val likedIds =
+        listOf("ns1", "ns4", "co1", "co3", "rw2", "go1", "go6", "sf3", "gh4", "ns8")
 
     private val recentIds = listOf("ns1", "co3", "rw2", "go1", "sf3", "ns6", "gh2", "co7", "rw6")
 
@@ -250,7 +326,9 @@ object FakeCatalog {
                     owner = "You",
                     ownerId = null,
                     artRes = row.art,
-                    tracks = row.trackIds.map { id -> requireNotNull(tracks[id]) { "unknown track $id" } }
+                    tracks = row.trackIds.map { id ->
+                        requireNotNull(tracks[id]) { "unknown track $id" }
+                    }
                 )
             }
         return Library(
@@ -258,10 +336,18 @@ object FakeCatalog {
             albums = albums,
             playlists = playlists,
             liked = likedIds.map { id -> requireNotNull(tracks[id]) { "unknown track $id" } },
-            recentlyPlayed = recentIds.map { id -> requireNotNull(tracks[id]) { "unknown track $id" } }
+            recentlyPlayed = recentIds.map { id ->
+                requireNotNull(tracks[id]) { "unknown track $id" }
+            }
         )
     }
 
     /** The trio answers to two names; every other artist has one. */
-    private fun nameOf(artistId: String, trio: String): String = if (artistId == TRIO_ID) trio else artistRows.first { it.id == artistId }.name
+    private fun nameOf(artistId: String, trio: String): String = if (artistId ==
+        TRIO_ID
+    ) {
+        trio
+    } else {
+        artistRows.first { it.id == artistId }.name
+    }
 }

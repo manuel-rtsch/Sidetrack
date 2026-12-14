@@ -14,6 +14,8 @@ import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.auth.SpotifyAuth
+import io.github.manuelrtsch.sidetrack.auth.SpotifyCredentialStore
+import io.github.manuelrtsch.sidetrack.auth.SpotifyCredentials
 import io.github.manuelrtsch.sidetrack.bridge.NativeBridge
 import io.github.manuelrtsch.sidetrack.bridge.SpotifyNative
 import io.github.manuelrtsch.sidetrack.playback.LibrespotPlaybackEngine
@@ -85,7 +87,8 @@ class SpotifySession(
 
     // Read while the UI composes, so anything the store cannot answer counts as signed out: a device
     // that lost its keystore key still opens and offers sign-in.
-    private val _signedIn = MutableStateFlow(runCatching { auth.hasCredentials() }.getOrDefault(false))
+    private val _signedIn =
+        MutableStateFlow(runCatching { auth.hasCredentials() }.getOrDefault(false))
     override val signedIn: StateFlow<Boolean> = _signedIn.asStateFlow()
 
     private val appContext = context?.applicationContext
@@ -98,9 +101,15 @@ class SpotifySession(
     override val isOnline: Boolean get() = network?.isOnline ?: true
 
     // Legacy file names: existing installs keep their queue and history.
-    private val queueStore = appContext?.let { FileQueueStore(File(it.filesDir, "sidetracks-queue.bin")) }
-    private val historyStore = appContext?.let { FileHistoryStore(File(it.filesDir, "sidetracks-history.bin")) }
-    private val positionStore = appContext?.let { FilePositionStore(File(it.filesDir, "sidetracks-resume.bin")) }
+    private val queueStore = appContext?.let {
+        FileQueueStore(File(it.filesDir, "sidetracks-queue.bin"))
+    }
+    private val historyStore = appContext?.let {
+        FileHistoryStore(File(it.filesDir, "sidetracks-history.bin"))
+    }
+    private val positionStore = appContext?.let {
+        FilePositionStore(File(it.filesDir, "sidetracks-resume.bin"))
+    }
     private val episodeProgressStore = appContext?.let {
         FileEpisodeProgressStore(File(it.filesDir, "sidetracks-episode-progress.bin"))
     }
@@ -112,7 +121,9 @@ class SpotifySession(
     private val storageScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** Where the last session stopped: the item and the offset, so reopening resumes it. */
-    @Volatile override var resumePoint: ResumePoint? = runCatching { positionStore?.read() }.getOrNull()
+    @Volatile override var resumePoint: ResumePoint? = runCatching {
+        positionStore?.read()
+    }.getOrNull()
         private set
 
     /** Per-episode podcast offsets, independent of the single-session resume point. */
@@ -246,7 +257,9 @@ class SpotifySession(
         return catalog as? SpotifyLibraryWriter
     }
 
-    override val catalog: MediaCatalog by lazy { SpotifyMediaCatalog(spotifyCatalog) { capabilities } }
+    override val catalog: MediaCatalog by lazy {
+        SpotifyMediaCatalog(spotifyCatalog) { capabilities }
+    }
     override val writer: MediaLibraryWriter? get() = spotifyWriter?.let(::SpotifyMediaLibraryWriter)
 
     /** Process-wide queue and history so leaving Sidetrack does not forget what is playing. */
@@ -308,7 +321,12 @@ class SpotifySession(
     }
 
     private val recovery by lazy {
-        SpotifyStallRecovery(playback, playbackScope, queue, online = network?.online) { key, uri, position, reconnect ->
+        SpotifyStallRecovery(playback, playbackScope, queue, online = network?.online) {
+                key,
+                uri,
+                position,
+                reconnect
+            ->
             play(key, uri, position, forceReconnect = reconnect)
         }
     }
@@ -440,8 +458,16 @@ class SpotifySession(
                 "connectForPlayback timed out after ${CONNECT_TIMEOUT_MS}ms " +
                     "(pass still running=${pass.isActive})"
             )
-            if (!isOnline) throw SpotifyGatewayException(SpotifyFailure.Network, "No internet connection")
-            throw SpotifyGatewayException(SpotifyFailure.NotConnected, "Playback connection timed out")
+            if (!isOnline) {
+                throw SpotifyGatewayException(
+                    SpotifyFailure.Network,
+                    "No internet connection"
+                )
+            }
+            throw SpotifyGatewayException(
+                SpotifyFailure.NotConnected,
+                "Playback connection timed out"
+            )
         }
         SidetrackDebug.log("connectForPlayback rebuilt=$rebuilt")
         return rebuilt
@@ -455,7 +481,9 @@ class SpotifySession(
         forceReconnect: Boolean = false,
         headers: Map<String, String> = emptyMap()
     ) {
-        SidetrackDebug.log("session.play begin key=${key.encode()} uri=$uri positionMs=$positionMs gapless=$gapless forceReconnect=$forceReconnect")
+        SidetrackDebug.log(
+            "session.play begin key=${key.encode()} uri=$uri positionMs=$positionMs gapless=$gapless forceReconnect=$forceReconnect"
+        )
         // A new start supersedes the close path, even with the old player's stopped event still queued.
         halting = false
         connectForPlayback(forceReconnect)
@@ -467,7 +495,9 @@ class SpotifySession(
         readAccountPlan()
         SidetrackDebug.log("session.play connected; starting playback")
         val keepAudioSink = gapless && _settings.value.gapless && positionMs == 0L
-        withContext(playbackContext) { playback.start(key, uri, positionMs, keepAudioSink, headers) }
+        withContext(playbackContext) {
+            playback.start(key, uri, positionMs, keepAudioSink, headers)
+        }
         preloadNext()
         SidetrackDebug.log("session.play returned")
     }
@@ -590,7 +620,12 @@ class SpotifySession(
         val uri = playback.current?.uri
         // Only trust the id when the events it came from describe this track: a queued event for the
         // previous track must not make the halt echo look like a different generation.
-        val id = currentPlayRequestId.takeIf { uri != null && uri.equals(currentPlayRequestUri, ignoreCase = true) } ?: -1L
+        val id =
+            currentPlayRequestId.takeIf {
+                uri != null &&
+                    uri.equals(currentPlayRequestUri, ignoreCase = true)
+            }
+                ?: -1L
         haltStop.arm(uri, id, SystemClock.elapsedRealtime())
         rememberPosition()
         playbackScope.launch { runCatching { playback.stop(keepQueue = true) } }
@@ -613,7 +648,8 @@ class SpotifySession(
      * Consumes the "stopped" event produced by [haltPlayback], returning true when it belongs to that
      * halted player, so the caller can ignore an echo from the generation that was closed.
      */
-    override fun consumeHaltStop(uri: String?, playRequestId: Long): Boolean = haltStop.consume(uri, playRequestId, SystemClock.elapsedRealtime())
+    override fun consumeHaltStop(uri: String?, playRequestId: Long): Boolean =
+        haltStop.consume(uri, playRequestId, SystemClock.elapsedRealtime())
 
     /** Advances the queue from the notification or lock screen when no ViewModel is attached. */
     fun skipNext() = transport.skipNext()
@@ -645,9 +681,9 @@ class SpotifySession(
         const val HALT_STOP_GRACE_MS = 15_000L
     }
 
-    private object NoopCredentialStore : io.github.manuelrtsch.sidetrack.auth.SpotifyCredentialStore {
-        override fun read(): io.github.manuelrtsch.sidetrack.auth.SpotifyCredentials? = null
-        override fun save(credentials: io.github.manuelrtsch.sidetrack.auth.SpotifyCredentials) = Unit
+    private object NoopCredentialStore : SpotifyCredentialStore {
+        override fun read(): SpotifyCredentials? = null
+        override fun save(credentials: SpotifyCredentials) = Unit
         override fun clear() = Unit
     }
 }

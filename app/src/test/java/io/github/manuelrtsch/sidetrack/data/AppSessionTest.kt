@@ -136,5 +136,8 @@ class AppSessionTest {
         assertEquals("Navidrome", app.serviceName)
     }
 
-    private fun installed(choice: ServiceChoice, runtime: RecordingServiceRuntime): AppSession = AppSession(store = null).apply { install(choice, RecordingProvider(choice), runtime) }
+    private fun installed(choice: ServiceChoice, runtime: RecordingServiceRuntime): AppSession =
+        AppSession(store = null).apply {
+            install(choice, RecordingProvider(choice), runtime)
+        }
 }

@@ -319,7 +319,11 @@ class QueueRepositoryTest {
 
         // Resuming the same row would make Shuffle Play a no-op on the album it is pressed on.
         assertTrue("picked a different row", queue.snapshot.current?.id != playing)
-        assertEquals("only the page's rows are queued", tracks.size, 1 + queue.snapshot.upcoming.size)
+        assertEquals(
+            "only the page's rows are queued",
+            tracks.size,
+            1 + queue.snapshot.upcoming.size
+        )
     }
 
     @Test fun `shuffle play moves the interrupted item to history`() {

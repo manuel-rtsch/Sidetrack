@@ -56,7 +56,10 @@ class Media3PlaybackInstrumentedTest {
             // for a range when it resumes or seeks inside the file. The claim this test makes is
             // that the shared controller streamed over HTTP at all, so pin the request, not the
             // header shape a particular ExoPlayer build happens to choose.
-            assertTrue("the stream was never requested: ${stream.requests}", stream.requests.isNotEmpty())
+            assertTrue(
+                "the stream was never requested: ${stream.requests}",
+                stream.requests.isNotEmpty()
+            )
 
             withContext(Dispatchers.Main) {
                 controller.stop()

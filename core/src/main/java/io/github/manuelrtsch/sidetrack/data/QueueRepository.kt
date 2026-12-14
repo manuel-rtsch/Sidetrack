@@ -86,13 +86,22 @@ class QueueRepository(
         // The prefix is where Previous goes while this page plays, so it opens the history; the
         // item that was playing joins it only when it is not already one of those rows.
         val before = if (same) emptyList() else items.take(index).reversed()
-        val interrupted = previous?.takeIf { playing -> !same && before.none { row -> row.key == playing.key } }
-        val nextUpcoming = items.drop(index + 1).let { if (snapshot.shuffle) it.shuffled(random) else it }
+        val interrupted = previous?.takeIf { playing ->
+            !same &&
+                before.none { row -> row.key == playing.key }
+        }
+        val nextUpcoming = items.drop(index + 1).let {
+            if (snapshot.shuffle) it.shuffled(random) else it
+        }
         return commit(
             snapshot.copy(
                 current = item,
                 upcoming = nextUpcoming,
-                history = (before + listOfNotNull(interrupted) + snapshot.history).take(HISTORY_LIMIT),
+                history = (
+                    before + listOfNotNull(
+                        interrupted
+                    ) + snapshot.history
+                    ).take(HISTORY_LIMIT),
                 context = items,
                 shuffleBackup = if (snapshot.shuffle) items.drop(index + 1) else null,
                 origin = origin
@@ -156,8 +165,10 @@ class QueueRepository(
         return commit(
             snapshot.copy(
                 context = context + delta,
-                upcoming = snapshot.upcoming + if (snapshot.shuffle) delta.shuffled(random) else delta,
-                shuffleBackup = if (snapshot.shuffle) (backup ?: snapshot.upcoming) + delta else backup
+                upcoming =
+                    snapshot.upcoming + if (snapshot.shuffle) delta.shuffled(random) else delta,
+                shuffleBackup =
+                    if (snapshot.shuffle) (backup ?: snapshot.upcoming) + delta else backup
             )
         )
     }
@@ -244,7 +255,14 @@ class QueueRepository(
 
     fun clearHistory(): Snapshot = commit(snapshot.copy(history = emptyList()))
 
-    fun removeHistory(item: MediaItem): Snapshot = commit(snapshot.copy(history = snapshot.history.filterNot { it.key == item.key }))
+    fun removeHistory(item: MediaItem): Snapshot = commit(
+        snapshot.copy(
+            history = snapshot.history.filterNot {
+                it.key ==
+                    item.key
+            }
+        )
+    )
 
     /** Puts a removed history entry back at its old position, unless it is already there again. */
     fun restoreHistory(index: Int, item: MediaItem): Snapshot {
@@ -337,7 +355,8 @@ class QueueRepository(
         return commit(
             snapshot.copy(
                 upcoming = snapshot.upcoming + items,
-                shuffleBackup = if (snapshot.shuffle) (backup ?: snapshot.upcoming) + items else backup
+                shuffleBackup =
+                    if (snapshot.shuffle) (backup ?: snapshot.upcoming) + items else backup
             )
         )
     }
@@ -393,7 +412,12 @@ class QueueRepository(
     }
 
     /** Restores a cleared tail in front of whatever was appended in the meantime. */
-    fun restoreUpcoming(items: List<MediaItem>): Snapshot = commit(snapshot.copy(upcoming = items + snapshot.upcoming))
+    fun restoreUpcoming(items: List<MediaItem>): Snapshot = commit(
+        snapshot.copy(
+            upcoming =
+                items + snapshot.upcoming
+        )
+    )
 
     private fun replayContext(): Snapshot {
         val items = snapshot.context

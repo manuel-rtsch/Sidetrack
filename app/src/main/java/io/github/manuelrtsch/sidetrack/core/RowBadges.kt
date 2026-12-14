@@ -76,7 +76,14 @@ internal fun savedBadge(item: Any, saved: SavedUiState): SavedBadge? = when (ite
     else -> null
 }
 
-private fun savedCollectionBadge(key: MediaKey, saved: SavedUiState): SavedBadge? = if (key.encode() in saved.savedCollectionKeys) SavedBadge(SidekitIcon.Bookmark, savedLabel) else null
+private fun savedCollectionBadge(key: MediaKey, saved: SavedUiState): SavedBadge? =
+    if (key.encode() in
+        saved.savedCollectionKeys
+    ) {
+        SavedBadge(SidekitIcon.Bookmark, savedLabel)
+    } else {
+        null
+    }
 
 /**
  * The dark chip every row marker shares: the explicit letter, the playing bars, the saved glyph.

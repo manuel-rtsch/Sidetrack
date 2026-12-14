@@ -100,7 +100,9 @@ internal class PlaybackDriver(
         // The offset that actually reached the provider, which is what a run of presses costs.
         SidetrackDebug.log("seek dispatch target=$target")
         val current = store.value.current
-        if (current != null && session?.playback?.current == null && current.service != ServiceId.Local) {
+        if (current != null && session?.playback?.current == null &&
+            current.service != ServiceId.Local
+        ) {
             // Nothing is loaded on the player: a restored queue that nothing has started yet, or a
             // reconnect that has not rebuilt it. The player answers a seek in that state with an
             // error (librespot has no player object at all), so the seek is a start instead, at
@@ -136,7 +138,10 @@ internal class PlaybackDriver(
 
     private var replacedQueue: ReplacedQueue? = null
 
-    private fun playbackNotice(error: Exception): UiText = playbackNotice(error, session?.isOnline != false)
+    private fun playbackNotice(error: Exception): UiText = playbackNotice(
+        error,
+        session?.isOnline != false
+    )
 
     /**
      * Play from here: the page's Play tile. Like [playShuffled] it replaces what is queued.
@@ -250,7 +255,9 @@ internal class PlaybackDriver(
         val play = !s.isPlaying
         // The keypad, an on-screen button and the notification action all land here, so this says
         // which way the transport was asked to go without claiming which of the three asked.
-        SidetrackDebug.log("transport toggle: ${if (play) "play" else "pause"} from playing=${s.isPlaying}")
+        SidetrackDebug.log(
+            "transport toggle: ${if (play) "play" else "pause"} from playing=${s.isPlaying}"
+        )
         // A paused seek has been delivered by now; let the next event realign the bar again.
         clock.clearSeek()
         effects.recordEpisodeProgress(force = true)
@@ -316,7 +323,12 @@ internal class PlaybackDriver(
             if (snapshot.current !== s.current) {
                 val previous = snapshot.current
                 val resume = previous?.let(effects::itemStartPosition) ?: 0L
-                effects.applyQueue(snapshot, positionMs = resume, playing = previous?.playable == true)
+                effects.applyQueue(
+                    snapshot,
+                    positionMs = resume,
+                    playing =
+                        previous?.playable == true
+                )
                 previous?.let { startRemote(it, resume, resuming = resume > 0L) }
             } else {
                 seekTo(0L)
@@ -352,7 +364,12 @@ internal class PlaybackDriver(
         val current = store.value.current ?: return
         // A duration of zero means "not known yet" (a restored item, a stream without metadata):
         // clamping to it would turn every seek into a jump to the start.
-        val target = positionMs.coerceIn(0L, current.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE)
+        val target = positionMs.coerceIn(
+            0L,
+            current.durationMs.takeIf {
+                it > 0L
+            } ?: Long.MAX_VALUE
+        )
         val now = SystemClock.elapsedRealtime()
         SidetrackDebug.log("viewModel.seekTo target=$target current=${clock.value}")
         clock.beginSeek(target)
@@ -441,7 +458,9 @@ internal class PlaybackDriver(
                 "entitled=${session?.playbackEntitled != false} uri=${skipped?.uri.orEmpty()}"
         )
         if (skipped != null && unavailableRetries.claim(key)) {
-            SidetrackDebug.log("unavailable: reloading $key once before skipping (transient=$transient)")
+            SidetrackDebug.log(
+                "unavailable: reloading $key once before skipping (transient=$transient)"
+            )
             reloadAfterRefusal(skipped)
             return
         }
@@ -544,7 +563,15 @@ internal class PlaybackDriver(
                 playing = next?.playable == true,
                 recordPrevious = !refused
             )
-            next?.let { startRemote(it, resume, gapless = auto && store.value.gapless, resuming = resume > 0L) }
+            next?.let {
+                startRemote(
+                    it,
+                    resume,
+                    gapless = auto && store.value.gapless,
+                    resuming =
+                        resume > 0L
+                )
+            }
             return
         }
         if (!hasNext && !auto) return
@@ -562,7 +589,15 @@ internal class PlaybackDriver(
                 playing = next?.playable == true,
                 recordPrevious = !refused
             )
-            next?.let { startRemote(it, resume, gapless = auto && store.value.gapless, resuming = resume > 0L) }
+            next?.let {
+                startRemote(
+                    it,
+                    resume,
+                    gapless = auto && store.value.gapless,
+                    resuming =
+                        resume > 0L
+                )
+            }
         } else {
             clock.set(0L)
             transport.idle()
@@ -610,7 +645,11 @@ internal class PlaybackDriver(
                 if (store.value.current?.id == track.id) {
                     val reason = when {
                         session?.isOnline == false -> UiText.of(R.string.service_no_connection)
-                        (e as? ServiceException)?.failure == ServiceFailure.Network -> UiText.of(R.string.service_unreachable)
+
+                        (e as? ServiceException)?.failure == ServiceFailure.Network -> UiText.of(
+                            R.string.service_unreachable
+                        )
+
                         else -> playbackNotice(e)
                     }
                     effects.stopAtQueueEnd(UiText.of(R.string.notice_autoplay_stopped, reason))
@@ -728,7 +767,9 @@ internal class PlaybackDriver(
         // A seek still waiting belongs to the item that is being replaced.
         seeks.cancel()
         if (item.service == ServiceId.Local) return
-        SidetrackDebug.log("viewModel.startRemote key=${item.key.encode()} positionMs=$positionMs gapless=$gapless resuming=$resuming")
+        SidetrackDebug.log(
+            "viewModel.startRemote key=${item.key.encode()} positionMs=$positionMs gapless=$gapless resuming=$resuming"
+        )
         armStartWatch(item, positionMs, resuming)
         session.playback.setNowPlaying(item, positionMs)
         scope.launch {
@@ -753,7 +794,9 @@ internal class PlaybackDriver(
     private fun armStartWatch(item: MediaItem, positionMs: Long, resuming: Boolean) {
         transport.starting {
             clock.endStart()
-            store.update { it.copy(nowPlayingNotice = null).say(UiText.of(R.string.notice_start_failed)) }
+            store.update {
+                it.copy(nowPlayingNotice = null).say(UiText.of(R.string.notice_start_failed))
+            }
         }
         clock.beginStart(positionMs, resumeFor = item.id.takeIf { resuming })
     }
@@ -820,7 +863,8 @@ internal class PlaybackDriver(
      * A refusal at start that is the account's is not about the track: it says so, as the running
      * path does, instead of blaming an item the user will keep trying to play.
      */
-    private fun startFailureNotice(error: Exception): UiText = if (session?.playbackEntitled == false &&
+    private fun startFailureNotice(error: Exception): UiText = if (session?.playbackEntitled ==
+        false &&
         (error as? ServiceException)?.failure == ServiceFailure.TrackUnavailable
     ) {
         UiText.of(R.string.notice_playback_needs_premium)

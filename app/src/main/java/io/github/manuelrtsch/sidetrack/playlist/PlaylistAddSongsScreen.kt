@@ -107,8 +107,13 @@ fun PlaylistAddSongsScreen(
                     Modifier.listFade(listState, index + 1),
                     subtext = when {
                         pending -> rowSubtext(resources.getString(R.string.save_to_adding))
+
                         addedHere -> rowSubtext(resources.getString(R.string.save_to_added))
-                        key in contained -> rowSubtext(resources.getString(R.string.save_to_already_added))
+
+                        key in contained -> rowSubtext(
+                            resources.getString(R.string.save_to_already_added)
+                        )
+
                         else -> mediaRowSubtext(track)
                     },
                     trailingContent = if (already) {

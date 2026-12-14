@@ -12,7 +12,9 @@ import io.github.manuelrtsch.sidetrack.core.UiText
  */
 internal class Notifier(private val store: UiStateStore) {
 
-    fun say(text: UiText, kind: NoticeKind = NoticeKind.Other) = store.update { it.copy(notice = text, noticeKind = kind) }
+    fun say(text: UiText, kind: NoticeKind = NoticeKind.Other) = store.update {
+        it.copy(notice = text, noticeKind = kind)
+    }
 
     /** Clears the message and answers whether there was one to clear. */
     fun dismiss(): Boolean {

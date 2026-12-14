@@ -31,25 +31,31 @@ internal data class ChangelogEntry(
  *
  * Unordered on purpose: the file is newest first, and that is the order the list shows.
  */
-internal fun parseChangelog(text: String): List<ChangelogEntry> = text.trim().split(Regex("\\n\\s*\\n")).mapNotNull { block ->
-    val lines = block.lines().map(String::trim).filter(String::isNotEmpty)
-    val header = lines.firstOrNull().orEmpty()
-    val version = header.substringBefore('|').trim()
-    // A block is a release only if it opens with the pipe-separated header; anything else is
-    // stray prose and would otherwise read as a release with no date and no changes.
-    if (version.isEmpty() || '|' !in header) return@mapNotNull null
-    val date = header.substringAfter('|', "").trim()
-    val summary = StringBuilder()
-    val changes = mutableListOf<StringBuilder>()
-    lines.drop(1).forEach { line ->
-        when {
-            line.startsWith("- ") -> changes += StringBuilder(line.removePrefix("- ").trim())
-            changes.isEmpty() -> summary.appendPart(line)
-            else -> changes.last().append(' ').append(line)
+internal fun parseChangelog(text: String): List<ChangelogEntry> =
+    text.trim().split(Regex("\\n\\s*\\n")).mapNotNull { block ->
+        val lines = block.lines().map(String::trim).filter(String::isNotEmpty)
+        val header = lines.firstOrNull().orEmpty()
+        val version = header.substringBefore('|').trim()
+        // A block is a release only if it opens with the pipe-separated header; anything else is
+        // stray prose and would otherwise read as a release with no date and no changes.
+        if (version.isEmpty() || '|' !in header) return@mapNotNull null
+        val date = header.substringAfter('|', "").trim()
+        val summary = StringBuilder()
+        val changes = mutableListOf<StringBuilder>()
+        lines.drop(1).forEach { line ->
+            when {
+                line.startsWith("- ") -> changes += StringBuilder(line.removePrefix("- ").trim())
+                changes.isEmpty() -> summary.appendPart(line)
+                else -> changes.last().append(' ').append(line)
+            }
         }
+        ChangelogEntry(
+            version,
+            date,
+            summary.toString().trim(),
+            changes.map(StringBuilder::toString)
+        )
     }
-    ChangelogEntry(version, date, summary.toString().trim(), changes.map(StringBuilder::toString))
-}
 
 /** Appends a wrapped source line to the paragraph it continues, with the space the wrap ate. */
 private fun StringBuilder.appendPart(line: String) {

@@ -25,7 +25,9 @@ import io.github.manuelrtsch.sidetrack.core.search
  * which is why the split is data and not a format string.
  */
 data class RowSubtextText(val primary: String, val secondary: String = "") {
-    val text: String get() = listOf(primary, secondary).filter { it.isNotBlank() }.joinToString(" · ")
+    val text: String get() = listOf(primary, secondary).filter {
+        it.isNotBlank()
+    }.joinToString(" · ")
 
     val isBlank: Boolean get() = primary.isBlank() && secondary.isBlank()
 }
@@ -61,7 +63,10 @@ fun RowSubtext(text: RowSubtextText, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun albumRowSubtext(album: Album, context: AlbumRowContext = AlbumRowContext.List): RowSubtextText {
+internal fun albumRowSubtext(
+    album: Album,
+    context: AlbumRowContext = AlbumRowContext.List
+): RowSubtextText {
     val year = album.year.takeIf { it > 0 }?.toString()
     val count = itemCount(album.trackCount, R.plurals.info_tracks)
     return when (context) {
@@ -71,7 +76,8 @@ internal fun albumRowSubtext(album: Album, context: AlbumRowContext = AlbumRowCo
 }
 
 @Composable
-internal fun artistRowSubtext(artist: Artist): RowSubtextText = rowSubtext(itemCount(artist.albumCount, R.plurals.info_albums))
+internal fun artistRowSubtext(artist: Artist): RowSubtextText =
+    rowSubtext(itemCount(artist.albumCount, R.plurals.info_albums))
 
 @Composable
 internal fun playlistRowSubtext(playlist: Playlist): RowSubtextText = rowSubtext(

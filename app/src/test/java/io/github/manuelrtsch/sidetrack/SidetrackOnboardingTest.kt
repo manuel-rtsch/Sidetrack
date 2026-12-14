@@ -267,7 +267,9 @@ class SidetrackOnboardingTest {
         compose.onNodeWithText("Keypad guide").assertExists()
         // The setup step's progress badge and intro belong to the flow, not to the reference.
         compose.onNodeWithText("Step 2 of 3").assertDoesNotExist()
-        compose.onNodeWithText("Tap a key to see what it does on a tap and a hold.").assertDoesNotExist()
+        compose.onNodeWithText(
+            "Tap a key to see what it does on a tap and a hold."
+        ).assertDoesNotExist()
         // The same diagram the setup step prints, reached on its own.
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("OK"))
         compose.onNodeWithText("OK").assertExists()
@@ -368,7 +370,9 @@ class SidetrackOnboardingTest {
 
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("OK"))
         compose.onNodeWithText("OK").performClick()
-        compose.onNodeWithText("Activate the focused control or confirm a suggestion.").assertExists()
+        compose.onNodeWithText(
+            "Activate the focused control or confirm a suggestion."
+        ).assertExists()
     }
 
     @Test

@@ -41,7 +41,10 @@ import io.github.manuelrtsch.sidetrack.ui.RowGutterState
  * on every category change rather than being carried into the next one.
  */
 @Composable
-internal fun rememberLastFocusedRowKey(rows: TrackRows, gutters: RowGutterState): MutableState<String?> {
+internal fun rememberLastFocusedRowKey(
+    rows: TrackRows,
+    gutters: RowGutterState
+): MutableState<String?> {
     // Saved, because it is also what a return resumes with: the row holding the cursor when the
     // screen was left, including while the row's own action bar had the focus.
     val lastFocusedRowKey = rememberSaveable { mutableStateOf<String?>(null) }
@@ -54,7 +57,13 @@ internal fun rememberLastFocusedRowKey(rows: TrackRows, gutters: RowGutterState)
 }
 
 /** Index of [key] among a category's rows, or -1 when the row is not in this category any more. */
-internal fun List<Any>.indexOfRowKey(key: String?): Int = if (key == null) -1 else indexOfFirst { mediaRowKey(it) == key }
+internal fun List<Any>.indexOfRowKey(key: String?): Int = if (key ==
+    null
+) {
+    -1
+} else {
+    indexOfFirst { mediaRowKey(it) == key }
+}
 
 /**
  * Records the category being left and returns the position the next one resumes at.
@@ -108,7 +117,10 @@ internal fun SettledViewportEffect(
  * Scrolls to a recorded viewport and answers which body row should take the cursor: the row that
  * had it, or the first row of the saved page when that row is gone.
  */
-internal suspend fun LazyListState.restoreViewport(viewport: CategoryViewport, items: List<Any>): Int {
+internal suspend fun LazyListState.restoreViewport(
+    viewport: CategoryViewport,
+    items: List<Any>
+): Int {
     scrollToItem(
         viewport.index.coerceIn(0, items.size),
         viewport.offset.coerceAtLeast(0)

@@ -29,8 +29,11 @@ abstract class PlaybackControllerTestBase {
     protected fun TestScope.newController(
         engine: PlaybackEngine,
         context: Context? = null,
-        elapsedTime: () -> Long = { 0L },
-        notifyRefresh: (Context, PlaybackController) -> Unit = { _, _ -> },
+        elapsedTime: () -> Long = {
+            0L
+        },
+        notifyRefresh: (Context, PlaybackController) -> Unit = { _, _ ->
+        },
         notifySync: (Context, PlaybackController) -> Unit = { _, _ -> }
     ): PlaybackController {
         registry = MediaSessionRegistry()
@@ -100,7 +103,11 @@ abstract class PlaybackControllerTestBase {
         var reconfiguredWhilePlaying = false
         var failStart: Throwable? = null
 
-        override suspend fun start(source: PlaybackSource, positionMs: Long, keepAudioSink: Boolean) {
+        override suspend fun start(
+            source: PlaybackSource,
+            positionMs: Long,
+            keepAudioSink: Boolean
+        ) {
             starts++
             lastSource = source
             lastPosition = positionMs

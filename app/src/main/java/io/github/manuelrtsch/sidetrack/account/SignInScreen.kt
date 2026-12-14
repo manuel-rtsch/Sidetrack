@@ -46,11 +46,7 @@ import io.github.manuelrtsch.sidetrack.settings.DESCRIPTION_MAX_LINES
  * without typing anything. Used by Navidrome and Jellyfin to offer their public demos. Null
  * leaves the form literal: empty fields stay empty and fail validation as before.
  */
-data class PasswordSignInDefaults(
-    val serverUrl: String,
-    val username: String,
-    val password: String
-)
+data class PasswordSignInDefaults(val serverUrl: String, val username: String, val password: String)
 
 /**
  * The credentials a password form submits: [defaults] when every field is blank (the placeholders
@@ -102,7 +98,11 @@ fun SignInScreen(
     onDeviceSignIn: () -> Unit = {},
     onAnonymousSignIn: () -> Unit = {},
     onWebSignIn: (cookie: String, values: Map<String, String>) -> Unit = { _, _ -> },
-    onPasswordSignIn: (serverUrl: String, username: String, password: String) -> Unit = { _, _, _ -> },
+    onPasswordSignIn: (
+        serverUrl: String,
+        username: String,
+        password: String
+    ) -> Unit = { _, _, _ -> },
     /**
      * The provider is still working: the browser is waiting for its redirect, the password call is
      * in flight, or the media permission dialog is up. The action bar stays live because a second
@@ -138,7 +138,12 @@ fun SignInScreen(
     }
     val submit = if (passwordAuth) {
         {
-            val (server, user, secret) = passwordSignInValues(serverUrl, username, password, defaults)
+            val (server, user, secret) = passwordSignInValues(
+                serverUrl,
+                username,
+                password,
+                defaults
+            )
             onPasswordSignIn(server, user, secret)
         }
     } else {
@@ -177,7 +182,14 @@ fun SignInScreen(
             SideAction.forward("signIn", primaryLabel, primary)
         )
     }
-    val actions = noticeBar(chrome.notice, onDismissNotice, baseActions, chrome.noticeKind, LocalContext.current.resources)
+    val actions =
+        noticeBar(
+            chrome.notice,
+            onDismissNotice,
+            baseActions,
+            chrome.noticeKind,
+            LocalContext.current.resources
+        )
     SidekitScaffold(
         title = resources.getString(R.string.signin_title),
         actions = actions
@@ -185,7 +197,11 @@ fun SignInScreen(
         if (pending) {
             // The form's values live above this branch, so a failed attempt returns to the fields
             // exactly as they were submitted.
-            LoadingScreen(Modifier.fillMaxSize().padding(padding), title = pendingTitle, hint = pendingHint)
+            LoadingScreen(
+                Modifier.fillMaxSize().padding(padding),
+                title = pendingTitle,
+                hint = pendingHint
+            )
             return@SidekitScaffold
         }
         val listState = rememberLazyListState()
@@ -204,12 +220,18 @@ fun SignInScreen(
                                 deviceAuth -> resources.getString(R.string.signin_device_subtitle)
 
                                 anonymousAuth ->
-                                    resources.getString(R.string.signin_anonymous_subtitle, namedService)
+                                    resources.getString(
+                                        R.string.signin_anonymous_subtitle,
+                                        namedService
+                                    )
 
                                 else -> if (serviceName.isBlank()) {
                                     resources.getString(R.string.signin_connect_account_fallback)
                                 } else {
-                                    resources.getString(R.string.signin_connect_account, serviceName)
+                                    resources.getString(
+                                        R.string.signin_connect_account,
+                                        serviceName
+                                    )
                                 }
                             },
                             style = SidekitTheme.typography.bodySmall,
@@ -220,8 +242,15 @@ fun SignInScreen(
                         SidekitText(
                             when {
                                 deviceAuth -> resources.getString(R.string.signin_device_privacy)
-                                anonymousAuth -> resources.getString(R.string.signin_anonymous_privacy)
-                                passwordAuth -> resources.getString(R.string.signin_password_privacy)
+
+                                anonymousAuth -> resources.getString(
+                                    R.string.signin_anonymous_privacy
+                                )
+
+                                passwordAuth -> resources.getString(
+                                    R.string.signin_password_privacy
+                                )
+
                                 else -> resources.getString(R.string.signin_browser_privacy)
                             },
                             style = SidekitTheme.typography.caption,
@@ -237,7 +266,9 @@ fun SignInScreen(
                         serverUrl,
                         { serverUrl = it },
                         label = resources.getString(R.string.signin_server),
-                        placeholder = defaults?.serverUrl ?: resources.getString(R.string.signin_server_placeholder),
+                        placeholder =
+                            defaults?.serverUrl
+                                ?: resources.getString(R.string.signin_server_placeholder),
                         modifier = modifier,
                         focusOnKeypad = keypadTarget == 0,
                         keyboardType = KeyboardType.Uri,

@@ -35,9 +35,13 @@ class ExtractionFailureTest {
 
     @Test
     fun `the reason travels as the diagnostic, and a silent one still names itself`() {
-        assertEquals("AGE_RESTRICTED: confirm your age", failure(Reason.AGE_RESTRICTED, "confirm your age").message)
+        assertEquals(
+            "AGE_RESTRICTED: confirm your age",
+            failure(Reason.AGE_RESTRICTED, "confirm your age").message
+        )
         assertEquals("UNAVAILABLE", failure(Reason.UNAVAILABLE, "").message)
     }
 
-    private fun failure(reason: Reason, message: String) = StreamResolveException(reason, message).toServiceFailure()
+    private fun failure(reason: Reason, message: String) =
+        StreamResolveException(reason, message).toServiceFailure()
 }

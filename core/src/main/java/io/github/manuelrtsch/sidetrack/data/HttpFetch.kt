@@ -74,6 +74,7 @@ suspend fun httpFetch(
  */
 fun urlEncode(value: String): String = URLEncoder.encode(value, Charsets.UTF_8.name())
 
-private fun headersSnapshot(connection: HttpURLConnection): Map<String, List<String>> = connection.headerFields.entries
-    .filter { it.key != null }
-    .associate { (name, values) -> name to values.toList() }
+private fun headersSnapshot(connection: HttpURLConnection): Map<String, List<String>> =
+    connection.headerFields.entries
+        .filter { it.key != null }
+        .associate { (name, values) -> name to values.toList() }

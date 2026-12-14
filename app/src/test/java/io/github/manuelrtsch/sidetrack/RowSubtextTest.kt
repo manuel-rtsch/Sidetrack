@@ -76,7 +76,9 @@ class RowSubtextTest {
 
     @Test
     fun `an artist page drops the artist it already names`() {
-        assertRendered("2024 · 10 tracks") { albumRowSubtext(album, AlbumRowContext.ArtistPage).text }
+        assertRendered("2024 · 10 tracks") {
+            albumRowSubtext(album, AlbumRowContext.ArtistPage).text
+        }
     }
 
     @Test

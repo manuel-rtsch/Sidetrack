@@ -35,7 +35,9 @@ class PlaylistAddSongsScreenTest {
     private fun show(
         collection: Collection = playlist.copy(items = emptyList()),
         recent: List<Track> = listOf(first, second),
-        onAdd: suspend (Track) -> PlaylistAddResult = { PlaylistAddResult.Added(0) }
+        onAdd: suspend (Track) -> PlaylistAddResult = {
+            PlaylistAddResult.Added(0)
+        }
     ) {
         val chrome = ChromeState()
         compose.setContent {

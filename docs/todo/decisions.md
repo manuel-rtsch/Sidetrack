@@ -428,6 +428,14 @@ if `tracks.getOrNull(index)` is the song, so a page-local index would remove the
 
 - **Sidekit comes from the published GitHub Pages Maven.** The sibling checkout is opt-in with
   `-PsidetrackLocalSidekit=true`, so a release is never silently built against it.
+- **`.editorconfig` is the single source of truth for formatting.** The root build forwards every
+  `ktlint_*` key from it into Spotless, so a rule change is a one-file change with no Gradle edit.
+  `spotlessApply` rewrites everything it can wrap; the lines it refuses — long strings, URLs,
+  trailing-lambda openings — abort its own module and are wrapped by hand in the same pass.
+  Descriptive backticked test names are whole sentences that no wrap can shorten, so
+  `ktlint_ignore_back_ticked_identifier = true` (ktlint's own escape hatch, off by default) keeps
+  them out of the column rule. The tree is checked whole, with no `ratchetFrom`: a ratchet only
+  sees files changed since its base, and drift in untouched files never gets caught again.
 - **The native Spotify bridge is mandatory for release**, optional for debug, dev, profile and
   demo (`verifySpotifyNative`, `verifyReleaseApk`, `scripts/verify-apk.sh`).
 - **One APK per phone ABI** (`arm64-v8a`, `armeabi-v7a`), never a published universal APK.

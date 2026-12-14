@@ -66,7 +66,10 @@ class RowGutterFocusCloseTest {
         compose.runOnIdle { state().rowFocused("a") }
         settle()
         assertEquals("a", state().openKey)
-        assertFalse("the row keeps its square closed until the keypad enters it", state().isDetailOpen("a"))
+        assertFalse(
+            "the row keeps its square closed until the keypad enters it",
+            state().isDetailOpen("a")
+        )
     }
 
     @Test
