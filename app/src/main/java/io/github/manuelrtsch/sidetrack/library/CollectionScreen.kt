@@ -14,11 +14,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
-import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.CollectionType
@@ -30,17 +28,13 @@ import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.core.ArtworkTile
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
-import io.github.manuelrtsch.sidetrack.core.ContextPlayTile
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.GutterMediaRow
-import io.github.manuelrtsch.sidetrack.core.IconTile
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.LoadMoreRow
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.SavedUiState
-import io.github.manuelrtsch.sidetrack.core.TileTone
 import io.github.manuelrtsch.sidetrack.core.TrackRow
 import io.github.manuelrtsch.sidetrack.core.account
 import io.github.manuelrtsch.sidetrack.core.addToQueueOption
@@ -57,7 +51,6 @@ import io.github.manuelrtsch.sidetrack.core.rememberReturnPosition
 import io.github.manuelrtsch.sidetrack.core.rememberTrackRows
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.saved
-import io.github.manuelrtsch.sidetrack.core.savedCollectionGlyph
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackBar
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
@@ -65,6 +58,7 @@ import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.podcast.formatPublishedDate
 import io.github.manuelrtsch.sidetrack.ui.InfoLine
 import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
+import io.github.manuelrtsch.sidetrack.ui.collectionHeaderItem
 import io.github.manuelrtsch.sidetrack.ui.collectionInfo
 import io.github.manuelrtsch.sidetrack.ui.declare
 import io.github.manuelrtsch.sidetrack.ui.listCursorItem
@@ -215,53 +209,23 @@ fun CollectionScreen(
             state = listState,
             focusScroll = false
         ) {
-            // The header's index is read from a value, never from the running counter: an item
-            // composes after the builder has walked the whole list, so a captured counter would
-            // name the last row and bind the header's requester to a place it does not stand on.
             val tilesIndex = 0
             var rowIndex = tilesIndex
-            item(key = "tiles") {
-                SidekitItemRow(
-                    Modifier
-                        .listFade(listState, tilesIndex)
-                        .then(rememberListItemModifier(cursor, tilesIndex))
-                ) {
-                    ContextPlayTile(
-                        collection.key,
-                        playback.origin,
-                        playback.transport,
-                        onPlay,
-                        onPlayPause,
-                        Modifier.weight(1f).focusRequester(playFocus)
-                    )
-                    ArtworkTile(
-                        collection.artRes,
-                        stringResource(R.string.a11y_artwork_of, collection.title),
-                        Modifier.weight(1f),
-                        collection.artUrl,
-                        onClick = onArtwork
-                    )
-                    if (onEdit != null) {
-                        // The editor owns the name, the rows and the deletion, so the page offers
-                        // the way in rather than a membership toggle it no longer needs: the
-                        // playlist is in the library as an object the account owns.
-                        IconTile(SidekitIcon.Edit, resources.getString(R.string.a11y_edit), onEdit)
-                    } else if (showSave) {
-                        IconTile(
-                            savedCollectionGlyph(savedCollection),
-                            if (savedCollection) {
-                                resources.getString(
-                                    R.string.a11y_saved
-                                )
-                            } else {
-                                resources.getString(R.string.action_save)
-                            },
-                            onSave,
-                            tone = if (savedCollection) TileTone.Active else TileTone.Neutral
-                        )
-                    }
-                }
-            }
+            collectionHeaderItem(
+                listState = listState,
+                cursor = cursor,
+                offset = tilesIndex,
+                collection = collection,
+                playback = playback,
+                playFocus = playFocus,
+                onPlay = onPlay,
+                onPlayPause = onPlayPause,
+                onArtwork = onArtwork,
+                savedCollection = savedCollection,
+                onSave = onSave,
+                onEdit = onEdit,
+                showSave = showSave
+            )
             rowIndex += 1
             val metaIndex = rowIndex
             item(key = "meta") {

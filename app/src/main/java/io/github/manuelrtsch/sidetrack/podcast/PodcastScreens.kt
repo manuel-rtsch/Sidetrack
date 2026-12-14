@@ -44,7 +44,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.action.LocalChrome
 import hrln.interactive.sidekit.design.components.SidekitCard
-import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
@@ -58,15 +57,12 @@ import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
 import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.core.ArtworkTile
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.CloseRowActionsWhenDisposed
-import io.github.manuelrtsch.sidetrack.core.ContextPlayTile
 import io.github.manuelrtsch.sidetrack.core.Cover
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.EmptyMessage
 import io.github.manuelrtsch.sidetrack.core.GutterMeatball
-import io.github.manuelrtsch.sidetrack.core.IconTile
 import io.github.manuelrtsch.sidetrack.core.ListItemContentInset
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.LoadMoreRow
@@ -75,7 +71,6 @@ import io.github.manuelrtsch.sidetrack.core.RegisterRowFocus
 import io.github.manuelrtsch.sidetrack.core.RowActionBarState
 import io.github.manuelrtsch.sidetrack.core.SavedUiState
 import io.github.manuelrtsch.sidetrack.core.SkipTile
-import io.github.manuelrtsch.sidetrack.core.TileTone
 import io.github.manuelrtsch.sidetrack.core.addToQueueOption
 import io.github.manuelrtsch.sidetrack.core.addToQueueRowAction
 import io.github.manuelrtsch.sidetrack.core.artworkShapeFor
@@ -91,7 +86,6 @@ import io.github.manuelrtsch.sidetrack.core.rememberRowActionBarState
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.saved
-import io.github.manuelrtsch.sidetrack.core.savedCollectionGlyph
 import io.github.manuelrtsch.sidetrack.core.showNotesAction
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackBar
@@ -109,6 +103,7 @@ import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
+import io.github.manuelrtsch.sidetrack.ui.collectionHeaderItem
 import io.github.manuelrtsch.sidetrack.ui.collectionInfo
 import io.github.manuelrtsch.sidetrack.ui.declare
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
@@ -250,46 +245,23 @@ fun ShowScreen(
             state = listState,
             focusScroll = false
         ) {
-            // A value, not the running counter: an item composes after the builder has walked the
-            // whole list, so a captured counter would put the header's requester on the last row.
             val tilesIndex = 0
             var rowIndex = tilesIndex
-            item(key = "tiles") {
-                SidekitItemRow(
-                    Modifier.listFade(listState, tilesIndex)
-                        .then(rememberListItemModifier(cursor, tilesIndex))
-                ) {
-                    ContextPlayTile(
-                        collection.key,
-                        playback.origin,
-                        playback.transport,
-                        onPlay,
-                        onPlayPause,
-                        Modifier.weight(1f).focusRequester(playFocus),
-                        playLabel = playLabel,
-                        pauseLabel = resources.getString(R.string.podcast_pause_episode)
-                    )
-                    ArtworkTile(
-                        collection.artRes,
-                        stringResource(R.string.a11y_artwork_of, collection.title),
-                        Modifier.weight(1f),
-                        collection.artUrl,
-                        onClick = onArtwork
-                    )
-                    IconTile(
-                        savedCollectionGlyph(savedCollection),
-                        if (savedCollection) {
-                            resources.getString(
-                                R.string.a11y_saved
-                            )
-                        } else {
-                            resources.getString(R.string.action_save)
-                        },
-                        onSave,
-                        tone = if (savedCollection) TileTone.Active else TileTone.Neutral
-                    )
-                }
-            }
+            collectionHeaderItem(
+                listState = listState,
+                cursor = cursor,
+                offset = tilesIndex,
+                collection = collection,
+                playback = playback,
+                playFocus = playFocus,
+                onPlay = onPlay,
+                onPlayPause = onPlayPause,
+                onArtwork = onArtwork,
+                savedCollection = savedCollection,
+                onSave = onSave,
+                playLabel = playLabel,
+                pauseLabel = resources.getString(R.string.podcast_pause_episode)
+            )
             rowIndex += 1
             val metaIndex = rowIndex
             item(key = "meta") {
