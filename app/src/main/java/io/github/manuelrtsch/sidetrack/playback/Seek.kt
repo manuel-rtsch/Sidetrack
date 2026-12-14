@@ -111,8 +111,11 @@ fun Seek(
     val progressColor = SidekitTheme.colors.light
     // The knob turns accent-coloured while the bar owns the keypad, so slide mode is visible.
     val knobColor = if (sliding) SidekitTheme.colors.emphasisA1 else progressColor
-    // Slide mode's taller strip takes its extra height from the artwork, fine while scrubbing.
-    val stripHeight = if (sliding) 40.dp else 24.dp
+    // Slide mode's taller strip takes its extra height from the artwork, fine while scrubbing —
+    // but never when the row carries a middle slot: there the height follows focus, and the
+    // backdrop layout's title block moves with it, dragging the scrim's measured shade along.
+    // With a slot the taller strip is reserved up front, so focus changes nothing below the words.
+    val stripHeight = if (middle != null || sliding) 40.dp else 24.dp
     // Without a middle slot the row is the two times over the strip; with one, the strip keeps its
     // height and the labels give the slot the room a touch target needs.
     val blockHeight = when {
