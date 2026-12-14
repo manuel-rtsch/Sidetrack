@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -80,6 +82,8 @@ import io.github.manuelrtsch.sidetrack.data.ArtworkImages
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
+import io.github.manuelrtsch.sidetrack.ui.CompactCorner
+import io.github.manuelrtsch.sidetrack.ui.rememberShapeIndication
 import kotlin.math.pow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -575,19 +579,25 @@ internal fun BackdroppedNowPlayingBody(
                 textAlign = TextAlign.Center
             )
             if (current.creator.isNotBlank()) {
+                // The link wraps the words, not the text block: the ring then hugs the line
+                // instead of drawing a full-width stadium across the backdrop. The padding sits
+                // inside the clickable so the ring keeps its distance from the glyphs.
                 SidekitText(
                     current.creator,
-                    Modifier.fillMaxWidth().clickable(
-                        enabled = artistAction != null,
-                        onClickLabel = LocalContext.current.resources.getString(
-                            R.string.a11y_open_artist
-                        ),
-                        role = Role.Button,
-                        onClick = { artistAction?.invoke() }
-                    ),
+                    Modifier
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = rememberShapeIndication(RoundedCornerShape(CompactCorner)),
+                            enabled = artistAction != null,
+                            onClickLabel = LocalContext.current.resources.getString(
+                                R.string.a11y_open_artist
+                            ),
+                            role = Role.Button,
+                            onClick = { artistAction?.invoke() }
+                        )
+                        .padding(horizontal = 12.dp),
                     style = typography.body,
-                    color = colors.light.copy(alpha = 0.82f),
-                    textAlign = TextAlign.Center
+                    color = colors.light.copy(alpha = 0.82f)
                 )
             }
         }
@@ -629,11 +639,15 @@ private fun AlbumRow(albumId: String, onOpenAlbum: () -> Unit) {
     if (albumId.isBlank()) return
     val colors = SidekitTheme.colors
     val resources = LocalContext.current.resources
+    val shape = RoundedCornerShape(CompactCorner)
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
         Modifier
             .heightIn(min = 48.dp)
-            .clip(SidekitTheme.shapes.control)
+            .clip(shape)
             .clickable(
+                interactionSource = interactionSource,
+                indication = rememberShapeIndication(shape),
                 onClickLabel = resources.getString(R.string.a11y_open_album),
                 role = Role.Button,
                 onClick = onOpenAlbum

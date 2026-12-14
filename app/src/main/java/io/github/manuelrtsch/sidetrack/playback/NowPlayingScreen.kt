@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.playback
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -76,7 +78,9 @@ import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.podcast.EpisodeNowPlayingBody
+import io.github.manuelrtsch.sidetrack.ui.CompactCorner
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext
+import io.github.manuelrtsch.sidetrack.ui.rememberShapeIndication
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -342,17 +346,23 @@ private fun SongNowPlayingBody(
             )
             val artistLine = mediaRowSubtext(track).text
             if (artistLine.isNotBlank()) {
+                // The link wraps the words, not the screen: the Column centres it, and the ring
+                // then hugs the line instead of drawing a full-width stadium under the title. The
+                // padding sits inside the clickable so the ring keeps its distance from the glyphs.
                 SidekitText(
                     artistLine,
-                    Modifier.fillMaxWidth().clickable(
-                        enabled = artistAction != null,
-                        onClickLabel = resources.getString(R.string.a11y_open_artist),
-                        role = Role.Button,
-                        onClick = { artistAction?.invoke() }
-                    ),
+                    Modifier
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = rememberShapeIndication(RoundedCornerShape(CompactCorner)),
+                            enabled = artistAction != null,
+                            onClickLabel = resources.getString(R.string.a11y_open_artist),
+                            role = Role.Button,
+                            onClick = { artistAction?.invoke() }
+                        )
+                        .padding(horizontal = 12.dp),
                     style = SidekitTheme.typography.label,
-                    color = SidekitTheme.colors.surfaceA6,
-                    textAlign = TextAlign.Center
+                    color = SidekitTheme.colors.surfaceA6
                 )
             }
         }

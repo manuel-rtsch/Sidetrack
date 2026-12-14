@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -136,7 +139,10 @@ private val InfoLineArrowSize = 22.dp
  * two columns: the credit and facts stack left-aligned, and the arrow sits right, centred on both.
  *
  * The whole line is the link target when [onClick] is set, which is what makes the album's artist
- * a full-width D-pad stop instead of a small text span.
+ * a full-width D-pad stop instead of a small text span. The link carries the clip's corner radius
+ * as its focus-ring radius (see [rememberShapeIndication]): the theme's default ring is the 36 dp
+ * item pill, which on the short two-row layout clamps to a stadium and never meets the corners
+ * of the compact clip.
  */
 @Composable
 internal fun InfoLine(
@@ -148,6 +154,9 @@ internal fun InfoLine(
     onClickLabel: String? = null
 ) {
     if (text.isBlank) return
+    val shape = RoundedCornerShape(CompactCorner)
+    val interactionSource = remember { MutableInteractionSource() }
+    val indication = rememberShapeIndication(shape)
     val creditStyle = SidekitTheme.typography.bodySmall
     val detailsStyle = SidekitTheme.typography.label
     val measurer = rememberTextMeasurer()
@@ -167,10 +176,12 @@ internal fun InfoLine(
     BoxWithConstraints(
         modifier
             .fillMaxWidth()
-            .clip(SidekitTheme.shapes.control)
+            .clip(shape)
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
+                        interactionSource = interactionSource,
+                        indication = indication,
                         onClickLabel = onClickLabel,
                         role = Role.Button,
                         onClick = onClick

@@ -5,12 +5,14 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +36,7 @@ import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
+import io.github.manuelrtsch.sidetrack.ui.rememberShapeIndication
 import kotlinx.coroutines.CancellationException
 
 /** Square artwork: remote when the catalog has a URL, otherwise a local fixture or icon. */
@@ -57,6 +60,8 @@ fun Cover(
 ) {
     val colors = SidekitTheme.colors
     val remoteUrl = artUrl.mediaTextOrNull()
+    val interactionSource = remember { MutableInteractionSource() }
+    val indication = rememberShapeIndication(shape)
     Box(
         modifier
             .clip(shape)
@@ -64,7 +69,12 @@ fun Cover(
             .then(if (bordered) Modifier.border(1.dp, colors.light, shape) else Modifier)
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick)
+                    Modifier.clickable(
+                        interactionSource = interactionSource,
+                        indication = indication,
+                        onClickLabel = onClickLabel,
+                        onClick = onClick
+                    )
                 } else {
                     Modifier
                 }
