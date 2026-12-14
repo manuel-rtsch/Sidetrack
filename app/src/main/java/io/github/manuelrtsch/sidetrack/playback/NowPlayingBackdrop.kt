@@ -140,8 +140,10 @@ internal fun rememberNowPlayingBackdropSetting(): NowPlayingBackdropSetting {
 }
 
 /** How much the cover is softened behind the controls. Enough to read type over it, not a glass.
- * The softening itself happens once, at decode (see [blurredBackdrop]); this is the size it aims at. */
-private val BackdropBlur = 11.dp
+ * The softening itself happens once, at decode (see [blurredBackdrop]); this is the size it aims at.
+ * 8 dp keeps the cover's colour masses — the blue field, the amber blobs — legible as the artwork
+ * rather than dissolving them into a flat wash, which is what larger radii did. */
+private val BackdropBlur = 8.dp
 
 /** API level where [Modifier.blur] is supported (Android 12 / API 31). */
 private val BlurApiLevel = 31
@@ -517,8 +519,8 @@ private fun boxBlurPass(
 /**
  * The backdrop's blur, applied once where the bitmap is loaded instead of every frame: [Modifier.blur]
  * ran a render effect over the drawn layer on every pass, while the cover's detail is destined for
- * the bin anyway. Two box passes per axis read as soft as the 11 dp effect did; [radius] is in
- * source pixels, scaled from the drawn size so the softness is the same whatever the source is.
+ * the bin anyway. Two box passes per axis spread an edge over about four radii, so [radius] is
+ * scaled from the drawn size to land on [BackdropBlur] of visible softness whatever the source is.
  */
 private fun blurredBackdrop(source: ImageBitmap, radius: Int): ImageBitmap {
     if (radius < 1) return source
@@ -556,13 +558,13 @@ private fun rememberBackdropBitmap(
     } else {
         with(LocalDensity.current) { side.roundToPx() }.coerceIn(96, ARTWORK_CACHE_PX * 4)
     }
-    // The blur radius in source pixels: 11 dp of screen softness expressed in the bitmap's own
-    // scale. Box passes carry a wider window than a Gaussian of the same visible softness, hence
-    // the generous factor; it is a taste constant, not a measurement.
+    // The blur radius in source pixels: [BackdropBlur] of screen softness expressed in the
+    // bitmap's own scale. The scale comes from the drawn size in dp, not in pixels, so the same
+    // dp of softness survives whatever the screen density is — measuring against `side.roundToPx()`
+    // ties the radius to this panel's density and halves it on a 3x screen.
     val radius = if (blurSupported) {
-        val sidePx = with(LocalDensity.current) { side.roundToPx() }
-        if (sidePx > 0) {
-            (BackdropBlur.value * 1.5f * px / sidePx).roundToInt().coerceAtLeast(1)
+        if (side.value > 0f) {
+            (BackdropBlur.value * px / side.value).roundToInt().coerceAtLeast(1)
         } else {
             1
         }
