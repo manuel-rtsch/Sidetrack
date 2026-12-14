@@ -85,6 +85,7 @@ import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 import io.github.manuelrtsch.sidetrack.ui.CompactCorner
 import io.github.manuelrtsch.sidetrack.ui.rememberShapeIndication
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
@@ -138,7 +139,8 @@ internal fun rememberNowPlayingBackdropSetting(): NowPlayingBackdropSetting {
     return setting
 }
 
-/** How much the cover is softened behind the controls. Enough to read type over it, not a glass. */
+/** How much the cover is softened behind the controls. Enough to read type over it, not a glass.
+ * The softening itself happens once, at decode (see [blurredBackdrop]); this is the size it aims at. */
 private val BackdropBlur = 11.dp
 
 /** API level where [Modifier.blur] is supported (Android 12 / API 31). */
@@ -439,12 +441,12 @@ private fun BackdropImage(
     Box(modifier.size(side)) {
         when {
             bitmap != null -> key(bitmap) {
+                // The bitmap arrives already blurred (or deliberately sharp on devices without
+                // blur support), so drawing adds no render effect: the frame loop blits.
                 Image(
                     bitmap,
                     contentDescription = null,
-                    modifier = Modifier.fillMaxSize().then(
-                        if (blurSupported) Modifier.blur(BackdropBlur) else Modifier
-                    ),
+                    modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.FillBounds,
                     filterQuality = FilterQuality.Medium
                 )
@@ -463,10 +465,83 @@ private fun BackdropImage(
 }
 
 /**
- * The remote cover, loaded once per track. With blur (API 31+) the detail is destroyed anyway, so
- * ask for the square the media session already fetched: one download, decode and disk entry serve
- * the notification, the lock screen and this backdrop. Without blur the cover is drawn sharply, so
- * it needs the panel's own size and is the one case where the two requests diverge.
+ * One box-blur pass over [pixels], horizontally or vertically, with an edge-clamped sliding
+ * window: each output pixel is the mean of its window, edge pixels repeated outward. Two passes
+ * per axis (four in all) approximate a Gaussian closely enough for artwork whose detail is being
+ * destroyed anyway, and 256 x 256 is cheap even run naively on the default dispatcher.
+ */
+private fun boxBlurPass(
+    pixels: IntArray,
+    width: Int,
+    height: Int,
+    radius: Int,
+    horizontal: Boolean
+) {
+    val len = if (horizontal) width else height
+    val lines = if (horizontal) height else width
+    val window = 2 * radius + 1
+    val tmp = IntArray(pixels.size)
+    fun at(i: Int, line: Int) = if (horizontal) {
+        line * width + i.coerceIn(0, width - 1)
+    } else {
+        i.coerceIn(0, height - 1) * width + line
+    }
+    for (line in 0 until lines) {
+        var sr = 0
+        var sg = 0
+        var sb = 0
+        for (k in -radius..radius) {
+            val c = pixels[at(k, line)]
+            sr += (c shr 16) and 0xFF
+            sg += (c shr 8) and 0xFF
+            sb += c and 0xFF
+        }
+        for (i in 0 until len) {
+            val c = pixels[at(i, line)]
+            tmp[at(i, line)] =
+                (c and -0x1000000) or ((sr / window) shl 16) or ((sg / window) shl 8) or
+                (sb / window)
+            val out = pixels[at(i - radius, line)]
+            sr -= (out shr 16) and 0xFF
+            sg -= (out shr 8) and 0xFF
+            sb -= out and 0xFF
+            val incoming = pixels[at(i + radius + 1, line)]
+            sr += (incoming shr 16) and 0xFF
+            sg += (incoming shr 8) and 0xFF
+            sb += incoming and 0xFF
+        }
+    }
+    tmp.copyInto(pixels)
+}
+
+/**
+ * The backdrop's blur, applied once where the bitmap is loaded instead of every frame: [Modifier.blur]
+ * ran a render effect over the drawn layer on every pass, while the cover's detail is destined for
+ * the bin anyway. Two box passes per axis read as soft as the 11 dp effect did; [radius] is in
+ * source pixels, scaled from the drawn size so the softness is the same whatever the source is.
+ */
+private fun blurredBackdrop(source: ImageBitmap, radius: Int): ImageBitmap {
+    if (radius < 1) return source
+    val width = source.width
+    val height = source.height
+    val pixels = IntArray(width * height)
+    source.asAndroidBitmap().getPixels(pixels, 0, width, 0, 0, width, height)
+    repeat(2) {
+        boxBlurPass(pixels, width, height, radius, horizontal = true)
+        boxBlurPass(pixels, width, height, radius, horizontal = false)
+    }
+    val blurred = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    blurred.setPixels(pixels, 0, width, 0, 0, width, height)
+    return blurred.asImageBitmap()
+}
+
+/**
+ * The remote cover, loaded and blurred once per track. With blur (API 31+) the detail is destroyed
+ * anyway, so ask for the square the media session already fetched: one download, decode and disk
+ * entry serve the notification, the lock screen and this backdrop — and soften it here, off the
+ * main thread, so the frame loop draws a finished bitmap instead of re-blurring a layer per frame.
+ * Without blur the cover is drawn sharply, so it needs the panel's own size and is the one case
+ * where the two requests diverge.
  */
 @Composable
 private fun rememberBackdropBitmap(
@@ -481,9 +556,28 @@ private fun rememberBackdropBitmap(
     } else {
         with(LocalDensity.current) { side.roundToPx() }.coerceIn(96, ARTWORK_CACHE_PX * 4)
     }
-    val bitmap by produceState<ImageBitmap?>(null, url, px) {
+    // The blur radius in source pixels: 11 dp of screen softness expressed in the bitmap's own
+    // scale. Box passes carry a wider window than a Gaussian of the same visible softness, hence
+    // the generous factor; it is a taste constant, not a measurement.
+    val radius = if (blurSupported) {
+        val sidePx = with(LocalDensity.current) { side.roundToPx() }
+        if (sidePx > 0) {
+            (BackdropBlur.value * 1.5f * px / sidePx).roundToInt().coerceAtLeast(1)
+        } else {
+            1
+        }
+    } else {
+        0
+    }
+    val bitmap by produceState<ImageBitmap?>(null, url, px, radius) {
         value = try {
-            ArtworkImages.load(context, url, px, px, ArtworkAccess.current())?.asImageBitmap()
+            val loaded =
+                ArtworkImages.load(context, url, px, px, ArtworkAccess.current())?.asImageBitmap()
+            if (loaded != null && radius > 0) {
+                withContext(Dispatchers.Default) { blurredBackdrop(loaded, radius) }
+            } else {
+                loaded
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
