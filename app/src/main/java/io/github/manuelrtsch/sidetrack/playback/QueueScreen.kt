@@ -86,7 +86,6 @@ import io.github.manuelrtsch.sidetrack.ui.rememberListReorderState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
 import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.reorderModeActions
-import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 
 @Composable
 fun QueueScreen(
@@ -515,11 +514,11 @@ fun QueueScreen(
         // of centring in it. Take the one row out of the list and let the block have the rest.
         if (current != null && !hasUpcoming) {
             Column(Modifier.fillMaxSize().padding(padding)) {
-                MediaRow(
-                    current,
-                    Modifier.focusRequester(currentFocus),
-                    subtext = rowSubtext(resources.getString(R.string.now_playing)),
+                QueueCurrentRow(
+                    item = current,
+                    modifier = Modifier.focusRequester(currentFocus),
                     audio = playback.audioFor(current),
+                    onClickLabel = resources.getString(R.string.now_playing),
                     onClick = onNowPlaying
                 )
                 StatusScreen(
@@ -586,17 +585,17 @@ fun QueueScreen(
             if (current != null) {
                 item(key = "current") {
                     ListItemRequester(cursor, 0, currentFocus)
-                    MediaRow(
-                        current,
-                        Modifier
+                    QueueCurrentRow(
+                        item = current,
+                        modifier = Modifier
                             .listFade(listState, 0)
                             .focusRequester(currentFocus)
                             .listCursorItem(cursor, 0)
                             .onFocusChanged {
                                 if (it.isFocused) gutters.focusedKey = null
                             },
-                        subtext = rowSubtext(resources.getString(R.string.now_playing)),
                         audio = playback.audioFor(current),
+                        onClickLabel = resources.getString(R.string.now_playing),
                         onClick = onNowPlaying
                     )
                 }
@@ -645,4 +644,31 @@ fun QueueScreen(
             }
         }
     }
+}
+
+/**
+ * The head of the queue: the item that is playing (or parked) now.
+ *
+ * It names the track like every other row, so the artist is the subtext and the progress line is
+ * the one playback mark. The total duration is left out: the line already says how far the item has
+ * come, Now Playing owns the exact times, and the title needs the width more than the queue needs
+ * the length. Tap opens Now Playing rather than jumping, so the row speaks that action instead of
+ * leaving the neighbour rows' "play now" as the only expectation.
+ */
+@Composable
+private fun QueueCurrentRow(
+    item: MediaItem,
+    modifier: Modifier,
+    audio: RowAudio?,
+    onClickLabel: String,
+    onClick: () -> Unit
+) {
+    MediaRow(
+        item = item,
+        modifier = modifier,
+        trailing = null,
+        audio = audio,
+        onClickLabel = onClickLabel,
+        onClick = onClick
+    )
 }

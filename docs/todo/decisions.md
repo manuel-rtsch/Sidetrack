@@ -191,6 +191,10 @@ the contract wins.
 
 ## Queue screen
 
+- **The current row names the track, not its state.** It shows the artist like every other row and
+  omits the total duration: the progress line already marks playback and Now Playing owns the exact
+  times, so the title gets the width. Tapping it opens Now Playing and carries that as its click
+  label. With no current item the row is absent, and a non-empty tail simply starts at Up next.
 - Shared gutter, undo offer and focus restore via `RowGutterState` / `RowActionBarState.restore`.
 - A reorder lift ends by content (item plus upcoming keys), so "Load more" is transparent to it;
   occurrence keys keep two copies of a track apart.

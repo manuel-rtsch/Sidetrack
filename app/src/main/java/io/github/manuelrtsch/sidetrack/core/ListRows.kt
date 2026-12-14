@@ -89,6 +89,8 @@ fun MediaRow(
     savedBadge: SavedBadge? = null,
     /** Non-null turns the row into a checkbox with this checked state; [onClick] toggles it. */
     checked: Boolean? = null,
+    /** Spoken action for a row whose tap does more than open the item, such as the queue's current row. */
+    onClickLabel: String? = null,
     onClick: () -> Unit
 ) {
     val colors = SidekitTheme.colors
@@ -110,7 +112,8 @@ fun MediaRow(
                 }
             ),
         color = if (item.playable) colors.surfaceA3 else colors.surfaceA2,
-        onClick = if (checked == null) onClick else null
+        onClick = if (checked == null) onClick else null,
+        onClickLabel = onClickLabel
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = metrics.horizontalPadding),
