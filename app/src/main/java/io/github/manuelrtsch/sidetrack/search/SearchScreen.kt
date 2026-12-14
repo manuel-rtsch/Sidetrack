@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.search
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +33,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -43,6 +45,7 @@ import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitCompactItem
+import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitTextField
@@ -685,19 +688,30 @@ internal fun SearchResultsScreen(
             // the content.
             categoryRow = { modifier ->
                 Column(modifier) {
-                    // Past tense above the results: the line names the term and, where categories
-                    // were left out, what was read.
+                    // Past tense above the results: a search glyph stands in for the word
+                    // "Results" and the query reads beside it — the page's subject earns the
+                    // line's style and width. Where categories were left out, the summary drops
+                    // to a second row, as does the tap to the chooser.
                     InfoLine(
                         text = InfoLineText(
-                            resources.getString(R.string.search_results_for, query),
+                            query,
                             filterSummary?.let {
                                 resources.getString(R.string.search_results_from, it)
                             }.orEmpty()
                         ),
-                        // The second row only exists while filtering, and so does the tap back to
-                        // the chooser; a row action bar owns the focus while it is open, like the
-                        // category buttons below this line.
                         stacked = filterSummary != null,
+                        creditLeading = {
+                            val iconSize = with(LocalDensity.current) {
+                                SidekitTheme.typography.bodySmall.fontSize.toDp()
+                            }
+                            SidekitIconImage(
+                                SidekitIcon.Search,
+                                contentDescription = null,
+                                size = iconSize,
+                                tint = SidekitTheme.colors.light,
+                                modifier = Modifier.padding(end = 4.dp)
+                            )
+                        },
                         onClick = if (filterSummary != null &&
                             rows.bar.selection == null
                         ) {

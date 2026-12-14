@@ -138,6 +138,10 @@ private val InfoLineArrowSize = 22.dp
  * arrow only when the line opens something. When both do not fit side by side, the line becomes
  * two columns: the credit and facts stack left-aligned, and the arrow sits right, centred on both.
  *
+ * [creditLeading] draws inside the credit's own row, before its text and baseline-aligned to it:
+ * a mark that belongs to the credit reads with it, not across both rows. The mark's width joins
+ * the credit's measured width, so the stack decision accounts for it.
+ *
  * The whole line is the link target when [onClick] is set, which is what makes the album's artist
  * a full-width D-pad stop instead of a small text span. The link carries the clip's corner radius
  * as its focus-ring radius (see [rememberShapeIndication]): the theme's default ring is the 36 dp
@@ -151,7 +155,8 @@ internal fun InfoLine(
     /** Force the two-row layout even when both halves would fit side by side. */
     stacked: Boolean = false,
     onClick: (() -> Unit)? = null,
-    onClickLabel: String? = null
+    onClickLabel: String? = null,
+    creditLeading: (@Composable () -> Unit)? = null
 ) {
     if (text.isBlank) return
     val shape = RoundedCornerShape(CompactCorner)
@@ -220,7 +225,14 @@ internal fun InfoLine(
         if (stacked) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(0.5.dp)) {
-                    SidekitText(text.credit, style = creditStyle, maxLines = 1)
+                    if (creditLeading == null) {
+                        SidekitText(text.credit, style = creditStyle, maxLines = 1)
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            creditLeading()
+                            SidekitText(text.credit, style = creditStyle, maxLines = 1)
+                        }
+                    }
                     SidekitText(
                         text.details,
                         style = detailsStyle,
@@ -237,7 +249,24 @@ internal fun InfoLine(
         } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (text.credit.isNotBlank()) {
-                    SidekitText(text.credit, Modifier.weight(1f), style = creditStyle, maxLines = 1)
+                    if (creditLeading == null) {
+                        SidekitText(
+                            text.credit,
+                            Modifier.weight(1f),
+                            style = creditStyle,
+                            maxLines = 1
+                        )
+                    } else {
+                        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            creditLeading()
+                            SidekitText(
+                                text.credit,
+                                Modifier.weight(1f, fill = false),
+                                style = creditStyle,
+                                maxLines = 1
+                            )
+                        }
+                    }
                     if (text.details.isNotBlank()) Spacer(Modifier.width(InfoLineGap))
                 }
                 if (text.details.isNotBlank()) {
