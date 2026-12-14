@@ -129,10 +129,20 @@ fun ArtistScreen(
             requestRow = rows.bar.rows::request,
             firstRowIndex = tracksBase
         )
-        // One cursor for both sections: tiles, the top-track label, the tracks, the way to all
-        // songs, the album label and the albums. Nothing below the albums may take it.
-        val cursor = rememberListCursor(padding, listState, listOf(rows.focus))
-        cursor.declare(albumsBase + albums.size - 1 + (if (albumHasMore) 1 else 0))
+        // One cursor for both sections: tiles, the tracks, the way to all songs, the albums. The
+        // two section labels are not places — nothing focusable stands on them, so a step goes from
+        // the tiles straight to the first track, and from the last track straight to the first
+        // album, the way the eye does.
+        // The tiles lead the list: a hold among the rows stops on the first one, and only a fresh
+        // press climbs up onto the header, the way a hold stops on the last row at the other end.
+        val cursor = rememberListCursor(padding, listState, listOf(rows.focus), topChrome = 1)
+        cursor.declare(
+            buildList {
+                add(0)
+                addAll(tracksBase until albumsBase - 1)
+                addAll(albumsBase until albumsBase + albums.size + (if (albumHasMore) 1 else 0))
+            }
+        )
         LoadMoreFocus(
             tracksFocus,
             cursor,
@@ -159,7 +169,11 @@ fun ArtistScreen(
             state = listState,
             focusScroll = false
         ) {
-            var rowIndex = 0
+            // Read from a value, not the running counter: an item composes after the builder has
+            // walked the whole list, so a captured counter would bind the header's requester to
+            // the last row instead of the header, leaving the tiles unreachable from the keypad.
+            val tilesIndex = 0
+            var rowIndex = tilesIndex
             item(key = "tiles") {
                 ArtistTiles(
                     artist,
@@ -168,8 +182,8 @@ fun ArtistScreen(
                     onPlayPause,
                     onArtwork,
                     listState,
-                    rowIndex,
-                    rememberListItemModifier(cursor, rowIndex)
+                    tilesIndex,
+                    rememberListItemModifier(cursor, tilesIndex)
                 ) {
                     if (canFollow) {
                         IconTile(

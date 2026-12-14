@@ -322,10 +322,19 @@ fun EditPlaylistScreen(
             requestRow = focusRows::request,
             firstRowIndex = firstTrackIndex
         )
-        // The form is row 0, the section label row 1, the optional Add songs row 2, and the
-        // playlist's first track follows.
+        // The Add songs row, the tracks, the footer: the name field and the section label above
+        // them are not places — the field opts out of the keypad walk and nothing focusable stands
+        // on the label, so a step skips both the way the eye does.
         val cursor = rememberListCursor(padding, listState, listOf(gutter))
-        cursor.declare(visible.size + firstTrackIndex - 1 + (if (collection.hasMore) 1 else 0))
+        cursor.declare(
+            buildList {
+                if (canAdd) add(2)
+                addAll(
+                    firstTrackIndex until firstTrackIndex + visible.size +
+                        (if (collection.hasMore) 1 else 0)
+                )
+            }
+        )
         LoadMoreFocus(
             moreFocus,
             cursor,
@@ -380,7 +389,9 @@ fun EditPlaylistScreen(
                     item(key = "addSongs") {
                         TerminalRow(
                             resources.getString(R.string.playlist_add_songs),
-                            Modifier.listFade(listState, 2),
+                            Modifier
+                                .listFade(listState, 2)
+                                .then(rememberListItemModifier(cursor, 2)),
                             onClick = onAddSongs
                         )
                     }

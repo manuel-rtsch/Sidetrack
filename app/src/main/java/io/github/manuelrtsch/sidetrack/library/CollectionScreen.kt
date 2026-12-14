@@ -180,11 +180,27 @@ fun CollectionScreen(
             entryFocus = { runCatching { playFocus.requestFocus() } },
             firstRowIndex = 2
         )
-        // The tiles, the credit line and the rows: the cursor's span is the page's own shape.
-        val footer = collection.hasMore
-        val lastRow = 2 + collection.items.size - 1
-        val cursor = rememberListCursor(padding, listState, listOf(rows.focus))
-        cursor.declare(if (footer) lastRow + 1 else lastRow)
+        // The tiles, the credit line when it leads somewhere, and the rows: the cursor's span is
+        // the page's own shape. A credit line with no destination is not a place — nothing
+        // focusable stands on it, so a step skips it the way the eye does.
+        val hasArtistLink = collection.type == CollectionType.Album &&
+            collection.artistId.mediaIdOrNull() != null
+        // The tiles lead the list, and on an album page the artist credit is a stop of its own
+        // above the rows. Both are chrome: a hold among the rows stops on the first one, and only a
+        // fresh press steps up onto the credit, then onto the tiles.
+        val cursor = rememberListCursor(
+            padding,
+            listState,
+            listOf(rows.focus),
+            topChrome = if (hasArtistLink) 2 else 1
+        )
+        cursor.declare(
+            buildList {
+                add(0)
+                if (hasArtistLink) add(1)
+                addAll(2 until 2 + collection.items.size + (if (collection.hasMore) 1 else 0))
+            }
+        )
         LoadMoreFocus(
             moreFocus,
             cursor,
@@ -199,12 +215,16 @@ fun CollectionScreen(
             state = listState,
             focusScroll = false
         ) {
-            var rowIndex = 0
+            // The header's index is read from a value, never from the running counter: an item
+            // composes after the builder has walked the whole list, so a captured counter would
+            // name the last row and bind the header's requester to a place it does not stand on.
+            val tilesIndex = 0
+            var rowIndex = tilesIndex
             item(key = "tiles") {
                 SidekitItemRow(
                     Modifier
-                        .listFade(listState, rowIndex)
-                        .then(rememberListItemModifier(cursor, rowIndex))
+                        .listFade(listState, tilesIndex)
+                        .then(rememberListItemModifier(cursor, tilesIndex))
                 ) {
                     ContextPlayTile(
                         collection.key,

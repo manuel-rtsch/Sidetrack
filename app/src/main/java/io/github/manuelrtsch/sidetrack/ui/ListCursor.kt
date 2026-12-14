@@ -70,8 +70,12 @@ class ListCursorState internal constructor(
     private val gutters: List<RowGutterState>,
     private val slotTop: Float,
     private val pitch: Float,
-    /** The item at [places]' first index parks at the list's top instead of in the second slot. */
-    private val edgeAtTop: Boolean,
+    /**
+     * How many of [places]' first indices are chrome above the rows — the header tiles, a credit
+     * line — rather than part of the run. They are stops for a single press and never for a hold,
+     * and the first of them parks at the list's top instead of in the second slot.
+     */
+    private val topChrome: Int,
     private val nowMs: () -> Long
 ) {
     /** The layout index that last held the key. Only meaningful while [focused]. */
@@ -169,11 +173,20 @@ class ListCursorState internal constructor(
         if (!parking) return false
         val holding = held()
         step()
+        // A run that ran into chrome does not rest on it. The first press of a hold may reach it —
+        // the press itself is a single one — but the repeat that follows steps back to the rows, so
+        // a skim never ends on a credit line. The list's leading item is the exception: the top
+        // edge is where a press comes to rest, not something a run crosses.
+        if (holding && !isRow(current) && current != leading) {
+            firstRow?.let { moveTo(it, held = true) }
+            return true
+        }
         val next = stepFrom(current, delta)
         if (next != null) {
-            // The repeats of a hold read as one motion, so they stop on the first row the way they
-            // stop on the last: a fresh press is what leaves the rows for the leading item.
-            if (holding && next == leading) return true
+            // The repeats of a hold read as one motion, and a run only ever crosses rows: the
+            // chrome above them — the header tiles, a credit line — is left to a fresh press, the
+            // way the last row is left to one at the other end.
+            if (holding && !(isRow(current) && isRow(next))) return true
             // A fast run parks each step in the measure pass: the key would otherwise outrun an
             // animation and the row the key is on would leave the viewport.
             moveTo(next, held = holding)
@@ -194,9 +207,19 @@ class ListCursorState internal constructor(
         moveTo(target, held = false)
     }
 
-    /** The list's leading item, the one a fresh press climbs onto when it is a hand-off. */
+    /** The list's leading item, the one that parks at the list's top rather than in a row slot. */
     private val leading: Int?
-        get() = if (edgeAtTop) places.firstOrNull() else null
+        get() = if (topChrome > 0) places.firstOrNull() else null
+
+    /**
+     * Whether the item at [index] is one of the list's rows. The chrome above the rows and the
+     * section labels are not: the keys reach them one press at a time, never as part of a run.
+     */
+    private fun isRow(index: Int): Boolean = places.indexOf(index) >= topChrome
+
+    /** The first row: where a run belongs when it has run into the chrome above the rows. */
+    private val firstRow: Int?
+        get() = places.getOrNull(topChrome)
 
     /** The place one step from [current], or null when the step leaves the list. */
     private fun stepFrom(current: Int, delta: Int): Int? {
@@ -278,8 +301,9 @@ class ListCursorState internal constructor(
 /**
  * Remembers a list's cursor and attaches it to the list's own states.
  *
- * [edgeAtTop] says the first place is a leading item — the library's category row — rather than a
- * row: a fresh press climbs onto it, a hold stops on the row below it, and it parks at the list's
+ * [topChrome] says how many of the list's first places are chrome above the rows — the library's
+ * category row, a page's header tiles, a credit line that leads somewhere — rather than rows: a
+ * hold stops below them, a fresh press climbs onto them, and the first of them parks at the list's
  * top, where nothing is meant to stay in view above it.
  */
 @Composable
@@ -287,21 +311,21 @@ fun rememberListCursor(
     padding: PaddingValues,
     listState: LazyListState,
     gutters: List<RowGutterState>,
-    edgeAtTop: Boolean = false
+    topChrome: Int = 0
 ): ListCursorState {
     val density = LocalDensity.current
     val pitch = with(density) { rememberMediaRowPitch().toPx() }
     val slotTop = with(density) { padding.calculateTopPadding().toPx() }
     val scope = rememberCoroutineScope()
     gutters.forEach { it.attachListState(listState) }
-    val cursor = remember(listState, pitch, slotTop, edgeAtTop, scope) {
+    val cursor = remember(listState, pitch, slotTop, topChrome, scope) {
         ListCursorState(
             listState,
             scope,
             gutters,
             slotTop,
             pitch,
-            edgeAtTop,
+            topChrome,
             SystemClock::uptimeMillis
         )
     }

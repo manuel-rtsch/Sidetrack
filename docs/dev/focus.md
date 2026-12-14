@@ -42,11 +42,14 @@ clamped and the key never walks out upward, because nothing above a list may tak
 **The edges differ by press.** A hold and a fresh press mean different things at both ends, and the
 same way at each: a hold stops on the first row and on the last, so a run reads as one motion
 through the rows; a fresh press at either end is the one that leaves — down to the action bar, and
-up onto a leading item such as the library's category row (`edgeAtTop`). The top edge always claims
-the key either way, so no key can walk the cursor out of a list upward.
+up onto the chrome above the rows (`topChrome`): the library's category row, a page's header tiles,
+a credit line that leads somewhere. Chrome is a place like any other, but it is not part of the run:
+a hold never crosses into it and never crosses out of it, so the whole skim stays inside the rows.
+The top edge always claims the key either way, so no key can walk the cursor out of a list upward.
 
 **One placement rule.** The item that holds the key is put in its slot: the second slot for a row —
-the slot the screen's title leaves free — and the list's own top for a leading item. A deliberate
+the slot the screen's title leaves free — and the list's own top for the first place, the chrome
+that leads the list. A deliberate
 step animates there in one beat (`FOCUS_STEP_MS`) so the motion belongs to the row that moved; the
 steps of a held key park in the measure pass instead, so the key can never outrun the list.
 
@@ -71,7 +74,7 @@ on the row that was moved.
 
 | Test | Pins |
 | --- | --- |
-| `ListCursorTest` | the slot, the glide of a deliberate step, the park of a held run, a hold that stops on the first row and the fresh press that climbs onto the leading item, and a list that does not move for a key it does not hold |
+| `ListCursorTest` | the slot, the glide of a deliberate step, the park of a held run, a hold that stops on the first row and the fresh press that climbs onto the chrome above it, and a list that does not move for a key it does not hold |
 | `ListEdgeHoldTest` | both ends of a plain list: a hold stops on the first/last row, a fresh press at the top stays in the list and at the bottom reaches the bar |
 | `QueueReorderFocusTest` | the cursor through a reorder mode: entering it, a step inside it, placing and cancelling |
 

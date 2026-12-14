@@ -202,10 +202,19 @@ fun SidetrackHomeScreen(
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)
         val rowKeys = remember(recent) { mediaRowKeys(recent) }
-        val cursor = rememberListCursor(padding, listState, listOf(recentGutters))
-        // The tiles, the history label, the rows, and the Manage history row once there is any
-        // history to manage.
-        cursor.declare(if (hasHistory) recent.size + 2 else recent.size + 1)
+        // The tiles lead the list, the way the library's category row does: a hold among the rows
+        // stops on the first one, and only a fresh press climbs up onto the tiles.
+        val cursor = rememberListCursor(padding, listState, listOf(recentGutters), topChrome = 1)
+        // The tiles, the rows, and the Manage history row once there is any history to manage.
+        // The history label between the tiles and the rows is not a place — nothing focusable
+        // stands on it, so a step goes from the tiles straight to the first row, the way the queue
+        // screen's section header is skipped.
+        val places = buildList {
+            add(0)
+            addAll(2..recent.size + 1)
+            if (hasHistory) add(recent.size + 2)
+        }
+        cursor.declare(places)
 
         @Composable
         fun Tiles(modifier: Modifier = Modifier) {

@@ -222,8 +222,21 @@ fun ShowScreen(
             entryFocus = { runCatching { playFocus.requestFocus() } },
             firstRowIndex = itemsBase
         )
-        val cursor = rememberListCursor(padding, listState, listOf(gutters))
-        cursor.declare(itemsBase + collection.items.size - 1 + (if (collection.hasMore) 1 else 0))
+        // The tiles lead the way to the episodes; the credit line and the notes preview between
+        // them are not places — nothing focusable stands on them, so a step skips them the way the
+        // eye does.
+        // The tiles lead the list: a hold among the rows stops on the first one, and only a fresh
+        // press climbs up onto the header, the way a hold stops on the last row at the other end.
+        val cursor = rememberListCursor(padding, listState, listOf(gutters), topChrome = 1)
+        cursor.declare(
+            buildList {
+                add(0)
+                addAll(
+                    itemsBase until itemsBase + collection.items.size +
+                        (if (collection.hasMore) 1 else 0)
+                )
+            }
+        )
         LoadMoreFocus(
             moreFocus,
             cursor,
@@ -237,9 +250,15 @@ fun ShowScreen(
             state = listState,
             focusScroll = false
         ) {
-            var rowIndex = 0
+            // A value, not the running counter: an item composes after the builder has walked the
+            // whole list, so a captured counter would put the header's requester on the last row.
+            val tilesIndex = 0
+            var rowIndex = tilesIndex
             item(key = "tiles") {
-                SidekitItemRow(Modifier.listFade(listState, rowIndex)) {
+                SidekitItemRow(
+                    Modifier.listFade(listState, tilesIndex)
+                        .then(rememberListItemModifier(cursor, tilesIndex))
+                ) {
                     ContextPlayTile(
                         collection.key,
                         playback.origin,
@@ -272,12 +291,13 @@ fun ShowScreen(
                 }
             }
             rowIndex += 1
+            val metaIndex = rowIndex
             item(key = "meta") {
                 // A show has no destination on its credit line: the publisher is a fact, not a
                 // page, so the line is the same InfoLine every collection page uses, unlinked.
                 InfoLine(
                     collectionInfo(collection),
-                    Modifier.padding(start = 12.dp, end = 12.dp).listFade(listState, rowIndex)
+                    Modifier.padding(start = 12.dp, end = 12.dp).listFade(listState, metaIndex)
                 )
             }
             rowIndex += 1
@@ -352,10 +372,11 @@ fun ShowScreen(
             }
             rowIndex += collection.items.size
             if (collection.items.isEmpty()) {
+                val emptyIndex = rowIndex
                 item(key = "emptyEpisodes") {
                     EmptyMessage(
                         resources.getString(R.string.podcast_no_episodes),
-                        Modifier.listFade(listState, rowIndex),
+                        Modifier.listFade(listState, emptyIndex),
                         hint = resources.getString(R.string.podcast_no_episodes_hint)
                     )
                 }

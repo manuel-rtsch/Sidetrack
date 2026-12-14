@@ -439,12 +439,13 @@ internal fun LibraryScreen(
         val moreFocus = rememberLoadMoreFocus()
         val loading = items.isEmpty() && library.libraryLoading
         ListReorderAutoScroll(reorder, moveDraft)
-        // One cursor for the whole list: the category row at index 0, the page's rows below it.
+        // One cursor for the whole list: the category row at index 0, the page's rows below it. The
+        // row is chrome above the run, so a hold stops on the first row and a fresh press climbs.
         val cursor = rememberListCursor(
             padding = padding,
             listState = listState,
             gutters = listOf(libraryGutters),
-            edgeAtTop = true
+            topChrome = 1
         )
         val viewport = rememberLibraryViewport(
             library = library,

@@ -97,8 +97,17 @@ fun ArtistSongsScreen(
         // Tiles, then the "All songs" label, then the rows.
         val songsBase = 2
         LaunchedEffect(artist.id) { songsFocus.reset() }
-        val cursor = rememberListCursor(padding, listState, listOf(rows.focus))
-        cursor.declare(songsBase + songs.size - 1 + (if (hasMore) 1 else 0))
+        // The tiles and the rows: the "All songs" label between them is not a place — nothing
+        // focusable stands on it, so a step skips it the way the eye does.
+        // The tiles lead the list: a hold among the rows stops on the first one, and only a fresh
+        // press climbs up onto the header, the way a hold stops on the last row at the other end.
+        val cursor = rememberListCursor(padding, listState, listOf(rows.focus), topChrome = 1)
+        cursor.declare(
+            buildList {
+                add(0)
+                addAll(songsBase until songsBase + songs.size + (if (hasMore) 1 else 0))
+            }
+        )
         LoadMoreFocus(songsFocus, cursor, songs.size, loadingMore, firstItemListIndex = songsBase)
         val songKeys = remember(songs) { mediaRowKeys(songs) }
         // Coming back from Save to (or from Now Playing) keeps the row the user was on.
@@ -116,7 +125,10 @@ fun ArtistSongsScreen(
             state = listState,
             focusScroll = false
         ) {
-            var rowIndex = 0
+            // A value, not the running counter: an item composes after the builder has walked the
+            // whole list, so a captured counter would put the header's requester on the last row.
+            val tilesIndex = 0
+            var rowIndex = tilesIndex
             item(key = "tiles") {
                 ArtistTiles(
                     artist,
@@ -125,8 +137,8 @@ fun ArtistSongsScreen(
                     onPlayPause,
                     onArtwork,
                     listState,
-                    rowIndex,
-                    rememberListItemModifier(cursor, rowIndex)
+                    tilesIndex,
+                    rememberListItemModifier(cursor, tilesIndex)
                 )
             }
             rowIndex += 1

@@ -541,6 +541,9 @@
     <string name="a11y_seek_position">%1$s von %2$s</string>
     <string name="playback_playing">Läuft</string>
     <string name="playback_paused">Pausiert</string>
+    <!-- Zwei Zeilen-Zustände in einer Ansage: erst die Wiedergabe, dann die Mitgliedschaft. Das
+         Trennzeichen steht hier, damit eine Übersetzung es verschieben kann. -->
+    <string name="a11y_row_state">%1$s, %2$s</string>
     <string name="list_explicit_badge">E</string>
     <string name="artist_more_songs">Mehr Titel</string>
     <string name="category_album">Album</string>

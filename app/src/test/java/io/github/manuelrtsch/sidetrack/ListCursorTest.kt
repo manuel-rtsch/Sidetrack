@@ -59,12 +59,19 @@ class ListCursorTest {
     private fun top(text: String): Float =
         compose.onNodeWithText(text).getUnclippedBoundsInRoot().top.value
 
-    private fun rowsOnly(rows: Int = 6) = setUp(leading = false, rows = rows)
+    private fun rowsOnly(rows: Int = 6) = setUp(chrome = 0, rows = rows)
 
     /** A list whose first item is a slot above the rows, like the library's category row. */
-    private fun withLeading() = setUp(leading = true, rows = 6)
+    private fun withLeading() = setUp(chrome = 1, rows = 6)
 
-    private fun setUp(leading: Boolean, rows: Int) {
+    /**
+     * An album page: the header tiles, then the artist credit, then the rows. Both slots above the
+     * rows are the page's chrome, not part of the run.
+     */
+    private fun withTwoChromeSlots() = setUp(chrome = 2, rows = 6)
+
+    private fun setUp(chrome: Int, rows: Int) {
+        val leading = chrome > 0
         compose.setContent {
             SidekitPreviewFrame {
                 val padding = PaddingValues(bottom = 16.dp)
@@ -74,9 +81,9 @@ class ListCursorTest {
                     val state = rememberLazyListState()
                     listState = state
                     val listCursor =
-                        rememberListCursor(padding, state, emptyList(), edgeAtTop = leading)
+                        rememberListCursor(padding, state, emptyList(), topChrome = chrome)
                     cursor = listCursor
-                    listCursor.declare(rows - 1 + (if (leading) 1 else 0))
+                    listCursor.declare(rows - 1 + chrome)
                     SidekitList(
                         padding,
                         modifier = Modifier.listCursorKeys(listCursor),
@@ -94,14 +101,20 @@ class ListCursorTest {
                                 )
                             }
                         }
+                        if (chrome > 1) {
+                            item(key = "credit") {
+                                SidekitItem(
+                                    "Credit",
+                                    Modifier.then(rememberListItemModifier(listCursor, 1)),
+                                    onClick = {}
+                                )
+                            }
+                        }
                         itemsIndexed(List(rows) { it }) { index, _ ->
                             SidekitItem(
                                 "Row $index",
                                 Modifier.then(
-                                    rememberListItemModifier(
-                                        listCursor,
-                                        if (leading) index + 1 else index
-                                    )
+                                    rememberListItemModifier(listCursor, chrome + index)
                                 ),
                                 onClick = {}
                             )
@@ -226,6 +239,34 @@ class ListCursorTest {
 
         compose.onNodeWithText("Leading").assertIsFocused()
         compose.onNodeWithText("Leading").assertIsDisplayed()
+    }
+
+    @Test
+    fun aHeldUpStopsOnTheFirstRowRatherThanTheCreditLine() {
+        withTwoChromeSlots()
+        compose.onNodeWithText("Row 2").requestFocus()
+        compose.waitForIdle()
+
+        compose.holdKey(Key.DirectionUp)
+
+        // A credit line is a place a single press reaches, not a row: a skim stays on the rows and
+        // stops on the first one, the way it stops on the last.
+        compose.onNodeWithText("Row 0").assertIsFocused()
+        compose.onNodeWithText("Credit").assertIsNotFocused()
+    }
+
+    @Test
+    fun freshPressesWalkTheChromeAboveTheRows() {
+        withTwoChromeSlots()
+        compose.onNodeWithText("Row 0").requestFocus()
+        compose.waitForIdle()
+
+        compose.press(Key.DirectionUp)
+        compose.onNodeWithText("Credit").assertIsFocused()
+
+        compose.press(Key.DirectionUp)
+        compose.onNodeWithText("Leading").assertIsFocused()
+        compose.onNodeWithText("Credit").assertIsNotFocused()
     }
 
     @Test

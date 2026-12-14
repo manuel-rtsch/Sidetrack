@@ -611,12 +611,13 @@ internal fun SearchResultsScreen(
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
-        // One cursor for the results list: the category row at index 0, the rows below it.
+        // One cursor for the results list: the category row at index 0, the rows below it. The row
+        // is chrome above the run, so a hold stops on the first result and a fresh press climbs.
         val cursor = rememberListCursor(
             padding = padding,
             listState = listState,
             gutters = listOf(searchGutters),
-            edgeAtTop = true
+            topChrome = 1
         )
         val viewport = rememberSearchViewport(
             query = search.query,
