@@ -33,10 +33,12 @@ class UiCopyPolicyTest {
 
     /**
      * English reuses a word where a translation needs a different grammatical context. The
-     * queue is the one case: action_queue is the verb "Einreihen", queue_title the noun
-     * "Warteschlange". See docs/dev/copy.md.
+     * queue is one case: action_queue is the verb "Einreihen", queue_title the noun
+     * "Warteschlange". The edits are the other: action_edit_search names the term it changes,
+     * while a11y_edit is the spoken label of a row's edit tile. See docs/dev/copy.md.
      */
-    private val contextSplits = setOf(setOf("action_queue", "queue_title"))
+    private val contextSplits =
+        setOf(setOf("action_queue", "queue_title"), setOf("action_edit_search", "a11y_edit"))
 
     private val app = moduleDir("app")
 
