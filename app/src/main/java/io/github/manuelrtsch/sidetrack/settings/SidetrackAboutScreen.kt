@@ -217,10 +217,14 @@ fun SidetrackAboutScreen(
                     )
                 }
             }
-            row("diagnostics") { modifier ->
-                // The reports a user can actually send: the two files under Download/Sidetrack. The
-                // row is the whole instruction, so a bug report no longer needs adb or a path.
-                if (share != null) {
+            // Nothing to send means no row: an inline sentence sat in the trailing value's slot
+            // and, because an end-aligned value keeps its slot by weight, took the label's width
+            // with it — leaving a dead row that could only name itself.
+            if (share != null) {
+                row("diagnostics") { modifier ->
+                    // The reports a user can actually send: the two files under Download/Sidetrack.
+                    // The row is the whole instruction, so a bug report no longer needs adb or a
+                    // path.
                     SidetrackItem(
                         resources.getString(R.string.about_diagnostics),
                         modifier,
@@ -228,13 +232,6 @@ fun SidetrackAboutScreen(
                         onClick = {
                             runCatching { context.startActivity(Intent.createChooser(share, null)) }
                         }
-                    )
-                } else {
-                    SidetrackItem(
-                        resources.getString(R.string.about_diagnostics),
-                        modifier,
-                        secondary = resources.getString(R.string.about_diagnostics_empty),
-                        secondaryToEnd = true
                     )
                 }
             }

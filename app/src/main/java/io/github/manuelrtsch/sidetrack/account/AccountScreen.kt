@@ -94,11 +94,12 @@ fun AccountScreen(
                 }
                 if (onConnectAccount != null) {
                     row("account-link") { modifier ->
+                        // The row's label is the whole instruction. A sentence in the trailing
+                        // value's slot competed with it for the row's width instead of sitting
+                        // beside it, and the label lost: an end-aligned value keeps its slot.
                         SidetrackItem(
                             resources.getString(R.string.settings_connect_account),
                             modifier,
-                            secondary = resources.getString(R.string.settings_connect_account_hint),
-                            secondaryToEnd = true,
                             onClick = onConnectAccount
                         )
                     }

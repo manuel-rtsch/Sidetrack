@@ -272,7 +272,6 @@
     <string name="settings_service">Dienst</string>
     <string name="settings_signed_in">Angemeldet</string>
     <string name="settings_connect_account">Konto verbinden</string>
-    <string name="settings_connect_account_hint">Öffnet deine Bibliothek, gespeicherte Titel und Playlists</string>
     <string name="settings_not_signed_in">Nicht angemeldet</string>
     <string name="settings_audio_quality">Audioqualität</string>
     <string name="settings_playback">Wiedergabe</string>
@@ -304,7 +303,6 @@
     <string name="about_sidekit_fork">Fork von Harlen Postills Sidekit</string>
     <string name="about_licenses">Lizenzen</string>
     <string name="about_diagnostics">Diagnose senden</string>
-    <string name="about_diagnostics_empty">Noch nichts aufgezeichnet</string>
     <string name="license_missing">Dieser Build enthält keinen Lizenztext. Lies stattdessen die LICENSE-&#8203;Datei im Repository.</string>
 
     <string name="appearance_theme">Design</string>

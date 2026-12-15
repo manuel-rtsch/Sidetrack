@@ -16,6 +16,8 @@ a hand-picked order.
 - The Library gains an Order mode: a hand-picked, per-category order with keypad and touch lifting.
 - The search results page names its term and source in the info line instead of a title, and caps
   the stored query at 32 characters.
+- Connect account and Share diagnostics state their own names again: a sentence in the trailing
+  value's slot had taken the row's width and left the label clipped out of it.
 - Appearance moves the Now Playing choice out of the layout page, under its own heading.
 - A held Down stops on the list's last row instead of walking onto the bar and Back.
 - Leaving a row with Up or Down drops its options and its border on the same key, so the border

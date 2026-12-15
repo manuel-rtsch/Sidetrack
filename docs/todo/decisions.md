@@ -39,6 +39,15 @@ the contract wins.
   while only English exists the system falls back to the default resources.
 - A label names the kind, never the item; names travel in `contentDescription`/`onClickLabel`,
   where they cost no width.
+- **A row's trailing value is a short state, never a sentence.** `SidetrackItem(secondary = …,
+  secondaryToEnd = true)` gives the title `weight(1f)` and the value its intrinsic width, which is
+  what keeps "On", "Off", a bitrate or a service name in their slot while the label ellipsises
+  around them. A sentence inverts that trade: *Opens your library, saves and playlists* and
+  *Nothing recorded yet* took the row's width and squeezed the label to zero, so *Connect account*
+  and *Share diagnostics* drew unlabelled. Both sentences are gone rather than moved — the label is
+  the instruction, and Share diagnostics is absent while there is nothing to send, because a row
+  that can neither act nor say why is not worth drawing. Not taken: weighting the value as well,
+  which splits the row evenly and truncates short labels that had the room.
 - One English sentence has one resource. `UiCopyPolicyTest` guards the naming rule, the
   one-sentence-one-key rule, the brand-name opt-outs and the manifest's four names.
 - **Spoken-only copy takes the `a11y_` prefix.** A key that is only ever spoken — a
