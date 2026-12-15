@@ -20,11 +20,11 @@ import io.github.manuelrtsch.sidetrack.core.loading
  *
  * It is a tailless chevron rather than Sidekit's `arrow_right_alt`, whose long stem made the row
  * read as "next" and left a wide mark beside short labels. The drawable is cropped to the glyph's
- * own outline, so the row only reserves the width the chevron actually paints instead of a 30 dp
- * square around a mostly transparent icon. [RowLinkArrowSize] still names the square the icon was
- * designed for; the chevron is scaled out of it at the same visual size as before.
+ * own outline, so the row only reserves the width the chevron actually paints instead of a square
+ * around a mostly transparent icon. [RowLinkArrowSize] still names the square the icon was designed
+ * for; the chevron is scaled out of it at the same visual size as before.
  */
-val RowLinkArrowSize: Dp = 30.dp
+val RowLinkArrowSize: Dp = 32.dp
 
 /** The smaller arrow inside a line of text that acts as a link, such as the album's artist line. */
 val InlineLinkArrowSize: Dp = 18.dp
@@ -40,9 +40,9 @@ private const val CHEVRON_WIDTH_OF_BOX = 274f / 960f
 private const val CHEVRON_HEIGHT_OF_BOX = 458f / 960f
 
 /**
- * The trailing inset every arrow row uses. It is the gap that centres the 30 dp loading record in
- * a compact (74 dp) row: (74 - 30) / 2 = 22 dp above, right and below. Content rows reuse the same
- * inset, so their arrows and a footer's spinner form one column down the screen.
+ * The trailing inset every arrow row uses: the gap that centres the arrow's square in a compact
+ * row. Content rows reuse the same inset, so their arrows and a footer's spinner form one column
+ * down the screen.
  */
 @Composable
 fun rowLinkArrowInset(): Dp = (SidekitTheme.spacing.compactRowHeight - RowLinkArrowSize) / 2

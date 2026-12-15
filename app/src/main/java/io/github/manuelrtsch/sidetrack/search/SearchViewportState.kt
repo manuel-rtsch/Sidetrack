@@ -59,7 +59,9 @@ internal fun rememberSearchViewport(
     searchGutters: RowGutterState,
     moreFocus: LoadMoreFocusState,
     scopeFocus: Map<SearchScope, FocusRequester>,
-    gate: CategoryHoldGate
+    gate: CategoryHoldGate,
+    /** The query line owns list slot zero, so the category row is the next slot. */
+    categoryRowIndex: Int = 1
 ): CategoryViewportState<SearchScope> {
     val viewports = remember(query) { mutableStateMapOf<SearchScope, CategoryViewport>() }
     // The results page has no search field to hand the cursor down from. When the first page
@@ -86,7 +88,8 @@ internal fun rememberSearchViewport(
         moreFocus = moreFocus,
         gate = gate,
         focusRequesters = scopeFocus,
-        onSwitch = setScope
+        onSwitch = setScope,
+        categoryRowIndex = categoryRowIndex
     )
 
     // A query may return nothing in the selected category, and toggling categories can remove the

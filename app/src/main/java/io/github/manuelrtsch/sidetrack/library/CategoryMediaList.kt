@@ -41,6 +41,7 @@ import io.github.manuelrtsch.sidetrack.ui.declare
 import io.github.manuelrtsch.sidetrack.ui.listCursorItem
 import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
 import io.github.manuelrtsch.sidetrack.ui.listReorderGestures
+import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier
 import io.github.manuelrtsch.sidetrack.ui.rememberListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.reorderLiftDraw
 
@@ -71,8 +72,8 @@ internal class CategoryPageState(
 )
 
 /**
- * A category's media list: the category row in slot zero, the page's rows below it, and the footer
- * past them.
+ * A category's media list: an optional leading chrome row, the category row, the page's rows below
+ * it, and the footer past them.
  *
  * [items] is what this category currently holds, in display order. [categoryRow] receives the
  * modifier the row needs in the list (its cursor place, its fade and the gap under it) rather than
@@ -100,6 +101,16 @@ internal fun CategoryMediaList(
     moreFocus: LoadMoreFocusState,
     /** The held-arrow switch the viewport attaches to a row body. */
     holdSwitch: Modifier,
+    /**
+     * A chrome row above the category row, in list slot zero, such as search's query line. It is
+     * still a list item, so it scrolls and fades with the page rather than sitting above the list.
+     */
+    leadingRow: (@Composable (Modifier) -> Unit)? = null,
+    /**
+     * Whether [leadingRow] is a focus stop of its own. False leaves the cursor's first place on the
+     * category row, so a decorative line above the row is never a stop with nothing to open.
+     */
+    leadingIsPlace: Boolean = leadingRow != null,
     /** The square category buttons, in the list's own slot. */
     categoryRow: @Composable (Modifier) -> Unit,
     /**
@@ -121,29 +132,38 @@ internal fun CategoryMediaList(
     showMembership: Boolean = false
 ) {
     val footer = page.hasMore && reorder == null && items.isNotEmpty()
-    // The category row, the page's rows, and the footer behind them. The cursor's span is the
-    // list's own knowledge, so a key can never move it onto a decorative row such as the egg.
-    val last = if (footer) {
-        FIRST_CONTENT_ROW_INDEX + items.size
+    // The optional leading row shifts the category row and everything below it by one slot.
+    val categoryIndex = if (leadingRow == null) {
+        CATEGORY_ROW_LIST_INDEX
     } else {
-        FIRST_CONTENT_ROW_INDEX +
+        CATEGORY_ROW_LIST_INDEX + 1
+    }
+    val firstContentIndex = categoryIndex + 1
+    // The category row, the page's rows, and the footer behind them. The cursor's span is the
+    // list's own knowledge, so a key can never move it onto a decorative row such as the egg. A
+    // leading row that is not a destination is left out of the span without changing the layout.
+    val last = if (footer) {
+        firstContentIndex + items.size
+    } else {
+        firstContentIndex +
             items.size -
             1
     }
+    val firstPlace = if (leadingIsPlace) 0 else categoryIndex
     // A reorder moves the rows itself: the cursor must not park them while the mode is open.
-    cursor.declare(last, parking = reorder == null)
+    cursor.declare((firstPlace..last).toList(), parking = reorder == null)
     LoadMoreFocus(
         moreFocus,
         cursor,
         items.size,
         page.morePending,
-        firstItemListIndex = FIRST_CONTENT_ROW_INDEX
+        firstItemListIndex = firstContentIndex
     )
     val rowKeys = remember(items) { mediaRowKeys(items) }
     val reorderGestures = if (reorder != null) {
         Modifier.listReorderGestures(
             state = reorder,
-            firstItem = FIRST_CONTENT_ROW_INDEX,
+            firstItem = firstContentIndex,
             count = items.size,
             onPickUp = onReorderPickUp,
             onDrop = onReorderMove
@@ -158,16 +178,23 @@ internal fun CategoryMediaList(
             state = listState,
             focusScroll = false
         ) {
-            // The category row is the first list item, not a header above the list: it scrolls away
-            // with the content and shares the list fade with the rows below it. While a reorder
-            // owns the list its five buttons are not a destination, so the slot stays empty to
-            // keep every media row's list index unchanged.
+            if (leadingRow != null) {
+                item(key = "leading") {
+                    leadingRow(
+                        rememberListItemModifier(cursor, 0).listFade(listState, 0)
+                    )
+                }
+            }
+            // The category row is a list item, not a header above the list: it scrolls away with
+            // the content and shares the list fade with the rows below it. While a reorder owns the
+            // list its five buttons are not a destination, so the slot stays empty to keep every
+            // media row's list index unchanged.
             item(key = "filters") {
                 if (reorder == null) {
                     categoryRow(
                         Modifier
-                            .listCursorItem(cursor, 0)
-                            .listFade(listState, CATEGORY_ROW_LIST_INDEX)
+                            .listCursorItem(cursor, categoryIndex)
+                            .listFade(listState, categoryIndex)
                             .padding(bottom = SidekitTheme.spacing.pageGap)
                     )
                 }
@@ -175,7 +202,7 @@ internal fun CategoryMediaList(
             if (items.isEmpty()) {
                 if (empty != null) {
                     item(key = "empty") {
-                        empty(Modifier.listFade(listState, FIRST_CONTENT_ROW_INDEX))
+                        empty(Modifier.listFade(listState, firstContentIndex))
                     }
                 }
                 return@SidekitList
@@ -185,7 +212,7 @@ internal fun CategoryMediaList(
                 key = { index, _ -> rowKeys[index] },
                 contentType = { _, item -> mediaContentType(item) }
             ) { index, item ->
-                val listIndex = FIRST_CONTENT_ROW_INDEX + index
+                val listIndex = firstContentIndex + index
                 val requester = rememberListItemRequester(cursor, listIndex)
                 var modifier: Modifier = Modifier
                     .listCursorItem(cursor, listIndex)
@@ -226,7 +253,7 @@ internal fun CategoryMediaList(
             }
             if (footer) {
                 item(key = "more") {
-                    val index = FIRST_CONTENT_ROW_INDEX + items.size
+                    val index = firstContentIndex + items.size
                     ListItemRequester(cursor, index, moreFocus.moreFocus)
                     LoadMoreRow(
                         page.moreLabel,

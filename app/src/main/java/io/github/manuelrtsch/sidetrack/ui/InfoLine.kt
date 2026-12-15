@@ -128,10 +128,15 @@ private val InfoLineInset = 16.dp
 
 /** How much room the gap and the link arrow keep from the two labels. */
 private val InfoLineGap = 8.dp
-private val InfoLineArrowSlot = 16.dp
 
-/** Slightly larger than the inline arrow elsewhere: this line is a destination in its own right. */
-private val InfoLineArrowSize = 22.dp
+/**
+ * Breathing room above and below. The line is a short strip between the tiles and the rows, and
+ * the old 4 dp made it read as if it touched both.
+ */
+private val InfoLineVertical = 8.dp
+
+/** The arrow's cropped width plus its start gap, rounded up for the stack decision. */
+private val InfoLineArrowSlot = 18.dp
 
 /**
  * The line under a page's tiles: the credit on the left, the facts right-aligned, and the link
@@ -195,7 +200,7 @@ internal fun InfoLine(
                     Modifier
                 }
             )
-            .padding(horizontal = InfoLineInset, vertical = 4.dp)
+            .padding(horizontal = InfoLineInset, vertical = InfoLineVertical)
     ) {
         val creditWidth = if (text.credit.isNotBlank()) {
             measurer.measure(
@@ -243,7 +248,7 @@ internal fun InfoLine(
                 if (onClick !=
                     null
                 ) {
-                    LinkArrow(Modifier.padding(start = 8.dp), size = InfoLineArrowSize)
+                    LinkArrow(Modifier.padding(start = 8.dp))
                 }
             }
         } else {
@@ -282,7 +287,7 @@ internal fun InfoLine(
                 if (onClick !=
                     null
                 ) {
-                    LinkArrow(Modifier.padding(start = 8.dp), size = InfoLineArrowSize)
+                    LinkArrow(Modifier.padding(start = 8.dp))
                 }
             }
         }

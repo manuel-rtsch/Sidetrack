@@ -76,12 +76,15 @@ internal fun <T> recordCategorySwitch(
     listState: LazyListState,
     focusedKey: String?,
     focusedIndex: Int,
-    lastFocusedRowKey: String?
+    lastFocusedRowKey: String?,
+    firstContentRowIndex: Int = FIRST_CONTENT_ROW_INDEX
 ): CategoryViewport? {
     // [focusedIndex] is the live focus; [focusedKey] may be the remembered row instead, and the
     // two must not be conflated: only a row the user can see counts as "switched from the list".
     val focusedVisible = focusedIndex >= 0 &&
-        listState.layoutInfo.visibleItemsInfo.any { it.index == focusedIndex + 1 }
+        listState.layoutInfo.visibleItemsInfo.any {
+            it.index == firstContentRowIndex + focusedIndex
+        }
     if (focusedVisible || viewports[from] == null) {
         viewports[from] = listState.captureViewport(focusedKey ?: lastFocusedRowKey)
     }
@@ -194,7 +197,12 @@ internal fun <T> rememberCategoryViewport(
     moreFocus: LoadMoreFocusState,
     gate: CategoryHoldGate,
     focusRequesters: Map<T, FocusRequester>,
-    onSwitch: (T) -> Unit
+    onSwitch: (T) -> Unit,
+    /**
+     * The list slot of the category row. A screen with a leading chrome row of its own shifts the
+     * row and every content slot down one.
+     */
+    categoryRowIndex: Int = CATEGORY_ROW_LIST_INDEX
 ): CategoryViewportState<T> {
     val lastFocusedRowKey = rememberLastFocusedRowKey(rows, gutters)
     // A return is not a visit. `NavHost` keeps the list's own state, so the slot the user left is
@@ -212,7 +220,7 @@ internal fun <T> rememberCategoryViewport(
 
     // The cursor's place on the category row is the button the user picked, not whichever chip
     // focus search would have found above the list.
-    ListItemRequester(cursor, 0, focusRequesters.getValue(category))
+    ListItemRequester(cursor, categoryRowIndex, focusRequesters.getValue(category))
 
     SettledViewportEffect(
         settledKey = (rows.focus.openKey ?: gutters.openKey)?.toString(),
@@ -235,7 +243,8 @@ internal fun <T> rememberCategoryViewport(
                 listState = listState,
                 focusedKey = liveKey ?: lastFocusedRowKey.value,
                 focusedIndex = items.indexOfRowKey(liveKey),
-                lastFocusedRowKey = lastFocusedRowKey.value
+                lastFocusedRowKey = lastFocusedRowKey.value,
+                firstContentRowIndex = categoryRowIndex + 1
             )
             restoreListFocus = !fromRow
             lastFocusedRowKey.value = null
@@ -262,7 +271,7 @@ internal fun <T> rememberCategoryViewport(
         if (branch != CATEGORY_BRANCH_LIST) {
             // A branch with no rows of its own (empty, loading, failed) has nothing to restore. A
             // page that is not drawing its list owns its own entry focus and asks for nothing.
-            if (branch != CATEGORY_BRANCH_TOP) cursor.moveTo(0)
+            if (branch != CATEGORY_BRANCH_TOP) cursor.moveTo(categoryRowIndex)
             return@LaunchedEffect
         }
         val viewport = pendingViewport
@@ -270,7 +279,7 @@ internal fun <T> rememberCategoryViewport(
         if (viewport != null && restoreListFocus) {
             val row = listState.restoreViewport(viewport, items)
             returning = false
-            cursor.moveTo(FIRST_CONTENT_ROW_INDEX + row)
+            cursor.moveTo(categoryRowIndex + 1 + row)
             return@LaunchedEffect
         }
         if (returning) {
@@ -284,12 +293,12 @@ internal fun <T> rememberCategoryViewport(
         // sits at the top. Browsing the row must not scroll it away and drop the cursor into the
         // restored content; a held arrow from a row body is the only switch allowed to restore
         // that category's row.
-        cursor.moveTo(0)
+        cursor.moveTo(categoryRowIndex)
     }
 
     return CategoryViewportState(
         switch = { switch(it, true) },
         holdSwitch = holdSwitch,
-        requestRowFocus = { cursor.moveTo(0) }
+        requestRowFocus = { cursor.moveTo(categoryRowIndex) }
     )
 }

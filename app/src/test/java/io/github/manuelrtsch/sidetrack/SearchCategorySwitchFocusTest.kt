@@ -53,6 +53,29 @@ class SearchCategorySwitchFocusTest {
         compose.onNodeWithText("Late Night Drive").assertExists()
     }
 
+    /** Down from the query line lands on the category row, not the first result below it. */
+    @Test
+    fun downFromTheInfoLineLandsOnTheCategoryRow() {
+        show(scopes = SearchScope.entries.toSet() - SearchScope.Shows)
+        compose.onNodeWithText("night").requestFocus()
+        compose.waitForIdle()
+        compose.onNodeWithText("night").assertIsFocused()
+        compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Tracks").assertIsFocused()
+    }
+
+    /** Up from the category row returns to the query line above it. */
+    @Test
+    fun upFromTheCategoryRowReturnsToTheInfoLine() {
+        show(scopes = SearchScope.entries.toSet() - SearchScope.Shows)
+        compose.onNodeWithContentDescription("Tracks").requestFocus()
+        compose.waitForIdle()
+        compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionUp) }
+        compose.waitForIdle()
+        compose.onNodeWithText("night").assertIsFocused()
+    }
+
     /** Up from the first result returns to the selected category row. */
     @Test
     fun upFromFirstResultReturnsToTheSelectedCategoryRow() {

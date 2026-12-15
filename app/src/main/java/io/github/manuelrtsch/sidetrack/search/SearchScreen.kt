@@ -1,10 +1,8 @@
 package io.github.manuelrtsch.sidetrack.search
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -500,6 +498,13 @@ private fun SearchHistoryRow(
 }
 
 /**
+ * The results list puts the query line in slot zero, above the category row. The two are separate
+ * focus stops, so Down from the line lands on the row and Up from the row returns to it; the
+ * results begin one slot below the row.
+ */
+private const val SEARCH_CATEGORY_ROW_INDEX = 1
+
+/**
  * The results page for the submitted query. The term heads the info line above the results and
  * cannot be edited here: Back returns to the field holding it. The info line's tap opens the
  * category chooser, and toggling one searches again. No options: a search's answer owes the
@@ -597,6 +602,9 @@ internal fun SearchResultsScreen(
     // The screen root uses it to swallow the repeats and the release.
     val holdGate = remember { CategoryHoldGate() }
     val showFilters = hasQuery && !loading && !failed
+    // A filtered search makes the info line a tap back to the chooser, and therefore a focus stop
+    // of its own above the category row. Without it the line is a label, not a place.
+    val infoLineLinked = filterSummary != null
     // The first category is fetched before the others. A tab opened while its first page is still
     // on the way has no page yet, which is not the same as a category with no matches.
     val scopePending = scope !in search.loadedScopes && search.searchPending
@@ -614,13 +622,14 @@ internal fun SearchResultsScreen(
     ) { padding ->
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
-        // One cursor for the results list: the category row at index 0, the rows below it. The row
-        // is chrome above the run, so a hold stops on the first result and a fresh press climbs.
+        // One cursor for the results list: the query line in slot zero, the category row next, and
+        // the rows below them. The chrome above the run is not part of it, so a hold stops on the
+        // first result and a fresh press climbs.
         val cursor = rememberListCursor(
             padding = padding,
             listState = listState,
             gutters = listOf(searchGutters),
-            topChrome = 1
+            topChrome = if (infoLineLinked) 2 else 1
         )
         val viewport = rememberSearchViewport(
             query = search.query,
@@ -638,7 +647,8 @@ internal fun SearchResultsScreen(
             searchGutters = searchGutters,
             moreFocus = moreFocus,
             scopeFocus = filterFocus,
-            gate = holdGate
+            gate = holdGate,
+            categoryRowIndex = SEARCH_CATEGORY_ROW_INDEX
         )
         // A new query opens from the top; a scope change is handled by the viewport, which also
         // keeps the cursor on the category row.
@@ -684,70 +694,73 @@ internal fun SearchResultsScreen(
             ),
             moreFocus = moreFocus,
             holdSwitch = viewport.holdSwitch,
-            // Like the library, the category row is the first list item, so it scrolls away with
-            // the content.
-            categoryRow = { modifier ->
-                Column(modifier) {
-                    // Past tense above the results: a search glyph stands in for the word
-                    // "Results" and the query reads beside it — the page's subject earns the
-                    // line's style and width. Where categories were left out, the summary drops
-                    // to a second row, as does the tap to the chooser.
-                    InfoLine(
-                        text = InfoLineText(
-                            query,
-                            filterSummary?.let {
-                                resources.getString(R.string.search_results_from, it)
-                            }.orEmpty()
-                        ),
-                        stacked = filterSummary != null,
-                        creditLeading = {
-                            val iconSize = with(LocalDensity.current) {
-                                SidekitTheme.typography.bodySmall.fontSize.toDp()
-                            }
-                            SidekitIconImage(
-                                SidekitIcon.Search,
-                                contentDescription = null,
-                                size = iconSize,
-                                tint = SidekitTheme.colors.light,
-                                modifier = Modifier.padding(end = 4.dp)
-                            )
-                        },
-                        onClick = if (filterSummary != null &&
-                            rows.bar.selection == null
-                        ) {
-                            onScopes
-                        } else {
-                            null
-                        },
-                        onClickLabel = resources.getString(R.string.a11y_change_search_categories)
-                    )
-                    Spacer(Modifier.height(SidekitTheme.spacing.pageGap))
-                    ContentFilterRow(
-                        filters = SearchScope.entries,
-                        selected = scope,
-                        icon = { it.icon },
-                        label = { it.label.resolve(resources) },
-                        onSelect = viewport.switch,
-                        focusRequesters = filterFocus,
-                        // A row action bar owns the focus while it is open: leaving the category
-                        // buttons focusable let touch-mode exit select one and dispose that very row.
-                        acceptsFocus = rows.bar.selection == null,
-                        // An unanswerable category stays for the row's shape but takes no click and no
-                        // focus: it would only ever show an empty list.
-                        enabled = { it in supportedScopes && it in search.searchScopes },
-                        disabledLabel = {
-                            resources.getString(
-                                if (it in
-                                    supportedScopes
-                                ) {
-                                    R.string.toggle_off
-                                } else {
-                                    R.string.filter_not_available
-                                }
-                            )
+            // The query line is its own list item, so Up/Down can stop on it separately from the
+            // category row below and the list's 3 dp gap keeps its focus ring off that row. It
+            // still scrolls and fades with the page.
+            leadingRow = { modifier ->
+                // Past tense above the results: a search glyph stands in for the word "Results"
+                // and the query reads beside it — the page's subject earns the line's style and
+                // width. Where categories were left out, the summary drops to a second row, as
+                // does the tap to the chooser.
+                InfoLine(
+                    text = InfoLineText(
+                        query,
+                        filterSummary?.let {
+                            resources.getString(R.string.search_results_from, it)
+                        }.orEmpty()
+                    ),
+                    modifier = modifier,
+                    stacked = filterSummary != null,
+                    creditLeading = {
+                        val iconSize = with(LocalDensity.current) {
+                            SidekitTheme.typography.bodySmall.fontSize.toDp()
                         }
-                    )
-                }
+                        SidekitIconImage(
+                            SidekitIcon.Search,
+                            contentDescription = null,
+                            size = iconSize,
+                            tint = SidekitTheme.colors.light,
+                            modifier = Modifier.padding(end = 6.dp)
+                        )
+                    },
+                    onClick = if (infoLineLinked && rows.bar.selection == null) {
+                        onScopes
+                    } else {
+                        null
+                    },
+                    onClickLabel = resources.getString(R.string.a11y_change_search_categories)
+                )
+            },
+            leadingIsPlace = infoLineLinked,
+            // Like the library, the category row is a list item, so it scrolls away with the
+            // content.
+            categoryRow = { modifier ->
+                ContentFilterRow(
+                    filters = SearchScope.entries,
+                    selected = scope,
+                    icon = { it.icon },
+                    label = { it.label.resolve(resources) },
+                    onSelect = viewport.switch,
+                    focusRequesters = filterFocus,
+                    modifier = modifier,
+                    // A row action bar owns the focus while it is open: leaving the category
+                    // buttons focusable let touch-mode exit select one and dispose that very row.
+                    acceptsFocus = rows.bar.selection == null,
+                    // An unanswerable category stays for the row's shape but takes no click and no
+                    // focus: it would only ever show an empty list.
+                    enabled = { it in supportedScopes && it in search.searchScopes },
+                    disabledLabel = {
+                        resources.getString(
+                            if (it in
+                                supportedScopes
+                            ) {
+                                R.string.toggle_off
+                            } else {
+                                R.string.filter_not_available
+                            }
+                        )
+                    }
+                )
             },
             // Search is about finding a result; the duration is not part of that decision and
             // costs the title a large part of the row.
