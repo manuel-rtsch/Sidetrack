@@ -79,6 +79,7 @@ internal fun MediaListRow(
             audio = playback.audioFor(item),
             savedBadge = badge,
             saved = item.key.encode() in saved.savedCollectionKeys,
+            canSave = actions.canSaveCollection,
             onSave = { actions.onSaveCollection(item) },
             onAddToQueue = { actions.onQueuePlaylist(item) },
             onClick = { if (pickUp != null) pickUp(item) else actions.onPlaylist(item) }
@@ -95,6 +96,7 @@ internal fun MediaListRow(
             audio = playback.audioFor(item),
             savedBadge = badge,
             saved = item.key.encode() in saved.savedCollectionKeys,
+            canSave = actions.canSaveCollection,
             onSave = { actions.onSaveCollection(item) },
             onAddToQueue = { actions.onQueueAlbum(item) },
             onClick = { if (pickUp != null) pickUp(item) else actions.onAlbum(item) }
@@ -129,6 +131,7 @@ internal fun MediaListRow(
             audio = playback.audioFor(item),
             savedBadge = badge,
             saved = item.key.encode() in saved.savedCollectionKeys,
+            canSave = actions.canSaveCollection,
             onSave = { actions.onSaveCollection(item) },
             onAddLatestToQueue = { actions.onAddLatestShowToQueue(item) },
             onClick = { if (pickUp != null) pickUp(item) else actions.onShow(item) }

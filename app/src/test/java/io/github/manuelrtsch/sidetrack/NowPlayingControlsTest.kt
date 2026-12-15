@@ -46,7 +46,8 @@ class NowPlayingControlsTest {
         onSave: () -> Unit = {},
         onSaveTo: (
             (Track) -> Unit
-        )? = null
+        )? = null,
+        showSave: Boolean = true
     ): ChromeState {
         val chrome = ChromeState()
         val state = screenshotState().copy(
@@ -65,7 +66,8 @@ class NowPlayingControlsTest {
                             timer,
                             onSleepTimer = onSleepTimer,
                             onSave = onSave,
-                            onSaveTo = onSaveTo
+                            onSaveTo = onSaveTo,
+                            showSave = showSave
                         )
                     }
                 }
@@ -167,6 +169,20 @@ class NowPlayingControlsTest {
         compose.onNodeWithContentDescription(
             "Choose where to save ${track.title}; it is in Liked Songs"
         ).assertExists()
+        compose.onNodeWithContentDescription(
+            "Save ${track.title} to Liked Songs or a playlist"
+        ).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a session that cannot write the library has no save square`() {
+        // An anonymous YouTube Music session keeps playback and radio but has no account to save
+        // into; the square is absent rather than drawn and refused with NotConnected.
+        show(showSave = false, onSaveTo = {})
+
+        compose.onNodeWithContentDescription(
+            "Add ${track.title} to Liked Songs"
+        ).assertDoesNotExist()
         compose.onNodeWithContentDescription(
             "Save ${track.title} to Liked Songs or a playlist"
         ).assertDoesNotExist()

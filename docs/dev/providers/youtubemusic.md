@@ -54,6 +54,12 @@ grant.
   keypad is the keyboard — and Google decides whether it will accept an embedded viewer at all. That
   is why *No account* sits beside the page rather than behind it: a refused sign-in must
   never be a screen a user cannot leave.
+- **Without an account the UI hides the account's features.** The session is still live, so search,
+  playback and radio stay; Library, likes, artist follow and every playlist write disappear rather
+  than being offered and answered with `NotConnected`. The Library says *Your library needs an
+  account* and puts *Connect account* in its action bar. The app derives this from the runtime's
+  `accountLinked` flow (`ServiceCapabilities.forLinkedAccount`), so nothing is hidden for a service
+  whose session *is* its account.
 - **Connecting an account after skipping.** The session already exists, so this is not the picker's
   sign-in gate: `LinkableAccountRuntime` tells Settings that a live session carries no account, and
   the *Connect account* row opens the same `SignInKind.Web` page under a second route. The account is
@@ -89,7 +95,8 @@ grant.
   exists, the `VL` prefix is what turns it into a page address.
 - **Anonymous sessions never ask.** The catalog answers an empty page without a request, because
   YouTube would answer a visitor's empty "library" and the UI would print that as if the account had
-  nothing in it. The capability set is what decides whether the sections appear at all.
+  nothing in it. The capability set follows `accountLinked`: an anonymous session removes the four
+  library sections, so the Library shows its account-required page instead of four empty categories.
 - **Not here yet:** a targeted read for save state. YouTube Music has no "is this liked" call, so
   `isSaved` answers null and the heart follows the liked-songs page the app already loaded. Following
   answers null for the same reason and stays unoffered: see above.
@@ -124,11 +131,12 @@ grant.
   buttonRenderer.navigationEndpoint.watchEndpoint`, which also carries the seed `videoId` and a
   `params` of `wAEB`). No formula turns a channel id into an artist station — the button is the only
   place YouTube prints one, and an artist page without it has no radio.
-- **The four library sections are on, and a signed-out session shows them empty.**
-  `librarySections` names Liked, Playlists, Albums and Artists, so the Library row keeps them in
-  place whatever the session is; an anonymous catalog answers each one with an empty page and no
-  request, because YouTube would answer a visitor's empty "library" and the UI would print that as
-  if the account had nothing in it.
+- **The four library sections are on, and a signed-out session hides them.**
+  `librarySections` names Liked, Playlists, Albums and Artists, so a connected session keeps them in
+  place; an anonymous session removes them at the capability seam, and the Library shows a
+  *Your library needs an account* page with a connect action instead of four empty categories. The
+  catalog still answers an empty page without a request, because YouTube would answer a visitor's
+  empty "library" and the UI would print that as if the account had nothing in it.
 - `Track` is filled from what the row says: `videoId` is `id`, `artistId` is the row's `UC…` link and
   falls back to the name when the row has none, `albumId` is its `MPREb…` link (or the page's own id
   inside an album), `durationMs` is parsed back out of the `m:ss` run — the flex column on a search
@@ -212,9 +220,12 @@ grant.
   `PlaylistActions.ServerDecides`, so the buttons are offered and a refusal arrives as
   `NotAllowed` with YouTube's own words. A write drops the cached page it changed, so re-opening a
   playlist reads the service rather than the rows from before the edit.
-- **Every write needs the account.** A visitor gets `NotConnected` naming the Settings row, because
-  YouTube answers a visitor's like with a refusal — the button is not offered to fail, it is offered
-  to explain.
+- **Every write needs the account, and no button is offered without one.** A visitor gets
+  `NotConnected` if a write ever reaches the catalog, because YouTube answers a visitor's like with
+  a refusal. The UI no longer reaches that point: an anonymous session removes save, follow and all
+  playlist-edit capabilities, so the heart, Save to, the Save tile, New playlist and the editors
+  are absent. The same rule covers collection rows in search (`canSaveCollection`), which otherwise
+  would still show Save beside a row the account cannot write.
 
 ## Progress and scrobbling
 

@@ -30,6 +30,7 @@ import io.github.manuelrtsch.sidetrack.app.CREATE_PLAYLIST
 import io.github.manuelrtsch.sidetrack.app.HISTORY
 import io.github.manuelrtsch.sidetrack.app.HOME
 import io.github.manuelrtsch.sidetrack.app.LIBRARY
+import io.github.manuelrtsch.sidetrack.app.LINK_ACCOUNT
 import io.github.manuelrtsch.sidetrack.app.MissingArtistScreen
 import io.github.manuelrtsch.sidetrack.app.MissingCollectionScreen
 import io.github.manuelrtsch.sidetrack.app.NOTES
@@ -164,39 +165,57 @@ internal fun NavGraphBuilder.libraryGraph(
         val saved by vm.savedState.collectAsStateWithLifecycle()
         val playback by vm.playbackState.collectAsStateWithLifecycle()
         val chrome by vm.chromeState.collectAsStateWithLifecycle()
+        val account by vm.accountState.collectAsStateWithLifecycle()
         // Entering the Library paints from the cached category and only refetches when that
         // category is missing, failed, or older than the cache window. Coming back from a playlist
         // is therefore a repaint, not a round trip — and keeps the pages the user had loaded.
         val reopened = rememberReopened()
-        LaunchedEffect(Unit) {
-            vm.openLibrary(reopened)
-            vm.warmLibrarySections()
+        LaunchedEffect(account.linked, reopened) {
+            if (account.linked) {
+                vm.openLibrary(reopened)
+                vm.warmLibrarySections()
+            }
         }
-        LibraryScreen(
-            library,
-            saved,
-            playback,
-            chrome,
-            onBack = { nav.popBackStack() },
-            onSearch = { nav.navigate(SEARCH) },
-            onFilter = vm::setFilter,
-            onAddToQueue = vm::addToQueue,
-            onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
-            onLoadMore = vm::loadMoreLibrary,
-            onNowPlaying = { nav.openNowPlaying(vm) },
-            onRetry = vm::retryLibrary,
-            onCreatePlaylist = { nav.navigate(createPlaylistRoute()) },
-            canCreatePlaylist = vm.capabilities.supportsPlaylistCreate,
-            supportedFilters = vm.supportedFilters,
-            rowActions = mediaRowActions(vm, nav),
-            onDismissNotice = vm::dismissNotice,
-            onUndoQueueReplace = vm::undoQueueReplace,
-            onDismissNowPlaying = vm::dismissNowPlayingNotice,
-            onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
-            onSaveOrder = vm::saveLibraryOrder,
-            onResetOrder = vm::resetLibraryOrder,
-            onKeypadBackOverride = onKeypadBackOverride
-        )
+        if (account.signedIn && account.linkable && !account.linked) {
+            LibraryAccountScreen(
+                chrome,
+                onBack = { nav.popBackStack() },
+                onSearch = { nav.navigate(SEARCH) },
+                onConnectAccount = {
+                    nav.navigate(LINK_ACCOUNT) { launchSingleTop = true }
+                },
+                onNowPlaying = { nav.openNowPlaying(vm) },
+                onDismissNotice = vm::dismissNotice,
+                onDismissNowPlaying = vm::dismissNowPlayingNotice,
+                onUndoQueueReplace = vm::undoQueueReplace
+            )
+        } else {
+            LibraryScreen(
+                library,
+                saved,
+                playback,
+                chrome,
+                onBack = { nav.popBackStack() },
+                onSearch = { nav.navigate(SEARCH) },
+                onFilter = vm::setFilter,
+                onAddToQueue = vm::addToQueue,
+                onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
+                onLoadMore = vm::loadMoreLibrary,
+                onNowPlaying = { nav.openNowPlaying(vm) },
+                onRetry = vm::retryLibrary,
+                onCreatePlaylist = { nav.navigate(createPlaylistRoute()) },
+                canCreatePlaylist = vm.capabilities.supportsPlaylistCreate,
+                supportedFilters = vm.supportedFilters,
+                rowActions = mediaRowActions(vm, nav),
+                onDismissNotice = vm::dismissNotice,
+                onUndoQueueReplace = vm::undoQueueReplace,
+                onDismissNowPlaying = vm::dismissNowPlayingNotice,
+                onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
+                onSaveOrder = vm::saveLibraryOrder,
+                onResetOrder = vm::resetLibraryOrder,
+                onKeypadBackOverride = onKeypadBackOverride
+            )
+        }
     }
     composable(CREATE_PLAYLIST, arguments = createPlaylistArgs) { entry ->
         val vm = entry.sidetrackViewModel(nav)
@@ -445,6 +464,7 @@ internal fun NavGraphBuilder.libraryGraph(
                 onDismissNotice = vm::dismissNotice,
                 onUndoQueueReplace = vm::undoQueueReplace,
                 onDismissNowPlaying = vm::dismissNowPlayingNotice,
+                showSave = collection.saveable && vm.capabilities.supportsSave,
                 // Every row offers Save to now that the playlist's own removal lives on the edit
                 // page: the membership slot no longer competes with the list's verb.
                 onSaveTo = nav.saveToAction(vm.capabilities.supportsPlaylistEdit),
@@ -797,6 +817,7 @@ private fun PlaylistRoute(
 private fun mediaRowActions(vm: SidetrackViewModel, nav: NavHostController): MediaRowActions =
     MediaRowActions(
         onSaveCollection = { vm.toggleSaved(it) },
+        canSaveCollection = vm.capabilities.supportsSave,
         canFollow = vm.capabilities.supportsFollowArtist,
         onFollow = { vm.toggleFollow(it) },
         canRadio = vm.capabilities.supportsRadio,

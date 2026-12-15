@@ -22,7 +22,8 @@ internal fun NowPlayingUnderTest(
     onAlbum: () -> Unit = {},
     onSleepTimer: () -> Unit = {},
     onSave: () -> Unit = {},
-    onSaveTo: ((Track) -> Unit)? = null
+    onSaveTo: ((Track) -> Unit)? = null,
+    showSave: Boolean = true
 ) {
     val position = remember { MutableStateFlow(68_000L) }
     val sleepTimer = remember(timer) { MutableStateFlow(timer) }
@@ -43,6 +44,7 @@ internal fun NowPlayingUnderTest(
         onRepeat = {},
         onSave = onSave,
         onSaveTo = onSaveTo,
+        showSave = showSave,
         onOpenQueue = {},
         onRadio = {},
         onAlbum = onAlbum,

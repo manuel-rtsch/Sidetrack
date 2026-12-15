@@ -25,6 +25,8 @@ import io.github.manuelrtsch.sidetrack.Track
 internal class MediaRowActions(
     /** Saving an album, playlist or show from its row: the same optimistic write the page tile uses. */
     val onSaveCollection: (LibraryEntry) -> Unit = {},
+    /** Whether a collection row may offer Save/Unsave; false when no account can write. */
+    val canSaveCollection: Boolean = true,
     /** Follow/Unfollow from an artist row; only offered where the service supports it. */
     val canFollow: Boolean = true,
     val onFollow: (Artist) -> Unit = {},

@@ -548,6 +548,23 @@ if `tracks.getOrNull(index)` is the song, so a page-local index would remove the
   every other screen opens (shortlist, albums, *All songs*) rather than a page private to the
   library. Two pages for one artist would be two answers to the same tap.
 
+## An anonymous session hides the account's features, it does not mirror them locally
+
+- **No local backup library for a remote account.** A local liked-songs list or local playlists of
+  YouTube video ids would be a second library with no owner: connecting the account could not merge
+  it, and every like would have to say whether it reached YouTube or only this device. Two sources
+  of truth for the same word ("liked", "playlist") is a worse experience than an honest absence.
+  Not taken: a device fallback inside the YouTube Music provider. A genuinely local library already
+  exists as the Device provider, with its own files and its own capability set.
+- **The capability set follows `accountLinked`.** Search, playback and radio answer a visitor, so
+  they stay. Liked songs, saved albums and playlists, artist follow, Save to, playlist creation and
+  every playlist edit are the account's, so an anonymous session removes them through
+  `ServiceCapabilities.forLinkedAccount(false)`. The UI rule stays the same as for any other
+  capability: a button that is drawn is one this session can honour.
+- **The Library says why it is absent.** Instead of four empty categories, an anonymous linkable
+  session gets *Your library needs an account* with the connect action in its bar. Back and Search
+  stay, because the session itself is valid and the account is optional.
+
 ## Collection pages carry facts, not prose
 
 - **The header renders typed metadata.** `Collection` gained `credit`, `year` and `creditKind`

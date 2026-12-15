@@ -137,6 +137,8 @@ fun NowPlayingScreen(
     onSleepTimer: () -> Unit,
     onEpisodeNotes: () -> Unit,
     onDismissNotice: () -> Unit,
+    /** False when the session cannot write the account's library, so Save is not offered at all. */
+    showSave: Boolean = true,
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val current = playback.current
@@ -153,8 +155,8 @@ fun NowPlayingScreen(
     // track is already in Liked Songs; one that cannot keeps the one-press like, green while liked,
     // the same pair the sleep timer and Shuffle use.
     val resources = LocalContext.current.resources
-    val save = remember(current?.id, savedCurrent, onSaveTo != null) {
-        (current as? Track)?.let { track ->
+    val save = remember(current?.id, savedCurrent, onSaveTo != null, showSave) {
+        (current as? Track)?.takeIf { showSave }?.let { track ->
             val saveTo = onSaveTo
             if (saveTo != null) {
                 saveToButton(savedCurrent, track.title, resources) { saveTo(track) }

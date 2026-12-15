@@ -62,6 +62,7 @@ import io.github.manuelrtsch.sidetrack.data.nativeAvailable
 import io.github.manuelrtsch.sidetrack.data.setAudioQuality
 import io.github.manuelrtsch.sidetrack.data.setGapless
 import io.github.manuelrtsch.sidetrack.data.setNormalization
+import io.github.manuelrtsch.sidetrack.forLinkedAccount
 import io.github.manuelrtsch.sidetrack.library.InMemoryLibraryOrderStore
 import io.github.manuelrtsch.sidetrack.library.LibraryController
 import io.github.manuelrtsch.sidetrack.library.LibraryOrderStore
@@ -134,8 +135,16 @@ class SidetrackViewModel(
 
     private val mediaKeys = MediaKeys(service)
 
+    /**
+     * Whether a linkable session carries the service's account. Non-linkable services are always
+     * linked: their session is their account, so the capability set stays what the provider says.
+     */
+    private val accountLinked = session?.accountLinked ?: NeverLinked
+
     /** What the active service can do. The UI asks this instead of asking which service it is. */
-    val capabilities: ServiceCapabilities get() = session?.capabilities ?: ServiceCapabilities.All
+    val capabilities: ServiceCapabilities
+        get() = (session?.capabilities ?: ServiceCapabilities.All)
+            .forLinkedAccount(accountLinked.value)
 
     /** The library categories this service can fill. The category row mutes the rest. */
     val supportedFilters: Set<LibraryFilter> get() = capabilities.availableLibraryFilters
@@ -207,7 +216,7 @@ class SidetrackViewModel(
      */
     val accountState: StateFlow<AccountUiState> = combine(
         state.map { it.account },
-        session?.accountLinked ?: NeverLinked
+        accountLinked
     ) { account, linked ->
         account.copy(linked = linked, linkable = session?.linkAccountKind != null)
     }

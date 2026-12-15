@@ -138,6 +138,31 @@ private fun PlaylistActions.gatedBy(capabilities: ServiceCapabilities) = Playlis
 )
 
 /**
+ * What a linkable session can do when it may or may not carry the service's account.
+ *
+ * YouTube Music answers search, playback and radio anonymously, but its library and every write
+ * are the account's. A session without one therefore drops those capabilities instead of leaving
+ * the UI to offer a button whose only answer is `NotConnected`. Non-linkable services never call
+ * this with `false`: their session is their account.
+ *
+ * What stays is everything that works for a visitor: search scopes, pages, playback, radio and all
+ * the app's own stores (queue, history, resume, local orders).
+ */
+fun ServiceCapabilities.forLinkedAccount(linked: Boolean): ServiceCapabilities = if (linked) {
+    this
+} else {
+    copy(
+        librarySections = emptySet(),
+        supportsSave = false,
+        supportsFollowArtist = false,
+        supportsPlaylistEdit = false,
+        supportsPlaylistCreate = false,
+        supportsPlaylistRename = false,
+        supportsPlaylistDelete = false
+    )
+}
+
+/**
  * How a service's search API answers a set of categories.
  */
 enum class SearchScopeStrategy {
@@ -165,6 +190,11 @@ data class ServiceCapabilities(
     val supportsPodcasts: Boolean = false,
     val supportsRadio: Boolean = false,
     val supportsFollowArtist: Boolean = false,
+    /**
+     * The service can add a track to the account's library — the like/save write. A linkable
+     * session with no account turns this off rather than drawing a heart the service will refuse.
+     */
+    val supportsSave: Boolean = true,
     /**
      * The service can list an artist's whole catalogue, so the artist page can offer "All songs"
      * beside the top-track shortlist. Services whose top list is already everything leave it off.

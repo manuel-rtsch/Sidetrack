@@ -186,6 +186,8 @@ fun AlbumGutterRow(
     saved: Boolean = false,
     /** Non-null marks the collection as saved; see [SavedBadge]. */
     savedBadge: SavedBadge? = null,
+    /** False drops the Membership slot while the session cannot write the account's library. */
+    canSave: Boolean = true,
     onSave: () -> Unit = {},
     onAddToQueue: () -> Unit,
     onClick: () -> Unit
@@ -200,13 +202,17 @@ fun AlbumGutterRow(
         bar,
         rowActions(
             addToQueueRowAction(album.title, onClick = onAddToQueue),
-            bar.membershipAction(
-                key,
-                album.title,
-                stringResource(R.string.noun_album),
-                saved,
-                onSave
-            )
+            if (canSave) {
+                bar.membershipAction(
+                    key,
+                    album.title,
+                    stringResource(R.string.noun_album),
+                    saved,
+                    onSave
+                )
+            } else {
+                null
+            }
         ),
         modifier,
         bodyModifier,
@@ -235,6 +241,8 @@ fun PlaylistGutterRow(
     saved: Boolean = false,
     /** Non-null marks the collection as saved; see [SavedBadge]. */
     savedBadge: SavedBadge? = null,
+    /** False drops the Membership slot while the session cannot write the account's library. */
+    canSave: Boolean = true,
     onSave: () -> Unit = {},
     onAddToQueue: () -> Unit,
     onClick: () -> Unit
@@ -249,13 +257,17 @@ fun PlaylistGutterRow(
         bar,
         rowActions(
             addToQueueRowAction(playlist.name, onClick = onAddToQueue),
-            bar.membershipAction(
-                key,
-                playlist.name,
-                stringResource(R.string.noun_playlist),
-                saved,
-                onSave
-            )
+            if (canSave) {
+                bar.membershipAction(
+                    key,
+                    playlist.name,
+                    stringResource(R.string.noun_playlist),
+                    saved,
+                    onSave
+                )
+            } else {
+                null
+            }
         ),
         modifier,
         bodyModifier,
@@ -285,6 +297,8 @@ fun ShowGutterRow(
     saved: Boolean = false,
     /** Non-null marks the collection as saved; see [SavedBadge]. */
     savedBadge: SavedBadge? = null,
+    /** False drops the Membership slot while the session cannot write the account's library. */
+    canSave: Boolean = true,
     onSave: () -> Unit = {},
     onAddLatestToQueue: () -> Unit,
     onClick: () -> Unit
@@ -304,13 +318,17 @@ fun ShowGutterRow(
                 stringResource(R.string.noun_latest_episode, show.name),
                 onClick = onAddLatestToQueue
             ),
-            bar.membershipAction(
-                key,
-                show.name,
-                stringResource(R.string.noun_show),
-                saved,
-                onSave
-            )
+            if (canSave) {
+                bar.membershipAction(
+                    key,
+                    show.name,
+                    stringResource(R.string.noun_show),
+                    saved,
+                    onSave
+                )
+            } else {
+                null
+            }
         ),
         modifier,
         bodyModifier,

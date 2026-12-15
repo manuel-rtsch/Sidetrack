@@ -382,9 +382,11 @@ What is on, and what it means:
   and an extractor refusal keeps its reason: a failed request is `Network`, an unplayable track is
   `TrackUnavailable` and is not retried.
 - **The Library row keeps all five categories and mutes the ones it cannot fill.** Liked,
-  Playlists, Albums and Artists are on; Shows is off, because YouTube Music has no episode typing
-  that survives the renderer walk. A section an anonymous session opens answers empty without a
-  request, so a visitor is never shown a page that only looks empty.
+  Playlists, Albums and Artists are on for a signed-in account; Shows is off, because YouTube Music
+  has no episode typing that survives the renderer walk. An anonymous session removes all four
+  through `forLinkedAccount(false)` and gets the *Your library needs an account* page instead of
+  four categories that would only look empty. The catalog still answers an empty page without a
+  request if anything reaches it.
 - **Artists means the artists of the library's songs**, which is what YouTube's own Artists view
   lists; the subscription list is a separate section the app has no row for, so Follow artist is ❌
   even though the subscribe call exists. The same row means the artists you follow on Spotify, so

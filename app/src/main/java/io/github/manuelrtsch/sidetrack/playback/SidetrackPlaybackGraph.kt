@@ -80,6 +80,7 @@ internal fun NavGraphBuilder.playbackGraph(
             onShuffle = vm::toggleShuffle,
             onRepeat = vm::cycleRepeat,
             onSave = vm::toggleSaveCurrent,
+            showSave = vm.capabilities.supportsSave,
             onSaveTo = if (vm.capabilities.supportsPlaylistEdit) {
                 { track -> nav.openSaveTo(track) }
             } else {
@@ -302,7 +303,7 @@ private fun RadioCollectionScreen(
         onDismissNotice = vm::dismissNotice,
         onUndoQueueReplace = vm::undoQueueReplace,
         onDismissNowPlaying = vm::dismissNowPlayingNotice,
-        showSave = radio.saveable,
+        showSave = radio.saveable && vm.capabilities.supportsSave,
         showPlayShuffled = false,
         onSaveTo = if (vm.capabilities.supportsPlaylistEdit) {
             { track -> nav.openSaveTo(track) }
