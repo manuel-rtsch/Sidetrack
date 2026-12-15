@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import io.github.manuelrtsch.sidetrack.core.AlbumGutterRow
+import io.github.manuelrtsch.sidetrack.core.CollectionRowUi
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.core.saved
@@ -42,10 +43,12 @@ class AlbumGutterTest : GutterTestBase() {
             album,
             gutter,
             bar,
-            saved = saved,
-            onSave = onSave,
-            onAddToQueue = onQueue,
-            onClick = {}
+            CollectionRowUi(
+                saved = saved,
+                onSave = onSave,
+                onAddToQueue = onQueue,
+                onClick = {}
+            )
         )
     }
 

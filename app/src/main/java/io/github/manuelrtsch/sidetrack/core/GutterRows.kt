@@ -169,6 +169,26 @@ private fun RowActionBarState.membershipAction(
 }
 
 /**
+ * The UI state and callbacks shared by the collection-shaped library rows (album, playlist and
+ * show). Kept together so the three typed rows do not repeat the same parameter list.
+ */
+data class CollectionRowUi(
+    val modifier: Modifier = Modifier,
+    val bodyModifier: Modifier = Modifier,
+    val focusRequester: FocusRequester? = null,
+    /** Non-null marks a collection whose tracks or episodes are playing; see [RowAudio]. */
+    val audio: RowAudio? = null,
+    val saved: Boolean = false,
+    /** Non-null marks the collection as saved; see [SavedBadge]. */
+    val savedBadge: SavedBadge? = null,
+    /** False drops the Membership slot while the session cannot write the account's library. */
+    val canSave: Boolean = true,
+    val onSave: () -> Unit = {},
+    val onAddToQueue: () -> Unit,
+    val onClick: () -> Unit
+)
+
+/**
  * An album row in a library list. This list's everyday verb first (Queue), then membership
  * (Save/Unsave). The album page keeps its Save tile: a row and a page are different shelves.
  */
@@ -178,19 +198,7 @@ fun AlbumGutterRow(
     album: Album,
     focus: RowGutterState,
     bar: RowActionBarState,
-    modifier: Modifier = Modifier,
-    bodyModifier: Modifier = Modifier,
-    focusRequester: FocusRequester? = null,
-    /** Non-null marks an album whose tracks are playing; see [RowAudio]. */
-    audio: RowAudio? = null,
-    saved: Boolean = false,
-    /** Non-null marks the collection as saved; see [SavedBadge]. */
-    savedBadge: SavedBadge? = null,
-    /** False drops the Membership slot while the session cannot write the account's library. */
-    canSave: Boolean = true,
-    onSave: () -> Unit = {},
-    onAddToQueue: () -> Unit,
-    onClick: () -> Unit
+    ui: CollectionRowUi
 ) {
     LibraryCollectionGutterRow(
         key,
@@ -201,25 +209,20 @@ fun AlbumGutterRow(
         focus,
         bar,
         rowActions(
-            addToQueueRowAction(album.title, onClick = onAddToQueue),
-            if (canSave) {
+            addToQueueRowAction(album.title, onClick = ui.onAddToQueue),
+            if (ui.canSave) {
                 bar.membershipAction(
                     key,
                     album.title,
                     stringResource(R.string.noun_album),
-                    saved,
-                    onSave
+                    ui.saved,
+                    ui.onSave
                 )
             } else {
                 null
             }
         ),
-        modifier,
-        bodyModifier,
-        focusRequester,
-        audio,
-        savedBadge,
-        onClick
+        ui
     )
 }
 
@@ -233,19 +236,7 @@ fun PlaylistGutterRow(
     playlist: Playlist,
     focus: RowGutterState,
     bar: RowActionBarState,
-    modifier: Modifier = Modifier,
-    bodyModifier: Modifier = Modifier,
-    focusRequester: FocusRequester? = null,
-    /** Non-null marks the playlist the queue was started from; see [RowAudio]. */
-    audio: RowAudio? = null,
-    saved: Boolean = false,
-    /** Non-null marks the collection as saved; see [SavedBadge]. */
-    savedBadge: SavedBadge? = null,
-    /** False drops the Membership slot while the session cannot write the account's library. */
-    canSave: Boolean = true,
-    onSave: () -> Unit = {},
-    onAddToQueue: () -> Unit,
-    onClick: () -> Unit
+    ui: CollectionRowUi
 ) {
     LibraryCollectionGutterRow(
         key,
@@ -256,25 +247,20 @@ fun PlaylistGutterRow(
         focus,
         bar,
         rowActions(
-            addToQueueRowAction(playlist.name, onClick = onAddToQueue),
-            if (canSave) {
+            addToQueueRowAction(playlist.name, onClick = ui.onAddToQueue),
+            if (ui.canSave) {
                 bar.membershipAction(
                     key,
                     playlist.name,
                     stringResource(R.string.noun_playlist),
-                    saved,
-                    onSave
+                    ui.saved,
+                    ui.onSave
                 )
             } else {
                 null
             }
         ),
-        modifier,
-        bodyModifier,
-        focusRequester,
-        audio,
-        savedBadge,
-        onClick
+        ui
     )
 }
 
@@ -289,19 +275,7 @@ fun ShowGutterRow(
     show: Show,
     focus: RowGutterState,
     bar: RowActionBarState,
-    modifier: Modifier = Modifier,
-    bodyModifier: Modifier = Modifier,
-    focusRequester: FocusRequester? = null,
-    /** Non-null marks a show whose episodes are playing; see [RowAudio]. */
-    audio: RowAudio? = null,
-    saved: Boolean = false,
-    /** Non-null marks the collection as saved; see [SavedBadge]. */
-    savedBadge: SavedBadge? = null,
-    /** False drops the Membership slot while the session cannot write the account's library. */
-    canSave: Boolean = true,
-    onSave: () -> Unit = {},
-    onAddLatestToQueue: () -> Unit,
-    onClick: () -> Unit
+    ui: CollectionRowUi
 ) {
     LibraryCollectionGutterRow(
         key,
@@ -316,26 +290,21 @@ fun ShowGutterRow(
             // description names the episode, the notice says an episode landed.
             addToQueueRowAction(
                 stringResource(R.string.noun_latest_episode, show.name),
-                onClick = onAddLatestToQueue
+                onClick = ui.onAddToQueue
             ),
-            if (canSave) {
+            if (ui.canSave) {
                 bar.membershipAction(
                     key,
                     show.name,
                     stringResource(R.string.noun_show),
-                    saved,
-                    onSave
+                    ui.saved,
+                    ui.onSave
                 )
             } else {
                 null
             }
         ),
-        modifier,
-        bodyModifier,
-        focusRequester,
-        audio,
-        savedBadge,
-        onClick
+        ui
     )
 }
 
@@ -350,12 +319,7 @@ private fun LibraryCollectionGutterRow(
     focus: RowGutterState,
     bar: RowActionBarState,
     actions: List<RowAction>,
-    modifier: Modifier = Modifier,
-    bodyModifier: Modifier = Modifier,
-    focusRequester: FocusRequester? = null,
-    audio: RowAudio? = null,
-    savedBadge: SavedBadge? = null,
-    onClick: () -> Unit
+    ui: CollectionRowUi
 ) {
     val selected = bar.selection?.key == key
     val rowFocus = remember { FocusRequester() }
@@ -364,20 +328,27 @@ private fun LibraryCollectionGutterRow(
     GutterRow(
         key,
         focus,
-        modifier = modifier,
+        modifier = ui.modifier,
         content = { gutterVisible ->
             LibraryRow(
                 artRes,
                 title,
                 subtext,
-                gutterRowModifier(key, selected, focus, rowFocus, focusRequester, bodyModifier),
+                gutterRowModifier(
+                    key,
+                    selected,
+                    focus,
+                    rowFocus,
+                    ui.focusRequester,
+                    ui.bodyModifier
+                ),
                 artUrl = artUrl,
                 showArrow = !gutterVisible,
-                audio = audio,
-                savedBadge = savedBadge,
+                audio = ui.audio,
+                savedBadge = ui.savedBadge,
                 onClick = {
                     focus.touchDismissed(key)
-                    onClick()
+                    ui.onClick()
                 }
             )
         }

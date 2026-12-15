@@ -42,6 +42,10 @@
     <string name="library_no_top_tracks">Keine Top-&#8203;Titel für diesen Künstler</string>
     <string name="library_no_songs_for_artist">Keine Titel für diesen Künstler</string>
 
+    <!-- A linkable session with no account: the library belongs to the account. -->
+    <string name="library_account_required">Deine Bibliothek braucht ein Konto</string>
+    <string name="library_account_required_hint">Suche und Wiedergabe funktionieren auch ohne Konto. Verbinde dein Konto, um Lieblingssongs, Playlists und Alben zu sehen.</string>
+
     <!-- Search categories. -->
     <string name="search_tracks_empty">Keine Titel für „%1$s“</string>
     <string name="search_artists_empty">Keine Künstler für „%1$s“</string>

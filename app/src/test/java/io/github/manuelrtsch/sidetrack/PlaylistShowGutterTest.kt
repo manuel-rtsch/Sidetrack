@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.action.ActionTone
 import io.github.manuelrtsch.sidetrack.app.with
+import io.github.manuelrtsch.sidetrack.core.CollectionRowUi
 import io.github.manuelrtsch.sidetrack.core.PlaylistGutterRow
 import io.github.manuelrtsch.sidetrack.core.ShowGutterRow
 import io.github.manuelrtsch.sidetrack.core.label
@@ -45,10 +46,12 @@ class PlaylistShowGutterTest : GutterTestBase() {
             playlist,
             gutter,
             bar,
-            saved = saved,
-            onSave = onSave,
-            onAddToQueue = onQueue,
-            onClick = {}
+            CollectionRowUi(
+                saved = saved,
+                onSave = onSave,
+                onAddToQueue = onQueue,
+                onClick = {}
+            )
         )
     }
 
@@ -63,10 +66,12 @@ class PlaylistShowGutterTest : GutterTestBase() {
             show,
             gutter,
             bar,
-            saved = saved,
-            onSave = onSave,
-            onAddLatestToQueue = onQueueLatest,
-            onClick = {}
+            CollectionRowUi(
+                saved = saved,
+                onSave = onSave,
+                onAddToQueue = onQueueLatest,
+                onClick = {}
+            )
         )
     }
 
