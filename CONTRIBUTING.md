@@ -11,9 +11,9 @@ file covers the code side.
 
 - **A bug** goes in the bug form. It asks for the version, the service and the keypad module,
   because a report missing any of those usually cannot be reproduced.
-- **A feature** starts in the feature form, and in [TODO.md](TODO.md). TODO records what is
-  deliberately deferred; a PR that flips a capability flag before the engine work behind it exists
-  will be asked to turn it back off.
+- **A feature** starts in the feature form, and in [docs/todo/open.md](docs/todo/open.md). That
+  file records what is deliberately deferred; a PR that flips a capability flag before the engine
+  work behind it exists will be asked to turn it back off.
 - **Talk first** for a new provider, a new dependency, a change across a module boundary, or a
   redesign of the Options bar or the keypad chrome. Those are the changes where a design discussion
   is cheaper than a rewritten PR.

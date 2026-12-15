@@ -93,6 +93,43 @@ focus indicator, so on the Sidephone there is no way to see where the cursor sit
 - [ ] Give the boxes the app's standard focus treatment, matching whatever the other list screens
       use for their focused row.
 
+## The About page's cards do not follow the list fade
+
+**Where:** Sidetrack's `Modifier.listFade` call sites in `app/.../settings/SidetrackAboutScreen.kt`
+(the Author and Built with Sidekit cards); the root cause is in Sidekit's
+`sidekit/.../design/components/SidekitList.kt` (`Modifier.listFade`, `object ListFade`), pinned here
+at `sidekit = "1.15.0"` in `gradle/libs.versions.toml`.
+
+Every other list is uniform `itemHeight` rows, so the fade reads as one step per row. On About the
+tall cards break it: the Author card comes out *brighter* than the Source code row above it, and the
+Built with Sidekit card stays near full opacity under the header while the Licenses row below it is
+at 0.2. `ListFade` is per *item*, not per page:
+
+- `pitch = item.size + info.mainAxisItemSpacing` — a tall item steps down 0.2 across its own
+  height, so it fades slower than the page's row step.
+- `ListFade.alpha` returns `1f` when `offsetPx <= 0` — a tall item whose top has scrolled above the
+  viewport is never faded at all, however far down its visible part sits.
+
+Measured by rendering the page (Robolectric, `@GraphicsMode(NATIVE)`, 480×640, canvas 18, full row
+63, so `alpha ≈ (v - 18) / 45`):
+
+| page state | rows |
+| --- | --- |
+| at rest | Version 1.00, Changelog 0.80, Source code 0.58, **Author card 0.64** |
+| scrolled to the end | **Author card bottom 1.00**, Built with Sidekit card **0.91**, Licenses 0.38 |
+
+The Licences page has the same fault in miniature on its two-line "Sidekit fork (Harlen Postill)"
+box (0.43 where a uniform step would give 0.40). Any card-sized item in any list is affected.
+
+- [ ] Fix it in the SDK, which is the only fix that covers every page: base the fade on a constant
+      `pitch` (`SidekitTheme.spacing.itemHeight + itemOuterGap`) instead of `item.size`, and drop
+      the `offset <= 0` early return so the fade is a gradient down the viewport. Costs a Sidekit
+      bump and republish, then a `libs.versions.toml` update here.
+- [ ] Or keep it app-side: a `listFade`-equivalent in `core/ui` with a constant pitch, used by About
+      (and Licences). Duplicates ~20 lines of design-system logic until the SDK fix lands.
+- [ ] Or drop the cards: turn Author and Built with Sidekit into uniform `SidetrackItem` rows with
+      their body lines as secondary text, as Settings does. Smallest diff, changes the page's look.
+
 ## Upstream librespot: follow a retired Spotify entry to its canonical URI
 
 **Where:** upstream `librespot-metadata` (`track.rs`, `audio/item.rs`) and `librespot-playback`

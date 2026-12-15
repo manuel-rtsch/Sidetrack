@@ -71,7 +71,7 @@ body:
     attributes:
       label: Before posting
       options:
-        - label: I checked TODO.md, which records the work already planned and deliberately deferred.
+        - label: I checked docs/todo/open.md, which records the work already planned and deliberately deferred.
           required: true
         - label: I searched the open issues for this request.
           required: true

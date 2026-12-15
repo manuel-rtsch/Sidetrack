@@ -23,8 +23,8 @@ import javax.inject.Inject
  *
  * PMD is installed rather than resolved from Maven so the scanner is the exact build the recorded
  * reports were produced with: a rule or lexer change in a newer PMD would silently move every
- * number in the duplication section of `TODO.md`. Only the marker is a declared output, so Gradle
- * does not hash the 142 MB distribution on every build.
+ * number in the duplication section of `docs/todo/decisions.md`. Only the marker is a declared
+ * output, so Gradle does not hash the 142 MB distribution on every build.
  */
 abstract class InstallPmd : DefaultTask() {
 
@@ -132,7 +132,7 @@ abstract class InstallPmd : DefaultTask() {
  * Identifiers and literals are both ignored, which makes every hit a structural clone rather than
  * two functions that happen to share a shape. The cost is that two deliberately separate
  * serialisation formats can still look identical, so the reports are for reading, not just
- * counting -- see the duplication section of `TODO.md`.
+ * counting -- see the duplication section of `docs/todo/decisions.md`.
  */
 abstract class CpdAnalysis : DefaultTask() {
 

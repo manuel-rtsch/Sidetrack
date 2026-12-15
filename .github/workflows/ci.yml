@@ -277,7 +277,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/android-setup
       # Fails only when the duplication footprint grows past sidetrack.cpd.maxDuplicateLines, so
-      # the backlog recorded in TODO.md does not block work while regressions still do.
+      # the backlog recorded in docs/todo/open.md does not block work while regressions still do.
       - name: Check the duplication budget
         run: ./gradlew cpdCheck --stacktrace
       - name: Upload copy/paste reports
