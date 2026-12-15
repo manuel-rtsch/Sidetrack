@@ -1,6 +1,6 @@
-0.5.2 | 12 Dec 2026
-Lists grow an info line and a saved chip, Save-to reaches Home and Now Playing, and a library gains
-a hand-picked order.
+0.5.2 | 15 Dec 2026
+Lists grow an info line and a saved chip, Save-to reaches Home and Now Playing, a library gains a
+hand-picked order, and French and Spanish join German.
 - Rows move their facts to an info line, and the saved/followed chip takes the cover's lower-right
   corner; search results look up membership so the chip can be drawn there too.
 - Home previews up to 16 history rows, shows "Manage history" whenever there is any, and its rows
@@ -9,16 +9,24 @@ a hand-picked order.
   one-press like for those that cannot.
 - The song's backdrop is one measured wash: the least black that keeps the words legible, clear
   artwork above and below them, and a top edge as light as the bottom instead of a darker band.
-- The cover behind Now Playing is softened once when it loads, so the screen stops re-blurring it
-  on every frame.
+- The cover behind Now Playing is softened once when it loads, at a softness measured in dp so it
+  looks the same on every screen density, and the screen stops re-blurring it on every frame.
 - Focusing the seek bar no longer moves the title, so the backdrop's fade holds still while the
   keypad walks the transport.
 - The Library gains an Order mode: a hand-picked, per-category order with keypad and touch lifting.
-- The search results page names its term and source in the info line instead of a title, and caps
-  the stored query at 32 characters.
+- The current queue row names the track and artist instead of its state, leaves the total duration
+  to Now Playing, and opens Now Playing when tapped; an empty queue starts at "Up next".
+- An anonymous YouTube Music session hides Save, Save to, artist follow, playlist edits and the
+  Library behind an account-required page instead of failing, and collection rows drop their dead
+  Save controls.
+- The search results page names its term and source in the info line behind a magnifier glyph
+  instead of a title, gives the line its own keypad stop, and caps the stored query at 32
+  characters.
 - Connect account and Share diagnostics state their own names again: a sentence in the trailing
   value's slot had taken the row's width and left the label clipped out of it.
 - Appearance moves the Now Playing choice out of the layout page, under its own heading.
+- French and Spanish translations join German, informal with glossaries that keep titles, artists,
+  shows, the queue and the keypad consistent; German gains the new Library account copy.
 - A held Down stops on the list's last row instead of walking onto the bar and Back.
 - Leaving a row with Up or Down drops its options and its border on the same key, so the border
   never outlives the actions it marked.
