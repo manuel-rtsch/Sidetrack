@@ -108,9 +108,10 @@ not copy and are left alone.
 
 A translation is `app/src/main/res/values-<language>/strings.xml` with the same keys as the
 default file. Keep `app_name` out of a translation (it is a brand name), keep every format
-argument, and use `one`/`other` for German plurals (German has no separate `few`/`many`). The
-gender of a noun that arrives through `%1$s` is unknown to the resource, so a sentence that names
-a kind must avoid an article: `%1$s konnte nicht geladen werden`, not `Dieses %1$s …`.
+argument, and use the locale's plural quantities (German and French both use `one`/`other` for
+integer counts). The gender of a noun that arrives through `%1$s` is unknown to the resource, so a
+sentence that names a kind must avoid an article: `%1$s konnte nicht geladen werden`, not
+`Dieses %1$s …`.
 
 ### German
 
@@ -155,6 +156,38 @@ Decisions worth keeping:
   `notice_list_load_failed` begin with the `%1$s` kind noun and never add an article, because
   *Album* (neuter), *Playlist* (feminine), *Sendung* (feminine) and *Künstler* (masculine) take
   different ones.
+
+### French
+
+French copy is informal (*tu*), keeps the English line's length budget, and uses this glossary:
+
+| English | French |
+| --- | --- |
+| track | titre |
+| artist | artiste |
+| album | album |
+| playlist | playlist |
+| show | émission |
+| liked songs | Titres likés |
+| queue | file d’attente |
+| shuffle | lecture aléatoire |
+| keypad | clavier |
+| now playing | Lecture en cours |
+| history | historique |
+| sleep timer | minuteur de sommeil |
+
+Decisions worth keeping:
+
+- `action_queue` is **En file**, short enough for the row bar; the queue as a place is **File
+d’attente** (`queue_title`), and the spoken form says *ajouter … à la file d’attente*.
+- The Now Playing Options entry is **Ouvrir la file**; *file d’attente* is too long for the
+  two-entry bar.
+- Restore buttons say **Restaurer**, matching the ordinary French verb for undoing a deletion.
+- Unlike German, the `noun_*` resources carry their article (`l’album`, `la playlist`,
+  `l’émission`, `l’artiste`, `la collection`) because every sentence that slots them in also has
+  the right contraction (`de l’album`, `dans l’album`).
+- `search_hint_done` says **Valide pour rechercher** instead of naming a physical *Done* key.
+- French counts use `one`/`other`; zero and one take the singular form.
 
 ## Resolving in code
 
