@@ -152,11 +152,11 @@
     <string name="notice_autoplay_no_internet">Pas de connexion Internet — lecture automatique arrêtée</string>
     <string name="notice_autoplay_stopped">%1$s — lecture automatique arrêtée</string>
     <plurals name="notice_added_tracks_to_queue">
-        <item quantity="one">Titre ajouté à la file d’attente</item>
+        <item quantity="one">%1$d titre ajouté à la file d’attente</item>
         <item quantity="other">%1$d titres ajoutés à la file d’attente</item>
     </plurals>
     <plurals name="notice_added_episodes_to_queue">
-        <item quantity="one">Épisode ajouté à la file d’attente</item>
+        <item quantity="one">%1$d épisode ajouté à la file d’attente</item>
         <item quantity="other">%1$d épisodes ajoutés à la file d’attente</item>
     </plurals>
 
