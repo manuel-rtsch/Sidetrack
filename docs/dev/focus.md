@@ -67,8 +67,10 @@ a deliberate step.
 
 A reorder lift is the one other owner of the list. It sets `parking = false` while the mode is open —
 the cursor keeps reporting focus so the row chrome stays right, but it neither takes keys nor parks
-rows — and `ReorderLiftScroll` keeps the lifted row on screen. The cursor comes back with the mode,
-on the row that was moved.
+rows — and `ReorderLiftScroll` keeps the lifted row on screen. Every reorderable screen calls it: the
+lift is the mode's focus target, and a row the list has not built cannot hold the key, so a held
+arrow would otherwise walk the row out of the viewport. The cursor comes back with the mode, on the
+row that was moved.
 
 ## What pins this
 
@@ -77,6 +79,7 @@ on the row that was moved.
 | `ListCursorTest` | the slot, the glide of a deliberate step, the park of a held run, a hold that stops on the first row and the fresh press that climbs onto the chrome above it, and a list that does not move for a key it does not hold |
 | `ListEdgeHoldTest` | both ends of a plain list: a hold stops on the first/last row, a fresh press at the top stays in the list and at the bottom reaches the bar |
 | `QueueReorderFocusTest` | the cursor through a reorder mode: entering it, a step inside it, placing and cancelling |
+| `LibraryReorderTest` | the library's reorder mode: Order offered only when a list can move, Done, Cancel and Reset, and a run of keys walking the lifted row with the list |
 
 Tests open with `createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))`: Compose
 1.13's parameterless rule starts a test in touch mode, where a D-pad press has no focus to move.

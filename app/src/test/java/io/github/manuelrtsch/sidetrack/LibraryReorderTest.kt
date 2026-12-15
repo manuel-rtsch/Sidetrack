@@ -307,6 +307,36 @@ class LibraryReorderTest {
     }
 
     @Test
+    fun holdingDownWalksTheLiftedRowIntoView() {
+        // Ten liked songs in a viewport of five: a lift picked up near the bottom edge has to walk
+        // the list after it. The head row would not prove it - a lazy list pins the item it draws
+        // at the top, so a lift there drags the list along without being asked.
+        val songs = runBlocking {
+            MockSpotifyDataSource.library(LibraryFilter.LikedSongs, 0, 100).items
+        }
+        val labels = songs.map { (it as Track).title }
+        show(filter = LibraryFilter.LikedSongs, items = songs)
+        enterReorderMode()
+
+        compose.onNodeWithText(labels[4]).performClick()
+        compose.waitForIdle()
+        repeat(3) {
+            compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionDown) }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeBy(500)
+            compose.waitForIdle()
+        }
+
+        val viewport = compose.onNode(hasScrollAction()).fetchSemanticsNode().boundsInRoot
+        val lifted = compose.onNode(isFocused()).fetchSemanticsNode().boundsInRoot
+        assertTrue(
+            "the list follows the lifted row: ${lifted.top}..${lifted.bottom} is outside " +
+                "${viewport.top}..${viewport.bottom}",
+            lifted.top >= viewport.top && lifted.bottom <= viewport.bottom
+        )
+    }
+
+    @Test
     fun loadMoreWaitsUntilTheModeEnds() {
         show(items = albums.take(2), hasMore = true)
         compose.onNodeWithText("More albums").assertIsDisplayed()

@@ -74,6 +74,7 @@ import io.github.manuelrtsch.sidetrack.ui.ReorderCursorHome
 import io.github.manuelrtsch.sidetrack.ui.ReorderCursorReturn
 import io.github.manuelrtsch.sidetrack.ui.ReorderFinish
 import io.github.manuelrtsch.sidetrack.ui.ReorderInitialFocus
+import io.github.manuelrtsch.sidetrack.ui.ReorderLiftScroll
 import io.github.manuelrtsch.sidetrack.ui.ReorderModeBackHandler
 import io.github.manuelrtsch.sidetrack.ui.isConfirmKey
 import io.github.manuelrtsch.sidetrack.ui.listReorderKey
@@ -439,6 +440,10 @@ internal fun LibraryScreen(
         val moreFocus = rememberLoadMoreFocus()
         val loading = items.isEmpty() && library.libraryLoading
         ListReorderAutoScroll(reorder, moveDraft)
+        // The list walks after a keypad lift, the way the queue's does: the row above the lifted one
+        // is parked at the top, so the row — the mode's focus target, and the only thing that says
+        // which row the arrows move — stays composed however far a held key carries it.
+        ReorderLiftScroll(listState, FIRST_CONTENT_ROW_INDEX, if (reorderMode) reorder.to else -1)
         // One cursor for the whole list: the category row at index 0, the page's rows below it. The
         // row is chrome above the run, so a hold stops on the first row and a fresh press climbs.
         val cursor = rememberListCursor(
