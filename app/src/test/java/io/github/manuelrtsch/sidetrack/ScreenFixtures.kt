@@ -117,7 +117,8 @@ fun CollectionShot(collection: Collection, state: SidetrackUiState, onEdit: (() 
 fun ComposeContentTestRule.showSearchResults(
     query: String = "night",
     scopes: Set<SearchScope> = SearchScope.entries.toSet(),
-    supportedScopes: Set<SearchScope> = SearchScope.entries.toSet()
+    supportedScopes: Set<SearchScope> = SearchScope.entries.toSet(),
+    saved: SavedUiState = SavedUiState()
 ) {
     val results = runBlocking { MockSpotifyDataSource.search(query, scopes, 0, 100) }
     val state = SearchUiState(query = query, searchResults = results, searchScopes = scopes)
@@ -126,7 +127,7 @@ fun ComposeContentTestRule.showSearchResults(
             SidekitCanvas {
                 SearchResultsScreen(
                     state,
-                    SavedUiState(),
+                    saved,
                     ChromeUiState(),
                     supportedScopes = supportedScopes,
                     onBack = {},

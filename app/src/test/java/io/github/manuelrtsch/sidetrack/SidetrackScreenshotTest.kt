@@ -387,10 +387,16 @@ class SidetrackScreenshotTest {
     }
 
     @Test fun search() = shoot("sidetrack_search") {
+        val now = state.copy(query = "night")
+        // One result is already liked. The results page is the one list with nothing above it that
+        // could say so, so the row wears the mark — and the shot has to show that it does.
+        val liked = now.search.searchResults.tracks.firstOrNull()
         SearchResultsScreen(
-            state.copy(query = "night").search,
-            state.copy(query = "night").saved,
-            state.copy(query = "night").chrome,
+            now.search,
+            now.saved.copy(
+                savedTrackIds = now.saved.savedTrackIds + listOfNotNull(liked?.key?.encode())
+            ),
+            now.chrome,
             onBack = {},
             onAddToQueue = {},
             onEnsureSavedTrack = {},

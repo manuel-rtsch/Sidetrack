@@ -216,6 +216,10 @@ internal fun CategoryMediaList(
                     // Every row carries the requester the cursor asks for by index.
                     focusRequester = requester,
                     showDuration = showDuration,
+                    // The list's own answer to "is this row saved": search turns it on because no
+                    // line above the rows can say it, the library leaves it off because every
+                    // category is all-saved by definition.
+                    showMembership = showMembership,
                     saved = saved,
                     actions = actions
                 )

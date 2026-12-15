@@ -23,6 +23,7 @@ import io.github.manuelrtsch.sidetrack.playback.ROW_CHIP_TAG
 import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.ui.rowSubtext
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -166,6 +167,24 @@ class SavedBadgeTest {
         compose.onNodeWithText(
             "Afterglow"
         ).assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+    }
+
+    @Test
+    fun `a search result wears the mark its page cannot carry`() {
+        val results = runBlocking {
+            MockSpotifyDataSource.search("night", setOf(SearchScope.Tracks), 0, 100)
+        }
+        val liked = results.tracks.first()
+
+        // The results page is the one list whose rows must speak for themselves: nothing above the
+        // rows says whether a result is already liked, so the row has to wear it.
+        compose.showSearchResults(
+            scopes = setOf(SearchScope.Tracks),
+            saved = SavedUiState(savedTrackIds = setOf(liked.key.encode()))
+        )
+
+        savedChip().assertExists()
+        compose.onNodeWithText(liked.title).assert(stateDescription("Saved"))
     }
 
     @Test
