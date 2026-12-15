@@ -108,10 +108,10 @@ not copy and are left alone.
 
 A translation is `app/src/main/res/values-<language>/strings.xml` with the same keys as the
 default file. Keep `app_name` out of a translation (it is a brand name), keep every format
-argument, and use the locale's plural quantities (German and French both use `one`/`other` for
-integer counts). The gender of a noun that arrives through `%1$s` is unknown to the resource, so a
-sentence that names a kind must avoid an article: `%1$s konnte nicht geladen werden`, not
-`Dieses %1$s …`.
+argument, and use the locale's plural quantities (German, French and Spanish all use
+`one`/`other` for integer counts). The gender of a noun that arrives through `%1$s` is unknown to
+the resource, so a sentence that names a kind must avoid an article: `%1$s konnte nicht geladen
+werden`, not `Dieses %1$s …`.
 
 ### German
 
@@ -179,7 +179,7 @@ French copy is informal (*tu*), keeps the English line's length budget, and uses
 Decisions worth keeping:
 
 - `action_queue` is **En file**, short enough for the row bar; the queue as a place is **File
-d’attente** (`queue_title`), and the spoken form says *ajouter … à la file d’attente*.
+  d’attente** (`queue_title`), and the spoken form says *ajouter … à la file d’attente*.
 - The Now Playing Options entry is **Ouvrir la file**; *file d’attente* is too long for the
   two-entry bar.
 - Restore buttons say **Restaurer**, matching the ordinary French verb for undoing a deletion.
@@ -188,6 +188,40 @@ d’attente** (`queue_title`), and the spoken form says *ajouter … à la file 
   the right contraction (`de l’album`, `dans l’album`).
 - `search_hint_done` says **Valide pour rechercher** instead of naming a physical *Done* key.
 - French counts use `one`/`other`; zero and one take the singular form.
+
+### Spanish
+
+Spanish copy is informal (*tú*), keeps the English line's length budget, and uses this glossary:
+
+| English | Spanish |
+| --- | --- |
+| track | pista |
+| song | canción |
+| artist | artista |
+| album | álbum |
+| playlist | playlist |
+| show | programa |
+| liked songs | Canciones que te gustan |
+| queue | cola |
+| shuffle | aleatorio |
+| keypad | teclado |
+| now playing | Reproduciendo ahora |
+| history | historial |
+| sleep timer | temporizador de sueño |
+
+Decisions worth keeping:
+
+- English *track* and *song* stay distinct: **pista** for track, **canción** for song.
+- `action_queue` is **A la cola**; the queue as a place is **Cola** (`queue_title`), and the
+  Options entry is **Abrir cola**.
+- `liked songs` is **Canciones que te gustan**, Spotify's familiar phrase, shortened to **Te gusta**
+  for the spoken like state.
+- The `noun_*` resources carry no article because *álbum* and *programa* are masculine, *playlist*
+  and *colección* feminine, and *artista* can be either. The sentences around them avoid
+  agreement: **Aún se está cargando %1$s**, **No se pudo cargar todo: %1$s**.
+- `search_hint_done` says **Confirma para buscar** instead of naming a physical *Done* key.
+- Spanish counts use `one`/`other`; countdown phrases agree with *min* (**Queda %1$d min** /
+  **Quedan %1$d min**).
 
 ## Resolving in code
 
