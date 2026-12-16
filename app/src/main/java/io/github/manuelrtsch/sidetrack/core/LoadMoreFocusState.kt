@@ -5,7 +5,6 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -275,7 +274,7 @@ fun LoadMoreRow(
         TerminalRow(
             // While the retry runs the row is the plain footer again: the spinner carries the state.
             if (failed && !loading) stringResource(R.string.list_load_more_failed) else label,
-            modifier = focusModifier,
+            modifier = focusModifier.listEndPadding(),
             loading = loading,
             // The arrow is only for the idle row; TerminalRow swaps the spinner into its slot while
             // the page is in flight, so the footer never shows both.
@@ -286,11 +285,23 @@ fun LoadMoreRow(
             // page.
             onClick = if (loading) ({}) else onLoadMore
         )
-        // Half a row of air under the footer. At the end of a list the footer otherwise sits hard
-        // against the action bar's cover, where the list fade has already taken most of it away.
-        Spacer(Modifier.height(SidekitTheme.spacing.compactRowHeight / 2))
+        // The trailing air belongs to the modifier's listEndPadding, applied where the row ends a
+        // list — the same single place every terminal row carries it.
     }
 }
+
+/**
+ * The one trailing air of a list. Every list that ends at a terminal row — a see-more, a status
+ * footer, a pagination footer — passes half a row through its modifier, so the last row never
+ * sits hard against the action bar's cover, where the list fade has already taken most of the
+ * space away.
+ *
+ * The egg is the exception that handles its own padding, so a list that ends with
+ * [EndOfListEgg] passes nothing here.
+ */
+@Composable
+fun Modifier.listEndPadding(): Modifier =
+    padding(bottom = SidekitTheme.spacing.compactRowHeight / 2)
 
 /**
  * A shallow terminal row that loads the next page only when the user presses it.

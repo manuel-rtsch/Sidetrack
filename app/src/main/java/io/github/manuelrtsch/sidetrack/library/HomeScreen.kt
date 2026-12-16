@@ -51,6 +51,7 @@ import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.dismissRowActionsOnVerticalKey
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.listEndPadding
 import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.core.mediaContentType
 import io.github.manuelrtsch.sidetrack.core.mediaRowKeys
@@ -290,6 +291,7 @@ fun SidetrackHomeScreen(
                         onClick = onHistory,
                         modifier = Modifier
                             .listFade(listState, moreIndex)
+                            .listEndPadding()
                             .then(rememberListItemModifier(cursor, moreIndex))
                     )
                 }

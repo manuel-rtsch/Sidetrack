@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.search
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -871,6 +872,11 @@ fun SearchScopesScreen(
                         onClick = { if (available && !locked) onToggleScope(scope) }
                     )
                 }
+            }
+            // The last scope row is the page's end: give the list its one shared breath of air,
+            // the same half row every terminal footer carries.
+            item(key = "endPadding") {
+                Spacer(Modifier.height(SidekitTheme.spacing.compactRowHeight / 2))
             }
         }
     }

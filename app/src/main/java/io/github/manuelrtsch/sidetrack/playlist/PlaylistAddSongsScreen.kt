@@ -1,5 +1,7 @@
 package io.github.manuelrtsch.sidetrack.playlist
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -26,6 +28,7 @@ import io.github.manuelrtsch.sidetrack.core.SectionLabel
 import io.github.manuelrtsch.sidetrack.core.TerminalRow
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.empty
+import io.github.manuelrtsch.sidetrack.core.listEndPadding
 import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.ui.RowLinkArrowSize
@@ -88,7 +91,11 @@ fun PlaylistAddSongsScreen(
                 item(key = "empty") {
                     TerminalRow(
                         resources.getString(R.string.playlist_add_songs_empty),
-                        Modifier.listFade(listState, 1),
+                        Modifier
+                            .listFade(listState, 1)
+                            // The list's end when there are no tracks to add: the row carries the
+                            // shared trailing air like every terminal footer.
+                            .listEndPadding(),
                         secondary = resources.getString(R.string.playlist_add_songs_empty_hint)
                     )
                 }
@@ -145,6 +152,13 @@ fun PlaylistAddSongsScreen(
                         }
                     }
                 )
+            }
+            if (tracks.isEmpty()) {
+                // Nothing follows the empty row: give the list its one shared breath of air under
+                // the last element, the way every terminal footer does.
+                item(key = "endPadding") {
+                    Spacer(Modifier.height(SidekitTheme.spacing.compactRowHeight / 2))
+                }
             }
         }
     }
