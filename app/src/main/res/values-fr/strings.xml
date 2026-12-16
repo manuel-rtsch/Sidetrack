@@ -43,7 +43,7 @@
 
     <!-- A linkable session with no account: the library belongs to the account. -->
     <string name="library_account_required">Ta bibliothèque nécessite un compte</string>
-    <string name="library_account_required_hint">Recherche et lecture fonctionnent sans compte. Connecte ton compte pour voir les titres likés, playlists et albums.</string>
+    <string name="library_account_required_hint">La recherche fonctionne sans compte. Connecte-toi pour voir ta musique.</string>
 
     <!-- Search categories. -->
     <string name="search_tracks_empty">Aucun titre pour « %1$s »</string>

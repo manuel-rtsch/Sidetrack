@@ -21,14 +21,13 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackBack
  *
  * YouTube Music answers search, playback and radio as a visitor, but liked songs, saved albums and
  * playlists are the account's own lists. Drawing four empty categories would read as an account
- * with nothing in it; this page says what is missing and puts the one fix beside it. The account is
- * optional, so Back and Search stay available and the hint says both still work.
+ * with nothing in it; this page says what is missing and puts the one fix beside it. The account
+ * is optional, so Back stays available and the hint says search still works.
  */
 @Composable
 internal fun LibraryAccountScreen(
     chrome: ChromeUiState,
     onBack: () -> Unit,
-    onSearch: () -> Unit,
     onConnectAccount: () -> Unit,
     onNowPlaying: () -> Unit,
     onDismissNotice: () -> Unit,
@@ -36,7 +35,9 @@ internal fun LibraryAccountScreen(
     onUndoQueueReplace: () -> Unit = {}
 ) {
     val resources = LocalContext.current.resources
-    val baseActions = remember(onBack, onSearch, onConnectAccount) {
+    // Two buttons and nothing more: Back, and the one fix the page exists to offer. A third
+    // would dilute the connect action into a menu.
+    val baseActions = remember(onBack, onConnectAccount) {
         listOf(
             sidetrackBack(resources.getString(R.string.action_home), onBack).first(),
             SideAction(
@@ -45,13 +46,6 @@ internal fun LibraryAccountScreen(
                 SidekitIcon.Artist,
                 motion = ActionMotion.Forward,
                 onClick = onConnectAccount
-            ),
-            SideAction(
-                "search",
-                resources.getString(R.string.action_search),
-                SidekitIcon.Search,
-                motion = ActionMotion.Forward,
-                onClick = onSearch
             )
         )
     }

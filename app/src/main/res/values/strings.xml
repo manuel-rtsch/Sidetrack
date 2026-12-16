@@ -41,7 +41,7 @@
 
     <!-- A linkable session with no account: the library belongs to the account. -->
     <string name="library_account_required">Your library needs an account</string>
-    <string name="library_account_required_hint">Search and playback work without one. Connect your account to see liked songs, playlists and albums.</string>
+    <string name="library_account_required_hint">Search works without an account. Connect to see your music.</string>
 
     <!-- Search categories. -->
     <string name="search_tracks_empty">No tracks for "%1$s"</string>

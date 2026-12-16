@@ -42,7 +42,7 @@
     <string name="library_no_songs_for_artist">No hay canciones de este artista</string>
 
     <string name="library_account_required">Tu biblioteca necesita una cuenta</string>
-    <string name="library_account_required_hint">La búsqueda y la reproducción funcionan sin cuenta. Conecta tu cuenta para ver las canciones que te gustan, playlists y álbumes.</string>
+    <string name="library_account_required_hint">La búsqueda funciona sin cuenta. Conecta para ver tu música.</string>
 
     <!-- Search categories. -->
     <string name="search_tracks_empty">No hay pistas para «%1$s»</string>

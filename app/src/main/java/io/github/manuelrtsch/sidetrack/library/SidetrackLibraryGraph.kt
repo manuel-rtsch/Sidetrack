@@ -180,7 +180,6 @@ internal fun NavGraphBuilder.libraryGraph(
             LibraryAccountScreen(
                 chrome,
                 onBack = { nav.popBackStack() },
-                onSearch = { nav.navigate(SEARCH) },
                 onConnectAccount = {
                     nav.navigate(LINK_ACCOUNT) { launchSingleTop = true }
                 },
