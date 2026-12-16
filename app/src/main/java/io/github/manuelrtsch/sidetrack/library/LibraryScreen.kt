@@ -59,6 +59,7 @@ import io.github.manuelrtsch.sidetrack.core.reorderOption
 import io.github.manuelrtsch.sidetrack.core.resetOrderOption
 import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.core.retryAction
+import io.github.manuelrtsch.sidetrack.core.searchAction
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.saved
@@ -351,15 +352,7 @@ internal fun LibraryScreen(
             if (retryable) {
                 add(retryAction(onRetry, resources))
             } else {
-                add(
-                    SideAction(
-                        "search",
-                        resources.getString(R.string.action_search),
-                        SidekitIcon.Search,
-                        motion = ActionMotion.Forward,
-                        onClick = onSearch
-                    )
-                )
+                add(searchAction(onSearch, resources))
             }
         }
     }

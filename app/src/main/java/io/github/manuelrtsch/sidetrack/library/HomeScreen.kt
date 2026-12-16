@@ -60,6 +60,7 @@ import io.github.manuelrtsch.sidetrack.core.rememberRowActionBarState
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.search
+import io.github.manuelrtsch.sidetrack.core.searchAction
 import io.github.manuelrtsch.sidetrack.core.settingsOption
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
@@ -172,13 +173,7 @@ fun SidetrackHomeScreen(
                 motion = ActionMotion.Forward,
                 onClick = onLibrary
             ),
-            SideAction(
-                "search",
-                resources.getString(R.string.action_search),
-                SidekitIcon.Search,
-                motion = ActionMotion.Forward,
-                onClick = onSearch
-            )
+            searchAction(onSearch, resources)
         )
     }
     val bar = rowActionBarActions(

@@ -221,6 +221,19 @@ internal fun playlistCreateOption(
 }
 
 /**
+ * The search entry, on every page that can reach the search screen. It is a destination, not a
+ * verb on a row: the bar offers it only when the page's own row verbs are done, and it carries the
+ * same forward motion the library entry uses.
+ */
+fun searchAction(onClick: () -> Unit, resources: android.content.res.Resources) = SideAction(
+    "search",
+    UiText.of(R.string.action_search).resolve(resources),
+    SidekitIcon.Search,
+    motion = ActionMotion.Forward,
+    onClick = onClick
+)
+
+/**
  * Queue what this page holds: the whole page, or the one episode a show holds. The entry reads
  * `Queue` on every page, and the notice says what landed: "Added 12 tracks to queue", "Added
  * episode to queue". A second verb for the show case only asked the reader to learn it.

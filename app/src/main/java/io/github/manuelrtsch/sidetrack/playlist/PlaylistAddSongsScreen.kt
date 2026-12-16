@@ -156,9 +156,7 @@ fun PlaylistAddSongsScreen(
             if (tracks.isEmpty()) {
                 // Nothing follows the empty row: give the list its one shared breath of air under
                 // the last element, the way every terminal footer does.
-                item(key = "endPadding") {
-                    Spacer(Modifier.height(SidekitTheme.spacing.compactRowHeight / 2))
-                }
+                item(key = "endPadding") { Spacer(Modifier.listEndPadding()) }
             }
         }
     }

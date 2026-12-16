@@ -1,23 +1,18 @@
 package io.github.manuelrtsch.sidetrack.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
-import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
 import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.rememberCompactRows
 
@@ -44,38 +39,27 @@ fun SidetrackLayoutScreen(onBack: () -> Unit, backLabel: String? = null) {
     val compactRows = rememberCompactRows()
     val adaptiveBar = rememberAdaptiveActionBar()
     val settings = remember(context) { SidetrackLocalSettings(context) }
-    val list = rememberLazyListState()
+    val rows = rememberScreenRows()
 
-    SidekitScaffold(
-        resources.getString(R.string.layout),
-        actions = listOf(
-            SideAction.back(
-                "back",
-                backLabel ?: resources.getString(R.string.settings_appearance),
-                onBack
-            )
-        )
+    SettingsPage(
+        R.string.layout,
+        // These two toggles cannot fail, so nothing collects a notice; the empty state keeps the
+        // notice slot quiet and the bar shows only Back.
+        ChromeUiState(),
+        onBack,
+        {},
+        backLabel = backLabel ?: ""
     ) { padding ->
-        val first = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
         var row = 0
         fun LazyListScope.layoutRow(key: String, content: @Composable (Modifier) -> Unit) {
             val index = row++
+            val focus =
+                if (key == "rowHeight") Modifier.focusRequester(rows.first) else Modifier
             item(key = key) {
-                content(
-                    Modifier.listFade(list, index).then(
-                        if (key ==
-                            "rowHeight"
-                        ) {
-                            Modifier.focusRequester(first)
-                        } else {
-                            Modifier
-                        }
-                    )
-                )
+                content(Modifier.listFade(rows.state, index).then(focus))
             }
         }
-        SidekitList(padding, state = list) {
+        SidekitList(padding, state = rows.state) {
             layoutRow("rowHeight") { modifier ->
                 SidetrackItem(
                     resources.getString(R.string.appearance_layout_rows),

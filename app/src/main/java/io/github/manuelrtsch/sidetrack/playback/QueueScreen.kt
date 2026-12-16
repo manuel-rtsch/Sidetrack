@@ -43,6 +43,7 @@ import io.github.manuelrtsch.sidetrack.core.LoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.LoadMoreRow
 import io.github.manuelrtsch.sidetrack.core.MediaRow
 import io.github.manuelrtsch.sidetrack.core.PendingRestore
+import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.RowActionSelection
 import io.github.manuelrtsch.sidetrack.core.SectionLabel
@@ -420,12 +421,10 @@ fun QueueScreen(
     // Reordering is a list mode, not a row menu: Options holds the destinations and the clear action,
     // while the toggle it would otherwise hold sits in the bar itself.
     val clearOption = if (hasUpcoming && !reorderMode) {
-        SideAction(
-            key = "clearUpcoming",
-            label = resources.getString(R.string.action_clear),
-            icon = SidekitIcon.DeleteForever,
-            tone = ActionTone.Destructive,
-            contentDescription = resources.getString(R.string.a11y_clear_queue),
+        SideAction.delete(
+            "clearUpcoming",
+            resources.getString(R.string.action_clear),
+            description = resources.getString(R.string.a11y_clear_queue),
             onClick = clearUpcoming
         )
     } else {

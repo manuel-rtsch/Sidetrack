@@ -86,6 +86,7 @@ import io.github.manuelrtsch.sidetrack.core.editSearchAction
 import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.library
+import io.github.manuelrtsch.sidetrack.core.listEndPadding
 import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.noResults
@@ -96,6 +97,7 @@ import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.core.restoreAction
 import io.github.manuelrtsch.sidetrack.core.restoreBar
 import io.github.manuelrtsch.sidetrack.core.retryAction
+import io.github.manuelrtsch.sidetrack.core.searchAction
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.saved
@@ -275,16 +277,7 @@ fun SearchScreen(
             buildList {
                 add(back)
                 when {
-                    canSearch -> add(
-                        SideAction(
-                            "search",
-                            resources.getString(R.string.action_search),
-                            SidekitIcon.Search,
-                            motion = ActionMotion.Forward
-                        ) {
-                            submit()
-                        }
-                    )
+                    canSearch -> add(searchAction(submit, resources))
 
                     clearHistory != null -> add(clearHistory)
                 }
@@ -875,9 +868,7 @@ fun SearchScopesScreen(
             }
             // The last scope row is the page's end: give the list its one shared breath of air,
             // the same half row every terminal footer carries.
-            item(key = "endPadding") {
-                Spacer(Modifier.height(SidekitTheme.spacing.compactRowHeight / 2))
-            }
+            item(key = "endPadding") { Spacer(Modifier.listEndPadding()) }
         }
     }
 }

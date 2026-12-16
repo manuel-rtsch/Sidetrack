@@ -42,6 +42,7 @@ import io.github.manuelrtsch.sidetrack.core.rememberLoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.rememberReturnPosition
 import io.github.manuelrtsch.sidetrack.core.rememberRowActionBarState
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
+import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
@@ -98,12 +99,10 @@ fun HistoryScreen(
     // rather than in Settings, where it sat two levels away from the history it removes. An empty
     // list offers nothing to clear, so the entry disappears instead of sitting dead.
     val clearOption = if (playback.recent.isNotEmpty()) {
-        SideAction(
-            key = "clearHistory",
-            label = resources.getString(R.string.action_clear),
-            icon = SidekitIcon.DeleteForever,
-            tone = ActionTone.Destructive,
-            contentDescription = resources.getString(R.string.a11y_clear_history),
+        SideAction.delete(
+            "clearHistory",
+            resources.getString(R.string.action_clear),
+            description = resources.getString(R.string.a11y_clear_history),
             onClick = {
                 rowActions.close()
                 if (onClearHistory()) {

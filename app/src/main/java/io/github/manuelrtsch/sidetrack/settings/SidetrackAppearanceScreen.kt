@@ -1,21 +1,16 @@
 package io.github.manuelrtsch.sidetrack.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
-import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.theme.CaseColour
 import hrln.interactive.sidekit.sdk.theme.SharedPreferencesSidekitThemeStore
@@ -24,6 +19,7 @@ import hrln.interactive.sidekit.sdk.theme.rememberSidekitThemeConfig
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
 import io.github.manuelrtsch.sidetrack.app.with
+import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.saved
@@ -61,24 +57,23 @@ fun SidetrackAppearanceScreen(
     val resources = context.resources
     val headerFade = rememberHeaderFade()
     val backdrop = rememberNowPlayingBackdropSetting()
-    val list = rememberLazyListState()
     // The store is Sidetrack's local copy either way; only a standalone install edits it.
     val store = remember(context) { themeStore(context) }
     // An idle reader when hosted: the theme row is not composed, so nothing offers a write.
     val theme = rememberSidekitThemeConfig(store)
+    val rows = rememberScreenRows()
+    val listState = rows.state
+    val focusRequester = rows.first
 
-    SidekitScaffold(
-        resources.getString(R.string.settings_appearance),
-        actions = listOf(
-            SideAction.back(
-                "back",
-                backLabel ?: resources.getString(R.string.settings_title),
-                onBack
-            )
-        )
+    SettingsPage(
+        R.string.settings_appearance,
+        // These toggles cannot fail, so nothing collects a notice; the empty state keeps the
+        // notice slot quiet and the bar shows only Back.
+        ChromeUiState(),
+        onBack,
+        {},
+        backLabel = backLabel ?: ""
     ) { padding ->
-        val first = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
         // The page's first row takes focus on entry, as on every settings page: which row that is
         // depends on the theme row a host removes.
         // The layout row is last, so the first row is the theme on a standalone install and the
@@ -87,21 +82,13 @@ fun SidetrackAppearanceScreen(
         var row = 0
         fun LazyListScope.appearanceRow(key: String, content: @Composable (Modifier) -> Unit) {
             val index = row++
+            val focus =
+                if (key == firstKey) Modifier.focusRequester(focusRequester) else Modifier
             item(key = key) {
-                content(
-                    Modifier.listFade(list, index).then(
-                        if (key ==
-                            firstKey
-                        ) {
-                            Modifier.focusRequester(first)
-                        } else {
-                            Modifier
-                        }
-                    )
-                )
+                content(Modifier.listFade(listState, index).then(focus))
             }
         }
-        SidekitList(padding, state = list) {
+        SidekitList(padding, state = listState) {
             if (!hostBacked && onTheme != null) {
                 appearanceRow("theme") { modifier ->
                     SidetrackItem(
@@ -172,22 +159,17 @@ fun SidetrackAppearanceScreen(
 @Composable
 fun SidetrackThemeScreen(onBack: () -> Unit, backLabel: String? = null) {
     val context = LocalContext.current.applicationContext
-    val resources = context.resources
-    val list = rememberLazyListState()
     val store = remember(context) { themeStore(context) }
     val theme = rememberSidekitThemeConfig(store)
 
-    SidekitScaffold(
-        resources.getString(R.string.appearance_theme),
-        actions = listOf(
-            SideAction.back(
-                "back",
-                backLabel ?: resources.getString(R.string.settings_appearance),
-                onBack
-            )
-        )
+    SettingsPage(
+        R.string.appearance_theme,
+        ChromeUiState(),
+        onBack,
+        { /* A swatch write cannot fail, so nothing asks */ },
+        backLabel = backLabel ?: ""
     ) { padding ->
-        SidekitList(padding, state = list) {
+        SidekitList(padding) {
             caseColourChoices(theme.caseColour) { store.writeCaseColour(it) }
         }
     }
