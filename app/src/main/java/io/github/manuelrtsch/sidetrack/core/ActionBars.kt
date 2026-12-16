@@ -18,7 +18,7 @@ import io.github.manuelrtsch.sidetrack.playback.statusDescription
  * inverse leads and a close square accepts the change, because the replaced queue is nowhere on
  * screen to name itself.
  */
-fun queueReplacedActions(
+internal fun queueReplacedActions(
     onDismiss: () -> Unit,
     onUndo: () -> Unit,
     resources: Resources
@@ -131,7 +131,8 @@ fun sidetrackOptions(
  * A destination on this screen: wide, labelled and in the theme accent. Tone marks what an option
  * does to the world (nothing here), never how far it travels.
  */
-fun nowPlayingOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction(
+internal fun nowPlayingOption(resources: android.content.res.Resources, onClick: () -> Unit) =
+    SideAction(
     "nowPlaying",
     UiText.of(R.string.now_playing).resolve(resources),
     SidekitIcon.MusicNote2,
@@ -191,7 +192,8 @@ fun aboutOption(resources: android.content.res.Resources, onClick: () -> Unit) =
 )
 
 /** Creating a playlist writes something new, so it is stated (and coloured) like the other actions. */
-fun newPlaylistOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction(
+internal fun newPlaylistOption(resources: android.content.res.Resources, onClick: () -> Unit) =
+    SideAction(
     "createPlaylist",
     UiText.of(R.string.option_new_playlist).resolve(resources),
     SidekitIcon.PlaylistAdd,

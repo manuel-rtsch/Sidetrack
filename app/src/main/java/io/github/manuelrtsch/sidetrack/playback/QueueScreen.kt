@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.playback
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -44,6 +45,7 @@ import io.github.manuelrtsch.sidetrack.core.MediaRow
 import io.github.manuelrtsch.sidetrack.core.PendingRestore
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.RowActionSelection
+import io.github.manuelrtsch.sidetrack.core.SectionLabel
 import io.github.manuelrtsch.sidetrack.core.StableRowKeys
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.cancel
@@ -602,10 +604,17 @@ fun QueueScreen(
             }
             if (hasUpcoming) {
                 item(key = "queueHeader") {
-                    QueueSectionHeader(
-                        count = playback.upcoming.size,
-                        shuffled = playback.shuffle
-                    )
+                    // A non-focusable label that makes the tail and shuffle state visible at a
+                    // glance, in the same heading as Home, Library, search and the collection
+                    // sections: uppercase, small, muted.
+                    val count = playback.upcoming.size
+                    val header = buildString {
+                        append(resources.getQuantityString(R.plurals.queue_up_next_tracks, count, count))
+                        if (playback.shuffle && count > 1) {
+                            append(resources.getString(R.string.queue_shuffled))
+                        }
+                    }
+                    SectionLabel(header, Modifier.fillMaxWidth())
                 }
                 itemsIndexed(
                     visibleUpcoming,
