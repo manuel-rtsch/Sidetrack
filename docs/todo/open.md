@@ -4,6 +4,21 @@ Only actionable, unfinished work lives here. A settled choice and the route not 
 [`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
 names the files it touches, so the item can be picked up without re-deriving the context.
 
+## The widget audit's one open candidate
+
+**Where:** `app/.../playback/NowPlayingBackdrop.kt` (`ArtworkBackdrop`), whose only caller is
+`playback/NowPlayingScreen.kt`.
+
+The root-level widget audit — near-duplicate shapes, one-shot wrappers, hand-built action bars —
+is settled and merged: its verdicts are in [`decisions.md`](decisions.md) ("The widget audit
+closed with one open candidate") and its completed work in git history. One wrapper was left
+undecided rather than judged:
+
+- [ ] `ArtworkBackdrop` is a cross-file one-shot: keep it as the KDoc home it is, or inline it
+      into `NowPlayingScreen`. Everything else the audit named either went (`QueueSectionHeader`,
+      the three back-only bars, `searchAction`, the two `SideAction.delete` sites,
+      `listEndPadding()`) or was judged fine in place.
+
 ## Finish the test-suite rebalance
 
 **Where:** `:app` Spotify tests, `SidetrackScreenshotTest`, shared fixtures. The per-test ledger —

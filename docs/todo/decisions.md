@@ -727,3 +727,27 @@ if `tracks.getOrNull(index)` is the song, so a page-local index would remove the
   results on the current service is a useless tap, not wrong data. Not taken: keying the history per
   service like the scopes — it needs a one-time migration of the old key and fragments a small list
   for a benefit the app's shape does not have.
+
+## The widget audit closed with one open candidate
+
+The near-duplicate and one-shot wrapper audit of `app/.../sidetrack` ran to verdicts; what it
+settled, so the sweep does not happen twice:
+
+- **`LoadSurface` and `StatusScreen` are two roles, not duplication.** `LoadSurface` owns the
+  asynchronous region — its slow-load timer and loading/error/empty state — while the bare
+  `StatusScreen` sites (`SaveToScreen`, `HomeScreen`, `QueueScreen`, `SidetrackArtworkScreen`)
+  paint settled conditions their own branch already guards ("nothing played yet", "track gone",
+  "no artwork", a terminal queue). Collapsing them would mean a fabricated title and a
+  `loading = false` call, which is more ceremony, not less. Not taken: unifying on `LoadSurface`.
+- **`EditPlaylistScreen`'s hand-rolled gutter row stays a copy.** Its verb is Remove, not
+  Queue/Notes, and parameterizing the shared wrapper to accept an arbitrary gutter verb turns one
+  honest copy of the focus/action ritual into a general-purpose row builder — the opposite of what
+  these files do. The copy is the "no extra verbs" policy showing, not a leak of it. Its two
+  destructive-action sites (`:268` a `confirmAction`, `:460` a tinted `RowActionSquare`) are
+  different widgets wearing the same icon as the `SideAction.delete` sites, so they were left
+  alone too.
+- **Single-use helpers inside their own file are fine as-is.** `MediaListRow`,
+  `SongTransportRow`, `ReorderArrow`, `SettledViewportEffect` and `PlayTile` each have one caller
+  and stay where they are; a named shape earns its file by being the place its KDoc lives, not by
+  reuse. `NowPlayingTile` is a weak cross-file one-shot and stays only while its file keeps that
+  KDoc home. The audit's one undecided wrapper is in [`open.md`](open.md).
