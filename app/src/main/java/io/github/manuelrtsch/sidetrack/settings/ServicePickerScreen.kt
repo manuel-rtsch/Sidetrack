@@ -20,6 +20,7 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.listFade
+import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.ServiceId
@@ -56,6 +57,7 @@ fun ServicePickerScreen(
             SideAction(
                 "about",
                 resources.getString(R.string.about_title),
+                SidekitIcon.Info,
                 motion = ActionMotion.Up,
                 onClick = onAbout
             ),

@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
+import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
@@ -59,11 +60,12 @@ fun SettingsScreen(
         remember(back) {
             listOf(
                 back,
-                SideAction.forward(
+                SideAction(
                     "about",
                     resources.getString(R.string.about_title),
-                    // The bar's About wears the same glyph as its Options twin.
-                    icon = SidekitIcon.Info,
+                    // The bar's About wears the same leading glyph as its Options twin.
+                    SidekitIcon.Info,
+                    motion = ActionMotion.Forward,
                     onClick = onAbout
                 )
             )

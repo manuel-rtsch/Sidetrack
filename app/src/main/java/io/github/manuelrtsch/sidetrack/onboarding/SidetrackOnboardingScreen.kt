@@ -29,6 +29,7 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
+import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.input.Keypad
 import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.LocalKeypad
@@ -263,7 +264,9 @@ internal fun SidetrackOnboardingContent(
                     resources.getString(
                         if (firstRun) R.string.onboarding_get_started else R.string.action_done
                     ),
-                    onDone
+                    onDone,
+                    // Done commits: the check sits at the end like Save and Create.
+                    icon = SidekitIcon.Check
                 )
             )
         } else {

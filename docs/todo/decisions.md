@@ -28,6 +28,13 @@ the contract wins.
   `OptionsBuilderTest`.
 - **One shared factory per entry** in `ActionBars.kt` / `RowActionBar.kt`, so label, glyph, shape
   and tone cannot drift. Rules and glyph vocabulary: [`menus.md`](../dev/menus.md).
+- **A labelled action's icon says which way it acts.** Leading icons identify the thing or go back
+  (Back/Cancel, Options and row entries, destinations with their own glyph such as About, Library
+  and Search); trailing icons mark forward motion or a commit (the `forward` arrow, Save/Create/Done
+  checks, Send). Confirmations, notices, and choices with no matching glyph stay text-only. Not
+  taken: anchoring every icon to a screen edge, which makes the glyph position depend on bar width
+  instead of the action's meaning. The shared option and bar factories are pinned by
+  `OptionsBuilderTest`.
 
 ## Copy lives in resources
 

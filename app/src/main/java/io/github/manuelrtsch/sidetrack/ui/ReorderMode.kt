@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
 import hrln.interactive.sidekit.design.action.SideAction
+import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.R
 
 /** How many frames a closed mode asks its row for the cursor before letting the bar keep it. */
@@ -45,6 +46,8 @@ internal fun reorderModeActions(
         SideAction(
             "doneReorder",
             resources.getString(R.string.action_done),
+            SidekitIcon.Check,
+            iconAtEnd = true,
             contentDescription = resources.getString(done),
             onClick = onFinish
         )

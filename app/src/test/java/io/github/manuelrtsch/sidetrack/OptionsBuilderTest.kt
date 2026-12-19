@@ -137,7 +137,43 @@ class OptionsBuilderTest {
             assertFalse("${option.key} must keep its label", option.square)
             assertTrue("${option.key} needs a label", option.label != null)
             assertTrue("${option.key} needs a glyph", option.icon != null)
+            assertFalse("${option.key} leads with its glyph", option.iconAtEnd)
         }
+    }
+
+    @Test
+    fun labelledIconsLeadUnlessTheActionMovesForwardOrCommits() {
+        val leading =
+            listOf(
+                nowPlayingOption(resources) {},
+                reorderOption(2, resources) {}!!,
+                resetOrderOption(LibraryFilter.Albums, resources) {},
+                settingsOption(resources) {},
+                aboutOption(resources) {},
+                newPlaylistOption(resources) {},
+                addToQueueOption(resources) {},
+                playShuffledOption(12, offered = true, resources) {}!!,
+                openQueueOption(resources) {},
+                songRadioOption(resources) {},
+                episodeNotesOption(resources) {},
+                sleepTimerOption(active = false, resources) {},
+                artistRadioAction(resources) {},
+                keypadGuideAction(resources) {},
+                showNotesAction(resources) {},
+                editSearchAction(resources) {}
+            )
+        leading.forEach { action ->
+            assertTrue("${action.key} needs a glyph", action.icon != null)
+            assertFalse("${action.key} keeps its glyph before the label", action.iconAtEnd)
+        }
+
+        val back = SideAction.back("back", "Back") {}
+        assertEquals(SidekitIcon.ArrowLeftAlt, back.icon)
+        assertFalse("Back points at the start of the label", back.iconAtEnd)
+
+        val forward = SideAction.forward("continue", "Continue", onClick = {})
+        assertEquals(SidekitIcon.ArrowRightAlt, forward.icon)
+        assertTrue("Forward points past the label", forward.iconAtEnd)
     }
 
     @Test
@@ -291,6 +327,7 @@ class OptionsBuilderTest {
             assertFalse("${option.key} must not be a square", option.square)
             assertTrue("${option.key} needs a label", option.label != null)
             assertTrue("${option.key} needs a glyph", option.icon != null)
+            assertFalse("${option.key} leads with its glyph", option.iconAtEnd)
             assertEquals("${option.key} is a live destination", ActionTone.Primary, option.tone)
             assertEquals("${option.key} leads deeper", ActionMotion.Forward, option.motion)
         }

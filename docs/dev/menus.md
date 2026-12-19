@@ -80,6 +80,22 @@ and through the queue's current row one Options away, so the slot buys nothing. 
 a start the page cannot otherwise express, because the Shuffle control in the queue bar describes
 the queue the user built, not the list being read. `OptionsBuilderTest` pins both entries.
 
+## Icons on labelled actions
+
+The icon position carries the action's role, not the width of the bar:
+
+- **Leading** identifies the thing or goes back: Back/Cancel arrows, every Options and row entry,
+  and a destination with its own glyph (`About`/`Info`, Home's `Library`/`Album`, `Search`,
+  `Artist radio`, `Keypad guide`, `Show notes`).
+- **Trailing** marks forward motion or a commit: `SideAction.forward`'s arrow (`Continue`,
+  `Sign in`, `Continue without an account`), and the check on `Save`, `Create` and `Done`.
+- **Text-only** is deliberate where no glyph names the action: confirmations, notices, `Help`, and
+  the muted `Skip setup` option.
+
+A non-directional glyph never rides `SideAction.forward` just to be shown: that factory forces
+`iconAtEnd`, so `About` is a raw `SideAction` with `motion = Forward` and a leading `Info` instead.
+`OptionsBuilderTest` pins the leading placement of the shared factories.
+
 ## Shape and the two squares
 
 The contract's shape rule is applied literally. What follows is only what Sidetrack's screens do
