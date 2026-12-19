@@ -7,6 +7,7 @@ import io.github.manuelrtsch.sidetrack.auth.PlexAccountHttpClient
 import io.github.manuelrtsch.sidetrack.auth.PlexAuth
 import io.github.manuelrtsch.sidetrack.auth.PlexCredentialStore
 import io.github.manuelrtsch.sidetrack.auth.plexClientIdentifier
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,7 +57,7 @@ class PlexRuntime(context: Context, val auth: PlexAuth = defaultPlexAuth(context
 
     init {
         // A stored session builds the client before the first row needs artwork.
-        if (signedIn.value) runCatching { api() }
+        if (signedIn.value) ignoreFailure { api() }
     }
 
     override fun attachPlaybackFeatures(controller: PlaybackController): PlaybackController {

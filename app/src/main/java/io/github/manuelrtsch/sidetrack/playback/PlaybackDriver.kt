@@ -37,6 +37,7 @@ import io.github.manuelrtsch.sidetrack.data.halting
 import io.github.manuelrtsch.sidetrack.data.notePlayRequest
 import io.github.manuelrtsch.sidetrack.data.playbackEntitled
 import io.github.manuelrtsch.sidetrack.data.reconnectPlayback
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.nextChapterStart
 import io.github.manuelrtsch.sidetrack.playback.POSITION_TICK_MS
@@ -355,7 +356,7 @@ internal class PlaybackDriver(
             clock.set(0L)
             if (s.current.service != ServiceId.Local) {
                 session?.let { session ->
-                    scope.launch { runCatching { session.seek(0L) } }
+                    scope.launch { ignoreFailure { session.seek(0L) } }
                 }
             }
             return
@@ -370,7 +371,7 @@ internal class PlaybackDriver(
             clock.set(0L)
             if (s.current.service != ServiceId.Local) {
                 session?.let { session ->
-                    scope.launch { runCatching { session.seek(0L) } }
+                    scope.launch { ignoreFailure { session.seek(0L) } }
                 }
             }
         }

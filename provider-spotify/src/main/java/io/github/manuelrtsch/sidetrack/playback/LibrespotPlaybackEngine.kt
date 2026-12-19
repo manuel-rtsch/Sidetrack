@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.playback
 
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.data.SpotifyGateway
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -117,7 +118,7 @@ class LibrespotPlaybackEngine(
             // The AudioTrack buffer was lost, after a long pause for instance: realign the player with
             // the UI position, or it resumes from its decoder position and skips buffered audio.
             SidetrackDebug.log("engine.resume audio buffer lost; seeking to $positionMs")
-            runCatching { gateway.seek(positionMs) }
+            ignoreFailure { gateway.seek(positionMs) }
         }
         if (generation != commandGeneration) return@withLock false
         SidetrackDebug.log("engine.resume calling gateway.play")
@@ -134,7 +135,7 @@ class LibrespotPlaybackEngine(
         // unblocks a player thread waiting in PcmSink::write so the pause can be processed. Stopping
         // it first would wedge that thread and leave the UI showing a stale playing state.
         if (generation != commandGeneration) return
-        runCatching { gateway.pause() }
+        ignoreFailure { gateway.pause() }
         delay(PAUSE_DRAIN_GRACE_MS)
         if (generation == commandGeneration && _state.value.isPlaying.not()) {
             audio?.pause()
@@ -150,7 +151,7 @@ class LibrespotPlaybackEngine(
         _state.update { it.copy(isPlaying = false, isBuffering = false) }
         // Same ordering as pause: let the player process stop while the drain is still alive.
         if (generation != commandGeneration) return
-        runCatching { gateway.stop() }
+        ignoreFailure { gateway.stop() }
         delay(PAUSE_DRAIN_GRACE_MS)
         if (generation != commandGeneration) return
         audio?.stop()

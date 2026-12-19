@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.bridge
 
 import hrln.interactive.sidekit.sdk.system.NativeLibraries
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 
 /**
  * Guarded entry point to `libsidetrack_spotify.so`. Never calls `System.loadLibrary` from an
@@ -16,11 +17,11 @@ object NativeBridge : SpotifyNative {
         isAvailable && runCatching { nativeInit() }.getOrDefault(false)
 
     override fun setTmpDir(path: String) {
-        if (isAvailable) runCatching { nativeSetTmpDir(path) }
+        if (isAvailable) ignoreFailure { nativeSetTmpDir(path) }
     }
 
     override fun setCacheDir(path: String, sizeLimitBytes: Long) {
-        if (isAvailable) runCatching { nativeSetCacheDir(path, sizeLimitBytes) }
+        if (isAvailable) ignoreFailure { nativeSetCacheDir(path, sizeLimitBytes) }
     }
 
     override fun connect(accessToken: String): String? = when {
@@ -38,7 +39,7 @@ object NativeBridge : SpotifyNative {
     }
 
     override fun disconnect() {
-        if (isAvailable) runCatching { nativeDisconnect() }
+        if (isAvailable) ignoreFailure { nativeDisconnect() }
     }
 
     override fun hasPlayer(): Boolean =
@@ -63,7 +64,7 @@ object NativeBridge : SpotifyNative {
         isAvailable && runCatching { nativePreload(uri) }.getOrDefault(false)
 
     override fun setVolume(multiplier: Float) {
-        if (isAvailable) runCatching { nativeSetVolume(multiplier.coerceIn(0f, 1f)) }
+        if (isAvailable) ignoreFailure { nativeSetVolume(multiplier.coerceIn(0f, 1f)) }
     }
 
     override fun load(uri: String, positionMs: Long, autoplay: Boolean): Boolean {
@@ -99,7 +100,7 @@ object NativeBridge : SpotifyNative {
     }
 
     override fun drainAudio() {
-        if (isAvailable) runCatching { nativeDrainAudio() }
+        if (isAvailable) ignoreFailure { nativeDrainAudio() }
     }
 
     override fun audioFormat(): String? = if (isAvailable) {

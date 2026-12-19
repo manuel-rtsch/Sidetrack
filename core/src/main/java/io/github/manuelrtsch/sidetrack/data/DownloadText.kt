@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import java.io.File
 
 /**
@@ -36,9 +37,9 @@ object DownloadText {
         // MediaStore.Downloads is Android 10+, and so is writing there without a storage grant.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             runCatching { appendToDownloads(app, fileName, text, maxBytes) }
-                .onFailure { runCatching { appendCapped(fallback, text, maxBytes) } }
+                .onFailure { ignoreFailure { appendCapped(fallback, text, maxBytes) } }
         } else {
-            runCatching { appendCapped(fallback, text, maxBytes) }
+            ignoreFailure { appendCapped(fallback, text, maxBytes) }
         }
     }
 
@@ -112,7 +113,7 @@ object DownloadText {
         replacing: Boolean
     ): Uri {
         if (replacing) {
-            runCatching {
+            ignoreFailure {
                 resolver.delete(
                     collection,
                     "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND " +

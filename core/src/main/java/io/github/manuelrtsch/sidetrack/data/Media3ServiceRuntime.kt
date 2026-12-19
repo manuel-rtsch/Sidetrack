@@ -10,6 +10,7 @@ import io.github.manuelrtsch.sidetrack.ServiceCapabilities
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.auth.CredentialPersistenceException
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.ExoPlayerMedia3Player
 import io.github.manuelrtsch.sidetrack.playback.Media3PlaybackEngine
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
@@ -162,7 +163,7 @@ abstract class Media3ServiceRuntime(
         rememberPosition(clear = true)
         queue.stop()
         history.clear()
-        playbackScope.launch { runCatching { playback.stop() } }
+        playbackScope.launch { ignoreFailure { playback.stop() } }
         auth.clear()
         onSignedOut()
         _signedIn.value = false
@@ -278,18 +279,18 @@ abstract class Media3ServiceRuntime(
     }
 
     override fun togglePlayback() {
-        if (playback.isActive) pause() else playbackScope.launch { runCatching { resume() } }
+        if (playback.isActive) pause() else playbackScope.launch { ignoreFailure { resume() } }
     }
 
     override fun stopPlayback() {
         rememberPosition(clear = true)
         queue.stop()
-        playbackScope.launch { runCatching { playback.stop() } }
+        playbackScope.launch { ignoreFailure { playback.stop() } }
     }
 
     override fun haltPlayback() {
         rememberPosition()
-        playbackScope.launch { runCatching { playback.stop(keepQueue = true) } }
+        playbackScope.launch { ignoreFailure { playback.stop(keepQueue = true) } }
     }
 
     override fun setAutoplay(enabled: Boolean) = updateSettings { it.copy(autoplay = enabled) }

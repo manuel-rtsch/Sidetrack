@@ -20,6 +20,7 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
 import io.github.manuelrtsch.sidetrack.core.keypadGuideAction
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 
 /**
  * The four keypad layouts Sidekit understands, as a one-list picker: choosing a row applies it and
@@ -50,7 +51,7 @@ internal fun SidetrackKeypadModuleScreen(
     ) { padding ->
         val listState = rememberLazyListState()
         val first = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+        LaunchedEffect(Unit) { ignoreFailure { first.requestFocus() } }
         SidekitList(padding, modifier = Modifier.selectableGroup(), state = listState) {
             KeypadModule.entries.forEachIndexed { index, option ->
                 val selected = option == module

@@ -22,6 +22,7 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
 import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerDurations
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import kotlinx.coroutines.flow.StateFlow
@@ -47,7 +48,7 @@ fun SleepTimerScreen(
     ) { padding ->
         val listState = rememberLazyListState()
         val first = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+        LaunchedEffect(Unit) { ignoreFailure { first.requestFocus() } }
         SidekitList(padding, modifier = Modifier.selectableGroup(), state = listState) {
             item(key = "off") {
                 // Finished is not an armed timer either, so the Off row owns that state.

@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.data
 
 import android.os.Environment
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import java.io.File
 import java.util.UUID
 
@@ -29,7 +30,7 @@ class FilePlaylistFiles(
     override fun create(name: String, entries: List<String>): LocalPlaylistFile {
         val id = UUID.randomUUID().toString()
         val file = File(root, LocalPlaylistFormat.fileNameFor(name))
-        runCatching { root.mkdirs() }
+        ignoreFailure { root.mkdirs() }
         write(file, id, entries)
         return LocalPlaylistFile(id, name.trim(), entries)
     }
@@ -94,7 +95,7 @@ class FilePlaylistFiles(
 
     private fun write(file: File, id: String, entries: List<String>) {
         runCatching {
-            runCatching { root.mkdirs() }
+            ignoreFailure { root.mkdirs() }
             file.writeText(LocalPlaylistFormat.encode(id, entries))
         }
             .getOrElse {

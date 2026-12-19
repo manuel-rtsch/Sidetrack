@@ -6,6 +6,7 @@ import androidx.compose.runtime.saveable.Saver
 import io.github.manuelrtsch.sidetrack.LibraryFilter
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.saved
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 
 // The pure half of the library's reading position: which row each category was left at, saved as
 // flat strings so a process restart keeps the cache. No composition state lives here beyond the
@@ -42,7 +43,7 @@ internal val CategoryViewportsSaver:
             mutableStateMapOf<LibraryFilter, CategoryViewport>().apply {
                 saved.chunked(4).forEach { parts ->
                     if (parts.size != 4) return@forEach
-                    runCatching {
+                    ignoreFailure {
                         put(
                             LibraryFilter.valueOf(parts[0]),
                             CategoryViewport(

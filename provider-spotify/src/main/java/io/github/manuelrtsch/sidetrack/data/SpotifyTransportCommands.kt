@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.data
 
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -32,14 +33,14 @@ internal class SpotifyTransportCommands(
     fun skipPrevious() {
         val current = queue.snapshot.current ?: return
         if (playback.position > RESTART_THRESHOLD_MS) {
-            playbackScope.launch { runCatching { playback.seek(0L) } }
+            playbackScope.launch { ignoreFailure { playback.seek(0L) } }
             return
         }
         val snapshot = queue.previous(playback.position)
         if (snapshot.current !== current) {
             snapshot.current?.let { startFromTransport(current, it) }
         } else {
-            playbackScope.launch { runCatching { playback.seek(0L) } }
+            playbackScope.launch { ignoreFailure { playback.seek(0L) } }
         }
     }
 

@@ -41,22 +41,6 @@ budget stops playback visibly instead of walking the queue.
 - [ ] Report playback progress/scrobbles to Spotify. The `PlaybackReporter` machinery exists and
       Plex and Jellyfin wire their own reporters; Spotify has none.
 
-## Kotlin 2.5 return-value warnings
-
-**Where:** the `subprojects` block in `build.gradle.kts`, and the call sites it covers across `:app`,
-`:core` and every provider.
-
-Kotlin 2.5 enables the unused-return-value checker by default. It flags 111 `runCatching` calls that
-exist for their effect and drop the `Result` — 53 files, every module — so the root build script
-turns the checker off with `-Xreturn-value-checker=disable` rather than leave the compile output
-unreadable. The checker is worth having: the same pass found three real nits that are now fixed
-(`LibraryOrder`'s redundant `!!`, `RowGutter`'s redundant `toLong()`, a dead `Unit` in `QueueScreen`).
-
-- [ ] Give each discarded result an honest form (`runCatching { … }` used as a statement is the whole
-  pattern; `try`/`catch` or an explicit `.onFailure` both read as intent) and delete the flag. Worth
-  doing file by file when the surrounding code is touched, not as one mechanical sweep: several of
-  these swallow a failure that the caller may want to see.
-
 ## Up from the search field does not leave it
 
 **Where:** `app/.../search/SearchScreen.kt` (the field's `onPreviewKeyEvent`),

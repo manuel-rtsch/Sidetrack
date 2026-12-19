@@ -9,10 +9,11 @@ import io.github.manuelrtsch.sidetrack.ARTWORK_CACHE_PX
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
-import io.github.manuelrtsch.sidetrack.nextChapterStart
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
+import io.github.manuelrtsch.sidetrack.nextChapterStart
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -159,12 +160,12 @@ class PlaybackController(
 
     private val sessionBinder = PlaybackSessionBinder(
         context,
-        onPlay = { scope.launch { runCatching { resume() } } },
+        onPlay = { scope.launch { ignoreFailure { resume() } } },
         onPause = { pause() },
         onNext = { requestNext() },
         onPrevious = { requestPrevious() },
         onSeekTo = { requestSeek(it) },
-        onStop = { scope.launch { runCatching { stop() } } }
+        onStop = { scope.launch { ignoreFailure { stop() } } }
     )
 
     private val noisy = NoisyAudioGuard(context) { onAudioBecomingNoisy() }
@@ -183,7 +184,7 @@ class PlaybackController(
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build(),
             onPause = { pauseInternal(abandonFocus = false) },
-            onResume = { scope.launch { runCatching { resume() } } }
+            onResume = { scope.launch { ignoreFailure { resume() } } }
         )
     }
 
@@ -264,7 +265,7 @@ class PlaybackController(
         if (recover != null) {
             recover(positionMs)
         } else {
-            scope.launch { runCatching { engine.stop() } }
+            scope.launch { ignoreFailure { engine.stop() } }
         }
     }
 
@@ -294,7 +295,11 @@ class PlaybackController(
     fun consumeEndOfTrackTimer(): Boolean = sleepPlan.consumeEndOfTrack()
 
     fun setNowPlaying(item: MediaItem?, position: Long = 0L, source: PlaybackSource? = null) {
-        if (item != null && item.id != current?.id) sleepPlan.itemStarted(item.chapters.isNotEmpty())
+        if (item != null &&
+            item.id != current?.id
+        ) {
+            sleepPlan.itemStarted(item.chapters.isNotEmpty())
+        }
         current = item
         currentSource = source ?: item?.uri?.let { PlaybackSource(item.key.encode(), it) }
         positionMs = position
@@ -449,7 +454,7 @@ class PlaybackController(
     }
 
     fun togglePlayPause() {
-        if (playing) pause() else scope.launch { runCatching { resume() } }
+        if (playing) pause() else scope.launch { ignoreFailure { resume() } }
     }
 
     override fun pause() = pauseInternal(abandonFocus = true)
@@ -476,7 +481,7 @@ class PlaybackController(
         registry.deactivate(this)
         publish()
         engine.invalidateCommands()
-        scope.launch { runCatching { engine.pause() } }
+        scope.launch { ignoreFailure { engine.pause() } }
     }
 
     suspend fun seek(positionMs: Long) {
@@ -493,7 +498,7 @@ class PlaybackController(
         ) {
             callback(positionMs)
         } else {
-            scope.launch { runCatching { seek(positionMs) } }
+            scope.launch { ignoreFailure { seek(positionMs) } }
         }
     }
 

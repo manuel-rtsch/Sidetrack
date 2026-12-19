@@ -9,6 +9,7 @@ import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -157,7 +158,7 @@ internal class YouTubeMusicCatalogLibraryTest : YouTubeMusicCatalogTestBase() {
         )
         api.failure = ServiceException(ServiceFailure.Network, "no route")
 
-        runCatching { guarded.library(LibrarySection.Liked, 0, 10) }
+        ignoreFailure { guarded.library(LibrarySection.Liked, 0, 10) }
 
         assertEquals(0, forgotten)
     }

@@ -7,6 +7,7 @@ import android.os.SystemClock
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.bridge.NativeBridge
 import io.github.manuelrtsch.sidetrack.bridge.SpotifyNative
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -93,8 +94,8 @@ class SpotifyAudioSink(
         val reused = track?.takeIf { canReuse(it, format) }
         val output = if (reused != null) {
             // Same PCM format: keep the track, flushed, since the next item starts elsewhere.
-            runCatching { reused.pause() }
-            runCatching { reused.flush() }
+            ignoreFailure { reused.pause() }
+            ignoreFailure { reused.flush() }
             reused
         } else {
             releaseTrack()
@@ -127,7 +128,7 @@ class SpotifyAudioSink(
         }
         SidetrackDebug.log("audio.resume pending=${pendingPcm.size}")
         // The track still holds the audio it was paused with, so it can start immediately.
-        runCatching { output.play() }
+        ignoreFailure { output.play() }
         startDrain(output, startWhenPrefilled = false)
         true
     }
@@ -139,7 +140,7 @@ class SpotifyAudioSink(
     suspend fun pause() = lock.withLock {
         stopDrain()
         capturePendingPcm()
-        runCatching { track?.pause() }
+        ignoreFailure { track?.pause() }
         SidetrackDebug.log("audio.pause pending=${pendingPcm.size}")
     }
 
@@ -151,8 +152,8 @@ class SpotifyAudioSink(
         stopDrain()
         pendingPcm.clear()
         native.drainAudio()
-        runCatching { track?.pause() }
-        runCatching { track?.flush() }
+        ignoreFailure { track?.pause() }
+        ignoreFailure { track?.flush() }
         SidetrackDebug.log("audio.reset stale=$trackStale hasTrack=${track != null}")
     }
 
@@ -191,8 +192,8 @@ class SpotifyAudioSink(
         pendingPcm.clear()
         // Discard PCM decoded for the old position and unblock the player so it can process the seek.
         native.drainAudio()
-        runCatching { output.pause() }
-        runCatching { output.flush() }
+        ignoreFailure { output.pause() }
+        ignoreFailure { output.flush() }
         val head = runCatching { output.playbackHeadPosition.toLong() }.getOrDefault(0L)
         startPositionMs = positionMs
         startHeadFrames = head
@@ -264,7 +265,7 @@ class SpotifyAudioSink(
                     }
                     if (!playing && policy.mayPlay(now)) {
                         playing = true
-                        runCatching { output.play() }
+                        ignoreFailure { output.play() }
                         SidetrackDebug.log(
                             "audio.play bufferedBytes=$buffered bufferFrames=${audioTrack.bufferBytes / BYTES_PER_FRAME}"
                         )
@@ -352,9 +353,9 @@ class SpotifyAudioSink(
 
     private fun releaseTrack() {
         track?.let {
-            runCatching { it.pause() }
-            runCatching { it.flush() }
-            runCatching { it.release() }
+            ignoreFailure { it.pause() }
+            ignoreFailure { it.flush() }
+            ignoreFailure { it.release() }
         }
         track = null
         trackStale = false

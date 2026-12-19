@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.auth
 
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.storage.JsonStore
 import org.json.JSONObject
 
@@ -32,7 +33,7 @@ abstract class EncryptedJsonCredentialStore<T>(protected val store: JsonStore) {
 
     /** Never throws: clearing a store that is already gone is still signed out. */
     fun clear() {
-        runCatching { store.clear() }
+        ignoreFailure { store.clear() }
     }
 
     /** The text under [key], or null when it was never written or was left empty. */

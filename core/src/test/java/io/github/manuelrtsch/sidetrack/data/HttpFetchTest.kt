@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.data
 
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import java.io.IOException
 import java.net.ServerSocket
 import java.net.Socket
@@ -124,7 +125,7 @@ class HttpFetchTest {
         try {
             runBlocking { block(server.localPort) }
         } finally {
-            runCatching { server.close() }
+            ignoreFailure { server.close() }
         }
         // An assertion the fake server makes should fail the test, not vanish into its thread.
         serverFailure.get()?.let { throw it }

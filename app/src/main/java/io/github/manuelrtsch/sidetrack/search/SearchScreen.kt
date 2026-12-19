@@ -97,11 +97,11 @@ import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.core.restoreAction
 import io.github.manuelrtsch.sidetrack.core.restoreBar
 import io.github.manuelrtsch.sidetrack.core.retryAction
-import io.github.manuelrtsch.sidetrack.core.searchAction
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.search
+import io.github.manuelrtsch.sidetrack.core.searchAction
 import io.github.manuelrtsch.sidetrack.core.searchScopeSummary
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
@@ -278,7 +278,6 @@ fun SearchScreen(
                 add(back)
                 when {
                     canSearch -> add(searchAction(submit, resources))
-
                     clearHistory != null -> add(clearHistory)
                 }
             },

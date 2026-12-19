@@ -4,6 +4,7 @@ import androidx.core.util.AtomicFile
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
@@ -73,7 +74,7 @@ class EpisodeMetaRepository(
             )
         entries = prune(next)
         val snapshot = entries
-        if (saver != null) saver.submit(snapshot) else runCatching { save(snapshot) }
+        if (saver != null) saver.submit(snapshot) else ignoreFailure { save(snapshot) }
     }
 
     /** Fills a restored episode's notes and identity from the cache. */
@@ -103,7 +104,7 @@ class EpisodeMetaRepository(
         if (entries.isEmpty()) return
         entries = emptyMap()
         val snapshot = entries
-        if (saver != null) saver.submit(snapshot) else runCatching { save(snapshot) }
+        if (saver != null) saver.submit(snapshot) else ignoreFailure { save(snapshot) }
     }
 
     private fun prune(entries: Map<String, EpisodeMeta>): Map<String, EpisodeMeta> {

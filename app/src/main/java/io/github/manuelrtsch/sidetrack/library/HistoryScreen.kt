@@ -30,6 +30,7 @@ import io.github.manuelrtsch.sidetrack.core.PendingRestore
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.dismissRowActionsOnVerticalKey
 import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
@@ -42,7 +43,6 @@ import io.github.manuelrtsch.sidetrack.core.rememberLoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.rememberReturnPosition
 import io.github.manuelrtsch.sidetrack.core.rememberRowActionBarState
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
-import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack

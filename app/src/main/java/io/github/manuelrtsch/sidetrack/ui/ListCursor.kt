@@ -27,6 +27,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalDensity
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.rememberMediaRowPitch
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -244,7 +245,7 @@ class ListCursorState internal constructor(
             listState.requestScrollToItem(target, offset)
         }
         val requester = requesterFor(target) ?: return
-        runCatching { requester.requestFocus() }
+        ignoreFailure { requester.requestFocus() }
     }
 
     /** The requester of [target], once that item has composed. Never gives up on a live index. */

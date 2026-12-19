@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.data
 
 import androidx.core.util.AtomicFile
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -131,7 +132,7 @@ class EpisodeProgressRepository(
         val displayed = displayOf(entries)
         if (displayed != _progress.value) _progress.value = displayed
         val snapshot = entries
-        if (saver != null) saver.submit(snapshot) else runCatching { save(snapshot) }
+        if (saver != null) saver.submit(snapshot) else ignoreFailure { save(snapshot) }
     }
 
     /** Keeps the newest [PROGRESS_CACHE_MAX_ENTRIES] episodes so the file and the map stay bounded. */

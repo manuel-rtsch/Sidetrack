@@ -78,6 +78,7 @@ import io.github.manuelrtsch.sidetrack.core.songRadioOption
 import io.github.manuelrtsch.sidetrack.core.toggleAction
 import io.github.manuelrtsch.sidetrack.core.transportToggleTone
 import io.github.manuelrtsch.sidetrack.core.writes
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
 import io.github.manuelrtsch.sidetrack.podcast.EpisodeNowPlayingBody
@@ -245,7 +246,7 @@ fun NowPlayingScreen(
     // which layout the current item happens to use. requestFocus can fail in the frame between
     // composition and layout, hence the runCatching, as elsewhere.
     val playPauseFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { playPauseFocus.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreFailure { playPauseFocus.requestFocus() } }
     // Where the title and artist actually sit, in root coordinates. The body measures it because
     // its spacers are weights: the backdrop cannot predict the block from the panel's height.
     var textBlock by remember { mutableStateOf<Rect?>(null) }

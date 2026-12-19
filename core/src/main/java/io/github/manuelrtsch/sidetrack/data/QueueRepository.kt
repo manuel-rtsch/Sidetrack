@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.data
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.RepeatMode
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
 
@@ -437,8 +438,8 @@ class QueueRepository(
         if (next != snapshot) {
             snapshot = next
             // The saver already swallows write failures; the inline path keeps the old guard.
-            if (saver != null) saver.submit(next) else runCatching { save(next) }
-            runCatching { onChanged?.invoke(next) }
+            if (saver != null) saver.submit(next) else ignoreFailure { save(next) }
+            ignoreFailure { onChanged?.invoke(next) }
         }
         return snapshot
     }

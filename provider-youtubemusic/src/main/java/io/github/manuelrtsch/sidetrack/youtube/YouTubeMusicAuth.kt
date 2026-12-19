@@ -8,6 +8,7 @@ import io.github.manuelrtsch.sidetrack.data.RuntimeAuth
 import io.github.manuelrtsch.sidetrack.data.ServiceAccount
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.storage.GuardedEncryptedStore
 import io.github.manuelrtsch.sidetrack.storage.JsonStore
 import org.json.JSONObject
@@ -73,7 +74,7 @@ class YouTubeMusicAuth(
 
     override fun clear() {
         signedOut = true
-        runCatching { store.clear() }
+        ignoreFailure { store.clear() }
     }
 
     /**

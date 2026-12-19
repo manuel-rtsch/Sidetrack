@@ -134,11 +134,11 @@ fun sidetrackOptions(
  */
 internal fun nowPlayingOption(resources: android.content.res.Resources, onClick: () -> Unit) =
     SideAction(
-    "nowPlaying",
-    UiText.of(R.string.now_playing).resolve(resources),
-    SidekitIcon.MusicNote2,
-    onClick = onClick
-)
+        "nowPlaying",
+        UiText.of(R.string.now_playing).resolve(resources),
+        SidekitIcon.MusicNote2,
+        onClick = onClick
+    )
 
 /**
  * The Library's Order entry. A category needs two rows before an order means anything, and the
@@ -195,12 +195,12 @@ fun aboutOption(resources: android.content.res.Resources, onClick: () -> Unit) =
 /** Creating a playlist writes something new, so it is stated (and coloured) like the other actions. */
 internal fun newPlaylistOption(resources: android.content.res.Resources, onClick: () -> Unit) =
     SideAction(
-    "createPlaylist",
-    UiText.of(R.string.option_new_playlist).resolve(resources),
-    SidekitIcon.PlaylistAdd,
-    tone = ActionTone.Primary,
-    onClick = onClick
-)
+        "createPlaylist",
+        UiText.of(R.string.option_new_playlist).resolve(resources),
+        SidekitIcon.PlaylistAdd,
+        tone = ActionTone.Primary,
+        onClick = onClick
+    )
 
 /**
  * The playlists page's create entry, or null where the service cannot write and on every other

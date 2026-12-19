@@ -41,6 +41,7 @@ import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.ui.InlineLinkArrowSize
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 
@@ -106,7 +107,7 @@ fun SidetrackAboutScreen(
     // Rows and link cards are the page's focus stops, so Sidekit's list scrolls by chasing focus
     // just as it does on Settings. The first row takes focus on entry.
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreFailure { first.requestFocus() } }
     // The build number stays out of the screenshot: the plain tag is enough until it is asked
     // for, and a commit-count build number would change the image on every build.
     var showBuild by rememberSaveable { mutableStateOf(false) }
@@ -230,7 +231,9 @@ fun SidetrackAboutScreen(
                         modifier,
                         showLinkArrow = true,
                         onClick = {
-                            runCatching { context.startActivity(Intent.createChooser(share, null)) }
+                            ignoreFailure {
+                                context.startActivity(Intent.createChooser(share, null))
+                            }
                         }
                     )
                 }

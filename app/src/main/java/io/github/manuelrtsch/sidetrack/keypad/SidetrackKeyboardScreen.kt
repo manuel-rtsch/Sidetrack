@@ -27,6 +27,7 @@ import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
 import io.github.manuelrtsch.sidetrack.app.keypadBack
 import io.github.manuelrtsch.sidetrack.app.with
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.settings.SidetrackLocalSettings
 
 private enum class KeyboardPage { Main, Mapping, Capture, Tester }
@@ -70,7 +71,7 @@ fun SidetrackKeyboardScreen(
             keypadAccessAvailable = keypadAccessAvailable,
             keypadBackEnabled = keypadBackEnabled,
             onEnableKeypadBack = {
-                runCatching { accessSettings.launch(SidetrackKeypadAccess.settingsIntent()) }
+                ignoreFailure { accessSettings.launch(SidetrackKeypadAccess.settingsIntent()) }
             },
             onOpenModulePicker = onOpenModulePicker,
             onOpenGuide = onOpenGuide,

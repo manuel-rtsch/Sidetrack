@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.data
 
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEngineState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -39,26 +40,26 @@ internal class JellyfinPlaybackReporter(
 
     override suspend fun started(active: JellyfinActive) {
         val report = active.report(active.lastPositionMs, paused = !active.wasPlaying)
-        runCatching { api()?.reportStart(report) }
+        ignoreFailure { api()?.reportStart(report) }
     }
 
     override suspend fun progress(active: JellyfinActive) {
         val report = active.report(active.lastPositionMs, paused = false)
-        runCatching { api()?.reportProgress(report) }
+        ignoreFailure { api()?.reportProgress(report) }
     }
 
     override suspend fun paused(active: JellyfinActive) {
         val report = active.report(active.lastPositionMs, paused = true)
-        runCatching { api()?.reportProgress(report) }
+        ignoreFailure { api()?.reportProgress(report) }
     }
 
     override suspend fun stopped(active: JellyfinActive, positionMs: Long) {
         val report = active.report(positionMs, paused = false)
-        runCatching { api()?.reportStopped(report, failed = false) }
+        ignoreFailure { api()?.reportStopped(report, failed = false) }
     }
 
     override suspend fun completed(active: JellyfinActive) {
-        runCatching { api()?.markPlayed(active.itemId) }
+        ignoreFailure { api()?.markPlayed(active.itemId) }
     }
 
     internal class JellyfinActive(

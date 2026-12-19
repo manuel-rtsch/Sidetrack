@@ -5,6 +5,7 @@ import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.models.YouTubeClient
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.ktor.client.HttpClient
 import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.CancellationException
@@ -68,8 +69,8 @@ class InnerTubeAccountCheck(
                 body
             )
         } finally {
-            runCatching { tube.close() }
-            runCatching { http.close() }
+            ignoreFailure { tube.close() }
+            ignoreFailure { http.close() }
         }
     }
 

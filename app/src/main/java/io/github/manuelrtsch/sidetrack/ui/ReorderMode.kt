@@ -70,7 +70,7 @@ internal fun ReorderInitialFocus(
     listState: LazyListState,
     firstItem: Int,
     focusedKey: () -> Any?,
-    requestRow: (Any) -> Boolean,
+    requestRow: (Any) -> Unit,
     onHandled: () -> Unit
 ) {
     LaunchedEffect(key, listState, firstItem) {

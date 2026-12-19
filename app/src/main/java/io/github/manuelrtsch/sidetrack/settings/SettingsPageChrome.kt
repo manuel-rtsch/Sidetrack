@@ -18,6 +18,7 @@ import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.noticeBar
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 
 /**
  * A Settings-style page: one entry point under Settings, a Back action that names the page it
@@ -56,7 +57,7 @@ internal fun SettingsPage(
 internal fun rememberScreenRows(): ScreenRows {
     val listState = rememberLazyListState()
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreFailure { first.requestFocus() } }
     return ScreenRows(listState, first)
 }
 

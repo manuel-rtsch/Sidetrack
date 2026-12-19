@@ -20,19 +20,6 @@ val ktlintRulesFromEditorConfig: Map<String, String> =
         }
         .get()
 
-// Kotlin 2.5 enables the unused-return-value checker by default, which flags the 111 `runCatching`
-// calls that exist for their effect alone (docs/todo/open.md, "Kotlin 2.5 return-value warnings").
-// One answer for every module; remove this line when those call sites are cleaned up.
-subprojects {
-    plugins.withId("com.android.base") {
-        extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension>(
-            "kotlin"
-        ) {
-            compilerOptions.freeCompilerArgs.add("-Xreturn-value-checker=disable")
-        }
-    }
-}
-
 allprojects {
     apply(plugin = "com.diffplug.spotless")
 

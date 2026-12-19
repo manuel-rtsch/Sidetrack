@@ -9,6 +9,7 @@ import io.github.manuelrtsch.sidetrack.data.MusicServiceProvider
 import io.github.manuelrtsch.sidetrack.data.ServiceAuth
 import io.github.manuelrtsch.sidetrack.data.SignInKind
 import io.github.manuelrtsch.sidetrack.data.StoreNames
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -111,7 +112,7 @@ class YouTubeMusicRuntime(
 
     private fun closeApi() {
         val open = synchronized(this) { musicApi.also { musicApi = null } } ?: return
-        runCatching { open.close() }
+        ignoreFailure { open.close() }
     }
 }
 

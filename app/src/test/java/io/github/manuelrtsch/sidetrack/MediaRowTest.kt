@@ -45,8 +45,9 @@ class MediaRowTest {
         compose.onNodeWithText("1:40:00").assertDoesNotExist()
 
         val layout = mutableListOf<TextLayoutResult>()
-        compose.onNodeWithText("1h\n40m", useUnmergedTree = true).fetchSemanticsNode()
+        val handled = compose.onNodeWithText("1h\n40m", useUnmergedTree = true).fetchSemanticsNode()
             .config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
+        assertTrue(handled)
         assertEquals(2, layout.single().lineCount)
     }
 

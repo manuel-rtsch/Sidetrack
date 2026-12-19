@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.data
 
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEngineState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -51,7 +52,7 @@ internal class PlexPlaybackReporter(
     }
 
     override suspend fun completed(active: Active) {
-        runCatching { api()?.reportScrobble(active.itemId) }
+        ignoreFailure { api()?.reportScrobble(active.itemId) }
     }
 
     /**
@@ -68,7 +69,7 @@ internal class PlexPlaybackReporter(
         state: String,
         positionMs: Long = active.lastPositionMs
     ) {
-        runCatching {
+        ignoreFailure {
             api()?.reportTimeline(
                 active.itemId,
                 state,

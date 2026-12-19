@@ -27,6 +27,7 @@ import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ReadingScreen
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 
 /**
  * What Sidetrack ships, one box per piece of software. It leaves the About page so a nine-entry
@@ -43,7 +44,7 @@ internal fun LicencesScreen(onBack: () -> Unit, onOpen: (String) -> Unit = {}) {
     // The boxes are the focus stops, so Sidekit's list scrolls by chasing focus. The first one
     // takes focus on entry, as on every other list screen.
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreFailure { first.requestFocus() } }
     SidekitScaffold(
         title = stringResource(R.string.about_licenses),
         actions = sidetrackBack(stringResource(R.string.about_title), onBack)

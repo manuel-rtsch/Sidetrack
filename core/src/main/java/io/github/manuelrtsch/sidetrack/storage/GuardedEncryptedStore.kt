@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.storage
 import android.content.Context
 import android.util.Log
 import hrln.interactive.sidekit.sdk.crypto.EncryptedFileStore
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import org.json.JSONObject
 
 /** The small surface Sidetrack needs from an encrypted, atomic JSON store. */
@@ -46,7 +47,7 @@ class GuardedEncryptedStore(context: Context, private val name: String) : JsonSt
     override fun read(): JSONObject = runCatching { file.read() }.getOrElse { error ->
         if (StoreFailure.isAuthenticationFailure(error)) {
             Log.w(TAG, "Dropping unreadable encrypted store '$name'", error)
-            runCatching { file.clear() }
+            ignoreFailure { file.clear() }
         } else {
             // The key blob itself is not the problem, so it may open the file on the next launch.
             Log.w(

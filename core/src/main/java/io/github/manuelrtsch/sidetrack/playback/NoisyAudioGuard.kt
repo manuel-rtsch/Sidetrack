@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 
 /**
  * Pauses playback when the output route disappears, so unplugging headphones never plays out
@@ -33,7 +34,7 @@ internal class NoisyAudioGuard(private val context: Context?, private val onNois
                 IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
             )
         } else {
-            runCatching { context.unregisterReceiver(receiver) }
+            ignoreFailure { context.unregisterReceiver(receiver) }
         }
     }
 }

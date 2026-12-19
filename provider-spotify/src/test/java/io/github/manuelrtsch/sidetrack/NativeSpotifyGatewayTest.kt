@@ -95,7 +95,7 @@ class NativeSpotifyGatewayTest {
             elapsedTime = { now }
         )
 
-        runCatching { gateway.connect("token") }
+        ignoreFailure { gateway.connect("token") }
         assertEquals(1, native.connects)
 
         // Still inside the backoff: the second caller fails fast instead of dialling again.
@@ -104,7 +104,7 @@ class NativeSpotifyGatewayTest {
         assertEquals(SpotifyFailure.Network, (suppressed as SpotifyGatewayException).failure)
 
         now += 5_000L
-        runCatching { gateway.connect("token") }
+        ignoreFailure { gateway.connect("token") }
         assertEquals(2, native.connects)
     }
 
@@ -116,7 +116,7 @@ class NativeSpotifyGatewayTest {
             accessToken = { "token" },
             elapsedTime = { now }
         )
-        runCatching { gateway.connect("token") }
+        ignoreFailure { gateway.connect("token") }
 
         native.connectOk = true
         now += 5_000L

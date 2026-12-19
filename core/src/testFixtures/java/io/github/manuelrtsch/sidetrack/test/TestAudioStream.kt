@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.test
 
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import java.io.BufferedInputStream
 import java.io.OutputStream
 import java.net.InetAddress
@@ -42,7 +43,7 @@ class TestAudioStream(
     private val worker = thread(name = "test-audio-stream", isDaemon = true) {
         while (running.get()) {
             val socket = runCatching { server.accept() }.getOrNull() ?: break
-            runCatching { serve(socket) }
+            ignoreFailure { serve(socket) }
         }
     }
 
@@ -133,7 +134,7 @@ class TestAudioStream(
 
     override fun close() {
         running.set(false)
-        runCatching { server.close() }
+        ignoreFailure { server.close() }
         worker.join(1_000)
     }
 

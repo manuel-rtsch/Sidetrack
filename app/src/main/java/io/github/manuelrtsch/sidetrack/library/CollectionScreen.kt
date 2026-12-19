@@ -54,6 +54,7 @@ import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackBar
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.podcast.formatPublishedDate
 import io.github.manuelrtsch.sidetrack.ui.InfoLine
@@ -171,7 +172,7 @@ fun CollectionScreen(
             rowKeys = entryKeys,
             cursorKey = rows.focus.focusedKey,
             requestRow = rows.bar.rows::request,
-            entryFocus = { runCatching { playFocus.requestFocus() } },
+            entryFocus = { ignoreFailure { playFocus.requestFocus() } },
             firstRowIndex = 2
         )
         // The tiles, the credit line when it leads somewhere, and the rows: the cursor's span is

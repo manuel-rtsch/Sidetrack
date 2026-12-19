@@ -8,6 +8,7 @@ import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.auth.JellyfinAuth
 import io.github.manuelrtsch.sidetrack.auth.JellyfinCredentialStore
 import io.github.manuelrtsch.sidetrack.auth.SdkJellyfinAuthenticator
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,7 +70,7 @@ class JellyfinRuntime(
 
     init {
         // A stored session installs the artwork header before the first row is drawn.
-        if (signedIn.value) runCatching { auth.installArtworkHeaders() }
+        if (signedIn.value) ignoreFailure { auth.installArtworkHeaders() }
     }
 
     override fun attachPlaybackFeatures(controller: PlaybackController): PlaybackController {
@@ -104,7 +105,7 @@ class JellyfinRuntime(
      */
     private suspend fun seedFromServer() {
         val client = runCatching { api() }.getOrNull() ?: return
-        runCatching { client.announceCapabilities() }
+        ignoreFailure { client.announceCapabilities() }
         val resumed =
             runCatching { client.resumeItems(1) }.getOrNull()?.items?.firstOrNull() ?: return
         val ticks = resumed.playbackPositionTicks ?: 0L

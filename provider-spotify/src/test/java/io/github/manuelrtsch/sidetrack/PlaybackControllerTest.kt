@@ -122,7 +122,7 @@ class PlaybackControllerTest {
                 registry
             )
 
-        runCatching {
+        ignoreFailure {
             playback.start(MediaKey(ServiceId.Spotify, MediaType.Track, "a"), "spotify:track:a", 0L)
         }
 

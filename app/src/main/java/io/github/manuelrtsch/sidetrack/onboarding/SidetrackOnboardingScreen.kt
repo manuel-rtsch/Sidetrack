@@ -42,6 +42,7 @@ import io.github.manuelrtsch.sidetrack.app.keypadBack
 import io.github.manuelrtsch.sidetrack.core.aboutOption
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.core.writes
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.keypad.KeypadEssentials
 import io.github.manuelrtsch.sidetrack.keypad.KeypadHabit
 import io.github.manuelrtsch.sidetrack.keypad.SidetrackKeypadAccess
@@ -143,7 +144,7 @@ fun SidetrackOnboardingScreen(
 
     val openKeypadAccess: () -> Unit = remember(context) {
         {
-            runCatching {
+            ignoreFailure {
                 context.startActivity(
                     SidetrackKeypadAccess.settingsIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
@@ -394,7 +395,7 @@ private fun KeypadSetupPage(
     // on the container.
     val first = remember { FocusRequester() }
     val resources = LocalContext.current.resources
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreFailure { first.requestFocus() } }
     SidekitList(padding, modifier = modifier, state = list) {
         item(key = "progress") { SetupProgress(STEP_KEYPAD) }
         // The selector opens the picker: on a first run the module in front of the user is the
@@ -478,7 +479,7 @@ private fun MakeItYoursPage(
     val list = rememberLazyListState()
     val first = remember { FocusRequester() }
     val resources = LocalContext.current.resources
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreFailure { first.requestFocus() } }
     SidekitList(padding, state = list) {
         item(key = "progress") { SetupProgress(STEP_PERSONALIZE) }
         item(key = "intro") {

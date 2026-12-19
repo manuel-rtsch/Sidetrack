@@ -143,13 +143,13 @@ internal class RollingLogFile(
     fun write(message: String) {
         if (broken) return
         val line = "${LocalDateTime.now().format(stamp)} $message"
-        runCatching { executor.execute { append(line) } }
+        ignoreFailure { executor.execute { append(line) } }
     }
 
     fun close() {
-        runCatching {
+        ignoreFailure {
             executor.execute {
-                runCatching { writer?.close() }
+                ignoreFailure { writer?.close() }
                 writer = null
             }
         }
@@ -168,7 +168,7 @@ internal class RollingLogFile(
             written += line.length + 1
         }.onFailure {
             broken = true
-            runCatching { writer?.close() }
+            ignoreFailure { writer?.close() }
             writer = null
         }
     }
@@ -182,7 +182,7 @@ internal class RollingLogFile(
     }
 
     private fun rotate() {
-        runCatching { writer?.close() }
+        ignoreFailure { writer?.close() }
         writer = null
         File(directory, "$NAME.$backups").delete()
         for (index in backups - 1 downTo 1) {

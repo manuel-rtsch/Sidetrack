@@ -3,6 +3,7 @@ package io.github.manuelrtsch.sidetrack.playback
 import android.os.Handler
 import android.os.Looper
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -428,7 +429,7 @@ class Media3PlaybackEngine(private val playerFactory: () -> Media3Player) : Play
     private fun releasePlayer() {
         player?.let {
             it.listener = null
-            runCatching { it.release() }
+            ignoreFailure { it.release() }
         }
         player = null
     }

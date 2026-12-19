@@ -18,6 +18,7 @@ import io.github.manuelrtsch.sidetrack.auth.SpotifyCredentialStore
 import io.github.manuelrtsch.sidetrack.auth.SpotifyCredentials
 import io.github.manuelrtsch.sidetrack.bridge.NativeBridge
 import io.github.manuelrtsch.sidetrack.bridge.SpotifyNative
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.LibrespotPlaybackEngine
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import io.github.manuelrtsch.sidetrack.playback.PlaybackNotice
@@ -427,7 +428,7 @@ class SpotifySession(
             // Stop the decoder first: waiting for the coroutine below leaves a window where the track
             // keeps playing after the credentials are gone.
             native.stop()
-            playbackScope.launch { runCatching { playback.disconnect() } }
+            playbackScope.launch { ignoreFailure { playback.disconnect() } }
         } else {
             nativeGateway.reset()
             native.disconnect()
@@ -583,7 +584,7 @@ class SpotifySession(
         if (playback.isActive) {
             playback.pause()
         } else {
-            playbackScope.launch { runCatching { resume() } }
+            playbackScope.launch { ignoreFailure { resume() } }
         }
     }
 
@@ -592,7 +593,7 @@ class SpotifySession(
         rememberEpisodeProgress()
         rememberPosition(clear = true)
         queue.stop()
-        playbackScope.launch { runCatching { playback.stop() } }
+        playbackScope.launch { ignoreFailure { playback.stop() } }
     }
 
     /**
@@ -628,7 +629,7 @@ class SpotifySession(
                 ?: -1L
         haltStop.arm(uri, id, SystemClock.elapsedRealtime())
         rememberPosition()
-        playbackScope.launch { runCatching { playback.stop(keepQueue = true) } }
+        playbackScope.launch { ignoreFailure { playback.stop(keepQueue = true) } }
     }
 
     /** Saves the current podcast offset when the app closes or the notification stops playback. */

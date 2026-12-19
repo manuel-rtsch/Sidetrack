@@ -51,10 +51,15 @@ class NativeSpotifyCatalog(
         val array = payload?.optJSONArray("items") ?: parseArray(text)
         val items = when (filter) {
             LibraryFilter.LikedSongs -> array.tracks()
+
             LibraryFilter.Playlists -> array.playlists()
+
             LibraryFilter.Albums -> array.albums()
+
             LibraryFilter.Artists -> array.artists()
+
             LibraryFilter.Shows -> array.shows()
+
             // Spotify never draws the Audiobooks cell; the native catalog has no such list.
             LibraryFilter.Audiobooks -> emptyList()
         }

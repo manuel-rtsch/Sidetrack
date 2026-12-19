@@ -92,6 +92,7 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackBar
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.data.EPISODE_MIN_RESUME_MS
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.ProgressLine
 import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.playback.RowPlaybackLine
@@ -214,7 +215,7 @@ fun ShowScreen(
             rowKeys = remember(collection.items) { collection.items.map { it.id } },
             cursorKey = gutters.focusedKey,
             requestRow = rowActions.rows::request,
-            entryFocus = { runCatching { playFocus.requestFocus() } },
+            entryFocus = { ignoreFailure { playFocus.requestFocus() } },
             firstRowIndex = itemsBase
         )
         // The tiles lead the way to the episodes; the credit line and the notes preview between

@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.data
 
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
@@ -22,7 +23,7 @@ internal class ConflatedSaver<T>(scope: CoroutineScope, private val write: (T) -
     init {
         scope.launch {
             for (value in pending) {
-                runCatching { write(value) }
+                ignoreFailure { write(value) }
             }
         }
     }

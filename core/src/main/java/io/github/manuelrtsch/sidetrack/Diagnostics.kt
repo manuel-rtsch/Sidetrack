@@ -78,7 +78,7 @@ object Diagnostics {
         val context = app ?: return
         val worker = queue ?: return
         val text = "${stamp()} ${line.replace('\n', ' ')}\n"
-        runCatching {
+        ignoreFailure {
             worker.execute { DownloadText.append(context, DIAGNOSTICS_FILE, text, MAX_BYTES) }
         }
     }
@@ -124,7 +124,7 @@ object Diagnostics {
                 recentLines = SidetrackDebug.recentLines().takeLast(CRASH_LOG_LINES)
             )
         }.getOrNull() ?: return
-        runCatching { DownloadText.append(context, CRASH_FILE, report, MAX_BYTES) }
+        ignoreFailure { DownloadText.append(context, CRASH_FILE, report, MAX_BYTES) }
     }
 
     private class CrashHandler(
@@ -134,9 +134,9 @@ object Diagnostics {
         override fun uncaughtException(thread: Thread, error: Throwable) {
             // Nothing may escape here: a failure to record must not stop the rethrow that lets the
             // platform log the crash and restart the app.
-            runCatching { recordCrash(header, error) }
+            ignoreFailure { recordCrash(header, error) }
             previous?.uncaughtException(thread, error)
-                ?: runCatching { android.os.Process.killProcess(android.os.Process.myPid()) }
+                ?: ignoreFailure { android.os.Process.killProcess(android.os.Process.myPid()) }
         }
     }
 

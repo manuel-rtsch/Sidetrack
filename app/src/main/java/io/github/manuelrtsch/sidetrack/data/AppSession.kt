@@ -14,6 +14,7 @@ import io.github.manuelrtsch.sidetrack.auth.SpotifyAuth
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.playback
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import io.github.manuelrtsch.sidetrack.storage.GuardedEncryptedStore
 import io.github.manuelrtsch.sidetrack.youtube.YouTubeMusicProvider
@@ -134,7 +135,7 @@ internal class ActiveServiceStore(context: Context) {
     }.getOrNull()
 
     fun write(id: ServiceId) {
-        runCatching { store.write(org.json.JSONObject().put(KEY_ACTIVE, id.value)) }
+        ignoreFailure { store.write(org.json.JSONObject().put(KEY_ACTIVE, id.value)) }
     }
 
     private companion object {
@@ -167,7 +168,7 @@ object AppSessions {
         synchronized(this) {
             // The picker is only reachable signed out, so nothing should be playing; the old runtime
             // is dropped anyway, because only one service may hold a media session.
-            runCatching { app.runtimeOrNull?.pause() }
+            ignoreFailure { app.runtimeOrNull?.pause() }
             app.install(choice, selection.provider, selection.runtime)
         }
         return true

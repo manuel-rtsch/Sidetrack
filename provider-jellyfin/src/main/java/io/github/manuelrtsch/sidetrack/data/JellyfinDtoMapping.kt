@@ -95,11 +95,16 @@ internal fun SearchHint.toHint(): JellyfinSearchHint = JellyfinSearchHint(
 
 internal fun BaseItemKind.toKind(): JellyfinKind = when (this) {
     BaseItemKind.AUDIO -> JellyfinKind.Audio
+
     // A single-file audiobook is a track: it plays, resumes and gets liked like one. Jellyfin's
     // chapter children never arrive here — the server stores none for these files.
     BaseItemKind.AUDIO_BOOK -> JellyfinKind.Audio
+
     BaseItemKind.MUSIC_ALBUM -> JellyfinKind.Album
+
     BaseItemKind.MUSIC_ARTIST -> JellyfinKind.Artist
+
     BaseItemKind.PLAYLIST -> JellyfinKind.Playlist
+
     else -> JellyfinKind.Other
 }

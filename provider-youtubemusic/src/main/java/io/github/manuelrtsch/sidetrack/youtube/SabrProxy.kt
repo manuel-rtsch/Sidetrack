@@ -4,6 +4,7 @@ import android.util.Log
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
 import com.metrolist.innertubex.sabr.SabrAudioStream
 import com.metrolist.innertubex.sabr.SabrBootstrap
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.ktor.client.HttpClient
 import java.io.IOException
 import java.io.InputStream
@@ -224,7 +225,7 @@ internal class SabrProxy(
 
     override fun close() {
         accept.cancel()
-        runCatching { server.close() }
+        ignoreFailure { server.close() }
     }
 
     private class Request(val method: String, val target: String, val headers: Map<String, String>)
@@ -364,7 +365,7 @@ internal class SabrPlayback(
     override fun close() {
         reaper.cancel()
         val held = synchronized(plays) { plays.values.toList().also { plays.clear() } }
-        held.forEach { runCatching { it.close() } }
+        held.forEach { ignoreFailure { it.close() } }
         scope.cancel()
     }
 

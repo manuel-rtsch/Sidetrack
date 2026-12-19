@@ -280,16 +280,15 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
             assertFalse(controller.isActive)
         }
 
-    @Test fun `an end-of-chapter timer falls back to end of track on a chapterless item`() =
-        runTest {
-            playingChapteredBook()
-            controller.setSleepTimerEndOfChapter()
-            assertEquals(SleepTimerState.EndOfChapter, controller.sleepTimer.value)
+    @Test fun `an end-of-chapter timer falls back to end of track on a chapterless item`() = runTest {
+        playingChapteredBook()
+        controller.setSleepTimerEndOfChapter()
+        assertEquals(SleepTimerState.EndOfChapter, controller.sleepTimer.value)
 
-            controller.setNowPlaying(track(uri = "spotify:track:b"), 0L)
+        controller.setNowPlaying(track(uri = "spotify:track:b"), 0L)
 
-            assertEquals(SleepTimerState.EndOfTrack, controller.sleepTimer.value)
-        }
+        assertEquals(SleepTimerState.EndOfTrack, controller.sleepTimer.value)
+    }
 
     @Test fun `an end-of-chapter timer stays armed across another chaptered item`() = runTest {
         playingChapteredBook()

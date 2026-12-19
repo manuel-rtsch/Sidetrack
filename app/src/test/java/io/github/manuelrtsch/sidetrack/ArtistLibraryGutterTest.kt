@@ -32,7 +32,7 @@ class ArtistLibraryGutterTest {
         compose.onNodeWithContentDescription("Actions for ${artist.name}").performClick()
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Close actions for ${artist.name}").assertExists()
-        runCatching {
+        ignoreFailure {
             compose.onNodeWithContentDescription("Liked Songs").requestFocus()
         }
         compose.waitForIdle()

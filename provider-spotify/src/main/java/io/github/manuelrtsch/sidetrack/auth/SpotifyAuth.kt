@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.auth
 
 import io.github.manuelrtsch.sidetrack.auth.EncryptedJsonCredentialStore.Companion.SAVE_FAILED
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import java.io.Closeable
 import java.io.IOException
 import java.net.InetAddress
@@ -163,13 +164,13 @@ class SpotifyAuth(
         }
         // A session that cannot be persisted is still valid for this run: returning the token beats
         // failing playback because the keystore was busy.
-        runCatching { store.save(merged) }
+        ignoreFailure { store.save(merged) }
         merged.accessToken
     }
 
     /** Forgets the session. Called from sign-out, where a throwing store must not block the exit. */
     fun clear() {
-        runCatching { store.clear() }
+        ignoreFailure { store.clear() }
     }
 
     /**
@@ -293,7 +294,7 @@ private class CallbackListener(timeoutMs: Int, private val authScheme: String) :
             "Connection: close\r\n\r\n"
         // Serving the page is the last step of the sign-in's UX, not part of its success: a tab that
         // is already gone must not turn a granted session into a failure.
-        runCatching {
+        ignoreFailure {
             socket.getOutputStream().apply {
                 write(head.toByteArray(Charsets.US_ASCII))
                 write(body)
@@ -372,5 +373,5 @@ private fun landingPage(callback: SpotifyPkce.Callback, authScheme: String): Str
 
 /** Closes without caring: every close here is best-effort cleanup on the way out. */
 private fun closeQuietly(closeable: Closeable?) {
-    runCatching { closeable?.close() }
+    ignoreFailure { closeable?.close() }
 }

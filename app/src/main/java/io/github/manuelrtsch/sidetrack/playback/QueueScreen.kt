@@ -43,7 +43,6 @@ import io.github.manuelrtsch.sidetrack.core.LoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.LoadMoreRow
 import io.github.manuelrtsch.sidetrack.core.MediaRow
 import io.github.manuelrtsch.sidetrack.core.PendingRestore
-import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.RowActionSelection
 import io.github.manuelrtsch.sidetrack.core.SectionLabel
@@ -51,6 +50,7 @@ import io.github.manuelrtsch.sidetrack.core.StableRowKeys
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.cancel
 import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.dismissRowActionsOnVerticalKey
 import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
@@ -70,6 +70,7 @@ import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.core.sleepTimerOption
 import io.github.manuelrtsch.sidetrack.core.toggleAction
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.ListReorderAutoScroll
 import io.github.manuelrtsch.sidetrack.ui.ReorderCursorHome
@@ -181,9 +182,9 @@ fun QueueScreen(
     // track playing now (or on the first row when nothing is).
     val placeQueueCursor: () -> Unit = {
         if (playback.current != null) {
-            runCatching { currentFocus.requestFocus() }
+            ignoreFailure { currentFocus.requestFocus() }
         } else if (upcomingKeys.isNotEmpty()) {
-            runCatching { firstUpcomingFocus.requestFocus() }
+            ignoreFailure { firstUpcomingFocus.requestFocus() }
         }
     }
     rememberReturnPosition(
@@ -200,7 +201,7 @@ fun QueueScreen(
         if (!clearFocusPending) return@LaunchedEffect
         withFrameNanos { }
         clearFocusPending = false
-        runCatching { focusManager.clearFocus(force = true) }
+        ignoreFailure { focusManager.clearFocus(force = true) }
     }
     // A keypad move away from the swiped row dismisses the touch action. If the move lands on the
     // swiped row itself the swipe stays, because it is still the row the user is on.
@@ -608,7 +609,13 @@ fun QueueScreen(
                     // sections: uppercase, small, muted.
                     val count = playback.upcoming.size
                     val header = buildString {
-                        append(resources.getQuantityString(R.plurals.queue_up_next_tracks, count, count))
+                        append(
+                            resources.getQuantityString(
+                                R.plurals.queue_up_next_tracks,
+                                count,
+                                count
+                            )
+                        )
                         if (playback.shuffle && count > 1) {
                             append(resources.getString(R.string.queue_shuffled))
                         }

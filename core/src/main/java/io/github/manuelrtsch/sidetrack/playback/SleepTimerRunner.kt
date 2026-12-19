@@ -71,7 +71,11 @@ internal class SleepTimerRunner(
      */
     fun consumeEndOfTrack(): Boolean {
         val state = _state.value
-        if (state != SleepTimerState.EndOfTrack && state != SleepTimerState.EndOfChapter) return false
+        if (state != SleepTimerState.EndOfTrack &&
+            state != SleepTimerState.EndOfChapter
+        ) {
+            return false
+        }
         _state.value = SleepTimerState.Finished
         return true
     }

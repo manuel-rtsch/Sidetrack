@@ -16,6 +16,7 @@ import io.github.manuelrtsch.sidetrack.app.SidetrackItem
 import io.github.manuelrtsch.sidetrack.core.ReadingScreen
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 
 /**
  * What changed in each release, newest first. A row opens its release, which is read on a
@@ -31,7 +32,7 @@ internal fun ChangelogScreen(
     // The rows are the focus stops, so Sidekit's list scrolls by chasing focus, as on Settings and
     // About. The newest release takes focus on entry.
     val first = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    LaunchedEffect(Unit) { ignoreFailure { first.requestFocus() } }
     SidekitScaffold(
         title = stringResource(R.string.about_changelog),
         actions = sidetrackBack(stringResource(R.string.about_title), onBack)

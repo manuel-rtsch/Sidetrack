@@ -18,6 +18,7 @@ import io.github.manuelrtsch.sidetrack.data.httpFetch
 import io.github.manuelrtsch.sidetrack.data.normalizePlexServerUrl
 import io.github.manuelrtsch.sidetrack.data.stringOrNull
 import io.github.manuelrtsch.sidetrack.data.urlEncode
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.plex.BuildConfig
 import io.github.manuelrtsch.sidetrack.storage.GuardedEncryptedStore
 import io.github.manuelrtsch.sidetrack.storage.JsonStore
@@ -152,7 +153,7 @@ class PlexAuth(
     fun credentials(): PlexCredentials? =
         current ?: runCatching { store.read() }.getOrNull()?.also {
             current = it
-            runCatching { ArtworkAccess.install(HttpPlexApi(it).headers) }
+            ignoreFailure { ArtworkAccess.install(HttpPlexApi(it).headers) }
         }
 
     fun api(): PlexApi? = credentials()?.let { HttpPlexApi(it) }

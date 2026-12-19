@@ -59,14 +59,15 @@ import io.github.manuelrtsch.sidetrack.core.reorderOption
 import io.github.manuelrtsch.sidetrack.core.resetOrderOption
 import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.core.retryAction
-import io.github.manuelrtsch.sidetrack.core.searchAction
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.search
+import io.github.manuelrtsch.sidetrack.core.searchAction
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.library.moveLibraryOrder
 import io.github.manuelrtsch.sidetrack.library.orderLibraryItems
 import io.github.manuelrtsch.sidetrack.library.orderedItems
@@ -297,7 +298,7 @@ internal fun LibraryScreen(
         if (!clearFocusPending) return@LaunchedEffect
         withFrameNanos { }
         clearFocusPending = false
-        runCatching { focusManager.clearFocus(force = true) }
+        ignoreFailure { focusManager.clearFocus(force = true) }
     }
     ReorderInitialFocus(
         key = entryFocusKey,

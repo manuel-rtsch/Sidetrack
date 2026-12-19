@@ -26,6 +26,7 @@ import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
 import io.github.manuelrtsch.sidetrack.data.ServiceChoice
+import io.github.manuelrtsch.sidetrack.ignoreFailure
 
 /**
  * The one place a service is chosen: first run, and again after signing out or going back from
@@ -78,7 +79,7 @@ fun ServicePickerScreen(
     ) { padding ->
         val listState = rememberLazyListState()
         val first = remember { FocusRequester() }
-        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+        LaunchedEffect(Unit) { ignoreFailure { first.requestFocus() } }
         SidekitList(padding, state = listState) {
             item(key = "explain") {
                 SidekitCard(Modifier.listFade(listState, 0).fillMaxWidth()) {
