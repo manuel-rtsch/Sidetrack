@@ -43,7 +43,8 @@ internal fun LibraryAccountScreen(
             SideAction(
                 "connectAccount",
                 resources.getString(R.string.settings_connect_account),
-                SidekitIcon.Artist,
+                // An account, not a music artist: the person glyph belongs to that vocabulary.
+                SidekitIcon.AccountBalanceWallet,
                 motion = ActionMotion.Forward,
                 onClick = onConnectAccount
             )

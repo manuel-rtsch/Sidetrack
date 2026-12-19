@@ -248,7 +248,10 @@ fun EditPlaylistScreen(
                         } else {
                             resources.getString(R.string.action_save)
                         },
-                        save
+                        save,
+                        // A commit wears the design system's check, not a travel arrow: saving
+                        // looks the same in every sub-app.
+                        SidekitIcon.Check
                     )
                 )
             }

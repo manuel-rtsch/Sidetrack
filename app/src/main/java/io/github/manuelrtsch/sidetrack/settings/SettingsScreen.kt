@@ -62,6 +62,8 @@ fun SettingsScreen(
                 SideAction.forward(
                     "about",
                     resources.getString(R.string.about_title),
+                    // The bar's About wears the same glyph as its Options twin.
+                    icon = SidekitIcon.Info,
                     onClick = onAbout
                 )
             )

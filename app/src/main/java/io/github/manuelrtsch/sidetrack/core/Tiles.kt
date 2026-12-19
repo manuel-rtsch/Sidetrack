@@ -1,17 +1,15 @@
 package io.github.manuelrtsch.sidetrack.core
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitIconItem
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTile
@@ -83,18 +81,20 @@ fun RowScope.RepeatTile(
 ) {
     val colors = SidekitTheme.colors
     val active = repeat != RepeatMode.Off
-    val icon = if (repeat == RepeatMode.Track) R.drawable.ic_repeat_one else R.drawable.ic_repeat
+    // The repeat glyph is a design-system icon now, so the tile tints it through the same
+    // pipeline as every other SidekitIcon instead of a local drawable.
+    val icon = if (repeat == RepeatMode.Track) SidekitIcon.RepeatOne else SidekitIcon.Repeat
     SidekitTile(
         modifier = modifier.weight(weight),
         color = transportToggleTone(active).colour(colors),
         onClick = onClick,
         onClickLabel = repeat.label.asString()
     ) {
-        Image(
-            painter = painterResource(icon),
-            contentDescription = repeat.label.asString(),
-            modifier = Modifier.size(SidekitTheme.spacing.tileIconSize),
-            colorFilter = ColorFilter.tint(colors.light)
+        SidekitIconImage(
+            icon,
+            size = SidekitTheme.spacing.tileIconSize,
+            tint = colors.light,
+            contentDescription = repeat.label.asString()
         )
     }
 }

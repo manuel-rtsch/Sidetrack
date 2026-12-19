@@ -72,7 +72,8 @@ fun sidetrackBack(label: String, onBack: () -> Unit) =
 fun retryAction(onRetry: () -> Unit, resources: android.content.res.Resources) = SideAction(
     key = "retry",
     label = UiText.of(R.string.action_try_again).resolve(resources),
-    icon = SidekitIcon.Undo,
+    // A fresh attempt, not an undo: Refresh says "try again", Undo stays reserved for undo.
+    icon = SidekitIcon.Refresh,
     tone = ActionTone.Primary,
     onClick = onRetry
 )
@@ -169,7 +170,7 @@ internal fun resetOrderOption(
 ): SideAction = SideAction(
     "resetOrder",
     UiText.of(R.string.action_reset_order).resolve(resources),
-    SidekitIcon.Undo,
+    SidekitIcon.Refresh,
     contentDescription = resources.getString(
         R.string.a11y_reset_order_for,
         filter.label.resolve(resources)
@@ -187,7 +188,7 @@ fun settingsOption(resources: android.content.res.Resources, onClick: () -> Unit
 fun aboutOption(resources: android.content.res.Resources, onClick: () -> Unit) = SideAction(
     "about",
     UiText.of(R.string.option_about).resolve(resources),
-    SidekitIcon.BrandAwareness,
+    SidekitIcon.Info,
     onClick = onClick
 )
 

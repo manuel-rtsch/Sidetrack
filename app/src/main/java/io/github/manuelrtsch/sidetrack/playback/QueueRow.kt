@@ -185,8 +185,9 @@ internal fun QueueUpcomingRow(index: Int, item: MediaItem, key: String, host: Qu
                 modifier = Modifier.graphicsLayer { translationX = -gutterPx },
                 action = SwipeAction(
                     label = stringResource(R.string.a11y_actions_for, item.title),
-                    icon = SidekitIcon.Apps,
-                    iconRes = R.drawable.ic_more_horiz,
+                    // The row-actions entry is a menu, so it wears the design system's own
+                    // three dots rather than a local drawable or an unrelated Apps grid.
+                    icon = SidekitIcon.MoreHoriz,
                     color = SidekitTheme.colors.surfaceA4,
                     onClick = { host.openRowActions(index, item) }
                 ),

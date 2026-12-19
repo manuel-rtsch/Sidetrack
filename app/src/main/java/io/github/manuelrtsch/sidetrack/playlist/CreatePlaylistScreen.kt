@@ -150,7 +150,9 @@ fun CreatePlaylistScreen(
                         } else {
                             resources.getString(R.string.action_create)
                         },
-                        submit
+                        submit,
+                        // Same grammar as Save: a commit wears the design system's check.
+                        SidekitIcon.Check
                     )
                 )
             }
