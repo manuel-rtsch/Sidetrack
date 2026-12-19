@@ -246,6 +246,7 @@ internal fun JellyfinItem.toTrack(client: JellyfinApi): Track = Track(
     artRes = 0,
     durationMs = (runTimeTicks ?: 0L).ticksToMs(),
     artUrl = artUrl(client),
+    chapters = chapters,
     service = ServiceId.Jellyfin
 )
 

@@ -233,7 +233,7 @@ private fun <T> focusAdjacent(
 
 /** The glyphs of the library cells. Shows wear the microphone, not the display: a show is
  *  heard, and the wide screen-with-play square read as a video player. Audiobooks wear the
- *  bookmark: a book's place, heard instead of read. */
+ *  book's pages: the listening is the point, the reading is what is being listened to. */
 private val LibraryFilter.icon: SidekitIcon
     get() = when (this) {
         LibraryFilter.LikedSongs -> likeGlyph
@@ -241,5 +241,5 @@ private val LibraryFilter.icon: SidekitIcon
         LibraryFilter.Albums -> SidekitIcon.Album
         LibraryFilter.Artists -> SidekitIcon.Artist
         LibraryFilter.Shows -> SidekitIcon.Mic
-        LibraryFilter.Audiobooks -> SidekitIcon.Bookmark
+        LibraryFilter.Audiobooks -> SidekitIcon.Docs
     }

@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.Chapter
 import io.github.manuelrtsch.sidetrack.data.JellyfinCatalog
 import io.github.manuelrtsch.sidetrack.data.JellyfinItem
 import io.github.manuelrtsch.sidetrack.data.JellyfinKind
@@ -62,15 +63,25 @@ class JellyfinCatalogTest {
         assertTrue(catalog.library(LibrarySection.Shows, 0, 10).items.isEmpty())
     }
 
-    /** The server's `AudioBook` items are single playable files, so the section reads them as tracks. */
+    /** The server's `AudioBook` items are single playable files, so the section reads them as
+     *  tracks, chapters and all — Previous/Next then step the book, not the queue. */
     @Test fun `the audiobooks section reads its page as tracks`() = runTest {
         api.audiobooks = JellyfinPage(
-            listOf(JellyfinItem(id = "ab1", name = "Foundation", kind = JellyfinKind.Audio)),
+            listOf(
+                JellyfinItem(
+                    id = "ab1",
+                    name = "Foundation",
+                    kind = JellyfinKind.Audio,
+                    chapters = listOf(Chapter(0L, "Part One"), Chapter(60_000L, "Part Two"))
+                )
+            ),
             total = 1
         )
         val page = catalog.library(LibrarySection.Audiobooks, 0, 10)
-        assertEquals("ab1", (page.items.single() as Track).id)
-        assertEquals(ServiceId.Jellyfin, (page.items.single() as Track).service)
+        val book = page.items.single() as Track
+        assertEquals("ab1", book.id)
+        assertEquals(ServiceId.Jellyfin, book.service)
+        assertEquals(2, book.chapters.size)
     }
 
     /**

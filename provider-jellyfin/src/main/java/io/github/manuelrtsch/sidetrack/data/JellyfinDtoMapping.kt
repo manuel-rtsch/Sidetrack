@@ -1,9 +1,11 @@
 package io.github.manuelrtsch.sidetrack.data
 
+import io.github.manuelrtsch.sidetrack.Chapter
 import java.util.UUID
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemDtoQueryResult
 import org.jellyfin.sdk.model.api.BaseItemKind
+import org.jellyfin.sdk.model.api.ChapterInfo
 import org.jellyfin.sdk.model.api.ImageType
 import org.jellyfin.sdk.model.api.PlaylistDto
 import org.jellyfin.sdk.model.api.SearchHint
@@ -59,9 +61,22 @@ internal fun BaseItemDto.toItem(): JellyfinItem {
         imageItemId = albumTag?.let { albumId?.toString() },
         isFavorite = userData?.isFavorite,
         playbackPositionTicks = userData?.playbackPositionTicks,
-        playlistItemId = playlistItemId
+        playlistItemId = playlistItemId,
+        chapters = chapters.toChapters()
     )
 }
+
+/**
+ * The server's `Chapters` in start order. A chapter without a name keeps no title: the server's
+ * own names for untitled chapters are not copy Sidetrack shows, and nothing in the app reads the
+ * title yet — Previous/Next only ever read the starts.
+ */
+internal fun List<ChapterInfo>?.toChapters(): List<Chapter> = this.orEmpty()
+    .filter { it.startPositionTicks >= 0L }
+    .sortedBy { it.startPositionTicks }
+    .map {
+        Chapter(startMs = it.startPositionTicks.ticksToMs(), title = it.name?.trim().orEmpty())
+    }
 
 internal fun SearchHint.toHint(): JellyfinSearchHint = JellyfinSearchHint(
     itemId = id.toString(),

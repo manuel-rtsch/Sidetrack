@@ -29,6 +29,13 @@ enum class CollectionType(val route: String, val mediaType: MediaType) {
  * existing UI; new code should compare and persist [key].
  */
 sealed interface MediaItem : LibraryEntry {
+    /**
+     * The item's chapters, in start order. Most items have none; only a track carries them today —
+     * a service that has them (Jellyfin audiobooks) fills them from its own metadata, never from
+     * the player's extractor.
+     */
+    val chapters: List<Chapter> get() = emptyList()
+
     override val key: MediaKey
     val service: ServiceId
     val id: String
@@ -59,10 +66,53 @@ data class Track(
     override val playable: Boolean = true,
     override val uri: String? = null,
     override val artUrl: String? = null,
+    override val chapters: List<Chapter> = emptyList(),
     override val service: ServiceId = ServiceId.Local
 ) : MediaItem {
     override val creator: String get() = artist
     override val key: MediaKey get() = MediaKey(service, MediaType.Track, id)
+}
+
+/**
+ * One chapter of a playable item: where it starts and what it is called.
+ *
+ * [endMs] is null by default because a chapter's end is the next chapter's start; the driver only
+ * ever reads [startMs]. Chapters are derived metadata, so they are not part of [MediaKey].
+ */
+data class Chapter(val startMs: Long, val title: String, val endMs: Long? = null)
+
+/**
+ * The chapter [positionMs] sits in, or null when the position is before the first chapter or the
+ * item has none. A chapter runs until the next one starts, so the last chapter spans to the end.
+ */
+fun List<Chapter>.chapterAt(positionMs: Long): Chapter? {
+    var found: Chapter? = null
+    for (chapter in this) {
+        if (chapter.startMs <= positionMs) found = chapter else break
+    }
+    return found
+}
+
+/**
+ * The start of the chapter before the one [positionMs] sits in, and null in the first chapter,
+ * before the first chapter, or when the item has no chapters — there the queue's own previous,
+ * restart rule included, takes over, so the very start of a book keeps the usual meaning of the
+ * button.
+ */
+fun List<Chapter>.previousChapterStart(positionMs: Long): Long? {
+    val current = chapterAt(positionMs) ?: return null
+    val index = indexOf(current)
+    return if (index == 0) null else this[index - 1].startMs
+}
+
+/**
+ * The start of the chapter after the one [positionMs] sits in, and null on the last chapter —
+ * there the queue's own next takes over, exactly as on the last track.
+ */
+fun List<Chapter>.nextChapterStart(positionMs: Long): Long? {
+    val current = chapterAt(positionMs) ?: return null
+    val index = indexOf(current)
+    return this.getOrNull(index + 1)?.startMs
 }
 
 data class Episode(

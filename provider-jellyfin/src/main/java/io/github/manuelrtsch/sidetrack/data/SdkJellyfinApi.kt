@@ -83,7 +83,8 @@ class SdkJellyfinApi(context: Context, private val credentials: JellyfinCredenti
     override suspend fun likedSongs(offset: Int, limit: Int): JellyfinPage = call {
         api.libraryApi.getItems(
             userId = userId,
-            includeItemTypes = listOf(BaseItemKind.AUDIO),
+            // A favorited audiobook is liked like a track, so it belongs in this list too.
+            includeItemTypes = listOf(BaseItemKind.AUDIO, BaseItemKind.AUDIO_BOOK),
             filters = listOf(ItemFilter.IS_FAVORITE),
             recursive = true,
             startIndex = offset,
@@ -602,5 +603,10 @@ internal fun parseJellyfinId(id: String): UUID? = runCatching {
     )
 }.getOrNull()
 
-/** The fields every list query asks for; without them artwork, counts and resume data are absent. */
-private val ITEM_FIELDS = listOf(ItemFields.CHILD_COUNT, ItemFields.RECURSIVE_ITEM_COUNT)
+/**
+ * The fields every list query asks for; without them artwork, counts and resume data are absent.
+ * Chapters ride along so a list-built track carries them without a second request; a server that
+ * ignores the field simply answers no chapters, which is the same answer an item without them has.
+ */
+private val ITEM_FIELDS =
+    listOf(ItemFields.CHILD_COUNT, ItemFields.RECURSIVE_ITEM_COUNT, ItemFields.CHAPTERS)

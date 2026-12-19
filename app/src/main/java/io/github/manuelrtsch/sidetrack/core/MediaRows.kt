@@ -62,7 +62,9 @@ internal fun MediaListRow(
             rows,
             modifier,
             bodyModifier,
-            showDuration = showDuration,
+            // A track wearing chapters is a book: its length belongs on the Now Playing screen,
+            // not on a tile that reads as a song row.
+            showDuration = showDuration && item.chapters.isEmpty(),
             audio = playback.audioFor(item),
             savedBadge = badge,
             focusRequester = focusRequester

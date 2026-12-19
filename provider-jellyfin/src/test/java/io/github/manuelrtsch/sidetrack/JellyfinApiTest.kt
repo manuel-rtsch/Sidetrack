@@ -1,20 +1,24 @@
 package io.github.manuelrtsch.sidetrack
 
+import io.github.manuelrtsch.sidetrack.Chapter
 import io.github.manuelrtsch.sidetrack.data.JellyfinKind
 import io.github.manuelrtsch.sidetrack.data.PlaylistEntry
 import io.github.manuelrtsch.sidetrack.data.jellyfinMusicProfile
 import io.github.manuelrtsch.sidetrack.data.resolvePlaylistEntry
 import io.github.manuelrtsch.sidetrack.data.toHint
 import io.github.manuelrtsch.sidetrack.data.toItem
+import java.time.LocalDateTime
 import java.util.UUID
 import kotlinx.coroutines.test.runTest
 import org.jellyfin.sdk.model.api.BaseItemDto
 import org.jellyfin.sdk.model.api.BaseItemKind
+import org.jellyfin.sdk.model.api.ChapterInfo
 import org.jellyfin.sdk.model.api.ImageType
 import org.jellyfin.sdk.model.api.SearchHint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -196,6 +200,70 @@ class JellyfinApiTest {
                 entries
             }
         )
+    }
+
+    /**
+     * An `AudioBook` reads as the kind it is heard as: a track. The dedicated Audiobooks category
+     * and the Tracks search scope both list them through the same track-shaped path.
+     */
+    @Test fun `an audiobook maps onto the audio kind so it plays like a track`() {
+        val book = BaseItemDto(
+            id = uuid("88888888-8888-8888-8888-888888888888"),
+            type = BaseItemKind.AUDIO_BOOK,
+            name = "Perry Rhodan Neo 393: Sternendämmerung"
+        ).toItem()
+
+        assertEquals(JellyfinKind.Audio, book.kind)
+    }
+
+    /**
+     * Chapters are item metadata: `GET /Items?includeItemTypes=AudioBook` answers none unless
+     * `fields=Chapters` is asked (measured on 12.4), so the list queries carry the field and the
+     * mapping turns `ChapterInfo` into the neutral chapter in ticks-to-milliseconds and start order.
+     */
+    @Test fun `chapters map from ticks in start order with no title when unnamed`() {
+        // `imageDateModified` is required by the generated model but the mapping reads ticks and
+        // names alone, so it is a placeholder here.
+        val book = BaseItemDto(
+            id = uuid("88888888-8888-8888-8888-888888888888"),
+            type = BaseItemKind.AUDIO_BOOK,
+            name = "Perry Rhodan Neo 393: Sternendämmerung",
+            chapters = listOf(
+                ChapterInfo(
+                    startPositionTicks = 600_000_000L,
+                    name = "Track 02",
+                    imageDateModified = LocalDateTime.of(2024, 1, 1, 0, 0)
+                ),
+                ChapterInfo(
+                    startPositionTicks = 0L,
+                    name = "Track 01",
+                    imageDateModified = LocalDateTime.of(2024, 1, 1, 0, 0)
+                ),
+                ChapterInfo(
+                    startPositionTicks = 1_200_000_000L,
+                    imageDateModified = LocalDateTime.of(2024, 1, 1, 0, 0)
+                )
+            )
+        ).toItem()
+
+        assertEquals(
+            listOf(
+                Chapter(0L, "Track 01"),
+                Chapter(60_000L, "Track 02"),
+                Chapter(120_000L, "")
+            ),
+            book.chapters
+        )
+    }
+
+    @Test fun `an item without chapters carries none`() {
+        val track = BaseItemDto(
+            id = uuid("11111111-1111-1111-1111-111111111111"),
+            type = BaseItemKind.AUDIO,
+            name = "Night Signals"
+        ).toItem()
+
+        assertTrue(track.chapters.isEmpty())
     }
 
     @Test fun `an unknown item kind is not mistaken for a music type`() {

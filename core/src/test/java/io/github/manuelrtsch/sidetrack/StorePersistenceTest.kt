@@ -81,6 +81,24 @@ class StorePersistenceTest {
         )
     }
 
+    @Test fun `a book's chapters survive a restart`() {
+        val store = FileQueueStore(tempFile("queue-chapters"))
+        val book =
+            track("book").copy(
+                chapters = listOf(
+                    Chapter(0L, "One"),
+                    Chapter(60_000L, "Two"),
+                    Chapter(120_000L, "Three with an end", 180_000L)
+                )
+            )
+        val first = QueueRepository(Random(1), load = store::read, save = store::write)
+        first.play(tracks + book, 4)
+
+        val second = QueueRepository(Random(2), load = store::read, save = store::write)
+
+        assertEquals(book.chapters, second.snapshot.current?.chapters)
+    }
+
     @Test fun `a queue file from an unknown version falls back to an empty queue`() {
         val file = tempFile("queue-version")
         val store = FileQueueStore(file)

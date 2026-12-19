@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.data
 
 import androidx.core.util.AtomicFile
+import io.github.manuelrtsch.sidetrack.Chapter
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
@@ -32,8 +33,10 @@ interface HistoryStore {
  * Sidenotes. A corrupt or missing file falls back to an empty state instead of blocking startup.
  *
  * Version 2 adds a service id to every record. Version 1 files are read as Spotify and rewritten
- * as version 3 on the next save, so an existing install keeps its queue and history. Version 3 adds
- * the collection the queue was started from; a version 2 file simply has no origin.
+ * as version 4 on the next save, so an existing install keeps its queue and history. Version 3 adds
+ * the collection the queue was started from; a version 2 file simply has no origin. Version 4 adds
+ * a track's chapters, so a book resumed after a restart still steps chapter by chapter; older
+ * files simply have no chapters.
  */
 class FileQueueStore(file: File) : QueueStore {
     private val file = AtomicFile(file)
@@ -62,6 +65,14 @@ class FileQueueStore(file: File) : QueueStore {
 
                     VERSION_3 -> input.readQueue(service = null, versioned = true, hasOrigin = true)
 
+                    VERSION_4 ->
+                        input.readQueue(
+                            service = null,
+                            versioned = true,
+                            hasOrigin = true,
+                            withChapters = true
+                        )
+
                     else -> QueueRepository.Snapshot()
                 }
             }
@@ -75,14 +86,14 @@ class FileQueueStore(file: File) : QueueStore {
         try {
             val data = DataOutputStream(BufferedOutputStream(out))
             data.writeInt(MAGIC)
-            data.writeInt(VERSION_3)
+            data.writeInt(VERSION_4)
             data.writeBoolean(snapshot.shuffle)
             data.writeInt(snapshot.repeat.ordinal)
-            data.writeItemOrNull(snapshot.current, versioned = true)
-            data.writeItems(snapshot.upcoming, versioned = true)
-            data.writeItems(snapshot.history, versioned = true)
-            data.writeItems(snapshot.context, versioned = true)
-            data.writeItemsOrNull(snapshot.shuffleBackup, versioned = true)
+            data.writeItemOrNull(snapshot.current, versioned = true, chapters = true)
+            data.writeItems(snapshot.upcoming, versioned = true, chapters = true)
+            data.writeItems(snapshot.history, versioned = true, chapters = true)
+            data.writeItems(snapshot.context, versioned = true, chapters = true)
+            data.writeItemsOrNull(snapshot.shuffleBackup, versioned = true, chapters = true)
             data.writeNullableString(snapshot.origin?.encode())
             data.flush()
             file.finishWrite(out)
@@ -95,18 +106,19 @@ class FileQueueStore(file: File) : QueueStore {
     private fun DataInputStream.readQueue(
         service: ServiceId?,
         versioned: Boolean,
-        hasOrigin: Boolean
+        hasOrigin: Boolean,
+        withChapters: Boolean = false
     ): QueueRepository.Snapshot {
         val shuffle = readBoolean()
         val repeat = RepeatMode.entries.getOrNull(readInt()) ?: RepeatMode.Off
         return QueueRepository.Snapshot(
-            current = readItemOrNull(service, versioned),
-            upcoming = readItems(service, versioned),
-            history = readItems(service, versioned),
+            current = readItemOrNull(service, versioned, withChapters),
+            upcoming = readItems(service, versioned, withChapters),
+            history = readItems(service, versioned, withChapters),
             shuffle = shuffle,
             repeat = repeat,
-            context = readItems(service, versioned),
-            shuffleBackup = readItemsOrNull(service, versioned),
+            context = readItems(service, versioned, withChapters),
+            shuffleBackup = readItemsOrNull(service, versioned, withChapters),
             origin = if (hasOrigin) readNullableString()?.let(MediaKey::decode) else null
         )
     }
@@ -116,6 +128,7 @@ class FileQueueStore(file: File) : QueueStore {
         const val VERSION_1 = 1
         const val VERSION_2 = 2
         const val VERSION_3 = 3
+        const val VERSION_4 = 4
     }
 }
 
@@ -259,22 +272,38 @@ private const val TYPE_TRACK = 1
 private const val TYPE_EPISODE = 2
 private const val MAX_ITEMS = 100_000
 
-private fun DataOutputStream.writeItems(items: List<MediaItem>, versioned: Boolean) {
+private fun DataOutputStream.writeItems(
+    items: List<MediaItem>,
+    versioned: Boolean,
+    chapters: Boolean = false
+) {
     writeInt(items.size)
-    items.forEach { writeItem(it, versioned) }
+    items.forEach { writeItem(it, versioned, chapters) }
 }
 
-private fun DataOutputStream.writeItemsOrNull(items: List<MediaItem>?, versioned: Boolean) {
+private fun DataOutputStream.writeItemsOrNull(
+    items: List<MediaItem>?,
+    versioned: Boolean,
+    chapters: Boolean = false
+) {
     writeBoolean(items != null)
-    items?.let { writeItems(it, versioned) }
+    items?.let { writeItems(it, versioned, chapters) }
 }
 
-private fun DataOutputStream.writeItemOrNull(item: MediaItem?, versioned: Boolean) {
+private fun DataOutputStream.writeItemOrNull(
+    item: MediaItem?,
+    versioned: Boolean,
+    chapters: Boolean = false
+) {
     writeBoolean(item != null)
-    item?.let { writeItem(it, versioned) }
+    item?.let { writeItem(it, versioned, chapters) }
 }
 
-private fun DataOutputStream.writeItem(item: MediaItem, versioned: Boolean) {
+private fun DataOutputStream.writeItem(
+    item: MediaItem,
+    versioned: Boolean,
+    chapters: Boolean = false
+) {
     if (versioned) writeUTF(item.service.value)
     when (item) {
         is Track -> {
@@ -290,6 +319,15 @@ private fun DataOutputStream.writeItem(item: MediaItem, versioned: Boolean) {
             writeBoolean(item.playable)
             writeNullableString(item.uri)
             writeNullableString(item.artUrl)
+            if (chapters) {
+                writeInt(item.chapters.size)
+                item.chapters.forEach { chapter ->
+                    writeLong(chapter.startMs)
+                    writeUTF(chapter.title)
+                    writeBoolean(chapter.endMs != null)
+                    chapter.endMs?.let { writeLong(it) }
+                }
+            }
         }
 
         is Episode -> {
@@ -308,20 +346,31 @@ private fun DataOutputStream.writeItem(item: MediaItem, versioned: Boolean) {
     }
 }
 
-private fun DataInputStream.readItems(service: ServiceId?, versioned: Boolean): List<MediaItem> =
-    List(readCount(MAX_ITEMS)) {
-        readItem(service, versioned)
-    }
+private fun DataInputStream.readItems(
+    service: ServiceId?,
+    versioned: Boolean,
+    withChapters: Boolean = false
+): List<MediaItem> = List(readCount(MAX_ITEMS)) {
+    readItem(service, versioned, withChapters)
+}
 
 private fun DataInputStream.readItemsOrNull(
     service: ServiceId?,
-    versioned: Boolean
-): List<MediaItem>? = if (readBoolean()) readItems(service, versioned) else null
+    versioned: Boolean,
+    withChapters: Boolean = false
+): List<MediaItem>? = if (readBoolean()) readItems(service, versioned, withChapters) else null
 
-private fun DataInputStream.readItemOrNull(service: ServiceId?, versioned: Boolean): MediaItem? =
-    if (readBoolean()) readItem(service, versioned) else null
+private fun DataInputStream.readItemOrNull(
+    service: ServiceId?,
+    versioned: Boolean,
+    withChapters: Boolean = false
+): MediaItem? = if (readBoolean()) readItem(service, versioned, withChapters) else null
 
-private fun DataInputStream.readItem(service: ServiceId?, versioned: Boolean): MediaItem {
+private fun DataInputStream.readItem(
+    service: ServiceId?,
+    versioned: Boolean,
+    withChapters: Boolean = false
+): MediaItem {
     val itemService = if (versioned) ServiceId(readUTF()) else service ?: ServiceId.Spotify
     return when (val type = readUnsignedByte()) {
         TYPE_TRACK -> Track(
@@ -336,6 +385,18 @@ private fun DataInputStream.readItem(service: ServiceId?, versioned: Boolean): M
             playable = readBoolean(),
             uri = readNullableString(),
             artUrl = readNullableString(),
+            chapters =
+                if (withChapters) {
+                    List(readCount(MAX_ITEMS)) {
+                        Chapter(
+                            startMs = readLong(),
+                            title = readUTF(),
+                            endMs = if (readBoolean()) readLong() else null
+                        )
+                    }
+                } else {
+                    emptyList()
+                },
             service = itemService
         )
 

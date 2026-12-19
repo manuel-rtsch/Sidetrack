@@ -38,8 +38,10 @@ import io.github.manuelrtsch.sidetrack.data.notePlayRequest
 import io.github.manuelrtsch.sidetrack.data.playbackEntitled
 import io.github.manuelrtsch.sidetrack.data.reconnectPlayback
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
+import io.github.manuelrtsch.sidetrack.nextChapterStart
 import io.github.manuelrtsch.sidetrack.playback.POSITION_TICK_MS
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
+import io.github.manuelrtsch.sidetrack.previousChapterStart
 import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -293,6 +295,9 @@ internal class PlaybackDriver(
     }
 
     fun next() {
+        // Chapters first, but only a real move: a press on the last chapter falls through to the
+        // queue's next exactly as before.
+        if (stepChapterForward()) return
         clearReplacedQueue()
         val before = store.value.current
         val snapshot = queue.next(auto = false)
@@ -313,6 +318,17 @@ internal class PlaybackDriver(
     }
 
     fun previous() {
+        // Chapters first: Previous returns to the chapter before the current one. In the first
+        // chapter the step is null and the queue's own previous (and its restart rule) takes over,
+        // so the very start of a book keeps the usual meaning of the button.
+        val item = store.value.current
+        if (item != null) {
+            val target = item.chapters.previousChapterStart(clock.value)
+            if (target != null) {
+                seekTo(target)
+                return
+            }
+        }
         clearReplacedQueue()
         val s = store.value
         if (s.current == null) return
@@ -358,6 +374,18 @@ internal class PlaybackDriver(
                 }
             }
         }
+    }
+
+    /**
+     * Steps to the next chapter's start; returns false — and changes nothing — on the last
+     * chapter, before the first chapter, or on an item without chapters, so [next]'s normal
+     * behaviour takes over.
+     */
+    private fun stepChapterForward(): Boolean {
+        val item = store.value.current ?: return false
+        val target = item.chapters.nextChapterStart(clock.value) ?: return false
+        seekTo(target)
+        return true
     }
 
     fun seekTo(positionMs: Long) {

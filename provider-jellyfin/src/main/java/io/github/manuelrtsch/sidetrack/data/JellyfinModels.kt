@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack.data
 
+import io.github.manuelrtsch.sidetrack.Chapter
 import io.github.manuelrtsch.sidetrack.PlaylistActions
 
 /** The Jellyfin object kinds Sidetrack maps onto its own domain model. */
@@ -26,6 +27,8 @@ data class JellyfinItem(
     val productionYear: Int? = null,
     val childCount: Int? = null,
     val recursiveItemCount: Int? = null,
+    /** Item metadata, in start order; only items asked for `fields=Chapters` carry it. */
+    val chapters: List<Chapter> = emptyList(),
     val imageTag: String? = null,
     val imageItemId: String? = null,
     val isFavorite: Boolean? = null,
