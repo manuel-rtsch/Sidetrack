@@ -103,6 +103,8 @@ class JellyfinApiTest {
         assertEquals(96_000, capped.maxStaticMusicBitrate)
         assertEquals(true, capped.directPlayProfiles.any { it.container == "flac" })
         assertEquals(true, capped.directPlayProfiles.any { it.container == "mp3" })
+        // Audiobook containers must direct-play: a transcode fallback is an unseekable stream.
+        assertEquals(true, capped.directPlayProfiles.any { it.container == "m4b" })
         assertEquals("mp3", capped.transcodingProfiles.single().container)
 
         // "High" leaves the cap to the server, but the profile still states a ceiling (D4).

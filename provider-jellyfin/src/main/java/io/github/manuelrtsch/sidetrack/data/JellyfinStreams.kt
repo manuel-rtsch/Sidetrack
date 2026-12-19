@@ -73,6 +73,10 @@ internal fun jellyfinMusicProfile(maxStreamingBitrate: Int?): DeviceProfile {
             ),
             DirectPlayProfile(container = "mp3", audioCodec = "mp3", type = DlnaProfileType.AUDIO),
             DirectPlayProfile(container = "m4a", audioCodec = "aac", type = DlnaProfileType.AUDIO),
+            // m4b (audiobooks) is the same container and codec, but the server reports "m4b",
+            // not "m4a"; without this it gets transcoded to MPEG-TS, which is a live-ish
+            // unseekable stream, so seeking (chapters, the seek bar) snaps back to the start.
+            DirectPlayProfile(container = "m4b", audioCodec = "aac", type = DlnaProfileType.AUDIO),
             DirectPlayProfile(container = "aac", audioCodec = "aac", type = DlnaProfileType.AUDIO),
             DirectPlayProfile(
                 container = "ogg",
