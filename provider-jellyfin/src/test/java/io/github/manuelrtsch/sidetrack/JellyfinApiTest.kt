@@ -104,7 +104,8 @@ class JellyfinApiTest {
         assertEquals(true, capped.directPlayProfiles.any { it.container == "flac" })
         assertEquals(true, capped.directPlayProfiles.any { it.container == "mp3" })
         // Audiobook containers must direct-play: a transcode fallback is an unseekable stream.
-        assertEquals(true, capped.directPlayProfiles.any { it.container == "m4b" })
+        // m4b must be a wildcard-codec match: books carry aac or mp3 audio inside the container.
+        assertEquals(true, capped.directPlayProfiles.any { it.container == "m4b" && it.audioCodec == "" })
         assertEquals("mp3", capped.transcodingProfiles.single().container)
 
         // "High" leaves the cap to the server, but the profile still states a ceiling (D4).
