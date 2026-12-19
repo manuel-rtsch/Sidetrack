@@ -17,6 +17,7 @@
     <string name="category_albums">Álbumes</string>
     <string name="category_playlists">Playlists</string>
     <string name="category_shows">Programas</string>
+    <string name="category_audiobooks">Audiolibros</string>
     <string name="category_liked_songs">Canciones que te gustan</string>
     <string name="category_followed_artists">Artistas seguidos</string>
     <string name="filter_not_available">No disponible</string>
@@ -27,16 +28,19 @@
     <string name="library_albums_empty">No hay álbumes guardados</string>
     <string name="library_artists_empty">No hay artistas seguidos</string>
     <string name="library_shows_empty">No hay programas guardados</string>
+    <string name="library_audiobooks_empty">No hay audiolibros</string>
     <string name="library_liked_songs_loading">Cargando canciones que te gustan…</string>
     <string name="library_playlists_loading">Cargando playlists…</string>
     <string name="library_albums_loading">Cargando álbumes…</string>
     <string name="library_artists_loading">Cargando artistas…</string>
     <string name="library_shows_loading">Cargando programas…</string>
+    <string name="library_audiobooks_loading">Cargando audiolibros…</string>
     <string name="library_liked_songs_load_failed">No se pudieron cargar las canciones que te gustan</string>
     <string name="library_playlists_load_failed">No se pudieron cargar las playlists</string>
     <string name="library_albums_load_failed">No se pudieron cargar los álbumes</string>
     <string name="library_artists_load_failed">No se pudieron cargar los artistas</string>
     <string name="library_shows_load_failed">No se pudieron cargar los programas</string>
+    <string name="library_audiobooks_load_failed">No se pudieron cargar los audiolibros</string>
     <string name="library_liked_songs_more">Más canciones que te gustan</string>
     <string name="library_no_top_tracks">No hay pistas destacadas de este artista</string>
     <string name="library_no_songs_for_artist">No hay canciones de este artista</string>
@@ -55,6 +59,7 @@
     <string name="more_albums">Más álbumes</string>
     <string name="more_playlists">Más playlists</string>
     <string name="more_shows">Más programas</string>
+    <string name="more_audiobooks">Más audiolibros</string>
     <string name="search_scope_nothing">Nada</string>
     <string name="search_scope_everything">Todo</string>
     <string name="search_scope_all_but">Todo excepto %1$s</string>
@@ -74,9 +79,11 @@
     <string name="sleep_timer">Temporizador de sueño</string>
     <string name="sleep_timer_status_off">Temporizador de sueño, desactivado</string>
     <string name="sleep_timer_status_end_of_track">Temporizador de sueño, pausa al terminar esta pista</string>
+    <string name="sleep_timer_status_end_of_chapter">Temporizador de sueño, pausa al terminar este capítulo</string>
     <string name="sleep_timer_status_finished">Temporizador de sueño terminado, reproducción en pausa</string>
     <string name="sleep_timer_tile_done">Listo</string>
     <string name="sleep_timer_notification_end_of_track">pausa al terminar esta pista</string>
+    <string name="sleep_timer_notification_end_of_chapter">pausa al terminar este capítulo</string>
     <plurals name="sleep_timer_status_countdown">
         <item quantity="one">Temporizador de sueño, pausa en %1$d minuto</item>
         <item quantity="other">Temporizador de sueño, pausa en %1$d minutos</item>
@@ -226,6 +233,7 @@
     <string name="prompt_sign_out_description">Cerrar sesión en tu cuenta</string>
 
     <string name="now_playing">Reproduciendo ahora</string>
+    <string name="now_playing_chapter">Capítulo %1$d</string>
     <string name="option_about">Acerca de Sidetrack</string>
     <string name="option_new_playlist">Nueva playlist</string>
     <string name="option_delete_playlist">Eliminar playlist</string>
@@ -300,6 +308,7 @@
     <string name="appearance_now_playing_classic">Clásico</string>
     <string name="appearance_now_playing_backdrop">Fondo</string>
     <string name="sleep_timer_end_of_track">Fin de la pista</string>
+    <string name="sleep_timer_end_of_chapter">Fin del capítulo</string>
     <plurals name="sleep_timer_minutes">
         <item quantity="one">%1$d minuto</item>
         <item quantity="other">%1$d minutos</item>

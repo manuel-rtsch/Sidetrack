@@ -262,6 +262,40 @@ class JellyfinSdkApiTest : JellyfinSdkApiTestBase() {
             )
         }
 
+    @Test fun `audiobooks ask for AudioBook items`() = runBlocking {
+        server.reply { FakeJellyfin.Res(200, page(ITEM)) }
+
+        val books = api().audiobooks(5, 10)
+
+        assertEquals(1, books.items.size)
+        val query = server.requests.single().query.orEmpty()
+        assertTrue(query.contains("includeItemTypes=AudioBook"))
+        assertTrue(query.contains("startIndex=5"))
+    }
+
+    @Test fun `playlistContains finds a member and reports a missing one`() = runBlocking {
+        server.reply { FakeJellyfin.Res(200, page(ITEM)) }
+        assertTrue(api().playlistContains(PLAYLIST_ID, ITEM_ID) == true)
+
+        server.reply { FakeJellyfin.Res(200, page(ARTIST)) }
+        assertFalse(api().playlistContains(PLAYLIST_ID, ITEM_ID) == true)
+    }
+
+    @Test fun `renaming and deleting a playlist send both edits`() = runBlocking {
+        server.reply { FakeJellyfin.Res(204, "{}") }
+        val api = api()
+
+        api.renamePlaylist(PLAYLIST_ID, "Late Night")
+        val rename = server.requests.last()
+        assertTrue(rename.path.contains(PLAYLIST_ID))
+        assertTrue(rename.body.contains("Late Night"))
+
+        api.deletePlaylist(PLAYLIST_ID)
+        val delete = server.requests.last()
+        assertEquals("DELETE", delete.method)
+        assertTrue(delete.path.endsWith("/$PLAYLIST_ID"))
+    }
+
     @Test fun `adding to a playlist reports the size before the append`() = runBlocking {
         server.reply { req ->
             when {

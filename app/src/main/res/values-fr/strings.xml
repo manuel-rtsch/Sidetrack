@@ -16,6 +16,7 @@
     <string name="category_albums">Albums</string>
     <string name="category_playlists">Playlists</string>
     <string name="category_shows">Émissions</string>
+    <string name="category_audiobooks">Livres audio</string>
     <string name="category_liked_songs">Titres likés</string>
     <string name="category_followed_artists">Artistes suivis</string>
     <!-- Appended to a disabled category button's spoken label: "Shows, Not available". -->
@@ -27,16 +28,19 @@
     <string name="library_albums_empty">Aucun album enregistré</string>
     <string name="library_artists_empty">Aucun artiste suivi</string>
     <string name="library_shows_empty">Aucune émission enregistrée</string>
+    <string name="library_audiobooks_empty">Aucun livre audio</string>
     <string name="library_liked_songs_loading">Chargement des titres likés…</string>
     <string name="library_playlists_loading">Chargement des playlists…</string>
     <string name="library_albums_loading">Chargement des albums…</string>
     <string name="library_artists_loading">Chargement des artistes…</string>
     <string name="library_shows_loading">Chargement des émissions…</string>
+    <string name="library_audiobooks_loading">Chargement des livres audio…</string>
     <string name="library_liked_songs_load_failed">Impossible de charger les titres likés</string>
     <string name="library_playlists_load_failed">Impossible de charger les playlists</string>
     <string name="library_albums_load_failed">Impossible de charger les albums</string>
     <string name="library_artists_load_failed">Impossible de charger les artistes</string>
     <string name="library_shows_load_failed">Impossible de charger les émissions</string>
+    <string name="library_audiobooks_load_failed">Impossible de charger les livres audio</string>
     <string name="library_liked_songs_more">Plus de titres likés</string>
     <string name="library_no_top_tracks">Aucun titre populaire pour cet artiste</string>
     <string name="library_no_songs_for_artist">Aucun titre pour cet artiste</string>
@@ -56,6 +60,7 @@
     <string name="more_albums">Plus d’albums</string>
     <string name="more_playlists">Plus de playlists</string>
     <string name="more_shows">Plus d’émissions</string>
+    <string name="more_audiobooks">Plus de livres audio</string>
     <string name="search_scope_nothing">Rien</string>
     <string name="search_scope_everything">Tout</string>
     <string name="search_scope_all_but">Tout sauf %1$s</string>
@@ -76,9 +81,11 @@
     <string name="sleep_timer">Minuteur de sommeil</string>
     <string name="sleep_timer_status_off">Minuteur de sommeil, désactivé</string>
     <string name="sleep_timer_status_end_of_track">Minuteur de sommeil, pause après ce titre</string>
+    <string name="sleep_timer_status_end_of_chapter">Minuteur de sommeil, pause après ce chapitre</string>
     <string name="sleep_timer_status_finished">Minuteur de sommeil terminé, lecture en pause</string>
     <string name="sleep_timer_tile_done">Terminé</string>
     <string name="sleep_timer_notification_end_of_track">pause après ce titre</string>
+    <string name="sleep_timer_notification_end_of_chapter">pause après ce chapitre</string>
     <plurals name="sleep_timer_status_countdown">
         <item quantity="one">Minuteur de sommeil, pause dans %1$d minute</item>
         <item quantity="other">Minuteur de sommeil, pause dans %1$d minutes</item>
@@ -236,6 +243,7 @@
     <string name="prompt_sign_out_description">Déconnecter ton compte</string>
 
     <string name="now_playing">Lecture en cours</string>
+    <string name="now_playing_chapter">Chapitre %1$d</string>
     <string name="option_about">À propos de Sidetrack</string>
     <string name="option_new_playlist">Nouvelle playlist</string>
     <string name="option_delete_playlist">Supprimer la playlist</string>
@@ -321,6 +329,7 @@
     <string name="appearance_now_playing_classic">Classique</string>
     <string name="appearance_now_playing_backdrop">Fond</string>
     <string name="sleep_timer_end_of_track">Fin du titre</string>
+    <string name="sleep_timer_end_of_chapter">Fin du chapitre</string>
     <plurals name="sleep_timer_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
