@@ -20,7 +20,6 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.SearchUiState
-import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.search.SearchScreen
 import org.junit.Rule
 import org.junit.Test

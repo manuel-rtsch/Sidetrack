@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.ui.input.key.Key
 import hrln.interactive.sidekit.design.input.KeypadModule
-import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.search.isSearchSubmitKey
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

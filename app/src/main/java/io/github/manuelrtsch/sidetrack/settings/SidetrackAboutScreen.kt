@@ -3,7 +3,6 @@ package io.github.manuelrtsch.sidetrack.settings
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -24,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import hrln.interactive.sidekit.design.components.SidekitCard
@@ -37,8 +35,6 @@ import io.github.manuelrtsch.sidetrack.BuildConfig
 import io.github.manuelrtsch.sidetrack.Diagnostics
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
-import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.sidetrackBack
 import io.github.manuelrtsch.sidetrack.ignoreFailure

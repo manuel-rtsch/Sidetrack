@@ -1,8 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.view.ViewGroup
-import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.core.empty
 import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowViewGroup
 

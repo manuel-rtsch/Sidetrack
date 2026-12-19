@@ -4,8 +4,6 @@ import io.github.manuelrtsch.sidetrack.RepeatMode
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.UiStateStore
-import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
@@ -13,7 +11,6 @@ import io.github.manuelrtsch.sidetrack.data.consumeHaltStop
 import io.github.manuelrtsch.sidetrack.data.halting
 import io.github.manuelrtsch.sidetrack.data.notePlayRequest
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
-import io.github.manuelrtsch.sidetrack.playback.debugName
 import kotlin.math.abs
 
 /**

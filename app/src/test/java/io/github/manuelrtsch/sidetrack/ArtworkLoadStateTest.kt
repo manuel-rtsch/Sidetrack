@@ -1,8 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.empty
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.library.ArtworkLoadState
 import org.junit.Assert.assertEquals

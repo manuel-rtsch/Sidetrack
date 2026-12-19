@@ -1,8 +1,6 @@
 package io.github.manuelrtsch.sidetrack.playback
 
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.LocalContext
@@ -17,8 +15,6 @@ import io.github.manuelrtsch.sidetrack.core.account
 import io.github.manuelrtsch.sidetrack.core.asString
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.playback
-import io.github.manuelrtsch.sidetrack.section
 import io.github.manuelrtsch.sidetrack.settings.SettingsPage
 import io.github.manuelrtsch.sidetrack.settings.rememberScreenRows
 

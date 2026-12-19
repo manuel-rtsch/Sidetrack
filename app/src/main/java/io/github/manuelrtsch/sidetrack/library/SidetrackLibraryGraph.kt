@@ -76,7 +76,6 @@ import io.github.manuelrtsch.sidetrack.core.ReadingScreen
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.account
 import io.github.manuelrtsch.sidetrack.core.chrome
-import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.loading

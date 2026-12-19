@@ -1,10 +1,5 @@
 package io.github.manuelrtsch.sidetrack.app
 
-import io.github.manuelrtsch.sidetrack.core.UnavailableRetries
-import io.github.manuelrtsch.sidetrack.core.account
-import io.github.manuelrtsch.sidetrack.core.library
-import io.github.manuelrtsch.sidetrack.core.more
-
 /**
  * How many tracks a service may refuse in a row before the queue stops asking.
  *

@@ -10,17 +10,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
-import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.HistoryRow
@@ -32,9 +29,7 @@ import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.dismissRowActionsOnVerticalKey
-import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.core.mediaContentType
 import io.github.manuelrtsch.sidetrack.core.mediaRowKeys

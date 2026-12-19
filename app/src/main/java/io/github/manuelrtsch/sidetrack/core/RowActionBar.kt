@@ -26,8 +26,6 @@ import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.app.say
-import io.github.manuelrtsch.sidetrack.app.with
 
 /**
  * One action offered by the contextual row bar. Every action that does not write a collection wears

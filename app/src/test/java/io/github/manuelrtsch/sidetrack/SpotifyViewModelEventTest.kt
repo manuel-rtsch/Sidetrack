@@ -6,7 +6,6 @@ import io.github.manuelrtsch.sidetrack.app.SidetrackViewModel
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.cancel
 import io.github.manuelrtsch.sidetrack.core.loading
-import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgressRepository

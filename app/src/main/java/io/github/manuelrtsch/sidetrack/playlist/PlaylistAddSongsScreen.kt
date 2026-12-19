@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack.playlist
 
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -27,9 +26,7 @@ import io.github.manuelrtsch.sidetrack.core.MediaRow
 import io.github.manuelrtsch.sidetrack.core.SectionLabel
 import io.github.manuelrtsch.sidetrack.core.TerminalRow
 import io.github.manuelrtsch.sidetrack.core.chrome
-import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.listEndPadding
-import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.ui.RowLinkArrowSize
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext

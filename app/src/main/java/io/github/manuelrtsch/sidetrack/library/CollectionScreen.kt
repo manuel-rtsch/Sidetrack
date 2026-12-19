@@ -8,7 +8,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
@@ -27,7 +26,6 @@ import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.GutterMediaRow
@@ -36,14 +34,11 @@ import io.github.manuelrtsch.sidetrack.core.LoadMoreRow
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.SavedUiState
 import io.github.manuelrtsch.sidetrack.core.TrackRow
-import io.github.manuelrtsch.sidetrack.core.account
 import io.github.manuelrtsch.sidetrack.core.addToQueueOption
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.dismissRowActionsOnVerticalKey
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.mediaContentType
 import io.github.manuelrtsch.sidetrack.core.mediaRowKeys
-import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.playShuffledOption
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberLoadMoreFocus

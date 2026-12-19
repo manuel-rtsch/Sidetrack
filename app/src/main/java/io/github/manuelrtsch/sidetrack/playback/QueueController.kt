@@ -16,13 +16,9 @@ import io.github.manuelrtsch.sidetrack.app.TaskRegistry
 import io.github.manuelrtsch.sidetrack.app.UiStateStore
 import io.github.manuelrtsch.sidetrack.app.catalogNotice
 import io.github.manuelrtsch.sidetrack.app.say
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.MediaKeys
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.library
-import io.github.manuelrtsch.sidetrack.core.loading
-import io.github.manuelrtsch.sidetrack.core.more
-import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.QueueRepository

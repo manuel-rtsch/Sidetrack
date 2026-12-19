@@ -5,7 +5,6 @@ import android.os.Build
 import io.github.manuelrtsch.sidetrack.BuildConfig
 import io.github.manuelrtsch.sidetrack.Diagnostics
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
-import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.data.DebugLatency
 
 /**

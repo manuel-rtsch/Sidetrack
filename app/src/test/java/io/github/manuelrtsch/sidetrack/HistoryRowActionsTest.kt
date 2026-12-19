@@ -9,7 +9,6 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.library.HistoryScreen
 import org.junit.Rule
 import org.junit.Test

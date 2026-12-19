@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack.core
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.border
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -9,8 +8,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.MediaItem
@@ -18,12 +15,9 @@ import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.Track
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.playback.RowAudio
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.ui.GutterRow
-import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
-import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
 import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
 import io.github.manuelrtsch.sidetrack.ui.albumRowSubtext

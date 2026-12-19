@@ -1,7 +1,5 @@
 package io.github.manuelrtsch.sidetrack
 
-import io.github.manuelrtsch.sidetrack.core.playback
-import io.github.manuelrtsch.sidetrack.playback.QueueScreen
 import io.github.manuelrtsch.sidetrack.ui.ReorderLift
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

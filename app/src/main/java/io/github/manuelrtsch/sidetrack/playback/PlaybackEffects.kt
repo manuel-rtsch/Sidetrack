@@ -8,16 +8,13 @@ import io.github.manuelrtsch.sidetrack.app.UiStateStore
 import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.cancel
-import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.playback
-import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.data.EpisodeMetaRepository
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgressRepository
 import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.data.ResumePoint
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController
-import io.github.manuelrtsch.sidetrack.section
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

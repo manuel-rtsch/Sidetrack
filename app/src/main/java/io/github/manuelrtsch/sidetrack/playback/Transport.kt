@@ -2,12 +2,8 @@ package io.github.manuelrtsch.sidetrack.playback
 
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.UiStateStore
-import io.github.manuelrtsch.sidetrack.app.say
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.cancel
-import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.playback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

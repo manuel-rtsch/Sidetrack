@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack.search
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,7 +39,6 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.ActionTone
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitCompactItem
@@ -57,15 +55,12 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import hrln.interactive.sidekit.sdk.ui.PauseUndoWhileHidden
 import hrln.interactive.sidekit.sdk.ui.UndoWindowLifecycle
 import hrln.interactive.sidekit.sdk.ui.rememberUndoWindow
-import io.github.manuelrtsch.sidetrack.Album
-import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SearchResults
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.LoadSurface
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
-import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
@@ -85,7 +80,6 @@ import io.github.manuelrtsch.sidetrack.core.dismissRowActionsOnVerticalKey
 import io.github.manuelrtsch.sidetrack.core.editSearchAction
 import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.listEndPadding
 import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.core.more

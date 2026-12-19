@@ -1,6 +1,5 @@
 package io.github.manuelrtsch.sidetrack
 
-import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.search.removedSearchHistory
 import io.github.manuelrtsch.sidetrack.search.updatedSearchHistory
 import org.junit.Assert.assertEquals

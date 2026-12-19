@@ -12,9 +12,7 @@ import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Show
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
-import io.github.manuelrtsch.sidetrack.core.search
 
 /**
  * The second line of a media row: at most two facts, the one that matters most in this list first.

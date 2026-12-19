@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.action.LocalActionBarHeight
 import hrln.interactive.sidekit.design.components.SidekitIconImage
-import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
@@ -73,8 +72,6 @@ import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
-import io.github.manuelrtsch.sidetrack.core.chrome
-import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess

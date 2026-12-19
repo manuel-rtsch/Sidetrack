@@ -1,17 +1,13 @@
 package io.github.manuelrtsch.sidetrack.playback
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -32,12 +27,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import hrln.interactive.sidekit.design.action.SideAction
-import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
@@ -48,7 +40,6 @@ import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.StatusScreen
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.chapterAt
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.Cover
@@ -59,13 +50,10 @@ import io.github.manuelrtsch.sidetrack.core.SavedUiState
 import io.github.manuelrtsch.sidetrack.core.StartingTile
 import io.github.manuelrtsch.sidetrack.core.TileTone
 import io.github.manuelrtsch.sidetrack.core.chrome
-import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.episodeNotesOption
 import io.github.manuelrtsch.sidetrack.core.focusRequesterOrNothing
 import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.likeGlyph
-import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.openQueueOption
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.saveToButton
@@ -77,7 +65,6 @@ import io.github.manuelrtsch.sidetrack.core.sleepTimerButton
 import io.github.manuelrtsch.sidetrack.core.songRadioOption
 import io.github.manuelrtsch.sidetrack.core.toggleAction
 import io.github.manuelrtsch.sidetrack.core.transportToggleTone
-import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.mediaIdOrNull
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState

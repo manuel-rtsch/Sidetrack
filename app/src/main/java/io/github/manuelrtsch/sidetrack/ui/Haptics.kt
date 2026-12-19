@@ -3,7 +3,6 @@ package io.github.manuelrtsch.sidetrack.ui
 import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.view.View
-import io.github.manuelrtsch.sidetrack.app.with
 
 /*
  * The app's whole haptic vocabulary, and the rule behind it.

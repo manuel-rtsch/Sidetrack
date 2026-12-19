@@ -47,12 +47,9 @@ import io.github.manuelrtsch.sidetrack.app.changelogEntryRoute
 import io.github.manuelrtsch.sidetrack.app.licenceTextArgs
 import io.github.manuelrtsch.sidetrack.app.licenceTextRoute
 import io.github.manuelrtsch.sidetrack.app.sidetrackViewModel
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.auth.LocalAudioPermission
 import io.github.manuelrtsch.sidetrack.core.account
 import io.github.manuelrtsch.sidetrack.core.chrome
-import io.github.manuelrtsch.sidetrack.core.library
-import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.data.AppSessions
 import io.github.manuelrtsch.sidetrack.data.KnownServices

@@ -17,17 +17,11 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.manuelrtsch.sidetrack.app.HISTORY
 import io.github.manuelrtsch.sidetrack.app.LoadSurface
-import io.github.manuelrtsch.sidetrack.app.SEARCH
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
-import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.core.SectionLabel
 import io.github.manuelrtsch.sidetrack.core.UiText
-import io.github.manuelrtsch.sidetrack.core.empty
-import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.loading
-import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.playback.Seek
 import org.junit.Rule
 import org.junit.Test

@@ -5,14 +5,10 @@ import android.util.Log
 import io.github.manuelrtsch.sidetrack.BuildConfig
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.app.DemoContentSource
-import io.github.manuelrtsch.sidetrack.app.say
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.auth.EncryptedSpotifyCredentialStore
 import io.github.manuelrtsch.sidetrack.auth.LocalAuth
 import io.github.manuelrtsch.sidetrack.auth.LocalServiceId
 import io.github.manuelrtsch.sidetrack.auth.SpotifyAuth
-import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackController

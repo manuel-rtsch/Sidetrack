@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
 import hrln.interactive.sidekit.design.action.ActionMotion
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitItemRow
@@ -39,7 +38,6 @@ import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.LoadingScreen
 import io.github.manuelrtsch.sidetrack.app.StatusScreen
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.DismissOnScroll
 import io.github.manuelrtsch.sidetrack.core.HistoryRow
@@ -49,8 +47,6 @@ import io.github.manuelrtsch.sidetrack.core.SectionLabel
 import io.github.manuelrtsch.sidetrack.core.SeeMoreRow
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.dismissRowActionsOnVerticalKey
-import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.listEndPadding
 import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.core.mediaContentType
@@ -59,17 +55,13 @@ import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberRowActionBarState
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions
 import io.github.manuelrtsch.sidetrack.core.rowActions
-import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.core.searchAction
 import io.github.manuelrtsch.sidetrack.core.settingsOption
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
 import io.github.manuelrtsch.sidetrack.playback.NowPlayingTile
 import io.github.manuelrtsch.sidetrack.playback.SleepTimerState
-import io.github.manuelrtsch.sidetrack.section
-import io.github.manuelrtsch.sidetrack.ui.ListItemRequester
 import io.github.manuelrtsch.sidetrack.ui.declare
-import io.github.manuelrtsch.sidetrack.ui.listCursorItem
 import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
 import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
 import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier

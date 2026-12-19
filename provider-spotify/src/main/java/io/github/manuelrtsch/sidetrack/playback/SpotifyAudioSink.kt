@@ -1,7 +1,5 @@
 package io.github.manuelrtsch.sidetrack.playback
 
-import android.media.AudioAttributes
-import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.SystemClock
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
@@ -19,7 +17,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
-import org.json.JSONObject
 
 /**
  * Drains PCM from librespot into a streaming [AudioTrack].

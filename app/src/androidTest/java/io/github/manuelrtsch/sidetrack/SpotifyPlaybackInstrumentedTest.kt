@@ -14,14 +14,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.manuelrtsch.sidetrack.data.SpotifyGateway
 import io.github.manuelrtsch.sidetrack.playback.MediaSessionOwner
 import io.github.manuelrtsch.sidetrack.playback.MediaSessionRegistry
-import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import io.github.manuelrtsch.sidetrack.playback.librespotPlaybackController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test

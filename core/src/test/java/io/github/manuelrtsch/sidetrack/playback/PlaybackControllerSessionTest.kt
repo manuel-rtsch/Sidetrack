@@ -1,9 +1,7 @@
 package io.github.manuelrtsch.sidetrack.playback
 
-import android.content.Context
 import android.media.AudioManager
 import android.os.Looper
-import androidx.test.core.app.ApplicationProvider
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.MediaType
 import io.github.manuelrtsch.sidetrack.ServiceId

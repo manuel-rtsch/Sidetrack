@@ -11,13 +11,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import io.github.manuelrtsch.sidetrack.SearchResults
 import io.github.manuelrtsch.sidetrack.SearchScope
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocusState
 import io.github.manuelrtsch.sidetrack.core.TrackRows
 import io.github.manuelrtsch.sidetrack.core.chrome
-import io.github.manuelrtsch.sidetrack.core.empty
-import io.github.manuelrtsch.sidetrack.core.library
-import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.library.CATEGORY_BRANCH_EMPTY
 import io.github.manuelrtsch.sidetrack.library.CATEGORY_BRANCH_LIST
 import io.github.manuelrtsch.sidetrack.library.CATEGORY_BRANCH_TOP

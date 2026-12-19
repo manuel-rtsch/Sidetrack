@@ -11,8 +11,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.manuelrtsch.sidetrack.core.LocalCompactRows
 import io.github.manuelrtsch.sidetrack.core.SavedUiState
 import io.github.manuelrtsch.sidetrack.core.TrackRow
-import io.github.manuelrtsch.sidetrack.core.chrome
-import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
 import io.github.manuelrtsch.sidetrack.core.rememberTrackRows
 import org.junit.Assert.assertEquals
 import org.junit.Rule

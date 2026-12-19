@@ -12,12 +12,8 @@ import io.github.manuelrtsch.sidetrack.app.TaskRegistry
 import io.github.manuelrtsch.sidetrack.app.UiStateStore
 import io.github.manuelrtsch.sidetrack.app.catalogNotice
 import io.github.manuelrtsch.sidetrack.app.say
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.UiText
-import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.empty
-import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.loadMorePage
 import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.search

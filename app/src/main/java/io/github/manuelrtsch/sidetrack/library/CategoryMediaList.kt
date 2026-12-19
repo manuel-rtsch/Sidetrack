@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.zIndex
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.listFade
@@ -18,7 +17,6 @@ import io.github.manuelrtsch.sidetrack.LibraryEntry
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.app.EndOfListEgg
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocus
 import io.github.manuelrtsch.sidetrack.core.LoadMoreFocusState
 import io.github.manuelrtsch.sidetrack.core.LoadMoreRow

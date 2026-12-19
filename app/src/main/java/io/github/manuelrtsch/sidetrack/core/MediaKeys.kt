@@ -9,8 +9,6 @@ import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Show
 import io.github.manuelrtsch.sidetrack.Track
-import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.section
 
 /**
  * Builds the service-scoped keys and collection cache keys.

@@ -38,7 +38,6 @@ import io.github.manuelrtsch.sidetrack.core.account
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.library
-import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.playlistSlice
 import io.github.manuelrtsch.sidetrack.core.radioSlice
@@ -48,20 +47,14 @@ import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.data.EpisodeMetaRepository
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgress
 import io.github.manuelrtsch.sidetrack.data.EpisodeProgressRepository
-import io.github.manuelrtsch.sidetrack.data.HistoryEntry
 import io.github.manuelrtsch.sidetrack.data.HistoryRepository
 import io.github.manuelrtsch.sidetrack.data.MediaCatalog
 import io.github.manuelrtsch.sidetrack.data.MediaLibraryWriter
 import io.github.manuelrtsch.sidetrack.data.QueueRepository
 import io.github.manuelrtsch.sidetrack.data.ServiceRuntime
 import io.github.manuelrtsch.sidetrack.data.accountLinked
-import io.github.manuelrtsch.sidetrack.data.cacheSizeBytes
-import io.github.manuelrtsch.sidetrack.data.clearAudioCache
 import io.github.manuelrtsch.sidetrack.data.linkAccountKind
-import io.github.manuelrtsch.sidetrack.data.nativeAvailable
 import io.github.manuelrtsch.sidetrack.data.setAudioQuality
-import io.github.manuelrtsch.sidetrack.data.setGapless
-import io.github.manuelrtsch.sidetrack.data.setNormalization
 import io.github.manuelrtsch.sidetrack.forLinkedAccount
 import io.github.manuelrtsch.sidetrack.library.InMemoryLibraryOrderStore
 import io.github.manuelrtsch.sidetrack.library.LibraryController
@@ -86,19 +79,13 @@ import io.github.manuelrtsch.sidetrack.playlistActions
 import io.github.manuelrtsch.sidetrack.search.SearchController
 import io.github.manuelrtsch.sidetrack.search.restoredSearchScopes
 import io.github.manuelrtsch.sidetrack.settings.SettingsController
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** The account flow of a runtime that cannot have an account: always linked, never linkable. */
 private val NeverLinked = MutableStateFlow(true)

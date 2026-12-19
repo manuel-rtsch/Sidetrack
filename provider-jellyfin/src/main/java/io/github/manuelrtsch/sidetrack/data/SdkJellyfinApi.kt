@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack.data
 
 import android.content.Context
-import io.github.manuelrtsch.sidetrack.ARTWORK_MAX_HEIGHT
 import io.github.manuelrtsch.sidetrack.MediaType as SidetrackMediaType
 import io.github.manuelrtsch.sidetrack.PLAYLIST_SCAN_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.SearchScope
@@ -13,7 +12,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jellyfin.sdk.api.client.HttpClientOptions
-import org.jellyfin.sdk.api.client.extensions.artistApi
 import org.jellyfin.sdk.api.client.extensions.audioApi
 import org.jellyfin.sdk.api.client.extensions.imageApi
 import org.jellyfin.sdk.api.client.extensions.instantMixApi
@@ -25,8 +23,6 @@ import org.jellyfin.sdk.api.client.extensions.sessionApi
 import org.jellyfin.sdk.api.client.extensions.userDataApi
 import org.jellyfin.sdk.createJellyfin
 import org.jellyfin.sdk.model.ClientInfo
-import org.jellyfin.sdk.model.api.BaseItemDto
-import org.jellyfin.sdk.model.api.BaseItemDtoQueryResult
 import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.ClientCapabilitiesDto
 import org.jellyfin.sdk.model.api.CreatePlaylistDto
@@ -41,10 +37,7 @@ import org.jellyfin.sdk.model.api.PlaybackOrder
 import org.jellyfin.sdk.model.api.PlaybackProgressInfo
 import org.jellyfin.sdk.model.api.PlaybackStartInfo
 import org.jellyfin.sdk.model.api.PlaybackStopInfo
-import org.jellyfin.sdk.model.api.PlaylistDto
 import org.jellyfin.sdk.model.api.RepeatMode
-import org.jellyfin.sdk.model.api.SearchHint
-import org.jellyfin.sdk.model.api.SearchHintResult
 import org.jellyfin.sdk.model.api.SortOrder
 import org.jellyfin.sdk.model.api.UpdatePlaylistDto
 

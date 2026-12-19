@@ -11,7 +11,6 @@ import io.github.manuelrtsch.sidetrack.core.PROMPT_CLOSE_KEY
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.sidetrackActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

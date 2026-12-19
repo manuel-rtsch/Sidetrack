@@ -1,14 +1,10 @@
 package io.github.manuelrtsch.sidetrack
 
-import android.content.Context
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import hrln.interactive.sidekit.design.action.ActionTone
 import io.github.manuelrtsch.sidetrack.core.AlbumGutterRow
 import io.github.manuelrtsch.sidetrack.core.CollectionRowUi
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.core.saved
 import org.junit.Assert.assertEquals

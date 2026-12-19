@@ -1,9 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.app.with
-import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.library
-import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.saved
 import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.data.KnownServices
@@ -11,8 +9,6 @@ import io.github.manuelrtsch.sidetrack.data.SpotifyLibraryWriter
 import io.github.manuelrtsch.sidetrack.data.SpotifyMediaCatalog
 import io.github.manuelrtsch.sidetrack.data.SpotifyMediaLibraryWriter
 import io.github.manuelrtsch.sidetrack.data.serviceChoice
-import io.github.manuelrtsch.sidetrack.playback.PlaybackEngine
-import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.test.spotify
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

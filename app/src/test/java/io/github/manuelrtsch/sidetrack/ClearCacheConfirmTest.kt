@@ -14,7 +14,6 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.core.AccountUiState
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.chrome
-import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.settings.SettingsScreen
 import org.junit.Assert.assertEquals
 import org.junit.Rule

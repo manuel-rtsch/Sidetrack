@@ -16,7 +16,6 @@ import hrln.interactive.sidekit.design.components.listFade
 import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ArtworkTile
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.ContextPlayTile
@@ -26,7 +25,6 @@ import io.github.manuelrtsch.sidetrack.core.SavedUiState
 import io.github.manuelrtsch.sidetrack.core.TrackRows
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.dismissRowActionsOnVerticalKey
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberTrackRows
 import io.github.manuelrtsch.sidetrack.core.rowActionBarActions

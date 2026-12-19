@@ -15,7 +15,6 @@ import io.github.manuelrtsch.sidetrack.account.SignInScreen
 import io.github.manuelrtsch.sidetrack.app.LoadingScreen
 import io.github.manuelrtsch.sidetrack.app.SidetrackUiState
 import io.github.manuelrtsch.sidetrack.app.StatusScreen
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.PlaylistUiState
 import io.github.manuelrtsch.sidetrack.core.ReadingScreen
@@ -38,7 +37,6 @@ import io.github.manuelrtsch.sidetrack.library.ArtistSongsScreen
 import io.github.manuelrtsch.sidetrack.library.HistoryScreen
 import io.github.manuelrtsch.sidetrack.library.LibraryPage
 import io.github.manuelrtsch.sidetrack.library.SidetrackArtworkScreen
-import io.github.manuelrtsch.sidetrack.library.collapsed
 import io.github.manuelrtsch.sidetrack.onboarding.SidetrackOnboardingContent
 import io.github.manuelrtsch.sidetrack.playback.NowPlayingScreen
 import io.github.manuelrtsch.sidetrack.playback.PlaybackScreen

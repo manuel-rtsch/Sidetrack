@@ -31,14 +31,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import io.github.manuelrtsch.sidetrack.app.say
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
 import io.github.manuelrtsch.sidetrack.playback.LiftArrows
 import io.github.manuelrtsch.sidetrack.playback.LiftedGutter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** How far a left swipe must travel before it reveals the gutter. */

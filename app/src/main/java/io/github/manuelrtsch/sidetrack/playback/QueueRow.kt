@@ -35,14 +35,11 @@ import io.github.manuelrtsch.sidetrack.core.LoadMoreFocusState
 import io.github.manuelrtsch.sidetrack.core.MediaRow
 import io.github.manuelrtsch.sidetrack.core.RegisterRowFocus
 import io.github.manuelrtsch.sidetrack.core.RowActionBarState
-import io.github.manuelrtsch.sidetrack.core.delete
 import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
 import io.github.manuelrtsch.sidetrack.core.rowActions
 import io.github.manuelrtsch.sidetrack.core.rowFocusTarget
 import io.github.manuelrtsch.sidetrack.playback.formatListDuration
-import io.github.manuelrtsch.sidetrack.section
 import io.github.manuelrtsch.sidetrack.ui.FOCUS_STEP_MS
 import io.github.manuelrtsch.sidetrack.ui.GUTTER_SLIDE
 import io.github.manuelrtsch.sidetrack.ui.ListCursorState

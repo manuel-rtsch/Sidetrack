@@ -1,6 +1,5 @@
 package io.github.manuelrtsch.sidetrack.data
 
-import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder

@@ -12,7 +12,6 @@ import io.github.manuelrtsch.sidetrack.account.AccountScreen
 import io.github.manuelrtsch.sidetrack.core.AccountUiState
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.account
-import io.github.manuelrtsch.sidetrack.core.writes
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

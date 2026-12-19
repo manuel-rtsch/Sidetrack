@@ -9,7 +9,6 @@ import io.github.manuelrtsch.sidetrack.app.catalogNotice
 import io.github.manuelrtsch.sidetrack.app.playbackNotice
 import io.github.manuelrtsch.sidetrack.core.UiText
 import io.github.manuelrtsch.sidetrack.core.cancel
-import io.github.manuelrtsch.sidetrack.core.more
 import io.github.manuelrtsch.sidetrack.core.playback
 import io.github.manuelrtsch.sidetrack.core.resolve
 import io.github.manuelrtsch.sidetrack.core.saved

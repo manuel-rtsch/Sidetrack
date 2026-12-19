@@ -4,11 +4,6 @@ import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.LibraryFilter
 import io.github.manuelrtsch.sidetrack.SearchScope
-import io.github.manuelrtsch.sidetrack.core.empty
-import io.github.manuelrtsch.sidetrack.core.loading
-import io.github.manuelrtsch.sidetrack.core.more
-import io.github.manuelrtsch.sidetrack.core.search
-import io.github.manuelrtsch.sidetrack.core.writes
 
 /**
  * One unit of work a screen can ask for and then show as in flight.

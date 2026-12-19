@@ -11,7 +11,6 @@ import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.more
 
 // The easter egg at the bottom of a long list. Every paginated list ends with a "more" row while
 // the service has pages left; when the last page lands and the list holds at least

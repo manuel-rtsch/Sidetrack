@@ -23,21 +23,12 @@ import hrln.interactive.sidekit.design.components.SidekitIconItem
 import hrln.interactive.sidekit.design.components.SidekitItemRow
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
-import io.github.manuelrtsch.sidetrack.Album
-import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.LibraryFilter
 import io.github.manuelrtsch.sidetrack.R
-import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.categoryRow
-import io.github.manuelrtsch.sidetrack.core.LocalCompactRows
 import io.github.manuelrtsch.sidetrack.core.TileTone
-import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.core.library
-import io.github.manuelrtsch.sidetrack.core.loading
-import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
 import io.github.manuelrtsch.sidetrack.core.resolve
-import io.github.manuelrtsch.sidetrack.core.search
 
 // The shared square category row. Library and Search both attach it, so focus order and the
 // disabled-slot behaviour stay identical across the two pages.

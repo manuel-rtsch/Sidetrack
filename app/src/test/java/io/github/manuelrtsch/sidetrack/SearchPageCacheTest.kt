@@ -1,9 +1,7 @@
 package io.github.manuelrtsch.sidetrack
 
 import io.github.manuelrtsch.sidetrack.app.SidetrackUiState
-import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.more
-import io.github.manuelrtsch.sidetrack.core.search
 import io.github.manuelrtsch.sidetrack.library.LibraryPage
 import io.github.manuelrtsch.sidetrack.search.withSearchFirstPage
 import io.github.manuelrtsch.sidetrack.search.withSearchMorePage

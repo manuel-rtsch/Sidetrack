@@ -1,10 +1,8 @@
 package io.github.manuelrtsch.sidetrack.data
 
-import android.util.Log
 import io.github.manuelrtsch.sidetrack.ARTWORK_MAX_HEIGHT
 import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.Artist
-import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.Collection
 import io.github.manuelrtsch.sidetrack.LibraryEntry
@@ -18,7 +16,6 @@ import io.github.manuelrtsch.sidetrack.PlaylistActions
 import io.github.manuelrtsch.sidetrack.SearchResults
 import io.github.manuelrtsch.sidetrack.SearchScope
 import io.github.manuelrtsch.sidetrack.ServiceCapabilities
-import io.github.manuelrtsch.sidetrack.ServiceId
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.albumCollection
 import io.github.manuelrtsch.sidetrack.asEntries
@@ -26,11 +23,7 @@ import io.github.manuelrtsch.sidetrack.mediaTextOrNull
 import io.github.manuelrtsch.sidetrack.playback.PlaybackSource
 import io.github.manuelrtsch.sidetrack.playlistCollection
 import io.github.manuelrtsch.sidetrack.serverBitrateKbps
-import java.io.IOException
-import java.security.MessageDigest
 import java.security.SecureRandom
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /** What the user typed on a Subsonic-family sign-in form. */

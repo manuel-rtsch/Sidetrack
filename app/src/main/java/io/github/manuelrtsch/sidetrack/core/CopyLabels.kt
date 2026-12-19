@@ -1,7 +1,6 @@
 package io.github.manuelrtsch.sidetrack.core
 
 import android.content.res.Resources
-import io.github.manuelrtsch.sidetrack.Album
 import io.github.manuelrtsch.sidetrack.AudioQuality
 import io.github.manuelrtsch.sidetrack.LibraryFilter
 import io.github.manuelrtsch.sidetrack.R

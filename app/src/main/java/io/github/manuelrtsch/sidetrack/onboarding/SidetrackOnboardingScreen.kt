@@ -30,7 +30,6 @@ import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
-import hrln.interactive.sidekit.design.input.Keypad
 import hrln.interactive.sidekit.design.input.KeypadModule
 import hrln.interactive.sidekit.design.input.LocalKeypad
 import hrln.interactive.sidekit.design.theme.SidekitTheme
@@ -38,10 +37,8 @@ import hrln.interactive.sidekit.sdk.input.SharedPreferencesKeypadPreferences
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.app.SidetrackItem
-import io.github.manuelrtsch.sidetrack.app.keypadBack
 import io.github.manuelrtsch.sidetrack.core.aboutOption
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
-import io.github.manuelrtsch.sidetrack.core.writes
 import io.github.manuelrtsch.sidetrack.ignoreFailure
 import io.github.manuelrtsch.sidetrack.keypad.KeypadEssentials
 import io.github.manuelrtsch.sidetrack.keypad.KeypadHabit

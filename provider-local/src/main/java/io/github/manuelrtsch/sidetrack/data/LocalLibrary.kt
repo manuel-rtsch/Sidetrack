@@ -1,6 +1,5 @@
 package io.github.manuelrtsch.sidetrack.data
 
-import android.content.ContentUris
 import android.content.Context
 import android.database.Cursor
 import android.os.Build
