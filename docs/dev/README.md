@@ -76,6 +76,7 @@ playback log from the phone.
 | [`focus.md`](focus.md) | the list cursor: where the key stands, where the list puts it, what the edges do |
 | [`spotify-auth.md`](spotify-auth.md) | the clean-room specification the Spotify sign-in package was written from, and its provenance |
 | [`provider-capabilities.md`](provider-capabilities.md) | what each service implements, and what it deliberately does not |
+| [`chapters-evaluation.md`](chapters-evaluation.md) | which service APIs can supply chapters for a track, and what each one actually returns |
 | [`providers/`](providers/) | sign-in, catalog, playback and reporting for each service, in one template |
 | [`releasing.md`](releasing.md) | the release workflow, the mandatory bridge, the app pack |
 | [`../todo/open.md`](../todo/open.md) | open work and where it lives in the code |

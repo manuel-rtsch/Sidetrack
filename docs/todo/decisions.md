@@ -715,3 +715,15 @@ if `tracks.getOrNull(index)` is the song, so a page-local index would remove the
   `ComposeUiTestConfig(inputMode = InputMode.Keyboard)`, which is also what the release note
   prescribes. The other files keep the default, and `SearchFieldExitTest` keeps it deliberately
   ([`open.md`](open.md), "Up from the search field does not leave it").
+
+## Search history is global, not per service
+
+- **One list of recent terms, shared across services.** `searchHistory` in `SidetrackLocalSettings`
+  is a single key; the per-service settings beside it (`searchScopes`, `lastServerUrl`) are keyed by
+  `service.value` and the history deliberately is not. A search term is user intent, not a
+  configuration about a service: the same artist is looked for on Plex and Jellyfin alike, so
+  per-service lists would duplicate every common term and split the sixteen-slot budget until
+  switching services looked like the history had been lost. A stale suggestion that returns no
+  results on the current service is a useless tap, not wrong data. Not taken: keying the history per
+  service like the scopes — it needs a one-time migration of the old key and fragments a small list
+  for a benefit the app's shape does not have.
