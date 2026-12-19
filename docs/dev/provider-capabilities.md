@@ -28,9 +28,10 @@ leads to an empty page.
 
 | Capability | Spotify | Subsonic family | Jellyfin | Plex | Local library |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| Library sections | Liked, Playlists, Albums, Artists, Shows | Liked, Playlists, Albums, Artists | Liked, Playlists, Albums, Artists | Liked, Playlists, Albums, Artists | Liked, Playlists, Albums, Artists |
+| Library sections | Liked, Playlists, Albums, Artists, Shows | Liked, Playlists, Albums, Artists | Liked, Playlists, Albums, Artists, Audiobooks | Liked, Playlists, Albums, Artists | Liked, Playlists, Albums, Artists |
 | Search scopes | Tracks, Playlists, Albums, Artists, Shows | Tracks, Playlists, Albums, Artists | Tracks, Playlists, Albums, Artists | Tracks, Playlists, Albums, Artists | Tracks, Playlists, Albums, Artists |
 | Podcasts / shows | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Chapters | ❌ | ❌ | ✅ | ❌ | ❌ |
 | Song radio | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Follow artist | ✅ | ❌ | ✅ | ❌ | ❌ |
 | Artist "All songs" page | ✅ walked from albums | ❌ | ❌ | ❌ | ❌ |
@@ -48,6 +49,11 @@ The Subsonic family's two reporting cells are the flags, not a wired reporter:
 `ServiceCapabilities.Subsonic` turns progress and scrobbling on so the UI keeps its shape, and the
 module sends neither request yet. See [providers/subsonic.md](providers/subsonic.md); until a
 reporter exists, treat those two ✅ as the intended contract rather than current behaviour.
+
+Chapters need no capability flag: no button changes, because Previous and Next on Now Playing keep
+their shape on every service and the playback layer decides per item — an item that carries chapters
+steps one chapter per press, an item that does not keeps the usual skip. Only a service that
+delivers chapter metadata lands a ✅, and the UI never learns which service it is.
 
 ## Playlist actions are per playlist, not just per service
 
@@ -223,8 +229,8 @@ Not supported:
 ## Jellyfin
 
 Implemented through `org.jellyfin.sdk:jellyfin-core` 1.9.4 (LGPL-3.0), which speaks Jellyfin
-12.x; music libraries only. Servers older than 12.0 are refused at sign-in by version, because
-10.x accepts the sign-in and then fails every read inside the SDK. See
+12.x; music libraries and a books library's audiobooks. Servers older than 12.0 are refused at
+sign-in by version, because 10.x accepts the sign-in and then fails every read inside the SDK. See
 [jellyfin.md](providers/jellyfin.md).
 
 - **Auth**: `/Users/AuthenticateByName`, session token in `JellyfinCredentialStore`, SDK
@@ -234,6 +240,8 @@ Implemented through `org.jellyfin.sdk:jellyfin-core` 1.9.4 (LGPL-3.0), which spe
   class that touches the SDK.
 - **Library**: favourite tracks, playlists, albums, favourite artists; album and playlist
   collections with pagination; artist detail, albums, top tracks; artwork URLs minted per call.
+  A books library's `AudioBook` items fill the service-aware Audiobooks category, read as the
+  tracks they are; Liked Songs and the Tracks search scope ask for them too.
 - **Search**: `getSearchHints` split by scope; a hint's artwork uses the image item id it points
   at.
 - **Playback**: `getPostedPlaybackInfo` with a music `DeviceProfile` decides direct play vs
@@ -246,6 +254,9 @@ Implemented through `org.jellyfin.sdk:jellyfin-core` 1.9.4 (LGPL-3.0), which spe
   `PlaylistActions.ServerDecides` (`unconfirmed`): the action is offered, the server can still
   refuse.
 - **Radio**: `getInstantMixFromItem` from any seed.
+- **Chapters**: list queries ask for `fields=Chapters`, so a track row carries the item's chapters
+  without a second request; Previous and Next on an item with chapters step chapter by chapter, and
+  at the first and last chapter they fall through to the usual track skip.
 - **Progress**: `reportPlaybackStart` / `Progress` / `Stopped`, throttled to 10 seconds, with
   `markPlayedItem` only on the engine's end-of-track signal. A skip reports a stop but never a
   play. Resume is seeded from `getResumeItems` at sign-in.

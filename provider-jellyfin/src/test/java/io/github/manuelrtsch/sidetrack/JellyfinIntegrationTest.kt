@@ -12,6 +12,7 @@ import java.net.URL
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -108,6 +109,49 @@ class JellyfinIntegrationTest {
             byAlbum.hints.isNotEmpty()
         )
         assertTrue(byAlbum.hints.all { it.kind == JellyfinKind.Album })
+    }
+
+    /** A books library's `AudioBook` items are the tracks the Audiobooks category reads. */
+    @Test fun `reads an audiobook from a books library as a track`() = runTest {
+        requireServer()
+        val api = api()
+        val book = api.audiobooks(0, 1).items.firstOrNull()
+        assumeTrue("The account has no audiobook in its library view", book != null)
+
+        assertEquals(JellyfinKind.Audio, book!!.kind)
+        assertTrue((book.runTimeTicks ?: 0L) > 0L)
+
+        val detail = api.item(book.id)
+        assertNotNull(detail)
+        val found = api.search(book.name, setOf(SearchScope.Tracks), 0, 10)
+        assertTrue(
+            "Searching the audiobook title '${book.name}' returned no hint in the Tracks scope",
+            found.hints.any { it.kind == JellyfinKind.Audio }
+        )
+    }
+
+    /**
+     * Chapters are item metadata, not stream metadata: the list only carries them because the
+     * query asks for `fields=Chapters`, and the item detail answers them without being asked
+     * (both measured on 12.4). A library without a chaptered audiobook skips this case.
+     */
+    @Test fun `an audiobook carries its chapters from the list and the item detail`() = runTest {
+        requireServer()
+        val api = api()
+        val listed = api.audiobooks(0, 10).items.firstOrNull()
+        assumeTrue("The account has no audiobook in its library view", listed != null)
+
+        val detail = api.item(listed!!.id)
+        assertNotNull(detail)
+        // A book without chapters on the server (a plain audio file, say) is not this case.
+        assumeTrue("The account's audiobook has no chapters", detail!!.chapters.isNotEmpty())
+
+        // The list row already carries them: that is what lets a queued book step chapters, and
+        // the detail must agree rather than answer a different set.
+        assertTrue(listed.chapters.isNotEmpty())
+        assertEquals(detail.chapters, listed.chapters)
+        // The mapping sorts by start, so the list is ordered and the first chapter is the earliest.
+        assertEquals(listed.chapters.minOf { it.startMs }, listed.chapters.first().startMs)
     }
 
     @Test fun `resolves a stream URL that answers with audio bytes and the auth header`() = runTest {

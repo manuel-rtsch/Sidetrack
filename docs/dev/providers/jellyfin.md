@@ -2,8 +2,9 @@
 
 Jellyfin is a provider in `:provider-jellyfin`, built on `org.jellyfin.sdk:jellyfin-core` 1.9.4
 (LGPL-3.0). The SDK is a generated API client only — URL builders, models, WebSockets, discovery —
-with no player, queue or cache, so playback stays on the shared Media3 engine. Only music libraries
-are served. The capability matrix is in [`../provider-capabilities.md`](../provider-capabilities.md).
+with no player, queue or cache, so playback stays on the shared Media3 engine. Music libraries and
+a books library's audiobooks are served. The capability matrix is in
+[`../provider-capabilities.md`](../provider-capabilities.md).
 
 ## Sign-in and storage
 
@@ -33,6 +34,17 @@ the only class that touches the SDK.
 - **Library**: favourite tracks, playlists, albums and favourite artists; album and playlist
   collections with pagination; artist detail, albums and top tracks. Artwork URLs are minted per
   call rather than stored.
+- **Audiobooks**: a Jellyfin books library holds `AudioBook` items — one audio file per book. They
+  are their own `BaseItemKind`, so no query for `Audio` ever answers them; the dedicated
+  Audiobooks category queries them, and they read as the tracks they are — a book plays, resumes
+  and likes like one. Its tiles hide the duration (a 97-minute book is not a song row), and the
+  Tracks search scope and Liked Songs ask for `AudioBook` too.
+- **Chapters**: every list query asks for `fields=Chapters`, so a `Track` holds a book's chapters
+  in start order (`ChapterInfo` ticks converted to milliseconds) without a second request. A
+  chapter without a name keeps no title: the server's placeholders are not copy Sidetrack shows.
+  Chapters only feed Previous and Next on Now Playing — one press steps one chapter, and the first
+  and last chapters fall through to the usual track skip; nothing else reads them, and a service
+  that answers no chapters simply behaves as before.
 - **Search**: `getSearchHints` split by scope; a hint's artwork uses the image item id it points at.
 - **Track artwork**: a track has no picture of its own — `/Items/{trackId}/Images/Primary` answers
   404 — so it is pointed at its album item via `imageItemId`, and the tag is the album's
@@ -86,7 +98,8 @@ Spotify and the Subsonic family pass an empty map.
 
 ## Deliberately absent
 
-- **Podcasts/shows** — a music library has no podcast type.
+- **Podcasts/shows** — Jellyfin has no podcast item type; a podcast library does not exist.
+  Audiobooks in a books library are the only non-music audio Sidetrack reads, as above.
 - **Loudness normalization** — no ReplayGain or loudness parameter on any endpoint.
 - **Gapless** — engine-level, like every non-Spotify service.
 - **Quick Connect** — password sign-in only; the password field is optional, so accounts without
