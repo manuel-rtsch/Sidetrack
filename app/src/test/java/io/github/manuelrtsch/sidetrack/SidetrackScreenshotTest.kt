@@ -445,10 +445,12 @@ class SidetrackScreenshotTest {
     @Test fun sleepTimer() = shoot("sidetrack_sleep_timer") {
         SleepTimerScreen(
             sleepTimer = MutableStateFlow(SleepTimerState.Countdown(30, 1_800_000L, 23)),
+            hasChapters = true,
             onBack = {},
             onOff = {},
             onDuration = {},
-            onEndOfTrack = {}
+            onEndOfTrack = {},
+            onEndOfChapter = {}
         )
     }
 

@@ -123,8 +123,10 @@ internal fun NavGraphBuilder.playbackGraph(
     }
     composable(SLEEP_TIMER) { entry ->
         val vm = entry.sidetrackViewModel(nav)
+        val playback by vm.playbackState.collectAsStateWithLifecycle()
         SleepTimerScreen(
             vm.sleepTimer,
+            hasChapters = playback.current?.chapters?.isNotEmpty() == true,
             onBack = { nav.popBackStack() },
             onOff = {
                 vm.clearSleepTimer()
@@ -136,6 +138,10 @@ internal fun NavGraphBuilder.playbackGraph(
             },
             onEndOfTrack = {
                 vm.setSleepTimerEndOfTrack()
+                nav.popBackStack()
+            },
+            onEndOfChapter = {
+                vm.setSleepTimerEndOfChapter()
                 nav.popBackStack()
             }
         )

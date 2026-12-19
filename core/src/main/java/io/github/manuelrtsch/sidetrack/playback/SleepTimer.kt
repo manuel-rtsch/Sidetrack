@@ -29,12 +29,19 @@ sealed interface SleepTimerState {
     data object EndOfTrack : SleepTimerState
 
     /**
+     * Stops at the end of the current chapter instead of the track's. Only meaningful for an item
+     * that carries chapters; a chapterless item falls the mode back to [EndOfTrack].
+     */
+    data object EndOfChapter : SleepTimerState
+
+    /**
      * Playback was stopped by the timer. It stays visible, explaining the pause, until playback
      * starts again or the process that holds the timer ends.
      */
     data object Finished : SleepTimerState
 
-    val active: Boolean get() = this == EndOfTrack || this is Countdown
+    val active: Boolean
+        get() = this == EndOfTrack || this == EndOfChapter || this is Countdown
 }
 
 /** Whole minutes left, rounded up so the first minute still reads as the chosen duration. */

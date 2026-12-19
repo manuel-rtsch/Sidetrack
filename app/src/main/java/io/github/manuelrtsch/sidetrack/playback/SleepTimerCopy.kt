@@ -22,6 +22,8 @@ fun SleepTimerState.statusDescription(): UiText = when (this) {
 
     SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_status_end_of_track)
 
+    SleepTimerState.EndOfChapter -> UiText.of(R.string.sleep_timer_status_end_of_chapter)
+
     is SleepTimerState.Countdown -> UiText.quantity(
         R.plurals.sleep_timer_status_countdown,
         remainingMinutes
@@ -40,6 +42,8 @@ fun SleepTimerState.tileText(): UiText? = when (this) {
 
     SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_end_of_track)
 
+    SleepTimerState.EndOfChapter -> UiText.of(R.string.sleep_timer_end_of_chapter)
+
     is SleepTimerState.Countdown -> UiText.quantity(
         R.plurals.sleep_timer_tile_countdown,
         remainingMinutes
@@ -53,6 +57,8 @@ fun SleepTimerState.notificationSuffix(): UiText? = when (this) {
     SleepTimerState.Off -> null
 
     SleepTimerState.EndOfTrack -> UiText.of(R.string.sleep_timer_notification_end_of_track)
+
+    SleepTimerState.EndOfChapter -> UiText.of(R.string.sleep_timer_notification_end_of_chapter)
 
     is SleepTimerState.Countdown -> UiText.quantity(
         R.plurals.sleep_timer_notification_countdown,

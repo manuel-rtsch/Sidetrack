@@ -9,6 +9,7 @@ import io.github.manuelrtsch.sidetrack.ARTWORK_CACHE_PX
 import io.github.manuelrtsch.sidetrack.MediaItem
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
+import io.github.manuelrtsch.sidetrack.nextChapterStart
 import io.github.manuelrtsch.sidetrack.data.ArtworkAccess
 import io.github.manuelrtsch.sidetrack.data.ArtworkImages
 import io.github.manuelrtsch.sidetrack.mediaTextOrNull
@@ -111,6 +112,7 @@ class PlaybackController(
         elapsedTime = elapsedTime,
         itemDurationMs = { current?.durationMs },
         positionMs = { positionMs },
+        currentChapterEndMs = { currentChapterEndMs() },
         pauseAtSilence = { pauseInternal(abandonFocus = true, restoreFade = false) }
     )
 
@@ -270,6 +272,19 @@ class PlaybackController(
 
     fun setSleepTimerEndOfTrack() = sleepPlan.setEndOfTrack()
 
+    fun setSleepTimerEndOfChapter() = sleepPlan.setEndOfChapter()
+
+    /**
+     * The end of the chapter [positionMs] sits in: the next chapter's start, or the item's end on
+     * the last chapter. Null when the item carries no chapters.
+     */
+    private fun currentChapterEndMs(): Long? {
+        val item = current ?: return null
+        val chapters = item.chapters
+        if (chapters.isEmpty()) return null
+        return chapters.nextChapterStart(positionMs) ?: item.durationMs
+    }
+
     fun clearSleepTimer() = sleepPlan.clear()
 
     /**
@@ -279,7 +294,7 @@ class PlaybackController(
     fun consumeEndOfTrackTimer(): Boolean = sleepPlan.consumeEndOfTrack()
 
     fun setNowPlaying(item: MediaItem?, position: Long = 0L, source: PlaybackSource? = null) {
-        if (item != null && item.id != current?.id) sleepPlan.itemStarted()
+        if (item != null && item.id != current?.id) sleepPlan.itemStarted(item.chapters.isNotEmpty())
         current = item
         currentSource = source ?: item?.uri?.let { PlaybackSource(item.key.encode(), it) }
         positionMs = position

@@ -21,6 +21,7 @@ internal class SleepTimerPlan(
     private val elapsedTime: () -> Long,
     private val itemDurationMs: () -> Long?,
     private val positionMs: () -> Long,
+    private val currentChapterEndMs: () -> Long?,
     private val pauseAtSilence: () -> Unit
 ) {
     private val fade = SleepFade(scope, applyGain = applyGain)
@@ -38,6 +39,9 @@ internal class SleepTimerPlan(
      * the item; re-arming would fade it again a second later and pause it after all.
      */
     private var endOfTrackFadeUsed = false
+
+    /** Whether the end-of-chapter mode has spent its one fade on the current chapter. */
+    private var chapterEndFadeUsed = false
 
     /** The published countdown, so the controller's `sleepTimer` and the notification agree. */
     val state: StateFlow<SleepTimerState> = timers.state
@@ -76,33 +80,68 @@ internal class SleepTimerPlan(
      * leave the next track quiet.
      */
     fun positionChanged() {
-        if (endOfTrackFadeUsed || !playing() || fade.isRunning) return
-        if (timers.state.value != SleepTimerState.EndOfTrack) return
-        val duration = itemDurationMs() ?: return
-        if (duration <= 0L) return
-        val remaining = duration - positionMs()
-        if (remaining <= 0L || remaining > SleepFade.DEFAULT_DURATION_MS) return
-        endOfTrackFadeUsed = true
-        SidetrackDebug.log { "end-of-track fade remainingMs=$remaining" }
-        fade.start(durationMs = remaining, silenceHoldMs = 0L) {
-            SidetrackDebug.log { "end-of-track fade reached silence" }
+        if (!playing() || fade.isRunning) return
+        when (timers.state.value) {
+            SleepTimerState.EndOfTrack -> {
+                if (endOfTrackFadeUsed) return
+                val duration = itemDurationMs() ?: return
+                if (duration <= 0L) return
+                val remaining = duration - positionMs()
+                if (remaining <= 0L || remaining > SleepFade.DEFAULT_DURATION_MS) return
+                endOfTrackFadeUsed = true
+                SidetrackDebug.log { "end-of-track fade remainingMs=$remaining" }
+                fade.start(durationMs = remaining, silenceHoldMs = 0L) {
+                    SidetrackDebug.log { "end-of-track fade reached silence" }
+                }
+            }
+
+            SleepTimerState.EndOfChapter -> {
+                if (chapterEndFadeUsed) return
+                val chapterEnd = currentChapterEndMs() ?: return
+                val remaining = chapterEnd - positionMs()
+                if (remaining <= 0L || remaining > SleepFade.DEFAULT_DURATION_MS) return
+                chapterEndFadeUsed = true
+                SidetrackDebug.log { "end-of-chapter fade remainingMs=$remaining" }
+                fade.start(durationMs = remaining, silenceHoldMs = 0L) {
+                    SidetrackDebug.log { "end-of-chapter fade reached silence" }
+                    // A chapter end is not a player event: the ramp itself pauses and reports.
+                    timers.markBoundaryFinished()
+                    pauseAtSilence()
+                }
+            }
+
+            else -> Unit
         }
     }
 
     /**
      * A different item started: it has its own tail, and the previous item's spent fade says
-     * nothing about this one.
+     * nothing about this one. An item without chapters cannot honour the chapter boundary, so the
+     * mode falls back to the track's own end.
      */
-    fun itemStarted() {
+    fun itemStarted(hasChapters: Boolean) {
         endOfTrackFadeUsed = false
+        chapterEndFadeUsed = false
+        if (timers.state.value == SleepTimerState.EndOfChapter && !hasChapters) {
+            timers.setEndOfTrack()
+        }
         if (!fade.isRunning) timers.clearFinished()
     }
 
-    /** A seek moves the boundary the end-of-track fade was timed to; let it re-arm there. */
+    /** A seek moves the boundary the fade was timed to; let it re-arm there. */
     fun seekMoved() {
-        if (timers.state.value == SleepTimerState.EndOfTrack) {
-            endOfTrackFadeUsed = false
-            fade.cancel()
+        when (timers.state.value) {
+            SleepTimerState.EndOfTrack -> {
+                endOfTrackFadeUsed = false
+                fade.cancel()
+            }
+
+            SleepTimerState.EndOfChapter -> {
+                chapterEndFadeUsed = false
+                fade.cancel()
+            }
+
+            else -> Unit
         }
     }
 
@@ -123,6 +162,14 @@ internal class SleepTimerPlan(
         positionChanged()
     }
 
+    /** Stops at the end of the current chapter instead of the track's. */
+    fun setEndOfChapter() {
+        cancelRamp()
+        timers.setEndOfChapter()
+        // Armed in the chapter's last seconds, the tail still has a fade left to spend.
+        positionChanged()
+    }
+
     /** Stops the timer and the ramp with it. */
     fun clear() {
         cancelRamp()
@@ -138,6 +185,7 @@ internal class SleepTimerPlan(
     private fun cancelRamp() {
         fade.cancel()
         endOfTrackFadeUsed = false
+        chapterEndFadeUsed = false
     }
 
     /**

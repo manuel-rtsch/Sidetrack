@@ -498,6 +498,10 @@ class SidetrackViewModel(
         session?.playback?.setSleepTimerEndOfTrack()
     }
 
+    fun setSleepTimerEndOfChapter() {
+        session?.playback?.setSleepTimerEndOfChapter()
+    }
+
     fun clearSleepTimer() {
         session?.playback?.clearSleepTimer()
     }

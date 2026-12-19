@@ -33,10 +33,12 @@ import kotlinx.coroutines.flow.StateFlow
 @Composable
 fun SleepTimerScreen(
     sleepTimer: StateFlow<SleepTimerState>,
+    hasChapters: Boolean,
     onBack: () -> Unit,
     onOff: () -> Unit,
     onDuration: (Int) -> Unit,
-    onEndOfTrack: () -> Unit
+    onEndOfTrack: () -> Unit,
+    onEndOfChapter: () -> Unit
 ) {
     val timer by sleepTimer.collectAsStateWithLifecycle()
     SidekitScaffold(
@@ -97,6 +99,22 @@ fun SleepTimerScreen(
                     selectionRole = Role.RadioButton,
                     onClick = onEndOfTrack
                 )
+            }
+            // The chapter boundary only exists on a chaptered item; without one the row would
+            // promise a stop the timer cannot land.
+            if (hasChapters) {
+                item(key = "end-of-chapter") {
+                    val selected = timer == SleepTimerState.EndOfChapter
+                    SidetrackItem(
+                        stringResource(R.string.sleep_timer_end_of_chapter),
+                        Modifier.listFade(listState, SleepTimerDurations.size + 2),
+                        icon = if (selected) SidekitIcon.Check else null,
+                        containerColor = if (selected) SidekitTheme.colors.successA1 else null,
+                        selected = selected,
+                        selectionRole = Role.RadioButton,
+                        onClick = onEndOfChapter
+                    )
+                }
             }
         }
     }

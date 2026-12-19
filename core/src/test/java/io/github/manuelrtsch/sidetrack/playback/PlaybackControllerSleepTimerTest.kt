@@ -1,6 +1,7 @@
 package io.github.manuelrtsch.sidetrack.playback
 
 import android.media.AudioManager
+import io.github.manuelrtsch.sidetrack.Chapter
 import io.github.manuelrtsch.sidetrack.MediaKey
 import io.github.manuelrtsch.sidetrack.MediaType
 import io.github.manuelrtsch.sidetrack.ServiceId
@@ -257,6 +258,85 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
         assertFalse(controller.consumeEndOfTrackTimer())
     }
 
+    @Test fun `an end-of-chapter timer fades the chapter's last seconds and pauses at silence`() =
+        runTest {
+            val engine = playingChapteredBook()
+            controller.setSleepTimerEndOfChapter()
+
+            // 20 s of the chapter left: outside the tail, still at unity.
+            controller.updatePosition(100_000L)
+            runCurrent()
+            assertEquals(1f, engine.lastVolume, 0.0001f)
+
+            // 4 s left: the ramp is timed to the chapter's end, and the pause is the ramp's own.
+            controller.updatePosition(116_000L)
+            runCurrent()
+            advanceTimeBy(4_001L)
+            runCurrent()
+
+            assertEquals(SleepTimerState.Finished, controller.sleepTimer.value)
+            assertEquals(0f, engine.lastVolume, 0.0001f)
+            assertEquals("the chapter boundary pauses itself", 1, engine.pauses)
+            assertFalse(controller.isActive)
+        }
+
+    @Test fun `an end-of-chapter timer falls back to end of track on a chapterless item`() =
+        runTest {
+            playingChapteredBook()
+            controller.setSleepTimerEndOfChapter()
+            assertEquals(SleepTimerState.EndOfChapter, controller.sleepTimer.value)
+
+            controller.setNowPlaying(track(uri = "spotify:track:b"), 0L)
+
+            assertEquals(SleepTimerState.EndOfTrack, controller.sleepTimer.value)
+        }
+
+    @Test fun `an end-of-chapter timer stays armed across another chaptered item`() = runTest {
+        playingChapteredBook()
+        controller.setSleepTimerEndOfChapter()
+
+        val nextBook =
+            track(uri = "jellyfin:book2").copy(id = "book2", chapters = listOf(Chapter(0L, "One")))
+        controller.setNowPlaying(nextBook, 0L)
+
+        assertEquals(SleepTimerState.EndOfChapter, controller.sleepTimer.value)
+    }
+
+    @Test fun `an end-of-chapter timer is consumed by the track end too`() = runTest {
+        controller = newController(FakeEngine())
+        controller.setSleepTimerEndOfChapter()
+
+        assertTrue(controller.consumeEndOfTrackTimer())
+        assertEquals(SleepTimerState.Finished, controller.sleepTimer.value)
+        assertFalse(controller.consumeEndOfTrackTimer())
+    }
+
+    @Test fun `a seek during the chapter fade restores unity and re-arms at the new position`() =
+        runTest {
+            val engine = playingChapteredBook()
+            controller.setSleepTimerEndOfChapter()
+
+            controller.updatePosition(116_000L)
+            runCurrent()
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertTrue("the tail must be fading", engine.lastVolume < 1f)
+
+            // Back to the chapter's start: the spent fade cancels and the timer waits for the
+            // chapter's new tail instead of pausing again a second later.
+            controller.seek(61_000L)
+            runCurrent()
+            assertEquals(1f, engine.lastVolume, 0.0001f)
+            assertEquals(0, engine.pauses)
+
+            controller.updatePosition(118_000L)
+            runCurrent()
+            advanceTimeBy(2_001L)
+            runCurrent()
+            assertEquals(SleepTimerState.Finished, controller.sleepTimer.value)
+            assertEquals(1, engine.pauses)
+        }
+
     @Test fun `finished clears when the next track starts`() = runTest {
         controller = newController(FakeEngine())
         controller.setSleepTimerEndOfTrack()
@@ -324,5 +404,27 @@ class PlaybackControllerSleepTimerTest : PlaybackControllerTestBase() {
         controller.setSleepTimer(1)
         advanceTimeBy(61_000L)
         runCurrent()
+    }
+
+    /**
+     * The arrange step the chapter cases share: a book-shaped track with three one-minute chapters
+     * inside a three-minute item, playing on the test clock.
+     */
+    private suspend fun TestScope.playingChapteredBook(): FakeEngine {
+        focusResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        val engine = FakeEngine()
+        controller =
+            newController(engine, context = context, elapsedTime = { testScheduler.currentTime })
+        val book = track(uri = "jellyfin:book").copy(
+            id = "book",
+            chapters = listOf(
+                Chapter(0L, "Part 1"),
+                Chapter(60_000L, "Part 2"),
+                Chapter(120_000L, "Part 3")
+            )
+        )
+        controller.setNowPlaying(book, 0L)
+        controller.start(MediaKey(ServiceId.Local, MediaType.Track, "book"), "jellyfin:book", 0L)
+        return engine
     }
 }

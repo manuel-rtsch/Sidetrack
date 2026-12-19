@@ -56,6 +56,9 @@ internal class SleepTimerRunner(
     /** Stops when the current track ends instead of advancing the queue. */
     fun setEndOfTrack() = install(SleepTimerState.EndOfTrack)
 
+    /** Stops at the end of the current chapter instead of the track's. */
+    fun setEndOfChapter() = install(SleepTimerState.EndOfChapter)
+
     fun clear() {
         job?.cancel()
         job = null
@@ -67,9 +70,22 @@ internal class SleepTimerRunner(
      * mode consumed the event, so normal repeat/advance must not run.
      */
     fun consumeEndOfTrack(): Boolean {
-        if (_state.value != SleepTimerState.EndOfTrack) return false
+        val state = _state.value
+        if (state != SleepTimerState.EndOfTrack && state != SleepTimerState.EndOfChapter) return false
         _state.value = SleepTimerState.Finished
         return true
+    }
+
+    /**
+     * A boundary timer whose pause the fade landed itself: a chapter end is not a player event, so
+     * no end-of-track arrival consumes it. Reports the timer spent so the finished notice explains
+     * the pause.
+     */
+    fun markBoundaryFinished() {
+        val state = _state.value
+        if (state == SleepTimerState.EndOfTrack || state == SleepTimerState.EndOfChapter) {
+            _state.value = SleepTimerState.Finished
+        }
     }
 
     /** Clears the finished notice once a different item starts. */
