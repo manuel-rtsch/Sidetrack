@@ -4,7 +4,7 @@
 Authorization Code with PKCE in the system browser; browsing and playback ride on librespot through
 the JNI bridge in `native/sidetrack-spotify`, with a read-only Spotify Web API fallback for catalog
 reads when the access point is unreachable. The capability matrix is in
-[`../provider-capabilities.md`](../provider-capabilities.md).
+[`README.md`](README.md).
 
 ## Sign-in and storage
 
@@ -25,12 +25,35 @@ reads when the access point is unreachable. The capability matrix is in
   could be refused as reused.
 - `hasCredentials()` treats a store it cannot read as signed out, so a device that lost its keystore
   key still opens and offers sign-in.
-- The package is an independent implementation of [`../spotify-auth.md`](../spotify-auth.md), the
-  clean-room specification that states the flow from RFC 6749/7636/8252 and Spotify's public
-  documentation. That document is the provenance record, so a change to the auth path is written
-  against it rather than against an older version of the code. The tree is GPL-3.0-only now, so the
-  clean room no longer decides the licence — it decides that the package owes nothing to another
-  implementation.
+- **The auth package is a clean-room implementation** from RFC 6749 (authorization code grant),
+  RFC 7636 (PKCE), RFC 8252 (native apps) and Spotify's public authorization and token documentation.
+  When changing it, work from those sources and the call sites rather than an older implementation
+  in git or editor history; the package owes nothing to the GPLv3 implementation it replaced. The
+  tree is GPL-3.0-only, so the clean room decides provenance rather than the licence.
+
+## Auth invariants
+
+- **PKCE and callback.** The verifier is 64 random bytes Base64-URL encoded without padding (86
+  characters); the challenge is Base64-URL SHA-256; the callback path is exactly `/login`.
+  `error` is checked before `state`, a missing or empty code fails, duplicate query keys take the
+  last value, and malformed percent escapes decode as raw text rather than throwing. The callback
+  timeout is five minutes and the loopback listener opens before the browser.
+- **Token client.** Both grants are form-encoded POSTs to the token URL with a 15-second timeout:
+  exchange sends `grant_type`, `code`, `redirect_uri`, `client_id`, `code_verifier`; refresh sends
+  `grant_type`, `refresh_token`, `client_id`. A non-JSON response, non-2xx status or missing access
+  token becomes an `IOException`; a non-2xx uses Spotify's `error_description` when present. A
+  rotated refresh token replaces the old one, an absent one keeps it; missing scope is `""`, missing
+  token type is `Bearer`, missing or negative `expires_in` is `0`.
+- **Refresh and store.** `accessToken()` is serialized by a mutex. A failed refresh returns `null`
+  and leaves the store untouched; a save failure after a successful refresh still returns the new
+  token; an unreadable store reads as signed out; `clear()` is total and never throws. The legacy
+  file name `sidetracks_spotify` and JSON keys `access_token`, `refresh_token`, `expires_at_ms`,
+  `scope` and `token_type` must not change. A sign-in save that throws a non-
+  `CredentialPersistenceException` is wrapped in one with the `SAVE_FAILED` text.
+- **Landing page and test seam.** The page the browser lands on is self-contained dark HTML (no
+  external assets) with the record mark, a result-specific title and hint, one `Open Sidetrack`
+  link to `<authScheme>://auth`, and no motion under `prefers-reduced-motion`. `callbackTimeoutMs`
+  is the last constructor parameter, defaulting to five minutes, and exists as a test seam.
 
 ## Catalog and search
 
@@ -54,9 +77,14 @@ reads when the access point is unreachable. The capability matrix is in
 
 ## Playback
 
-- librespot comes from a pinned commit of the downstream fork, not from crates.io: upstream's last
-  release trails `dev` by months of merged fixes. `native/sidetrack-spotify/README.md` names the
-  pin, every patch the fork carries and the condition that retires it.
+- **librespot comes from a pinned commit of the downstream fork**, not from crates.io or a branch:
+  upstream's last release trails `dev` by months of merged fixes. `github.com/manuel-rtsch/librespot`
+  at one `rev` in `native/sidetrack-spotify/Cargo.toml` serves as a tracking fork — its `sidetrack`
+  branch is upstream `dev` plus one patch commit per downstream fix, and
+  `native/sidetrack-spotify/README.md` names the pin, every patch and the upstream PR that retires it.
+  Ask upstream first before adding a patch; the `canonical_uri` work in
+  [`../../todo/open.md`](../../todo/open.md) is the first candidate. `native/vendor/hyper-proxy2`
+  stays a small vendored dependency bump because it has no other patches or upstream PR to wait on.
 - `LibrespotPlaybackEngine` drives the native gateway and the PCM sink. It is deliberately only a
   transport: the media session, notification, audio focus and sleep timer stay in
   `PlaybackController`.
@@ -91,8 +119,9 @@ reads when the access point is unreachable. The capability matrix is in
 The Kotlin adapter sends no progress or scrobble request. What the app itself guarantees is local:
 resume position, the queue and history, per-episode offsets and episode metadata are files under the
 app's `filesDir` (`sidetracks-queue.bin`, `sidetracks-history.bin`, `sidetracks-resume.bin`,
-`sidetracks-episode-progress.bin`, `sidetracks-episode-meta.bin`). Reporting to Spotify, where it
-happens, is the native session's concern, not this layer's.
+`sidetracks-episode-progress.bin`, `sidetracks-episode-meta.bin`). librespot sends no progress or
+scrobble request either, so both stay local; [`../../todo/open.md`](../../todo/open.md) tracks the
+reporter.
 
 ## Deliberately absent
 

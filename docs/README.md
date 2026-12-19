@@ -8,7 +8,7 @@ docs/
 ├── README.md        this index
 ├── user/            using the app: services, features, keys, limits, troubleshooting
 ├── dev/             building and changing the app: architecture, testing, conventions, providers
-├── todo/            open work and the decisions behind the code
+├── todo/            open work
 └── releases/        published release notes, one note per version plus an index
 ```
 
@@ -20,8 +20,8 @@ deeper.
 | Area | Who it is for | What belongs there |
 | --- | --- | --- |
 | [`user/`](user/README.md) | people running Sidetrack | first run, service support, features, keypad, limits, troubleshooting |
-| [`dev/`](dev/README.md) | people building or changing Sidetrack | setup, architecture, testing, release process, Sidetrack's media UI conventions, provider notes |
-| [`todo/`](todo/open.md) | maintainers | open tasks ([`open.md`](todo/open.md)) and settled decisions ([`decisions.md`](todo/decisions.md)) |
+| [`dev/`](dev/README.md) | people building or changing Sidetrack | setup, architecture, playback, UI/list conventions, testing, release process, provider notes |
+| [`todo/`](todo/open.md) | maintainers | open tasks ([`open.md`](todo/open.md)) |
 | [`releases/`](releases/README.md) | users and maintainers | the published notes for each version |
 
 Start with [`dev/README.md`](dev/README.md) if you are new to the codebase.
@@ -31,19 +31,24 @@ Start with [`dev/README.md`](dev/README.md) if you are new to the codebase.
 - **A user-visible change** updates `docs/releases/<version>.md` (the release body) and
   `app/src/main/res/raw/changelog.txt` (the in-app changelog). If the change alters how the app is
   used, also update [`user/README.md`](user/README.md).
-- **A module, contract or data-flow change** updates [`dev/architecture.md`](dev/architecture.md).
-- **A test command, suite or coverage floor** updates [`dev/testing.md`](dev/testing.md).
+- **A module, contract, persistence or data-flow change** updates [`dev/architecture.md`](dev/architecture.md).
+- **A playback, audio-settings, sleep-fade or seek change** updates [`dev/playback.md`](dev/playback.md).
+- **A loading/status, queue, row-marker, collection-fact or Library-order change** updates
+  [`dev/ui.md`](dev/ui.md).
+- **A test command, suite, coverage floor or shared-shape rule** updates [`dev/testing.md`](dev/testing.md).
 - **A shared UI rule** — bar grammar, tone roles, prompts, the row gutter, keypad or touch
   behaviour — belongs to Sidekit's design contract, not this repository. Change it in
   [`Sidekit/docs/design/`](https://github.com/manuel-rtsch/Sidekit/tree/main/docs/design) and let
   Sidetrack follow.
 - **A Sidetrack media action, row verb or Now Playing choice** updates [`dev/menus.md`](dev/menus.md).
 - **How a list takes the D-pad, or where the focused row is placed** updates [`dev/focus.md`](dev/focus.md).
-- **A provider capability** updates [`dev/provider-capabilities.md`](dev/provider-capabilities.md);
-  a non-obvious wire decision goes in that provider's note under [`dev/providers/`](dev/providers/).
+- **A user-facing string, key name or translation rule** updates [`dev/copy.md`](dev/copy.md).
+- **A provider capability, playlist permission or shared provider rule** updates
+  [`dev/providers/README.md`](dev/providers/README.md); a non-obvious wire decision goes in that
+  provider's note under [`dev/providers/`](dev/providers/).
 - **New work** goes in [`todo/open.md`](todo/open.md) as an unchecked item. When it is settled,
-  record the decision and the route not taken in [`todo/decisions.md`](todo/decisions.md) and
-  remove the open item.
+  move the durable decision and the route not taken into the matching page under `docs/dev/`
+  (architecture, playback, UI, testing, menus or provider notes) and remove the open item.
 
 ## Conventions
 

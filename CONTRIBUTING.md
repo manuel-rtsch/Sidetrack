@@ -66,10 +66,11 @@ These are not style preferences; CI and review enforce them.
 5. **Coverage floors are a ratchet.** Raise a floor when a change earns coverage; never lower one to
    absorb a regression. The floors and what runs them are in [docs/dev/testing.md](docs/dev/testing.md).
 6. **Formatting is automated.** `./gradlew spotlessApply` before you push; ktlint is the arbiter.
-7. **Documentation is part of the change.** When behavior moves, the matching file moves with it:
-   `docs/dev/architecture.md`, `docs/dev/menus.md`, `docs/dev/provider-capabilities.md`,
-   `docs/dev/testing.md`. A change to a shared UI rule belongs in Sidekit's design contract instead.
-8. **Local-only files stay out of git.** `AGENTS.md`, `docs/.adb-without-cable.md`,
+7. **Documentation is part of the change.** When behavior moves, the matching page moves with it:
+   [`docs/README.md`](docs/README.md) maps changes to the pages under `docs/dev/` — architecture,
+   playback, UI, menus, focus, copy, testing, providers or releasing. A change to a shared UI rule
+   belongs in Sidekit's design contract instead.
+8. **Local-only files stay out of git.** `AGENTS.md`, `docs/dev/.adb-without-cable.md`,
    `keystore.properties`, `local.properties`, `crash-logs/` and `tools/pmd/` are ignored, and a PR
    that carries one is a `.gitignore` bug to fix rather than a file to review.
 
@@ -87,8 +88,9 @@ These are not style preferences; CI and review enforce them.
 | `./gradlew :app:connectedDebugAndroidTest` | instrumented tests on a device or emulator |
 | `./gradlew testDebugUnitTest -PsidetrackIntegration` | live-server tests; each skips itself without its env vars |
 
-Screenshot tests verify by default and record only when asked. If you re-record, commit **only** the
-screens your change moved — a PR that rewrites every baseline hides the change it is meant to show.
+Screenshot tests are opt-in with `-PsidetrackScreenshots`; `-PsidetrackScreenshotsRecord` rewrites
+the baselines. If you re-record, commit **only** the screens your change moved — a PR that rewrites
+every baseline hides the change it is meant to show.
 
 ## Commits and pull requests
 
@@ -115,9 +117,10 @@ only docs".
 
 ## Reporting a bug from the phone
 
-Playback bugs need the app's rolling file log; `docs/testing.md` explains how to enable it on a
-release build, where it lives, and why it must be pulled before the next repro. Logcat alone keeps
-too little of this app's output once the Spotify bridge starts writing PCM counters.
+Playback bugs need the app's rolling file log; [`docs/dev/testing.md`](docs/dev/testing.md)
+explains how to enable it on a release build, where it lives, and why it must be pulled before the
+next repro. Logcat alone keeps too little of this app's output once the Spotify bridge starts
+writing PCM counters.
 
 Device access is normally `adb` over a cable. Without one, there are notes on the Bluetooth-PAN
 route, but they are local-only and deliberately not published: ask the maintainer rather than looking
@@ -125,16 +128,17 @@ for them in the tree.
 
 ## Releases
 
-Releases are tags, and the maintainer cuts them: [docs/releasing.md](docs/releasing.md). Do not bump
-version numbers or add `docs/releases/<version>.md` in a normal PR; release notes are written for the
-tag, and the workflow refuses to publish without them.
+Releases are tags, and the maintainer cuts them: [docs/dev/releasing.md](docs/dev/releasing.md). Do
+not bump version numbers or add `docs/releases/<version>.md` in a normal PR; release notes are
+written for the tag, and the workflow refuses to publish without them.
 
 ## Licence
 
 Sidetrack is free software under the **GNU General Public License, version 3 only**
 (`GPL-3.0-only`, not "or later"). Contributions are accepted inbound under the same licence and the
 same terms: by opening a pull request you agree to license your contribution under GPL-3.0-only.
-There is no CLA, and there is no copyright assignment.
+There is no CLA, and there is no copyright assignment. About → Licences names every component
+Sidetrack ships and the About page carries the source link, so the notice is visible on the phone.
 
 Two consequences worth knowing before you write code:
 
@@ -146,10 +150,13 @@ Two consequences worth knowing before you write code:
   a change that adds a dependency updates that file and the in-app licence list
   (`app/src/main/java/io/github/manuelrtsch/sidetrack/Licence.kt`) together.
 
-The Spotify auth package was rewritten from the clean-room specification in
-[`docs/dev/spotify-auth.md`](docs/dev/spotify-auth.md). That history still matters — it is why the
-package owes nothing to a separate implementation — but the licence no longer depends on it: the
-whole tree is GPL-3.0-only either way.
+The Spotify auth package is a clean-room implementation recorded in
+[`docs/dev/providers/spotify.md`](docs/dev/providers/spotify.md#auth-invariants). That provenance
+still matters — it is why the package owes nothing to a separate implementation — but the licence
+no longer depends on it: the whole tree is GPL-3.0-only either way.
+
+A separate MIT flavour without YouTube Music was not taken: two licence stories for one product,
+features that depend on where the app was downloaded, and an F-Droid recipe forced to pick a side.
 
 ## Code of Conduct
 

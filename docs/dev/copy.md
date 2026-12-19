@@ -90,6 +90,15 @@ not copy and are left alone.
   (`save_to_load_failed`, `list_load_more_failed`). Never a shared suffix concatenated onto
   another sentence through a format argument — that is fragment concatenation, and the separator
   must stay where a translator can move it. The same rule applies to any new footer.
+- A row's trailing value is a short state, never a sentence (`On`, `Off`, a bitrate, a service
+  name). `SidetrackItem(secondary = …, secondaryToEnd = true)` gives the title `weight(1f)` and the
+  value its intrinsic width; a sentence in that slot squeezes the label to zero. The label is already
+  the instruction, so the value stays short.
+- `Buffering…` and `Buffering` stay two keys: the ellipsis marks a drawn label that is still going,
+  while the plain form is a spoken `stateDescription`. Same fact, two grammatical surfaces,
+  pinned by `AccessibilitySemanticsTest`.
+- The `library_*_loading` and `library_*_load_failed` family stays whole per category: carrying the
+  noun in `%1$s` saves keys but costs translator clarity. Revisit only if the family grows again.
 - An article belongs to the grammar of the surface, not to the noun. A drawn label and a short
   notice drop it (`Add to queue`, `Open queue`, `Added track to queue`); a spoken sentence names
   the container (`Add %1$s to the queue`, `Restore %1$s to the queue`).

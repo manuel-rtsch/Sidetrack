@@ -4,7 +4,7 @@
 no account: sign-in is a permission grant, and playback resolves to `content://` rows through the
 shared Media3 runtime, so the media session, notification, audio focus, queue, history and resume
 point work as they do for every other service. The capability matrix is in
-[`../provider-capabilities.md`](../provider-capabilities.md).
+[`README.md`](README.md).
 
 ## Sign-in and storage
 
@@ -43,6 +43,15 @@ point work as they do for every other service. The capability matrix is in
   the UI must not offer a retry for playback that never needed a network.
 - A track that disappeared between the snapshot and the play request becomes
   `TrackUnavailable` ("… is no longer on this device"), not a generic failure.
+- **Loudness normalization** (shared rules in [`../playback.md#device-library-loudness-and-gapless`](../playback.md#device-library-loudness-and-gapless))
+  is the file's own ReplayGain tag, read by `ReplayGainTags` from ID3v2
+  `TXXX` frames and Vorbis comments in FLAC, Ogg Vorbis and Opus. `ReplayGainAudioProcessor` applies
+  the track pair (album pair as fallback) in the Media3 chain; a missing or malformed tag means
+  unity, and the preference applies from the next item.
+- **Gapless** is a two-item ExoPlayer queue: the current source plus the queue's next head, appended
+  by `Media3ServiceRuntime` after every start and queue edit. The automatic transition is answered
+  from the player rather than preparing the item again. Whether two files join cleanly still depends
+  on their encoder delay and padding.
 
 ## Writes and playlists
 
@@ -66,10 +75,7 @@ set turns reporting and scrobbling off for this service.
 - **Podcasts/shows** — MediaStore has no episode typing.
 - **Follow artist** — nothing to follow.
 - **Quality selection** — nothing transcodes; there is one original file.
-- **Loudness normalization** — Media3 has no ReplayGain processor, so it needs a tag reader and a
-  gain stage before the flag can be honest.
-- **Gapless** — the shared Media3 engine restarts per item; the Spotify path is the only one that
-  hands over seamlessly today.
+- **Chapters** — MediaStore carries no chapter metadata and no local chapter reader is wired yet.
 - **Progress reporting and scrobbling** — there is no server to report to.
 
 ## Tests

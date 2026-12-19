@@ -3,7 +3,7 @@
 Sidetrack's Plex adapter in `:provider-plex` is a thin translation between Plex Media Server's
 HTTP API and the neutral `MediaCatalog` / `MediaLibraryWriter` / `ServiceRuntime` contracts. Sign-in
 is a PIN on plex.tv, so the app never sees the Plex password, and only `artist` sections are music.
-The capability matrix is in [`../provider-capabilities.md`](../provider-capabilities.md).
+The capability matrix is in [`README.md`](README.md).
 
 ## Sign-in and storage
 
@@ -85,7 +85,7 @@ The capability matrix is in [`../provider-capabilities.md`](../provider-capabili
 - **Quality selection** — `Part.key` is already a direct file; there is no transcode step to bound.
 - **Playlist creation** — the API requires a seed URI, and a name-only form has none.
 - **Loudness normalization** — no ReplayGain or loudness parameter.
-- **Gapless** — engine-level, like every non-Spotify service.
+- **Gapless** — not wired for Plex; only Local and Spotify enable gapless today.
 - **Podcasts and artist follow** — Plex's music sections carry neither.
 
 ## Tests

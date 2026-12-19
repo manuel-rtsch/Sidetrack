@@ -51,7 +51,10 @@ SP-01 users can install Sidetrack from the
 [app pack](https://manuel-rtsch.github.io/sidetrack-pack/), an F-Droid repository the
 Library app adds as a source. It carries no code: it is rebuilt from these releases on every
 run, and its signing key is separate from the APK key (it signs the index, not the app). The
-pack's own README is the runbook.
+pack's own README is the runbook. Its `scripts/smoke-test.sh` proves a deploy actually moved: it
+polls the cache-busted live index until it reports the newest `versionCode` of the build just made,
+then range-fetches the APK that index names. A green Pages deploy alone does not mean every URL
+serves the new build.
 
 The release workflow's last step asks the pack to rebuild via `repository_dispatch`. That step is
 in the workflow rather than a release-triggered workflow because an event produced with
@@ -59,7 +62,7 @@ in the workflow rather than a release-triggered workflow because an event produc
 `APP_PACK_DISPATCH_TOKEN` is unset the step warns and exits, and the pack's weekly cron picks the
 release up instead. A release is never failed by the pack.
 
-Since 0.4.6 a release carries **two** APKs, `Sidetrack-<version>-arm64-v8a.apk` and
+A release carries **two** APKs, `Sidetrack-<version>-arm64-v8a.apk` and
 `Sidetrack-<version>-armeabi-v7a.apk`, plus `SHA256SUMS.txt`. `scripts/release.sh` runs
 `-PsidetrackAbis=<abi>` once per asset, so each APK holds one bridge instead of three: arm64-v8a is
 every SP-01's ABI, armeabi-v7a is the 32-bit phone the app still runs on, and both are about a

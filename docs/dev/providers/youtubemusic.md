@@ -5,15 +5,14 @@ a Kotlin reimplementation of the InnerTube web client. There is **no public or d
 read walks the renderer tree a web response happens to carry, and every playback URL comes from a
 player extraction the library performs for us. Search, playback and radio need no account; the
 account is what opens the user's own library (see [Sign-in and storage](#sign-in-and-storage)). The capability answer is in
-[`../provider-capabilities.md`](../provider-capabilities.md#youtube-music).
+[`README.md`](README.md#youtube-music).
 
 **Licence: this module is why Sidetrack is GPL-3.0-only.** InnerTubeX and its `quackjs` dependency
 are GPL-3.0-only, so an APK that links them is a combined GPL-3.0-only work; `LICENSE` reads
-GPL-3.0-only for the same reason, and the choice is recorded in
-[`decisions.md`](../../todo/decisions.md#sidetrack-is-gpl-30-only). InnerTubeX offers no later-version
-option, so the licence is `GPL-3.0-only`, never `-or-later`. Releases up to and including 0.4.6 stay
-available under the MIT they were published under; [`NOTICE.md`](../../../NOTICE.md) carries that
-grant.
+GPL-3.0-only for the same reason. InnerTubeX offers no later-version option, so the licence is
+`GPL-3.0-only`, never `-or-later`. Releases up to and including 0.4.6 stay available under the MIT
+they were published under; [`NOTICE.md`](../../../NOTICE.md) carries that grant and the dependency
+record.
 
 ## Sign-in and storage
 
@@ -69,7 +68,7 @@ grant.
   reports `AuthenticationExpired` once; a second read answers an empty page rather than the same
   failure, and Settings says *No account* with the page one press away. A 5xx or a dead connection is
   not an expiry and leaves the cookie alone. There is no refresh flow to try, because YouTube
-  publishes none for cookies. See [Remaining work](#remaining-work).
+  publishes none for cookies. See [PoToken revisit trigger](#potoken-revisit-trigger).
 
 ## The library
 
@@ -83,8 +82,8 @@ grant.
   has no row for. `MPLAUC…` is what the section answers for a row: the library's list of that
   artist's songs, whose prefix `MusicRows` strips so the tap opens the artist page every other
   screen opens. Because nothing a user can follow here is visible here, `supportsFollowArtist` stays
-  off even though `subscribeChannel` is wired behind it; the reasoning is in
-  [`../../todo/decisions.md`](../../todo/decisions.md#youtube-musics-library-is-the-accounts-own-lists).
+  off even though `subscribeChannel` is wired behind it: a button whose effect is invisible in the
+  app would lie about what happened.
 - **The container follows the section.** Liked songs and artists answer a `musicShelfRenderer` of
   list rows — the same renderer a search shelf uses, read by the same `MusicRows`. Saved albums and
   playlists answer a `gridRenderer` of `musicTwoRowItemRenderer` cards, and their continuation is a
@@ -152,14 +151,13 @@ grant.
   re-resolves instead of 403-ing.
 - The measured answer on an SP-01 is a `googlevideo.com` URL, `audio/webm`, codec `opus`, ~146 kbps,
   transport `direct`, client `VISIONOS`, no required headers, and a lifetime of about six hours
-  (~21 500 s). The same extraction from a desktop answered `audio/webm` `opus` 158 kbps, and an
-  earlier run before the Songs filter existed answered `audio/mp4` `mp4a.40.2` 130 kbps — a `HEAD`
-  on the media URL answered 200 in every case.
-- Only an `http`/`https` URL becomes a `PlaybackSource`. That check is not defensive: when the
-  extractor chooses SABR it hands back a **`sabr:` pseudo URL**, measured on the live endpoint, and
-  the first version of this mapper passed it through as "direct" — so Media3 was asked to fetch a
-  URL it can never open. `ExtractedAudio.toYouTubeStream` is a pure function with tests of its own,
-  and the four answers are named rather than assumed: `HLS` (an `.m3u8` playlist Media3 can play),
+  (~21 500 s). The same extraction from a desktop answered `audio/webm` `opus` 158 kbps, and a
+  `HEAD` on the media URL answers 200.
+- Only an `http`/`https` URL becomes a `PlaybackSource`. When the extractor chooses SABR it hands
+  back a **`sabr:` pseudo URL**, measured on the live endpoint; passing that through as "direct"
+  would ask Media3 to fetch something it can never open. `ExtractedAudio.toYouTubeStream` is a pure
+  function with tests of its own, and the four answers are named rather than assumed: `HLS` (an
+  `.m3u8` playlist Media3 can play),
   `direct (bounded range)` (`requireBoundedRange`, still a plain URL), `direct`, and
   `SABR (loopback)` — the `sabr:` answer served from a localhost URL, described below. A `sabr:`
   answer whose proxy could not be opened is still refused as `TrackUnavailable` with the reason.
@@ -185,15 +183,14 @@ grant.
   endpoint: `sabrFirst` answers `SABR (loopback)` at 145 kbps `audio/webm`, the whole body arrives
   with the length the extraction promised and starts with the WebM EBML header (`1a 45 df a3`), and
   `Range: bytes=2516814-…` answers `206` with the bytes that belong at that offset.
-- **And heard on the SP-01.** With `resolve` temporarily asking for SABR first — the only way to
-  reach this path, because the ordinary request answers `direct` — a build on the device opened three
-  loopback proxies as tracks changed, reported `state=3` with the position advancing
-  (13.3 s → 17.3 s) and played audibly. One connection ended as `Broken pipe`: that is a player
-  walking away from a load, which the proxy logs at debug and does not report.
+- **Device check.** Because the ordinary request answers `direct`, the SABR path is exercised by
+  asking for SABR first. On the SP-01 a build doing so opened three loopback proxies as tracks
+  changed, reported `state=3` with the position advancing (13.3 s → 17.3 s) and played audibly. One
+  connection ended as `Broken pipe`: that is a player walking away from a load, which the proxy logs
+  at debug and does not report.
 - **An extractor refusal keeps its reason.** InnerTubeX refuses by *throwing* — `StreamResolveException`,
-  an `IllegalStateException` — so before `ExtractionFailure` mapped it, a withdrawn or age-gated track
-  fell through the catalog's generic `catch` as `Network`: the user was told the service could not be
-  reached, and a track that can never play read as one that might play later. `NETWORK` is now the
+  an `IllegalStateException` — so `ExtractionFailure` maps a withdrawn or age-gated track to
+  `TrackUnavailable` rather than letting it fall through the catalog as `Network`. `NETWORK` is the
   only reason that stays retryable; every other reason is `TrackUnavailable` with the library's own
   words as the diagnostic. The library's list has no token member, so a PoToken failure arrives as
   `NO_PLAYABLE_STREAM` — which is why the PoToken trigger below is a diagnosis, not a flag.
@@ -222,7 +219,7 @@ grant.
   playlist reads the service rather than the rows from before the edit.
 - **Every write needs the account, and no button is offered without one.** A visitor gets
   `NotConnected` if a write ever reaches the catalog, because YouTube answers a visitor's like with
-  a refusal. The UI no longer reaches that point: an anonymous session removes save, follow and all
+  a refusal. The UI does not reach that point: an anonymous session removes save, follow and all
   playlist-edit capabilities, so the heart, Save to, the Save tile, New playlist and the editors
   are absent. The same rule covers collection rows in search (`canSaveCollection`), which otherwise
   would still show Save beside a row the account cannot write.
@@ -241,21 +238,22 @@ history and the play position still work because they are the app's own stores.
 - **Follow artist** — `subscribeChannel` works, but a subscription lands in YouTube's
   Subscriptions section, not in the Artists row this app reads, so the capability stays off: a
   button that changes nothing the app can show is worse than no button.
-- **Loudness normalization and gapless** — see Playback. Quality selection is mapped onto the
-  extractor's three requests.
+- **Loudness normalization and gapless** — neither is implemented; quality selection maps onto the
+  extractor's three requests instead.
 - **Progress and scrobbling** — see above.
-- **The debug screen is gone.** `YouTubeSpikeScreen` in `:app` was a `BuildConfig.DEBUG` harness that
-  printed transport, client, headers and URL lifetime for one resolve. It was removed with its
-  route and its Settings row: `InnerTubeMusicApiIntegrationTest` reports the same numbers and is
-  the check that fails when they change.
+- **A local backup library for an anonymous session** — likes and playlists without an account would
+  be a second source of truth that could not merge when the account connects; the Device provider
+  already covers a genuinely local library.
+- **An in-app debug screen** — the live integration test reports transport, client, headers and URL
+  lifetime; there is no second screen to drift from it.
 
 ## Tests
 
 - `MusicSearchTreeTest` and `MusicBrowseTreeTest` — hermetic, against **recorded** answers. Every
   fixture under `src/test/resources/youtube` is a live response cut to two rows per shelf, so the
   tests assert what YouTube actually sends without keeping the rest of it.
-- `FixtureCaptureIntegrationTest` — opt-in, live: re-records those fixtures. It is also how the
-  renderer names and browse ids were found; `git diff src/test/resources` says what YouTube changed.
+- `FixtureCaptureIntegrationTest` — opt-in, live: re-records those fixtures; inspect the changed
+  files under `src/test/resources` to see what YouTube changed.
 - `YouTubeMusicCatalogTest` — hermetic, against a fake `MusicApi`: the four mappings, the scope
   filter, the empty library answer, the token walk (including a repeated row and an offset past the
   window), album versus playlist collections, the remembered collection header, artist paging, both
@@ -288,85 +286,10 @@ history and the play position still work because they are the app's own stores.
   bytes are the ones that belong at that offset. `YOUTUBE_MUSIC_VIDEO` names another track; the
   proxy's own port changes every run, so nothing is pinned to an address.
 
-## Remaining work
+## PoToken revisit trigger
 
-The spike measured the two halves it was written for — the renderer walk and a URL Media3 can start
-— and Slice A turns that into a provider. What is left, in the order it blocks:
-
-### Slice A — a provider, not a spike *(on `main`)*
-
-- [x] `ServiceId.YouTubeMusic`, `SignInKind.Anonymous`, `AuthInput.Anonymous` in `:core`.
-- [x] `ServiceCapabilities.YouTubeMusic`: no library sections, no account, no writes.
-- [x] `MusicApi` seam, `InnerTubeMusicApi`, `YouTubeMusicCatalog`, `YouTubeMusicAuth`,
-      `YouTubeMusicProvider`, `YouTubeMusicRuntime`, store names.
-- [x] Registered in `:app`: `KnownServices`, `AppSession.build`, the anonymous sign-in path.
-- [x] Coverage floor, CPD list, docs.
-
-### Slice B — paging and the pages a search points at *(on `main`)*
-
-- [x] Continuations: the token is threaded through `MusicApi` and turned into an offset by the
-      catalog's cursors, including the continuation-page renderers.
-- [x] The renderers the destinations need: `musicShelfRenderer`, `musicPlaylistShelfRenderer`,
-      `musicResponsiveHeaderRenderer`, `musicImmersiveHeaderRenderer`, `musicCarouselShelfRenderer`
-      with `musicTwoRowItemRenderer`, and `playlistPanelRenderer` for the queue.
-- [x] Browse ids: `MPREb…` (album), `VLPL…` (playlist), `UC…` (artist), `RDAMVM…`/`RDEM…` (stations).
-- [x] `Artists`, `Albums` and `Playlists` search scopes and `supportsRadio`, each with its page.
-- [x] The library browse ids (`FEmusic_liked_videos`, `FEmusic_liked_playlists`,
-      `FEmusic_liked_albums`, `FEmusic_library_corpus_track_artists`) — the four sections, read by
-      `MusicLibraryTree` in Slice C.
-- [x] `supportsArtistSongs`: the artist page prints a five-song shortlist, and the rest of the
-      catalogue is behind its own `VLOLAK5uy…` playlist. The shortlist's own heading is the only
-      place that address appears, so `MusicBrowseTree.artistPage` reads it from
-      `musicShelfRenderer.title`'s browse endpoint and `YouTubeMusicCatalog.artistSongs` pages the
-      playlist on the same token chain as an album — no second walk, no offset. An artist page that
-      names no such playlist answers emptily instead of repeating the shortlist.
-
-### Slice C — the account
-
-- [x] `SignInKind.Web`, the in-app sign-in page, cookie capture, verification against
-      `account/accounts_list`, and the encrypted session record behind it.
-- [x] *No account* beside the page, so a signed-out shell keeps search, playback and radio
-      working — the session is a marker, not a missing one.
-- [x] Settings → Account: connect (or replace) an account after skipping. `LinkableAccountRuntime`
-      carries the `accountLinked` signal, the *Connect account* row opens the same web page on its own
-      route, and the sign-in rebuilds the client for the new identity.
-- [x] Cookie expiry: a 401/403 on a library read forgets the cookie, keeps the anonymous session and
-      says so once. The read after it is an empty library, not a second failure.
-- [x] Library sections: liked songs, saved playlists, saved albums, library artists — one browse
-      address and one container shape each, paged on the same token chain as everything else.
-- [x] Followed artists — **decided, nothing to build.** The one Artists row means the artists of
-      the library's songs. That is YouTube's own Artists view (each row carries a song count and
-      opens the songs saved to the library), while `FEmusic_liked_artists` is the separate
-      Subscriptions section the app has no row for. Follow stays off; see
-      [`../../todo/decisions.md`](../../todo/decisions.md#youtube-musics-library-is-the-accounts-own-lists).
-- [x] Writes: `PlaylistTransport` (create, add, remove, rename, delete) and `setSaved` as a like,
-      with the per-playlist permissions the service can report — it reports none, so
-      `PlaylistActions.ServerDecides` is the honest default.
-
-### Slice D — playback hardening
-
-- [x] SABR — **a loopback proxy, not a `DataSource`** (`SabrByteStream`, `SabrProxy`,
-      `SabrPlayback`). The shape is argued in [Playback](#playback): a 2 MB window over the flow,
-      served on a tokenised `127.0.0.1` socket, with a restart-and-drop for a range it no longer
-      holds. Only SABR takes it — `direct` and HLS keep their plain URL — and the live suite prints
-      which transport it got. The audible check is done — heard on the SP-01, see
-      [Playback](#playback) — and it needs a build whose `resolve` asks for SABR first, because
-      extraction answers `direct` for the client the app uses; the live test does the same through
-      `resolveWithSabr`.
-- [ ] PoToken — **decided: not adopted, and the decision has a trigger.** Adopting it means a hidden
-      WebView running Google's attestation JavaScript inside the app: a second browser stack and a
-      fingerprinting surface in a music player. The measured VISIONOS path needs none, and a client
-      that demands one already fails with a named refusal instead of a broken stream. Revisit only
-      if `InnerTubeMusicApiIntegrationTest` starts reporting an extraction that failed for a token
-      reason; the shape then is opt-in per service, a WebView alive only while minting, and the
-      token kept in the session rather than per request.
-- [x] `requireBoundedRange` and HLS each carry a live check in `InnerTubeMusicApiIntegrationTest`: the
-      transport is printed, and the URL it names — manifest or media — is HEADed. A run that answers
-      `direct` exercises neither, and says so by printing the transport it did get.
-- [x] Quality selection, mapped honestly: `Normal` → `LOW`, `High` → `AUTO`, `VeryHigh` → `HIGH`.
-
-### Always
-
-- [x] A licence answer that permits distribution: Sidetrack is
-      [GPL-3.0-only](../../todo/decisions.md#sidetrack-is-gpl-30-only), so shipping this module is
-      what the repository's own licence now says.
+PoToken is not adopted: it needs a hidden WebView running Google's attestation JavaScript in the
+app, adding a second browser stack and a fingerprinting surface, while the measured VISIONOS
+extraction needs none. Revisit only when `InnerTubeMusicApiIntegrationTest` reports an extraction
+that failed for a token reason; the shape then is opt-in per service, a WebView alive only while
+minting, and the token kept in the session rather than per request.

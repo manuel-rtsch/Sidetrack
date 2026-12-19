@@ -4,7 +4,7 @@ Jellyfin is a provider in `:provider-jellyfin`, built on `org.jellyfin.sdk:jelly
 (LGPL-3.0). The SDK is a generated API client only — URL builders, models, WebSockets, discovery —
 with no player, queue or cache, so playback stays on the shared Media3 engine. Music libraries and
 a books library's audiobooks are served. The capability matrix is in
-[`../provider-capabilities.md`](../provider-capabilities.md).
+[`README.md`](README.md).
 
 ## Sign-in and storage
 
@@ -42,16 +42,16 @@ the only class that touches the SDK.
 - **Chapters**: every list query asks for `fields=Chapters`, so a `Track` holds a book's chapters
   in start order (`ChapterInfo` ticks converted to milliseconds) without a second request. A
   chapter without a name keeps no title: the server's placeholders are not copy Sidetrack shows.
-  Chapters only feed Previous and Next on Now Playing — one press steps one chapter, and the first
-  and last chapters fall through to the usual track skip; nothing else reads them, and a service
-  that answers no chapters simply behaves as before.
+  Chapters feed Previous and Next on Now Playing (one press steps one chapter; the first and last
+  chapters fall through to the usual track skip), the chapter number in the seek row's middle slot,
+  and the sleep timer's End of chapter mode (see [`../playback.md#chapters`](../playback.md#chapters)).
+  A service that answers no chapters behaves as before.
 - **Search**: `getSearchHints` split by scope; a hint's artwork uses the image item id it points at.
 - **Track artwork**: a track has no picture of its own — `/Items/{trackId}/Images/Primary` answers
   404 — so it is pointed at its album item via `imageItemId`, and the tag is the album's
   `AlbumPrimaryImageTag`. A track search hint states neither, only `AlbumId`, so that row asks the
-  album endpoint without a tag. Fixing this is what takes track rows (album pages, artist top
-  tracks, the queue, the notification) off the album placeholder; albums and playlists were never
-  affected, which is why the cover above a broken track list looked fine.
+  album endpoint without a tag. This keeps track rows (album pages, artist top tracks, the queue,
+  the notification) off the album placeholder; albums and playlists carry their own artwork.
 - **Playlist permissions**: the server's answer is unreliable, so every playlist is
   `PlaylistActions.ServerDecides` (`unconfirmed`): the action is offered, and the server can still
   refuse.
@@ -65,8 +65,8 @@ the only class that touches the SDK.
 2. No `transcodingUrl`: direct play is `…/Audio/{id}/stream?static=true`, which serves the original
    file with byte ranges, so FLAC stays FLAC and seeking is a `Range` request.
 3. **Never** use `getUniversalAudioStreamUrl` as a fallback: without a container it answers 500 with
-   an HTML body, and Media3 reports "none of the available extractors could read the stream". That
-   was the Jellyfin playback bug the posted-info path exists to prevent.
+   an HTML body, and Media3 reports "none of the available extractors could read the stream". The
+   posted-info path exists to avoid that failure.
 4. `AudioQuality` maps to `maxStreamingBitrate`: `Normal` 96 kbit/s, `Max` 320 kbit/s, `High`
    uncapped. The music `DeviceProfile` must state the ceiling explicitly, including for `High`, or
    the server may transcode FLAC to MP3 silently. Every cap is a transcode.
@@ -101,7 +101,7 @@ Spotify and the Subsonic family pass an empty map.
 - **Podcasts/shows** — Jellyfin has no podcast item type; a podcast library does not exist.
   Audiobooks in a books library are the only non-music audio Sidetrack reads, as above.
 - **Loudness normalization** — no ReplayGain or loudness parameter on any endpoint.
-- **Gapless** — engine-level, like every non-Spotify service.
+- **Gapless** — not wired for Jellyfin; only Local and Spotify enable gapless today.
 - **Quick Connect** — password sign-in only; the password field is optional, so accounts without
   one can still sign in.
 - **WebSockets and SDK discovery** — a like made in another client is not reflected until the next

@@ -4,7 +4,7 @@
 picker entries **Navidrome**, **Nextcloud Music** and **Subsonic**. `SubsonicFamily` is the only
 thing that varies between them: `ServiceId`, display name, the public demo, and the derived
 credential and local-store names. Any entry connects to any compatible server; the entry is a label,
-not a filter. The capability matrix is in [`../provider-capabilities.md`](../provider-capabilities.md).
+not a filter. The capability matrix is in [`README.md`](README.md).
 
 ## Sign-in and storage
 
@@ -43,8 +43,9 @@ not a filter. The capability matrix is in [`../provider-capabilities.md`](../pro
 - `AudioQuality` maps to `maxBitRate`: `Normal` 96 kbit/s, `Max` 320 kbit/s, and `High` leaves the
   server free to pick (so FLAC is not capped). The ceiling applies to the next track.
 - Loudness normalization adds `replayGain=true` when the toggle is on.
-- Gapless is engine-level and is not enabled for this family; the shared Media3 engine restarts per
-  item.
+- Gapless is not enabled for this family: a server stream may be transcoded and its next URL is
+  another request, so the preference stays off rather than promising a seam the transport cannot
+  guarantee.
 
 ## Writes and playlists
 
@@ -52,7 +53,9 @@ not a filter. The capability matrix is in [`../provider-capabilities.md`](../pro
   and delete.
 - **Removal takes the row the caller acted on** (`index: Int? = null`): Subsonic removes by
   position, so with a duplicate track the named row decides. Without a named row the last match
-  goes. A row that no longer holds the item is ignored.
+  goes. A row that no longer holds the item is ignored. `addToPlaylist` returns the appended row's
+  0-based position in the playlist's whole list (the previous size), which
+  `PlaylistController.add` passes straight to removal; it is never a page-local index.
 - **Playlist permissions are derived, not reported.** There is no per-playlist flag, so the
   adapter compares the playlist's `owner` with the signed-in username. A foreign playlist is
   `PlaylistActions.None` and the writer refuses before sending `updatePlaylist`. An ownerless
@@ -71,8 +74,8 @@ of current behaviour.
 - **Podcasts** — Navidrome registers the podcast endpoints as HTTP 501 stubs and upstream support is
   unmerged, so there is nothing to read.
 - **Follow artist** — `isFollowed` returns `null` and `setFollowed` is a no-op.
-- **Gapless** — waits for the shared Media3 engine to hand tracks over seamlessly; the preference
-  is persisted, ready to flip on.
+- **Gapless** — a server stream may be transcoded and the next URL is another request; the
+  preference stays off for this family.
 - **A per-playlist edit flag** — the API does not provide one, so ownership is the best available
   answer.
 

@@ -34,6 +34,8 @@ any other Subsonic or OpenSubsonic server works through the **Subsonic** entry.
 | --- | --- | --- | --- | --- | --- | --- |
 | Radio | Song radio from any seed | Similar songs | Instant Mix | — | The queue a track or an artist starts | — |
 | Podcasts | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Audiobooks | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
+| Chapters | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | Follow artists | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
 | Create playlists | ❌ | ✅ | ✅ | ❌ | ✅ (private) | ✅ |
 | Edit playlists | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ (Sidetrack's own files) |
@@ -56,7 +58,8 @@ Requirements:
 
 ## What you can do
 
-- Browse and search liked tracks, playlists, albums and artists.
+- Browse and search liked tracks, playlists, albums and artists; Jellyfin audiobooks have their
+  own Library category and can be searched alongside tracks.
 - Order a Library category by hand: **Options → Order**. The title names the category and the
   first row is focused; press Enter or tap a row to pick it up, move it with Up/Down, then press
   Enter again to put it down. **Done** saves the order, **Cancel**/Back restores it. **Options →
@@ -70,7 +73,8 @@ Requirements:
   Jellyfin.
 - Create, edit, rename and delete playlists where the service allows it.
 - Follow Spotify podcasts with show notes and per-episode resume.
-- Set a sleep timer.
+- Step through chapters on a chaptered book, with the current chapter shown in the seek row.
+- Set a sleep timer, including at the end of the current track or chapter.
 
 ## Keys
 
@@ -100,8 +104,8 @@ keypad and announced as "not available". The row never reflows between services.
   include the bridge; your own build needs `-PsidetrackNative=true`.
 - **Jellyfin servers older than 12.0** are refused at sign-in.
 - **Plex** does not offer radio.
-- The **Local library** has no service to ask for loudness normalisation or gapless playback, so
-  both are off for that source.
+- **Local library** loudness normalisation uses each file's own ReplayGain tags; files without
+  tags play at unity. Gapless playback still depends on the files' encoder delay and padding.
 - **A Library order is local to Sidetrack.** No service stores it, another client will not see it,
   and rows the service adds later keep the service's own position until you arrange them again.
   Signing out clears the saved orders.

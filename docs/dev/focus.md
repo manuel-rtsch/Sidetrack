@@ -63,6 +63,24 @@ gone somewhere else.
 A held D-pad repeats slower than one beat and faster than two, which is what separates a scrub from
 a deliberate step.
 
+## The focus glide
+
+- **The glide reads the list's own layout, not the focused child's bounds.** `ListFocusGlide` looks up
+  `LazyListState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == focusKey }`, the same key-based
+  lookup `ListReorderBand` uses, so the modifier needs no per-item callback and every call site keeps
+  `padding, listState, gutters`.
+- **`LazyListItemInfo.offset` is scroll-position space**, so `beforeContentPadding` is added
+  explicitly; the property's KDoc is stale.
+- **The focus key is `RowGutterState.focusedKey`**, found with `firstNotNullOfOrNull` across the
+  gutters because one list can own rows from more than one gutter (`CategoryMediaList` passes
+  `rows.focus` and `gutters`). When no row is focused the last key is kept, and `clock.last` is
+  stamped only on a real focus move, so leaving the list for the bar does not glide it back.
+- **Not taken:** delegating to `FocusTargetModifierNode.getFocusedRect()` (a `FocusTarget` between
+  rows and the list-level modifier makes the list observer see only the first change); a
+  `BringIntoViewSpec` (consulted only when the focused child is not fully visible); carrying bounds
+  through `rowFocused` (changes every screen building rows); polling the focused rect (keeps the
+  frame clock alive, so `waitForIdle` never returns).
+
 ## Reordering
 
 A reorder lift is the one other owner of the list. It sets `parking = false` while the mode is open —
@@ -70,7 +88,7 @@ the cursor keeps reporting focus so the row chrome stays right, but it neither t
 rows — and `ReorderLiftScroll` keeps the lifted row on screen. Every reorderable screen calls it: the
 lift is the mode's focus target, and a row the list has not built cannot hold the key, so a held
 arrow would otherwise walk the row out of the viewport. The cursor comes back with the mode, on the
-row that was moved.
+row that was moved. The Library mode's own rules are in [`ui.md`](ui.md#manual-library-order).
 
 ## What pins this
 

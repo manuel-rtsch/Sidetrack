@@ -1,8 +1,9 @@
 # Open work
 
-Only actionable, unfinished work lives here. A settled choice and the route not taken move to
-[`decisions.md`](decisions.md); completed implementation logs are left to git history. Each area
-names the files it touches, so the item can be picked up without re-deriving the context.
+Only actionable, unfinished work lives here. A settled choice and the route not taken move into
+the matching page under [`../dev/`](../dev/README.md); completed implementation logs are left to git
+history. Each area names the files it touches, so the item can be picked up without re-deriving
+the context.
 
 ## The widget audit's one open candidate
 
@@ -10,39 +11,20 @@ names the files it touches, so the item can be picked up without re-deriving the
 `playback/NowPlayingScreen.kt`.
 
 The root-level widget audit — near-duplicate shapes, one-shot wrappers, hand-built action bars —
-is settled and merged: its verdicts are in [`decisions.md`](decisions.md) ("The widget audit
-closed with one open candidate") and its completed work in git history. One wrapper was left
-undecided rather than judged:
+is settled and merged, with its completed work in git history. One wrapper was left undecided
+rather than judged:
 
 - [ ] `ArtworkBackdrop` is a cross-file one-shot: keep it as the KDoc home it is, or inline it
       into `NowPlayingScreen`. Everything else the audit named either went (`QueueSectionHeader`,
       the three back-only bars, `searchAction`, the two `SideAction.delete` sites,
       `listEndPadding()`) or was judged fine in place.
 
-## Finish the test-suite rebalance
-
-**Where:** `:app` Spotify tests, `SidetrackScreenshotTest`, shared fixtures. The per-test ledger —
-what to delete, what to centralise in production code, what is the only channel for an invisible
-surface, and what behaviour is missing — is in [`test-audit.md`](test-audit.md).
-
-- [ ] Delete or move the `:app` Spotify tests that duplicate `:provider-spotify` behaviour
-  (`SpotifyViewModelEventTest`, `SpotifyFallbackStateTest`). `SpotifyPaginationTest` went with
-  `95a2d7b8`; `SpotifyPersistenceTest` went with the suite split in `600e939`. Keep the
-  view-model-only assertions.
-- [ ] Cap the screenshot suite: keep one baseline per screen state that semantics tests cannot
-  express, drop variants that only re-render a covered state. `2690b68` dropped the About
-  baseline; the rest still stand.
-
-The fixture moves and the contract opt-in are done: `MediaKeyFixtures`, `RecordingServiceRuntime`
-and `TestAudioStream` live in `core/src/testFixtures`, and the account-scoped
-`ServiceRuntimeContractTest` is inherited by all five providers (Spotify, Jellyfin, Plex,
-Subsonic, Local).
-
 ## Spotify playback resilience
 
 **Where:** `provider-spotify/.../data/SpotifyStallRecovery.kt`, `SpotifySession.kt`,
 `playback/SpotifyAudioSink.kt`, `playback/SpotifyAudioTrack.kt`,
-`core/.../playback/PlaybackController.kt`.
+`core/.../playback/PlaybackController.kt`; provider context in
+[`../dev/providers/spotify.md`](../dev/providers/spotify.md).
 
 The split is deliberate: a short drought must be survived by the buffer, and only a pipeline that
 is really gone may spend an attempt. The sink's `AudioTrack` holds 1.5 s of PCM while a track still
@@ -58,7 +40,6 @@ budget stops playback visibly instead of walking the queue.
       handles `LOSS` and `LOSS_TRANSIENT` by pausing; there is no duck-and-restore path).
 - [ ] Report playback progress/scrobbles to Spotify. The `PlaybackReporter` machinery exists and
       Plex and Jellyfin wire their own reporters; Spotify has none.
-- [ ] Playlist creation and writes while degraded (intentionally absent).
 
 ## Kotlin 2.5 return-value warnings
 
@@ -75,6 +56,7 @@ unreadable. The checker is worth having: the same pass found three real nits tha
   pattern; `try`/`catch` or an explicit `.onFailure` both read as intent) and delete the flag. Worth
   doing file by file when the surrounding code is touched, not as one mechanical sweep: several of
   these swallow a failure that the caller may want to see.
+
 ## Up from the search field does not leave it
 
 **Where:** `app/.../search/SearchScreen.kt` (the field's `onPreviewKeyEvent`),
@@ -91,7 +73,7 @@ and the assertion passes without ever reaching the field.
 This is not caused by the 1.13 bump: Robolectric reported `InputMode.Touch` under the old rule too
 (probed on both BOMs), so the two Up tests never tested the field's own handling. 1.13 only made it
 visible, because its parameterless rule now sets the input mode explicitly (see
-[`decisions.md`](decisions.md), "Compose 1.13 re-sources the focus band").
+[`../dev/focus.md`](../dev/focus.md) and [`../dev/testing.md`](../dev/testing.md)).
 
 - [ ] Decide whether Up must leave the field at all. If it must, take the key in the app's own
       `onPreviewKeyEvent` — it already owns the submit keys ahead of the field — and put this file
@@ -150,8 +132,8 @@ box (0.43 where a uniform step would give 0.40). Any card-sized item in any list
 **Where:** upstream `librespot-metadata` (`track.rs`, `audio/item.rs`) and `librespot-playback`
 (`player.rs`); evidence gathered from `native/sidetrack-spotify/src/catalog.rs`
 
-Sidetrack no longer needs this — `312cafa` reads `canonical_uri` in its own catalogue and plays the
-replacement — but librespot itself still cannot. `optional string canonical_uri = 36` is declared in
+Sidetrack no longer needs this — its own catalogue reads `canonical_uri` and plays the replacement —
+but librespot itself still cannot. `optional string canonical_uri = 36` is declared in
 `protocol/proto/metadata.proto` and referenced nowhere else in the tree (API crate included), while
 `PlayerTrackLoader::find_available_alternative` decides: availability error → give up; files → play;
 `alternatives` → try them; otherwise log "Track should be available, but no alternatives found". A

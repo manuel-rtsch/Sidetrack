@@ -169,7 +169,7 @@ The three prompt kinds and the close-square rule are Sidekit's. Sidetrack's spec
 - **Two restore semantics stay named.** Most edits are applied immediately and the restore replays
   the inverse; the playlist delete is deferred, so `Restore playlist` cancels a write that has not
   happened yet, and the close square commits it. Removing a row from a playlist cannot be restored
-  by any provider, so it is a confirmation, not an offer (`provider-capabilities.md`).
+  by any provider, so it is a confirmation, not an offer ([`providers/README.md`](providers/README.md)).
 - **Two edits deliberately raise nothing.** A queue reorder ends with Done, so the mode's own commit
   is the confirmation. Removing one search term is a notice, not an offer: the term is one keystroke
   to type again. A playlist rename raises no offer either: it is part of the editor's draft until
@@ -185,8 +185,7 @@ The three prompt kinds and the close-square rule are Sidekit's. Sidetrack's spec
   good, the row that took its place gets the cursor.
 - **Labels come from Sidetrack's own resources**, like every other sentence in the app, so a
   Sidekit `SideAction` never supplies a default that could change language on its own. Adding a
-  `values-<language>` file translates the bar with the screen; see [`copy.md`](copy.md) and
-  [`decisions.md`](../todo/decisions.md), "Copy lives in resources".
+  `values-<language>` file translates the bar with the screen; see [`copy.md`](copy.md).
 
 ## Now Playing is two options and three controls
 
@@ -199,27 +198,23 @@ and its description carries the sentence the screen has no room to print ("Sleep
 23 minutes").
 
 **Save is the like square where the account cannot edit playlists, and the Save-to square where it
-can.** Both write Liked Songs first, so only one of them can be the bar's second slot. The old rule
-made it the like, because a like on Now Playing is the one gesture a player has to have in one
-press, and pairing the square with a `Save to` entry would have put the page's two Membership paths
-back on one item — the thing the page replaced. But the like only ever wrote Liked Songs, and the
-playlists waited two taps deep: Options → `Open queue` → the current row's gutter. An account that
-can edit playlists now gets the square that opens the Save-to page itself — the Membership verb the
-row and the page already use, accent in both states, its description saying whether the track is
-already in Liked Songs — while an account that cannot keeps the one-press like, green while liked,
-because for it the page does not exist.
+can.** Both write Liked Songs first, so only one of them can be the bar's second slot. A like on
+Now Playing is the one gesture a player has to have in one press, and pairing the square with a
+`Save to` entry would put the page's two Membership paths on one item. A like alone also writes
+only Liked Songs and leaves playlists two taps deep: Options → `Open queue` → the current row's
+gutter. An account that can edit playlists therefore gets the square that opens the Save-to page —
+the Membership verb the row and the page already use, accent in both states, its description saying
+whether the track is already in Liked Songs — while an account that cannot keeps the one-press like,
+green while liked, because for it the page does not exist.
 
-The timer spent a while as words on the body — a status row, then a chip between the two times of
-the seek row, which bought the cover a band of height and lost the words: at that size, in green, a
-paragraph of countdown was decoration nobody read, and it competed with the times for the width a
-long track spends. As a square beside Back it says less and says it reliably, and the countdown
-itself is on the Sleep timer screen and on Home's overline, where the tile already carries "23 MIN
-LEFT".
+The sleep timer is a square beside Back rather than body text: at that size, in green, a paragraph of
+countdown reads as decoration and competes with the times for the width a long track spends. The
+square says less and says it reliably, and the countdown itself is on the Sleep timer screen and on
+Home's overline, where the tile already carries "23 MIN LEFT".
 
 The album is the cover tile, and in the backdrop layout — where the cover is the background — the
-album row between the two times of the seek row, which is also what keeps the album in the keypad's
-reach. The slot is the one the timer left, so the row costs the screen no height of its own. The
-artist is the creator line under the title in both.
+album row between the two times of the seek row, which also keeps the album in the keypad's reach
+without costing the screen height of its own. The artist is the creator line under the title in both.
 
 **Now playing is the touch stand-in for the Y key.** The keypad opens Now Playing from every screen
 with Y; a touch user has no such key, so a content screen offers the entry, and Options then the
@@ -237,7 +232,8 @@ an On/Off that leaves the reader to guess what "On" is.
 
 ## Playback has three gestures
 
-Each is one function with one meaning everywhere. The page's two starts — the Play tile and
+Transport state and seek behaviour are in [`playback.md`](playback.md). Each gesture is one
+function with one meaning everywhere. The page's two starts — the Play tile and
 `Play shuffled` — are options on that page, not a fourth gesture: both replace the queue and both
 are offered back.
 
@@ -262,8 +258,8 @@ is ever added for another reason.
 **The page's Play tile plays from here.** It starts the page at its first row (or its latest
 episode, or the station from the top), the rows after it become Up next and the rows above it become
 the way back, most recent first, behind whatever played before. The bar offers it back as
-`Restore queue`, and the offer now appears whenever something was lost — a tail *or* a history. A
-tap never has to be offered back because it never takes anything away.
+`Restore queue`, and the offer appears whenever something was lost — a tail *or* a history. A tap
+never has to be offered back because it never takes anything away.
 
 **`Play shuffled` is the page's other start.** It picks one row and puts every other row behind it
 in random order, so an album or playlist can be shuffled from its own page instead of turning the
@@ -301,9 +297,8 @@ all members already, so the page opens with the Liked tile on, and that tile is 
 pressing it unlikes the track and raises the same `Restore track` offer, which re-saves it through
 the same ensure-saved path, and the row returns to the list if it is taken. A second row verb for
 that removal would need a third slot and a second Membership entry, both of which the bar refuses.
-Adding to a playlist is a creation and reports a notice instead. The page replaces both the old Like
-entry and the old Add to playlist action; a track row therefore has exactly one Membership entry,
-not two.
+Adding to a playlist is a creation and reports a notice instead. This page is a track row's single
+Membership destination beyond the bar, so a row has exactly one Membership entry, not two.
 
 ## A playlist the account can edit has one management surface: its editor
 
@@ -373,10 +368,9 @@ outlined; row badges always use the filled glyph because they only appear when t
 - Some screens still publish no options and show the grey "No options here" button for a moment:
   Account, Audio quality, Playback, Appearance, Sleep timer, About, Keypad settings, Sign in, the
   service picker, New playlist, Save to, Notes, Artwork. Empty options are only defensible for
-  transient states (nothing playing, queue reordering). Settings itself is no longer one of them:
-  its Options bar holds the destructive `Clear cache (69 MB)` entry, labelled with the size it
-  removes. The Account page spends its one action on a full-width `Sign out` row instead, so its
-  Options is empty on purpose.
+  transient states (nothing playing, queue reordering). Settings is not one: its Options bar holds
+  the destructive `Clear cache (69 MB)` entry, labelled with the size it removes. The Account page
+  spends its one action on a full-width `Sign out` row instead, so its Options is empty on purpose.
 - "Now playing" is deliberately absent from Home (its tile is one tap), from the collection pages
   (whose Options slot is `Play shuffled`), and from every Settings-like screen. A deep settings page
   — Account, Audio quality, Playback, Appearance, Keypad, Keypad module, About — is therefore three

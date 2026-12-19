@@ -50,7 +50,11 @@ Tests live with their subject. A test that needs both a provider and `KnownServi
 
 Every provider gets its own names for the encrypted credential store and for the queue, history,
 resume and settings files, and the Subsonic family derives them from the entry's `ServiceId` (see
-`SubsonicFamily`). Two accounts on one device therefore never mix.
+`SubsonicFamily`). Two accounts on one device therefore never mix. Manual Library order is an
+app-side overlay rather than provider state; its projection, persistence and account clearing are
+in [`ui.md`](ui.md#manual-library-order). Search history is one global `searchHistory` key in
+`SidetrackLocalSettings`, deliberately not per-service: a search term is user intent, not service
+configuration, while `searchScopes` and `lastServerUrl` stay keyed by `service.value`.
 
 ## Adding a provider
 
@@ -60,5 +64,5 @@ resume and settings files, and the Subsonic family derives them from the entry's
 4. Capability rows, library filters and search scopes follow from the capability set; the UI
    needs no per-provider branch.
 
-`provider-capabilities.md` records what each provider implements; the notes under `providers/`
+`providers/README.md` records what each provider implements; the notes under `providers/`
 record the non-obvious wire decisions.

@@ -14,8 +14,8 @@ cost and by what they need, so the default loop stays fast and hermetic.
 | `./gradlew testDebugUnitTest -PsidetrackIntegration` | adds the live-server tests (`*IntegrationTest`) | reachable Navidrome/Jellyfin/Plex |
 | `./gradlew :app:connectedDebugAndroidTest` | the instrumented suites (`app/src/androidTest`) | a device or booted emulator |
 
-Screenshot tests verify by default. Recording is opt-in (`-PsidetrackScreenshotsRecord`): a suite
-that records on every run can never fail.
+With `-PsidetrackScreenshots`, screenshot tests verify by default; recording is opt-in
+(`-PsidetrackScreenshotsRecord`): a suite that records on every run can never fail.
 
 `*IntegrationTest` classes are excluded from the default run and only execute with
 `-PsidetrackIntegration`. Each one skips itself when its env vars are absent, so they can also be
@@ -27,6 +27,19 @@ A skipped integration suite still prints `BUILD SUCCESSFUL`, so the exit code ca
 run proved anything. Read `build/test-results/testDebugUnitTest/*.xml` instead: `skipped="0"` and a
 fresh `timestamp=` on the `<testsuite>` mean the suite actually ran. Gradle re-serves a cached
 `<tests>` block after `--stop`, so add `--rerun` when the result has to be current.
+
+## Live-server suites
+
+Live tests are read-only and opt-in, and the documented containers use the versions the app claims:
+Jellyfin `12.x` (10.10 is refused at sign-in before a case runs), a reachable Navidrome and Plex.
+
+- **A live case pins only what its query can rank.** Jellyfin's `/Search/Hints` returns the album
+  for an album name and the track for a track title; the Jellyfin suite therefore exercises the
+  track mapping with a track title and the album mapping with the album's own name scoped to
+  albums, rather than demanding a ranking the server does not owe.
+- **Count the whole list, not one page.** A playlist of 202 tracks compared against a single
+  `0..200` page reads as a server bug when the test truncated it; page to the end before counting or
+  asserting on the list.
 
 ## Where tests live
 
@@ -43,6 +56,40 @@ fresh `timestamp=` on the `<testsuite>` mean the suite actually ran. Gradle re-s
 
 Pure logic lives in `:core` and is tested there: no Compose rule, no Robolectric where avoidable,
 so those tests run in seconds instead of minutes.
+
+## Code duplication and shared shapes
+
+PMD CPD runs at 80 tokens with `--ignore-identifiers --ignore-literals`; the budget in
+`sidetrack.cpd.maxDuplicateLines` (`gradle.properties`) is **0**. `./gradlew cpd` writes the report
+and CI runs `cpdCheck`. A new group means a helper, not a budget bump; lower the budget in the same
+commit that lands a deduplication. CPD cannot see copies below 80 tokens, so the shared shapes below
+are kept by convention as well as by the gate.
+
+- **Two category lists, one body.** The Library category page and a search result set draw
+  `CategoryMediaList`; items, `CategoryPageState`, the category row, the empty row and `showDuration`
+  are shared. Row verbs travel as one `MediaRowActions` bundle from the graph through
+  `MediaListRow`, while the changing row state stays separate. Not taken: one screen with an
+  `isSearch` flag, which would bring back five result lists' branches.
+- **Reading positions have one choreography and two policies.** `rememberCategoryViewport` records
+  the category left, restores the one entered and returns the cursor to the row;
+  `rememberLibraryViewport` saves positions across process death, `rememberSearchViewport` drops
+  them per query and corrects the selection, and both return `CategoryViewportState<T>`.
+- **The back stack has one return position, `rememberReturnPosition`.** It captures the scroll slot
+  and focused row key as they settle and restores them on the returning composition. A destination
+  reused for another page passes that page as its `identity` and starts at the top. Not taken: a
+  registry of `LazyListState`s in the view model, which restores scroll but not the cursor.
+- **A return to a category is not a visit.** `rememberLastFocusedRowKey` keeps the cursor saveably;
+  a returning screen at its previous slot never scrolls to the top. `rememberReopened` tells an
+  entry from a return, so an entry may shrink a paged list back to its first page while a return may
+  not. The rendered length follows the same rule: History's page counter and the queue's shown-upcoming
+  counter are saveable because a shorter list cannot restore the position it left.
+- **Providers answer paging, refusal and encoding through `:core`.** `Page.windowed`, `Page.mapRows` /
+  `asEntries`, `ServiceFailure.forHttpStatus`, `notConnected`, `requireOwnService` and `urlEncode`
+  replace per-provider copies. What stays with a provider is what is genuinely not the same:
+  Subsonic's response codes, Jellyfin's two sides of the sign-in line, and YouTube Music's InnerTube
+  cursor.
+- **Paged lists share `TaskRegistry.loadMorePage`.** A list that may not page passes `hasMore = false`;
+  a page whose list is gone returns a null notice so a stale search page stays silent.
 
 ## Shared fixtures
 
@@ -61,6 +108,30 @@ live in `:app` just to reach a helper:
 need Compose and the Sidekit design module, which `:core` does not depend on. It is a developer
 preview helper, not a playback fixture.
 
+## One contract, one witness per surface
+
+- **The account-scoped contract is the runtime test.** `ServiceRuntimeContractTest` pins queue,
+  history, resume point, settings, sign-out and cache rules for every provider. Its two seams are
+  `seedSignedIn` (a credential need not be a stored document — the device grant is the platform's)
+  and `stateFile` (Spotify keeps its unprefixed queue/history/resume names so an upgrade does not
+  lose them). Per-provider tests keep identity, sign-in flow, mapping and token handling.
+- **A test that only asserts its own fixture is not a test.** Provider suites already pin the real
+  paging and mapping; an app-side suite that asserted a mock data source's slicing was deleted.
+- **A mapping test must transform something or pin a wire format.** A case earns its place when the
+  input and answer have different shapes (SDK/JSON field moved onto the neutral model, ticks to
+  milliseconds, fallback for a missing field) or when it pins bytes only that test can see (a query
+  name, `static=true`, the Subsonic signature, an `.m3u8` line). Literal round-trips, capability
+  dumps and interface reachability checks are change detectors; the capability table in
+  [`providers/README.md`](providers/README.md) is the record. `*IntegrationTest` files are
+  out of scope because they guard themselves with `Assume`.
+- **A `:app` Spotify test that pins a view-model decision stays.** `SpotifyViewModelEventTest` and
+  `SpotifyFallbackStateTest` are the only witnesses for `PlaybackDriver`, `PlaybackClock` and the
+  skip-on-refusal rule. Their names are historical, not a sign they duplicate provider tests.
+- **A baseline earns its place by showing what semantics cannot.** One drawn branch per state; drop
+  a variant covered by a semantics test or by two already-covered states. The four portfolio colour
+  sets are a capture source for the render pipeline, not coverage, and stay out of the ordinary
+  suite with the store shots.
+
 ## Instrumented tests
 
 Three suites live in `app/src/androidTest` and run on a device or emulator, not on the JVM:
@@ -72,9 +143,8 @@ Three suites live in `app/src/androidTest` and run on a device or emulator, not 
 | `SpotifyPlaybackServiceInstrumentedTest` | `PlaybackService` enters the foreground and posts a notification with its channel, transport actions and ongoing flag |
 
 Robolectric shadows the notification service, audio focus, the media session and
-`ACTION_AUDIO_BECOMING_NOISY`, so none of these can be a unit test. They are not optional either:
-the notification path went unnoticed and red until the 0.4.0 release review, which is why the
-suite now runs in CI rather than on request.
+`ACTION_AUDIO_BECOMING_NOISY`, so none of these can be a unit test. They are not optional: the
+notification path has no unit-test substitute, so the suite runs in CI rather than on request.
 
 ```bash
 ./gradlew :app:connectedDebugAndroidTest          # needs a device or a booted emulator
@@ -92,10 +162,11 @@ not fail in the unit suite; it fails later, while packaging the androidTest APK.
 ## Baseline profile
 
 The profile ships as committed rules in `app/src/main/baselineProfiles/`: `baseline-prof.txt` for the
-app and `startup-prof.txt` for the launch. They are the difference between a fresh sideload's first
-scroll running JIT-compiled and running ahead-of-time. Nothing in our distribution chain compiles an
-APK at install — install-time AOT from cloud profiles is a Play feature — so the app has to bring
-the profile itself.
+app and `startup-prof.txt` for the launch. Committing them keeps an ordinary build from needing a
+phone on the desk, makes them reviewable in the diff and reproducible with the command below. They
+are the difference between a fresh sideload's first scroll running JIT-compiled and running
+ahead-of-time. Nothing in our distribution chain compiles an APK at install — install-time AOT from
+cloud profiles is a Play feature — so the app has to bring the profile itself.
 
 The producer is `:baselineprofile`, a `com.android.test` module. It drives `:app`'s `fixture` build
 type: the demo catalogue, so a run needs no account for its content and repeats identically, and
@@ -105,8 +176,11 @@ unminified, so the collected rules name source symbols. The plugin generates its
 names while assembling, and every variant packages the result.
 
 Generation needs a device that allows profile collection: **API 33 or newer, or a rooted API 28+
-device** (`adb root`). The fixture build also has to be signed in once — its content is the demo
-pack, but the session is a real one:
+device** (`adb root`). The profile is commonly generated on a rooted API-31 emulator: rules are
+dex-level, so `x86_64` records the same rules `arm64` applies, and the journeys' timings are not
+what the run is for. Not taken: generating from `release`, which names obfuscated symbols and
+depends on whose account is signed in. The fixture build also has to be signed in once — its
+content is the demo pack, but the session is a real one:
 
 ```bash
 ./gradlew :app:installNonMinifiedFixture       # then sign in to Spotify on the device
@@ -203,6 +277,10 @@ focus commands and `A2DP` device log, which survive longer than logcat here.
 - A test that needs the notification service, the media session, audio focus or a real decoder goes
   in `app/src/androidTest`: Robolectric shadows all four, and a unit test there would pass while the
   device path stayed broken.
+- A Compose test that walks a list with the D-pad opens with
+  `createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))`: Compose 1.13's
+  parameterless rule starts in touch mode, where the platform swallows the first key press. Other
+  tests keep the default unless they specifically test touch input.
 - A test in `:core`'s `src/testFixtures` is dexed into the instrumented APK, so its name is a plain
   identifier (`settingsChangesApplyImmediately`), never a backticked sentence.
 - Prefer a provider module test over an `:app` test for provider-owned behaviour; `:app` should
