@@ -353,17 +353,20 @@ while their surfaces say what they act on (an entry starts this page; the square
 the queue's mode). The category row is the one noun that reuses the queue glyph: a playlist *is* a
 list of tracks, and `PlaylistAdd`'s plus reads as "create" — a verb the cell does not perform.
 `Shows` wears `Mic`, not the screen-with-a-play square: a show is heard, and `SmartDisplay` read as
-a video player. The two glyphs name **what is saved**, not which screen is showing: the heart
-(`Favorite`) is Liked Songs — the Save-to tile, a track's `Save to`, the Liked list's `Unsave`, Now
-Playing's Save square and the `Liked songs` filter — and the bookmark (`Bookmark`/`BookmarkBorder`)
-is a saved collection — an album, a playlist, a show, on their rows and their pages. A like is never
-a bookmark.
+a video player.
 
-A row or a tile may pair a glyph with its opposite (`Bookmark`/`BookmarkBorder`,
-`Artist`/`ArtistBorder`); a control beside Back does not, because Sidekit ships no outline heart.
-Now Playing's Save is therefore the heart in both states, and says on or off the way the sleep
-timer and Shuffle do: tone, plus a description that names the state ("Add Afterglow to Liked
-Songs" / "Afterglow is in Liked Songs"). `OptionsBuilderTest` pins the split.
+**Style.** Action and button glyphs use Material Symbols Rounded **outlined**. The filled `*Fill`
+variant is reserved for an active state mark or badge (`FavoriteFill`, `BookmarkFill`,
+`ArtistFill`), or for the category/nav-row buttons, which are always filled; it never replaces an
+action's outlined glyph just because the item is saved or followed. The two glyphs name **what is
+saved**, not which screen is showing: the heart
+(`Favorite`/`FavoriteFill`) is Liked Songs — the Save-to tile, a track's `Save to`, the Liked list's
+`Unsave`, Now Playing's Save square and the `Liked songs` filter — and the bookmark
+(`Bookmark`/`BookmarkFill`) is a saved collection — an album, a playlist, a show, on their rows and
+their pages. A like is never a bookmark. A toggle tile fills in its on state
+(`likedGlyph`, `savedCollectionGlyph`, `followGlyph`), while row actions and `Save to` stay
+outlined; row badges always use the filled glyph because they only appear when the fact holds.
+`OptionsBuilderTest` pins the split.
 
 ## Known gaps
 

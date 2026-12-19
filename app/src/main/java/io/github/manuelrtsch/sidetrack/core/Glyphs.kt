@@ -13,6 +13,15 @@ import hrln.interactive.sidekit.design.icons.SidekitIcon
  */
 internal val likeGlyph: SidekitIcon = SidekitIcon.Favorite
 
+/** The heart in its two styles: outlined for the action, filled for the active state mark. */
+
+internal fun likedGlyph(saved: Boolean): SidekitIcon =
+    if (saved) SidekitIcon.FavoriteFill else SidekitIcon.Favorite
+
 /** The library glyph: filled once the collection is saved, outlined while it is not. */
 internal fun savedCollectionGlyph(saved: Boolean): SidekitIcon =
-    if (saved) SidekitIcon.Bookmark else SidekitIcon.BookmarkBorder
+    if (saved) SidekitIcon.BookmarkFill else SidekitIcon.Bookmark
+
+/** The artist glyph: filled while followed, outlined otherwise. */
+internal fun followGlyph(followed: Boolean): SidekitIcon =
+    if (followed) SidekitIcon.ArtistFill else SidekitIcon.Artist

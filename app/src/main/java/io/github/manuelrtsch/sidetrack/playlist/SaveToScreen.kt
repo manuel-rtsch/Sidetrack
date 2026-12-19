@@ -46,7 +46,7 @@ import io.github.manuelrtsch.sidetrack.core.cancel
 import io.github.manuelrtsch.sidetrack.core.chrome
 import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.library
-import io.github.manuelrtsch.sidetrack.core.likeGlyph
+import io.github.manuelrtsch.sidetrack.core.likedGlyph
 import io.github.manuelrtsch.sidetrack.core.loadFailed
 import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.core.more
@@ -381,7 +381,7 @@ private fun SaveToTiles(
             track.artUrl
         )
         IconTile(
-            likeGlyph,
+            likedGlyph(saved),
             if (saved) {
                 resources.getString(
                     R.string.a11y_save_to_liked

@@ -54,7 +54,7 @@ private val followingLabel = R.string.a11y_following
  */
 internal fun savedBadge(item: Any, saved: SavedUiState): SavedBadge? = when (item) {
     is Track -> if (item.key.encode() in saved.savedTrackIds) {
-        SavedBadge(likeGlyph, savedLabel)
+        SavedBadge(SidekitIcon.FavoriteFill, savedLabel)
     } else {
         null
     }
@@ -62,7 +62,7 @@ internal fun savedBadge(item: Any, saved: SavedUiState): SavedBadge? = when (ite
     // Following is its own vocabulary: an artist is not "saved", and the word a screen reader
     // hears is the one the artist page's Follow tile uses.
     is Artist -> if (item.key.encode() in saved.followedArtistIds) {
-        SavedBadge(SidekitIcon.Artist, followingLabel)
+        SavedBadge(SidekitIcon.ArtistFill, followingLabel)
     } else {
         null
     }
@@ -80,7 +80,7 @@ private fun savedCollectionBadge(key: MediaKey, saved: SavedUiState): SavedBadge
     if (key.encode() in
         saved.savedCollectionKeys
     ) {
-        SavedBadge(SidekitIcon.Bookmark, savedLabel)
+        SavedBadge(SidekitIcon.BookmarkFill, savedLabel)
     } else {
         null
     }

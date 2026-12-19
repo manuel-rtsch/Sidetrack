@@ -154,7 +154,7 @@ class PlaybackService : Service() {
      */
     private fun placeholderNotification(): Notification =
         Notification.Builder(this, PlaybackNotificationHooks.CHANNEL_ID)
-            .setSmallIcon(SidekitIcon.MusicNote2.drawable)
+            .setSmallIcon(SidekitIcon.MusicNote2Fill.drawable)
             .setContentTitle(getString(R.string.app_name))
             .setContentIntent(openIntent())
             .setOngoing(true)
@@ -181,7 +181,7 @@ class PlaybackService : Service() {
             }
         }
         return Notification.Builder(this, playback.notificationChannelId)
-            .setSmallIcon(SidekitIcon.MusicNote2.drawable)
+            .setSmallIcon(SidekitIcon.MusicNote2Fill.drawable)
             .setContentTitle(playback.current?.title ?: getString(R.string.app_name))
             .setContentText(contentText)
             .setSubText(if (timerSuffix != null) getString(R.string.sleep_timer) else null)

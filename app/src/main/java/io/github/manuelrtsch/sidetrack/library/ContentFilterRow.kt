@@ -34,7 +34,6 @@ import io.github.manuelrtsch.sidetrack.core.TileTone
 import io.github.manuelrtsch.sidetrack.core.empty
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.library
-import io.github.manuelrtsch.sidetrack.core.likeGlyph
 import io.github.manuelrtsch.sidetrack.core.loading
 import io.github.manuelrtsch.sidetrack.core.rememberMediaRowMetrics
 import io.github.manuelrtsch.sidetrack.core.resolve
@@ -236,10 +235,10 @@ private fun <T> focusAdjacent(
  *  book's pages: the listening is the point, the reading is what is being listened to. */
 private val LibraryFilter.icon: SidekitIcon
     get() = when (this) {
-        LibraryFilter.LikedSongs -> likeGlyph
-        LibraryFilter.Playlists -> SidekitIcon.QueueMusic
-        LibraryFilter.Albums -> SidekitIcon.Album
-        LibraryFilter.Artists -> SidekitIcon.Artist
-        LibraryFilter.Shows -> SidekitIcon.Mic
-        LibraryFilter.Audiobooks -> SidekitIcon.Docs
+        LibraryFilter.LikedSongs -> SidekitIcon.FavoriteFill
+        LibraryFilter.Playlists -> SidekitIcon.QueueMusicFill
+        LibraryFilter.Albums -> SidekitIcon.AlbumFill
+        LibraryFilter.Artists -> SidekitIcon.ArtistFill
+        LibraryFilter.Shows -> SidekitIcon.MicFill
+        LibraryFilter.Audiobooks -> SidekitIcon.DocsFill
     }

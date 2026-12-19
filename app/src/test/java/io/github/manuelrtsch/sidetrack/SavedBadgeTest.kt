@@ -42,7 +42,7 @@ class SavedBadgeTest {
     @get:Rule val compose = createComposeRule()
 
     private val track = MockSpotifyDataSource.track("ns1")!!
-    private val saved = SavedBadge(likeGlyph, R.string.a11y_saved)
+    private val saved = SavedBadge(SidekitIcon.FavoriteFill, R.string.a11y_saved)
     private val followed = SavedBadge(likeGlyph, R.string.a11y_following)
 
     private fun stateDescription(value: String) =
@@ -206,13 +206,16 @@ class SavedBadgeTest {
             followedArtistIds = setOf(artist.key.encode())
         )
 
-        assertEquals(SavedBadge(likeGlyph, R.string.a11y_saved), savedBadge(track, savedState))
         assertEquals(
-            SavedBadge(SidekitIcon.Bookmark, R.string.a11y_saved),
+            SavedBadge(SidekitIcon.FavoriteFill, R.string.a11y_saved),
+            savedBadge(track, savedState)
+        )
+        assertEquals(
+            SavedBadge(SidekitIcon.BookmarkFill, R.string.a11y_saved),
             savedBadge(album, savedState)
         )
         assertEquals(
-            SavedBadge(SidekitIcon.Artist, R.string.a11y_following),
+            SavedBadge(SidekitIcon.ArtistFill, R.string.a11y_following),
             savedBadge(artist, savedState)
         )
 

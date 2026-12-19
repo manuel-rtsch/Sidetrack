@@ -33,6 +33,7 @@ import io.github.manuelrtsch.sidetrack.core.TileTone
 import io.github.manuelrtsch.sidetrack.core.TrackRow
 import io.github.manuelrtsch.sidetrack.core.artistRadioAction
 import io.github.manuelrtsch.sidetrack.core.chrome
+import io.github.manuelrtsch.sidetrack.core.followGlyph
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.library
 import io.github.manuelrtsch.sidetrack.core.loading
@@ -187,7 +188,7 @@ fun ArtistScreen(
                 ) {
                     if (canFollow) {
                         IconTile(
-                            if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
+                            followGlyph(followed),
                             if (followed) {
                                 resources.getString(
                                     R.string.a11y_following

@@ -35,6 +35,13 @@ the contract wins.
   taken: anchoring every icon to a screen edge, which makes the glyph position depend on bar width
   instead of the action's meaning. The shared option and bar factories are pinned by
   `OptionsBuilderTest`.
+- **Action icons are Material Symbols Rounded outlined; filled means active state.** The action
+  glyph stays outlined in both states so the same press never changes weight; only a badge, a
+  toggle tile's on state, or a category/nav-row button always uses the `*Fill` variant
+  (`FavoriteFill`, `BookmarkFill`, `ArtistFill`, `AlbumFill`, `QueueMusicFill`, `MicFill`,
+  `DocsFill`, `MusicNote2Fill`).
+  `ArtistBorder`/`BookmarkBorder` go away because they mixed icon families and duplicated the
+  state pair. Not taken: making action icons filled or keeping per-widget outline/fill pairs.
 
 ## Copy lives in resources
 

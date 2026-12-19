@@ -134,7 +134,7 @@ fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowActio
         if (saved) R.string.a11y_remove_from_library else R.string.a11y_save_to_library,
         title
     ),
-    icon = savedCollectionGlyph(saved),
+    icon = SidekitIcon.Bookmark,
     // The press removes the item from the user's library, so it reads as the removal it is; the one
     // that adds reads as the commit it is. The caller offers the removal back through the undo
     // window, so the red never has to be the only thing saying it can come back.
@@ -151,7 +151,7 @@ fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowA
         if (followed) R.string.a11y_unfollow_name else R.string.a11y_follow_name,
         name
     ),
-    icon = if (followed) SidekitIcon.Artist else SidekitIcon.ArtistBorder,
+    icon = SidekitIcon.Artist,
     // Same two directions as Save/Unsave: following adds the artist to the user's library and
     // unfollowing takes them out of it (and, on the library's Followed artists list, off the
     // screen). The page tile keeps its green on-state; a row bar names the press.

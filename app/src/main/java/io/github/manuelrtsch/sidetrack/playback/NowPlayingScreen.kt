@@ -43,13 +43,13 @@ import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
+import io.github.manuelrtsch.sidetrack.Chapter
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
-import io.github.manuelrtsch.sidetrack.Chapter
-import io.github.manuelrtsch.sidetrack.chapterAt
 import io.github.manuelrtsch.sidetrack.app.StatusScreen
 import io.github.manuelrtsch.sidetrack.app.with
+import io.github.manuelrtsch.sidetrack.chapterAt
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.Cover
 import io.github.manuelrtsch.sidetrack.core.IconTile
@@ -181,13 +181,12 @@ fun NowPlayingScreen(
     val backdropped = current is Track && backdrop.enabled
     // The timer's state is not read here any more: the bar no longer has an entry for it, so only the
     // row itself collects the flow and a running countdown stops recomposing the whole screen.
-    // Episodes have no saved-track endpoint, so Save is a track-only action. The glyph is the heart
-    // in every state, because Liked Songs is the heart everywhere else (the Save-to tile and both
-    // row actions) and Sidekit ships no outline heart. What the press does is the account's: one
-    // that can edit playlists opens the Save-to page, so — like the row's Save-to action — the
-    // square takes no direction and stays accent in both states, its description saying whether the
-    // track is already in Liked Songs; one that cannot keeps the one-press like, green while liked,
-    // the same pair the sleep timer and Shuffle use.
+    // Episodes have no saved-track endpoint, so Save is a track-only action. Liked Songs is the
+    // outlined heart as an action and the filled heart while liked. What the press does is the
+    // account's: one that can edit playlists opens the Save-to page, so — like the row's Save-to
+    // action — the square takes no direction and stays accent in both states, its description saying
+    // whether the track is already in Liked Songs; one that cannot keeps the one-press like, green
+    // while liked, the same pair the sleep timer and Shuffle use.
     val resources = LocalContext.current.resources
     val save = remember(current?.id, savedCurrent, onSaveTo != null, showSave) {
         (current as? Track)?.takeIf { showSave }?.let { track ->
@@ -198,6 +197,7 @@ fun NowPlayingScreen(
                 toggleAction(
                     key = "save",
                     icon = likeGlyph,
+                    onIcon = SidekitIcon.FavoriteFill,
                     offLabel = resources.getString(R.string.a11y_now_playing_like, track.title),
                     onLabel = resources.getString(R.string.a11y_now_playing_liked, track.title),
                     on = savedCurrent,

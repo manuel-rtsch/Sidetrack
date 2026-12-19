@@ -793,11 +793,11 @@ internal fun SearchResults.sizeFor(scope: SearchScope): Int = itemsFor(scope).si
 /** The same five glyphs as the Library row: the two rows are one decision. */
 private val SearchScope.icon: SidekitIcon
     get() = when (this) {
-        SearchScope.Tracks -> SidekitIcon.MusicNote2
-        SearchScope.Playlists -> SidekitIcon.QueueMusic
-        SearchScope.Albums -> SidekitIcon.Album
-        SearchScope.Artists -> SidekitIcon.Artist
-        SearchScope.Shows -> SidekitIcon.Mic
+        SearchScope.Tracks -> SidekitIcon.MusicNote2Fill
+        SearchScope.Playlists -> SidekitIcon.QueueMusicFill
+        SearchScope.Albums -> SidekitIcon.AlbumFill
+        SearchScope.Artists -> SidekitIcon.ArtistFill
+        SearchScope.Shows -> SidekitIcon.MicFill
     }
 
 /** Lets the user choose which search categories are queried without hiding them in Options. */
