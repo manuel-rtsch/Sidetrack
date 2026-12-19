@@ -120,6 +120,22 @@ class SdkJellyfinApi(context: Context, private val credentials: JellyfinCredenti
         ).content.toPage()
     }
 
+    // Audiobooks are their own BaseItemKind on the server, beside Audio: a query for Audio never
+    // answers them, and the whole category was invisible until this query existed. Each book is a
+    // single playable file with embedded chapters, so it maps onto a Track like any audio.
+    override suspend fun audiobooks(offset: Int, limit: Int): JellyfinPage = call {
+        api.libraryApi.getItems(
+            userId = userId,
+            includeItemTypes = listOf(BaseItemKind.AUDIO_BOOK),
+            recursive = true,
+            startIndex = offset,
+            limit = limit,
+            sortBy = listOf(ItemSortBy.SORT_NAME),
+            fields = ITEM_FIELDS,
+            enableUserData = true
+        ).content.toPage()
+    }
+
     override suspend fun favoriteArtists(offset: Int, limit: Int): JellyfinPage = call {
         api.libraryApi.getItems(
             userId = userId,
@@ -228,7 +244,11 @@ class SdkJellyfinApi(context: Context, private val credentials: JellyfinCredenti
         limit: Int
     ): JellyfinSearchResult = call {
         val kinds = buildList {
-            if (SearchScope.Tracks in scopes) add(BaseItemKind.AUDIO)
+            if (SearchScope.Tracks in scopes) {
+                // An audiobook is a track wearing another kind; the Tracks scope should find it.
+                add(BaseItemKind.AUDIO)
+                add(BaseItemKind.AUDIO_BOOK)
+            }
             if (SearchScope.Artists in scopes) add(BaseItemKind.MUSIC_ARTIST)
             if (SearchScope.Albums in scopes) add(BaseItemKind.MUSIC_ALBUM)
             if (SearchScope.Playlists in scopes) add(BaseItemKind.PLAYLIST)

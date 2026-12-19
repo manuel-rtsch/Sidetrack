@@ -30,12 +30,13 @@ internal object MusicLibraryTree {
         LibrarySection.Albums -> LIKED_ALBUMS
         LibrarySection.Artists -> LIBRARY_ARTISTS
         LibrarySection.Shows -> null
+        LibrarySection.Audiobooks -> null
     }
 
     fun page(root: JsonElement, section: LibrarySection): YouTubePage<YouTubeRow> = when (section) {
         LibrarySection.Liked, LibrarySection.Artists -> shelf(root, section)
         LibrarySection.Albums, LibrarySection.Playlists -> grid(root, section)
-        LibrarySection.Shows -> YouTubePage()
+        LibrarySection.Shows, LibrarySection.Audiobooks -> YouTubePage()
     }
 
     /** Liked songs and library artists: the list rows a search shelf also uses. */

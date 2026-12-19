@@ -55,6 +55,8 @@ class NativeSpotifyCatalog(
             LibraryFilter.Albums -> array.albums()
             LibraryFilter.Artists -> array.artists()
             LibraryFilter.Shows -> array.shows()
+            // Spotify never draws the Audiobooks cell; the native catalog has no such list.
+            LibraryFilter.Audiobooks -> emptyList()
         }
         val total = payload?.optInt("total", -1)?.takeIf { it >= 0 }
         return Page.of(items, offset, limit, total)

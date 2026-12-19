@@ -14,6 +14,7 @@
     <string name="category_albums">Albums</string>
     <string name="category_playlists">Playlists</string>
     <string name="category_shows">Shows</string>
+    <string name="category_audiobooks">Audiobooks</string>
     <string name="category_liked_songs">Liked songs</string>
     <string name="category_followed_artists">Followed artists</string>
     <!-- Appended to a disabled category button's spoken label: "Shows, Not available". -->
@@ -25,16 +26,19 @@
     <string name="library_albums_empty">No saved albums</string>
     <string name="library_artists_empty">No followed artists</string>
     <string name="library_shows_empty">No saved shows</string>
+    <string name="library_audiobooks_empty">No audiobooks</string>
     <string name="library_liked_songs_loading">Loading liked songs…</string>
     <string name="library_playlists_loading">Loading playlists…</string>
     <string name="library_albums_loading">Loading albums…</string>
     <string name="library_artists_loading">Loading artists…</string>
     <string name="library_shows_loading">Loading shows…</string>
+    <string name="library_audiobooks_loading">Loading audiobooks…</string>
     <string name="library_liked_songs_load_failed">Couldn\'t load liked songs</string>
     <string name="library_playlists_load_failed">Couldn\'t load playlists</string>
     <string name="library_albums_load_failed">Couldn\'t load albums</string>
     <string name="library_artists_load_failed">Couldn\'t load artists</string>
     <string name="library_shows_load_failed">Couldn\'t load shows</string>
+    <string name="library_audiobooks_load_failed">Couldn\'t load audiobooks</string>
     <string name="library_liked_songs_more">More liked songs</string>
     <string name="library_no_top_tracks">No top tracks for this artist</string>
     <string name="library_no_songs_for_artist">No songs for this artist</string>
@@ -54,6 +58,7 @@
     <string name="more_albums">More albums</string>
     <string name="more_playlists">More playlists</string>
     <string name="more_shows">More shows</string>
+    <string name="more_audiobooks">More audiobooks</string>
     <string name="search_scope_nothing">Nothing</string>
     <string name="search_scope_everything">Everything</string>
     <string name="search_scope_all_but">All but %1$s</string>

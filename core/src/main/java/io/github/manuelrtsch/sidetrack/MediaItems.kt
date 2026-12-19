@@ -349,19 +349,23 @@ data class SearchResults(
 }
 
 /**
- * The library's five categories, in the order the category row draws them.
+ * The library's categories, in the order the category row draws them.
  *
  * The order is the app's, not the provider's: the first cell is always the flat list of tracks
  * (Liked Songs here, Tracks in search), then the shelves a listener uses every day. Search's row
  * follows it cell for cell, so stepping between the two screens never moves a category under the
  * user's cursor.
+ *
+ * [Audiobooks] is the service-aware last cell: a service that fills it (Jellyfin) draws it in the
+ * Shows slot's place — see [categoryRow].
  */
 enum class LibraryFilter {
     LikedSongs,
     Playlists,
     Albums,
     Artists,
-    Shows
+    Shows,
+    Audiobooks
 }
 
 /** The provider-side section a library category reads from. */
@@ -371,6 +375,16 @@ fun LibraryFilter.section(): LibrarySection = when (this) {
     LibraryFilter.Albums -> LibrarySection.Albums
     LibraryFilter.Artists -> LibrarySection.Artists
     LibraryFilter.Shows -> LibrarySection.Shows
+    LibraryFilter.Audiobooks -> LibrarySection.Audiobooks
+}
+
+/**
+ * The category cells the row draws for a service, in row order, from the filters it supports:
+ * Audiobooks appears only where the service fills it, and where it does, it takes the Shows
+ * slot's place — no service has both, and the row keeps its cells without reflowing.
+ */
+fun Set<LibraryFilter>.categoryRow(): List<LibraryFilter> = LibraryFilter.entries.filter {
+    it in this || (it == LibraryFilter.Shows && LibraryFilter.Audiobooks !in this)
 }
 
 /**

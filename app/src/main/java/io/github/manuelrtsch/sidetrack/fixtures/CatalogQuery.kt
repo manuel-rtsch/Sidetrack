@@ -34,7 +34,8 @@ internal fun catalogLibraryPage(
     playlists: List<Playlist>,
     albums: List<Album>,
     artists: List<Artist>,
-    shows: List<Show>
+    shows: List<Show>,
+    audiobooks: List<Track> = emptyList()
 ): Page<LibraryEntry> {
     val all: List<LibraryEntry> = when (filter) {
         LibraryFilter.LikedSongs -> liked
@@ -42,6 +43,7 @@ internal fun catalogLibraryPage(
         LibraryFilter.Albums -> albums
         LibraryFilter.Artists -> artists
         LibraryFilter.Shows -> shows
+        LibraryFilter.Audiobooks -> audiobooks
     }
     return Page.of(all.drop(offset).take(limit), offset, limit, all.size)
 }

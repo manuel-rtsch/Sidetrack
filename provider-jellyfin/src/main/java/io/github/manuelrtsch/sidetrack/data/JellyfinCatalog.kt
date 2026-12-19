@@ -69,6 +69,10 @@ class JellyfinCatalog(
             item.toArtist(client)
         }.asEntries()
 
+        LibrarySection.Audiobooks -> client().audiobooks(offset, limit).mapped { item, client ->
+            item.toTrack(client)
+        }.asEntries()
+
         LibrarySection.Shows -> Page()
     }
 

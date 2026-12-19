@@ -68,6 +68,8 @@ class LocalCatalog(
         }
 
         LibrarySection.Shows -> Page()
+
+        LibrarySection.Audiobooks -> Page()
     }
 
     override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? =

@@ -62,6 +62,17 @@ class JellyfinCatalogTest {
         assertTrue(catalog.library(LibrarySection.Shows, 0, 10).items.isEmpty())
     }
 
+    /** The server's `AudioBook` items are single playable files, so the section reads them as tracks. */
+    @Test fun `the audiobooks section reads its page as tracks`() = runTest {
+        api.audiobooks = JellyfinPage(
+            listOf(JellyfinItem(id = "ab1", name = "Foundation", kind = JellyfinKind.Audio)),
+            total = 1
+        )
+        val page = catalog.library(LibrarySection.Audiobooks, 0, 10)
+        assertEquals("ab1", (page.items.single() as Track).id)
+        assertEquals(ServiceId.Jellyfin, (page.items.single() as Track).service)
+    }
+
     /**
      * The window is the server's own statement: `startIndex` and `total` are its fields, so has-more
      * is read off them rather than off the requested limit. A library whose size is a whole number of

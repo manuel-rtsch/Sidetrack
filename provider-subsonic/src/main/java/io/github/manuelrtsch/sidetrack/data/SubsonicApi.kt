@@ -389,6 +389,8 @@ class SubsonicCatalog(
         )
 
         LibrarySection.Shows -> Page<LibraryEntry>()
+
+        LibrarySection.Audiobooks -> Page<LibraryEntry>()
     }
 
     override suspend fun collection(key: MediaKey, offset: Int, limit: Int): Collection? =

@@ -26,6 +26,7 @@ val LibraryFilter.label: UiText
             LibraryFilter.Albums -> R.string.category_albums
             LibraryFilter.Artists -> R.string.category_followed_artists
             LibraryFilter.Shows -> R.string.category_shows
+            LibraryFilter.Audiobooks -> R.string.category_audiobooks
         }
     )
 
@@ -41,6 +42,7 @@ val LibraryFilter.orderTitle: UiText
             LibraryFilter.Albums -> R.string.category_albums
             LibraryFilter.Artists -> R.string.category_artists
             LibraryFilter.Shows -> R.string.category_shows
+            LibraryFilter.Audiobooks -> R.string.category_audiobooks
         }
     )
 
@@ -52,6 +54,7 @@ val LibraryFilter.empty: UiText
             LibraryFilter.Albums -> R.string.library_albums_empty
             LibraryFilter.Artists -> R.string.library_artists_empty
             LibraryFilter.Shows -> R.string.library_shows_empty
+            LibraryFilter.Audiobooks -> R.string.library_audiobooks_empty
         }
     )
 
@@ -64,6 +67,7 @@ val LibraryFilter.loading: UiText
             LibraryFilter.Albums -> R.string.library_albums_loading
             LibraryFilter.Artists -> R.string.library_artists_loading
             LibraryFilter.Shows -> R.string.library_shows_loading
+            LibraryFilter.Audiobooks -> R.string.library_audiobooks_loading
         }
     )
 
@@ -75,6 +79,7 @@ val LibraryFilter.loadFailed: UiText
             LibraryFilter.Albums -> R.string.library_albums_load_failed
             LibraryFilter.Artists -> R.string.library_artists_load_failed
             LibraryFilter.Shows -> R.string.library_shows_load_failed
+            LibraryFilter.Audiobooks -> R.string.library_audiobooks_load_failed
         }
     )
 
@@ -86,6 +91,7 @@ val LibraryFilter.more: UiText
             LibraryFilter.Albums -> R.string.more_albums
             LibraryFilter.Artists -> R.string.more_artists
             LibraryFilter.Shows -> R.string.more_shows
+            LibraryFilter.Audiobooks -> R.string.more_audiobooks
         }
     )
 

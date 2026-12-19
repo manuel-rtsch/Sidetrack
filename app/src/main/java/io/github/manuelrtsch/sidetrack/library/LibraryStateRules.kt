@@ -33,7 +33,7 @@ internal fun SidetrackUiState.withSectionSaved(
     filter: LibraryFilter,
     items: List<Any>
 ): SidetrackUiState = when (filter) {
-    LibraryFilter.LikedSongs -> copy(
+    LibraryFilter.LikedSongs, LibraryFilter.Audiobooks -> copy(
         savedTrackIds = savedTrackIds + items.filterIsInstance<Track>().map { it.key.encode() }
     )
 

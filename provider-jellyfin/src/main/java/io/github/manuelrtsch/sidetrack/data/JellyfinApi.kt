@@ -14,6 +14,7 @@ interface JellyfinApi : PlaylistTransport {
     suspend fun likedSongs(offset: Int, limit: Int): JellyfinPage
     suspend fun playlists(offset: Int, limit: Int): JellyfinPage
     suspend fun albums(offset: Int, limit: Int): JellyfinPage
+    suspend fun audiobooks(offset: Int, limit: Int): JellyfinPage
     suspend fun favoriteArtists(offset: Int, limit: Int): JellyfinPage
 
     suspend fun item(id: String): JellyfinItem?

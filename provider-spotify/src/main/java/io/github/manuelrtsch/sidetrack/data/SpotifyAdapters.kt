@@ -28,6 +28,7 @@ private fun LibrarySection.toFilter(): LibraryFilter = when (this) {
     LibrarySection.Albums -> LibraryFilter.Albums
     LibrarySection.Artists -> LibraryFilter.Artists
     LibrarySection.Shows -> LibraryFilter.Shows
+    LibrarySection.Audiobooks -> LibraryFilter.Audiobooks
 }
 
 private fun MediaType.toCollectionType(): CollectionType? = when (this) {

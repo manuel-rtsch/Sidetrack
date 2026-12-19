@@ -28,6 +28,7 @@ import io.github.manuelrtsch.sidetrack.Artist
 import io.github.manuelrtsch.sidetrack.LibraryFilter
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.app.with
+import io.github.manuelrtsch.sidetrack.categoryRow
 import io.github.manuelrtsch.sidetrack.core.LocalCompactRows
 import io.github.manuelrtsch.sidetrack.core.TileTone
 import io.github.manuelrtsch.sidetrack.core.empty
@@ -90,7 +91,8 @@ internal fun LibraryFilterRow(
 ) {
     val resources = LocalContext.current.resources
     ContentFilterRow(
-        filters = LibraryFilter.entries,
+        // The cells this service draws: Audiobooks replaces the Shows slot where it is filled.
+        filters = supportedFilters.categoryRow(),
         selected = selected,
         icon = { it.icon },
         label = { it.label.resolve(resources) },
@@ -229,8 +231,9 @@ private fun <T> focusAdjacent(
     return null
 }
 
-/** The glyphs of the five library cells. Shows wear the microphone, not the display: a show is
- *  heard, and the wide screen-with-play square read as a video player. */
+/** The glyphs of the library cells. Shows wear the microphone, not the display: a show is
+ *  heard, and the wide screen-with-play square read as a video player. Audiobooks wear the
+ *  bookmark: a book's place, heard instead of read. */
 private val LibraryFilter.icon: SidekitIcon
     get() = when (this) {
         LibraryFilter.LikedSongs -> likeGlyph
@@ -238,4 +241,5 @@ private val LibraryFilter.icon: SidekitIcon
         LibraryFilter.Albums -> SidekitIcon.Album
         LibraryFilter.Artists -> SidekitIcon.Artist
         LibraryFilter.Shows -> SidekitIcon.Mic
+        LibraryFilter.Audiobooks -> SidekitIcon.Bookmark
     }

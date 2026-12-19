@@ -76,7 +76,7 @@ sealed interface LibraryEntry {
 }
 
 /** Library sections a service may expose. The UI renders only the supported ones. */
-enum class LibrarySection { Liked, Playlists, Albums, Artists, Shows }
+enum class LibrarySection { Liked, Playlists, Albums, Artists, Shows, Audiobooks }
 
 /**
  * Per-playlist permissions: the service-level question is [ServiceCapabilities.supportsPlaylistEdit];
@@ -211,9 +211,13 @@ data class ServiceCapabilities(
     val supportsScrobbling: Boolean = false
 ) {
     companion object {
-        /** A service that supports every capability this build knows about. */
+        /**
+         * A service that supports every capability this build knows about — except [LibrarySection.Audiobooks]:
+         * audiobooks are a media-server category (Jellyfin's `AudioBook` items), and a service that
+         * claims them would grow a cell its catalog cannot fill.
+         */
         val All = ServiceCapabilities(
-            librarySections = LibrarySection.entries.toSet(),
+            librarySections = LibrarySection.entries.toSet() - LibrarySection.Audiobooks,
             searchScopes = SearchScope.entries.toSet(),
             supportsPodcasts = true,
             supportsRadio = true,
@@ -270,7 +274,8 @@ data class ServiceCapabilities(
                 LibrarySection.Liked,
                 LibrarySection.Playlists,
                 LibrarySection.Albums,
-                LibrarySection.Artists
+                LibrarySection.Artists,
+                LibrarySection.Audiobooks
             ),
             searchScopes = setOf(
                 SearchScope.Tracks,

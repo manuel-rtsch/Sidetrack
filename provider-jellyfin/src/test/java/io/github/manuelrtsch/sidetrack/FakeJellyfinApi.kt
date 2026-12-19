@@ -16,6 +16,7 @@ internal class FakeJellyfinApi : JellyfinApi {
     var liked = JellyfinPage()
     var playlists = JellyfinPage()
     var albums = JellyfinPage()
+    var audiobooks = JellyfinPage()
     var artists = JellyfinPage()
     var albumTracks = JellyfinPage()
     var playlistItems = JellyfinPage()
@@ -53,6 +54,7 @@ internal class FakeJellyfinApi : JellyfinApi {
     override suspend fun likedSongs(offset: Int, limit: Int): JellyfinPage = liked
     override suspend fun playlists(offset: Int, limit: Int): JellyfinPage = playlists
     override suspend fun albums(offset: Int, limit: Int): JellyfinPage = albums
+    override suspend fun audiobooks(offset: Int, limit: Int): JellyfinPage = audiobooks
     override suspend fun favoriteArtists(offset: Int, limit: Int): JellyfinPage = artists
     override suspend fun resumeItems(limit: Int): JellyfinPage = resume
     override suspend fun item(id: String): JellyfinItem? = items[id]

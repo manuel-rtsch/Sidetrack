@@ -63,6 +63,8 @@ class PlexCatalog(private val api: () -> PlexApi?) :
             ).asArtists().asEntries()
 
             LibrarySection.Shows -> Page()
+
+            LibrarySection.Audiobooks -> Page()
         }
     }
 

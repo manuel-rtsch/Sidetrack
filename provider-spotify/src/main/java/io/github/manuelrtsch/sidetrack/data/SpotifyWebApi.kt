@@ -57,6 +57,9 @@ class SpotifyWebApi(
             LibraryFilter.Artists -> followedArtists(offset, limit)
 
             LibraryFilter.Shows -> savedShows(offset, limit)
+
+            // Audiobooks are a media-server category; Spotify's row never draws the cell.
+            LibraryFilter.Audiobooks -> Page()
         }
     }
 
