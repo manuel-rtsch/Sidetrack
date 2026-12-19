@@ -239,6 +239,7 @@
     <string name="prompt_sign_out_description">Sign out of your account</string>
 
     <string name="now_playing">Now Playing</string>
+    <string name="now_playing_chapter">Chapter %1$d</string>
     <string name="option_about">About Sidetrack</string>
     <string name="option_new_playlist">New playlist</string>
     <string name="option_delete_playlist">Delete playlist</string>

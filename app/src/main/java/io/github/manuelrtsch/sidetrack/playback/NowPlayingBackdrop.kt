@@ -711,7 +711,11 @@ internal fun BackdroppedNowPlayingBody(
             current.durationMs,
             onSeek,
             buffering = playback.transport == Transport.Buffering,
-            middle = albumId?.let { id -> { AlbumRow(id, onAlbum) } }
+            // A chaptered item spends the slot on its chapter number — the album row would be the
+            // destination of a book's "album", which is noise next to the number that matters.
+            middle = current.chapters.takeIf { it.isNotEmpty() }?.let { chapters ->
+                { ChapterIndicator(chapters, playbackPositionMs, color = colors.light) }
+            } ?: albumId?.let { id -> { AlbumRow(id, onAlbum) } }
         )
         Spacer(Modifier.height(6.dp))
         SongTransportRow(

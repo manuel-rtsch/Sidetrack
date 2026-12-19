@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +46,8 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.Episode
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.Track
+import io.github.manuelrtsch.sidetrack.Chapter
+import io.github.manuelrtsch.sidetrack.chapterAt
 import io.github.manuelrtsch.sidetrack.app.StatusScreen
 import io.github.manuelrtsch.sidetrack.app.with
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
@@ -107,6 +110,37 @@ internal fun NowPlayingSeek(
         buffering,
         middle
     )
+}
+
+/**
+ * "Chapter X" for the position's chapter, for the seek row's middle slot — the spot where the song
+ * layouts carry their album widget. Derived from the position flow so only a chapter crossing
+ * recomposes it, not the clock; the caller decides whether the slot exists at all.
+ */
+@Composable
+internal fun ChapterIndicator(
+    chapters: List<Chapter>,
+    playbackPositionMs: StateFlow<Long>,
+    modifier: Modifier = Modifier,
+    color: Color = SidekitTheme.colors.surfaceA6
+) {
+    val resources = LocalContext.current.resources
+    val position by playbackPositionMs.collectAsStateWithLifecycle()
+    // The number only changes when the position crosses a chapter start, so the derived value keeps
+    // the 10x/s clock out of composition.
+    val chapterNumber by remember(position, chapters) {
+        derivedStateOf {
+            chapters.indexOf(chapters.chapterAt(position) ?: return@derivedStateOf 0) + 1
+        }
+    }
+    if (chapterNumber > 0) {
+        SidekitText(
+            resources.getString(R.string.now_playing_chapter, chapterNumber),
+            modifier,
+            style = SidekitTheme.typography.small,
+            color = color
+        )
+    }
 }
 
 @Composable
@@ -369,13 +403,16 @@ private fun SongNowPlayingBody(
             }
         }
         // Only the seek bar reads the position flow, so its ticks recompose this small composable
-        // rather than the screen. This layout has nothing to put between the two times: the cover
-        // is the album and the timer is a square in the bar.
+        // rather than the screen. Between the two times: the cover is the album, so the only thing
+        // this layout puts in the middle slot is the chapter number of a chaptered item.
         NowPlayingSeek(
             playbackPositionMs,
             track.durationMs,
             onSeek,
-            buffering = playback.transport == Transport.Buffering
+            buffering = playback.transport == Transport.Buffering,
+            middle = track.chapters.takeIf { it.isNotEmpty() }?.let { chapters ->
+                { ChapterIndicator(chapters, playbackPositionMs) }
+            }
         )
         SongTransportRow(
             playback,
