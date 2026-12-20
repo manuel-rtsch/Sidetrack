@@ -334,40 +334,23 @@ class NativeSpotifyCatalog(
         throw SpotifyGatewayException(failure, message)
 }
 
-private fun JSONArray?.tracks(): List<Track> = buildList {
-    if (this@tracks == null) return@buildList
-    for (i in 0 until this@tracks.length()) {
-        this@tracks.optJSONObject(i)?.let(::trackFromNative)?.let(::add)
+/** Parses each JSON object element of the array; non-object elements are skipped. */
+internal fun <T> JSONArray?.parseElements(parse: (JSONObject) -> T?): List<T> = buildList {
+    this@parseElements ?: return@buildList
+    for (i in 0 until this@parseElements.length()) {
+        this@parseElements.optJSONObject(i)?.let(parse)?.let(::add)
     }
 }
 
-private fun JSONArray?.albums(): List<Album> = buildList {
-    if (this@albums == null) return@buildList
-    for (i in 0 until this@albums.length()) {
-        this@albums.optJSONObject(i)?.let(::albumFromNative)?.let(::add)
-    }
-}
+private fun JSONArray?.tracks(): List<Track> = parseElements(::trackFromNative)
 
-private fun JSONArray?.artists(): List<Artist> = buildList {
-    if (this@artists == null) return@buildList
-    for (i in 0 until this@artists.length()) {
-        this@artists.optJSONObject(i)?.let(::artistFromNative)?.let(::add)
-    }
-}
+private fun JSONArray?.albums(): List<Album> = parseElements(::albumFromNative)
 
-private fun JSONArray?.playlists(): List<Playlist> = buildList {
-    if (this@playlists == null) return@buildList
-    for (i in 0 until this@playlists.length()) {
-        this@playlists.optJSONObject(i)?.let(::playlistFromNative)?.let(::add)
-    }
-}
+private fun JSONArray?.artists(): List<Artist> = parseElements(::artistFromNative)
 
-private fun JSONArray?.shows(): List<Show> = buildList {
-    if (this@shows == null) return@buildList
-    for (i in 0 until this@shows.length()) {
-        this@shows.optJSONObject(i)?.let(::showFromNative)?.let(::add)
-    }
-}
+private fun JSONArray?.playlists(): List<Playlist> = parseElements(::playlistFromNative)
+
+private fun JSONArray?.shows(): List<Show> = parseElements(::showFromNative)
 
 internal fun JSONObject.collection(type: CollectionType): Collection? {
     val id = optString("id").mediaIdOrNull() ?: return null

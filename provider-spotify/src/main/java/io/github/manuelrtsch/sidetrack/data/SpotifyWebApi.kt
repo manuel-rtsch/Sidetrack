@@ -415,40 +415,15 @@ class SpotifyWebApi(
         )
     }
 
-    private fun JSONArray?.tracks(): List<Track> = buildList {
-        if (this@tracks == null) return@buildList
-        for (i in 0 until this@tracks.length()) {
-            this@tracks.optJSONObject(i)?.let(::track)?.let(::add)
-        }
-    }
+    private fun JSONArray?.tracks(): List<Track> = parseElements(::track)
 
-    private fun JSONArray?.albums(): List<Album> = buildList {
-        if (this@albums == null) return@buildList
-        for (i in 0 until this@albums.length()) {
-            this@albums.optJSONObject(i)?.let(::album)?.let(::add)
-        }
-    }
+    private fun JSONArray?.albums(): List<Album> = parseElements(::album)
 
-    private fun JSONArray?.artists(): List<Artist> = buildList {
-        if (this@artists == null) return@buildList
-        for (i in 0 until this@artists.length()) {
-            this@artists.optJSONObject(i)?.let(::artist)?.let(::add)
-        }
-    }
+    private fun JSONArray?.artists(): List<Artist> = parseElements(::artist)
 
-    private fun JSONArray?.playlists(): List<Playlist> = buildList {
-        if (this@playlists == null) return@buildList
-        for (i in 0 until this@playlists.length()) {
-            this@playlists.optJSONObject(i)?.let(::playlist)?.let(::add)
-        }
-    }
+    private fun JSONArray?.playlists(): List<Playlist> = parseElements(::playlist)
 
-    private fun JSONArray?.shows(): List<Show> = buildList {
-        if (this@shows == null) return@buildList
-        for (i in 0 until this@shows.length()) {
-            this@shows.optJSONObject(i)?.let(::show)?.let(::add)
-        }
-    }
+    private fun JSONArray?.shows(): List<Show> = parseElements(::show)
 
     private fun JSONArray?.episodes(api: SpotifyWebApi, show: Show): List<Episode> = buildList {
         if (this@episodes == null) return@buildList
@@ -553,8 +528,4 @@ class SpotifyWebApi(
  * The account a token belongs to. [product] is Spotify's own name for the plan (`premium`, `free`,
  * `open`) and is null when the token may not read the profile.
  */
-data class SpotifyAccount(val id: String?, val displayName: String?, val product: String?) {
-    /** Premium is the one plan that streams audio; an unread plan is not a refusal. */
-    val streamsAudio: Boolean get() = product == null ||
-        product.equals("premium", ignoreCase = true)
-}
+data class SpotifyAccount(val id: String?, val displayName: String?, val product: String?)
