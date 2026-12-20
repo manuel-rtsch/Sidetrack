@@ -2,7 +2,6 @@ package io.github.manuelrtsch.sidetrack
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import io.github.manuelrtsch.sidetrack.data.DownloadText
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -82,10 +81,6 @@ object Diagnostics {
             worker.execute { DownloadText.append(context, DIAGNOSTICS_FILE, text, MAX_BYTES) }
         }
     }
-
-    /** The file to share, or null when nothing has been recorded yet. */
-    fun shareable(context: Context): Uri? = DownloadText.contentUri(context, DIAGNOSTICS_FILE)
-        ?: DownloadText.contentUri(context, CRASH_FILE)
 
     /** A share sheet for whatever exists, diagnostics first: it explains more than a stack trace. */
     fun shareIntent(context: Context): Intent? {

@@ -31,9 +31,5 @@ data class ReplayGain(
     companion object {
         /** Converts ReplayGain's decibel value to a linear multiplier on the PCM samples. */
         fun dbToLinear(gainDb: Float): Float = 10.0.pow(gainDb / 20.0).toFloat()
-
-        /** The multiplier for these tags, or null when the file has no gain. */
-        fun linearGain(gain: ReplayGain, useAlbum: Boolean = false): Float? =
-            gain.gainDb(useAlbum)?.let(::dbToLinear)
     }
 }

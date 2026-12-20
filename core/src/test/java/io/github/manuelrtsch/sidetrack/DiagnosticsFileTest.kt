@@ -101,7 +101,6 @@ class DiagnosticsFileTest {
     fun `there is nothing to share before anything is recorded`() {
         // Android 9 can only write inside the app's own directory, which no share sheet can read.
         assertNull(DownloadText.contentUri(context, Diagnostics.DIAGNOSTICS_FILE))
-        assertNull(Diagnostics.shareable(context))
         assertNull(Diagnostics.shareIntent(context))
     }
 

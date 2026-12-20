@@ -30,7 +30,6 @@ class ReplayGainTest {
 
         assertFalse(tags.hasGain)
         assertNull(tags.gainDb())
-        assertNull(ReplayGain.linearGain(tags))
     }
 
     @Test
@@ -44,7 +43,7 @@ class ReplayGainTest {
         val tags = ReplayGain(trackGainDb = -7f)
 
         assertEquals(-7f, tags.gainDb(useAlbum = true))
-        assertEquals(0.4467f, ReplayGain.linearGain(tags, useAlbum = true)!!, 0.0005f)
+        assertEquals(0.4467f, ReplayGain.dbToLinear(tags.gainDb(useAlbum = true)!!), 0.0005f)
     }
 
     @Test
@@ -56,10 +55,10 @@ class ReplayGainTest {
     }
 
     @Test
-    fun `linearGain resolves the same pair the caller asks for`() {
+    fun `the linear multiplier resolves the same pair the caller asks for`() {
         val tags = ReplayGain(trackGainDb = -6.0206f, albumGainDb = 6.0206f)
 
-        assertEquals(0.5f, ReplayGain.linearGain(tags)!!, 0.0005f)
-        assertEquals(2f, ReplayGain.linearGain(tags, useAlbum = true)!!, 0.0005f)
+        assertEquals(0.5f, ReplayGain.dbToLinear(tags.gainDb()!!), 0.0005f)
+        assertEquals(2f, ReplayGain.dbToLinear(tags.gainDb(useAlbum = true)!!), 0.0005f)
     }
 }
