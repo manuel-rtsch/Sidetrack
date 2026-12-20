@@ -8,6 +8,7 @@ import io.github.manuelrtsch.sidetrack.CollectionType
 import io.github.manuelrtsch.sidetrack.Playlist
 import io.github.manuelrtsch.sidetrack.R
 import io.github.manuelrtsch.sidetrack.ServiceId
+import io.github.manuelrtsch.sidetrack.Station
 import io.github.manuelrtsch.sidetrack.Track
 import io.github.manuelrtsch.sidetrack.app.SidetrackUiState
 import io.github.manuelrtsch.sidetrack.app.TaskKey
@@ -131,6 +132,39 @@ internal class RadioController(
         return copy(savedCollectionKeys = keys)
     }
 
+    private suspend fun savedSeedStation(station: Station): Boolean? = station.playlistId?.let {
+        runCatching {
+            hints.savedCollection(
+                mediaKeys.media(CollectionType.Playlist, it),
+                mediaKeys.collection(CollectionType.Playlist, it)
+            )
+        }.getOrNull()
+    }
+
+    /** A station Collection from the catalog result and the seed it was built around. */
+    private fun seedStation(
+        fallbackId: String,
+        title: String,
+        credit: String,
+        artRes: Int,
+        artUrl: String?,
+        tracks: List<Track>,
+        playlistId: String?
+    ) = Collection(
+        type = CollectionType.Playlist,
+        id = playlistId ?: fallbackId,
+        title = title,
+        subtitle = resources?.getString(R.string.radio_based_on, credit, tracks.size).orEmpty(),
+        credit = credit,
+        creditKind = CollectionCredit.Seed,
+        artRes = artRes,
+        items = tracks,
+        artUrl = artUrl,
+        totalItems = tracks.size,
+        service = service,
+        saveable = playlistId != null
+    )
+
     fun loadArtistRadio(artist: Artist) {
         tasks.cancelWhere { it is TaskKey.ArtistRadio }
         val id = artist.id
@@ -151,35 +185,19 @@ internal class RadioController(
                     }
                     return@start
                 }
-                val station = Collection(
-                    type = CollectionType.Playlist,
-                    id = result.playlistId ?: "artistradio:$id",
+                val station = seedStation(
+                    fallbackId = "artistradio:$id",
                     title = resources?.getString(
                         R.string.radio_artist_title,
                         artist.name
                     ).orEmpty(),
-                    subtitle = resources?.getString(
-                        R.string.radio_based_on,
-                        artist.name,
-                        tracks.size
-                    ).orEmpty(),
                     credit = artist.name,
-                    creditKind = CollectionCredit.Seed,
                     artRes = artist.artRes,
-                    items = tracks,
                     artUrl = artist.artUrl,
-                    totalItems = tracks.size,
-                    service = service,
-                    saveable = result.playlistId != null
+                    tracks = tracks,
+                    playlistId = result.playlistId
                 )
-                val saved = result.playlistId?.let {
-                    runCatching {
-                        hints.savedCollection(
-                            mediaKeys.media(CollectionType.Playlist, it),
-                            mediaKeys.collection(CollectionType.Playlist, it)
-                        )
-                    }.getOrNull()
-                }
+                val saved = savedSeedStation(result)
                 store.update {
                     it.copy(
                         artistRadio = station,
@@ -218,32 +236,16 @@ internal class RadioController(
                     }
                     return@start
                 }
-                val station = Collection(
-                    type = CollectionType.Playlist,
-                    id = result.playlistId ?: "radio:${seed.id}",
+                val station = seedStation(
+                    fallbackId = "radio:${seed.id}",
                     title = resources?.getString(R.string.option_song_radio).orEmpty(),
-                    subtitle = resources?.getString(
-                        R.string.radio_based_on,
-                        seed.title,
-                        tracks.size
-                    ).orEmpty(),
                     credit = seed.title,
-                    creditKind = CollectionCredit.Seed,
                     artRes = seed.artRes,
-                    items = tracks,
                     artUrl = seed.artUrl,
-                    totalItems = tracks.size,
-                    service = service,
-                    saveable = result.playlistId != null
+                    tracks = tracks,
+                    playlistId = result.playlistId
                 )
-                val saved = result.playlistId?.let {
-                    runCatching {
-                        hints.savedCollection(
-                            mediaKeys.media(CollectionType.Playlist, it),
-                            mediaKeys.collection(CollectionType.Playlist, it)
-                        )
-                    }.getOrNull()
-                }
+                val saved = savedSeedStation(result)
                 store.update {
                     it.copy(
                         radio = station,
