@@ -8,7 +8,7 @@ docs/
 ├── README.md        this index
 ├── user/            using the app: services, features, keys, limits, troubleshooting
 ├── dev/             building and changing the app: architecture, testing, conventions, providers
-├── todo/            open work
+├── todo/            open work and work not ready to schedule
 └── releases/        published release notes, one note per version plus an index
 ```
 
@@ -21,7 +21,7 @@ deeper.
 | --- | --- | --- |
 | [`user/`](user/README.md) | people running Sidetrack | first run, service support, features, keypad, limits, troubleshooting |
 | [`dev/`](dev/README.md) | people building or changing Sidetrack | setup, architecture, playback, UI/list conventions, testing, release process, provider notes |
-| [`todo/`](todo/open.md) | maintainers | open tasks ([`open.md`](todo/open.md)) |
+| [`todo/`](todo/open.md) | maintainers | open tasks ([`open.md`](todo/open.md)), and what is not ready to schedule ([`future.md`](todo/future.md)) |
 | [`releases/`](releases/README.md) | users and maintainers | the published notes for each version |
 
 Start with [`dev/README.md`](dev/README.md) if you are new to the codebase.
@@ -46,7 +46,8 @@ Start with [`dev/README.md`](dev/README.md) if you are new to the codebase.
 - **A provider capability, playlist permission or shared provider rule** updates
   [`dev/providers/README.md`](dev/providers/README.md); a non-obvious wire decision goes in that
   provider's note under [`dev/providers/`](dev/providers/).
-- **New work** goes in [`todo/open.md`](todo/open.md) as an unchecked item. When it is settled,
+- **New work** goes in [`todo/open.md`](todo/open.md) as an unchecked item; an idea with no route
+  yet goes in [`todo/future.md`](todo/future.md). When it is settled,
   move the durable decision and the route not taken into the matching page under `docs/dev/`
   (architecture, playback, UI, testing, menus or provider notes) and remove the open item.
 

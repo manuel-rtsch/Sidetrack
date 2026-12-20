@@ -95,6 +95,7 @@ playback log from the phone.
 | [`providers/`](providers/) | sign-in, catalog, playback and reporting notes for each service, plus Spotify auth invariants |
 | [`releasing.md`](releasing.md) | the release workflow, the mandatory bridge, the app pack |
 | [`../todo/open.md`](../todo/open.md) | open work and where it lives in the code |
+| [`../todo/future.md`](../todo/future.md) | work that is not ready to schedule: no route yet, or a dependency this build does not have |
 
 Device access without a cable is in the local-only
 [`.adb-without-cable.md`](.adb-without-cable.md), which is never committed.

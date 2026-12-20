@@ -120,8 +120,8 @@ The Kotlin adapter sends no progress or scrobble request. What the app itself gu
 resume position, the queue and history, per-episode offsets and episode metadata are files under the
 app's `filesDir` (`sidetracks-queue.bin`, `sidetracks-history.bin`, `sidetracks-resume.bin`,
 `sidetracks-episode-progress.bin`, `sidetracks-episode-meta.bin`). librespot sends no progress or
-scrobble request either, so both stay local; [`../../todo/open.md`](../../todo/open.md) tracks the
-reporter.
+scrobble request either, so both stay local. There is no Web API endpoint to report to — that route
+is the Connect protocol, [`../../todo/future.md`](../../todo/future.md) has the decision it needs.
 
 ## Deliberately absent
 

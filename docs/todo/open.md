@@ -3,7 +3,7 @@
 Only actionable, unfinished work lives here. A settled choice and the route not taken move into
 the matching page under [`../dev/`](../dev/README.md); completed implementation logs are left to git
 history. Each area names the files it touches, so the item can be picked up without re-deriving
-the context.
+the context. What is not ready to schedule is in [`future.md`](future.md).
 
 ## Spotify playback resilience
 
@@ -17,15 +17,23 @@ is really gone may spend an attempt. The sink's `AudioTrack` holds 1.5 s of PCM 
 starts after 250 ms, its playing stall budget (6 s) is longer than that cushion, and the recovery
 budget stops playback visibly instead of walking the queue.
 
-- [ ] Know about a dead access point before the audio runs dry. librespot shuts the session down on
-      a missed keep-alive and never reconnects it itself ("TODO: Optionally reconnect" in
-      `core/src/session.rs`); a session-disconnect signal would let the reconnect start while the
-      cushion is still playing, which is the only way a short AP outage costs no audio at all. Needs
-      the native bridge to forward it and a device check.
-- [ ] Audio focus ducking/resume for notifications and calls (partially present: `AudioFocus`
-      handles `LOSS` and `LOSS_TRANSIENT` by pausing; there is no duck-and-restore path).
-- [ ] Report playback progress/scrobbles to Spotify. The `PlaybackReporter` machinery exists and
-      Plex and Jellyfin wire their own reporters; Spotify has none.
+- [ ] Know about a dead access point before the audio runs dry. librespot shuts the session down
+      without reconnecting it ("TODO: Optionally reconnect" in `core/src/session.rs`), and nothing
+      watches the session while audio plays: `setAccessToken` is the only reader of
+      `Session::is_invalid()`, and it runs on the next connect attempt. The fix is small — the event
+      pump already polls every 300 ms while playing (`EVENT_POLL_ACTIVE_MS`), the bridge already
+      holds the session, and `is_invalid()` is public, so a `sessionInvalid` event (or a query on
+      the existing `poll_event` path) needs no fork bump. It is early only for a connection that
+      closed: `shutdown()` runs at once on "Connection to server closed.", but a black-holed
+      access point is noticed only when `PING_TIMEOUT` (80 s) expires, far past the cushion. That
+      case stays the playing starve budget's (6 s), and both need a device check.
+- [ ] Audio focus ducking for notifications. `LOSS` and `LOSS_TRANSIENT` pause, and the transient
+      one resumes on `GAIN`, but the request holds permanent `AUDIOFOCUS_GAIN` and
+      `AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK` has no branch: a notification that asks to duck is
+      ignored and the music keeps full volume over it, so the KDoc's "ducking is left to the
+      system" is not something a held `GAIN` request allows. The gain has one writer today —
+      `SleepTimerPlan`'s fade through `applyGain` — so a duck needs a composed gain (fade × duck),
+      not a second `engine.setVolume` caller.
 
 ## The Licences page shows no focus indicator
 
@@ -104,10 +112,3 @@ no-`alternative` records.
       before `alternatives`. Test against a retired id.
 - [ ] Do not treat a librespot release as the fix for the UI: rows and dimming come from Sidetrack's
       own parser, so a playback-only patch would leave listings lying.
-
-## Possible future feature: a local-only track facts page
-
-- [ ] A "track facts" page scoped to the local provider only (format, bitrate, track number, year,
-      ReplayGain state from `LocalLibrary.kt`/`ReplayGainTags.kt`, hidden elsewhere rather than shown
-      empty), reached from one row action — not a cross-provider stats page; artist/album/year are
-      already one tap away via the album and artist links.
