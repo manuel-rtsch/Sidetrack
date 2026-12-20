@@ -5,20 +5,6 @@ the matching page under [`../dev/`](../dev/README.md); completed implementation 
 history. Each area names the files it touches, so the item can be picked up without re-deriving
 the context.
 
-## The widget audit's one open candidate
-
-**Where:** `app/.../playback/NowPlayingBackdrop.kt` (`ArtworkBackdrop`), whose only caller is
-`playback/NowPlayingScreen.kt`.
-
-The root-level widget audit — near-duplicate shapes, one-shot wrappers, hand-built action bars —
-is settled and merged, with its completed work in git history. One wrapper was left undecided
-rather than judged:
-
-- [ ] `ArtworkBackdrop` is a cross-file one-shot: keep it as the KDoc home it is, or inline it
-      into `NowPlayingScreen`. Everything else the audit named either went (`QueueSectionHeader`,
-      the three back-only bars, `searchAction`, the two `SideAction.delete` sites,
-      `listEndPadding()`) or was judged fine in place.
-
 ## Spotify playback resilience
 
 **Where:** `provider-spotify/.../data/SpotifyStallRecovery.kt`, `SpotifySession.kt`,
