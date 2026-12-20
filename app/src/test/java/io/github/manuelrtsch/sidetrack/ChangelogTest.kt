@@ -39,6 +39,7 @@ class ChangelogTest {
     fun `the bundled changelog runs from 0_4_0 to the newest release, newest first`() {
         assertEquals(
             listOf(
+                "0.5.3",
                 "0.5.2",
                 "0.5.1",
                 "0.5.0",
@@ -124,10 +125,10 @@ class ChangelogTest {
     fun `the newest release takes focus and the rows walk with the d-pad`() {
         showChangelog()
 
-        compose.onNodeWithText("Version 0.5.2").assertIsFocused()
-        compose.onNodeWithText("Version 0.5.2").performKeyInput { pressKey(Key.DirectionDown) }
+        compose.onNodeWithText("Version 0.5.3").assertIsFocused()
+        compose.onNodeWithText("Version 0.5.3").performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
-        compose.onNodeWithText("Version 0.5.1").assertIsFocused()
+        compose.onNodeWithText("Version 0.5.2").assertIsFocused()
     }
 
     @Test
@@ -156,7 +157,7 @@ class ChangelogTest {
 
         // The text cannot make its own focus stops, so the list is the one that steps the page.
         compose.onNode(hasContentDescription("Changelog") and isFocused()).assertExists()
-        compose.onNodeWithText("Sidetrack 0.5.2").assertExists()
+        compose.onNodeWithText("Sidetrack 0.5.3").assertExists()
     }
 
     @Test

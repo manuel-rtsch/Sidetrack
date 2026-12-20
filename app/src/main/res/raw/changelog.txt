@@ -1,3 +1,27 @@
+0.5.3 | 20 Dec 2026
+Books get their own section in the library, playback shows the current chapter and skips whole
+chapters, the sleep timer can stop at a chapter's end, and seeking in a book no longer snaps
+back to the start.
+- An "Audiobooks" tile appears in the library when the Jellyfin server has books. Books play,
+  resume and can be liked like songs, and search finds them too. Book rows hide the playing
+  time, and the Audiobooks tile shows how many books the collection holds.
+- The Now Playing screen shows the current chapter number, and its Previous and Next buttons
+  move through a book one chapter at a time instead of jumping to the next file. A book keeps
+  its chapters after a restart.
+- The sleep timer gains "End of chapter": the music fades out at the end of the chapter being
+  listened to and playback pauses there, instead of cutting mid-sentence or running the whole
+  file on. Skipping during the fade counts the timer down to the new chapter's end instead.
+  Hidden on tracks without chapters.
+- Seeking in a Jellyfin book no longer restarts it at the beginning: Sidetrack now plays the
+  original file instead of a stream that cannot seek.
+- Reordering a library row with the keypad no longer lets the row walk off the screen — the
+  list scrolls along with it.
+- The library page shown without a connected account is trimmed to Back, Connect account and
+  one line about what still works without an account.
+- Action icons share one outlined style with a filled mark on the active state, and every list
+  ends with the same padding.
+- New audiobook and chapter wording is translated into German, French and Spanish.
+
 0.5.2 | 15 Dec 2026
 Lists grow an info line and a saved chip, Save-to reaches Home and Now Playing, a library gains a
 hand-picked order, and French and Spanish join German.
@@ -40,9 +64,9 @@ hand-picked order, and French and Spanish join German.
   longer blocks on a disk write.
 
 0.5.1 | 9 Dec 2026
-Playback keeps going: a short drought no longer stops the music, a transient failure keeps your
-place in the queue, a refused track is retried before it is skipped, and a crash or a refusal now
-leaves a file you can send.
+Playback keeps going: a short drought no longer stops the music, a transient failure holds the
+queue's place, a refused track is retried before it is skipped, and a crash or a refusal now
+leaves a file that can be sent.
 - A 1.5 s buffer and a 6 s stall budget replace the rebuild that answered a slow fetch with a gap
   and a re-download; a lost access point still rebuilds, and an exhausted budget stops visibly.
 - A connection error, a timeout or a 5xx holds the queue where it is; only a 403/404 or an
@@ -79,29 +103,29 @@ collection page can start its own queue shuffled.
 - Sidetrack is GPL-3.0-only from this release on, because the YouTube Music provider links
   InnerTubeX; releases up to 0.4.6 stay MIT, and the Licenses page in About carries the text.
 - YouTube Music searches, browses, plays and starts radio without an account, and its library,
-  likes and playlist edits arrive when you sign in on YouTube's own page.
+  likes and playlist edits arrive once an account is connected on YouTube's own page.
 - A refused YouTube track says it is unavailable instead of reporting a network error, and a
   track YouTube only streams its own way still plays.
 - The phone's own library plays gaplessly, and each file plays at the loudness its ReplayGain tag
   asks for.
 - The sleep timer fades the music out over five seconds, on top of loudness normalization.
-- Play shuffled starts the album, playlist or station you are reading on one of its rows, with
-  every other row behind it; the page keeps its order for turning shuffle off.
+- Play shuffled starts the album, playlist or station on the page being read from one of its
+  rows, with every other row behind it; the page keeps its order for turning shuffle off.
 - Every list glides its focused row into the same slot, and an artist row says how many albums it
   holds instead of repeating "Artist".
 - A collection page reads one typed information line, which stacks when the credit would truncate,
   and Spotify's own playlists are credited to Spotify.
 - History clears itself from its own Options, with the timed undo every list-wide edit offers.
-- A paginated list of 256 rows or more says something once you reach its very end.
+- A paginated list of 256 rows or more marks its very end once reached.
 - The service picker groups by where the music lives, and a quality row appears only where the
   service honours it.
 - Sidekit 1.14.0, batched Spotify metadata reads, and Save/Follow state keyed by the row's own
   item.
 
 0.4.6 | 30 Nov 2026
-Every row action is labeled, a row tap plays the item without costing you the queue, and an owned
-playlist is edited as a draft you Save. The queue's keypad move keeps the cursor on the row you are
-carrying, and the app now installs on Android 9.
+Every row action is labeled, a row tap plays the item without costing the queue, and an owned
+playlist is edited as a draft that ends in Save. The queue's keypad move keeps the cursor on the
+row being carried, and the app now installs on Android 9.
 - The app runs on Android 9, the version an SP-01 ships with, and the local library keeps its
   playlists as .m3u8 files in Music/Sidetrack there.
 - A row holds at most two actions and both are labeled: Unsave | Queue, Queue | Remove from this
@@ -137,8 +161,8 @@ keypad the way the hardware prints it.
   screen reader.
 - The playing row runs a progress line along its lower edge, accent while it plays and muted when
   paused.
-- The keypad guide draws the module in your hand: what the caps print, Y X B A on the controller's
-  face, a dash on the blank caps.
+- The keypad guide draws the attached keypad as it is: what the caps print, Y X B A on the
+  controller's face, a dash on the blank caps.
 - A queue drag keeps the lifted row under the finger, and the list holds still while a row is held.
 - Now playing stays in Options only where it is the fastest way in.
 
@@ -182,7 +206,7 @@ and it retries once the network is back.
 0.4.2 | 22 Nov 2026
 Plex arrives as a fourth service and Navidrome widens into the whole Subsonic family. Playlists can
 be renamed and deleted, and a replaced queue can be restored for 8 seconds.
-- Plex signs in with a PIN on plex.tv, so Sidetrack never sees your Plex password.
+- Plex signs in with a PIN on plex.tv, so Sidetrack never sees the Plex password.
 - Navidrome, Nextcloud Music and Subsonic are three picker entries sharing one adapter, each with its
   own credentials, queue, history and resume point. Existing Navidrome installs stay signed in.
 - Album, playlist and radio rows gain Play: play that track now and return to the queue afterwards.
@@ -202,8 +226,8 @@ updates in place, so nothing needs reinstalling.
 - Compact rows are a new option in Appearance: a fifth row on screen, 82 dp rows with 64 dp artwork.
 - Artist, album, playlist and show rows get their own actions, such as Follow, Artist radio, Save
   and Add to queue. Search results other than tracks get them too.
-- Each category remembers the pages you loaded and the position you left, and a stale list refreshes
-  in the background without a spinner.
+- Each category remembers its loaded pages and where it was left, and a stale list refreshes in
+  the background without a spinner.
 - Hold Left or Right to switch category in the library or scope in search, with each one restoring
   its own row and scroll position.
 - Search keeps results per query and category, so switching scope no longer replaces all five lists.
