@@ -65,9 +65,10 @@ not a filter. The capability matrix is in [`README.md`](README.md).
 ## Progress and scrobbling
 
 Resume, history and the play position are the app's own stores, so they work without the server.
-This module sends no progress or scrobble request; `ServiceCapabilities` advertises both for the
-family, but no reporter is wired here. Treat that flag as the intended contract, not a description
-of current behaviour.
+This module sends no progress or scrobble request: `SubsonicApi` has no `scrobble` call and no
+reporter is wired, so `/rest/scrobble` — and with it Navidrome's play counts and recently played —
+stays untouched. [`../../todo/open.md`](../../todo/open.md#subsonic-report-plays-to-the-server)
+has the route.
 
 ## Deliberately absent
 

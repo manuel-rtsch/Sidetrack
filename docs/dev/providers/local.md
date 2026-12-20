@@ -65,8 +65,7 @@ point work as they do for every other service. The capability matrix is in
 ## Progress and scrobbling
 
 There is no server to report to, so the module sends no progress or scrobble request. Resume,
-history and the play position are the app's own stores and still work; that is why the capability
-set turns reporting and scrobbling off for this service.
+history and the play position are the app's own stores and still work.
 
 ## Deliberately absent
 

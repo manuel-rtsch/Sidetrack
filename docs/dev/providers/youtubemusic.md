@@ -226,7 +226,7 @@ record.
 
 ## Progress and scrobbling
 
-Nothing is reported and both capabilities are off. YouTube Music's watch history is a server-side
+Nothing is reported. YouTube Music's watch history is a server-side
 feature of the web player, not a documented endpoint, so there is nothing honest to call. Resume,
 history and the play position still work because they are the app's own stores.
 

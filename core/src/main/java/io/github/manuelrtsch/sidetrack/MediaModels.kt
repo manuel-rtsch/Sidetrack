@@ -206,9 +206,7 @@ data class ServiceCapabilities(
     val supportsPlaylistDelete: Boolean = false,
     val supportsNormalization: Boolean = false,
     val supportsGapless: Boolean = false,
-    val supportsQualitySelection: Boolean = false,
-    val supportsProgressReporting: Boolean = false,
-    val supportsScrobbling: Boolean = false
+    val supportsQualitySelection: Boolean = false
 ) {
     companion object {
         /**
@@ -228,9 +226,7 @@ data class ServiceCapabilities(
             supportsPlaylistDelete = true,
             supportsNormalization = true,
             supportsGapless = true,
-            supportsQualitySelection = true,
-            supportsProgressReporting = true,
-            supportsScrobbling = true
+            supportsQualitySelection = true
         )
 
         /**
@@ -258,9 +254,7 @@ data class ServiceCapabilities(
             supportsPlaylistRename = true,
             supportsPlaylistDelete = true,
             supportsNormalization = true,
-            supportsQualitySelection = true,
-            supportsProgressReporting = true,
-            supportsScrobbling = true
+            supportsQualitySelection = true
         )
 
         /**
@@ -289,9 +283,7 @@ data class ServiceCapabilities(
             supportsPlaylistCreate = true,
             supportsPlaylistRename = true,
             supportsPlaylistDelete = true,
-            supportsQualitySelection = true,
-            supportsProgressReporting = true,
-            supportsScrobbling = true
+            supportsQualitySelection = true
         )
 
         /**
@@ -385,9 +377,7 @@ data class ServiceCapabilities(
             searchScopeStrategy = SearchScopeStrategy.Whole,
             supportsPlaylistEdit = true,
             supportsPlaylistRename = true,
-            supportsPlaylistDelete = true,
-            supportsProgressReporting = true,
-            supportsScrobbling = true
+            supportsPlaylistDelete = true
         )
     }
 }

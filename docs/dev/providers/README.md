@@ -74,15 +74,15 @@ rejected route belongs in the matching section or under "Deliberately absent".
 | Loudness normalization | ✅ | ✅ | ❌ | ❌ | ✅ |
 | Gapless playback | ✅ | ❌ | ❌ | ❌ | ✅ |
 | Quality selection | ✅ | ✅ | ✅ | ❌ | ❌ |
-| Progress reporting (resume) | ✅ | ✅ | ✅ | ✅ | ❌ (resume is local) |
-| Scrobbling | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Progress reporting (resume) | ❌ | ❌ | ✅ | ✅ | ❌ (resume is local) |
+| Scrobbling | ❌ | ❌ | ✅ | ✅ | ❌ |
 | Sign-in | OAuth (PKCE) in browser | Username/password against a `ping` | Username/password against the SDK | PIN via plex.tv in browser | Media-storage permission |
 
-The Subsonic family's and Spotify's reporting cells are capability flags, not wired reporters:
-`ServiceCapabilities.Subsonic` and `ServiceCapabilities.All` turn progress and scrobbling on so the
-UI keeps its shape, and neither module sends either request yet. See [subsonic.md](subsonic.md) and
-[spotify.md](spotify.md); until a reporter exists, treat those four ✅ as the intended contract
-rather than current behaviour.
+Reporting is a reporter per service, not a capability flag: `PlexPlaybackReporter` and
+`JellyfinPlaybackReporter` are wired through `attachPlaybackFeatures`, and no module sends a
+progress or scrobble request without one. Subsonic and Spotify have none — Subsonic is an open
+item ([`../../todo/open.md`](../../todo/open.md#subsonic-report-plays-to-the-server)), Spotify is
+not actionable until it takes librespot's Connect crate ([`../../todo/future.md`](../../todo/future.md)).
 
 Chapters need no capability flag: no button changes, because Previous and Next on Now Playing keep
 their shape on every service and the playback layer decides per item — an item that carries chapters

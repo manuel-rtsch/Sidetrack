@@ -35,6 +35,27 @@ budget stops playback visibly instead of walking the queue.
       `SleepTimerPlan`'s fade through `applyGain` — so a duck needs a composed gain (fade × duck),
       not a second `engine.setVolume` caller.
 
+## Subsonic: report plays to the server
+
+**Where:** `provider-subsonic/.../data/SubsonicApi.kt` (one `call(method, params)` for every endpoint),
+`SubsonicRuntime.kt` (it extends `Media3ServiceRuntime`, so `attachPlaybackFeatures` is the hook
+Jellyfin and Plex already use), `core/.../data/PlaybackReporter.kt` (the machine),
+`JellyfinPlaybackReporter.kt` (the closest shape); provider context in
+[`../dev/providers/subsonic.md`](../dev/providers/subsonic.md).
+
+Nothing is reported: `SubsonicApi` has no `scrobble` call, so a server never learns a track was
+played. Resume, history and the position are the app's own stores and work regardless, but
+Navidrome's play counts, its recently-played list and the play-derived part of its "similar songs"
+stay empty for this account.
+
+- [ ] Add `scrobble(id, timeMs, submission)` (`/rest/scrobble?id=…&time=…&submission=false|true`, the
+      family's usual JSON `call`) and a `SubsonicPlaybackReporter : PlaybackReporter` wired in
+      `SubsonicRuntime.attachPlaybackFeatures`. D12 applies unchanged: `submission=false` while the
+      item plays, `submission=true` only when the engine reports a real end, and a skip sends
+      nothing. Then cover it: unit tests over a fake api like `PlexPlaybackReporterTest`, and
+      `SubsonicIntegrationTest` (skips itself without env vars) to see a play count appear on a real
+      server.
+
 ## The Licences page shows no focus indicator
 
 **Where:** `app/.../settings/LicencesScreen.kt` (the licence boxes carry `focusable` and take
