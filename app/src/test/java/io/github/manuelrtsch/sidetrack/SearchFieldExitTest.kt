@@ -3,7 +3,9 @@ package io.github.manuelrtsch.sidetrack
 import android.view.KeyEvent
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
@@ -28,17 +30,15 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * A keypad that types is the search field's input, so the field is focused when the page opens.
- * Up / Down must still take the user out of it: on the mini QWERTY the T / D / B / J cross types
+ * Down must still take the user out of it: on the mini QWERTY the T / D / B / J cross types
  * letters there, and its suggestion rocker is the only direction key left. Once out, a letter
- * belongs to the page's controls, not to the field.
+ * belongs to the page's controls, not to the field. Up does not leave it: the field is the page's
+ * topmost stop, with nothing above it to take the cursor (docs/dev/focus.md).
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SearchFieldExitTest {
-    // Stays on the rule's default touch mode, unlike the screens that drive the D-pad. Up here
-    // cannot be asserted in keyboard mode yet: the field hands it to the keypad's focus bar, which
-    // gives it straight back, so the field keeps focus (docs/todo/open.md, search field exit).
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createComposeRule(ComposeUiTestConfig(inputMode = InputMode.Keyboard))
 
     private fun show(module: KeypadModule): Keypad {
         lateinit var keypad: Keypad
@@ -85,11 +85,11 @@ class SearchFieldExitTest {
     }
 
     @Test
-    fun `up leaves the field on T9`() {
+    fun `up stays in the field on T9`() {
         show(KeypadModule.T9)
         focusField()
         fieldKey(Key.DirectionUp)
-        compose.onNode(hasSetTextAction()).assertIsNotFocused()
+        compose.onNode(hasSetTextAction()).assertIsFocused()
     }
 
     @Test

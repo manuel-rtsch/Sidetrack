@@ -41,28 +41,6 @@ budget stops playback visibly instead of walking the queue.
 - [ ] Report playback progress/scrobbles to Spotify. The `PlaybackReporter` machinery exists and
       Plex and Jellyfin wire their own reporters; Spotify has none.
 
-## Up from the search field does not leave it
-
-**Where:** `app/.../search/SearchScreen.kt` (the field's `onPreviewKeyEvent`),
-`app/src/test/.../SearchFieldExitTest.kt`.
-
-`SearchFieldExitTest` asserts that Up and Down take the user out of the search field, which is what
-its doc comment describes as the screen's contract. Down does and can be asserted: the key lands on
-the keypad's typing strip. Up does not — Sidekit hands it to the keypad's focus bar, which gives it
-back to the field it belongs to, so the field keeps focus and `assertIsNotFocused` fails once the
-test runs in keyboard input mode, which is what a D-pad device is always in. The file therefore
-stays on the rule's default touch mode, where the platform swallows the first key leaving touch mode
-and the assertion passes without ever reaching the field.
-
-This is not caused by the 1.13 bump: Robolectric reported `InputMode.Touch` under the old rule too
-(probed on both BOMs), so the two Up tests never tested the field's own handling. 1.13 only made it
-visible, because its parameterless rule now sets the input mode explicitly (see
-[`../dev/focus.md`](../dev/focus.md) and [`../dev/testing.md`](../dev/testing.md)).
-
-- [ ] Decide whether Up must leave the field at all. If it must, take the key in the app's own
-      `onPreviewKeyEvent` — it already owns the submit keys ahead of the field — and put this file
-      back on `ComposeUiTestConfig(inputMode = InputMode.Keyboard)`.
-
 ## The Licences page shows no focus indicator
 
 **Where:** `app/.../settings/LicencesScreen.kt` (the licence boxes carry `focusable` and take

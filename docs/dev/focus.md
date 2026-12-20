@@ -63,6 +63,16 @@ gone somewhere else.
 A held D-pad repeats slower than one beat and faster than two, which is what separates a scrub from
 a deliberate step.
 
+## Text fields
+
+A field is a place its page owns, not part of the list above or below it. The search field sits in
+the page's header, so **Down leaves it** — to the keypad's typing strip, then on to the rows — while
+**Up keeps it**: nothing above the field can take the cursor, and a key that walks out of the page's
+topmost stop has nowhere to land. Sidekit's one-line field still attempts the spatial move and
+clears focus when it finds nothing; Android hands that focus straight back to the first focusable,
+which is the field, so the only trace is a dismiss-and-restore of the field's own focus callbacks
+(`SearchFieldExitTest`).
+
 ## The focus glide
 
 - **The glide reads the list's own layout, not the focused child's bounds.** `ListFocusGlide` looks up
