@@ -563,6 +563,21 @@ internal class PlaybackDriver(
         }
     }
 
+    /** Commits the next snapshot and starts its item, be it a context-loop wrap or a normal step. */
+    private fun commitNext(snapshot: QueueRepository.Snapshot, auto: Boolean, refused: Boolean) {
+        val next = snapshot.current
+        val resume = next?.let(effects::itemStartPosition) ?: 0L
+        effects.applyQueue(
+            snapshot,
+            positionMs = resume,
+            playing = next?.playable == true,
+            recordPrevious = !refused
+        )
+        next?.let {
+            startRemote(it, resume, gapless = auto && store.value.gapless, resuming = resume > 0L)
+        }
+    }
+
     /**
      * [refused] marks a move the service caused by refusing the item: it did not finish, so it is
      * not an episode to file as finished and not a track for the history the user actually played.
@@ -575,24 +590,7 @@ internal class PlaybackDriver(
         if (auto && !refused) effects.markEpisodeFinished(current)
         val hasNext = s.upcoming.isNotEmpty()
         if (!hasNext && forceContextLoop) {
-            val snapshot = queue.next(auto = true)
-            val next = snapshot.current
-            val resume = next?.let(effects::itemStartPosition) ?: 0L
-            effects.applyQueue(
-                snapshot,
-                positionMs = resume,
-                playing = next?.playable == true,
-                recordPrevious = !refused
-            )
-            next?.let {
-                startRemote(
-                    it,
-                    resume,
-                    gapless = auto && store.value.gapless,
-                    resuming =
-                        resume > 0L
-                )
-            }
+            commitNext(queue.next(auto = true), auto, refused)
             return
         }
         if (!hasNext && !auto) return
@@ -602,23 +600,7 @@ internal class PlaybackDriver(
         }
         val snapshot = queue.next(auto = true)
         if (snapshot.current !== current) {
-            val next = snapshot.current
-            val resume = next?.let(effects::itemStartPosition) ?: 0L
-            effects.applyQueue(
-                snapshot,
-                positionMs = resume,
-                playing = next?.playable == true,
-                recordPrevious = !refused
-            )
-            next?.let {
-                startRemote(
-                    it,
-                    resume,
-                    gapless = auto && store.value.gapless,
-                    resuming =
-                        resume > 0L
-                )
-            }
+            commitNext(snapshot, auto, refused)
         } else {
             clock.set(0L)
             transport.idle()
