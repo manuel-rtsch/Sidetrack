@@ -111,15 +111,15 @@ fun saveToRowAction(title: String, saved: Boolean = false, onClick: () -> Unit) 
     key = "saveTo",
     label = UiText.of(R.string.action_save_to),
     // This one opens a page rather than writing on the press, so it has no direction to colour by:
-    // it stays accent in both states. The state is said in words instead, which is the app's rule
-    // for every toggle (tone and words, never tone alone).
+    // it stays accent in both states. The state is said in the glyph — the heart fills once the
+    // track is liked — and in words, which is the app's rule for every toggle (never tone alone).
     contentDescription = UiText.of(
         if (saved) R.string.a11y_save_to_description_saved else R.string.a11y_save_to_description,
         title
     ),
     // The heart, because Liked Songs is a target: PlaylistAdd is reserved for playlist membership
     // and cannot describe a page that may only save the track.
-    icon = likeGlyph,
+    icon = likedGlyph(saved),
     membership = true,
     onClick = onClick
 )
@@ -132,7 +132,7 @@ fun saveRowAction(title: String, saved: Boolean, onClick: () -> Unit) = RowActio
         if (saved) R.string.a11y_remove_from_library else R.string.a11y_save_to_library,
         title
     ),
-    icon = SidekitIcon.Bookmark,
+    icon = savedCollectionGlyph(saved),
     // The press removes the item from the user's library, so it reads as the removal it is; the one
     // that adds reads as the commit it is. The caller offers the removal back through the undo
     // window, so the red never has to be the only thing saying it can come back.
@@ -149,7 +149,7 @@ fun followRowAction(name: String, followed: Boolean, onClick: () -> Unit) = RowA
         if (followed) R.string.a11y_unfollow_name else R.string.a11y_follow_name,
         name
     ),
-    icon = SidekitIcon.Artist,
+    icon = followGlyph(followed),
     // Same two directions as Save/Unsave: following adds the artist to the user's library and
     // unfollowing takes them out of it (and, on the library's Followed artists list, off the
     // screen). The page tile keeps its green on-state; a row bar names the press.

@@ -367,7 +367,7 @@ fun episodeNotesOption(resources: android.content.res.Resources, onClick: () -> 
 
 /**
  * The sleep timer is a destination with a state, so it keeps its label where there is room: the armed
- * state is written into the words as well as the colour.
+ * state is written into the words, the colour and the glyph as well.
  */
 fun sleepTimerOption(
     active: Boolean,
@@ -378,7 +378,7 @@ fun sleepTimerOption(
     label = UiText.of(
         if (active) R.string.option_sleep_timer_on else R.string.sleep_timer
     ).resolve(resources),
-    icon = SidekitIcon.Bedtime,
+    icon = if (active) SidekitIcon.BedtimeFill else SidekitIcon.Bedtime,
     tone = if (active) ActionTone.Secondary else ActionTone.Primary,
     onClick = onClick
 )
@@ -386,14 +386,14 @@ fun sleepTimerOption(
 /**
  * Now Playing's sleep timer: a control beside Back, not an entry in Options. Its words cannot live in
  * the bar — a square has none — so the description carries the sentence the old row used to print
- * ("Sleep timer, pauses in 23 minutes") and the tint carries on or off, the same pair Save and Shuffle
- * use. The countdown itself is on the timer screen and on Home's overline; the player only has to say
- * that one is running.
+ * ("Sleep timer, pauses in 23 minutes") and the armed state is said three ways: the filled glyph,
+ * the tint and the words. The countdown itself is on the timer screen and on Home's overline; the
+ * player only has to say that one is running.
  */
 fun sleepTimerButton(timer: SleepTimerState, resources: Resources, onClick: () -> Unit) =
     SideAction.square(
         key = "sleepTimer",
-        icon = SidekitIcon.Bedtime,
+        icon = if (timer.active) SidekitIcon.BedtimeFill else SidekitIcon.Bedtime,
         contentDescription = timer.statusDescription().resolve(resources),
         onClick = onClick,
         tone = if (timer.active) ActionTone.Secondary else ActionTone.Primary
@@ -422,10 +422,10 @@ fun toggleAction(
 
 /**
  * Now Playing's Save square for an account that can edit playlists: the press opens the Save-to page
- * instead of writing Liked Songs. It opens a page rather than writing, so — like the row's
- * [saveToRowAction] — there is no direction to colour by: it stays accent in both states, and the
- * description says whether the track is already in Liked Songs. An account without playlist edit
- * keeps [toggleAction]'s one-press like, green while liked.
+ * instead of writing Liked Songs. It opens a page rather than writing, so it has no direction to
+ * colour by: the tone stays accent in both states, while the heart itself follows the app's toggle
+ * rule — filled while the track is liked — and the description says it in words too. An account
+ * without playlist edit keeps [toggleAction]'s one-press like, green while liked.
  */
 fun saveToButton(
     saved: Boolean,
@@ -439,7 +439,7 @@ fun saveToButton(
     }
     return SideAction.square(
         key = "saveTo",
-        icon = likeGlyph,
+        icon = likedGlyph(saved),
         contentDescription = resources.getString(description, title),
         tone = ActionTone.Primary,
         onClick = onClick

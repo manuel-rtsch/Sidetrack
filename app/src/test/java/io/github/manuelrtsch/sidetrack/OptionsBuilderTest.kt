@@ -13,6 +13,7 @@ import io.github.manuelrtsch.sidetrack.core.artistRadioAction
 import io.github.manuelrtsch.sidetrack.core.deletePlaylistOption
 import io.github.manuelrtsch.sidetrack.core.editSearchAction
 import io.github.manuelrtsch.sidetrack.core.episodeNotesOption
+import io.github.manuelrtsch.sidetrack.core.followRowAction
 import io.github.manuelrtsch.sidetrack.core.keypadGuideAction
 import io.github.manuelrtsch.sidetrack.core.label
 import io.github.manuelrtsch.sidetrack.core.likeGlyph
@@ -24,6 +25,7 @@ import io.github.manuelrtsch.sidetrack.core.playlistCreateOption
 import io.github.manuelrtsch.sidetrack.core.reorderOption
 import io.github.manuelrtsch.sidetrack.core.resetOrderOption
 import io.github.manuelrtsch.sidetrack.core.saveToButton
+import io.github.manuelrtsch.sidetrack.core.saveRowAction
 import io.github.manuelrtsch.sidetrack.core.settingsOption
 import io.github.manuelrtsch.sidetrack.core.showNotesAction
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions
@@ -390,8 +392,9 @@ class OptionsBuilderTest {
     fun aSaveToSquareStaysAccentAndSaysWhetherTheTrackIsSaved() {
         // Now Playing's Save square for an account that can edit playlists: its press opens the
         // Save-to page instead of writing Liked Songs, so — like the row's Save-to action — there
-        // is no direction to colour by. The state is said in words instead, the app's rule for
-        // every toggle; an account without playlist edit keeps the one-press like, green while liked.
+        // is no direction to colour by. The state is said in the heart's glyph and in words, the
+        // app's rule for every toggle; an account without playlist edit keeps the one-press like,
+        // green while liked.
         val unsaved = saveToButton(false, "Afterglow", resources) {}
         val saved = saveToButton(true, "Afterglow", resources) {}
 
@@ -403,5 +406,25 @@ class OptionsBuilderTest {
             "Choose where to save Afterglow; it is in Liked Songs",
             saved.contentDescription
         )
+    }
+
+    @Test
+    fun aStatefulGlyphIsOutlinedWhileOffAndFilledWhileOn() {
+        // The toggle rule the app states everywhere: the icon says the state — outlined while off,
+        // filled while on — beside the tone and the words. Where the design system has no filled
+        // variant (shuffle, repeat), the single glyph carries both states and tone carries the state.
+        assertEquals(SidekitIcon.Favorite, saveToButton(false, "Afterglow", resources) {}.icon)
+        assertEquals(SidekitIcon.FavoriteFill, saveToButton(true, "Afterglow", resources) {}.icon)
+        assertEquals(SidekitIcon.Bedtime, sleepTimerButton(SleepTimerState.Off, resources) {}.icon)
+        assertEquals(
+            SidekitIcon.BedtimeFill,
+            sleepTimerButton(SleepTimerState.Countdown(30, 1_800_000L, 23), resources) {}.icon
+        )
+        assertEquals(SidekitIcon.Bedtime, sleepTimerOption(active = false, resources) {}.icon)
+        assertEquals(SidekitIcon.BedtimeFill, sleepTimerOption(active = true, resources) {}.icon)
+        assertEquals(SidekitIcon.Bookmark, saveRowAction("Gravel", saved = false) {}.icon)
+        assertEquals(SidekitIcon.BookmarkFill, saveRowAction("Gravel", saved = true) {}.icon)
+        assertEquals(SidekitIcon.Artist, followRowAction("Vas", followed = false) {}.icon)
+        assertEquals(SidekitIcon.ArtistFill, followRowAction("Vas", followed = true) {}.icon)
     }
 }
