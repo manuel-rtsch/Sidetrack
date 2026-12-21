@@ -24,8 +24,8 @@ import io.github.manuelrtsch.sidetrack.core.playShuffledOption
 import io.github.manuelrtsch.sidetrack.core.playlistCreateOption
 import io.github.manuelrtsch.sidetrack.core.reorderOption
 import io.github.manuelrtsch.sidetrack.core.resetOrderOption
-import io.github.manuelrtsch.sidetrack.core.saveToButton
 import io.github.manuelrtsch.sidetrack.core.saveRowAction
+import io.github.manuelrtsch.sidetrack.core.saveToButton
 import io.github.manuelrtsch.sidetrack.core.settingsOption
 import io.github.manuelrtsch.sidetrack.core.showNotesAction
 import io.github.manuelrtsch.sidetrack.core.sidetrackOptions

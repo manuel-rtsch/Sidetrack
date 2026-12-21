@@ -31,7 +31,7 @@ class AccountSignOutTest {
 
     private fun show(account: AccountUiState = AccountUiState(signedIn = true)) {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     AccountScreen(
                         account,

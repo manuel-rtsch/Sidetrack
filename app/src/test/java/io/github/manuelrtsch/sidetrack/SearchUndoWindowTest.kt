@@ -36,7 +36,7 @@ class SearchUndoWindowTest {
 
     private fun show() {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SearchScreen(
                         SearchUiState(searchHistory = history),

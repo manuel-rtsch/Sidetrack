@@ -93,7 +93,7 @@ class RowActionBarTest {
     private fun showHost(chrome: ChromeState, onState: (RowActionBarState) -> Unit) {
         compose.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {
-                SidekitTheme(spacing = SidekitSpacing.Compact) {
+                SidekitTheme(spacing = SidekitSpacing()) {
                     SidekitCanvas(chrome = chrome) {
                         Host(onState)
                     }

@@ -89,7 +89,7 @@ class SearchFilterRowTest {
         var toggles = 0
         val state = SearchUiState(searchScopes = setOf(SearchScope.Tracks))
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SearchScopesScreen(
                         state,
@@ -132,7 +132,7 @@ class SearchFilterRowTest {
         var toggles = 0
         val state = SearchUiState(searchScopes = navidromeScopes)
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SearchScopesScreen(
                         state,
@@ -159,7 +159,7 @@ class SearchFilterRowTest {
     fun theSearchActionSubmitsTheTypedTerm() {
         var submitted: String? = null
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SearchScreen(
                         SearchUiState(query = "night"),
@@ -188,7 +188,7 @@ class SearchFilterRowTest {
         compose.setContent {
             val scope = rememberCoroutineScope()
             val keypad = remember { Keypad.forTesting(scope, T9Words.Empty, KeypadModule.GamePad) }
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas(keypad = keypad) {
                     SearchScreen(
                         SearchUiState(query = "night"),
@@ -218,7 +218,7 @@ class SearchFilterRowTest {
         var cleared = 0
         var restored: List<String>? = null
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SearchScreen(
                         search,
@@ -257,7 +257,7 @@ class SearchFilterRowTest {
     @Test
     fun landingKeepsTheSearchInRowAndOffersHistory() {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SearchScreen(
                         SearchUiState(searchHistory = listOf("night", "aurora")),

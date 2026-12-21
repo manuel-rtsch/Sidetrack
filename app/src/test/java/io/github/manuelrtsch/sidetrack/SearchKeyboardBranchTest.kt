@@ -37,7 +37,7 @@ class SearchKeyboardBranchTest {
         chrome: ChromeState = ChromeState()
     ) {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas(chrome = chrome) {
                     SearchScreen(
                         SearchUiState(query = query, searchHistory = history),

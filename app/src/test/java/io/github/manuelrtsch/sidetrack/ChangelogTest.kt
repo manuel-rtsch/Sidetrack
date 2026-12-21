@@ -147,7 +147,7 @@ class ChangelogTest {
     @Test
     fun `the reading page takes focus itself so the keypad can scroll it`() {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     ChangelogEntryScreen(entry = bundled.first(), onBack = {})
                 }
@@ -163,7 +163,7 @@ class ChangelogTest {
     @Test
     fun `a release the file no longer carries says so instead of showing another one`() {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     ChangelogEntryScreen(entry = null, onBack = {})
                 }
@@ -178,7 +178,7 @@ class ChangelogTest {
 
     private fun showChangelog(onOpen: (String) -> Unit = {}) {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     ChangelogScreen(entries = bundled, onBack = {}, onOpen = onOpen)
                 }

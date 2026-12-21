@@ -39,7 +39,7 @@ class FailedPageBarTest {
 
     @Composable
     private fun FailedLibrary() {
-        SidekitTheme(spacing = SidekitSpacing.Compact) {
+        SidekitTheme(spacing = SidekitSpacing()) {
             SidekitCanvas {
                 LibraryScreen(
                     LibraryUiState(

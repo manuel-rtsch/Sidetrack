@@ -45,7 +45,7 @@ fun ComposeContentTestRule.showLibrary(
         runBlocking { MockSpotifyDataSource.library(it).items }
     }
     setContent {
-        SidekitTheme(spacing = SidekitSpacing.Compact) {
+        SidekitTheme(spacing = SidekitSpacing()) {
             SidekitCanvas {
                 var filter by remember { mutableStateOf(start) }
                 LibraryScreen(
@@ -121,7 +121,7 @@ fun ComposeContentTestRule.showSearchResults(
     val results = runBlocking { MockSpotifyDataSource.search(query, scopes, 0, 100) }
     val state = SearchUiState(query = query, searchResults = results, searchScopes = scopes)
     setContent {
-        SidekitTheme(spacing = SidekitSpacing.Compact) {
+        SidekitTheme(spacing = SidekitSpacing()) {
             SidekitCanvas {
                 SearchResultsScreen(
                     state,
@@ -148,7 +148,7 @@ fun ComposeContentTestRule.showSearchResults(
 /** Renders the search screen with [query] typed into its field. */
 fun ComposeContentTestRule.showSearchField(query: String) {
     setContent {
-        SidekitTheme(spacing = SidekitSpacing.Compact) {
+        SidekitTheme(spacing = SidekitSpacing()) {
             SidekitCanvas {
                 SearchScreen(
                     SearchUiState(query = query),

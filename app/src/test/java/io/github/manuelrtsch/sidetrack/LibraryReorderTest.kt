@@ -80,7 +80,7 @@ class LibraryReorderTest {
             filter = filter
         )
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas(chrome = sidekitChrome) {
                     LibraryScreen(
                         library,

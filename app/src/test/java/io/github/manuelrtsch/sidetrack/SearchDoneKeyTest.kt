@@ -30,7 +30,7 @@ class SearchDoneKeyTest {
 
     private fun show(query: String, onSearch: (String) -> Unit = {}) {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SearchScreen(
                         SearchUiState(query = query),

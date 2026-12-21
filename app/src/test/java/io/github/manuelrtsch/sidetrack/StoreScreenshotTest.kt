@@ -42,7 +42,7 @@ class StoreScreenshotTest {
             CompositionLocalProvider(LocalInspectionMode provides true) {
                 SidekitTheme(
                     colors = CaseColour.Lavender.palette(),
-                    spacing = SidekitSpacing.Compact
+                    spacing = SidekitSpacing()
                 ) {
                     SidekitCanvas { content() }
                 }

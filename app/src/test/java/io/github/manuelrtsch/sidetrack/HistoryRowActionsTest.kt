@@ -30,7 +30,7 @@ class HistoryRowActionsTest {
     private fun showHistory(onPlay: () -> Unit = {}) {
         compose.setContent {
             hrln.interactive.sidekit.design.theme.SidekitTheme(
-                spacing = hrln.interactive.sidekit.design.theme.SidekitSpacing.Compact
+                spacing = hrln.interactive.sidekit.design.theme.SidekitSpacing()
             ) {
                 hrln.interactive.sidekit.design.canvas.SidekitCanvas {
                     HistoryScreen(

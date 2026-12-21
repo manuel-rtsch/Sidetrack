@@ -56,7 +56,7 @@ class PortfolioScreenshotTest {
                 CompositionLocalProvider(LocalInspectionMode provides true) {
                     SidekitTheme(
                         colors = colour.palette(),
-                        spacing = SidekitSpacing.Compact
+                        spacing = SidekitSpacing()
                     ) {
                         SidekitCanvas {
                             when (screen) {

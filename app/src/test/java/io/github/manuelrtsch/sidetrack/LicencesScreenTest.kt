@@ -85,7 +85,7 @@ class LicencesScreenTest {
 
     private fun showLicences(onOpen: (String) -> Unit = {}) {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     LicencesScreen(onBack = {}, onOpen = onOpen)
                 }

@@ -56,7 +56,7 @@ class NowPlayingControlsTest {
         )
         compose.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {
-                SidekitTheme(spacing = SidekitSpacing.Compact) {
+                SidekitTheme(spacing = SidekitSpacing()) {
                     SidekitCanvas(chrome = chrome) {
                         NowPlayingUnderTest(
                             state,

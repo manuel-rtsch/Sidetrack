@@ -61,7 +61,7 @@ class CollectionReturnPositionTest {
 
     private fun show() {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     val holder = rememberSaveableStateHolder()
                     if (elsewhere) {

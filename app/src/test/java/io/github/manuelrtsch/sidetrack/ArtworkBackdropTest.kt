@@ -48,7 +48,7 @@ class ArtworkBackdropTest {
     private fun showNowPlaying(chrome: ChromeState, onAlbum: () -> Unit = {}) {
         compose.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {
-                SidekitTheme(spacing = SidekitSpacing.Compact) {
+                SidekitTheme(spacing = SidekitSpacing()) {
                     SidekitCanvas(chrome = chrome) {
                         NowPlayingUnderTest(
                             SidetrackUiState(current = track, transport = Transport.Playing),

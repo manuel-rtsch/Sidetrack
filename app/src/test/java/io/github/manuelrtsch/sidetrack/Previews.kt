@@ -34,7 +34,7 @@ fun SidekitPreviewFrame(
     content: @Composable () -> Unit
 ) {
     CompositionLocalProvider(LocalInspectionMode provides true) {
-        SidekitTheme(spacing = SidekitSpacing.Compact) {
+        SidekitTheme(spacing = SidekitSpacing()) {
             SidekitCanvas(keypad = keypad, chrome = chrome) { content() }
         }
     }

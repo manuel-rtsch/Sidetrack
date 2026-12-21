@@ -35,7 +35,7 @@ class ClearCacheConfirmTest {
 
     private fun show() {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas(chrome = chrome) {
                     SettingsScreen(
                         AccountUiState(cacheSizeBytes = 69L * 1024 * 1024),

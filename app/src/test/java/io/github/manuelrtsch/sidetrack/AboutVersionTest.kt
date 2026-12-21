@@ -46,7 +46,7 @@ class AboutVersionTest {
         val versionName = plainVersionName(packageInfo.versionName.orEmpty())
 
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SidetrackAboutScreen(onBack = {}, onChangelog = {}, onLicences = {})
                 }
@@ -71,7 +71,7 @@ class AboutVersionTest {
     @Test
     fun rowsAreFocusStopsInKeypadOrder() {
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SidetrackAboutScreen(onBack = {}, onChangelog = {}, onLicences = {})
                 }
@@ -104,7 +104,7 @@ class AboutVersionTest {
     fun theChangelogRowOpensTheChangelog() {
         var opened = false
         compose.setContent {
-            SidekitTheme(spacing = SidekitSpacing.Compact) {
+            SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
                     SidetrackAboutScreen(onBack = {
                     }, onChangelog = { opened = true }, onLicences = {})
