@@ -28,6 +28,7 @@ import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
 import hrln.interactive.sidekit.design.components.listFade
+import hrln.interactive.sidekit.design.components.rememberSwipeRevealGroup
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import io.github.manuelrtsch.sidetrack.CATALOG_PAGE_SIZE
 import io.github.manuelrtsch.sidetrack.MediaItem
@@ -82,7 +83,6 @@ import io.github.manuelrtsch.sidetrack.ui.longPressHaptic
 import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
 import io.github.manuelrtsch.sidetrack.ui.rememberListReorderState
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
-import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.reorderModeActions
 
 @Composable

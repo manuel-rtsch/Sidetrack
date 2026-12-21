@@ -26,6 +26,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import hrln.interactive.sidekit.design.components.LocalSwipeActionRevealed
 import hrln.interactive.sidekit.design.components.SidekitText
 import hrln.interactive.sidekit.design.components.SidekitTile
 import hrln.interactive.sidekit.design.theme.SidekitTheme
@@ -38,7 +39,6 @@ import io.github.manuelrtsch.sidetrack.playback.formatListDuration
 import io.github.manuelrtsch.sidetrack.playback.rowState
 import io.github.manuelrtsch.sidetrack.ui.LinkArrow
 import io.github.manuelrtsch.sidetrack.ui.LinkArrowGap
-import io.github.manuelrtsch.sidetrack.ui.LocalSwipeActionRevealed
 import io.github.manuelrtsch.sidetrack.ui.RowSubtext
 import io.github.manuelrtsch.sidetrack.ui.RowSubtextText
 import io.github.manuelrtsch.sidetrack.ui.mediaRowSubtext

@@ -22,12 +22,12 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hrln.interactive.sidekit.design.components.SidekitSwipeRow
+import hrln.interactive.sidekit.design.components.SwipeAction
+import hrln.interactive.sidekit.design.components.SwipeRevealGroup
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.core.label
-import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
-import io.github.manuelrtsch.sidetrack.ui.SwipeAction
-import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

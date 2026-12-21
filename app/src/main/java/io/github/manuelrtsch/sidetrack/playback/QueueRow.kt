@@ -24,6 +24,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import hrln.interactive.sidekit.design.components.SidekitSwipeRow
+import hrln.interactive.sidekit.design.components.SwipeAction
+import hrln.interactive.sidekit.design.components.SwipeRevealGroup
 import hrln.interactive.sidekit.design.components.listFade
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.theme.SidekitTheme
@@ -49,9 +52,6 @@ import io.github.manuelrtsch.sidetrack.ui.MeatballIcon
 import io.github.manuelrtsch.sidetrack.ui.QueueIndication
 import io.github.manuelrtsch.sidetrack.ui.RowActionSquare
 import io.github.manuelrtsch.sidetrack.ui.RowGutterState
-import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
-import io.github.manuelrtsch.sidetrack.ui.SwipeAction
-import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.gutterSquareFocus
 import io.github.manuelrtsch.sidetrack.ui.listCursorItem
 import io.github.manuelrtsch.sidetrack.ui.reorderLiftDraw

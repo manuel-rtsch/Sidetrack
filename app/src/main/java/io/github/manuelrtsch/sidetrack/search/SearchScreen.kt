@@ -45,8 +45,11 @@ import hrln.interactive.sidekit.design.components.SidekitCompactItem
 import hrln.interactive.sidekit.design.components.SidekitIconImage
 import hrln.interactive.sidekit.design.components.SidekitList
 import hrln.interactive.sidekit.design.components.SidekitScaffold
+import hrln.interactive.sidekit.design.components.SidekitSwipeRow
 import hrln.interactive.sidekit.design.components.SidekitTextField
+import hrln.interactive.sidekit.design.components.SwipeRevealGroup
 import hrln.interactive.sidekit.design.components.listFade
+import hrln.interactive.sidekit.design.components.rememberSwipeRevealGroup
 import hrln.interactive.sidekit.design.components.rememberT9Active
 import hrln.interactive.sidekit.design.icons.SidekitIcon
 import hrln.interactive.sidekit.design.input.KeypadModule
@@ -107,11 +110,8 @@ import io.github.manuelrtsch.sidetrack.library.ContentFilterRow
 import io.github.manuelrtsch.sidetrack.library.consumeCategoryHoldRepeats
 import io.github.manuelrtsch.sidetrack.ui.InfoLine
 import io.github.manuelrtsch.sidetrack.ui.InfoLineText
-import io.github.manuelrtsch.sidetrack.ui.SidekitSwipeRow
-import io.github.manuelrtsch.sidetrack.ui.SwipeRevealGroup
 import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
 import io.github.manuelrtsch.sidetrack.ui.rememberRowGutterState
-import io.github.manuelrtsch.sidetrack.ui.rememberSwipeRevealGroup
 
 /**
  * The search landing screen: type a term, choose where to look, or pick a recent search.
