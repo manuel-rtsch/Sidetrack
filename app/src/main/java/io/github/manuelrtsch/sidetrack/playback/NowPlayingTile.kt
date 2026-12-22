@@ -200,7 +200,9 @@ private fun NowPlayingOverline(
         }
 
         timerLabel != null -> {
-            overlineIcon = SidekitIcon.Bedtime
+            // An armed timer is filled here as it is in the action bar; only the finished report,
+            // which explains a pause rather than announces a running timer, stays outlined.
+            overlineIcon = SidekitIcon.BedtimeFill
             overlineLabel = timerLabel
         }
 
