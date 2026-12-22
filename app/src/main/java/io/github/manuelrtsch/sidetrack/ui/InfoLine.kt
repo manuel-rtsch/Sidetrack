@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -142,8 +144,11 @@ private val InfoLineArrowSlot = 18.dp
 
 /**
  * The line under a page's tiles: the credit on the left, the facts right-aligned, and the link
- * arrow only when the line opens something. When both do not fit side by side, the line becomes
- * two columns: the credit and facts stack left-aligned, and the arrow sits right, centred on both.
+ * arrow while the line holds the focus that presses it. The arrow marks the stop the keypad is on
+ * and nothing else, so an unfocused line keeps its room for the labels instead of reserving a slot
+ * for a glyph nobody can press yet. When both do not fit side by side, the line becomes two
+ * columns: the credit and facts stack left-aligned, and the focused line's arrow sits right,
+ * centred on both.
  *
  * [creditLeading] draws inside the credit's own row, before its text and centred on it vertically:
  * a mark that belongs to the credit reads with it, not across both rows. The mark's width joins
@@ -178,6 +183,9 @@ internal fun InfoLine(
     val detailsStyle = SidekitTheme.typography.label
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    // Both branches feed this source, so the arrow follows the keypad's focus and not the touch.
+    val focused by interactionSource.collectIsFocusedAsState()
+    val showArrow = onClick != null && focused
     val trailing = with(density) {
         (
             if (text.credit.isNotBlank() &&
@@ -188,7 +196,7 @@ internal fun InfoLine(
                 0.dp
             }
             ).roundToPx() +
-            (if (onClick != null) InfoLineArrowSlot else 0.dp).roundToPx()
+            (if (showArrow) InfoLineArrowSlot else 0.dp).roundToPx()
     }
     BoxWithConstraints(
         modifier
@@ -263,9 +271,7 @@ internal fun InfoLine(
                         maxLines = 1
                     )
                 }
-                if (onClick !=
-                    null
-                ) {
+                if (showArrow) {
                     LinkArrow(Modifier.padding(start = 8.dp))
                 }
             }
@@ -302,9 +308,7 @@ internal fun InfoLine(
                         textAlign = TextAlign.End
                     )
                 }
-                if (onClick !=
-                    null
-                ) {
+                if (showArrow) {
                     LinkArrow(Modifier.padding(start = 8.dp))
                 }
             }

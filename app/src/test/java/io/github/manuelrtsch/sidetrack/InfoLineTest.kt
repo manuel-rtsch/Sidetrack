@@ -2,6 +2,8 @@ package io.github.manuelrtsch.sidetrack
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
@@ -57,10 +59,38 @@ class InfoLineTest {
         show(360, "You", "8 tracks")
 
         val credit = compose.onNodeWithText("You").fetchSemanticsNode().boundsInRoot
-        val details = compose.onNodeWithText("8 tracks").fetchSemanticsNode().boundsInRoot
+        val details = compose.onNodeWithText("8 tracks", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
         assertTrue(
             "both labels should share a baseline",
             abs(credit.center.y - details.center.y) < 2f
+        )
+    }
+
+    /** The link arrow belongs to the focused stop: unfocused, the facts keep the room it would take. */
+    @Test
+    fun `the link arrow only shows while the line holds focus`() {
+        val focus = FocusRequester()
+        compose.setContent {
+            SidekitPreviewFrame {
+                InfoLine(
+                    InfoLineText("Spotify", "8 tracks"),
+                    Modifier.width(300.dp).focusRequester(focus),
+                    onClick = {}
+                )
+            }
+        }
+        compose.waitForIdle()
+        val unfocused = compose.onNodeWithText("8 tracks", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        compose.runOnIdle { focus.requestFocus() }
+        compose.waitForIdle()
+        val focused = compose.onNodeWithText("8 tracks", useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val arrowSlot = with(compose.density) { 10.dp.toPx() }
+        assertTrue(
+            "the arrow pushes the facts left of where they rest unfocused",
+            focused.right <= unfocused.right - arrowSlot
         )
     }
 }
