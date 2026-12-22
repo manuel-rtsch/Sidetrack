@@ -472,7 +472,6 @@
     <string name="playlist_add_songs_empty_hint">Écoute d’abord quelque chose</string>
     <string name="search_in">Rechercher dans</string>
     <string name="search_results_from">depuis %1$s</string>
-    <string name="a11y_change_search_categories">Modifier les catégories de recherche</string>
     <string name="a11y_clear_search_history">Effacer l’historique de recherche</string>
     <string name="search_history">Historique de recherche</string>
     <string name="search_hint_minimum">Saisis au moins deux lettres</string>

@@ -474,7 +474,6 @@
     <string name="playlist_add_songs_empty_hint">Spiele zuerst etwas</string>
     <string name="search_in">Suchen in</string>
     <string name="search_results_from">aus %1$s</string>
-    <string name="a11y_change_search_categories">Suchkategorien ändern</string>
     <string name="a11y_clear_search_history">Suchverlauf leeren</string>
     <string name="search_history">Suchverlauf</string>
     <string name="search_hint_minimum">Mindestens zwei Buchstaben tippen</string>

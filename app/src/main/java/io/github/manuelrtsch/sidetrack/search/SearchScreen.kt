@@ -31,7 +31,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -493,8 +492,8 @@ private const val SEARCH_CATEGORY_ROW_INDEX = 1
 
 /**
  * The results page for the submitted query. The term heads the info line above the results and
- * cannot be edited here: Back returns to the field holding it. The info line's tap opens the
- * category chooser, and toggling one searches again. No options: a search's answer owes the
+ * cannot be edited here: Back returns to the field holding it, and so does the info line's tap and
+ * the bar's Edit action. Toggling a category searches again. No options: a search's answer owes the
  * Options key nothing — Now playing answers to the keypad shortcut.
  */
 @Composable
@@ -508,7 +507,6 @@ internal fun SearchResultsScreen(
     onEnsureSavedTrack: (Track) -> Unit,
     onLoadMore: (SearchScope) -> Unit,
     onRetry: () -> Unit,
-    onScopes: () -> Unit,
     onEditSearch: () -> Unit,
     onNowPlaying: () -> Unit,
     onDismissNotice: () -> Unit,
@@ -534,7 +532,7 @@ internal fun SearchResultsScreen(
         includedSearchScopes(supportedScopes, search.searchScopes).toSet()
     }
     // The category row alone cannot say why a type is missing: a filtered search names what it
-    // reads, and the info line's second row is the one tap back to the chooser.
+    // reads as the info line's second row.
     val filterSummary = remember(supportedScopes, search.searchScopes, resources) {
         if (supportedScopes.any { it !in search.searchScopes }) {
             searchScopeSummary(supportedScopes, search.searchScopes, resources) {
@@ -589,9 +587,6 @@ internal fun SearchResultsScreen(
     // The screen root uses it to swallow the repeats and the release.
     val holdGate = remember { CategoryHoldGate() }
     val showFilters = hasQuery && !loading && !failed
-    // A filtered search makes the info line a tap back to the chooser, and therefore a focus stop
-    // of its own above the category row. Without it the line is a label, not a place.
-    val infoLineLinked = filterSummary != null
     // The first category is fetched before the others. A tab opened while its first page is still
     // on the way has no page yet, which is not the same as a category with no matches.
     val scopePending = scope !in search.loadedScopes && search.searchPending
@@ -610,13 +605,13 @@ internal fun SearchResultsScreen(
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
         // One cursor for the results list: the query line in slot zero, the category row next, and
-        // the rows below them. The chrome above the run is not part of it, so a hold stops on the
-        // first result and a fresh press climbs.
+        // the rows below them. Both lines above the run are chrome, so a hold stops on the first
+        // result and a fresh press climbs.
         val cursor = rememberListCursor(
             padding = padding,
             listState = listState,
             gutters = listOf(searchGutters),
-            topChrome = if (infoLineLinked) 2 else 1
+            topChrome = 2
         )
         val viewport = rememberSearchViewport(
             query = search.query,
@@ -698,27 +693,25 @@ internal fun SearchResultsScreen(
                     ),
                     modifier = modifier,
                     stacked = filterSummary != null,
+                    // The line is a stop, so Up from the category row lands on it instead of
+                    // stopping at the list's top edge. It opens the same field as the bar's Edit
+                    // action, but only takes focus once the list is live: before the first key
+                    // press the platform's default focus has to stay on the first enabled
+                    // category, and a focusable line above the row would take that landing.
+                    focusStop = cursor.focused,
                     creditLeading = {
-                        val iconSize = with(LocalDensity.current) {
-                            SidekitTheme.typography.bodySmall.fontSize.toDp()
-                        }
                         SidekitIconImage(
                             SidekitIcon.Search,
                             contentDescription = null,
-                            size = iconSize,
+                            size = 36.dp,
                             tint = SidekitTheme.colors.light,
                             modifier = Modifier.padding(end = 6.dp)
                         )
                     },
-                    onClick = if (infoLineLinked && rows.bar.selection == null) {
-                        onScopes
-                    } else {
-                        null
-                    },
-                    onClickLabel = resources.getString(R.string.a11y_change_search_categories)
+                    onClick = if (rows.bar.selection == null) onEditSearch else null,
+                    onClickLabel = resources.getString(R.string.action_edit_search)
                 )
             },
-            leadingIsPlace = infoLineLinked,
             // Like the library, the category row is a list item, so it scrolls away with the
             // content.
             categoryRow = { modifier ->

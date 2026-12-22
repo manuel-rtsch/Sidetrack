@@ -116,7 +116,8 @@ fun ComposeContentTestRule.showSearchResults(
     query: String = "night",
     scopes: Set<SearchScope> = SearchScope.entries.toSet(),
     supportedScopes: Set<SearchScope> = SearchScope.entries.toSet(),
-    saved: SavedUiState = SavedUiState()
+    saved: SavedUiState = SavedUiState(),
+    onEditSearch: () -> Unit = {}
 ) {
     val results = runBlocking { MockSpotifyDataSource.search(query, scopes, 0, 100) }
     val state = SearchUiState(query = query, searchResults = results, searchScopes = scopes)
@@ -133,8 +134,7 @@ fun ComposeContentTestRule.showSearchResults(
                     onEnsureSavedTrack = {},
                     onLoadMore = {},
                     onRetry = {},
-                    onScopes = {},
-                    onEditSearch = {},
+                    onEditSearch = onEditSearch,
                     onNowPlaying = {},
                     onDismissNotice = {},
                     onDismissNowPlaying = {}

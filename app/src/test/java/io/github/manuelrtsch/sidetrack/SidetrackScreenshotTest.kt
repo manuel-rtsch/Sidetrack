@@ -400,7 +400,6 @@ class SidetrackScreenshotTest {
             onEnsureSavedTrack = {},
             onLoadMore = {},
             onRetry = {},
-            onScopes = {},
             onEditSearch = {},
             onNowPlaying = {},
             onDismissNotice = {},

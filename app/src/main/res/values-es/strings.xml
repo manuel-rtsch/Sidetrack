@@ -444,7 +444,6 @@
     <string name="playlist_add_songs_empty_hint">Reproduce algo primero</string>
     <string name="search_in">Buscar en</string>
     <string name="search_results_from">de %1$s</string>
-    <string name="a11y_change_search_categories">Cambiar categorías de búsqueda</string>
     <string name="a11y_clear_search_history">Borrar historial de búsqueda</string>
     <string name="search_history">Historial de búsqueda</string>
     <string name="search_hint_minimum">Escribe al menos dos letras</string>

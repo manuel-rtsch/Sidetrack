@@ -1,6 +1,8 @@
 package io.github.manuelrtsch.sidetrack.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,9 +18,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -141,9 +145,13 @@ private val InfoLineArrowSlot = 18.dp
  * arrow only when the line opens something. When both do not fit side by side, the line becomes
  * two columns: the credit and facts stack left-aligned, and the arrow sits right, centred on both.
  *
- * [creditLeading] draws inside the credit's own row, before its text and baseline-aligned to it:
+ * [creditLeading] draws inside the credit's own row, before its text and centred on it vertically:
  * a mark that belongs to the credit reads with it, not across both rows. The mark's width joins
  * the credit's measured width, so the stack decision accounts for it.
+ *
+ * [focusStop] says whether the line may take keypad focus. A clickable line still opens on tap
+ * when it is false, but focus search leaves it alone until the page is live; without [onClick] it
+ * adds a plain [focusable] stop with the same ring the clickable line wears.
  *
  * The whole line is the link target when [onClick] is set, which is what makes the album's artist
  * a full-width D-pad stop instead of a small text span. The link carries the clip's corner radius
@@ -159,6 +167,7 @@ internal fun InfoLine(
     stacked: Boolean = false,
     onClick: (() -> Unit)? = null,
     onClickLabel: String? = null,
+    focusStop: Boolean = onClick != null,
     creditLeading: (@Composable () -> Unit)? = null
 ) {
     if (text.isBlank) return
@@ -186,16 +195,27 @@ internal fun InfoLine(
             .fillMaxWidth()
             .clip(shape)
             .then(
-                if (onClick != null) {
-                    Modifier.clickable(
-                        interactionSource = interactionSource,
-                        indication = indication,
-                        onClickLabel = onClickLabel,
-                        role = Role.Button,
-                        onClick = onClick
-                    )
-                } else {
-                    Modifier
+                when {
+                    onClick != null ->
+                        Modifier
+                            .focusProperties { canFocus = focusStop }
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = indication,
+                                onClickLabel = onClickLabel,
+                                role = Role.Button,
+                                onClick = onClick
+                            )
+
+                    focusStop ->
+                        Modifier
+                            // One node for readers, like the clickable version above: clickable
+                            // merges its descendants, a plain focusable leaves them unmerged.
+                            .semantics(mergeDescendants = true) {}
+                            .indication(interactionSource, indication)
+                            .focusable(interactionSource = interactionSource)
+
+                    else -> Modifier
                 }
             )
             .padding(horizontal = InfoLineInset, vertical = InfoLineVertical)

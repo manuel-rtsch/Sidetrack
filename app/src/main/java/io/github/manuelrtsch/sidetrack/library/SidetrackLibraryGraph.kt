@@ -707,7 +707,6 @@ internal fun NavGraphBuilder.libraryGraph(
             onEnsureSavedTrack = { vm.ensureTrackSaved(it) },
             onLoadMore = vm::loadMoreSearch,
             onRetry = vm::retrySearch,
-            onScopes = { nav.navigate(SEARCH_SCOPES) },
             // The field holds the term and takes the keyboard again on return, so this is "edit the
             // query" rather than a second Back: the search page autofocuses a non-empty term.
             onEditSearch = { nav.popBackStack() },

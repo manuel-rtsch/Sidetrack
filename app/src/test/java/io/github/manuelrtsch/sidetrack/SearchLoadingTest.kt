@@ -34,7 +34,6 @@ class SearchLoadingTest {
                     onEnsureSavedTrack = {},
                     onLoadMore = {},
                     onRetry = {},
-                    onScopes = {},
                     onEditSearch = {},
                     onNowPlaying = {},
                     onDismissNotice = {},

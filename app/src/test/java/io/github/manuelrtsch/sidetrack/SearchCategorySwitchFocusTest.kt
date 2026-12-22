@@ -5,6 +5,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.isFocused
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.input.KeypadTiming
 import java.time.Duration
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,6 +74,51 @@ class SearchCategorySwitchFocusTest {
         compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionUp) }
         compose.waitForIdle()
         compose.onNodeWithText("night").assertIsFocused()
+    }
+
+    /** Up from the category row reaches the line even when there is no filter summary. */
+    @Test
+    fun upFromTheCategoryRowReturnsToTheInfoLineWithoutAFilterSummary() {
+        // Every scope is queried, so there is no second row; the line is a stop either way.
+        show()
+        compose.onNodeWithContentDescription("Tracks").requestFocus()
+        compose.waitForIdle()
+        compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionUp) }
+        compose.waitForIdle()
+        compose.onNodeWithText("night").assertIsFocused()
+    }
+
+    /**
+     * The line is a focus stop only while something in the list holds the key. Before the first
+     * press — and again once focus has left the list — the platform's landing has to stay on the
+     * first enabled category, and a focusable line above the row would take that landing instead.
+     */
+    @Test
+    fun theInfoLineIsNotALandingTargetWhileNothingInTheListHoldsTheKey() {
+        compose.showSearchResults()
+        compose.onNodeWithContentDescription("Tracks").requestFocus()
+        compose.waitForIdle()
+        // The list is live: the line can take the key.
+        compose.onNodeWithText("night").requestFocus()
+        compose.waitForIdle()
+        compose.onNodeWithText("night").assertIsFocused()
+        // Focus left the list for the action bar: the line refuses the key again, so the platform's
+        // first-press landing stays on the first enabled category.
+        compose.onNodeWithContentDescription("Back").requestFocus()
+        compose.waitForIdle()
+        compose.onNodeWithText("night").requestFocus()
+        compose.waitForIdle()
+        compose.onNodeWithText("night").assertIsNotFocused()
+    }
+
+    /** Tapping the line opens the field, the same destination the bar's Edit action opens. */
+    @Test
+    fun tappingTheInfoLineOpensTheEdit() {
+        var opened = false
+        compose.showSearchResults(onEditSearch = { opened = true })
+        compose.onNodeWithText("night").performClick()
+        compose.waitForIdle()
+        assertTrue("the line should open the search field", opened)
     }
 
     /** Up from the first result returns to the selected category row. */
