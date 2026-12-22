@@ -6,11 +6,13 @@ import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -143,6 +145,14 @@ private val InfoLineVertical = 8.dp
 private val InfoLineArrowSlot = 18.dp
 
 /**
+ * How far a credit's mark drops below the row's centre. Centring lines up layout boxes, and a glyph
+ * like the magnifier sits high in its box (the handle fills the bottom right), so beside lowercase
+ * text its lens reads a few dp above the word's optical centre. The drop corrects the mark only: the
+ * labels keep the baseline every other line puts them on.
+ */
+private val InfoLineMarkDrop = 4.dp
+
+/**
  * The line under a page's tiles: the credit on the left, the facts right-aligned, and the link
  * arrow while the line holds the focus that presses it. The arrow marks the stop the keypad is on
  * and nothing else, so an unfocused line keeps its room for the labels instead of reserving a slot
@@ -260,7 +270,7 @@ internal fun InfoLine(
                         SidekitText(text.credit, style = creditStyle, maxLines = 1)
                     } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            creditLeading()
+                            Box(Modifier.offset(y = InfoLineMarkDrop)) { creditLeading() }
                             SidekitText(text.credit, style = creditStyle, maxLines = 1)
                         }
                     }
@@ -287,7 +297,7 @@ internal fun InfoLine(
                         )
                     } else {
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                            creditLeading()
+                            Box(Modifier.offset(y = InfoLineMarkDrop)) { creditLeading() }
                             SidekitText(
                                 text.credit,
                                 Modifier.weight(1f, fill = false),

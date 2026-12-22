@@ -491,6 +491,13 @@ private fun SearchHistoryRow(
 private const val SEARCH_CATEGORY_ROW_INDEX = 1
 
 /**
+ * Room between the query line and the category row under it. The line already ends in 8 dp of its
+ * own, which with the list's 3 dp gap read as one block with the tiles; the row is a change of
+ * kind — a word, then five buttons — and needs the seam to say so.
+ */
+private val SearchCategoryRowGap = 6.dp
+
+/**
  * The results page for the submitted query. The term heads the info line above the results and
  * cannot be edited here: Back returns to the field holding it, and so does the info line's tap and
  * the bar's Edit action. Toggling a category searches again. No options: a search's answer owes the
@@ -722,7 +729,7 @@ internal fun SearchResultsScreen(
                     label = { it.label.resolve(resources) },
                     onSelect = viewport.switch,
                     focusRequesters = filterFocus,
-                    modifier = modifier,
+                    modifier = modifier.padding(top = SearchCategoryRowGap),
                     // A row action bar owns the focus while it is open: leaving the category
                     // buttons focusable let touch-mode exit select one and dispose that very row.
                     acceptsFocus = rows.bar.selection == null,
