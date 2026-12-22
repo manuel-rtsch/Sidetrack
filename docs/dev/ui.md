@@ -25,16 +25,14 @@ pages, and Manual Library order lives at the end. Playback state lives in
 - A failed load-more page becomes a retry row and keeps the list. Retry on click only, never scroll.
 - **A held Down stops at the list's last row.** The action bar is drawn over the bottom of the list,
   so without a guard the next focus search from the footer lands on Back: a hold walks past "Load
-  more" onto it, and each further page costs an Up back to the footer and an OK. `stopHoldAtListEnd`
-  (`ui/HoldAtListEnd.kt`) eats the repeat presses that carry the cursor onto the footer, so the page
-  is one OK. A fresh press after the key comes up still enters the bar, because Down past the last
-  row is the bar's one route from the bottom of a list. The hold is recognised from the event
-  (repeat count, event time past its down time, or the same down time as the press before), never
-  from a timer, because input sources differ in what they set. It is applied by `LoadMoreRow`
-  always and by `SeeMoreRow` unless `endsList = false`: the artist page's "All songs" sits above its
-  albums and must let the hold travel through. See also [`focus.md`](focus.md).
-- Not taken: gating the row on a time window. It would swallow a fast second tap, and it cannot tell
-  the first repeat of a 500 ms initial repeat delay from a new press.
+  more" onto it, and each further page costs an Up back to the footer and an OK. The list cursor
+  (`ui/ListCursor.kt`) eats the repeat presses at the bottom of its places, so the page is one OK.
+  A fresh press after the key comes up still enters the bar, because Down past the last row is the
+  bar's one route from the bottom of a list. The hold is recognised from the event (repeat count,
+  event time past its down time, or the same down time as the press before), never from a timer,
+  because input sources differ in what they set. See also [`focus.md`](focus.md).
+- Not taken: gating the hold on a time window. It would swallow a fast second tap, and it cannot
+  tell the first repeat of a 500 ms initial repeat delay from a new press.
 - Writes run under `TaskKey.Action(kind, target)` and refuse a second press. `SideAction` has no
   disabled state, so the pending label plus that refusal is the guard.
 - `runOptimistic` in `SavesController` owns flip → call → rollback + notice. Transport state is

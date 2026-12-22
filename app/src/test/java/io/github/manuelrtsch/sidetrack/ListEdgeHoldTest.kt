@@ -1,5 +1,6 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.view.KeyEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,9 +22,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.components.SidekitItem
 import hrln.interactive.sidekit.design.components.SidekitList
 import io.github.manuelrtsch.sidetrack.ui.declare
+import io.github.manuelrtsch.sidetrack.ui.isRepeatPress
 import io.github.manuelrtsch.sidetrack.ui.listCursorKeys
 import io.github.manuelrtsch.sidetrack.ui.rememberListCursor
 import io.github.manuelrtsch.sidetrack.ui.rememberListItemModifier
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -131,4 +135,20 @@ class ListEdgeHoldTest {
         // The action bar keeps its one route up from the bottom of a list.
         compose.onNodeWithText("After the list").assertIsFocused()
     }
+
+    // The event shapes a repeat may carry. It is read from the event itself, never from a timer:
+    // a keypad's first repeat comes after a ~500 ms initial delay, and a slow repeat can be
+    // further apart than any step timer would allow.
+    @Test
+    fun aRepeatAfterTheInitialDelayIsPartOfTheHold() {
+        // A repeat without a count still moves its event time past its down time.
+        assertTrue(event(downTime = 1_000, eventTime = 1_500).isRepeatPress(lastDownTime = 1_000))
+        // Part of the same press, even if the source reports nothing else, shares its down time.
+        assertTrue(event(downTime = 1_000, eventTime = 1_000).isRepeatPress(lastDownTime = 1_000))
+        // The next press carries a new down time and equal event and down times.
+        assertFalse(event(downTime = 2_000, eventTime = 2_000).isRepeatPress(lastDownTime = 1_000))
+    }
+
+    private fun event(downTime: Long, eventTime: Long) =
+        KeyEvent(downTime, eventTime, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, 0)
 }

@@ -1,6 +1,5 @@
 package io.github.manuelrtsch.sidetrack.ui
 
-import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -76,8 +75,7 @@ class ListCursorState internal constructor(
      * line — rather than part of the run. They are stops for a single press and never for a hold,
      * and the first of them parks at the list's top instead of in the second slot.
      */
-    private val topChrome: Int,
-    private val nowMs: () -> Long
+    private val topChrome: Int
 ) {
     /** The layout index that last held the key. Only meaningful while [focused]. */
     var index: Int? by mutableStateOf(null)
@@ -115,18 +113,11 @@ class ListCursorState internal constructor(
     private val requesters = HashMap<Int, FocusRequester>()
     private var move: Job? = null
 
-    /** When the last key move happened, or null before the first one. */
-    private var lastStepAt: Long? = null
+    /** The down time of the last press seen; a repeat shares it with the press it repeats. */
+    private var lastDownTime: Long = Long.MIN_VALUE
 
     /** The index the last move carried the key to while the keys were arriving as a run. */
     private var fastIndex: Int? = null
-
-    /** True while the keys are arriving faster than one step, i.e. a key is being held. */
-    private fun held(): Boolean = lastStepAt?.let { nowMs() - it <= FOCUS_STEP_MS } == true
-
-    private fun step() {
-        lastStepAt = nowMs()
-    }
 
     /** Registers the requester of the item at [index]; [bind] keeps it in step with composition. */
     internal fun bind(index: Int, requester: FocusRequester) {
@@ -161,7 +152,7 @@ class ListCursorState internal constructor(
     fun onKey(event: KeyEvent): Boolean {
         // The press ended: whatever comes next is a fresh one, so the edge lets it through.
         if (event.action == KeyEvent.ACTION_UP) {
-            lastStepAt = null
+            lastDownTime = Long.MIN_VALUE
             return false
         }
         if (event.action != KeyEvent.ACTION_DOWN) return false
@@ -172,8 +163,8 @@ class ListCursorState internal constructor(
         }
         val current = index ?: return false
         if (!parking) return false
-        val holding = held()
-        step()
+        val holding = event.isRepeatPress(lastDownTime)
+        lastDownTime = event.downTime
         // A run that ran into chrome does not rest on it. The first press of a hold may reach it —
         // the press itself is a single one — but the repeat that follows steps back to the rows, so
         // a skim never ends on a credit line. The list's leading item is the exception: the top
@@ -320,15 +311,7 @@ fun rememberListCursor(
     val scope = rememberCoroutineScope()
     gutters.forEach { it.attachListState(listState) }
     val cursor = remember(listState, pitch, slotTop, topChrome, scope) {
-        ListCursorState(
-            listState,
-            scope,
-            gutters,
-            slotTop,
-            pitch,
-            topChrome,
-            SystemClock::uptimeMillis
-        )
+        ListCursorState(listState, scope, gutters, slotTop, pitch, topChrome)
     }
     val index = cursor.index
     val focused = cursor.focused
@@ -359,6 +342,15 @@ fun ListCursorState.declare(places: List<Int>, parking: Boolean = true) {
 fun ListCursorState.declare(last: Int, parking: Boolean = true) {
     declare(if (last < 0) emptyList() else (0..last).toList(), parking)
 }
+
+/**
+ * Whether [event] is a repeat of a press already in progress. Read from the event itself — repeat
+ * count, an event time past its down time, or the same down time as the press before — and never
+ * from a timer: a hardware keypad's repeat interval can be slower than any window picked here, and
+ * the first repeat of a hold comes after a ~500 ms initial delay anyway.
+ */
+internal fun KeyEvent.isRepeatPress(lastDownTime: Long): Boolean =
+    repeatCount > 0 || eventTime != downTime || downTime == lastDownTime
 
 /** Up/Down belong to the list's cursor; nothing else in the list needs to see them. */
 fun Modifier.listCursorKeys(cursor: ListCursorState): Modifier =

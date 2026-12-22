@@ -46,6 +46,10 @@ up onto the chrome above the rows (`topChrome`): the library's category row, a p
 a credit line that leads somewhere. Chrome is a place like any other, but it is not part of the run:
 a hold never crosses into it and never crosses out of it, so the whole skim stays inside the rows.
 The top edge always claims the key either way, so no key can walk the cursor out of a list upward.
+Whether a press is part of a hold is read from the key event itself — its repeat count, an event
+time past its down time, or the same down time as the press before — never from a timer: input
+sources differ in what they set, and a hardware keypad's first repeat comes after a ~500 ms initial
+delay anyway.
 
 **One placement rule.** The item that holds the key is put in its slot: the second slot for a row —
 the slot the screen's title leaves free — and the list's own top for the first place, the chrome
@@ -60,8 +64,8 @@ gone somewhere else.
 
 **One beat.** `ui/Timing.kt` holds the durations: `FOCUS_STEP_MS` is the step and the glide,
 `SETTLE_MS` is how long a row must rest before its gutter square opens, `FOCUS_ANIM_MS` the ring.
-A held D-pad repeats slower than one beat and faster than two, which is what separates a scrub from
-a deliberate step.
+A held D-pad repeats faster than two beats, which is what keeps a scrub from opening a square or
+firing a prefetch on every row it crosses.
 
 ## Text fields
 
