@@ -1,5 +1,8 @@
 package io.github.manuelrtsch.sidetrack
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
@@ -13,6 +16,7 @@ import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.SearchUiState
 import io.github.manuelrtsch.sidetrack.search.SearchScreen
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,7 +32,11 @@ import org.robolectric.annotation.GraphicsMode
 class SearchDoneKeyTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun show(query: String, onSearch: (String) -> Unit = {}) {
+    private fun show(
+        query: String,
+        keyboardVisible: () -> Boolean = { false },
+        onSearch: (String) -> Unit = {}
+    ) {
         compose.setContent {
             SidekitTheme(spacing = SidekitSpacing()) {
                 SidekitCanvas {
@@ -42,7 +50,8 @@ class SearchDoneKeyTest {
                         onScopes = {},
                         onNowPlaying = {},
                         onDismissNotice = {},
-                        onDismissNowPlaying = {}
+                        onDismissNowPlaying = {},
+                        keyboardVisible = keyboardVisible()
                     )
                 }
             }
@@ -69,5 +78,24 @@ class SearchDoneKeyTest {
         compose.onNode(hasSetTextAction()).performImeAction()
 
         compose.onNode(hasSetTextAction()).assertIsNotFocused()
+    }
+
+    /**
+     * The results page must not be opened behind the keyboard the field owns: it would draw blank
+     * for the length of the keyboard's exit. The submit waits for the keyboard to go.
+     */
+    @Test
+    fun theSubmitLeavesOnlyOnceTheKeyboardHasGone() {
+        var submitted: String? = null
+        var keyboardVisible by mutableStateOf(true)
+        show("night", { keyboardVisible }) { submitted = it }
+
+        compose.onNode(hasSetTextAction()).performImeAction()
+        compose.waitForIdle()
+        assertNull("the page must not leave while the keyboard is up", submitted)
+
+        compose.runOnIdle { keyboardVisible = false }
+        compose.waitForIdle()
+        assertEquals("night", submitted)
     }
 }

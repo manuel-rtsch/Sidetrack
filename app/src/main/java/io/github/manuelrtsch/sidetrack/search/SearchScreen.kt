@@ -32,6 +32,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
@@ -160,11 +161,29 @@ fun SearchScreen(
     // is capped where the controller stores it; the field is rewritten to the same cap so what is
     // on screen is what was searched.
     val focusManager = LocalFocusManager.current
+    // The keyboard owns the panel while it is up, and the results page would arrive behind it: it
+    // hid itself only after the panel was already taken, which left the page blank for the length of
+    // the keyboard's exit. So the field hides the keyboard first and leaves once it has gone. The
+    // field keeps its focus (a clear would count as a dismissal and keep the keyboard away when the
+    // user comes back to edit), so nothing else asks the IME to leave.
+    var pendingSearch by remember { mutableStateOf<String?>(null) }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    LaunchedEffect(pendingSearch, keyboardVisible) {
+        val term = pendingSearch ?: return@LaunchedEffect
+        if (keyboardVisible) return@LaunchedEffect
+        pendingSearch = null
+        onSearch(term)
+    }
     val submit = {
         if (canSearch) {
             val term = typed.trim().take(SEARCH_QUERY_MAX_LENGTH)
             field.setTextAndPlaceCursorAtEnd(term)
-            onSearch(term)
+            if (keyboardVisible) {
+                keyboardController?.hide()
+                pendingSearch = term
+            } else {
+                onSearch(term)
+            }
         } else {
             // Done below two letters has nothing to search, so it drops the keyboard instead of
             // doing nothing: the screen keeps no actions while the keyboard is up.
@@ -523,7 +542,13 @@ internal fun SearchResultsScreen(
     /** What the result rows say about playback; see [SearchScreen]. */
     playback: PlaybackUiState = PlaybackUiState(),
     /** The verbs a result row offers; see [MediaRowActions]. */
-    rowActions: MediaRowActions = MediaRowActions()
+    rowActions: MediaRowActions = MediaRowActions(),
+    /**
+     * Whether the on-screen keyboard is up. The submit that opens this page is pressed on the field
+     * that owns it, so the page arrives while the keyboard is still closing; the bar waits for it,
+     * see below. Tests pass it explicitly: WindowInsets cannot be faked.
+     */
+    keyboardVisible: Boolean = WindowInsets.isImeVisible
 ) {
     val resources = LocalContext.current.resources
     val results = search.searchResults
@@ -607,8 +632,15 @@ internal fun SearchResultsScreen(
         modifier = Modifier
             .dismissRowActionsOnVerticalKey(rows.bar)
             .consumeCategoryHoldRepeats(holdGate),
-        actions = actions
+        // The page opens straight from the field's Enter, so the keyboard is still on its way out
+        // when the bar and the loading record would draw over it. The keyboard leaves first; the
+        // page comes back after it, the same rule the field's own screen follows while typing.
+        actions = if (keyboardVisible) emptyList() else actions
     ) { padding ->
+        // The record in the middle of a page the keyboard has not finished leaving is drawn in what
+        // is left above the keyboard, then jumps to the centre: a blank panel for the length of the
+        // keyboard's exit is the quieter trade.
+        if (keyboardVisible) return@SidekitScaffold
         val listState = rememberLazyListState()
         rows.bar.DismissOnScroll(listState)
         // One cursor for the results list: the query line in slot zero, the category row next, and
