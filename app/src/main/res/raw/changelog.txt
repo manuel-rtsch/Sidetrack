@@ -14,12 +14,18 @@ back to the start.
   Hidden on tracks without chapters.
 - Seeking in a Jellyfin book no longer restarts it at the beginning: Sidetrack now plays the
   original file instead of a stream that cannot seek.
+- The query line above the search results opens the search field again, like Edit. The keyboard
+  leaves before the results page appears, the magnifier sits centred on the words, and the
+  category row gets its own space.
 - Reordering a library row with the keypad no longer lets the row walk off the screen — the
   list scrolls along with it.
 - The library page shown without a connected account is trimmed to Back, Connect account and
   one line about what still works without an account.
-- Action icons share one outlined style with a filled mark on the active state, and every list
-  ends with the same padding.
+- Action icons — like, save, follow and the rest — share one outlined style with a filled mark on
+  the active state. A finger on a passive row or tile drops the keypad cursor, and an info line
+  takes focus only when it opens something; a text field keeps the cursor on a tap. The sleep
+  timer's mark on Home's Now Playing overline fills while a timer is armed, a page's info line
+  shows its link arrow only while it is focused, and every list ends with the same padding.
 - New audiobook and chapter wording is translated into German, French and Spanish.
 
 0.5.2 | 15 Dec 2026
