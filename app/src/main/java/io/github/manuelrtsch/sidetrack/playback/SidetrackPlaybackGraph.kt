@@ -29,9 +29,11 @@ import io.github.manuelrtsch.sidetrack.app.artistArgs
 import io.github.manuelrtsch.sidetrack.app.artistRoute
 import io.github.manuelrtsch.sidetrack.app.artworkRoute
 import io.github.manuelrtsch.sidetrack.app.collectionRoute
+import io.github.manuelrtsch.sidetrack.app.navigateOnce
 import io.github.manuelrtsch.sidetrack.app.notesRoute
 import io.github.manuelrtsch.sidetrack.app.openNowPlaying
 import io.github.manuelrtsch.sidetrack.app.openSaveTo
+import io.github.manuelrtsch.sidetrack.app.popScreen
 import io.github.manuelrtsch.sidetrack.app.sidetrackArtistRoute
 import io.github.manuelrtsch.sidetrack.app.sidetrackViewModel
 import io.github.manuelrtsch.sidetrack.app.with
@@ -67,7 +69,7 @@ internal fun NavGraphBuilder.playbackGraph(
             chrome,
             vm.playbackPositionMs,
             vm.sleepTimer,
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             onPlayPause = vm::togglePlayPause,
             onPrevious = vm::previous,
             onNext = vm::next,
@@ -83,27 +85,31 @@ internal fun NavGraphBuilder.playbackGraph(
             } else {
                 null
             },
-            onOpenQueue = { nav.navigate(QUEUE) },
-            onRadio = { nav.navigate(RADIO) },
+            onOpenQueue = { nav.navigateOnce(QUEUE) },
+            onRadio = { nav.navigateOnce(RADIO) },
             onAlbum = {
                 (playback.current as? Track)?.albumId?.mediaIdOrNull()?.let { id ->
-                    nav.navigate(collectionRoute(playback.current!!.key.with(MediaType.Album, id)))
+                    nav.navigateOnce(
+                        collectionRoute(playback.current!!.key.with(MediaType.Album, id))
+                    )
                 }
             },
             onShow = {
                 (playback.current as? Episode)?.showId?.mediaIdOrNull()?.let { id ->
-                    nav.navigate(collectionRoute(playback.current!!.key.with(MediaType.Show, id)))
+                    nav.navigateOnce(
+                        collectionRoute(playback.current!!.key.with(MediaType.Show, id))
+                    )
                 }
             },
             onArtist = {
                 playback.current?.artistId.mediaIdOrNull()?.let {
-                    nav.navigate(artistRoute(playback.current!!.key.with(MediaType.Artist, it)))
+                    nav.navigateOnce(artistRoute(playback.current!!.key.with(MediaType.Artist, it)))
                 }
             },
-            onSleepTimer = { nav.navigate(SLEEP_TIMER) },
+            onSleepTimer = { nav.navigateOnce(SLEEP_TIMER) },
             onEpisodeNotes = {
                 (playback.current as? Episode)?.let { episode ->
-                    nav.navigate(
+                    nav.navigateOnce(
                         notesRoute(
                             SidetrackNotes.remember(
                                 episode.title,
@@ -124,22 +130,22 @@ internal fun NavGraphBuilder.playbackGraph(
         SleepTimerScreen(
             vm.sleepTimer,
             hasChapters = playback.current?.chapters?.isNotEmpty() == true,
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             onOff = {
                 vm.clearSleepTimer()
-                nav.popBackStack()
+                nav.popScreen(entry)
             },
             onDuration = { minutes ->
                 vm.setSleepTimer(minutes)
-                nav.popBackStack()
+                nav.popScreen(entry)
             },
             onEndOfTrack = {
                 vm.setSleepTimerEndOfTrack()
-                nav.popBackStack()
+                nav.popScreen(entry)
             },
             onEndOfChapter = {
                 vm.setSleepTimerEndOfChapter()
-                nav.popBackStack()
+                nav.popScreen(entry)
             }
         )
     }
@@ -162,7 +168,7 @@ internal fun NavGraphBuilder.playbackGraph(
         val radio = station.station
         if (radio == null) {
             MissingCollectionScreen(
-                onBack = { nav.popBackStack() },
+                onBack = { nav.popScreen(entry) },
                 title = resources.getString(R.string.option_song_radio),
                 loading = station.loading,
                 loadingTitle = resources.getString(R.string.radio_starting),
@@ -179,6 +185,7 @@ internal fun NavGraphBuilder.playbackGraph(
                 saved,
                 playback,
                 chrome,
+                onBack = { nav.popScreen(entry) },
                 onPlay = { vm.playRadio(0) },
                 // A station row plays that one track now and keeps the queue, like any list row.
                 onItem = { index -> radio.items.getOrNull(index)?.let(vm::playNow) },
@@ -192,9 +199,9 @@ internal fun NavGraphBuilder.playbackGraph(
         val resources = LocalContext.current.resources
         if (artist == null) {
             MissingArtistScreen(
-                nav,
                 route,
-                title = resources.getString(R.string.action_artist_radio)
+                title = resources.getString(R.string.action_artist_radio),
+                onBack = { nav.popScreen(entry) }
             )
         } else {
             val vm = route.vm
@@ -206,7 +213,7 @@ internal fun NavGraphBuilder.playbackGraph(
             val radio = station.station
             if (radio == null) {
                 MissingCollectionScreen(
-                    onBack = { nav.popBackStack() },
+                    onBack = { nav.popScreen(entry) },
                     title = resources.getString(R.string.action_artist_radio),
                     loading = station.loading,
                     loadingTitle = resources.getString(R.string.radio_starting),
@@ -223,10 +230,11 @@ internal fun NavGraphBuilder.playbackGraph(
                     route.saved,
                     route.playback,
                     route.chrome,
+                    onBack = { nav.popScreen(entry) },
                     onPlay = { vm.playArtistRadio(0) },
                     onItem = { index -> radio.items.getOrNull(index)?.let(vm::playNow) },
                     onArtwork = {
-                        nav.navigate(artworkRoute(artist.artRes, artist.artUrl, artist.name))
+                        nav.navigateOnce(artworkRoute(artist.artRes, artist.artUrl, artist.name))
                     }
                 )
             }
@@ -243,10 +251,10 @@ internal fun NavGraphBuilder.playbackGraph(
             playback,
             chrome,
             sleepTimerActive = sleepTimer.active,
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             onKeypadBackOverride = onKeypadBackOverride,
             onNowPlaying = { nav.openNowPlaying(vm) },
-            onSleepTimer = { nav.navigate(SLEEP_TIMER) },
+            onSleepTimer = { nav.navigateOnce(SLEEP_TIMER) },
             onJump = vm::jumpTo,
             onMoveUpcoming = vm::moveUpcoming,
             onCommitReorder = vm::finishReorder,
@@ -277,6 +285,7 @@ private fun RadioCollectionScreen(
     saved: SavedUiState,
     playback: PlaybackUiState,
     chrome: ChromeUiState,
+    onBack: () -> Unit,
     onPlay: () -> Unit,
     onItem: (Int) -> Unit,
     onArtwork: () -> Unit
@@ -286,7 +295,7 @@ private fun RadioCollectionScreen(
         saved,
         playback,
         chrome,
-        onBack = { nav.popBackStack() },
+        onBack = onBack,
         onPlay = onPlay,
         // Shuffle Play stays off a station: its rows are already a generated mix, and a queue-level
         // shuffle is a queue the user changed, so a station that lands after one must not rewrite

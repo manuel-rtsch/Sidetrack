@@ -46,6 +46,8 @@ import io.github.manuelrtsch.sidetrack.app.changelogArgs
 import io.github.manuelrtsch.sidetrack.app.changelogEntryRoute
 import io.github.manuelrtsch.sidetrack.app.licenceTextArgs
 import io.github.manuelrtsch.sidetrack.app.licenceTextRoute
+import io.github.manuelrtsch.sidetrack.app.navigateOnce
+import io.github.manuelrtsch.sidetrack.app.popScreen
 import io.github.manuelrtsch.sidetrack.app.sidetrackViewModel
 import io.github.manuelrtsch.sidetrack.auth.LocalAudioPermission
 import io.github.manuelrtsch.sidetrack.core.account
@@ -85,22 +87,22 @@ internal fun NavGraphBuilder.settingsGraph(
             serviceName = appSession.serviceName,
             capabilities = vm.capabilities,
             clearingCache = writes.isRunning(TaskKey.Action.Kind.ClearCache),
-            onBack = { nav.popBackStack() },
-            onPlayback = { nav.navigate(PLAYBACK) },
+            onBack = { nav.popScreen(entry) },
+            onPlayback = { nav.navigateOnce(PLAYBACK) },
             onClearCache = vm::clearCache,
-            onAccount = { nav.navigate(ACCOUNT) },
+            onAccount = { nav.navigateOnce(ACCOUNT) },
             onDismissNotice = vm::dismissNotice,
             // A host-backed Sidekit owns the theme and the keypad, so the Keypad row is hidden
             // rather than offering edits the host would ignore. Appearance stays: the host owns
             // the case colour and the header's density inside it, but not Sidetrack's own row
             // density or its Now Playing backdrop, and the screens drop the host-owned rows
             // themselves.
-            onAppearance = { nav.navigate(APPEARANCE) },
-            onKeyboard = if (hostBacked) null else ({ nav.navigate(KEYBOARD) }),
+            onAppearance = { nav.navigateOnce(APPEARANCE) },
+            onKeyboard = if (hostBacked) null else ({ nav.navigateOnce(KEYBOARD) }),
             // The Help route is the same Welcome body: it keeps its Back action and returns here
             // instead of clearing the onboarding flag on the way out.
-            onTutorial = { nav.navigate(HELP) },
-            onAbout = { nav.navigate(ABOUT) }
+            onTutorial = { nav.navigateOnce(HELP) },
+            onAbout = { nav.navigateOnce(ABOUT) }
         )
     }
     composable(SERVICE_PICKER) {
@@ -111,8 +113,8 @@ internal fun NavGraphBuilder.settingsGraph(
         // same two bar actions (About, Help) rather than a back button.
         ServicePickerScreen(
             services = KnownServices,
-            onAbout = { nav.navigate(ABOUT) },
-            onHelp = { nav.navigate(HELP) },
+            onAbout = { nav.navigateOnce(ABOUT) },
+            onHelp = { nav.navigateOnce(HELP) },
             onSelect = { id ->
                 if (!AppSessions.select(context, id)) {
                     false
@@ -136,7 +138,7 @@ internal fun NavGraphBuilder.settingsGraph(
         AudioQualityScreen(
             account,
             chrome,
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             backLabel = settingsBackLabel(nav, LocalContext.current.resources),
             onSelect = vm::setAudioQuality,
             onDismissNotice = vm::dismissNotice
@@ -152,7 +154,7 @@ internal fun NavGraphBuilder.settingsGraph(
             account,
             chrome,
             serviceName = appSession.serviceName,
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             backLabel = settingsBackLabel(nav, LocalContext.current.resources),
             onSignOut = {
                 vm.signOut()
@@ -181,50 +183,50 @@ internal fun NavGraphBuilder.settingsGraph(
             account,
             chrome,
             capabilities = vm.capabilities,
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             backLabel = settingsBackLabel(nav, LocalContext.current.resources),
-            onAudioQuality = { nav.navigate(AUDIO_QUALITY) },
+            onAudioQuality = { nav.navigateOnce(AUDIO_QUALITY) },
             onAutoplay = vm::toggleAutoplay,
             onNormalization = vm::toggleNormalization,
             onGapless = vm::toggleGapless,
             onDismissNotice = vm::dismissNotice
         )
     }
-    composable(APPEARANCE) {
+    composable(APPEARANCE) { entry ->
         SidetrackAppearanceScreen(
             hostBacked = hostBacked,
             backLabel = settingsBackLabel(nav, LocalContext.current.resources),
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             // A host owns the case colour, so the row that leads to the swatches is not composed
             // and there is nothing to open.
-            onTheme = if (hostBacked) null else ({ nav.navigate(APPEARANCE_THEME) }),
-            onLayout = { nav.navigate(APPEARANCE_LAYOUT) }
+            onTheme = if (hostBacked) null else ({ nav.navigateOnce(APPEARANCE_THEME) }),
+            onLayout = { nav.navigateOnce(APPEARANCE_LAYOUT) }
         )
     }
-    composable(APPEARANCE_LAYOUT) {
+    composable(APPEARANCE_LAYOUT) { entry ->
         // Only Appearance opens it, so Back names Appearance whichever page opened Appearance.
-        SidetrackLayoutScreen(onBack = { nav.popBackStack() })
+        SidetrackLayoutScreen(onBack = { nav.popScreen(entry) })
     }
-    composable(APPEARANCE_THEME) {
+    composable(APPEARANCE_THEME) { entry ->
         // Only Appearance opens the swatches, so Back names it whichever page opened Appearance.
-        SidetrackThemeScreen(onBack = { nav.popBackStack() })
+        SidetrackThemeScreen(onBack = { nav.popScreen(entry) })
     }
-    composable(KEYBOARD) {
+    composable(KEYBOARD) { entry ->
         SidetrackKeyboardScreen(
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             backLabel = settingsBackLabel(nav, LocalContext.current.resources),
             keypadAccessAvailable = !hostBacked,
-            onOpenModulePicker = { nav.navigate(KEYPAD_MODULE) },
-            onOpenGuide = { nav.navigate(KEYPAD_GUIDE) }
+            onOpenModulePicker = { nav.navigateOnce(KEYPAD_MODULE) },
+            onOpenGuide = { nav.navigateOnce(KEYPAD_GUIDE) }
         )
     }
-    composable(KEYPAD_GUIDE) {
+    composable(KEYPAD_GUIDE) { entry ->
         SidetrackKeypadGuideScreen(
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             backLabel = keypadGuideBackLabel(nav, LocalContext.current.resources)
         )
     }
-    composable(KEYPAD_MODULE) {
+    composable(KEYPAD_MODULE) { entry ->
         val context = LocalContext.current
         val keypad = LocalKeypad.current
         val keypadPrefs = remember(context) {
@@ -234,15 +236,15 @@ internal fun NavGraphBuilder.settingsGraph(
             module =
                 keypad?.mapper?.customModule ?: keypad?.module ?: keypadPrefs.module()
                     ?: KeypadModule.T9,
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             onSelect = { module -> selectKeypadModule(keypad, keypadPrefs, module) },
             backLabel = keypadModuleBackLabel(nav, LocalContext.current.resources),
             // The picker opens the guide page itself: a listener who has just changed the module
             // reads its keys in one press, without walking back through Settings to find them.
-            onGuide = { nav.navigate(KEYPAD_GUIDE) }
+            onGuide = { nav.navigateOnce(KEYPAD_GUIDE) }
         )
     }
-    composable(ABOUT) {
+    composable(ABOUT) { entry ->
         val resources = LocalContext.current.resources
         val backLabel = when (nav.previousBackStackEntry?.destination?.route) {
             SIGN_IN -> resources.getString(R.string.signin_title)
@@ -250,17 +252,17 @@ internal fun NavGraphBuilder.settingsGraph(
             else -> resources.getString(R.string.settings_title)
         }
         SidetrackAboutScreen(
-            onBack = { nav.popBackStack() },
+            onBack = { nav.popScreen(entry) },
             backLabel = backLabel,
-            onChangelog = { nav.navigate(CHANGELOG) },
-            onLicences = { nav.navigate(LICENCES) }
+            onChangelog = { nav.navigateOnce(CHANGELOG) },
+            onLicences = { nav.navigateOnce(LICENCES) }
         )
     }
-    composable(LICENCES) {
+    composable(LICENCES) { entry ->
         // Only About opens it, so Back names About whichever page opened About itself.
         LicencesScreen(
-            onBack = { nav.popBackStack() },
-            onOpen = { software -> nav.navigate(licenceTextRoute(software)) }
+            onBack = { nav.popScreen(entry) },
+            onOpen = { software -> nav.navigateOnce(licenceTextRoute(software)) }
         )
     }
     composable(LICENCE_TEXT, arguments = licenceTextArgs) { entry ->
@@ -268,16 +270,16 @@ internal fun NavGraphBuilder.settingsGraph(
         // restored stack reads the same licence, and a build without it says so.
         LicenceTextScreen(
             software = entry.arguments?.getString("software").orEmpty(),
-            onBack = { nav.popBackStack() }
+            onBack = { nav.popScreen(entry) }
         )
     }
-    composable(CHANGELOG) {
+    composable(CHANGELOG) { entry ->
         // The changelog is only reachable from About, so Back always returns there, whichever page
         // opened About itself (a service screen or Welcome keeps that step below).
         ChangelogScreen(
             entries = rememberChangelogEntries(),
-            onBack = { nav.popBackStack() },
-            onOpen = { version -> nav.navigate(changelogEntryRoute(version)) }
+            onBack = { nav.popScreen(entry) },
+            onOpen = { version -> nav.navigateOnce(changelogEntryRoute(version)) }
         )
     }
     composable(CHANGELOG_ENTRY, arguments = changelogArgs) { entry ->
@@ -288,7 +290,7 @@ internal fun NavGraphBuilder.settingsGraph(
         val entries = rememberChangelogEntries()
         ChangelogEntryScreen(
             entry = entries.firstOrNull { it.version == version },
-            onBack = { nav.popBackStack() }
+            onBack = { nav.popScreen(entry) }
         )
     }
     composable(ONBOARDING) {
@@ -307,15 +309,15 @@ internal fun NavGraphBuilder.settingsGraph(
             }
         )
     }
-    composable(HELP) {
+    composable(HELP) { entry ->
         // The same pages the first run shows, opened before a service is chosen: they teach the
         // keypad, so they are the most useful thing a first-run user can read here.
         onboardingPages(
             nav = nav,
             hostBacked = hostBacked,
             onKeypadBackOverride = onKeypadBackOverride,
-            onDone = { nav.popBackStack() },
-            onBack = { nav.popBackStack() }
+            onDone = { nav.popScreen(entry) },
+            onBack = { nav.popScreen(entry) }
         )
     }
     composable(LINK_ACCOUNT) { entry ->
@@ -328,7 +330,7 @@ internal fun NavGraphBuilder.settingsGraph(
         // The session already exists; this page only adds the account to it. Once it lands — or
         // when the service turns out to offer no page after all — there is nothing left to do here.
         LaunchedEffect(account.linked, link) {
-            if (account.linked || link == null) nav.popBackStack()
+            if (account.linked || link == null) nav.popScreen(entry)
         }
         if (link != null) {
             WebSignInScreen(
@@ -337,8 +339,8 @@ internal fun NavGraphBuilder.settingsGraph(
                 pending = account.authPending,
                 onWebSignIn = vm::signInWeb,
                 // "Without an account" is the state this page was opened from, so it is just Back.
-                onSkip = { nav.popBackStack() },
-                onBack = { nav.popBackStack() },
+                onSkip = { nav.popScreen(entry) },
+                onBack = { nav.popScreen(entry) },
                 onDismissNotice = vm::dismissNotice
             )
         }
@@ -399,11 +401,13 @@ internal fun NavGraphBuilder.settingsGraph(
         SignInScreen(
             chrome,
             onBack = {
-                // Usually the picker is the step behind. A signed-out launch of a provisioned
-                // install starts here with nothing behind, so Back opens the picker instead of
-                // being a dead end — the same answer, reached without a state to check.
-                if (!nav.popBackStack()) {
-                    nav.navigate(SERVICE_PICKER) { launchSingleTop = true }
+                if (nav.currentBackStackEntry?.id == entry.id) {
+                    // Usually the picker is the step behind. A signed-out launch of a provisioned
+                    // install starts here with nothing behind, so Back opens the picker instead of
+                    // being a dead end — the same answer, reached without a state to check.
+                    if (!nav.popBackStack()) {
+                        nav.navigateOnce(SERVICE_PICKER)
+                    }
                 }
             },
             onSignIn = vm::signIn,
@@ -442,10 +446,10 @@ private fun onboardingPages(
     val signedIn by appSession.signedIn.collectAsStateWithLifecycle()
     SidetrackOnboardingScreen(
         hostBacked = hostBacked,
-        onAbout = { nav.navigate(ABOUT) },
-        onKeyboard = { nav.navigate(KEYBOARD) },
-        onAppearance = { nav.navigate(APPEARANCE) },
-        onAudioQuality = { nav.navigate(AUDIO_QUALITY) },
+        onAbout = { nav.navigateOnce(ABOUT) },
+        onKeyboard = { nav.navigateOnce(KEYBOARD) },
+        onAppearance = { nav.navigateOnce(APPEARANCE) },
+        onAudioQuality = { nav.navigateOnce(AUDIO_QUALITY) },
         canSetQuality = signedIn &&
             appSession.runtimeOrNull?.capabilities?.supportsQualitySelection == true,
         onDone = onDone,

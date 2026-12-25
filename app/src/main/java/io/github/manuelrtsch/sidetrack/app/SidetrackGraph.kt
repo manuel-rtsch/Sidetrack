@@ -225,13 +225,13 @@ internal fun NavBackStackEntry.sidetrackArtistRoute(nav: NavHostController): Art
 /** The fallback both artist routes show while the route has no artist to draw. */
 @Composable
 internal fun MissingArtistScreen(
-    nav: NavHostController,
     route: ArtistRouteState,
-    title: String? = null
+    title: String? = null,
+    onBack: () -> Unit
 ) {
     val resources = LocalContext.current.resources
     MissingCollectionScreen(
-        onBack = { nav.popBackStack() },
+        onBack = onBack,
         title = title ?: resources.getString(R.string.app_name),
         loading = route.id in route.library.pendingArtists,
         loadingTitle = resources.getString(R.string.loading_artist),

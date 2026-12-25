@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
@@ -152,6 +153,24 @@ internal val KEYPAD_BACK_ROUTES = setOf(
 
 internal fun keypadBackIsLeftAction(route: String?, canPop: Boolean): Boolean =
     canPop && route in KEYPAD_BACK_ROUTES
+
+/** Navigates without stacking a duplicate when a shared button is tapped again mid-transition. */
+internal fun NavHostController.navigateOnce(route: String) {
+    navigate(route) { launchSingleTop = true }
+}
+
+/** Pops this screen only while [entry] is still on top; stale shared-chrome taps are no-ops. */
+internal fun NavHostController.popScreen(entry: NavBackStackEntry) {
+    if (currentBackStackEntry?.id == entry.id) popBackStack()
+}
+
+/** Home's Library entry: a second tap during the transition keeps one Library on the stack. */
+internal fun NavHostController.openLibrary() = navigateOnce(LIBRARY)
+
+/** Library's Home action: anchored at Home, so a repeated tap cannot pop Home itself. */
+internal fun NavHostController.closeLibrary() {
+    popBackStack(HOME, inclusive = false)
+}
 
 /** The keypad Back key is the touch/keypad equivalent of the screen's left action. */
 internal fun NavHostController.keypadBack(): Boolean {
