@@ -67,6 +67,17 @@ gone somewhere else.
 A held D-pad repeats faster than two beats, which is what keeps a scrub from opening a square or
 firing a prefetch on every row it crosses.
 
+## Touch
+
+A finger is not the keypad's cursor and never inherits it. Touching anywhere on the canvas drops
+the focused row, tile or info line after the press reaches its target, so the ring does not stay
+on a row the finger has already left. Text entry is the exception: a text field marks its own tap
+and keeps its focus, caret and typing session; a tap in a quiet field still takes focus. This lives
+in Sidekit's canvas (one gesture gate per screen), not in each widget.
+
+A passive line takes focus only when Enter would open something. An info line that is just a
+credit and its facts has no focus stop, so Up and Down walk the places that can act.
+
 ## Text fields
 
 A field is a place its page owns, not part of the list above or below it. The search field sits in
