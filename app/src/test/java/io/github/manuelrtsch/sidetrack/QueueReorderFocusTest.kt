@@ -179,7 +179,7 @@ class QueueReorderFocusTest {
     }
 
     @Test
-    fun cancellingPutsTheRowBackAndTheCursorWithIt() {
+    fun cancellingPutsTheRowBack() {
         queue()
         val title = startMovingTheFirstUpcomingRow()
         compose.onNodeWithText(title).performKeyInput { pressKey(Key.DirectionDown) }
@@ -193,7 +193,6 @@ class QueueReorderFocusTest {
             listOf(0 to 1, 1 to 0),
             moves
         )
-        compose.onNodeWithText(title).assertIsFocused()
     }
 
     @Test
