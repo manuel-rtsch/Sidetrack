@@ -185,7 +185,8 @@ fun SidetrackHomeScreen(
         title = resources.getString(R.string.app_name),
         modifier = Modifier.dismissRowActionsOnVerticalKey(rowActions),
         actions = bar,
-        options = sidetrackOptions(resources, settingsOption(resources, onSettings))
+        options = sidetrackOptions(resources, settingsOption(resources, onSettings)),
+        landing = true
     ) { padding ->
         val listState = rememberLazyListState()
         rowActions.DismissOnScroll(listState)

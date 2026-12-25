@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dev build only: the SDK draws this DEV pill on the landing header. -->
+<resources>
+    <string name="sk_build_label" translatable="false">DEV</string>
+</resources>
