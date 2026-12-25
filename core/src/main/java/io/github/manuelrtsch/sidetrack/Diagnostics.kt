@@ -13,7 +13,11 @@ import java.util.concurrent.TimeUnit
 /**
  * What a user can send when playback misbehaves, without adb and without a cable.
  *
- * Two files, both under `Download/Sidetrack/`:
+ * Three files, all under `Download/Sidetrack/`:
+ *
+ * - `sidetrack-log.txt` is a copy of the rolling playback log ([SidetrackDebug]'s file), taken when
+ *   the report is shared. It is what says whether a stall came from the player, the network or a
+ *   command that was never honoured.
  *
  * - `sidetrack-diagnostics.txt` collects what the app already knew was worth keeping: each failed
  *   access-point connect, the account plan, and every refused track with its service and URI. It
@@ -82,11 +86,16 @@ object Diagnostics {
         }
     }
 
-    /** A share sheet for whatever exists, diagnostics first: it explains more than a stack trace. */
+    /**
+     * A share sheet for whatever exists, the playback log first: it is the only file that shows what
+     * the player was told and what it did, and the user reporting a bug cannot run `adb pull` to get
+     * it. Without it a report carries a connect failure and a stack trace but not the stall.
+     */
     fun shareIntent(context: Context): Intent? {
+        val log = SidetrackDebug.exportLog(context)
         val diagnostics = DownloadText.contentUri(context, DIAGNOSTICS_FILE)
         val crash = DownloadText.contentUri(context, CRASH_FILE)
-        val files = listOfNotNull(diagnostics, crash)
+        val files = listOfNotNull(log, diagnostics, crash)
         if (files.isEmpty()) return null
         return Intent(Intent.ACTION_SEND_MULTIPLE).apply {
             type = "text/plain"

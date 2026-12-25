@@ -1,7 +1,9 @@
 package io.github.manuelrtsch.sidetrack
 
 import android.content.Context
+import android.net.Uri
 import android.util.Log
+import io.github.manuelrtsch.sidetrack.data.DownloadText
 import java.io.BufferedWriter
 import java.io.File
 import java.io.FileWriter
@@ -23,7 +25,9 @@ import java.util.concurrent.TimeUnit
  * app's lines on a busy device, so a stall is usually gone by the time anyone dumps the buffer.
  * [installFileLog] mirrors the same lines into a small rolling file under the app's external
  * files directory, where `adb pull` (or a debug build's `run-as`) can still reach them hours
- * later. Writes are queued on one daemon thread, so the audio drain never waits for the disk.
+ * later. [exportLog] copies the end of that file where the About screen's share sheet can carry
+ * it, because the user who hit the bug cannot run adb. Writes are queued on one daemon thread, so
+ * the audio drain never waits for the disk.
  *
  * Shared across modules, hence public.
  */
@@ -36,6 +40,10 @@ object SidetrackDebug {
 
     @Volatile
     private var file: RollingLogFile? = null
+
+    /** The file [file] writes, kept so an export reads the same path it was installed at. */
+    @Volatile
+    private var logFile: File? = null
 
     val enabled: Boolean get() = always || Log.isLoggable(TAG, Log.DEBUG)
 
@@ -71,10 +79,39 @@ object SidetrackDebug {
         val previous = synchronized(this) {
             val old = file
             file = RollingLogFile(directory)
+            logFile = File(directory, RollingLogFile.NAME)
             old
         }
         previous?.close()
         log("diagnostic file: ${File(directory, RollingLogFile.NAME)}")
+    }
+
+    /**
+     * Copies the end of the rolling file to `Download/Sidetrack/sidetrack-log.txt` and returns what
+     * a share sheet can carry, or null when nothing was logged yet.
+     *
+     * This is why [installFileLog] exists: a user reporting a playback bug cannot run `adb pull`,
+     * and the log is the only record of what the player was told and what it did with it. Reads the
+     * file synchronously, which is safe because this runs when the About screen opens, not on a
+     * playback path.
+     */
+    fun exportLog(context: Context): Uri? {
+        val source = logFile ?: return null
+        val text = runCatching { source.readText() }.getOrNull() ?: return null
+        // A tail starts mid-line, and a half timestamp reads as corruption: drop that line. A file
+        // that fits is exported whole, banner included.
+        val body = if (text.length <= EXPORT_BYTES) {
+            text
+        } else {
+            text.takeLast(EXPORT_BYTES).substringAfter('\n', "")
+        }
+        if (body.isBlank()) return null
+        val header = "===== Sidetrack log, last ${body.length} of ${source.length()} bytes =====\n"
+        val written = runCatching {
+            DownloadText.write(context, EXPORT_NAME, header + body)
+            DownloadText.contentUri(context, EXPORT_NAME)
+        }.getOrNull()
+        return written
     }
 
     fun log(message: String) {
@@ -110,6 +147,16 @@ object SidetrackDebug {
 
     /** How many lines [recentLines] keeps: enough to hold one track's worth of events. */
     const val RECENT_LINES = 240
+
+    /** The name [exportLog] writes under `Download/Sidetrack/`. */
+    const val EXPORT_NAME = "sidetrack-log.txt"
+
+    /**
+     * How much of the log a share carries. The file holds 1.5 MB (~an hour of playback); the last
+     * third of it is the part a report is about, and a smaller attachment is more likely to be
+     * sent.
+     */
+    const val EXPORT_BYTES = 512 * 1024
 }
 
 /**
@@ -175,6 +222,11 @@ internal class RollingLogFile(
 
     private fun open(): BufferedWriter {
         val target = File(directory, NAME)
+        // A reinstall gets a new app UID while the external file keeps the old owner. The append then
+        // fails for good and [append] marks this file broken, which is silent on purpose — meaning the
+        // field capture the log exists for writes nothing at all. The file is ours by name and the
+        // directory is ours, so replacing it costs only the lines the previous install left behind.
+        if (target.exists() && !target.canWrite()) target.delete()
         val out = BufferedWriter(FileWriter(target, true))
         writer = out
         written = target.length()

@@ -44,6 +44,22 @@ object DownloadText {
     }
 
     /**
+     * Replaces the file with [text]. [append] only ever grows a file, which suits a running log but
+     * not a snapshot of one: sharing twice must not send the same lines twice.
+     */
+    @Synchronized
+    fun write(context: Context, fileName: String, text: String) {
+        val app = context.applicationContext
+        val fallback = File(app.getExternalFilesDir(null) ?: app.filesDir, fileName)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            runCatching { writeToDownloads(app, fileName, text) }
+                .onFailure { ignoreFailure { writeFallback(fallback, text) } }
+        } else {
+            ignoreFailure { writeFallback(fallback, text) }
+        }
+    }
+
+    /**
      * The content URI of a file this app wrote, or null when it has not written one. A share
      * sheet accepts it directly, which is why the Downloads copy exists at all.
      */
@@ -86,6 +102,23 @@ object DownloadText {
         }
         resolver.openOutputStream(uri, "wa")?.use { it.write(text.toByteArray()) }
             ?: error("no stream for $uri")
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun writeToDownloads(context: Context, fileName: String, text: String) {
+        val resolver = context.contentResolver
+        val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val relative = relative(fileName)
+        val existing = find(resolver, collection, fileName, relative)
+        val uri = existing?.let { ContentUris.withAppendedId(collection, it.first) }
+            ?: create(resolver, collection, fileName, relative, replacing = false)
+        resolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) }
+            ?: error("no stream for $uri")
+    }
+
+    private fun writeFallback(file: File, text: String) {
+        file.parentFile?.mkdirs()
+        file.writeText(text)
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)

@@ -119,6 +119,39 @@ class DiagnosticsFileTest {
     }
 
     @Test
+    fun `the playback log is copied out so a share can carry it`() {
+        rollingLog().delete()
+        fallback(SidetrackDebug.EXPORT_NAME).delete()
+        SidetrackDebug.installFileLog(context, always = true)
+        SidetrackDebug.log("export-test marker")
+        // The writer is a queue: the copy has to read a line that is already on disk.
+        awaitText(rollingLog())
+
+        SidetrackDebug.exportLog(context)
+
+        val copy = awaitText(fallback(SidetrackDebug.EXPORT_NAME))
+        assertTrue(copy, copy.contains("export-test marker"))
+        assertTrue(copy, copy.contains("===== Sidetrack log"))
+    }
+
+    @Test
+    fun `a log file this process cannot append to is replaced, not silently dropped`() {
+        rollingLog().delete()
+        rollingLog().parentFile?.mkdirs()
+        rollingLog().writeText("stale from another uid\n")
+        rollingLog().setWritable(false)
+
+        val log = RollingLogFile(rollingLog().parentFile)
+        log.write("fresh")
+        log.close()
+
+        // A reinstall gets a new app UID and the old file stays owned by the old one: the append
+        // fails, the file is marked broken, and every later line is discarded without a trace.
+        val text = awaitText(rollingLog())
+        assertTrue(text, text.contains("fresh"))
+    }
+
+    @Test
     @Config(sdk = [Build.VERSION_CODES.Q])
     fun `a share intent carries the files that exist`() {
         DownloadText.append(context, Diagnostics.DIAGNOSTICS_FILE, "line\n")
@@ -136,6 +169,9 @@ class DiagnosticsFileTest {
     private fun fallback(name: String): File =
         File(context.getExternalFilesDir(null) ?: context.filesDir, name)
 
+    private fun rollingLog(): File =
+        File(context.getExternalFilesDir("logs") ?: context.filesDir, "sidetrack.log")
+
     private fun awaitText(file: File): String {
         repeat(200) {
             if (file.exists() && file.length() > 0L) return file.readText()
@@ -147,5 +183,7 @@ class DiagnosticsFileTest {
     private fun deleteFiles() {
         fallback(Diagnostics.DIAGNOSTICS_FILE).delete()
         fallback(Diagnostics.CRASH_FILE).delete()
+        fallback(SidetrackDebug.EXPORT_NAME).delete()
+        rollingLog().delete()
     }
 }

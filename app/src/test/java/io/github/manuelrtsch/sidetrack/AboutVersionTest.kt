@@ -95,6 +95,10 @@ class AboutVersionTest {
         compose.onNodeWithText("Built with Sidekit").assertIsFocused()
         compose.onNodeWithText("Built with Sidekit").performKeyInput { pressKey(Key.DirectionDown) }
         compose.waitForIdle()
+        // A debug build always has the playback log, so the report row is there to send it.
+        val report = compose.onNodeWithText("Share diagnostics").assertExists()
+        report.performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
         // The licence table has a page of its own now, so the row is the last focus stop and the
         // table is no longer part of this list.
         compose.onNodeWithText("Licenses").assertIsFocused()

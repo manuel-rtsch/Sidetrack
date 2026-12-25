@@ -2,6 +2,7 @@ package io.github.manuelrtsch.sidetrack.app
 
 import android.app.Application
 import android.os.Build
+import android.os.Process
 import io.github.manuelrtsch.sidetrack.BuildConfig
 import io.github.manuelrtsch.sidetrack.Diagnostics
 import io.github.manuelrtsch.sidetrack.SidetrackDebug
@@ -21,6 +22,15 @@ class SidetrackApp : Application() {
         SidetrackDebug.installFileLog(
             this,
             always = BuildConfig.BUILD_TYPE == "debug" || BuildConfig.BUILD_TYPE == "dev"
+        )
+        // The first line of every capture: a log that arrived without it cannot be placed against a
+        // release, and a restart is invisible without the pid and the build it came back as.
+        SidetrackDebug.log(
+            "start version=${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) " +
+                "build=${BuildConfig.BUILD_TYPE} abi=${Build.SUPPORTED_ABIS.firstOrNull()} " +
+                "device=${Build.MANUFACTURER} ${Build.MODEL} " +
+                "android=${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}) " +
+                "pid=${Process.myPid()}"
         )
         // Installed before anything else can fail: a crash in the first play command is exactly
         // the report this exists for, and a handler added later would miss it. A release build

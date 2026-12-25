@@ -219,9 +219,9 @@ fun SidetrackAboutScreen(
             // with it — leaving a dead row that could only name itself.
             if (share != null) {
                 row("diagnostics") { modifier ->
-                    // The reports a user can actually send: the two files under Download/Sidetrack.
-                    // The row is the whole instruction, so a bug report no longer needs adb or a
-                    // path.
+                    // The reports a user can actually send: the playback log, the diagnostics and
+                    // the crash file, all under Download/Sidetrack. The row is the whole
+                    // instruction, so a bug report no longer needs adb or a path.
                     SidetrackItem(
                         resources.getString(R.string.about_diagnostics),
                         modifier,

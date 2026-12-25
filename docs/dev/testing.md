@@ -255,6 +255,12 @@ an hour or two of playback, so pull it before the next repro rather than after t
 `log.tag.*` is not a persisted property, so a release build stops logging after a reboot and the
 capture silently produces nothing. Set the tag again, or capture on `dev`.
 
+**The user does not need adb.** About → `Share diagnostics` copies the end of the log to
+`Download/Sidetrack/sidetrack-log.txt` (last 512 KB) and offers it with the diagnostics and crash
+files, so one tap on a `dev` build is the whole bug-report workflow. That is also why the first
+line of the log is `start version=… build=… abi=… device=… pid=…`: a capture that arrives without
+it cannot be placed against a release or split at a restart.
+
 ```bash
 adb -s <serial> shell setprop log.tag.SidetrackDebug DEBUG   # release/profile/demo only
 # … reproduce …
