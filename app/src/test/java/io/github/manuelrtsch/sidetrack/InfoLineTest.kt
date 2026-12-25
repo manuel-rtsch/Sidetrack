@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
@@ -65,6 +66,25 @@ class InfoLineTest {
             "both labels should share a baseline",
             abs(credit.center.y - details.center.y) < 2f
         )
+    }
+
+    /** A line with nothing to open stays a label: Enter would have nothing to run. */
+    @Test
+    fun `a line with no destination is not a focus stop`() {
+        val focus = FocusRequester()
+        compose.setContent {
+            SidekitPreviewFrame {
+                InfoLine(
+                    InfoLineText("Spotify", "8 tracks"),
+                    Modifier.width(300.dp).focusRequester(focus),
+                    focusStop = true
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { runCatching { focus.requestFocus() } }
+        compose.waitForIdle()
+        compose.onNode(isFocused()).assertDoesNotExist()
     }
 
     /** The link arrow belongs to the focused stop: unfocused, the facts keep the room it would take. */

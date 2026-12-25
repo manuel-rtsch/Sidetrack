@@ -1,8 +1,6 @@
 package io.github.manuelrtsch.sidetrack.ui
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +24,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -164,9 +161,10 @@ private val InfoLineMarkDrop = 4.dp
  * a mark that belongs to the credit reads with it, not across both rows. The mark's width joins
  * the credit's measured width, so the stack decision accounts for it.
  *
- * [focusStop] says whether the line may take keypad focus. A clickable line still opens on tap
- * when it is false, but focus search leaves it alone until the page is live; without [onClick] it
- * adds a plain [focusable] stop with the same ring the clickable line wears.
+ * [focusStop] says whether a line that opens something may take keypad focus. A clickable line
+ * still opens on tap when it is false, but focus search leaves it alone until the page is live.
+ * A line with no [onClick] is never a focus stop: nothing would happen on Enter, so the ring must
+ * not land there.
  *
  * The whole line is the link target when [onClick] is set, which is what makes the album's artist
  * a full-width D-pad stop instead of a small text span. The link carries the clip's corner radius
@@ -213,27 +211,18 @@ internal fun InfoLine(
             .fillMaxWidth()
             .clip(shape)
             .then(
-                when {
-                    onClick != null ->
-                        Modifier
-                            .focusProperties { canFocus = focusStop }
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = indication,
-                                onClickLabel = onClickLabel,
-                                role = Role.Button,
-                                onClick = onClick
-                            )
-
-                    focusStop ->
-                        Modifier
-                            // One node for readers, like the clickable version above: clickable
-                            // merges its descendants, a plain focusable leaves them unmerged.
-                            .semantics(mergeDescendants = true) {}
-                            .indication(interactionSource, indication)
-                            .focusable(interactionSource = interactionSource)
-
-                    else -> Modifier
+                if (onClick != null) {
+                    Modifier
+                        .focusProperties { canFocus = focusStop }
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = indication,
+                            onClickLabel = onClickLabel,
+                            role = Role.Button,
+                            onClick = onClick
+                        )
+                } else {
+                    Modifier
                 }
             )
             .padding(horizontal = InfoLineInset, vertical = InfoLineVertical)
