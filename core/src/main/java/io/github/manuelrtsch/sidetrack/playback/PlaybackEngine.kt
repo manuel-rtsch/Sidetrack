@@ -190,10 +190,14 @@ sealed interface PlaybackEvent {
     /**
      * The player could not play this item. [transient] says the failure was about reaching the
      * audio rather than about the item: librespot's refusal is always about the item, while a
-     * Media3 player distinguishes a dead connection from a source it will not play.
+     * Media3 player distinguishes a dead connection from a source it will not play. [reason] is
+     * the transport's own cause when it can name one, such as [REASON_AUDIO_KEY].
      */
-    data class Unavailable(override val uri: String?, val transient: Boolean = false) :
-        PlaybackEvent {
+    data class Unavailable(
+        override val uri: String?,
+        val transient: Boolean = false,
+        val reason: String? = null
+    ) : PlaybackEvent {
         override val playRequestId: Long = -1L
     }
 
@@ -203,6 +207,9 @@ sealed interface PlaybackEvent {
     }
 
     companion object {
+        /** Spotify refused the audio-key request for the account, so no track can decrypt. */
+        const val REASON_AUDIO_KEY = "audio_key"
+
         /** Parses the librespot event protocol. Unknown or malformed payloads become [Unknown]. */
         fun fromJson(raw: String): PlaybackEvent {
             val event = runCatching { JSONObject(raw) }.getOrNull()
@@ -235,7 +242,12 @@ sealed interface PlaybackEvent {
 
                 "stopped" -> Stopped(uri, playRequestId)
 
-                "unavailable" -> Unavailable(uri)
+                "unavailable" -> Unavailable(
+                    uri,
+                    reason = event.opt("reason")?.toString()?.takeIf {
+                        it.isNotEmpty() && it != "null"
+                    }
+                )
 
                 else -> Unknown(type)
             }

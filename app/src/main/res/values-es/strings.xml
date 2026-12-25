@@ -126,6 +126,7 @@
     <string name="notice_end_of_queue">Fin de la cola</string>
     <string name="notice_skipped_unavailable">Saltada: esta pista no está disponible</string>
     <string name="notice_playback_needs_premium">La reproducción de Spotify requiere Premium</string>
+    <string name="notice_playback_audio_key_refused">Spotify denegó las claves de audio de esta cuenta</string>
     <string name="notice_enter_playlist_name">Introduce un nombre para la playlist</string>
     <string name="notice_cannot_create_playlists">Este servicio no puede crear playlists</string>
     <string name="notice_playlist_read_only">Esta playlist es de solo lectura</string>

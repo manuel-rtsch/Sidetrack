@@ -174,16 +174,18 @@ internal class PlaybackEffects(
         store.update { if (it.queueReplaced) it.copy(queueReplaced = false) else it }
     }
 
-    fun stopAtQueueEnd(notice: UiText? = null) {
+    fun stopAtQueueEnd(notice: UiText? = null, rewind: Boolean = true) {
         // The native player is parked at the end of the item. Left playing, the drain keeps
         // polling an empty source until the stall watchdog fires and reloads the finished track;
-        // left at its duration, the next play ends again immediately. Pause it and rewind.
+        // left at its duration, the next play ends again immediately. Pause it and rewind, unless
+        // the item was refused: librespot is still in Loading after a failed load, and a seek
+        // there restarts that same load, turning one refusal into an endless retry loop.
         playback()?.let { controller ->
             SidetrackDebug.log("stopAtQueueEnd: pausing at the end of the item")
             controller.updatePosition(0L)
             // Keeps a sleep fade's silent tail rather than restoring unity under the last buffer.
             controller.pauseAtQueueEnd()
-            controller.requestSeek(0L)
+            if (rewind) controller.requestSeek(0L)
         }
         clock.set(0L)
         transport.idle()

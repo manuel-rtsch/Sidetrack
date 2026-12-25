@@ -462,22 +462,39 @@ internal class PlaybackDriver(
      * - an account the service has confirmed cannot stream audio stops the queue with that reason
      *   instead of a skip, because every further item is refused for the same cause;
      * - a run of [RefusalStreak.LIMIT] refusals with no confirmed start between them stops the
-     *   queue and says so, instead of walking the library and Autoplay's fresh tracks after it.
+     *   queue and says so, instead of walking the library and Autoplay's fresh tracks after it;
+     * - a refusal whose cause is known to be an audio key ([reason] = `audio_key`) stops at once
+     *   with that reason, because reconnecting and skipping cannot fix an account-level refusal.
      *
      * The refused item does not enter the history either: it never played. [UnavailableRetries] and
      * [RefusalStreak] are both released by the first confirmed start, so an item that plays after
      * a retry leaves the next refusal to play out normally. Repeat-track deliberately does not
      * apply.
      */
-    fun onPlaybackUnavailable(transient: Boolean) {
+    fun onPlaybackUnavailable(transient: Boolean, reason: String? = null) {
         val skipped = store.value.current
         val key = skipped?.key?.encode()
         // Recorded durably, not just to the debug log: a release build has no log to ask for, and
         // this line plus the connect reasons beside it is what makes a report diagnosable.
         Diagnostics.note(
             "refused service=${service.value} id=${key.orEmpty()} transient=$transient " +
-                "entitled=${session?.playbackEntitled != false} uri=${skipped?.uri.orEmpty()}"
+                "entitled=${session?.playbackEntitled != false} reason=${reason.orEmpty()} " +
+                "uri=${skipped?.uri.orEmpty()}"
         )
+        if (reason == PlaybackEvent.REASON_AUDIO_KEY) {
+            // Spotify refuses keys per account, not per item: reconnecting or skipping cannot fix
+            // it, and asking again only hammers the key endpoint with failing decrypts.
+            val notice = if (session?.playbackEntitled == false) {
+                R.string.notice_playback_needs_premium
+            } else {
+                R.string.notice_playback_audio_key_refused
+            }
+            SidetrackDebug.log(
+                "unavailable: Spotify refused the audio key, stopping ${key.orEmpty()}"
+            )
+            effects.stopAtQueueEnd(UiText.of(notice), rewind = false)
+            return
+        }
         if (skipped != null && unavailableRetries.claim(key)) {
             SidetrackDebug.log(
                 "unavailable: reloading $key once before skipping (transient=$transient)"
@@ -490,18 +507,21 @@ internal class PlaybackDriver(
             // does, so the queue keeps its place instead of stepping over tracks that were never
             // the problem — the user presses play again when the network is back.
             SidetrackDebug.log("unavailable: transient failure, holding ${key.orEmpty()}")
-            effects.stopAtQueueEnd(UiText.of(R.string.notice_playback_stopped))
+            effects.stopAtQueueEnd(UiText.of(R.string.notice_playback_stopped), rewind = false)
             return
         }
         if (session?.playbackEntitled == false) {
             // Nothing about this item is wrong and no skip can fix it: the account cannot stream.
             SidetrackDebug.log("unavailable: account cannot stream audio, stopping")
-            effects.stopAtQueueEnd(UiText.of(R.string.notice_playback_needs_premium))
+            effects.stopAtQueueEnd(
+                UiText.of(R.string.notice_playback_needs_premium),
+                rewind = false
+            )
             return
         }
         if (!refusals.allow()) {
             SidetrackDebug.log("unavailable: ${RefusalStreak.LIMIT} refusals in a row, stopping")
-            effects.stopAtQueueEnd(UiText.of(R.string.notice_playback_stopped))
+            effects.stopAtQueueEnd(UiText.of(R.string.notice_playback_stopped), rewind = false)
             return
         }
         SidetrackDebug.log("unavailable: skipping on from $key")
@@ -595,7 +615,11 @@ internal class PlaybackDriver(
         }
         if (!hasNext && !auto) return
         if (!hasNext) {
-            if (store.value.autoplay) autoplaySimilar(current) else effects.stopAtQueueEnd()
+            if (store.value.autoplay) {
+                autoplaySimilar(current, rewindAtStop = !refused)
+            } else {
+                effects.stopAtQueueEnd(rewind = !refused)
+            }
             return
         }
         val snapshot = queue.next(auto = true)
@@ -612,16 +636,19 @@ internal class PlaybackDriver(
      * queue and history already hold, and let the advance path start the first. The guard keeps a
      * slow request from hijacking a track the user started meanwhile.
      */
-    fun autoplaySimilar(current: MediaItem) {
+    fun autoplaySimilar(current: MediaItem, rewindAtStop: Boolean = true) {
         if (autoplayJob?.isActive == true) return
         if (session?.isOnline == false) {
-            effects.stopAtQueueEnd(UiText.of(R.string.notice_autoplay_no_internet))
+            effects.stopAtQueueEnd(
+                UiText.of(R.string.notice_autoplay_no_internet),
+                rewind = rewindAtStop
+            )
             return
         }
         val track = current as? Track
         val artistId = track?.artistId?.mediaIdOrNull()
         if (track == null || artistId == null) {
-            effects.stopAtQueueEnd()
+            effects.stopAtQueueEnd(rewind = rewindAtStop)
             return
         }
         autoplayJob = scope.launch {
@@ -636,7 +663,7 @@ internal class PlaybackDriver(
                 }
                 val similar = page.items.filter { it.id !in known && it.playable }
                 if (similar.isEmpty()) {
-                    effects.stopAtQueueEnd()
+                    effects.stopAtQueueEnd(rewind = rewindAtStop)
                     return@launch
                 }
                 val tail = if (store.value.shuffle) similar.shuffled() else similar
@@ -655,7 +682,10 @@ internal class PlaybackDriver(
 
                         else -> playbackNotice(e)
                     }
-                    effects.stopAtQueueEnd(UiText.of(R.string.notice_autoplay_stopped, reason))
+                    effects.stopAtQueueEnd(
+                        UiText.of(R.string.notice_autoplay_stopped, reason),
+                        rewind = rewindAtStop
+                    )
                 }
             }
         }

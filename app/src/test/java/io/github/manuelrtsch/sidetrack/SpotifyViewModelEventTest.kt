@@ -85,6 +85,24 @@ class SpotifyViewModelEventTest {
         assertEquals(UiText.of(R.string.notice_skipped_unavailable), vm.state.value.notice)
     }
 
+    @Test fun `unavailable event with an audio key refusal stops with that reason`() =
+        runTest(dispatcher) {
+            val vm = viewModel()
+            val items = MockSpotifyDataSource.recentlyPlayed.take(2)
+            vm.play(items, 0)
+
+            vm.handlePlaybackEvent(
+                event("""{"type":"unavailable","reason":"audio_key"}""")
+            )
+
+            assertEquals(items[0].id, vm.state.value.current?.id)
+            assertEquals(
+                UiText.of(R.string.notice_playback_audio_key_refused),
+                vm.state.value.notice
+            )
+            assertFalse(vm.state.value.isPlaying)
+        }
+
     @Test fun `an episode resumes at its saved local offset`() = runTest(dispatcher) {
         val progress = EpisodeProgressRepository(now = { 1_000L })
         progress.record("lw5", 1_200_000L, 2_529_000L)

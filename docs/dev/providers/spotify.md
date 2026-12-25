@@ -101,6 +101,13 @@ reads when the access point is unreachable. The capability matrix is in
   item load, which gives the new player its source — so a playing track is never cut. Gapless then
   takes effect at exactly the handover it describes; normalization leaves the current track on the
   gain it started with, because a gain step under a held note is a defect.
+- **An audio-key refusal stops with its own reason.** Spotify can refuse the legacy audio-key
+  request per account, which no amount of reconnecting or cache clearing fixes (upstream
+  librespot #1649). librespot's `Unavailable` event carries no cause, so the bridge attaches
+  `reason=audio_key` from the `librespot_core::audio_key` error log emitted just before it, and
+  playback stops without rewinding instead of retrying the queue. The PlayPlay decryption path is
+  not taken: its working implementations are closed source (Spotify Soloist needs a developer
+  API key; go-librespot ships only a stub plugin), so there is nothing to adopt in the fork.
 - Without the native bridge there is no player: the provider browses through the Web API and cannot
   play, which is why release builds refuse to package without the bridge.
 

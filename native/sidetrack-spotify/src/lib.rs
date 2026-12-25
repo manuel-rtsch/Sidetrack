@@ -54,15 +54,41 @@ fn catalog_result(env: &mut JNIEnv, result: Result<String, String>) -> jni::sys:
         .unwrap_or(std::ptr::null_mut())
 }
 
+#[cfg(target_os = "android")]
+struct AudioKeyLog(android_logger::AndroidLogger);
+
+#[cfg(target_os = "android")]
+impl log::Log for AudioKeyLog {
+    fn enabled(&self, metadata: &log::Metadata) -> bool {
+        self.0.enabled(metadata)
+    }
+
+    fn log(&self, record: &log::Record) {
+        if self.enabled(record.metadata()) {
+            engine::note_librespot_log(record.target(), &record.args().to_string());
+            self.0.log(record);
+        }
+    }
+
+    fn flush(&self) {
+        self.0.flush();
+    }
+}
+
 #[no_mangle]
 pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_nativeInit(
     _env: JNIEnv,
     _this: JObject,
 ) -> jboolean {
     #[cfg(target_os = "android")]
-    android_logger::init_once(
-        android_logger::Config::default().with_max_level(log::LevelFilter::Info),
-    );
+    {
+        let logger = AudioKeyLog(android_logger::AndroidLogger::new(
+            android_logger::Config::default().with_max_level(log::LevelFilter::Info),
+        ));
+        if log::set_boxed_logger(Box::new(logger)).is_ok() {
+            log::set_max_level(log::LevelFilter::Info);
+        }
+    }
     if engine::init().is_ok() {
         JNI_TRUE
     } else {

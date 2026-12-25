@@ -320,6 +320,15 @@ class LibrespotPlaybackEngineTest {
             PlaybackEvent.fromJson("""{"type":"unavailable","uri":"spotify:track:a"}""")
         )
         assertEquals(
+            PlaybackEvent.Unavailable(
+                "spotify:track:a",
+                reason = PlaybackEvent.REASON_AUDIO_KEY
+            ),
+            PlaybackEvent.fromJson(
+                """{"type":"unavailable","uri":"spotify:track:a","reason":"audio_key"}"""
+            )
+        )
+        assertEquals(
             PlaybackEvent.Unknown("something-new"),
             PlaybackEvent.fromJson("""{"type":"something-new"}""")
         )

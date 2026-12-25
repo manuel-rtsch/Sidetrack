@@ -131,6 +131,7 @@
     <string name="notice_end_of_queue">Ende der Warteschlange</string>
     <string name="notice_skipped_unavailable">Übersprungen – dieser Titel ist nicht verfügbar</string>
     <string name="notice_playback_needs_premium">Spotify-Wiedergabe braucht Premium</string>
+    <string name="notice_playback_audio_key_refused">Spotify verweigert Audienschlüssel für dieses Konto</string>
     <string name="notice_enter_playlist_name">Playlist-&#8203;Namen eingeben</string>
     <!-- Refusals stay full sentences, not a "This service cannot %1$s playlists" template: the
          verbs differ in valency ("add to" carries a preposition) and a bare-verb argument is a

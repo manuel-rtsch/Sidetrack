@@ -18,8 +18,10 @@ import io.github.manuelrtsch.sidetrack.data.ReconnectablePlaybackRuntime
 import io.github.manuelrtsch.sidetrack.data.ServiceException
 import io.github.manuelrtsch.sidetrack.data.ServiceFailure
 import io.github.manuelrtsch.sidetrack.playback.PlaybackClock
+import io.github.manuelrtsch.sidetrack.playback.PlaybackController
 import io.github.manuelrtsch.sidetrack.playback.PlaybackDriver
 import io.github.manuelrtsch.sidetrack.playback.PlaybackEffects
+import io.github.manuelrtsch.sidetrack.playback.PlaybackEvent
 import io.github.manuelrtsch.sidetrack.playback.Transport
 import io.github.manuelrtsch.sidetrack.playback.TransportState
 import io.github.manuelrtsch.sidetrack.test.SilentMediaCatalog
@@ -97,6 +99,84 @@ class PlaybackRefusalTest {
             assertEquals(Transport.Idle, harness.store.value.transport)
             assertEquals(UiText.of(R.string.notice_playback_stopped), harness.store.value.notice)
         }
+
+    @Test
+    fun `a refusal streak stops without rewinding the failed player`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val controller = SilentServiceRuntime(ServiceId.Spotify).playback
+            val seeks = mutableListOf<Long>()
+            controller.onSeek = { seeks += it }
+            val harness = harness(this, controller)
+            harness.start()
+
+            repeat(RefusalStreak.LIMIT * 2) {
+                harness.driver.onPlaybackUnavailable(transient = false)
+                advanceUntilIdle()
+            }
+
+            assertEquals(Transport.Idle, harness.store.value.transport)
+            // A seek into librespot's Loading state reloads the refused item, endlessly.
+            assertTrue("the failed player was rewound", seeks.isEmpty())
+        }
+
+    @Test
+    fun `a refused last item stops without rewinding the failed player`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val controller = SilentServiceRuntime(ServiceId.Spotify).playback
+            val seeks = mutableListOf<Long>()
+            controller.onSeek = { seeks += it }
+            val harness = harness(this, controller, listOf(T1))
+            harness.store.update { it.copy(autoplay = false) }
+            harness.start()
+
+            repeat(2) {
+                harness.driver.onPlaybackUnavailable(transient = false)
+                advanceUntilIdle()
+            }
+
+            assertEquals(Transport.Idle, harness.store.value.transport)
+            assertTrue("the failed player was rewound", seeks.isEmpty())
+        }
+
+    @Test
+    fun `a finished item at the queue end still rewinds`() = runTest(UnconfinedTestDispatcher()) {
+        val controller = SilentServiceRuntime(ServiceId.Spotify).playback
+        val seeks = mutableListOf<Long>()
+        controller.onSeek = { seeks += it }
+        val harness = harness(this, controller, listOf(T1))
+        harness.store.update { it.copy(autoplay = false) }
+        harness.start()
+
+        harness.driver.onPlaybackEnded()
+        advanceUntilIdle()
+
+        assertEquals(listOf(0L), seeks)
+    }
+
+    @Test
+    fun `an audio key refusal stops at once and says why`() = runTest(UnconfinedTestDispatcher()) {
+        val controller = SilentServiceRuntime(ServiceId.Spotify).playback
+        val seeks = mutableListOf<Long>()
+        controller.onSeek = { seeks += it }
+        val harness = harness(this, controller)
+        harness.start()
+
+        harness.driver.onPlaybackUnavailable(
+            transient = false,
+            reason = PlaybackEvent.REASON_AUDIO_KEY
+        )
+        advanceUntilIdle()
+
+        // An account-level key refusal cannot be fixed by reconnecting or skipping another item.
+        assertEquals(T1.id, harness.store.value.current?.id)
+        assertEquals(Transport.Idle, harness.store.value.transport)
+        assertEquals(
+            UiText.of(R.string.notice_playback_audio_key_refused),
+            harness.store.value.notice
+        )
+        assertTrue("the refused connection was rebuilt", harness.session.reconnects.isEmpty())
+        assertTrue("the failed player was rewound", seeks.isEmpty())
+    }
 
     @Test
     fun `a transient failure keeps the queue where it is`() = runTest(UnconfinedTestDispatcher()) {
@@ -299,7 +379,11 @@ class PlaybackRefusalTest {
         }
     }
 
-    private fun harness(scope: TestScope): Harness {
+    private fun harness(
+        scope: TestScope,
+        controller: PlaybackController? = null,
+        items: List<Track> = listOf(T1, T2, T3)
+    ): Harness {
         val store = UiStateStore(SidetrackUiState())
         val coroutineScope: CoroutineScope = scope.backgroundScope
         val queue = QueueRepository()
@@ -320,9 +404,9 @@ class PlaybackRefusalTest {
             episodeMeta = EpisodeMetaRepository(),
             clock = clock,
             transport = transport,
-            // The refusal paths are about the queue and the store; the platform media session is
-            // not part of what they decide.
-            playback = { null },
+            // Most refusal paths are about the queue and the store; the tests that check the
+            // player's transport attach a controller instead.
+            playback = { controller },
             resumePoint = { null },
             scope = coroutineScope
         )
@@ -339,7 +423,7 @@ class PlaybackRefusalTest {
             ensureTrackSaved = {},
             scope = coroutineScope
         )
-        return Harness(store, queue, history, session, driver, listOf(T1, T2, T3))
+        return Harness(store, queue, history, session, driver, items)
     }
 
     private companion object {

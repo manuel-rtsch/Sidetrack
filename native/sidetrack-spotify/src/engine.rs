@@ -10,7 +10,7 @@ use librespot_playback::config::{Bitrate, PlayerConfig};
 use librespot_playback::mixer::VolumeGetter;
 use librespot_playback::player::{Player, PlayerEventChannel};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU16, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
@@ -79,6 +79,25 @@ static AUDIO_TX: OnceLock<SyncSender<Vec<u8>>> = OnceLock::new();
 static TMP_DIR: OnceLock<Mutex<Option<PathBuf>>> = OnceLock::new();
 static CACHE: OnceLock<Mutex<Option<(PathBuf, u64)>>> = OnceLock::new();
 
+// shortcut: librespot's Unavailable event has no cause, so its audio-key refusal is read from the
+// log record emitted just before the event; replace with the event's own reason if upstream adds one.
+static AUDIO_KEY_REFUSED: AtomicBool = AtomicBool::new(false);
+
+/// Captures librespot's audio-key refusal for the next `Unavailable` event.
+pub(crate) fn note_librespot_log(target: &str, message: &str) {
+    if target == "librespot_core::audio_key" && message.starts_with("error audio key") {
+        AUDIO_KEY_REFUSED.store(true, Ordering::Release);
+    }
+}
+
+fn clear_audio_key_refusal() {
+    AUDIO_KEY_REFUSED.store(false, Ordering::Release);
+}
+
+fn take_audio_key_refusal() -> bool {
+    AUDIO_KEY_REFUSED.swap(false, Ordering::AcqRel)
+}
+
 pub fn set_tmp_dir(path: &str) {
     let slot = TMP_DIR.get_or_init(|| Mutex::new(None));
     if let Ok(mut guard) = slot.lock() {
@@ -146,6 +165,7 @@ pub(crate) fn with_session_and_token<T>(
 }
 
 pub fn connect(access_token: &str) -> Result<(), String> {
+    clear_audio_key_refusal();
     // Keep the current session and player alive while the replacement session handshakes. A failed
     // connect is common when the network is still down, and tearing the old player down first
     // would silence buffered audio for nothing. Only a successful connect may replace it.
@@ -243,6 +263,7 @@ pub fn set_access_token(access_token: &str) -> Result<(), String> {
 }
 
 pub fn disconnect() {
+    clear_audio_key_refusal();
     // Take the old handles out and release `STATE` before touching them. `Session::shutdown`
     // waits on librespot's component mutexes; when the access-point connection has stalled, a
     // network task can be holding one of them, so the call may not return. Holding `STATE`
@@ -276,6 +297,7 @@ pub fn create_player(
     gapless: bool,
     recreate: bool,
 ) -> Result<(), String> {
+    clear_audio_key_refusal();
     let _ = audio_rx();
     let tx = AUDIO_TX
         .get()
@@ -342,6 +364,7 @@ pub fn set_volume(multiplier: f32) {
 
 /// Warms the next track into librespot's loader without changing what is playing.
 pub fn preload(uri: &str) -> Result<(), String> {
+    clear_audio_key_refusal();
     let uri = SpotifyUri::from_uri(uri).map_err(|e| format!("INVALID_URI: {e}"))?;
     if !uri.is_playable() {
         return Err("NOT_PLAYABLE".to_string());
@@ -351,6 +374,7 @@ pub fn preload(uri: &str) -> Result<(), String> {
 }
 
 pub fn load(uri: &str, position_ms: u32, autoplay: bool) -> Result<(), String> {
+    clear_audio_key_refusal();
     log::info!("engine.load begin uri={uri} position_ms={position_ms} autoplay={autoplay}");
     let uri = SpotifyUri::from_uri(uri).map_err(|e| {
         log::warn!("engine.load rejected: invalid uri: {e}");
@@ -404,6 +428,7 @@ pub fn pause() -> Result<(), String> {
 }
 
 pub fn stop() -> Result<(), String> {
+    clear_audio_key_refusal();
     match player_if_attached() {
         Some(player) => player.stop(),
         None => log::warn!("engine: stop while no player is attached; already stopped"),
@@ -489,7 +514,11 @@ pub fn poll_event() -> Option<String> {
             play_request_id,
             track_id,
         } => {
-            json!({"type": "unavailable", "uri": uri(&track_id), "playRequestId": play_request_id})
+            let mut value = json!({"type": "unavailable", "uri": uri(&track_id), "playRequestId": play_request_id});
+            if take_audio_key_refusal() {
+                value["reason"] = json!("audio_key");
+            }
+            value
         }
         // Keep the player's own seek confirmation distinct from its periodic decoder
         // positions. Kotlin uses Seeked/PositionCorrection to know a local seek landed; a
@@ -538,7 +567,18 @@ fn player() -> Result<Arc<Player>, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::audio_format;
+    use super::{audio_format, note_librespot_log, take_audio_key_refusal, AUDIO_KEY_REFUSED};
+    use std::sync::atomic::Ordering;
+
+    #[test]
+    fn audio_key_refusal_log_is_attached_to_the_next_event() {
+        AUDIO_KEY_REFUSED.store(false, Ordering::Release);
+        note_librespot_log("librespot_core::audio_key", "error audio key 0 1");
+        assert!(take_audio_key_refusal());
+        assert!(!take_audio_key_refusal());
+        note_librespot_log("librespot_playback::player", "Unable to load key");
+        assert!(!take_audio_key_refusal());
+    }
 
     #[test]
     fn audio_format_is_interleaved_s16_stereo() {
