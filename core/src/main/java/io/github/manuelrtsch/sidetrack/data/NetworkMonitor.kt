@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import io.github.manuelrtsch.sidetrack.SidetrackDebug
 import io.github.manuelrtsch.sidetrack.ignoreFailure
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,27 +26,33 @@ class NetworkMonitor(context: Context) {
         ignoreFailure {
             connectivity?.registerDefaultNetworkCallback(
                 object : ConnectivityManager.NetworkCallback() {
-                    override fun onAvailable(network: Network) {
-                        _online.value = isCurrentlyOnline()
-                    }
+                    override fun onAvailable(network: Network) = update()
 
-                    override fun onLost(network: Network) {
-                        _online.value = isCurrentlyOnline()
-                    }
+                    override fun onLost(network: Network) = update()
 
                     override fun onCapabilitiesChanged(
                         network: Network,
                         networkCapabilities: NetworkCapabilities
-                    ) {
-                        _online.value = isCurrentlyOnline()
-                    }
+                    ) = update()
 
                     override fun onUnavailable() {
                         _online.value = false
+                        SidetrackDebug.log("network online=false")
                     }
                 }
             )
         }
+    }
+
+    /**
+     * A connectivity change is invisible in every other line: a stall right after "no PCM" reads as
+     * the player's fault until the log says the network went away.
+     */
+    private fun update() {
+        val online = isCurrentlyOnline()
+        if (online == _online.value) return
+        _online.value = online
+        SidetrackDebug.log("network online=$online")
     }
 
     private fun isCurrentlyOnline(): Boolean {

@@ -268,9 +268,12 @@ adb -s <serial> pull /sdcard/Android/data/<pkg>/files/logs/
 ```
 
 A transport command logs its origin (`session command:`, `noisy:`, `transport toggle:`) and a
-command the player never honoured logs `command unconfirmed after <n>ms`. A pause in the log without
-one of those lines came from somewhere the app was not told about: check `dumpsys audio` for the
-focus commands and `A2DP` device log, which survive longer than logcat here.
+command the player never honoured logs `command unconfirmed after <n>ms`. Audio focus (every
+`focus change=`, `focus request`, `focus abandoned`) and connectivity (`network online=`) are logged
+too: a pause nobody asked for is usually one of those two, and neither was visible before.
+
+A pause in the log without any of those lines came from somewhere the app was not told about: check
+`dumpsys audio` for the focus commands and `A2DP` device log, which survive longer than logcat here.
 
 ## Adding a test
 
