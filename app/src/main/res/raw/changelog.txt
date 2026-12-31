@@ -1,7 +1,7 @@
-0.5.3 | 20 Dec 2026
+0.5.3 | 31 Dec 2026
 Books get their own section in the library, playback shows the current chapter and skips whole
-chapters, the sleep timer can stop at a chapter's end, and seeking in a book no longer snaps
-back to the start.
+chapters, the sleep timer can stop at a chapter's end, seeking in a book no longer snaps back
+to the start, and shared diagnostics now carry the playback log.
 - An "Audiobooks" tile appears in the library when the Jellyfin server has books. Books play,
   resume and can be liked like songs, and search finds them too. Book rows hide the playing
   time, and the Audiobooks tile shows how many books the collection holds.
@@ -14,6 +14,17 @@ back to the start.
   Hidden on tracks without chapters.
 - Seeking in a Jellyfin book no longer restarts it at the beginning: Sidetrack now plays the
   original file instead of a stream that cannot seek.
+- A refused track stops cleanly instead of starting itself again. Stopping at a refused item no
+  longer rewinds the player into reloading it, and a Spotify account refused audio keys stops at
+  once with "Spotify refused audio keys for this account" instead of reconnecting or skipping
+  through the queue.
+- About's Share diagnostics now sends the playback log with the diagnostics and crash files. The
+  log copy goes to Download/Sidetrack/sidetrack-log.txt, keeps the last 512 KB, and begins with
+  build, device and restart details. Audio focus, network changes, buffer lows, stalled writes and
+  Spotify's native log lines are recorded, and a blocked Downloads folder no longer prevents a
+  report from being shared.
+- Rapid taps on Back or a shared button no longer skip a screen or close Home: Back only closes the
+  screen that owns the bar, and repeated taps on a page button keep one copy of the page.
 - The query line above the search results opens the search field again, like Edit. The keyboard
   leaves before the results page appears, the magnifier sits centred on the words, and the
   category row gets its own space.
@@ -26,7 +37,7 @@ back to the start.
   takes focus only when it opens something; a text field keeps the cursor on a tap. The sleep
   timer's mark on Home's Now Playing overline fills while a timer is armed, a page's info line
   shows its link arrow only while it is focused, and every list ends with the same padding.
-- New audiobook and chapter wording is translated into German, French and Spanish.
+- New audiobook, chapter and playback-refusal wording is translated into German, French and Spanish.
 
 0.5.2 | 15 Dec 2026
 Lists grow an info line and a saved chip, Save-to reaches Home and Now Playing, a library gains a
