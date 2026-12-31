@@ -37,7 +37,7 @@ boundaries. [`copy.md`](copy.md) says where user-facing copy lives and how it is
 packaged-APK gates and fails without the bridge. The release process itself, including the app pack,
 is in [`releasing.md`](releasing.md).
 
-Sidekit comes from its published GitHub Pages Maven; only when changing Sidekit itself point the
+Sidekit comes from its published GitHub Pages Maven at `manuel-rtsch.github.io/Sidekit-SDK/maven`; only when changing Sidekit itself point the
 build at a sibling checkout with `-PsidetrackLocalSidekit=true`.
 
 Formatting is configured by `.editorconfig` alone: the root build forwards every `ktlint_*` key into

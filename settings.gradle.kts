@@ -27,7 +27,7 @@ dependencyResolutionManagement {
         // explicit through -PsidetrackLocalSidekit=true.
         maven {
             name = "SidekitPages"
-            url = uri("https://manuel-rtsch.github.io/Sidekit/maven")
+            url = uri("https://manuel-rtsch.github.io/Sidekit-SDK/maven")
             content {
                 includeGroup("hrln.interactive.sidekit")
             }

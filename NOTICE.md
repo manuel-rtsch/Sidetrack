@@ -54,7 +54,7 @@ SOFTWARE.
 
 Sidetrack links the Sidekit SDK and the Sidekit design system, built from Harlen Postill's Sidekit
 (<https://github.com/HarlenPostill/Sidekit>) and published as
-`hrln.interactive.sidekit` from <https://manuel-rtsch.github.io/Sidekit/maven>. Sidekit is MIT
+`hrln.interactive.sidekit` from <https://manuel-rtsch.github.io/Sidekit-SDK/maven>. Sidekit is MIT
 licensed and stays MIT licensed; its grant is unaffected by Sidetrack's relicensing.
 
 ```

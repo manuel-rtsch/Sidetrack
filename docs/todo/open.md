@@ -72,7 +72,7 @@ focus indicator, so on the Sidephone there is no way to see where the cursor sit
 **Where:** Sidetrack's `Modifier.listFade` call sites in `app/.../settings/SidetrackAboutScreen.kt`
 (the Author and Built with Sidekit cards); the root cause is in Sidekit's
 `sidekit/.../design/components/SidekitList.kt` (`Modifier.listFade`, `object ListFade`), pinned here
-at `sidekit = "1.15.0"` in `gradle/libs.versions.toml`.
+at `sidekit = "1.16.0"` in `gradle/libs.versions.toml`.
 
 Every other list is uniform `itemHeight` rows, so the fade reads as one step per row. On About the
 tall cards break it: the Author card comes out *brighter* than the Source code row above it, and the
