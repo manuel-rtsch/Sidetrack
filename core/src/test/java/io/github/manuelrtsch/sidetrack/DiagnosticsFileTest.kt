@@ -1,13 +1,22 @@
 package io.github.manuelrtsch.sidetrack
 
+import android.content.ContentProvider
+import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.database.Cursor
+import android.database.MatrixCursor
+import android.net.Uri
 import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.provider.MediaStore
 import androidx.test.core.app.ApplicationProvider
 import io.github.manuelrtsch.sidetrack.data.DownloadText
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -15,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowContentResolver
 
 /**
  * The two files a report is made of, written where a user can reach them.
@@ -99,7 +109,6 @@ class DiagnosticsFileTest {
 
     @Test
     fun `there is nothing to share before anything is recorded`() {
-        // Android 9 can only write inside the app's own directory, which no share sheet can read.
         assertNull(DownloadText.contentUri(context, Diagnostics.DIAGNOSTICS_FILE))
         assertNull(Diagnostics.shareIntent(context))
     }
@@ -166,6 +175,35 @@ class DiagnosticsFileTest {
         }
     }
 
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.Q])
+    fun `a blocked download directory falls back to the per-install sibling`() {
+        val authority = MediaStore.AUTHORITY
+        val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val previous = ShadowContentResolver.getProvider(collection)
+        val provider = BlockingDownloadProvider()
+        ShadowContentResolver.registerProviderInternal(authority, provider)
+        try {
+            DownloadText.append(context, Diagnostics.DIAGNOSTICS_FILE, "first\n")
+            DownloadText.append(context, Diagnostics.DIAGNOSTICS_FILE, "second\n")
+
+            val fallback = DownloadText.relativeDirectories().last()
+            assertTrue(fallback.endsWith("-${android.os.Process.myUid()}/"))
+            assertEquals(
+                listOf("$fallback${Diagnostics.DIAGNOSTICS_FILE}"),
+                provider.rows.values.toList()
+            )
+            assertNotNull(DownloadText.contentUri(context, Diagnostics.DIAGNOSTICS_FILE))
+            assertTrue(Diagnostics.shareIntent(context)!!.hasExtra(Intent.EXTRA_STREAM))
+        } finally {
+            if (previous != null) {
+                ShadowContentResolver.registerProviderInternal(authority, previous)
+            } else {
+                ShadowContentResolver.reset()
+            }
+        }
+    }
+
     private fun fallback(name: String): File =
         File(context.getExternalFilesDir(null) ?: context.filesDir, name)
 
@@ -186,4 +224,61 @@ class DiagnosticsFileTest {
         fallback(SidetrackDebug.EXPORT_NAME).delete()
         rollingLog().delete()
     }
+}
+
+private class BlockingDownloadProvider : ContentProvider() {
+    private val primary = DownloadText.relativeDirectories().first()
+    private var nextId = 1L
+    val rows = mutableMapOf<Long, String>()
+
+    override fun onCreate() = true
+
+    override fun query(
+        uri: Uri,
+        projection: Array<out String>?,
+        selection: String?,
+        selectionArgs: Array<out String>?,
+        sortOrder: String?
+    ): Cursor {
+        val name = selectionArgs?.getOrNull(0)
+        val relative = selectionArgs?.getOrNull(1)
+        val match = rows.entries.firstOrNull { entry ->
+            entry.value == "$relative$name"
+        }
+        val cursor = MatrixCursor(
+            projection ?: arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.SIZE)
+        )
+        if (match != null) cursor.addRow(arrayOf(match.key, 0L))
+        return cursor
+    }
+
+    override fun insert(uri: Uri, values: ContentValues?): Uri? {
+        val name = values?.getAsString(MediaStore.MediaColumns.DISPLAY_NAME) ?: return null
+        val relative = values.getAsString(MediaStore.MediaColumns.RELATIVE_PATH) ?: return null
+        if (relative == primary) error("blocked by a file from an older app uid")
+        val id = nextId++
+        rows[id] = "$relative$name"
+        return ContentUris.withAppendedId(uri, id)
+    }
+
+    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
+        val file = File.createTempFile("sidetrack-download", ".txt").apply { deleteOnExit() }
+        return ParcelFileDescriptor.open(
+            file,
+            ParcelFileDescriptor.MODE_CREATE or
+                ParcelFileDescriptor.MODE_READ_WRITE or
+                ParcelFileDescriptor.MODE_TRUNCATE
+        )
+    }
+
+    override fun getType(uri: Uri): String = "text/plain"
+
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
+
+    override fun update(
+        uri: Uri,
+        values: ContentValues?,
+        selection: String?,
+        selectionArgs: Array<out String>?
+    ) = 0
 }

@@ -16,6 +16,12 @@ object NativeBridge : SpotifyNative {
     override fun initialize(): Boolean =
         isAvailable && runCatching { nativeInit() }.getOrDefault(false)
 
+    /** Receives librespot's `log` records from the Rust threads via JNI, so they share the log file. */
+    @JvmStatic
+    fun nativeLog(message: String) {
+        SidetrackDebug.log("native $message")
+    }
+
     override fun setTmpDir(path: String) {
         if (isAvailable) ignoreFailure { nativeSetTmpDir(path) }
     }

@@ -249,8 +249,8 @@ an hour or two of playback, so pull it before the next repro rather than after t
 
 | Build | File log |
 |---|---|
-| `debug`, `dev` | on unconditionally — `installFileLog(always = true)` |
-| `release`, `profile`, `demo` | off until the log tag is set: `adb shell setprop log.tag.SidetrackDebug DEBUG` |
+| `debug`, `dev`, `profile` | on unconditionally — `installFileLog(always = true)` |
+| `release`, `demo` | off until the log tag is set: `adb shell setprop log.tag.SidetrackDebug DEBUG` |
 
 `log.tag.*` is not a persisted property, so a release build stops logging after a reboot and the
 capture silently produces nothing. Set the tag again, or capture on `dev`.
@@ -262,7 +262,7 @@ line of the log is `start version=… build=… abi=… device=… pid=…`: a c
 it cannot be placed against a release or split at a restart.
 
 ```bash
-adb -s <serial> shell setprop log.tag.SidetrackDebug DEBUG   # release/profile/demo only
+adb -s <serial> shell setprop log.tag.SidetrackDebug DEBUG   # release/demo only
 # … reproduce …
 adb -s <serial> pull /sdcard/Android/data/<pkg>/files/logs/
 ```

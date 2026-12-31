@@ -75,6 +75,20 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!--
+          Shares the app-private diagnostics copies with the system chooser. MediaStore can be
+          blocked by a file left behind under an older UID, so the share sheet never depends on it.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.diagnostics"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/diagnostics_paths" />
+        </provider>
+
         <!-- Keypad top-left (CALL) -> Back, using the SDK's shared key filter. -->
         <service
             android:name="hrln.interactive.sidekit.sdk.system.KeypadAccessibilityService"

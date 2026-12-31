@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app-private copies of the diagnostics files, shared with a read grant. -->
+<paths>
+    <external-files-path name="external" path="." />
+    <files-path name="files" path="." />
+</paths>

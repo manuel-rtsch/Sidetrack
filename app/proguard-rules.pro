@@ -6,3 +6,6 @@
 # native one. R8 sees the references even though Android selects the native factory, so the
 # release/dev minify step fails on classes that are not on the runtime classpath.
 -dontwarn org.slf4j.**
+
+# Rust calls back into this static method for native log mirroring; R8 would otherwise rename or drop it.
+-keep class io.github.manuelrtsch.sidetrack.bridge.NativeBridge { *; }

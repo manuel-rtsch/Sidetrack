@@ -48,10 +48,18 @@ internal class AudioTrackBuilder(
     var bytesPerSecond: Int = 0
         private set
 
+    /** Bytes per PCM frame of the current format. */
+    var bytesPerFrame: Int = BYTES_PER_SAMPLE * DEFAULT_CHANNELS
+        private set
+
     fun reset() {
         bufferBytes = 0
         bytesPerSecond = 0
+        bytesPerFrame = BYTES_PER_SAMPLE * DEFAULT_CHANNELS
     }
+
+    /** How much audio the current track can hold in milliseconds; 0 before it is built. */
+    fun bufferMs(): Long = if (bytesPerSecond > 0) bufferBytes * 1_000L / bytesPerSecond else 0L
 
     /**
      * How much PCM a track needs before it plays: a short fixed time, not half the cushion.
@@ -122,7 +130,8 @@ internal class AudioTrackBuilder(
                 .build()
         }.onFailure(onFailure).getOrNull()?.also {
             bufferBytes = buffer
-            bytesPerSecond = format.sampleRate * BYTES_PER_SAMPLE * format.channels
+            bytesPerSecond = format.sampleRate * frameBytes
+            bytesPerFrame = frameBytes
             SidetrackDebug.log(
                 "audio.track bufferMs=${buffer * 1_000L / bytesPerSecond} minBuffer=$minBuffer"
             )

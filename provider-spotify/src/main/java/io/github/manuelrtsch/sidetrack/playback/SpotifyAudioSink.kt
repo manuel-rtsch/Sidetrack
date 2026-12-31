@@ -72,6 +72,10 @@ class SpotifyAudioSink(
     private var lastHeadFrames = 0L
     private var headWrapOffset = 0L
 
+    /** PCM frames written into the current track since its last start or seek. */
+    @Volatile
+    private var framesWritten = 0L
+
     val isRunning: Boolean get() = drain?.isActive == true
 
     /** Starts a new track. Discards any audio left over from the previous one. */
@@ -104,8 +108,11 @@ class SpotifyAudioSink(
         startHeadFrames = 0L
         lastHeadFrames = 0L
         headWrapOffset = 0L
+        framesWritten = 0L
         SidetrackDebug.log(
-            "audio.start reused=${reused != null} bufferFrames=${audioTrack.bufferBytes / BYTES_PER_FRAME} positionMs=$positionMs"
+            "audio.start reused=${reused != null} " +
+                "bufferFrames=${audioTrack.bufferBytes / audioTrack.bytesPerFrame} " +
+                "positionMs=$positionMs"
         )
         // Playback starts inside the drain, once the track actually holds audio.
         startDrain(output, startWhenPrefilled = true)
@@ -196,6 +203,7 @@ class SpotifyAudioSink(
         startHeadFrames = head
         lastHeadFrames = head
         headWrapOffset = 0L
+        framesWritten = 0L
         if (wasPlaying) {
             // The flushed track is empty again, so it waits for the new position's audio.
             startDrain(output, startWhenPrefilled = true)
@@ -207,21 +215,26 @@ class SpotifyAudioSink(
         // A fresh item and a seek both wait for their first new PCM before they are audible.
         if (startWhenPrefilled) onBuffering(true)
         val prefill = audioTrack.prefillBytes()
+        val startedAt = SystemClock.elapsedRealtime()
         val policy = DrainPolicy(
             prefillBytes = prefill,
             minStartBytes = audioTrack.minStartBytes(prefill),
             prefillTimeoutMs = SILENCE_NOTICE_MS,
             starveTimeoutMs = STARVE_TIMEOUT_MS,
             playingStarveTimeoutMs = PLAYING_STARVE_TIMEOUT_MS
-        ).apply { begin(SystemClock.elapsedRealtime(), playing = !startWhenPrefilled) }
+        ).apply { begin(startedAt, playing = !startWhenPrefilled) }
         drain = scope.launch(Dispatchers.IO) {
             var reads = 0
             var bytes = 0L
             var buffered = 0L
             var playing = !startWhenPrefilled
             var buffering = startWhenPrefilled
+            var bufferingReported = false
+            var playStartedAt = startedAt
+            var lowBuffer = false
             var underruns = underrunCount(output)
-            var lastUnderrunCheck = SystemClock.elapsedRealtime()
+            var lastUnderrunCheck = startedAt
+            var lastBufferCheck = startedAt
             try {
                 // Replay PCM captured at pause before reading anything new from the player.
                 while (pendingPcm.isNotEmpty()) {
@@ -230,6 +243,7 @@ class SpotifyAudioSink(
                     reads++
                     bytes += pcm.size
                     buffered += pcm.size
+                    framesWritten += pcm.size / audioTrack.bytesPerFrame
                     if (buffering) {
                         buffering = false
                         onBuffering(false)
@@ -244,9 +258,17 @@ class SpotifyAudioSink(
                         reads++
                         bytes += pcm.size
                         buffered += pcm.size
+                        framesWritten += pcm.size / audioTrack.bytesPerFrame
                         if (buffering) {
                             buffering = false
                             onBuffering(false)
+                            if (bufferingReported) {
+                                SidetrackDebug.log(
+                                    "audio buffering ended reads=$reads bytes=$bytes " +
+                                        "idleMs=${policy.idleFor(now)} queuedMs=${queuedMs(output)}"
+                                )
+                                bufferingReported = false
+                            }
                         }
                         policy.onData(pcm.size, now)
                         if (reads ==
@@ -257,20 +279,39 @@ class SpotifyAudioSink(
                         if (reads % 100 ==
                             0
                         ) {
-                            SidetrackDebug.log { "audio drained reads=$reads bytes=$bytes" }
+                            SidetrackDebug.log {
+                                "audio drained reads=$reads bytes=$bytes " +
+                                    "queuedMs=${queuedMs(output)} bufferMs=${audioTrack.bufferMs()}"
+                            }
                         }
                     }
                     if (!playing && policy.mayPlay(now)) {
                         playing = true
+                        playStartedAt = now
                         ignoreFailure { output.play() }
+                        val prefillKind = if (buffered >= prefill) "full" else "deadline"
                         SidetrackDebug.log(
-                            "audio.play bufferedBytes=$buffered bufferFrames=${audioTrack.bufferBytes / BYTES_PER_FRAME}"
+                            "audio.play bufferedBytes=$buffered prefillBytes=$prefill " +
+                                "prefill=$prefillKind waitedMs=${now - startedAt} " +
+                                "queuedMs=${queuedMs(output)} bufferMs=${audioTrack.bufferMs()}"
                         )
                     }
-                    if (playing && !buffering && policy.idleFor(now) >= SILENCE_NOTICE_MS) {
+                    val idle = policy.idleFor(now)
+                    if (playing && !buffering && idle >= SILENCE_NOTICE_MS) {
                         buffering = true
+                        bufferingReported = true
                         onBuffering(true)
-                        SidetrackDebug.log("audio buffering reads=$reads bytes=$bytes")
+                        SidetrackDebug.log(
+                            "audio buffering reads=$reads bytes=$bytes idleMs=$idle " +
+                                "queuedMs=${queuedMs(output)} bufferMs=${audioTrack.bufferMs()}"
+                        )
+                    } else if (buffering && !bufferingReported && idle >= SILENCE_NOTICE_MS) {
+                        bufferingReported = true
+                        SidetrackDebug.log(
+                            "audio buffering reads=$reads bytes=$bytes playing=false " +
+                                "idleMs=$idle queuedMs=${queuedMs(output)} " +
+                                "bufferMs=${audioTrack.bufferMs()}"
+                        )
                     }
                     if (policy.starved(now)) {
                         throw AudioStalledException(
@@ -285,6 +326,26 @@ class SpotifyAudioSink(
                             SidetrackDebug.log("audio underrun underruns=$counted reads=$reads")
                         }
                         underruns = counted
+                    }
+                    if (now - lastBufferCheck >= BUFFER_CHECK_MS) {
+                        lastBufferCheck = now
+                        if (playing && now - playStartedAt >= BUFFER_SETTLE_MS) {
+                            val queued = queuedMs(output)
+                            if (!lowBuffer && queued < LOW_BUFFER_NOTICE_MS) {
+                                lowBuffer = true
+                                SidetrackDebug.log(
+                                    "audio buffer low queuedMs=$queued " +
+                                        "bufferMs=${audioTrack.bufferMs()} reads=$reads " +
+                                        "queuedBytes=${framesWritten * audioTrack.bytesPerFrame}"
+                                )
+                            } else if (lowBuffer && queued >= BUFFER_RECOVERED_MS) {
+                                lowBuffer = false
+                                SidetrackDebug.log(
+                                    "audio buffer recovered queuedMs=$queued " +
+                                        "bufferMs=${audioTrack.bufferMs()} reads=$reads"
+                                )
+                            }
+                        }
                     }
                 }
             } catch (t: Throwable) {
@@ -307,6 +368,8 @@ class SpotifyAudioSink(
      */
     private suspend fun write(output: AudioTrack, pcm: ByteArray) {
         var offset = 0
+        var zeroSince = 0L
+        var stallReported = false
         while (offset < pcm.size) {
             currentCoroutineContext().ensureActive()
             val written = output.write(
@@ -322,9 +385,22 @@ class SpotifyAudioSink(
                 throw IllegalStateException("AudioTrack write failed: $written")
             }
             if (written == 0) {
+                val now = SystemClock.elapsedRealtime()
+                if (zeroSince == 0L) zeroSince = now
+                val waited = now - zeroSince
+                if (!stallReported && waited >= WRITE_STALL_NOTICE_MS) {
+                    stallReported = true
+                    SidetrackDebug.log(
+                        "audio write stalled waitedMs=$waited pcmBytes=${pcm.size} " +
+                            "offset=$offset queuedMs=${queuedMs(output)} " +
+                            "bufferMs=${audioTrack.bufferMs()}"
+                    )
+                }
                 delay(WRITE_RETRY_MS)
                 continue
             }
+            zeroSince = 0L
+            stallReported = false
             offset += written
         }
     }
@@ -371,15 +447,23 @@ class SpotifyAudioSink(
         output.underrunCount
     }.getOrDefault(0)
 
+    /** Estimated audio still queued in the track: frames written minus frames the hardware played. */
+    private fun queuedMs(output: AudioTrack): Long = runCatching {
+        val sampleRate = output.sampleRate
+        if (sampleRate <= 0) return@runCatching 0L
+        val head = output.playbackHeadPosition.toLong() and 0xFFFF_FFFFL
+        val baseline = startHeadFrames and 0xFFFF_FFFFL
+        val played = (head - baseline).coerceAtLeast(0L)
+        val queued = (framesWritten - played).coerceIn(0L, framesWritten)
+        queued * 1_000L / sampleRate
+    }.getOrDefault(0L)
+
     internal companion object {
         /** How long a read may wait for PCM before the loop re-checks its own state. */
         const val READ_TIMEOUT_MS = 100L
 
         /** Retry interval for a full AudioTrack buffer. Short enough that cancel stays responsive. */
         const val WRITE_RETRY_MS = 10L
-
-        /** Default S16LE stereo frame: two sample bytes per channel. */
-        const val BYTES_PER_FRAME = BYTES_PER_SAMPLE * DEFAULT_CHANNELS
 
         /**
          * No PCM for this long is audible silence, whether a new track is waiting for its first
@@ -407,6 +491,21 @@ class SpotifyAudioSink(
 
         /** How often the AudioTrack underrun counter is compared (cheap, but a binder call). */
         const val UNDERRUN_CHECK_MS = 1_000L
+
+        /** How often the live buffer estimate is checked while playing. */
+        const val BUFFER_CHECK_MS = 500L
+
+        /** How long a write may spin on a full AudioTrack before the stall is logged. */
+        const val WRITE_STALL_NOTICE_MS = 1_000L
+
+        /** Ignore the initial fill when judging a low buffer; playback starts on a short prefill. */
+        const val BUFFER_SETTLE_MS = 1_000L
+
+        /** Estimate below this means the cushion is nearly gone and an underrun is close. */
+        const val LOW_BUFFER_NOTICE_MS = 500L
+
+        /** Estimate that clears the low-buffer state after a refill. */
+        const val BUFFER_RECOVERED_MS = 1_000L
 
         /** How long a cancelled drain may take before its track is abandoned instead. */
         const val DRAIN_JOIN_TIMEOUT_MS = 1_000L

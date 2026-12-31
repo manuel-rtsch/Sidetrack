@@ -10,6 +10,77 @@ use jni::JNIEnv;
 use librespot_core::Session;
 use std::time::Duration;
 
+/// Formats a native log record as a single line for the shared Kotlin rolling file.
+fn format_native_log(level: log::Level, target: &str, message: &str) -> String {
+    format!("[{level}] {target}: {}", message.replace('\n', " | "))
+}
+
+#[cfg(target_os = "android")]
+mod jni_log {
+    use jni::objects::{GlobalRef, JValue};
+    use jni::JavaVM;
+    use log::{Level, LevelFilter, Log, Metadata, Record};
+    use std::sync::OnceLock;
+
+    use crate::format_native_log;
+
+    struct JniLogger {
+        vm: JavaVM,
+        bridge: GlobalRef,
+    }
+
+    static LOGGER: OnceLock<JniLogger> = OnceLock::new();
+
+    /// Routes librespot's `log` records through `NativeBridge.nativeLog` into `SidetrackDebug`.
+    pub fn install(env: &mut jni::JNIEnv) {
+        let Ok(vm) = env.get_java_vm() else {
+            return;
+        };
+        let Ok(class) = env.find_class("io/github/manuelrtsch/sidetrack/bridge/NativeBridge") else {
+            return;
+        };
+        let Ok(bridge) = env.new_global_ref(class) else {
+            return;
+        };
+        let logger = LOGGER.get_or_init(|| JniLogger { vm, bridge });
+        if log::set_logger(logger).is_ok() {
+            log::set_max_level(LevelFilter::Info);
+        }
+    }
+
+    impl Log for JniLogger {
+        fn enabled(&self, metadata: &Metadata) -> bool {
+            metadata.level() <= Level::Info
+        }
+
+        fn log(&self, record: &Record) {
+            if !self.enabled(record.metadata()) {
+                return;
+            }
+            let message = record.args().to_string();
+            crate::engine::note_librespot_log(record.target(), &message);
+            let Ok(mut env) = self.vm.attach_current_thread_as_daemon() else {
+                return;
+            };
+            let line = format_native_log(record.level(), record.target(), &message);
+            let Ok(text) = env.new_string(line) else {
+                return;
+            };
+            let call = env.call_static_method(
+                &self.bridge,
+                "nativeLog",
+                "(Ljava/lang/String;)V",
+                &[JValue::Object(text.as_ref())],
+            );
+            if call.is_err() || env.exception_check().unwrap_or(false) {
+                let _ = env.exception_clear();
+            }
+        }
+
+        fn flush(&self) {}
+    }
+}
+
 fn string(env: &mut JNIEnv, value: &JString) -> Option<String> {
     env.get_string(value).ok().map(Into::into)
 }
@@ -54,41 +125,15 @@ fn catalog_result(env: &mut JNIEnv, result: Result<String, String>) -> jni::sys:
         .unwrap_or(std::ptr::null_mut())
 }
 
-#[cfg(target_os = "android")]
-struct AudioKeyLog(android_logger::AndroidLogger);
-
-#[cfg(target_os = "android")]
-impl log::Log for AudioKeyLog {
-    fn enabled(&self, metadata: &log::Metadata) -> bool {
-        self.0.enabled(metadata)
-    }
-
-    fn log(&self, record: &log::Record) {
-        if self.enabled(record.metadata()) {
-            engine::note_librespot_log(record.target(), &record.args().to_string());
-            self.0.log(record);
-        }
-    }
-
-    fn flush(&self) {
-        self.0.flush();
-    }
-}
-
 #[no_mangle]
 pub extern "system" fn Java_io_github_manuelrtsch_sidetrack_bridge_NativeBridge_nativeInit(
-    _env: JNIEnv,
+    mut env: JNIEnv,
     _this: JObject,
 ) -> jboolean {
     #[cfg(target_os = "android")]
-    {
-        let logger = AudioKeyLog(android_logger::AndroidLogger::new(
-            android_logger::Config::default().with_max_level(log::LevelFilter::Info),
-        ));
-        if log::set_boxed_logger(Box::new(logger)).is_ok() {
-            log::set_max_level(log::LevelFilter::Info);
-        }
-    }
+    jni_log::install(&mut env);
+    #[cfg(not(target_os = "android"))]
+    let _ = &mut env;
     if engine::init().is_ok() {
         JNI_TRUE
     } else {
@@ -649,5 +694,16 @@ fn bool_result(result: Result<(), String>) -> jboolean {
             log::warn!("native call failed: {error}");
             JNI_FALSE
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_native_log;
+
+    #[test]
+    fn native_log_line_is_single_line_with_level_and_target() {
+        let line = format_native_log(log::Level::Warn, "librespot_core", "one\ntwo");
+        assert_eq!(line, "[WARN] librespot_core: one | two");
     }
 }

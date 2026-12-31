@@ -11,6 +11,7 @@ use librespot_playback::config::AudioFormat;
 use librespot_playback::convert::Converter;
 use librespot_playback::decoder::AudioPacket;
 use std::sync::mpsc::SyncSender;
+use std::time::Instant;
 
 pub const CHANNELS: u16 = 2;
 pub const SAMPLE_RATE: u32 = 44_100;
@@ -53,8 +54,16 @@ impl Sink for PcmSink {
         // WRITE_BLOCKING, so the hardware clock controls how fast this channel is consumed.
         // The player thread is blocked here only while the consumer is behind; it wakes as soon
         // as one buffer is drained, which is also when it can process a queued pause/play/load.
+        let started = Instant::now();
         match self.tx.send(pcm) {
             Ok(()) => {
+                let waited = started.elapsed();
+                if waited.as_millis() >= 500 {
+                    log::warn!(
+                        "pcm send blocked blockedMs={} (channel full)",
+                        waited.as_millis()
+                    );
+                }
                 self.writes += 1;
                 if self.writes % 100 == 0 {
                     log::info!("pcm writes={} last_bytes={bytes}", self.writes);

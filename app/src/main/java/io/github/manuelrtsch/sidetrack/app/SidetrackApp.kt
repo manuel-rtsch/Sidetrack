@@ -17,11 +17,13 @@ import io.github.manuelrtsch.sidetrack.data.DebugLatency
 class SidetrackApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Debug and dev builds are the ones used for a field capture, so they keep the file on
-        // without the log tag. A release build still opts in with `log.tag.SidetrackDebug DEBUG`.
+        // Debug, dev and profile builds are the ones used for a field capture, so they keep the
+        // file on without the log tag. Release still opts in with `log.tag.SidetrackDebug DEBUG`.
         SidetrackDebug.installFileLog(
             this,
-            always = BuildConfig.BUILD_TYPE == "debug" || BuildConfig.BUILD_TYPE == "dev"
+            always = BuildConfig.BUILD_TYPE == "debug" ||
+                BuildConfig.BUILD_TYPE == "dev" ||
+                BuildConfig.BUILD_TYPE == "profile"
         )
         // The first line of every capture: a log that arrived without it cannot be placed against a
         // release, and a restart is invisible without the pid and the build it came back as.
