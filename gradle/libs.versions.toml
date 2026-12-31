@@ -32,9 +32,11 @@ kover = "0.9.11"
 # `keyboardFocusBar` arguments come from, and lets a host turn off the scrolled-list header fade
 # through LocalListHeaderFade; 1.13.7 makes Thumbnails.cropTo public, which is what lets
 # :core hold "bitmap size == drawn size" without copying the crop math (ArtworkImages).
+# 1.16.3 restores the swipe row action's focus ring and gives a one-line field a keypad Enter
+# separate from the IME's Done.
 # Releases come from SidekitPages, which is resolved before mavenLocal so a same-version staging
 # cannot shadow the published files.
-sidekit = "1.16.2"
+sidekit = "1.16.3"
 # YouTube Music only. Both InnerTubeX and its cipher backend (quackjs) are GPL-3.0-only; pin the
 # exact version, as YouTube changes the private APIs the library tracks without notice.
 innertubex = "v0.14.0"

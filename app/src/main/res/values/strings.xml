@@ -475,7 +475,7 @@
     <string name="search_history">Search history</string>
     <string name="search_hint_minimum">Type at least two letters</string>
     <string name="search_hint_keep_typing">Keep typing</string>
-    <string name="search_hint_done">Press Done to search</string>
+    <string name="search_hint_done">Press Enter to search</string>
     <string name="search_hint_too_short">Keep typing, at least two letters</string>
     <string name="search_go_back">Go back to the search field</string>
     <string name="search_searching">Searching for \"%1$s\"…</string>

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.theme.SidekitSpacing
 import hrln.interactive.sidekit.design.theme.SidekitTheme
@@ -33,11 +34,18 @@ class SearchUndoWindowTest {
     private val history = listOf("night", "hello")
     private var restored: List<String>? = null
     private var keyboard by mutableStateOf(false)
+    private val chrome = ChromeState()
+
+    private fun clearHistory() {
+        compose.runOnIdle { chrome.toggleOptions() }
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Clear search history").performClick()
+    }
 
     private fun show() {
         compose.setContent {
             SidekitTheme(spacing = SidekitSpacing()) {
-                SidekitCanvas {
+                SidekitCanvas(chrome = chrome) {
                     SearchScreen(
                         SearchUiState(searchHistory = history),
                         ChromeUiState(),
@@ -62,7 +70,7 @@ class SearchUndoWindowTest {
     @Test
     fun anUndoOfferSurvivesAKeyboardExcursion() {
         show()
-        compose.onNodeWithContentDescription("Clear search history").performClick()
+        clearHistory()
         compose.onNodeWithText("Restore search history").assertExists()
 
         // The keyboard takes the bar away and stays up well past the five seconds.
@@ -85,7 +93,7 @@ class SearchUndoWindowTest {
     @Test
     fun anOfferTheBarShowsStillExpires() {
         show()
-        compose.onNodeWithContentDescription("Clear search history").performClick()
+        clearHistory()
         compose.onNodeWithText("Restore search history").assertExists()
 
         compose.mainClock.advanceTimeBy(10_000)

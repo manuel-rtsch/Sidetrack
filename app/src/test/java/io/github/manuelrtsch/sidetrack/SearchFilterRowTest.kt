@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hrln.interactive.sidekit.design.action.ChromeState
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
 import hrln.interactive.sidekit.design.input.Keypad
 import hrln.interactive.sidekit.design.input.KeypadModule
@@ -217,9 +218,10 @@ class SearchFilterRowTest {
         var search by mutableStateOf(SearchUiState(searchHistory = listOf("night", "aurora")))
         var cleared = 0
         var restored: List<String>? = null
+        val chrome = ChromeState()
         compose.setContent {
             SidekitTheme(spacing = SidekitSpacing()) {
-                SidekitCanvas {
+                SidekitCanvas(chrome = chrome) {
                     SearchScreen(
                         search,
                         ChromeUiState(),
@@ -243,6 +245,8 @@ class SearchFilterRowTest {
                 }
             }
         }
+        compose.waitForIdle()
+        compose.runOnIdle { chrome.toggleOptions() }
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Clear search history").performClick()
         compose.waitForIdle()

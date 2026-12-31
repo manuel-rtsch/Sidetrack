@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import hrln.interactive.sidekit.design.action.ActionTone
+import hrln.interactive.sidekit.design.action.LocalChrome
 import hrln.interactive.sidekit.design.action.SideAction
 import hrln.interactive.sidekit.design.components.SidekitCompactItem
 import hrln.interactive.sidekit.design.components.SidekitIconImage
@@ -71,6 +72,8 @@ import io.github.manuelrtsch.sidetrack.core.EmptyMessage
 import io.github.manuelrtsch.sidetrack.core.MediaRowActions
 import io.github.manuelrtsch.sidetrack.core.PlaybackUiState
 import io.github.manuelrtsch.sidetrack.core.PromptBack
+import io.github.manuelrtsch.sidetrack.core.RegisterRowFocus
+import io.github.manuelrtsch.sidetrack.core.RowFocusRegistry
 import io.github.manuelrtsch.sidetrack.core.SavedUiState
 import io.github.manuelrtsch.sidetrack.core.SearchUiState
 import io.github.manuelrtsch.sidetrack.core.SectionLabel
@@ -157,10 +160,14 @@ fun SearchScreen(
     val keypad = LocalKeypad.current
     val term = typed.trim()
     val canSearch = term.length >= 2
-    // One submit path for the Search action, the IME's Done and the letterless keypads. The term
-    // is capped where the controller stores it; the field is rewritten to the same cap so what is
-    // on screen is what was searched.
+    // One submit path for the Search action, a keypad's Enter / OK and the letterless gamepad's A.
+    // The term is capped where the controller stores it; the field is rewritten to the same cap so
+    // what is on screen is what was searched.
     val focusManager = LocalFocusManager.current
+    val sidekitChrome = LocalChrome.current
+    // Row requesters, so removing a term can hand the cursor to its neighbour before the row
+    // disappears instead of letting Compose fall back to the search field.
+    val historyFocus = remember { RowFocusRegistry() }
     // The keyboard owns the panel while it is up, and the results page would arrive behind it: it
     // hid itself only after the panel was already taken, which left the page blank for the length of
     // the keyboard's exit. So the field hides the keyboard first and leaves once it has gone. The
@@ -185,11 +192,14 @@ fun SearchScreen(
                 onSearch(term)
             }
         } else {
-            // Done below two letters has nothing to search, so it drops the keyboard instead of
-            // doing nothing: the screen keeps no actions while the keyboard is up.
+            // Enter or A below two letters has nothing to search, so it drops the keyboard
+            // instead of doing nothing: the screen keeps no actions while the keyboard is up.
             focusManager.clearFocus()
         }
     }
+    // Done always leaves the field: the bar returns with Search (or a keypad's Enter / OK submits
+    // without leaving). Done is not a search on its own, whether or not the IME was up.
+    val done = { focusManager.clearFocus() }
     // A too-short term is told to the field: the hint that would explain it is what the IME covers.
     val tooShort = searchFieldStateDescription(typed)
     // Spelled out only once the placeholder is gone: the empty field's placeholder already reads as
@@ -217,7 +227,9 @@ fun SearchScreen(
             it.label.resolve(resources)
         }
     }
-    // Clear belongs to the screen's own bar, and steps aside with it when a notice owns the bar.
+    // Clearing the history is an edit to the whole list, so it lives in Options beside the queue's
+    // own clear rather than as a bar button that reads like clearing the field. It still steps
+    // aside with the bar when a notice owns it.
     val notice = chrome.notice != null || chrome.nowPlayingNotice != null || chrome.queueReplaced
     val clearHistory = if (typed.isEmpty() && !keyboardVisible && !notice &&
         search.searchHistory.isNotEmpty()
@@ -288,10 +300,7 @@ fun SearchScreen(
             onDismissNowPlaying,
             buildList {
                 add(back)
-                when {
-                    canSearch -> add(searchAction(submit, resources))
-                    clearHistory != null -> add(clearHistory)
-                }
+                if (canSearch) add(searchAction(submit, resources))
             },
             onUndoQueueReplace = onUndoQueueReplace,
             resources = LocalContext.current.resources
@@ -309,6 +318,7 @@ fun SearchScreen(
             sidetrackOptions(
                 resources,
                 clearQuery,
+                clearHistory,
                 onNowPlaying = onNowPlaying
             )
         },
@@ -358,7 +368,8 @@ fun SearchScreen(
                     singleLine = true,
                     // Decided above; see searchFieldAutoFocus for why history wins on an empty field.
                     autoFocus = autoFocus,
-                    onDone = submit
+                    onDone = done,
+                    onEnter = submit
                 )
             }
         }
@@ -390,6 +401,7 @@ fun SearchScreen(
                         SearchHistoryRow(
                             term,
                             swipes,
+                            historyFocus,
                             Modifier.listFade(listState, index + 2),
                             onOpen = {
                                 field.setTextAndPlaceCursorAtEnd(term)
@@ -399,6 +411,15 @@ fun SearchScreen(
                             },
                             onRemove = {
                                 swipes.closeAll()
+                                // Move the cursor off the action before its row leaves the tree:
+                                // otherwise focus search falls back to the edit field and raises
+                                // the keyboard. The row below takes the place, else the one above,
+                                // and the bar takes it when the history is now empty.
+                                val neighbour =
+                                    history.getOrNull(index + 1) ?: history.getOrNull(index - 1)
+                                if (!historyFocus.request(neighbour?.let { "history:$it" })) {
+                                    sidekitChrome?.focusActionBar()
+                                }
                                 onRemoveHistory(term)
                             }
                         )
@@ -486,10 +507,13 @@ internal fun isSearchSubmitKey(key: Key, module: KeypadModule?): Boolean {
 private fun SearchHistoryRow(
     term: String,
     group: SwipeRevealGroup,
+    rows: RowFocusRegistry,
     modifier: Modifier = Modifier,
     onOpen: () -> Unit,
     onRemove: () -> Unit
 ) {
+    val focusRequester = remember { FocusRequester() }
+    RegisterRowFocus(rows, "history:$term", focusRequester)
     SidekitSwipeRow(
         key = "history:$term",
         group = group,
@@ -498,7 +522,12 @@ private fun SearchHistoryRow(
         deleteLabel = LocalContext.current.resources.getString(R.string.action_remove),
         rowHeight = SidekitTheme.spacing.compactRowHeight
     ) {
-        SidekitCompactItem(term, icon = SidekitIcon.Search, onClick = onOpen)
+        SidekitCompactItem(
+            term,
+            Modifier.focusRequester(focusRequester),
+            icon = SidekitIcon.Search,
+            onClick = onOpen
+        )
     }
 }
 

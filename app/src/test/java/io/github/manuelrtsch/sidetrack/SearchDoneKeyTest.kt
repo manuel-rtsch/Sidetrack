@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performImeAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hrln.interactive.sidekit.design.canvas.SidekitCanvas
@@ -15,7 +16,6 @@ import hrln.interactive.sidekit.design.theme.SidekitTheme
 import io.github.manuelrtsch.sidetrack.core.ChromeUiState
 import io.github.manuelrtsch.sidetrack.core.SearchUiState
 import io.github.manuelrtsch.sidetrack.search.SearchScreen
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -23,9 +23,9 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The screen keeps no action bar while the on-screen keyboard is up, so the IME's Done is the only
- * key left. With a searchable term it searches; below two letters there is nothing to search, and
- * a Done that did nothing at all left the keyboard, and with it the empty bar, in the way.
+ * Done leaves the field and returns the bar; it never launches a search on its own, whether the
+ * on-screen keyboard was up or not. Searching is the Search action or a keypad's Enter / OK.
+ * Below two letters there is nothing to search, so Done still leaves the field.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -60,13 +60,17 @@ class SearchDoneKeyTest {
     }
 
     @Test
-    fun aTermWorthSearchingIsSearchedByDone() {
+    fun doneLeavesTheFieldWithoutSearching() {
         var submitted: String? = null
         show("night") { submitted = it }
 
+        compose.onNode(hasSetTextAction()).assertIsFocused()
         compose.onNode(hasSetTextAction()).performImeAction()
+        compose.waitForIdle()
 
-        assertEquals("night", submitted)
+        compose.onNode(hasSetTextAction()).assertIsNotFocused()
+        compose.onNodeWithText("Search").assertExists()
+        assertNull("Done must not launch a search", submitted)
     }
 
     @Test
@@ -80,22 +84,18 @@ class SearchDoneKeyTest {
         compose.onNode(hasSetTextAction()).assertIsNotFocused()
     }
 
-    /**
-     * The results page must not be opened behind the keyboard the field owns: it would draw blank
-     * for the length of the keyboard's exit. The submit waits for the keyboard to go.
-     */
     @Test
-    fun theSubmitLeavesOnlyOnceTheKeyboardHasGone() {
+    fun doneWithTheKeyboardUpOnlyLeavesTheField() {
         var submitted: String? = null
         var keyboardVisible by mutableStateOf(true)
         show("night", { keyboardVisible }) { submitted = it }
 
         compose.onNode(hasSetTextAction()).performImeAction()
         compose.waitForIdle()
-        assertNull("the page must not leave while the keyboard is up", submitted)
+        compose.onNode(hasSetTextAction()).assertIsNotFocused()
 
         compose.runOnIdle { keyboardVisible = false }
         compose.waitForIdle()
-        assertEquals("night", submitted)
+        assertNull("Done with the keyboard up must not launch a search", submitted)
     }
 }

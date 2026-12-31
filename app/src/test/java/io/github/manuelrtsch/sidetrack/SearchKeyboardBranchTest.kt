@@ -108,6 +108,19 @@ class SearchKeyboardBranchTest {
     }
 
     @Test
+    fun theHistoryClearIsAnOptionRatherThanAnEmptyBarButton() {
+        val chrome = ChromeState()
+        show(query = "", history = listOf("night"), keyboardVisible = false, chrome = chrome)
+
+        compose.onNodeWithContentDescription("Clear search history").assertDoesNotExist()
+
+        compose.runOnIdle { chrome.toggleOptions() }
+        compose.waitForIdle()
+
+        compose.onNodeWithContentDescription("Clear search history").assertExists()
+    }
+
+    @Test
     fun theOptionsBarHoldsOneCloseSquare() {
         val chrome = ChromeState()
         show(query = "night", history = listOf("night"), keyboardVisible = false, chrome = chrome)

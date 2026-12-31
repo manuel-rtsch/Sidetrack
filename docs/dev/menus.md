@@ -106,8 +106,8 @@ with it:
   and a row's gutter. Nothing else.
 - **Sidetrack publishes no `trailingActions`.** The search field's clear is the case that taught
   this: as a grey square in the bar it meant "this changes nothing". An edit that would be a square
-  in the bar is a labelled Options entry instead — `Clear query`, red and last, next to Now
-  playing — and Backspace clears without leaving the field.
+  in the bar is a labelled Options entry instead — `Clear query` and `Clear search history`, red
+  and last, next to Now playing — and Backspace clears without leaving the field.
 - **The play tile is a container, not a bar action.** It stays green while paused because it shows
   the player's commit, not a transient state. It shares the one affirmative green with an engaged
   Shuffle or Repeat.

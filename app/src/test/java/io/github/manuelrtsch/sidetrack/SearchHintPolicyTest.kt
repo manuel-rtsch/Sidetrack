@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The hint under "Search in" explains why Done does nothing yet. With the on-screen keyboard up the
+ * The hint under "Search in" explains why Enter does nothing yet. With the on-screen keyboard up the
  * body is only as tall as the IME leaves it, so the line fell past the edge and was drawn cut in
  * half by the keyboard; with the keyboard up the hint is now not drawn at all, and the same rule is
  * carried by the field's own state description instead.
@@ -55,13 +55,13 @@ class SearchHintPolicyTest {
     }
 
     @Test
-    fun `a searchable term points at Done`() {
+    fun `a searchable term points at Enter`() {
         assertEquals(
-            "Press Done to search",
+            "Press Enter to search",
             searchHint(typed = "bo", keyboardVisible = false)?.resolve(resources)
         )
         assertEquals(
-            "Press Done to search",
+            "Press Enter to search",
             searchHint(typed = "bowie", keyboardVisible = false)?.resolve(resources)
         )
     }

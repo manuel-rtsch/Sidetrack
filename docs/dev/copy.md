@@ -156,7 +156,8 @@ Decisions worth keeping:
 - The Now Playing Options entry is **Queue öffnen** while the page and other labels keep
   **Warteschlange**. *Warteschlange* is one unbreakable 14-character word and truncates in the
   two-entry Options bar; the loanword is the only short form that still names the destination.
-- `search_hint_done` says **Zum Suchen bestätigen** instead of naming a physical *Done* key.
+- `search_hint_done` says **Zum Suchen bestätigen** instead of naming a physical key, because
+  the keypad's confirm key differs by module.
 - A drawn German compound with an explicit hyphen carries a zero-width space (`&#8203;`) after
   the hyphen: *Künstler-Radio*, *Titel-Radio*, *Tastenfeld-Einstellungen*, *Sleep-Timer*. Without
   that break opportunity a narrow row splits the second word itself (*Rad-io*) or pushes the
@@ -195,7 +196,8 @@ Decisions worth keeping:
 - Unlike German, the `noun_*` resources carry their article (`l’album`, `la playlist`,
   `l’émission`, `l’artiste`, `la collection`) because every sentence that slots them in also has
   the right contraction (`de l’album`, `dans l’album`).
-- `search_hint_done` says **Valide pour rechercher** instead of naming a physical *Done* key.
+- `search_hint_done` says **Valide pour rechercher** instead of naming a physical key, because
+  the keypad's confirm key differs by module.
 - French counts use `one`/`other`; zero and one take the singular form.
 
 ### Spanish
@@ -228,7 +230,8 @@ Decisions worth keeping:
 - The `noun_*` resources carry no article because *álbum* and *programa* are masculine, *playlist*
   and *colección* feminine, and *artista* can be either. The sentences around them avoid
   agreement: **Aún se está cargando %1$s**, **No se pudo cargar todo: %1$s**.
-- `search_hint_done` says **Confirma para buscar** instead of naming a physical *Done* key.
+- `search_hint_done` says **Confirma para buscar** instead of naming a physical key, because
+  the keypad's confirm key differs by module.
 - Spanish counts use `one`/`other`; countdown phrases agree with *min* (**Queda %1$d min** /
   **Quedan %1$d min**).
 
