@@ -28,6 +28,10 @@ to the start, and shared diagnostics now carry the playback log.
 - The query line above the search results opens the search field again, like Edit. The keyboard
   leaves before the results page appears, the magnifier sits centred on the words, and the
   category row gets its own space.
+- Done on the on-screen keyboard leaves the search field instead of launching a search; the Search
+  action and a keypad's Enter or OK still search. The hint now says "Press Enter to search".
+- Clear search history moved to Options. Removing one search keeps the cursor on the next row or
+  the action bar, and the Remove button shows the focus ring.
 - Reordering a library row with the keypad no longer lets the row walk off the screen — the
   list scrolls along with it.
 - The library page shown without a connected account is trimmed to Back, Connect account and
