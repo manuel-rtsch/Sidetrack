@@ -156,7 +156,7 @@ class DiagnosticsFileTest {
 
         // A reinstall gets a new app UID and the old file stays owned by the old one: the append
         // fails, the file is marked broken, and every later line is discarded without a trace.
-        val text = awaitText(rollingLog())
+        val text = awaitTextContaining(rollingLog(), "fresh")
         assertTrue(text, text.contains("fresh"))
     }
 
@@ -213,6 +213,15 @@ class DiagnosticsFileTest {
     private fun awaitText(file: File): String {
         repeat(200) {
             if (file.exists() && file.length() > 0L) return file.readText()
+            Thread.sleep(10)
+        }
+        return if (file.exists()) file.readText() else ""
+    }
+
+    private fun awaitTextContaining(file: File, needle: String): String {
+        repeat(200) {
+            val text = if (file.exists()) file.readText() else ""
+            if (text.contains(needle)) return text
             Thread.sleep(10)
         }
         return if (file.exists()) file.readText() else ""
